@@ -8,6 +8,8 @@ Coursework from school, organized by subject.
   - `my-work/` — my own exercises, organized by topic: `access` (Access/database exercises, one per assignment), `excel`, `powerpoint`, `styly_word`, `ostatni`
 - `cestina/` — Czech language and literature
   - `my-work/` — `literatura` (literary history by period), `mluvnice` (grammar), `ostatni` (review, glossary)
+- `hw/` — HW (Hardware)
+  - `my-work/` — notes (motherboard/BIOS, PC connectors)
 - `moa/` — MOA
   - `my-work/` — my own projects (JS/PWA exercises), organized by topic: `01_zaklady`, `02_kalkulatory_matika_fyzika`, `03_hry`, `04_pwa_s_databazi`, `05_pocasi_api`
   - `johanovsky/` — forks of the teacher's course repos (submodules)
