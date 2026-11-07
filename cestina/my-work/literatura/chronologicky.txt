@@ -1,0 +1,19 @@
+Pořadí	Nový název souboru
+01	01_StarovekaLiteratura.docx
+02	02_StredovekaLiteratura.docx
+03	03_HumanismusRenesance.docx
+04	04_CeskyHumanismusRenesance.docx
+05	05_KlasicismusOsvicenstviPreromantismus.docx
+06	06_NarodniObrozeni.docx
+07	07_SvetovyRomantismus.docx
+08	08_CeskyRomantismus.docx
+09	09_MajovciRuchovciLumirovci.docx
+10	10_SvetovyRealismusNaturalismus.docx
+11	11_CeskyRealismusNaturalismus.docx
+12	12_CeskaLiteraturaPrelom19-20.docx
+13	13_CeskaSvetovaLiteratura1900-1914.docx
+14	14_CeskaLiteraturaMeziValkami.docx
+14B	14B_CeskaLiteraturaMeziValkamiv2.docx
+15	15_WW1SvetovaLiteratura.docx
+16	16_Opakovani3Rocnik.docx
+99	99_CjMluvnice.docx
