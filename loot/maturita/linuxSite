@@ -1,0 +1,366 @@
+Linux jako router FW + SMTP + IMAP + HTTP + SSH  
+Vytvořte si kopie disků lin-win do e:\zkouska a založte si VMs lin a win: 
+Almalinux: e:\hyper-v\Almalinux 9.0(9.2)-Server GUI.vhdx (G2, 4GB RAM, eth0 virt switch, eth1 internal, vypněte secure boot feature)  
+CentOS: e:\hyper-v\CentOS 8.4-workstation.vhdx nebo \\192.168.60.21\share\CentOS_8.4-workstation.vhdx 
+-změna na stream: wget -0- https://alpha.kts.vspj.cz/~apribyl/c8.sh | bash 
+Windows e:\hyper-v\Win10Edu.vhdx (61, 4GB RAM, eth0 internal)  
+Český návod 
+1. Konfigurace síťových karet na linuxu (5 bodů) 
+-eth0 192.168.60.200+X/24 kde X je číslo Vašeho počítače, maska 255.255.255.0, brána 192.168.60.254, DNS 192.168.50.165, 192.168.50.166 (3), eth1 nastavit staticky na 192.168.0.1/24 (2 body)  
+2. Konfigurace síťové karty na Windows stanici (3 body) 
+-nastavit statickou adresu 192.168.0.2, nastavit masku 255.255.255.0, brána 192.168.0.1, DNS 192.168.50.165 a 192.168.50.166
+3. povoleni forwardování paketu na linux routeru 2b, zapnutí NAT pro síť 192.168.0.0/24 2b, otestování na stanici 1b (5 bodů)  
+4. konfigurace firewallu na linuxu povolit příchozí komunikaci pro služby SMTP, HTTP, IMAP a 30332 TCP, zakázat port 22 TCP (5 bodů) 
+5.  konfigurace SMTP služby pro doménu mojefirma.cz na linuxu - jméno serveru mx.mojefirma.cz, doručování mailu do uživatelského Maildiru,  klienti se připojují z internal sítě, root mail přesměrovat na účet eit, zaslat mail do účtu eit a root (10 bodů)  
+6. instalace a konfigurace IMAP serveru pro doménu mojefirma.cz na linuxu - demostrace na eit účtu z Thunderbirdu ze stanice (7 bodů)  
+7. instalace web serveru s PHP vytvořit vlastní výchozí PHP stránku, povolit uživ. weby předvést na eit účtu s vlastní HTML stránkou (10 bodů)  
+8. linux - změna výchozího portu služby SSH na 30332 a její zprovoznění na tomto portu (3), zákaz TCP portforwardingu (1), povolit přístup jen  
+účtu eit (5 bodů) 
+
+Pozn. úkolů je 9, protože 1 je vytvoření těch strojů
+
+------1. Příprava virtuálních strojů----------
+Než začneš konfigurovat síť a služby, ujisti se, že máš připravené virtuální stroje podle zadání.
+
+1.1 Vytvoření kopií disků
+Otevři Průzkumník souborů a přejdi do složky e:\zkouska.
+Zkopíruj disky do této složky:
+e:\hyper-v\Almalinux 9.0(9.2)-Server GUI.vhdx
+e:\hyper-v\CentOS 8.4-workstation.vhdx nebo \\192.168.60.21\share\CentOS_8.4-workstation.vhdx
+e:\hyper-v\Win10Edu.vhdx
+
+1.2 Vytvoření a konfigurace VM v Hyper-V
+1. Otevři Hyper-V Manager.
+2. Vytvoř novou virtuální mašinu pro Linux:
+Název: lin
+Připojit disk: Almalinux 9.0(9.2)-Server GUI.vhdx
+Generace 2
+4GB RAM
+Síť:
+eth0: Virtual Switch (pro připojení do hlavní sítě)
+eth1: Internal Network (pro vnitřní síť)
+Vypni Secure Boot (v nastavení VM > Firmware > zruš zaškrtnutí Enable Secure Boot).
+
+3. Vytvoř novou virtuální mašinu pro Windows:
+Název: win
+Připojit disk: Win10Edu.vhdx
+4GB RAM
+Síť:
+eth0: Internal Network (pro připojení do Linux routeru)
+
+4. Pokud používáš CentOS, změň ho na Stream:
+wget -O- https://alpha.kts.vspj.cz/~apribyl/c8.sh | bash
+
+-------------2. Konfigurace síťových karet na Linuxu (5 bodů)----------------
+2.1 Nastavení eth0 (WAN)
+Otevři terminál a uprav síťová nastavení:
+sudo nano /etc/sysconfig/network-scripts/ifcfg-eth0
+Uprav obsah:
+
+DEVICE=eth0
+BOOTPROTO=none
+ONBOOT=yes
+IPADDR=192.168.60.200+X
+PREFIX=24
+GATEWAY=192.168.60.254
+DNS1=192.168.50.165
+DNS2=192.168.50.166
+(Nahraď X číslem svého počítače.)
+
+Ulož a restartuj síťové služby:
+sudo systemctl restart NetworkManager
+
+2.2 Nastavení eth1 (LAN)
+Otevři soubor:
+sudo nano /etc/sysconfig/network-scripts/ifcfg-eth1
+
+DEVICE=eth1
+BOOTPROTO=none
+ONBOOT=yes
+IPADDR=192.168.0.1
+PREFIX=24
+
+Restartuj síť:
+sudo systemctl restart NetworkManager
+
+--------3. Konfigurace sítě na Windows (3 body)-----------
+Na Windows stanici nastav ručně IP adresu:
+
+Otevři Ovládací panely > Síť a internet > Centrum síťových připojení.
+Klikni pravým na Síťový adaptér (Internal Network) > Vlastnosti.
+Vyber Internet Protocol Version 4 (TCP/IPv4) > Vlastnosti.
+Nastav ručně:
+IP adresa: 192.168.0.2
+Maska: 255.255.255.0
+Brána: 192.168.0.1
+DNS: 192.168.50.165, 192.168.50.166
+
+---------4. Povolení forwardování paketů a NAT na Linuxu (5 bodů)-----------
+Otevři soubor
+sudo nano /etc/sysctl.conf
+
+Přidej nebo odkomentuj řádek:
+net.ipv4.ip_forward=1
+
+Aplikuj změny:
+sudo sysctl -p
+
+NAT pro síť 192.168.0.0/24
+Spusť příkaz:
+sudo iptables -t nat -A POSTROUTING -s 192.168.0.0/24 -o eth0 -j MASQUERADE
+Ulož pravidla:
+sudo iptables-save | sudo tee /etc/sysconfig/iptables
+Otestuj pingem z Windows:
+ping 8.8.8.8
+
+------------5. Konfigurace firewallu (5 bodů)-------------
+Povolit SMTP, HTTP, IMAP, port 30332 a zakázat SSH (port 22):
+sudo firewall-cmd --permanent --add-service=smtp
+sudo firewall-cmd --permanent --add-service=http
+sudo firewall-cmd --permanent --add-service=imap
+sudo firewall-cmd --permanent --add-port=30332/tcp
+sudo firewall-cmd --permanent --remove-service=ssh
+sudo firewall-cmd --reload
+
+------6. Konfigurace SMTP serveru (10 bodů)--------
+Instalace Postfix:
+sudo dnf install -y postfix
+Otevři konfiguraci:
+sudo nano /etc/postfix/main.cf
+Uprav:
+myhostname = mx.mojefirma.cz
+home_mailbox = Maildir/
+mydestination = mojefirma.cz, localhost
+Přesměrování root mailu:
+echo "root: eit" | sudo tee -a /etc/aliases
+sudo newaliases
+Restart služby:
+sudo systemctl restart postfix
+Odeslání testovacího emailu:
+echo "Test mail" | mail -s "Test" eit@mojefirma.cz
+
+-------------7. Instalace a konfigurace IMAP serveru (7 bodů)---------------
+Nainstaluj Dovecot (IMAP server)
+sudo dnf install -y dovecot
+
+Otevři hlavní konfiguraci:
+sudo nano /etc/dovecot/dovecot.conf
+Zkontroluj, že obsahuje:
+protocols = imap
+mail_location = maildir:~/Maildir
+
+Otevři konfiguraci autentizace:
+sudo nano /etc/dovecot/conf.d/10-auth.conf
+Uprav následující řádky:
+disable_plaintext_auth = no
+auth_mechanisms = plain login
+
+Otevři konfiguraci mailboxu:
+sudo nano /etc/dovecot/conf.d/10-mail.conf
+Najdi a uprav řádek:
+mail_location = maildir:~/Maildir
+
+Otevři konfiguraci síťových služeb:
+sudo nano /etc/dovecot/conf.d/10-master.conf
+Najdi sekci pro IMAP a ujisti se, že je aktivní:
+service imap-login {
+  inet_listener imap {
+    port = 143
+  }
+}
+
+Restartuj Dovecot:
+sudo systemctl restart dovecot
+sudo systemctl enable dovecot
+
+Přidej uživatele eit a nastav heslo:
+sudo adduser eit
+sudo passwd eit
+
+Otestuj připojení z Thunderbirdu na Windows stanici:
+
+IMAP server: 192.168.0.1
+Uživatel: eit
+Heslo: (to co jsi zadal)
+Port: 143
+Bez šifrování
+
+------------------8. Instalace web serveru s PHP (10 bodů)----------------
+Nainstaluj Apache a PHP:
+sudo dnf install -y httpd php php-cli
+
+Povol službu Apache a spusť ji:
+sudo systemctl enable --now httpd
+
+Otevři hlavní konfiguraci:
+sudo nano /etc/httpd/conf/httpd.conf
+Najdi řádek začínající UserDir disabled a nahraď ho:
+UserDir enabled
+
+Vytvoř domovskou složku pro eit:
+mkdir /home/eit/public_html
+chown -R eit:eit /home/eit/public_html
+chmod 755 /home/eit
+
+Vytvoř testovací PHP soubor:
+echo "<?php phpinfo(); ?>" > /home/eit/public_html/index.php
+
+Otevři web na Windows stanici:
+Otevři http://192.168.0.1/~eit/index.php
+Měl by se zobrazit PHP info stránka.
+
+-----------9. Změna výchozího portu SSH na 30332 a zabezpečení (9 bodů)----------
+
+Otevři konfiguraci SSH:
+sudo nano /etc/ssh/sshd_config
+
+Najdi řádek #Port 22 a uprav ho na:
+Port 30332
+
+Zakázání TCP port forwardingu:
+Najdi řádek AllowTcpForwarding yes a změň ho na:
+AllowTcpForwarding no
+
+Omez SSH přístup pouze na uživatele eit:
+Na konec souboru přidej:
+AllowUsers eit
+
+Restartuj SSH službu:
+sudo systemctl restart sshd
+
+Přidej firewall pravidlo pro nový SSH port:
+sudo firewall-cmd --permanent --add-port=30332/tcp
+sudo firewall-cmd --permanent --remove-service=ssh
+sudo firewall-cmd --reload
+
+Otestuj SSH připojení z Windows:
+ssh eit@192.168.0.1 -p 30332
+
+------Závěr a kontrola úkolu---------
+Pokud jsi vše udělal správně, měl bys získat plný počet bodů. Zkontroluj, že:
+
+Windows pingne 8.8.8.8
+Můžeš posílat a přijímat emaily
+Připojíš se na IMAP z Thunderbirdu
+Web server zobrazí PHP stránku
+SSH funguje pouze na portu 30332 a pouze pro uživatele eit
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
