@@ -10,11 +10,13 @@ Coursework from school, organized by subject.
   - `my-work/` — `literatura` (literary history by period), `mluvnice` (grammar), `ostatni` (review, glossary)
 - `hw/` — HW (Hardware)
   - `my-work/` — notes (motherboard/BIOS, PC connectors)
+  - `teorie/` — official lecture slides
 - `moa/` — MOA
   - `my-work/` — my own projects (JS/PWA exercises), organized by topic: `01_zaklady`, `02_kalkulatory_matika_fyzika`, `03_hry`, `04_pwa_s_databazi`, `05_pocasi_api`
   - `johanovsky/` — forks of the teacher's course repos (submodules)
 - `pos/` — POS (Počítačové sítě / Computer Networks)
   - `teorie/` — Moodle export (odt + pdf)
+  - `my-work/` — my own notes
 - `prm-pva/` — PRM and PVA (same subject in practice, split by language taught)
   - `java/my-work/src/` — my own Java exercises, organized by topic (`01_zaklady` … `15_sql`). `16_mini_projekty` is only for things with no single topic (a JavaFX GUI project, one broken fragment) — everything else (file I/O, OOP, sorting, etc.) lives under its matching numbered topic even when it came from a larger multi-file project. `_ke_smazani` is junk.
   - `java/johanovsky/` — fork of the teacher's PRM3 repo (submodule)
@@ -26,7 +28,9 @@ Coursework from school, organized by subject.
   - `reseni/` — solved exercises
   - `vba/` — macro-enabled projects
   - `data/` — source data files
-- `zmm/` — ZMM (Photoshop lesson material)
+- `zmm/` — ZMM (multimedia: Photoshop lesson material at the top level, `teorie/` for lecture slides on video/audio formats and editing)
+- `zpv/` — ZPV (system administration / OS install exercises)
+  - `my-work/` — my own exercises
 - `zpr/` — ZPR (HTML/CSS coursework)
   - `my-work/` — my own exercises, organized by topic: `01_css`, `02_formulare`, `03_frameset`, `04_tabulky`, `05_projekty`, `06_teorie`, `_mimo_temata` (old unrelated DOS utilities)
 - `freshman-year/` — first-year material spanning multiple subjects that doesn't map to a single subject folder above: `01_apv`, `02_cestina`, `03_ict` (split into `cviceni`, `dokumenty`, `excel`), `04_matika`, `05_prezentace`, `06_prochazka`
