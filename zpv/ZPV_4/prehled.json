@@ -1,0 +1,112 @@
+{
+  "format": "chatgpt-moodle-course-export-v1",
+  "exportedAt": "2026-12-21T20:40:15.004Z",
+  "courseUrl": "https://moodle.ssptaji.cz/course/view.php?id=94",
+  "courseTitle": "Základní programové vybavení 4",
+  "pages": [
+    {
+      "id": "12105",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12105",
+      "title": "Příprava VM1 a VM2 ve VirtualBoxu",
+      "folder": "01_VirtualBox",
+      "images": 1,
+      "source_html_sha256": "4fb50267e0e3a20acbf1c15251e2629fd7fa621f86273d2250a0a647274919fd"
+    },
+    {
+      "id": "12107",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12107",
+      "title": "WAMP a phpMyAdmin",
+      "folder": "02_WAMP",
+      "images": 1,
+      "source_html_sha256": "0aaa812865f25bcf0fbb74ca937fd3e44c8a44ff6133c282bc9ea8e0d7fdbcf6"
+    },
+    {
+      "id": "12109",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12109",
+      "title": "Propojení pGina s MySQL",
+      "folder": "03_MySQL_pGina",
+      "images": 3,
+      "source_html_sha256": "555b4273dcbba146fa24ffd1a482d5f01a0e93cb1871229fde3f1b9b7f109fa7"
+    },
+    {
+      "id": "12110",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12110",
+      "title": "Uživatelé a skupiny v pGina",
+      "folder": "04_Skupiny",
+      "images": 1,
+      "source_html_sha256": "a2b3ba09eb8d0ccde9d43b484e6bfe772600b6b52e96beab8a443c512d325a8d"
+    },
+    {
+      "id": "12112",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12112",
+      "title": "Předvedení přihlášení",
+      "folder": "05_Prihlaseni",
+      "images": 0,
+      "source_html_sha256": "8bec9e22e79c919074fa061c340b9b103582447b85fcd8a506717c09f33ab7ee"
+    },
+    {
+      "id": "12113",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12113",
+      "title": "Oprávnění a uživatelské profily",
+      "folder": "06_Profily",
+      "images": 0,
+      "source_html_sha256": "04a291e8bfd47044dc66835e6270531b2faf4b448a38a2d8b289c62d342b923f"
+    },
+    {
+      "id": "14808",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=14808",
+      "title": "Kompatibilita WAMP, MySQL a pGina",
+      "folder": "07_Kompatibilita",
+      "images": 0,
+      "source_html_sha256": "f1a47fd99878d657c380518349188a76ef2a9e1e1e9fb2ebf527dfabc744fd50"
+    },
+    {
+      "id": "12117",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12117",
+      "title": "Instalace Proxmox VE",
+      "folder": "08_Proxmox",
+      "images": 3,
+      "source_html_sha256": "12e94e1ac39a361a9a3266d390327d49abe73518b19f429839fa180ea30dc476"
+    },
+    {
+      "id": "12118",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12118",
+      "title": "Linux ve virtuálním stroji",
+      "folder": "09_Linux",
+      "images": 0,
+      "source_html_sha256": "c9737bc087fc7918661033efa52bdb4513832198d7c4177e32b606f2d0cc8366"
+    },
+    {
+      "id": "12120",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12120",
+      "title": "Webová aplikace v kontejneru",
+      "folder": "10_Web_CT",
+      "images": 1,
+      "source_html_sha256": "9cfe1207e6d9ee146d740976f0718383ec7cece2da950e8ffec07cb65b8780dd"
+    },
+    {
+      "id": "15285",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=15285",
+      "title": "Windows Server 2022 a Hyper-V",
+      "folder": "11_Hyper_V",
+      "images": 11,
+      "source_html_sha256": "d375974d24de90b604741d5455db345d319ebab55565f4e02b1593e1ae3317b2"
+    },
+    {
+      "id": "12133",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=12133",
+      "title": "Server a klient v Hyper-V",
+      "folder": "12_Server_klient",
+      "images": 0,
+      "source_html_sha256": "3ca2d8576dd450166e2e42fcd5a54f805d461524066fc87b9751196d9c4004b2"
+    },
+    {
+      "id": "13401",
+      "url": "https://moodle.ssptaji.cz/mod/page/view.php?id=13401",
+      "title": "DNS, Active Directory a doména",
+      "folder": "13_DNS_AD",
+      "images": 0,
+      "source_html_sha256": "a71a8ab7f8ed0e0a6ec583f08c1e24e39d76ad194545e1f111f01e9fec342346"
+    }
+  ]
+}

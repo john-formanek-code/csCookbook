@@ -1,0 +1,34 @@
+Příklady na čtvrtek 1
+Due April 10, 2025 10:00 AM•Multiple submissions allowed
+Instructions
+Žáci se rozdělí do dvou skupin Borci a Rafani, jména jsou dole.
+Borci společně naprogramují tuto variantu hry: počítač si vymyslí náhodné číslo v rozmezí 1-500. člověk číslo bude hádat. Tedy počítač se zeptá "jaké číslo si myslím?"
+člověk odpoví např 105, počítač odpoví: myslím číslo větší (nebo menší nebo uhodl jsi). Hra končí až člověk uhodne.
+
+Rafani společně naprogramují hru opačně, člověk si myslí číslo 1-500 a počítač jej bude hádat.
+
+Až budete mít oba programy, zahrajte si proti sobě.
+Programy odevzedjte
+
+
+
+
+
+Rafani:
+Bublák Jindřich
+Formánek Jan
+Krejčí David
+Neuwirt Šimon
+Pojer Vojtěch
+Pražma Tomáš
+Zápařka David
+
+Borci:
+Musílek Horymír
+Pololáník Tobiáš Kašpar
+Solař Lukáš
+Horáček René
+Doucha Tomáš
+Štefl Dominik
+Vejmělek Jan
+Vyhnanovský Tadeáš

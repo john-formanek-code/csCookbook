@@ -1,0 +1,64 @@
+% 1.4 Procesor a patice
+\section{Procesor a patice}\label{sec:01-procesor}
+
+\otazka{Co je procesor?}{„Procesor (CPU -- Central Processing Unit) je základní součástí počítače.“ Jde o složitý sekvenční integrovaný obvod, nachází se většinou na základní desce. Procesor čte z paměti strojové instrukce a na jejich základě vykonává program \zdroj{P06}{2}.}
+
+\otazka{Co je strojový kód a architektura procesoru?}{Každý CPU má svůj vlastní jazyk, strojový kód \zdroj{P06}{2}. Rodina procesorů, které zpracovávají stejný strojový kód, tvoří specifickou architekturu procesoru (např.\ x86, ARM) \zdroj{P06}{3}.}
+
+\otazka{Z jakých částí se procesor skládá?}{Řadič nebo řídicí jednotka, sada registrů, jedna nebo více ALU (Arithmetic Logic Unit) a jedna nebo více FPU (Floating-point Unit) \zdroj{P06}{3}; dále cache.}
+
+\otazka{Co dělá řadič?}{Řídí činnost procesoru v návaznosti na povely programu: načítání strojových instrukcí, jejich dekódování (zjištění typu instrukce), načítání operandů z operační paměti a ukládání výsledků \zdroj{P06}{5}. Je to aktivní část procesoru, zahajuje a řídí všechny procesy \zdroj{L4}{1}.}
+
+\otazka{Co dělá ALU a co FPU?}{ALU (aritmeticko-logická jednotka) provádí s daty aritmetické a logické operace. FPU (jednotka plovoucí čárky) provádí operace v plovoucí řádové čárce \zdroj{P06}{5}. FPU (matematický koprocesor) je součástí procesoru od 80486 DX \zdroj{P06}{25}.}
+
+\otazka{K čemu jsou registry?}{K uchování operandů a mezivýsledků. Přístup k registrům je mnohem rychlejší než do paměti. Dělíme je na obecné (pracovní) a řídicí (čítač instrukcí, stavové registry, registr vrcholu zásobníku). Bitová šířka pracovních registrů je základní charakteristikou procesoru \zdroj{P06}{6}.}
+
+\otazka{Co je cache?}{Mezipaměť: malá, rychlá paměť pro urychlení přístupu k často používaným datům. CPU cache je typu SRAM, úrovně L1, L2, L3; každá další je pomalejší, ale větší. Než CPU sáhne do hlavní paměti, podívá se do cache: data nalezena = cache hit, nenalezena = cache miss \zdroj{L3}{1}. Intel Core i3--i9 přidaly úroveň L3 \zdroj{P06}{64}; AMD má 3D V-cache, vrstvu cache nad jádrem \zdroj{P06}{72}.}
+
+\obr[0.36\textwidth]{01/cpu-architektura}{Architektura procesoru: ALU, řadič, čítač instrukcí, registr a dekodér instrukcí, registry, cache; dole adresová a datová sběrnice.}{\zdroj{P06}{4}}
+
+\otazka{Jak procesor vykoná instrukci?}{1.~Načte instrukci z paměti (adresa je v čítači instrukcí). 2.~Dekodér zjistí, co je to za instrukci. 3.~Načte operandy z registrů nebo paměti. 4.~ALU nebo FPU provede výpočet. 5.~Uloží výsledek a pokračuje další instrukcí. Dokola, v rytmu taktu.}
+
+\otazka{Kdo vyrábí procesory?}{Pro PC (x86) Intel a AMD; dále Motorola, Sun, VIA, Microchip, Atmel \zdroj{P06}{7}; ARM procesory (mobily, Apple M1 a novější) \zdroj{P06}{75, 82}.}
+
+\obr[0.36\textwidth]{01/vyrobci-cpu}{Výrobci procesorů.}{\zdroj{P06}{7}}
+
+\otazka{Jak dělíme procesory?}{Podle šířky slova (4, 8, 16, 32, 64 bitů), podle počtu jader (jednojádrové, vícejádrové), podle vnitřní architektury (RISC, CISC) a podle patice \zdroj{P06}{8--9}.}
+
+\otazka{Jaký je rozdíl mezi RISC a CISC?}{CISC má plnou instrukční sadu, instrukce v mikrokódu; většina PC (x86). RISC má jen pár základních instrukcí realizovaných obvodově, s pamětí pracuje jen přes Load a Store; příklad ARM \zdroj{L4}{1}. ARM má nízkou spotřebu: mobilní telefony, herní konzole, přístroje na baterie \zdroj{P06}{82}, Apple M1 až M4 \zdroj{P06}{75, 80}.}
+
+\otazka{Jaké jsou parametry procesoru?}{Frekvence (např.\ 4 GHz), počet jader, výrobní technologie (např.\ 4 nm), energetická náročnost, socket, cache L1--L3, stupeň integrace (APU), chlazení \zdroj{L5}{}.}
+
+\otazka{Co je násobič a Turbo Boost?}{FSB běží na nižší frekvenci než procesor uvnitř; vnitřní frekvence = základní takt × násobič. Moderní BIOS umožňuje nastavit frekvenci FSB a hodnotu násobiče \zdroj{L1}{77}. Turbo Boost automaticky zvedne frekvenci vytíženého jádra zvýšením násobiče, když ostatní jádra nejsou vytížená \zdroj{P06}{64}.}
+
+\otazka{Co je Hyper-Threading a P/E jádra?}{Hyper-Threading: jedno jádro se tváří jako dva logické procesory \zdroj{P06}{50}. Intel Alder Lake kombinuje výkonná P-Cores a úsporná E-Cores, Thread Director posílá úlohu na správné jádro \zdroj{P06}{65}.}
+
+\otazka{Co je dnes integrované v procesoru?}{Řadič paměti (dvoukanálový), řadič PCI Express pro grafiku a u některých modelů grafické jádro \zdroj{P06}{60--62}.}
+
+\otazka{Jak se zvyšuje výkon a snižuje spotřeba?}{Výkon: více tranzistorů, vyšší takt, menší šířka spojů. Spotřeba: nižší napájecí napětí, nižší frekvence, menší datová šířka \zdroj{L4}{1}.}
+
+\otazka{Co je patice procesoru?}{„Paticí se nazývá konektor, pomocí kterého připojujeme CPU k základní desce.“ Nejběžnější typy jsou PGA (Pin Grid Array) a LGA (Land Grid Array) \zdroj{P06}{9}.}
+
+\otazka{Jaký je rozdíl mezi PGA a LGA?}{PGA: piny jsou na spodní straně CPU, v patici dírky; spíše AMD \zdroj{L2}{1} (např.\ AM4). LGA: na spodní straně CPU jsou plošky, pružné kontakty jsou v patici; Intel a AMD \zdroj{L2}{1}, AMD od AM5 i u běžných Ryzenů \zdroj{W4}{}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/patice-pga-cpu}\caption{CPU PGA}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/patice-am4}\caption{patice AM4 (PGA)}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/patice-lga-cpu}\caption{CPU LGA}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/patice-lga}\caption{patice LGA}
+  \end{subfigure}
+  \caption{PGA: piny na procesoru, dírky v patici. LGA: plošky na procesoru, kontakty v patici, procesor přitlačí rám s páčkou. \textcolor{citace}{\zdroj{P06}{9}}}
+\end{figure}
+
+\otazka{Jak se procesor montuje?}{Patice je typu ZIF (zero insertion force): procesor se volně vloží, označený roh musí sedět s rohem patice, a páčkou se přitlačí. Na procesor se nanese teplovodivá pasta a nasadí chladič \zdroj{L6}{}.}
+
+\otazka{Na co dát pozor při výběru procesoru a desky?}{Procesor musí pasovat do patice, ale čipová sada ho také musí podporovat a procesor určuje typ paměti. Příklad: i9-12900K = LGA 1700, čipová sada Z690, PCIe 5.0, DDR5, nekompatibilní se staršími chladiči \zdroj{P06}{66}; Ryzen 3000 = AM4, chipset X570 \zdroj{P06}{71}. Postup: Intel nebo AMD (socket) \(\rightarrow\) deska \(\rightarrow\) paměti \zdroj{L6}{}.}
+
+\otazka{Jmenuj příklady patic.}{Socket 370, Slot 1 (procesor v kazetě) \zdroj{P04}{13, 18}; AM4 (Ryzen, PGA) \zdroj{P06}{71}; LGA 1700 (Intel 12. a 13.~gen.) \zdroj{P06}{66}; AM5 (Ryzen 7000, LGA, jen DDR5) \zdroj{W4}{}; LGA 1851 (Intel Core Ultra 200S) \zdroj{W5}{}.}

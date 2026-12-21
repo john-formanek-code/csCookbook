@@ -31,13 +31,13 @@ window.onload = async function() {
         const skin = item.skin;
         const wrap = item.wrap;
 
-        //popisek zbrane
+        //popisek zbrane - changed
         let popis = weapon === "BR" ? "Burst Rifle" : weapon;
         if(skin) popis += " + Skin";
         if(wrap) popis += " + Wrap";
 
         html += "<div class='favorite-row'>";
-        html += "<button class='favorite-pick' onclick='openFavorite(\"" + weapon + "\", " + skin + ", " + wrap + ")'>";
+        html += "<button class='favorite-pick' onclick='openFavorite(\"" + weapon + "\", " + skin + ", " + wrap + ")'>"; // changeds
         html += popis + "</button>";
         html += "<button class='delete-btn' onclick='removeFavorite(" + id + ")'>Smazat</button>";
         html += "</div>\n";

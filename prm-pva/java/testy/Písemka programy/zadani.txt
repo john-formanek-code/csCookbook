@@ -1,0 +1,19 @@
+Písemka programy
+Due December 12, 2024 9:10 AM•Multiple submissions allowed
+Instructions
+Zadání:
+1a/ napiš třídu která pomocí hvězdiček vykteslí kosočtverec o rozměru 20x20, základna kosočtverce je vodorovná. Používej cykly!!!  Aby bylo možné libovolně měnit rozměr. Např:
+   ****
+  ****
+ ****
+****
+1b/ nakresli pouze obvod kosočtverce
+2/ vypočti a vypiš výsledek 10*9*8* ... *2*1 -- použij vhodný cyklus
+3/ vypiš trojúhelník čísel 1..10 takto (používej cykly):
+1
+12
+123
+1234
+12345
+...
+12345678910

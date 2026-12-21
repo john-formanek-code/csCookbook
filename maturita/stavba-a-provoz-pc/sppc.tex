@@ -1,0 +1,81 @@
+% Stavba a provoz PC -- vypracované maturitní otázky
+% Překlad (ze složky maturita/stavba-a-provoz-pc):
+%   TEXINPUTS=../spolecne//: xelatex sppc.tex   (dvakrát)
+\documentclass[a4paper,11pt,oneside]{report}
+\usepackage{maturita}
+\graphicspath{{obrazky/}}
+\hypersetup{pdftitle={Stavba a provoz PC -- maturitní otázky}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- titulní strana
+\begin{titlepage}
+  \centering
+  \vspace*{45mm}
+  {\sffamily\bfseries\Huge\color{akcent} Stavba a provoz PC\par}
+  \vspace{6mm}
+  {\sffamily\Large Maturitní otázky -- otázky a odpovědi\par}
+  \vspace{4mm}
+  {\color{akcent}\rule{0.5\textwidth}{0.7pt}\par}
+  \vspace{4mm}
+  {\sffamily\color{citace} Maturita 2027, obor Informační technologie\par}
+  \vfill
+  {\small\color{citace} Za odpovědí je zdroj, např.\ \zdroj{P04}{2} = prezentace Deska, BIOS, Setup, snímek 2.\\ Seznam zdrojů je na konci.\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\include{otazky/01-zakladni-deska}
+
+% ---------------------------------------------------------------- zdroje
+\chapter*{Zdroje}
+\addcontentsline{toc}{chapter}{Zdroje}
+\markboth{Zdroje}{}
+
+Přednost mají prezentace vyučujícího (P), potom vlastní poznámky (VP), potom materiály jiných škol (L). Zdroje W jsou doplnění z internetu tam, kde školní materiály nestačí.
+
+\subsubsection*{Školní prezentace, předmět Hardware}
+\begin{seznamzdroju}
+  \polozkazdroje{P03}{Počítačové skříně a zdroje. 43 snímků.}{\cesta{hw/teorie/HW-prezentace/03_Skrine_zdroje.pdf}}
+  \polozkazdroje{P04}{Základní deska, BIOS, Setup. 41 snímků.}{\cesta{hw/teorie/HW-prezentace/04_Deska_BIOS_Setup.pdf}}
+  \polozkazdroje{P05}{Sběrnice pro rozšiřující karty. 48 snímků.}{\cesta{hw/teorie/HW-prezentace/05_Sbernice.pdf}}
+  \polozkazdroje{P06}{Procesory. 83 snímků.}{\cesta{hw/teorie/HW-prezentace/06_Procesory.pdf}}
+  \polozkazdroje{P07}{Počítačová paměť. 53 snímků.}{\cesta{hw/teorie/HW-prezentace/07_Pameti.pdf}}
+  \polozkazdroje{P08}{Zařízení integrovaná na základní desce + konektory a kabely. 37 snímků.}{\cesta{hw/teorie/HW-prezentace/08_Integrovana_zarizeni.pdf}}
+\end{seznamzdroju}
+
+\subsubsection*{Vlastní poznámky}
+\begin{seznamzdroju}
+  \polozkazdroje{VP}{Otázky a odpovědi k prezentacím 01a--01e (deska, sběrnice, procesory, paměť, integrovaná zařízení). Citováno podle oddílu.}{\cesta{hw/my-work/HW-PART1-Q.odt}}
+\end{seznamzdroju}
+
+\subsubsection*{Materiály jiných škol (složka loot)}
+\begin{seznamzdroju}
+  \polozkazdroje{L1}{Karel Čermák: Hardware -- vyřešené otázky k maturitě. SPŠE, ročník 2023, 183 stran. Citováno podle tištěného čísla strany.}{\cesta{loot/Hardware/HW2/1 HW - pdf ver5.pdf}}
+  \polozkazdroje{L2}{Základní desky (čipová sada, BIOS, interní a externí sběrnice). Výpisky, 2 strany.}{\cesta{loot/Hardware/HW3/22 Základní desky.pdf}}
+  \polozkazdroje{L3}{Paměti (typy, struktura, parametry, cache). Výpisky, 1 strana.}{\cesta{loot/Hardware/HW3/23 Paměti.pdf}}
+  \polozkazdroje{L4}{Procesory (struktura, optimalizace, instrukční sady). Výpisky, 2 strany.}{\cesta{loot/Hardware/HW3/21 Procesory.pdf}}
+  \polozkazdroje{L5}{Hardware -- základní deska, CPU.}{\cesta{loot/Sítě/site/hw/hardware_zakladni_deska_cpu.md}}
+  \polozkazdroje{L6}{Hardware -- stavba PC, periferní zařízení.}{\cesta{loot/Sítě/site/hw/hardware_stavba_pc_periferni_zarizeni.md}}
+  \polozkazdroje{L7}{Hardware -- HDD, SSD, M.2, operační paměť, přenositelná média.}{\cesta{loot/Sítě/site/hw/hardware_hdd_ssd_m2_operacni_pamet_prenositelna_media.md}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu (ověřeno 5.\,12.\,2026)}
+\begin{seznamzdroju}
+  \polozkazdroje{W1}{Microsoft Learn: Secure boot.}{\url{https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot}}
+  \polozkazdroje{W2}{Microsoft Learn: Windows and GPT FAQ.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-and-gpt-faq}}
+  \polozkazdroje{W3}{Microsoft: Windows 11 Specs and System Requirements.}{\url{https://www.microsoft.com/en-us/windows/windows-11-specifications}}
+  \polozkazdroje{W4}{Wikipedia (en): Socket AM5.}{\url{https://en.wikipedia.org/wiki/Socket_AM5}}
+  \polozkazdroje{W5}{Wikipedia (en): LGA 1851.}{\url{https://en.wikipedia.org/wiki/LGA_1851}}
+  \polozkazdroje{W6}{Wikipedia (en): PCI Express.}{\url{https://en.wikipedia.org/wiki/PCI_Express}}
+  \polozkazdroje{W7}{Wikipedia (en): UEFI.}{\url{https://en.wikipedia.org/wiki/UEFI}}
+  \polozkazdroje{W8}{Intel: Intel XMP (Extreme Memory Profile) RAM Overclocking.}{\url{https://www.intel.com/content/www/us/en/gaming/extreme-memory-profile-xmp.html}}
+  \polozkazdroje{W9}{Wikipedia (en): BIOS.}{\url{https://en.wikipedia.org/wiki/BIOS}}
+\end{seznamzdroju}
+
+
+\end{document}

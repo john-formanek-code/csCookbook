@@ -1,0 +1,9 @@
+Instructions
+
+1/ vstupní textový soubor obsahuje na každém řádku souřadnice bodů v rovině. Napiš program, který vypočte vzdálenost bodu od počátku souřadnic (pomocí výpočtu!), zapíše to do výstupního souboru. Najdi a vypiš nejvzdálenější bod.
+
+2/ Napiš program, který bude zároveň házet třemi kostkami na člověče nezlob se. Program provede celkem 1000 takových hodů. Sečte hodnoty tří kostek a bude sledovat četnost těchto součtů. Vypište kolikrát padl součet 3,4, 5, … 18. Vypište, který součet padl nejčastěji (je-li jich víc, vypiš všechny).
+
+
+
+3/  vypočti kořen rovnice Newtonovou metodou, 2x = -4x+3, přesnost 0,0001. Kolik potřebuje průchodů pro startovací body: 4,88, 500, -500,-40.

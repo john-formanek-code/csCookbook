@@ -1,0 +1,12 @@
+Instructions
+Vyber si 3 z následujících příkladů a naprogramuj je:
+
+1/ Každý rok 1.1. budeš na spořící účet vkládat 10.000Kč, úrok je 2,5%p.a. Za kolik let budeš mít na účtu víc než 1.234.567Kč? Nasimuluj pomocí programu průběh úrokování.
+
+2/ Vyděl 1/7 na 500 desetinných míst, výsledek vypiš. Nápověda: naprogramuj postup písemného dělení
+
+3/ Vypiš všechny symetrická 3ciferná čísla, Např: 565,848,333,101
+
+4/ je-li číslo liché vynásob jej 3 a přičti 1, je-li sudé vyděl jej 2. Dělej to tak dlouho dokud nevyjde1. Např: 122, 61, 184, 92, 46, 23, 70, 35, 106, 53, 160, 80, 40, 20, 10, 5, 16, 8, 4, 2, 1
+
+5/ vygeneruj a vypiš náhodné datum z roku 2025, Např: 27.11.2025, Nápověda prvně si vygeneruj měsíc a podle toho následně den.

@@ -1,0 +1,5 @@
+Instructions
+1/ vygeneruj 100 int čísel v rozmezí -5000...5000 a  vlož je na zásobník.
+Odeber dvě čísla ze zásobníku a sečti je a výsledek vlož zpátky na zásobník. Tím se počet čísel sníží o jedna. Postupuj tak dlouho dokud není zásobník prázdný, celkový součet vypiš.
+
+2/ vygeneruj 100 čísel v rozmezí -5000...5000 do pole. Napiš program, který vypíše třetí(druhé) největší číslo.

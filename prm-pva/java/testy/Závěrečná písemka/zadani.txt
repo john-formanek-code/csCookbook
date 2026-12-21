@@ -1,0 +1,9 @@
+Instructions
+Vyber si jeden z následujících příkladů
+1/ rotuj znaky v řetězci "ABCDE" -> "EABCD" atd. vypiš všechny řetězce
+2/ pokládej vedle sebe čísla takto: 012345678910111213141516 ... 979899100101102103 ...998999100010011002 ... Pozice číslujeme od 0, jaké číslo je na pozici 1milion (pro výpis použuj metodu charAt(1_000_000))
+
+ Vyber si dva z následujících příkladů
+3/ vypiš prvních 10 členů posloupnosti: novy = -2* stary + 3, první člen je 3
+4/ vypiš všechny možnosti nákupu přesně za 206 Kč zboží¨: Houska za 11Kč a žvýkačka za 5Kč
+5/ Vygeneruj pole 1000 intů v rozmezí -500 až 500, vypiš kde leží min a kolik je, kde leží max a kolik je. (je-li duplicita, stačí jeden libovolný výskyt)

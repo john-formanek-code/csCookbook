@@ -28,7 +28,8 @@ function addFavorite(weapon, skin, wrap) {
     return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
         const store = tx.objectStore(STORE_NAME);
-
+        
+        // changed
         const favorite = {
             weapon,
             skin,

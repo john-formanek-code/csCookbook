@@ -1,0 +1,29 @@
+- Tohle je práce s OS
+# Include
+- Informace o operačním systému
+	- Verze OS
+		- > C:> ver
+	- Domena
+		- > C:\> systeminfo | findstr /i "domain"
+	- Skupina, uživatelé
+		- C:> net user
+		- ComputerManagement > System Tools > Local Users and Groups
+	- Licencovaný nebo ne
+		- C:>slmgr /dli
+	- Drivery
+	- Kde najdu web pro drivery
+	- Startup apps
+		- C:>wmic startup
+	- Nastavení registru(Regedit)
+	- Aktualizace
+- Vytvoření uživatele
+	- C:> net user {jmeno} {heslo} /add
+- Správa disků
+---
+## GUI/TUI
+- Práce s soubory a složkami
+	- Relativní absolutní cesta
+- CMD :LiArrowBigRight: 
+	- Prompt
+	- Nápověda
+	- Nápověda příkazu

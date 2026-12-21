@@ -1,0 +1,11 @@
+\babel@toc {czech}{}\relax 
+\contentsline {chapter}{\numberline {1}Základní deska PC, CPU, RAM, BIOS, Setup}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Základní deska a orientace na ní}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Sběrnice na základní desce}{6}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Zařízení integrovaná na základní desce}{11}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Procesor a patice}{12}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Operační paměť a její sloty}{15}{section.1.5}%
+\contentsline {section}{\numberline {1.6}BIOS vs.\ (U)EFI}{21}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Setup}{23}{section.1.7}%
+\contentsline {chapter}{Zdroje}{26}{chapter*.37}%
+\contentsfinish 

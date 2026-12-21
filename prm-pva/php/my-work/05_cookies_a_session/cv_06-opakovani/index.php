@@ -44,7 +44,7 @@
 
             <br>
             <input type="submit" value="Vypocitat">
-            <button type="submit" name="reset" value="1" formnovalidate>Reset</button>
+            <input type="submit" name="reset" value="Reset"> 
         </form>
 
         <?php

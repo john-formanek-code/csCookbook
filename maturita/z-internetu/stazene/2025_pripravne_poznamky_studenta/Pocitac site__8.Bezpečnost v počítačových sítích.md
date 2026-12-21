@@ -1,0 +1,84 @@
+- Security :LiCross: Safety 
+	- Security - Útok z venku
+	- Safety - Útok ze vnitř
+# Nebezpečí na síťích
+- Ukrást data
+	- Útočník
+	- Selhání HW
+- Omezit přístup ke službě
+	- Omezit
+	- Zatěžovat
+	- Shodit
+# Bezpečnost v síťi
+- Nepovolit fyzický přístup k HW
+	- Mříže
+	- Zamknutý rack
+- Vypnout porty, který se nepoužívají
+- Oddělení provozu od sebe
+	- <font color="#ffff00">Rozdělit síť na víc síťí</font>
+		- Fyzicky nebo pomocí VLAN
+	- Menší zatížení jednotlivých síťí
+	- Zamezí odposlechů nechtěných dat
+	- Nechceme třeba IP kamery dostupné po normální síťi 
+- Datacentra 
+	- Více datacenter Geograficky od sebe
+	- Musí se řešit riziko požáru
+- Firewall
+	- Minimálně mezi poskytovatelem internetu a hlavním switchem
+	- Firewall v síťi pro ochranu před útoku z vevnitř
+	- Nejlepší firewall jsou šťípačky, protože se nejde pak připojit vůbec
+	- Ideálně mít SW i HW firewall
+	- Stavové firewally
+		- Jsou schopni trackovat datové toky a zjistit, že pakety patří k sobě
+	- Personal Firewall(Software)
+		- Služba, která běží na počítači
+			- Dá se to obejít, ale není to jednoduché
+		- Windows Firewall
+		- Může vědět, která apliace posílá. To nemůže dělat HW firewall
+	- Hardware Firewall
+		- Krabička
+		- Optimálně mít více firewallů a od jiných výrobců
+- Internet Gateway
+	- Proxy server
+		- Transparentní :LiCross: Netransparentní
+	- Lze kontrolovat úplně vše
+	- Upravovat obsah atd..
+- Access Control List
+- Port Security
+- Authentizace a Autorizace
+- NAT
+	- Svět nevidí na koncové počítače
+	- Není to bezpečnostní opatření
+- IDS
+	- Intrusion Detection System
+	- Systém, který zjišťuje pokusy o průnik do sítě
+	- Hledá známe patterny, které jsou běžné pro útoky na síť
+	- Hledá anomálie na síťi
+	- Samo o sobě to není schopné zaříznout tok
+		- Může to poslat scipt na firewall
+- IPS
+	- Intrusion Prevention System
+	- IDS, které může zaříznout datový tok
+# Utoky
+- DDOS
+	- Distributed Denial of Service
+	- Nedá se proti tomu skoro brátit
+		- Jediná obrane je mít lepší železo než útočníci
+# Bezpečnost na server
+- Počítač na síťi
+- t a URE rate of 1 in 12.5TB, **statistic**UPS
+- U počítače odchází 
+	- Disky
+		- RAID
+	- Zdroje
+		- 2 Zdroje
+			- Dají se měnit z runtime
+			- Každý na jiné fázi
+	- Ventilátory
+		- Musí se prostě vyměnit
+- Vysoká dostupnost
+	- Více serverů dělá to stejné
+	- Při výpadku jednoho serveru přebere všechnu práci ten druhý
+- Redundantní switche
+	- 2 Servery jsou propojeny více switchi, který se na vzájem kontrolují
+	- Při výpadku jenoho přebere všechnu funkci ten druhý

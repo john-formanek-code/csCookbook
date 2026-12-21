@@ -1,4 +1,4 @@
-// registrace sw
+// registrace sw - default
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js")
@@ -20,15 +20,16 @@ function updateView() {
 
     //slepime nazev obrazku, napr. BR+Skin+Wrap.png
     let imgName = weapon;
-    if(weapon !== "Empty") {
-        if(skin) imgName += "+Skin";
+    if(weapon !== "Empty") { // pokračuji poutze kdyz s vybral 
+        if(skin) imgName += "+Skin"; //if (skin === true){imgName = imgName + "+Skin";}
         if(wrap) imgName += "+Wrap";
     }
 
+    // nová vlasnostnost src
     document.getElementById("weaponImg").src = "imgB/" + imgName + ".png";
     document.getElementById("weaponImg").alt = imgName;
 }
-
+// async protože ukladani do IndexedDB je async a my chceme vědet zda operace uspěla
 async function saveFavorite() {
     const weapon = document.getElementById("weaponSelect").value;
     const skin = document.getElementById("skinCheck").checked;
@@ -36,7 +37,7 @@ async function saveFavorite() {
 
     if(weapon === "Empty") {
         alert("Nejdriv vyber zbran nebo si vyberu ja");
-        return;
+        return; // ukončuje aktualni funkci, pokud je empty necheme aby pokraovala
     }
 
     try {
@@ -57,20 +58,24 @@ window.onload = async function() {
     document.getElementById("saveBtn").addEventListener("click", saveFavorite);
 
     //zkusime nacist konfiguraci z URL
-    const paramsFromURL = new URLSearchParams(window.location.search);
-    const weaponFromURL = paramsFromURL.get("weapon");
-    const skinFromURL = paramsFromURL.get("skin");
+    const paramsFromURL = new URLSearchParams(window.location.search); // objekt ze ktereho se daji cist jednotlive parametry - index.html?weapon=BR&skin=true&wrap=false
+    const weaponFromURL = paramsFromURL.get("weapon"); //"BR"
+    const skinFromURL = paramsFromURL.get("skin"); //"true" - string!
     const wrapFromURL = paramsFromURL.get("wrap");
 
     if(weaponFromURL !== null) {
-        document.getElementById("weaponSelect").value = weaponFromURL;
+        document.getElementById("weaponSelect").value = weaponFromURL; //pokud weaponFromURL obsahuje BR nasatvime v HTML selectu hodnotu BR
     }
     if(skinFromURL !== null) {
-        document.getElementById("skinCheck").checked = skinFromURL === "true";
-    }
+        document.getElementById("skinCheck").checked = skinFromURL === "true"; // z url string - potrebuji boolen
+    }   
+
     if(wrapFromURL !== null) {
         document.getElementById("wrapCheck").checked = wrapFromURL === "true";
     }
+    //"true"	"true" === "true"	true
+    //"false"	"false" === "true"	false
+    //"abc"	"abc" === "true"	false
 
     updateView();
 };

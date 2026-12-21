@@ -1,0 +1,11 @@
+Příklad na čtvrtek 2
+Due April 10, 2025 10:00 AM•Multiple submissions allowed
+Instructions
+Vezměte si Copilota AI a nechte si vygenerovat 3 různé jednoduché programy  v jazyce Java.
+Např: hledej prvočísla od 1-100,
+ověření, že číslo 1997 je prvočíslo
+vygeneruj náhodnou vzestupnou poslopnost 50ti čísel
+kolik bonbónů za 3Kč a kolik koblih za 7Kč si můžeš koupit za 184, abys utratil všechny peníze
+apod
+
+Programy překopíruj do Visual Studia Code a zprovozni je, a odevzdej.

@@ -1,0 +1,125 @@
+% 1.2 Sběrnice na MB
+\section{Sběrnice na základní desce}\label{sec:01-sbernice}
+
+\otazka{Co je sběrnice?}{„Sběrnice (bus) je skupina signálových vodičů.“ Má za účel zajistit přenos dat a řídicích povelů mezi dvěma a více elektronickými zařízeními. Přenos dat se řídí stanoveným protokolem \zdroj{P05}{2}.}
+
+\otazka{K čemu slouží sběrnice na základní desce?}{Pro připojení různých zařízení k základní desce. Deska může obsahovat různé druhy sběrnic podle toho, co je možné do ní připojit \zdroj{P05}{3}.}
+
+\otazka{Jak se sběrnice dělí?}{Podle více hledisek:
+\begin{itemize}
+  \item \textbf{sériové a paralelní} \zdroj{P05}{4}: sériová posílá data bit za bitem, paralelní více bitů najednou \zdroj{L1}{70};
+  \item podle směru: \textbf{jednosměrná}, \textbf{poloduplexní} (half duplex, v jednu chvíli jen jedním směrem), \textbf{plně duplexní} (full duplex, současně oběma směry) \zdroj{L1}{70};
+  \item \textbf{synchronní} (s hodinovým signálem CLK, většinou paralelní) a \textbf{asynchronní} (bez CLK, s kódováním, většinou sériové) \zdroj{L1}{70}.
+\end{itemize}}
+
+\otazka{Jaké vodiče má sběrnice?}{Řídicí, adresové, datové \zdroj{P05}{4}. Adresové určují, \emph{kam} se zapisuje nebo odkud čte; datové nesou samotná data; řídicí říkají, \emph{co} se má stát (čtení, zápis, takt).}
+
+\otazka{Jaké jsou parametry sběrnice a jak se počítá propustnost?}{Šířka přenosu a maximální frekvence \zdroj{P05}{4}. Propustnost = (šířka × frekvence) / 8 \zdroj{L1}{74}. Příklad: PCI 32 bitů × 33,33 MHz / 8 = 133 MB/s \zdroj{P05}{14}. Osmi se dělí, protože 8 bitů = 1 bajt.}
+
+\otazka{Seřaď sběrnice chronologicky.}{ISA \(\rightarrow\) EISA \(\rightarrow\) VESA Local Bus \(\rightarrow\) PCI \(\rightarrow\) PCI-X / AGP \(\rightarrow\) PCI Express \zdrojo{VP}{odd.~01b}. Všechny až na PCI-E jsou paralelní, half duplex a synchronní \zdroj{L1}{73}.}
+
+\otazka{Co je ISA?}{Industry Standard Architecture: sběrnice pro rozšiřující karty, kterou vyvinula firma IBM v roce 1981. Adresová část měla šířku až 24 bitů a adresovala až 16 MB paměti, datová část 16 bitů. Frekvence 4,77 až 16 MHz. Byla úspěšná a dlouho používaná, dnes je minulostí \zdroj{P05}{5}. Je rozšířením 8bitové PC Bus \zdroj{L1}{73}.}
+
+\obr[0.42\textwidth]{01/isa-sloty}{Sloty ISA: dlouhé černé sloty, delší 16bitová část má dva díly konektoru.}{\zdroj{P05}{6}}
+
+\otazka{Co je EISA?}{Extended ISA: kompatibilní rozšíření ISA na 32 datových a 32 adresních bitů. Fyzicky jde o přidání druhého konektoru do řady, do slotu lze vložit ISA i EISA karty. Vytvořilo ji sdružení Gang of Nine (Compaq, HP, NEC aj.) \zdroj{P05}{7}. Prezentace uvádí takt 33 MHz \zdroj{P05}{7}, L1 8 MHz \zdroj{L1}{73}; kvůli kompatibilitě s ISA běžela na nízkém taktu. Souběžně existovala MCA od IBM, nerozšířila se kvůli nekompatibilitě \zdroj{L1}{73}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.44\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/eisa-sloty}\caption{sloty EISA}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.44\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/eisa-karta}\caption{kontakty karty ISA a EISA}
+  \end{subfigure}
+  \caption{(a) Hnědé sloty EISA mezi černými ISA. (b) Karta EISA má pod řadou kontaktů ISA ještě druhou, hlubší řadu; karta ISA zasáhne jen do horní. \textcolor{citace}{\zdroj{P05}{8}}}
+\end{figure}
+
+\otazka{Co je VESA Local Bus?}{Video Electronics Standards Association Bus, nejoblíbenější lokální sběrnice v letech 1992--1994. Hlavním úkolem bylo zkvalitnění slotu pro grafické karty \zdroj{P05}{9}. Nabízí přímý přístup do paměti (DMA) rychlostí procesoru, v plné šířce sběrnice čipu 486 (32 bitů), propustnost 128--132 MB/s \zdroj{P05}{10}. Byla vázaná na procesor 486, proto ji s Pentiem nahradila PCI.}
+
+\obr[0.32\textwidth]{01/vesa-deska}{Deska 486 se sloty VL-Bus: černý slot ISA prodloužený hnědým konektorem (šipky).}{\zdroj{P05}{11}}
+
+\otazka{Co je PCI?}{Peripheral Component Interconnect: sběrnice pro připojení periferií od firmy Intel z roku 1993. Paralelní přenos dat (32 nebo 64 bitů), orientovaná na přenos zpráv, umožňuje sdílení přerušení \zdroj{P05}{12}. Od zbytku systému je oddělena PCI mosty, takže není omezena na platformu PC. Standard PnP (Plug and Play) je zakomponován přímo do PCI; od Windows 95 je podpora PnP v OS \zdroj{P05}{13}.
+\begin{itemize}
+  \item běžné PC: 32 bitů, 33,33 MHz, 133 MB/s;
+  \item výkonné stanice a servery: 64 bitů, 66 MHz, 266 nebo 533 MB/s \zdroj{P05}{14}.
+\end{itemize}}
+
+\otazka{Umožňuje Plug and Play připojení karty za běhu?}{Ne, to je častá chyba. Kartu PnP vložíš do \emph{vypnutého} počítače a počítač ji automaticky rozpozná a nakonfiguruje (IRQ, DMA, adresy), aby nedošlo ke konfliktu; OS vyhledá ovladače. Dříve se karta musela nastavit ručně \zdroj{L1}{74}.}
+
+\otazka{Jak funguje klíčování PCI?}{Karty mají jeden nebo dva zářezy podle napětí. Karty 3,3 V mají zářez u přední strany (u konektorů), karty 5 V na druhé straně; univerzální karty mají oba zářezy \zdroj{P05}{21}. PCI 2.3 dovoluje 3,3 V a univerzální klíčování, PCI 3.0 už 5 V úplně odstranila \zdroj{P05}{15}.}
+
+\obr[0.55\textwidth]{01/pci-klicovani}{Klíčování: poloha přepážky ve slotu 5 V a 3,3 V je na opačných koncích, 64bitové sloty jsou delší; 32bitová karta jde i do 64bitového slotu.}{\zdroj{P05}{22}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.40\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pci-univerzalni-karta}\caption{univerzální karta \zdroj{P05}{23}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.25\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pci-32-sloty}\caption{32bit PCI \zdroj{P05}{24}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.25\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pcix-64-sloty}\caption{64bit PCI-X \zdroj{P05}{24}}
+  \end{subfigure}
+  \caption{(a) Univerzální karta má oba zářezy (šipky). (b) Bílé sloty PCI. (c) Delší sloty PCI-X na serverové desce.}
+\end{figure}
+
+\otazka{Co je PCI-X?}{PCI eXtended, vytvořily ji v roce 1998 IBM, HP a Compaq. Je zpětně kompatibilní s PCI, zdvojnásobuje šířku na 64 bitů a zvyšuje frekvenci na 133 MHz (PCI-X 2.0 až 533 MHz, 2035 MB/s) \zdroj{P05}{16}. Na sběrnici jde použít PCI i PCI-X karty, rychlost ale určuje nejpomalejší karta. Nerozšířila se; nástupcem PCI je až PCI-Express \zdroj{P05}{17}. Paralelně už dál nešlo: nejde zvýšit frekvenci ani počet bitů kvůli rušení a přeslechům, je nutné ECC \zdroj{L1}{74}.}
+
+\otazka{Co je AGP?}{Accelerated Graphics Port: specializovaný slot pro grafické karty, rychlejší než PCI; představil ho Intel v roce 1997 \zdroj{P05}{25}. Je to spoj typu point-to-point pro grafické adaptéry s důrazem na vysokou rychlost a malou latenci \zdroj{P05}{26}. Vznikl úpravou PCI, hlavní úpravou bylo odstranění arbitrážního obvodu \zdroj{P05}{27}.
+\begin{itemize}
+  \item AGP 1×: 266 MB/s, 3,3 V; AGP 2×: 533 MB/s, 3,3 V;
+  \item AGP 4×: 1066 MB/s, 1,5 V; AGP 8×: 2133 MB/s, 1,5 V \zdroj{P05}{28--31}.
+\end{itemize}}
+
+\otazka{Proč AGP (a PCIe) není sběrnice v pravém slova smyslu?}{Lze k němu připojit pouze jedno zařízení; vznikl dvoubodový spoj kontroler na desce -- karta \zdroj{P05}{26--27}. Totéž platí pro PCIe \zdroj{P05}{34}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/agp-klicovani}\caption{klíčování AGP}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/agp-slot-a}\caption{AGP vedle PCI}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/agp-slot-b}\caption{slot AGP}
+  \end{subfigure}
+  \caption{(a) Zářezy karty a tvary slotů pro 3,3 V, 1,5 V a univerzální. (b) Hnědý AGP je posunutý dál od zadní hrany než bílé PCI. (c) Slot AGP. \textcolor{citace}{\zdroj{P05}{32}}}
+\end{figure}
+
+\otazka{Co je PCI Express?}{Standard sběrnice vytvořený jako náhrada za PCI, PCI-X a AGP firmami Intel, Dell, IBM a HP. Komunikuje sériově pomocí paketů; to umožnilo dále zvyšovat frekvenci, protože paralelní komunikace nezvládá vyšší frekvence kvůli problémům se synchronizací \zdroj{P05}{33}. Jde o dvoubodový spoj \zdroj{P05}{34}. Je sériová a jako jediná plně duplexní; novým standardem se stala v roce 2004 \zdroj{L1}{74}.}
+
+\otazka{Co znamená x1, x4, x8, x16 a co se kam zapojuje?}{Počet linek. x1, x4, x8: síťové karty, zvukové karty, modemy, TV karty, řadiče; x16: téměř výhradně grafické karty \zdroj{P05}{34}. Do PCIe lze zapojit i SSD (M.2) \zdroj{L2}{1}. Kratší kartu lze zasunout i do delšího slotu.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pcie-x1-tv}\caption{x1 TV karta}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pcie-x4-ssd}\caption{x4 SSD}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pcie-x8-raid}\caption{x8 RAID řadič}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/pcie-x16-gpu}\caption{x16 grafika}
+  \end{subfigure}
+  \caption{Karty PCIe: čím víc linek, tím delší kontaktní hrana. \textcolor{citace}{\zdroj{P05}{35--38}}}
+\end{figure}
+
+\obr[0.42\textwidth]{01/pcie-sloty}{Sloty PCIe: dlouhé x16 se západkou na konci, mezi nimi krátký x1; uprostřed baterie.}{\zdroj{P05}{47}}
+
+\otazka{Jak je linka PCIe zapojená a proč x16 není paralelní?}{Základní modul x1 obsahuje dva symetrické páry vodičů, jeden pro vysílání (Tx) a jeden pro příjem (Rx). Vyšší násobky vznikají vedením více těchto kanálů vedle sebe, každý ale komunikuje v jiných časech, proto to není paralelní komunikace \zdroj{L1}{74--75}.}
+
+\otazka{Jaké jsou verze PCIe a jejich rychlost?}{Každá verze zdvojnásobí rychlost a je zpětně kompatibilní \zdroj{P05}{42, 45}.
+\begin{itemize}
+  \item PCIe 1.0: x1 250 MB/s, x16 4 GB/s (jedním směrem);
+  \item PCIe 2.0: x1 500 MB/s, x16 8 GB/s;
+  \item PCIe 3.0: x1 1 GB/s, x16 16 GB/s;
+  \item PCIe 4.0 (2017): x1 2 GB/s, x16 32 GB/s; AMD X570 a Ryzen 3000;
+  \item PCIe 5.0 (2019): x1 4 GB/s, x16 64 GB/s; nejdřív servery, dnes Intel Z690 \zdroj{P05}{39--46}\zdroj{P06}{66}.
+\end{itemize}
+Novější PCIe 6.0 (2022) a 7.0 (2025) \zdroj{W6}{}.}
+
+\otazka{Proč se přešlo z paralelní na sériovou komunikaci?}{U paralelní sběrnice musí všechny bity dorazit současně; při vyšší frekvenci vzniká rušení a přeslechy a nejde to synchronizovat \zdroj{P05}{33}\zdroj{L1}{74}. Sériová linka nic synchronizovat nemusí, jede na gigahertzech, a když je potřeba víc rychlosti, přidají se linky. Navíc je point-to-point: každý slot má vlastní linky, karty se nedělí o jednu sběrnici.}
+
+\otazka{Jaké další spoje jsou na desce?}{DMI (Direct Media Interface) propojuje u Intelu procesor a čipovou sadu, AMD používá PCIe \zdroj{L2}{1}; dříve FSB, QPI, HyperTransport. Externí sběrnice (USB, FireWire, Thunderbolt) patří do otázky 2.}

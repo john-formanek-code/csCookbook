@@ -1,0 +1,20 @@
+1.  Míchání barev na 3 posuvnících v modulu RGB, mění se barva těla formuláře.
+2.  Zjišťování jestli je číslo sudé nebo liché, kadné nebo záporné, prvočíslo, dělitelné zadaným číslem a ciferný součet čísla.
+3.  Na posuvníku navolíme 0-10 a spustíme jedním ze 4 cyklů.
+4.  Počítá cenu z počtu kusů, ceny za kus a DPH.
+5.  Ze 3 zadaných kořenů, spočítá kvadratickou rovnici.
+6.  10 prvkové pole, uživatel vyplní hodnoty a program je následně seřadí.
+7.  Vytvoří tabulku, v případě že již existuje nám nabídne jestli ji chceme přepsat.
+8.  Na sebe navazující tlačítka.
+9.  Otevření formuláře, zavření formuláře, zavření databáze.
+10. Výpočet povrch a objem kvádru, krychle, koule.
+11. Vypočte roky,týdny a dny, diskriminant, průměr ze zadaných.
+12. Matice, uživatel zadá počet řádků a sloupců a ručně zadá hodnoty.
+13. Vytvoření dvou matic, náhodně generované, sčítání, násobení, dělení.
+14. Převede zadané jednotky času na jiné zadané.
+15. Kalkulačka
+16. 
+17. Počet znaků ve větě a četnost znaku.
+18. Převod měn.
+19. Počítání komplexních čísel.
+20. Hledání maxima z 10 zadaných čísel.

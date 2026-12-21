@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.Slider?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefHeight="380.0" prefWidth="420.0" spacing="15.0" styleClass="okno" stylesheets="@rgb.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="app.RgbController">
+   <children>
+
+      <!-- pole, kde je vidět výsledná barva -->
+      <Pane fx:id="pln_barva" maxWidth="340.0" prefHeight="150.0" styleClass="pole" />
+
+      <Label fx:id="lbl_rgb" styleClass="rgb" text="rgb(0, 0, 0)" />
+
+      <!-- tři stavy: RED / GREEN / BLUE -->
+      <HBox alignment="CENTER" spacing="20.0">
+         <children>
+            <RadioButton fx:id="rb_red" selected="true" styleClass="volba" text="RED">
+               <toggleGroup>
+                  <ToggleGroup fx:id="tg_barva" />
+               </toggleGroup>
+            </RadioButton>
+            <RadioButton fx:id="rb_green" styleClass="volba" text="GREEN" toggleGroup="$tg_barva" />
+            <RadioButton fx:id="rb_blue" styleClass="volba" text="BLUE" toggleGroup="$tg_barva" />
+         </children>
+      </HBox>
+
+      <!-- slider 0-255 pro vybranou barvu -->
+      <HBox alignment="CENTER" spacing="12.0">
+         <children>
+            <Slider fx:id="sld_hodnota" blockIncrement="1.0" max="255.0" prefWidth="280.0" styleClass="cervena" />
+            <Label fx:id="lbl_hodnota" prefWidth="35.0" styleClass="hodnota" text="0" />
+         </children>
+      </HBox>
+
+   </children>
+</VBox>
