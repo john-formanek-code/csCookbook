@@ -1,0 +1,99 @@
+% Ústní odpověď na celou otázku 11. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:11-ustni}
+
+\subsection*{Vlastnosti systému, požadavky a licence}
+
+Windows je operační systém od Microsoftu. Operační systém je \pojem{základní programové vybavení}, které se po startu zavede do operační paměti a zprostředkovává komunikaci mezi uživatelem a technickým vybavením počítače.
+
+Je \pojem{víceúlohový}, takže v něm běží víc programů současně. Používá \pojem{preemptivní multitasking}, to znamená, že o přidělení procesoru rozhoduje systém, ne programy samy. Když tedy jeden program zamrzne, ostatní běží dál.
+
+Je také \pojem{víceuživatelský}. Na jednom počítači může mít účet víc lidí a každý má svoje nastavení a svoje data. Ovládá se hlavně v grafickém prostředí, ale má i příkazový řádek.
+
+Před instalací ověřím, jestli na systém počítač stačí. \pojem{Minimální požadavky} říkají, s čím jde systém vůbec nainstalovat, \pojem{doporučené}, s čím se dá normálně pracovat. Windows 11 chce aspoň 4 gigabajty operační paměti a 64 gigabajtů na disku. Na kancelářskou práci je ale rozumné mít paměti víc. Když totiž dojde, systém odkládá data na disk, a ten je mnohem pomalejší.
+
+Procesor musí být \pojem{64bitový}. Starší 32bitový systém umí využít nejvýš 4 gigabajty paměti, 64bitový mnohem víc, a Windows 11 už v 32bitové verzi vůbec neexistuje.
+
+Potřebuje taky firmware \pojem{UEFI} se Secure Bootem. To je ochrana, která při startu pustí jen podepsaný zavaděč, tedy program, který načítá systém. A nakonec čip \pojem{TPM}, který bezpečně uchovává šifrovací klíče. Právě kvůli tomu nejde Windows 11 oficiálně nainstalovat na řadu starších počítačů. Zůstat u Windows 10 ale není dobré řešení, protože jim skončila podpora a běžně už nedostávají opravy zabezpečení.
+
+Vybírám taky \pojem{edici}. Home je pro domácnost a nejde připojit do domény, tedy do firemní sítě se společnými účty. Pro to umí a přidává třeba šifrování disku. Do firmy proto patří edice Pro.
+
+Aby šel systém používat legálně, je potřeba \pojem{licence}, tedy právo program používat. \pojem{OEM} licence se prodává s novým počítačem a zůstává s ním svázaná. \pojem{Retail} se kupuje samostatně a jde přenést na jiný počítač. \pojem{Volume}, česky multilicence, je pro firmy a školy, kde se jednou smlouvou pokryje hodně počítačů.
+
+\pojem{Aktivace} potom spojí licenci s konkrétním hardwarem, aby se nedala použít na víc počítačích najednou. Proto se může ztratit, když vyměním základní desku. Pro systém je to jiný počítač.
+
+\subsection*{Kontrola instalace a konfigurace, registry}
+
+Po instalaci zkontroluju, jestli je všechno v pořádku. Příkazem \pojem{winver} ověřím verzi systému a v Nastavení to, jestli je aktivovaný.
+
+Pak otevřu \pojem{Správce zařízení}, kde vidím veškerý hardware. Vykřičník u zařízení znamená, že nefunguje správně. Často mu chybí \pojem{ovladač}, tedy program, přes který systém s hardwarem komunikuje. Ovladač najde \pojem{Windows Update}, nebo ho stáhnu od výrobce.
+
+Windows Update přináší hlavně bezpečnostní opravy, takže nechám nainstalovat všechny. Pozastavit je jde jen na omezenou dobu, a má to důvod. Jakmile oprava vyjde, útočníci z ní poznají, kde je v neopravených počítačích chyba.
+
+Potom nastavím název počítače, síť a účty, doinstaluju potřebné programy a zapnu zálohování. Je praktické mít data odděleně od systému, třeba na jiném oddílu disku. Když se pak systém musí přeinstalovat, data zůstanou.
+
+Když se systém chová divně, zkontroluju jeho soubory. Příkaz \pojem{sfc /scannow} projde systémové soubory a poškozené nahradí správnou kopií. Pokud je poškozená i ta kopie, opravím ji nástrojem \pojem{DISM}, který si správné soubory stáhne z internetu.
+
+Na pozadí běží \pojem{služby}. Jsou to procesy, které se spustí při určité události, třeba při startu systému, a pracují bez okna, například tisk nebo antivirus. Služba může být spuštěná, zastavená, nebo pozastavená. \pojem{Interní} patří systému, \pojem{externí} přidala nějaká aplikace.
+
+Nastavení systému i většiny programů je uložené v \pojem{registrech}. Je to \pojem{hierarchická databáze}, tedy strom podobný složkám na disku. Místo složek má \pojem{klíče} a v nich \pojem{hodnoty}. Každá hodnota má název, typ a data. Typem je nejčastěji text nebo číslo, třeba nula a jednička jako vypínač. Registry nahradily textové soubory INI, které měl každý program zvlášť.
+
+Strom má pět základních větví a důležité jsou hlavně dvě. \pojem{HKEY LOCAL MACHINE} je nastavení celého počítače, tedy hardware, služby a programy pro všechny uživatele. \pojem{HKEY CURRENT USER} je nastavení právě přihlášeného uživatele, třeba vzhled plochy. Zbylé větve jsou \pojem{USERS} se všemi načtenými profily, \pojem{CLASSES ROOT}, kde je zapsané, který program otevře jakou příponu, a \pojem{CURRENT CONFIG} s hardwarovým profilem.
+
+Konkrétní příklad je klíč \pojem{Run}. Každá jeho hodnota je příkaz, který se spustí po přihlášení. Je v obou hlavních větvích: v jedné pro všechny, ve druhé jen pro mě. Používají ho běžné programy i viry, proto se tam díváme, když je počítač napadený.
+
+Registry upravuju editorem \pojem{regedit}. Dávám si pozor, protože změna se zapíše hned, bez ukládání, a chybný zásah může systém poškodit tak, že nenaběhne. Proto si klíč předem \pojem{exportuju} do souboru, ze kterého ho jde obnovit. A když jde stejná věc změnit v Nastavení, udělám to radši tam.
+
+\subsection*{Uživatelé, skupiny a oprávnění}
+
+\pojem{Uživatelský účet} určuje, kdo se přihlašuje a co smí dělat. Systém ho nepozná podle jména, ale podle jedinečného identifikátoru \pojem{SID}. Když proto účet smažu a založím znovu se stejným jménem, je to pro Windows někdo jiný a k původním souborům se nedostane.
+
+Podle oprávnění rozlišuju tři typy účtů. \pojem{Správce} může měnit celý systém, instalovat programy a spravovat ostatní účty. \pojem{Standardní uživatel} mění jen svoje nastavení a svoje soubory. \pojem{Host} je pro krátkodobý přístup. Vestavěné účty Administrator a Guest jsou z bezpečnostních důvodů vypnuté.
+
+Na běžnou práci je lepší standardní účet. Když si uživatel omylem spustí škodlivý program, má ten program jen jeho omezená práva a nemůže změnit celý systém.
+
+Účet může být \pojem{místní}, ten platí jen na jednom počítači. Nebo je to \pojem{účet Microsoft}, přes který se nastavení přenáší i na další zařízení. Ve firmě se používá \pojem{doménový} účet, který je uložený na serveru, a člověk se s ním přihlásí na kterémkoli počítači ve firmě.
+
+Aby se práva nemusela nastavovat každému zvlášť, uživatelé se sdružují do \pojem{skupin}. Hlavní jsou \pojem{Administrators}, \pojem{Users} a \pojem{Guests}. Když přijde nový člověk, stačí ho přidat do správné skupiny a práva dostane automaticky.
+
+Uživatele vytvořím v Nastavení, v konzoli \pojem{lusrmgr.msc}, která ale v edici Home není, nebo příkazem. Příkazový řádek na to musím spustit jako správce. Napíšu \pojem{net user}, jméno, heslo a lomítko add. Do skupiny ho pak přidám příkazem \pojem{net localgroup}, za který dám název skupiny, jméno a zase lomítko add.
+
+Při prvním přihlášení se vytvoří \pojem{profil}. Je to složka uživatele na disku C ve složce Users. Má v ní plochu, dokumenty a ve skryté složce \pojem{AppData} nastavení svých programů.
+
+\pojem{Oprávnění} určuje, co smí uživatel nebo skupina dělat s konkrétním souborem nebo složkou, třeba číst, měnit, nebo mít úplné řízení. Nastavuje se ve vlastnostech na kartě Zabezpečení a funguje jen na disku se souborovým systémem NTFS. Podsložky oprávnění \pojem{dědí}, oprávnění z více skupin se \pojem{sčítají} a odepření má přednost. Když mám třeba z jedné skupiny čtení a z druhé zápis, můžu soubor číst i měnit.
+
+S účty souvisí i \pojem{UAC}, řízení uživatelských účtů. I správce totiž běžně pracuje jen s právy standardního uživatele. Teprve když chce program měnit systém, obrazovka ztmavne a Windows se zeptá na souhlas. Škodlivý program tak nemůže systém změnit potichu.
+
+\subsection*{Příkazový řádek, soubory a skripty}
+
+\pojem{Příkazový řádek} je textové prostředí, ve kterém systém ovládám psaním příkazů. Otevřu ho klávesami Win a R a napíšu \pojem{cmd}. Příkaz má název, \pojem{parametry}, tedy s čím má pracovat, a \pojem{přepínače} s lomítkem, které mění jeho chování. Nápovědu ukáže lomítko s otazníkem.
+
+Hodí se, protože je rychlý, má malé nároky a hlavně jdou příkazy uložit do souboru a spouštět \pojem{automaticky}.
+
+Vždycky jsem v nějaké aktuální složce. \pojem{Absolutní cesta} začíná od kořene disku, třeba C, dvojtečka, Data. \pojem{Relativní cesta} vychází z aktuální pozice, kde jedna tečka znamená aktuální složku a dvě tečky nadřazenou.
+
+Příkazem \pojem{cd} složku změním, \pojem{dir} vypíše obsah, \pojem{md} složku vytvoří a \pojem{rd} ji smaže. Soubory kopíruju příkazem \pojem{copy}, přejmenuju \pojem{ren}, mažu \pojem{del} a text vypíšu příkazem \pojem{type}. Smazané soubory přitom nejdou do koše. Na celé složky je \pojem{xcopy} nebo \pojem{robocopy}, který se hodí na zálohu, protože při dalším spuštění přenese jen změněné soubory.
+
+Pro víc souborů najednou slouží \pojem{zástupné znaky}. Hvězdička nahradí víc povolených znaků, otazník jeden. Takže del, hvězdička, tečka tmp smaže ve složce všechny soubory s příponou tmp.
+
+Soubor má i \pojem{atributy}, tedy vlastnosti: jen pro čtení, skrytý, systémový a archivní. Mění je příkaz \pojem{attrib}.
+
+Výstup příkazu nemusí skončit jen na obrazovce. Znakem větší než ho \pojem{přesměruju} do souboru. Svislá čára, takzvaná \pojem{roura}, ho pošle rovnou do dalšího příkazu, třeba do findstr, který v něm vyhledá text.
+
+Pro síť znám hlavně \pojem{ipconfig}, který s přepínačem lomítko all podrobně ukáže všechna síťová rozhraní, a \pojem{ping}, kterým ověřím, jestli je jiný počítač dostupný.
+
+Když příkazy napíšu do textového souboru s příponou \pojem{bat}, vznikne \pojem{dávkový soubor}, tedy skript. Systém je provede jeden po druhém. Na začátek píšu \pojem{echo off} se zavináčem, aby se nevypisovaly samotné příkazy.
+
+Ve skriptu jsou \pojem{proměnné}. Vytvořím je příkazem \pojem{set} a hodnotu použiju tak, že jméno napíšu mezi procenta. Podmínka \pojem{if} rozhoduje, třeba jestli složka existuje. Cyklus \pojem{for} něco opakuje, například pro každý řádek souboru.
+
+Příklad z praxe: mám textový soubor se jmény celé třídy. Cyklus for ho čte řádek po řádku a pro každého žáka spustí net user. Místo ručního zakládání třiceti účtů spustím jeden skript, a protože dělá pokaždé totéž, nevzniknou překlepy.
+
+Dávkové soubory dnes postupně nahrazuje \pojem{PowerShell}. Jeho příkazy si nepředávají jen text, ale celé \pojem{objekty} s vlastnostmi, takže se s výsledky líp dál pracuje.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Když čas dochází, vynech edice Windows, příkazy sfc a DISM, klíč Run, atributy souborů a PowerShell.\par
+\textbf{Zdroje k odpovědi.}
+Vlastnosti, požadavky a licence: \zdrojo{P27}{úloha 14}, \zdrojo{VP3}{odd.~2.1, ZPV a požadavky na HW}, \zdroj{P25}{54}, \zdroj{W3}{}, \zdroj{W257}{}, \zdroj{W258}{}, \zdroj{W259}{}, \zdroj{W260}{}.
+Kontrola instalace: \zdroj{VP6}{}, \zdroj{W267}{}, \zdroj{W270}{}; služby \zdrojo{P27}{úlohy 36, 37}, \zdrojo{VP3}{odd.~2.2}.
+Registry: \zdrojo{W19}{ot.~11, s.~2--3}, \zdroj{W264}{}.
+Uživatelé: \zdrojo{P26}{cvičení 4, 6}, \zdrojo{VP3}{odd.~NTFS, 3.5, 3.8}, \zdroj{VP6}{}, \zdroj{L37}{}, \zdroj{W271}{}, \zdroj{W272}{}, \zdroj{W273}{}.
+Příkazový řádek a skripty: \zdrojo{VP3}{odd.~3.1--3.8}, \zdrojo{P27}{úlohy 3, 11, 18, 20, 21, 28, 35, 40, 45}, \zdroj{W278}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

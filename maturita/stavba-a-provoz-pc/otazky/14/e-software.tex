@@ -1,0 +1,55 @@
+% Podotázka e: Software pro virtualizaci technického vybavení a VM
+\section{Software pro virtualizaci}\label{sec:14-software}
+
+\otazka{Jakou aplikaci používáme pro tvorbu virtuálních počítačů?}{\pojem{VirtualBox} \zdrojo{P27}{úloha 41}. Ostatní programy, které se ve školním testu objevují, slouží k něčemu jinému \dopl:
+\begin{itemize}
+  \item \pojem{GParted}: rozdělení disku na oddíly;
+  \item \pojem{Rufus} a \pojem{YUMI}: vytvoření bootovacího USB flash disku;
+  \item \pojem{Clonezilla}: kopie a záloha celého disku.
+\end{itemize}}
+
+\otazka{Vyjmenuj software pro virtualizaci a rozděl ho.}{Podle typu hypervizoru \zdrojo{W20}{OS 6}\zdroj{W337}{}\dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{program} & \textbf{druh} & \textbf{typické použití} \\
+\midrule
+VirtualBox & typ 2 & výuka a zkoušení na běžném počítači \\
+VMware Workstation & typ 2 & vývoj a testování na běžném počítači \\
+VMware ESXi & typ 1 & servery velkých firem \\
+Hyper-V & typ 1 & firmy s Windows, je součástí Windows Serveru \\
+Proxmox VE & typ 1 a kontejnery & servery škol a menších firem, zdarma \\
+Docker & kontejnery & webové aplikace \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Co je VirtualBox a proč se hodí do školy?}{\pojem{Volně dostupný hypervizor typu 2.} Běží na Windows, Linuxu i macOS a uvnitř zvládne prakticky každý systém pro procesory x86 \zdroj{W366}{}.
+
+Nainstaluje se jako běžný program, takže počítač v učebně slouží dál i k jiné práci. Má grafické ovládání, snapshoty, klonování i různé síťové režimy. Ve cvičení se v něm připravují dva propojené počítače s Windows \zdrojo{P26}{cvičení 1} a také server s Proxmoxem \zdrojo{P26}{cvičení 8}.}
+
+\otazka{Co je Hyper-V a kde ho najdeš?}{\pojem{Hypervizor typu 1 od Microsoftu.} Ve Windows Serveru se přidává jako role, ve Windows edice Pro jako volitelná funkce \zdroj{W348}{}. V edici Home není \zdroj{W367}{}.
+
+Hodí se do firmy, která už Windows Server má, protože nic dalšího kupovat nemusí. Ve cvičení se v něm vytváří server a klient pro doménu \zdrojo{P26}{cvičení 11--12}.}
+
+\otazka{Co je Proxmox VE a jak se ovládá?}{\pojem{Hotový systém pro virtualizační server.} Je postavený na Linuxu Debian, instaluje se z ISO na prázdný počítač a spojuje dvě techniky \zdroj{W347}{}:
+\begin{itemize}
+  \item \pojem{virtuální počítače}, tlačítko \emph{Create VM}: zajišťuje je KVM, hypervizor zabudovaný přímo v jádru Linuxu;
+  \item \pojem{kontejnery}, tlačítko \emph{Create CT}: pro aplikace na Linuxu.
+\end{itemize}
+Ovládá se \pojem{webovým prohlížečem z jiného počítače}, na samotném serveru je jen textový výpis. Přihlašuje se uživatel \texttt{root} s heslem z instalace a obrazovka virtuálního počítače se otevře tlačítkem \emph{Console} \zdrojo{P26}{cvičení 8}.
+
+Pozor na stejnou zkratku: KVM (\emph{keyboard, video, mouse}) je i přepínač, kterým se jednou klávesnicí, monitorem a myší ovládá víc počítačů \zdroj{P17}{2}.}
+
+\obr[0.95\textwidth]{14/proxmox-strom}{Proxmox: vlevo virtuální počítače 100 až 102 a kontejnery 103 a 104, vpravo šablony kontejnerů.}{\zdrojo{P26}{cvičení 10}}
+
+\otazka{Jaký je rozdíl mezi diskem s pevnou a dynamickou velikostí?}{\begin{itemize}
+  \item \pojem{Pevná}: soubor hned zabere celou velikost. Místo na hostiteli je jisté.
+  \item \pojem{Dynamická}: soubor je na začátku malý a roste podle zapsaných dat až do zvolené velikosti \zdroj{W343}{}.
+\end{itemize}
+Dynamický disk šetří místo, ale může se stát, že se disk hostitele zaplní dřív. Virtuální počítač se pak zastaví, i když uvnitř vidí volné místo \dopl.}
+
+\otazka{Co je vnořená virtualizace?}{\pojem{Virtuální počítač uvnitř virtuálního počítače}, anglicky nested. Přesně to je ve cvičení: Proxmox běží ve VirtualBoxu a v něm se vytváří další virtuální počítače \zdrojo{P26}{cvičení 8}.
+
+Vnitřní hypervizor taky potřebuje podporu procesoru, a tu mu vnější musí \pojem{předat dovnitř}. Ve VirtualBoxu je to volba \emph{Enable Nested VT-x/AMD-V} \zdroj{W346}{}. Bez ní virtuální počítač v Proxmoxu nenastartuje. Vrstev je víc, takže je to pomalejší a hodí se to jen na výuku a zkoušení.}

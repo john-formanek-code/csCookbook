@@ -1,0 +1,172 @@
+% Podotázka a: Pevné disky (princip, geometrie, záznam, parametry)
+\section{Pevné disky}\label{sec:03-hdd}
+
+\otazka{Čím se úložné zařízení liší od operační paměti?}{Úložiště je \pojem{nevolatilní}: data si pamatuje i bez napájení. Operační paměť je volatilní, po vypnutí se smaže.
+
+Úložiště má také mnohem větší kapacitu a nižší cenu za gigabajt, ale je pomalejší. Program je proto trvale uložený na disku a při spuštění se zkopíruje do RAM (viz otázka 1) \dopl.}
+
+\otazka{Jak dělíme úložná zařízení podle principu záznamu?}{Na \pojem{magnetická, polovodičová a optická}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{princip} & \textbf{čím je zapsaný bit} & \textbf{příklady} \\
+\midrule
+magnetický & směr zmagnetování povrchu & pevný disk, disketa, páska \\
+polovodičový & náboj v paměťové buňce & SSD, USB flash disk, paměťová karta \\
+optický & místo, které odráží světlo jinak než okolí & CD, DVD, BD \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{P09}{21, 67}, \zdroj{P12}{2--3}}
+
+\otazka{Co je disketa?}{„Floppy disk, disketa je magnetické médium sloužící k ukládání a přenášení elektronických dat“ \zdroj{P09}{2}. V plastovém obalu se točí ohebný kotouč s magnetickou vrstvou \zdroj{P09}{4}.
+
+Princip je tedy stejný jako u pevného disku, jen je kotouč měkký, a proto se na něj vejde málo: na poslední 3,5″ jen \pojem{1,44 MB}. Větší kapacitu měl iomega ZIP \zdroj{P09}{9}, ale potřeboval vlastní mechaniku. Oboje nahradila CD a flash disky.}
+
+\obr[0.46\textwidth]{03/diskety}{Diskety 8″, 5,25″ a 3,5″. Nejmenší je nejmladší, má největší kapacitu a pevný obal.}{\zdroj{P09}{3}}
+
+\otazka{Co je pevný disk a proč se tak rozšířil?}{„Pevný disk (hard disk drive, HDD) je zařízení, které se používá k trvalému uchování většího množství dat“ \zdroj{P09}{11}. Je magnetický a po odpojení napájení se data neztrácí. Slovo pevný znamená tuhý kotouč, na rozdíl od ohebné diskety (floppy).
+
+Rozšířil se hlavně díky \pojem{výhodnému poměru kapacity a ceny}, dále díky relativně rychlému blokovému čtení a velké životnosti \zdroj{P09}{11}. Proto se dodnes používá na velké objemy dat, i když je SSD rychlejší.
+
+Předchůdcem byla \pojem{magnetická páska} \zdroj{P09}{12}. Ta se musí k hledanému místu převinout, disk se k němu dostane rovnou posunem hlavy.}
+
+\otazka{Z čeho se skládá pevný disk?}{Z \pojem{ploten, hlav, ramene s pohonem, motoru a elektroniky}:
+\begin{itemize}
+  \item \pojem{plotny} (platters): tuhé, obvykle kovové kotouče. Data nese jen velmi tenká magnetická vrstva na povrchu, proto stačí malé poškrábání a informace je pryč;
+  \item \pojem{hlavy} (heads): čtou a zapisují, u každého povrchu je jedna;
+  \item \pojem{rameno s pohonem} (actuator): posouvá všechny hlavy najednou;
+  \item \pojem{motor}: točí všemi plotnami na společné ose;
+  \item \pojem{elektronika}: řadič, cache a konektory pro data a napájení \zdroj{P09}{13}, \zdroj{L1}{90--92}.
+\end{itemize}}
+
+\obr[0.52\textwidth]{03/hdd-popis}{Otevřený disk: plotna (platter), rameno s pohonem (actuator), hlava (head), dole datový a napájecí konektor SATA.}{\zdroj{P09}{13}}
+
+\otazka{Jak se na pevný disk zapisuje a jak se z něj čte?}{\begin{itemize}
+  \item \pojem{Zápis}: cívkou v hlavě prochází proud, vznikne magnetické pole a to zmagnetuje malé místo na plotně. Směr proudu určí směr magnetizace \zdroj{L24}{5}.
+  \item \pojem{Čtení}: hlava reaguje na \pojem{změny směru magnetizace}, které pod ní projíždějí. Elektronika z nich složí jedničky a nuly \zdroj{L24}{6}.
+\end{itemize}
+Vyučující to popisuje tak, že k uložení 1 a 0 se využívá \pojem{orientace vektoru magnetické indukce} \zdroj{P09}{21}. Magnetizace zůstane i bez proudu, proto jsou data trvalá. Přepsat jde místo kdykoli, stačí ho zmagnetovat znovu.}
+
+\otazka{Co znamená, že hlavy plavou?}{Hlava se plotny \pojem{nedotýká}. Točící se plotna strhává vzduch, ten vytvoří tenký polštář a hlava na něm letí několik nanometrů nad povrchem \zdroj{L24}{19}, \zdroj{L1}{92}.
+
+Kdyby se dotýkala, při tisících otáček za minutu by magnetickou vrstvu odřela. Uvnitř proto nemůže být vakuum: bez plynu by polštář nevznikl \zdroj{L24}{20}.}
+
+\obr[0.42\textwidth]{03/hdd-hlava}{Rameno s hlavou nad plotnou. Mezera mezi nimi není okem vidět.}{\zdroj{P09}{14}}
+
+\otazka{Proč disku vadí nárazy a prach a co je parkování hlav?}{Při nárazu může hlava \pojem{narazit do plotny} (head crash) a zničit vrstvu i data \zdroj{L24}{44}. Zrnko prachu udělá totéž, protože je mnohem větší než mezera pod hlavou. Disk je proto uzavřený.
+
+\pojem{Parkování} je přesun hlav mimo datovou oblast, když se disk zastavuje. Bez otáčení totiž zmizí vzduchový polštář a hlava by si sedla na data \zdroj{L1}{92}. Vypnutý disk proto snese mnohem větší náraz než běžící \zdroj{P09}{34}.}
+
+\otazka{Co je geometrie disku? Co je stopa, sektor a cylindr?}{„Uspořádání stop, povrchů a sektorů se nazývá geometrie disku“ \zdroj{P09}{15}.
+\begin{itemize}
+  \item \pojem{Stopa} (track): soustředná kružnice na jednom povrchu plotny.
+  \item \pojem{Sektor}: úsek stopy, nejmenší adresovatelná jednotka disku \zdroj{P09}{15}. Tradičně má 512 bajtů \zdroj{L24}{36}. Když je potřeba změnit jediný bajt, musí se zapsat celý sektor.
+  \item \pojem{Cylindr} (válec): „všechny stopy, které jsou přístupné bez pohybu čtecí hlavičky“ \zdroj{P09}{15}, tedy stopy stejného čísla na všech površích.
+\end{itemize}
+Větší soubor se zapisuje po cylindrech. Stačí přepnout hlavu, a to je rychlejší než posunout rameno.}
+
+\otazka{Co je adresace CHS a proč ji nahradila LBA?}{\pojem{CHS} (Cylinder, Head, Sector) je adresa sektoru složená z čísla cylindru, čísla povrchu a čísla sektoru \zdroj{P09}{15}. Číslo povrchu je totéž co číslo hlavy, protože každý povrch má svou. Počítač proto musel znát skutečné rozměry disku.
+
+\pojem{LBA} (Logical Block Addressing) čísluje všechny sektory \pojem{jedinou řadou od nuly} a skutečné místo si dopočítá elektronika disku \zdroj{L24}{43}. Geometrii tak počítač znát nemusí. To se hodí i proto, že SSD žádné stopy ani hlavy nemá.}
+
+\otazka{Co je ZBR a proč se z okraje disku čte rychleji?}{\pojem{Zone Bit Recording}: vnější stopy mají \pojem{více sektorů} než vnitřní \zdroj{P09}{16}, \zdroj{L1}{94}. Jsou delší, takže se na ně při stejné hustotě vejde víc dat. Dřív měly všechny stopy sektorů stejně a místo na okraji se plýtvalo.
+
+Plotna se točí stálými otáčkami. Za jednu otáčku tak na okraji projde pod hlavou víc sektorů a čtení je rychlejší \zdroj{L24}{39--41}.}
+
+\obr[0.46\textwidth]{03/chs-zbr}{Nahoře CHS: cylindr tvoří stopy se stejným číslem na všech discích. Dole ZBR: vnější stopa má 36 sektorů, vnitřní jen 18.}{\zdroj{P09}{16}}
+
+\otazka{Co je prokládání sektorů?}{Data se ukládají \pojem{do každého \(n\)-tého sektoru}, ne do sousedních. Poměru 1:\(n\) se říká faktor prokládání \zdroj{P09}{17}.
+
+Staré počítače nestihly zpracovat sektor dřív, než pod hlavu přijel další, a musely by čekat celou otáčku. Prokládání jim dalo čas. Dnešní elektronika stíhá, a proto se už nepoužívá.}
+
+\obr[0.62\textwidth]{03/prokladani}{Čísla sektorů při prokládání 1:1, 1:3 a 1:6. U 1:3 leží následující sektor vždy o tři místa dál.}{\zdroj{P09}{17}}
+
+\otazka{Co je NCQ?}{\pojem{Native Command Queuing}, přirozené řazení příkazů. Požadavky se řadí do fronty a disk si je před čtením srovná tak, aby potřeboval co nejméně otáček a přesunů hlavy \zdroj{P09}{18--19}.
+
+Je to jako výtah: nejezdí podle toho, kdo zmáčkl tlačítko první, ale bere patra cestou \zdroj{L24}{71}.
+
+Samotné seřazení chvíli trvá, takže to nemusí vždy znamenat zrychlení \zdroj{P09}{19}. U jednoho velkého souboru není co přerovnávat, pomůže u mnoha požadavků z různých míst.}
+
+\obr[0.46\textwidth]{03/ncq}{Čtyři požadavky na disku. Bez NCQ (vlevo) se čtou v pořadí, v jakém přišly, s NCQ (vpravo) je hlava stihne za méně otáček.}{\zdroj{P09}{20}}
+
+\otazka{Jaké technologie magnetického záznamu rozlišujeme?}{\pojem{LMR, PMR a SMR} \zdroj{P09}{22}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{zkratka} & \textbf{název} & \textbf{podstata} \\
+\midrule
+LMR & Longitudinal Magnetic Recording, podélný & magnetická pole leží vodorovně s plotnou \\
+PMR & Perpendicular Magnetic Recording, kolmý & pole stojí kolmo na plotnu \\
+SMR & Shingled Magnetic Recording, šindelový & sousední stopy se částečně překrývají \\
+\bottomrule
+\end{tabularx}
+\end{center}
+První dvě se liší směrem magnetizace. SMR se liší uspořádáním stop, samotný zápis je u něj také kolmý \zdroj{W53}{}.}
+
+\otazka{Proč kolmý zápis nahradil podélný?}{U podélného se opačně orientovaná pole při větší hustotě \pojem{navzájem ovlivňovala} a informace se ztrácela \zdroj{P09}{23}. Pole postavené na výšku zabere na povrchu méně místa, takže je kapacita až desetkrát větší \zdroj{P09}{24}.
+
+Bylo nutné vyvinout novou hlavu a pod datovou vrstvu přidat vrstvu z magneticky měkkého materiálu \zdroj{P09}{25}, přes kterou se magnetický obvod uzavírá zpět do hlavy.}
+
+\obr[0.46\textwidth]{03/lmr-pmr}{Nahoře podélný zápis, šipky leží vodorovně. Dole kolmý zápis s měkkou podkladovou vrstvou (soft underlayer).}{\zdroj{P09}{25}}
+
+\otazka{Co je šindelový zápis SMR a proč je u něj pomalý přepis?}{Následující stopa se \pojem{částečně překrývá} s předchozí, jako šindele na střeše. Hustota tím vzroste asi o 15 \% \zdroj{P09}{26}. Ke čtení stačí i úzký proužek, který ze stopy zůstane odkrytý, zapisovací hlava ale potřebuje širší pruh \zdroj{W53}{}.
+
+Zápis do jedné stopy proto \pojem{poškodí stopu, která ji překrývá}. Tu je potřeba předem přečíst a znovu zapsat, tím se poškodí další, a tak to pokračuje až po dělicí stopu, kde překrývání končí \zdroj{P09}{26}. Čtení ani zápis do prázdného místa tím netrpí.}
+
+\obr[0.62\textwidth]{03/smr}{Vlevo běžný disk se samostatnými stopami, vpravo SMR: stopy se překrývají a jsou seskupené do zón.}{\zdroj{P09}{28}}
+
+\otazka{Kam se SMR hodí a kam ne?}{\begin{itemize}
+  \item \pojem{Hodí se} na archivaci, kde se data nepřepisují, tzv.\ cold storage \zdroj{P09}{28}.
+  \item \pojem{Nehodí se} do pole RAID. Disk se při přeskládávání dat dlouho neozývá, řadič ho vyhodnotí jako vadný a vyřadí ho \zdroj{P09}{27}.
+\end{itemize}
+Opakem je \pojem{CMR}, běžný záznam bez překrývání. Hodí se pro časté přepisy i do pole.}
+
+\otazka{Podle kterých parametrů pevný disk posuzujeme?}{Hlavní je \pojem{kapacita, rychlost a spolehlivost} \zdroj{P09}{29--34, 80}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{parametr} & \textbf{obvyklá hodnota} & \textbf{co ovlivňuje} \\
+\midrule
+kapacita & až 6 TB (2,5″), až 32 TB (3,5″) & kolik se vejde \\
+otáčky & 5400 a 7200 ot./min, servery až 15\,000 & rychlost, ale i hluk a teplo \\
+přístupová doba & 5 až 10 ms & náhodné čtení malých souborů \\
+cache & záleží i na využití & vyrovnává rychlost mechaniky a rozhraní \\
+MTBF & 500 až 600 tisíc hodin & spolehlivost \\
+tepelný příkon & 5 až 12 W & chlazení, výdrž notebooku \\
+hlučnost & asi 25 dB & větší hluk ohlašuje poruchu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zvlášť se udává přenosová rychlost pro čtení a pro zápis.}
+
+\otazka{Co je přístupová doba a z čeho se skládá?}{\pojem{Doba, než se hlava dostane k požadovaným datům.} Skládá se ze tří částí \zdroj{P09}{30}:
+\begin{itemize}
+  \item \pojem{seek time}: vystavení hlav nad správnou skupinu stop;
+  \item \pojem{rotational latency}: čekání, až se plotna otočí do potřebné polohy;
+  \item \pojem{head switch time}: přepnutí hlav, protože v jednom okamžiku pracuje jen jedna.
+\end{itemize}
+Udává se střední hodnota, protože pokaždé záleží na tom, kde hlava zrovna je. Vyšší otáčky zkrátí druhou část.}
+
+\otazka{K čemu má disk vyrovnávací paměť?}{\pojem{Cache vyrovnává rozdíl} mezi rychlým rozhraním a pomalou mechanikou. Disk do ní načte i sousední data dopředu a při zápisu si v ní data připraví \dopl.
+
+Podle vyučujícího rozhoduje „nejen velikost, ale i její správné využití“ \zdroj{P09}{32}.}
+
+\otazka{Co je MTBF? Znamená 600\,000 hodin, že disk vydrží 68 let?}{\pojem{Mean Time Between Failures}, střední doba mezi poruchami \zdroj{P09}{32}.
+
+\textbf{Neznamená.} Výpočet 600\,000 / 8760 hodin za rok = 68 let sice vychází, ale je to statistika pro velký počet disků \zdroj{L24}{144}. Prakticky: ze 100 disků běžících celý rok jich selže 100 × 8760 / 600\,000 ≈ 1,5.}
+
+\otazka{Co je S.M.A.R.T.?}{\pojem{Self Monitoring Analysis and Reporting Technology}: disk sleduje sám sebe a hlásí stav. Podporují ho všechny dnešní disky \zdroj{P09}{33}.
+
+Sleduje například počet vadných sektorů, teplotu a provozní hodiny \zdroj{L1}{102}. Umí na blížící se poruchu upozornit, ale zabránit jí neumí. Testování disků je v otázce 8.}
+
+\otazka{Jaká rozhraní pevné disky používaly a používají?}{Zastaralá jsou \pojem{ST506, ESDI, PATA a SCSI}, stále používaná \pojem{SAS, SATA, mSATA a M.2} \zdroj{P09}{35}.
+
+Vývoj ukazuje dva kroky. Nejdřív se řídicí elektronika přesunula ze samostatné karty přímo na disk, to přinesla PATA \zdroj{P09}{41}. Potom paralelní přenos nahradil sériový, to je SATA. Konektory a rychlosti podrobně řeší otázka 2.}
+
+\otazka{Co se musí s novým diskem udělat, než se na něj dá ukládat?}{\pojem{Rozdělit na oddíly a naformátovat.} Rozdělení zapíše na disk tabulku oddílů, formátováním vznikne souborový systém, který eviduje, kde který soubor leží.
+
+Oddíly podrobně řeší otázka 10, souborové systémy otázka 17 \zdroj{P10}{7}.}

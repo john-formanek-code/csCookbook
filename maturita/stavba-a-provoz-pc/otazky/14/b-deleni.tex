@@ -1,0 +1,174 @@
+% Podotázka b: Dělení a vlastnosti
+\section{Dělení a vlastnosti}\label{sec:14-deleni}
+
+\otazka{Jaké vlastnosti má virtuální počítač?}{\begin{itemize}
+  \item \pojem{Izolace}: chyba nebo vir v jednom neovlivní ostatní.
+  \item \pojem{Zapouzdření}: celý počítač je uložený v několika souborech.
+  \item \pojem{Nezávislost na hardwaru}: vidí virtuální zařízení, ne skutečná.
+  \item \pojem{Sdílení}: víc virtuálních počítačů se dělí o jeden hostitel.
+\end{itemize}
+Z těchto čtyř vlastností se dají odvodit skoro všechny výhody virtualizace \dopl.}
+
+\otazka{Podle čeho se virtualizace dělí?}{Podle tří hledisek:
+\begin{itemize}
+  \item \pojem{kde běží hypervizor}: typ 1 přímo na hardwaru, typ 2 v operačním systému \zdrojo{W20}{OS 6};
+  \item \pojem{jak se zachází s hardwarem}: emulace, plná virtualizace, paravirtualizace \zdrojo{W19}{ot.~14, s.~1--4}, k tomu kontejnery, které hardware nevirtualizují vůbec;
+  \item \pojem{co se virtualizuje}: server neboli OS, desktop, úložiště, síť \zdrojo{W20}{OS 6}.
+\end{itemize}
+Hlediska se kombinují. VirtualBox je hypervizor typu 2 a dělá plnou virtualizaci.}
+
+\otazka{Jaké jsou typy hypervizorů?}{\begin{itemize}
+  \item \pojem{Typ 1} běží \pojem{přímo na hardwaru} a nemá pod sebou žádný operační systém. Proto se mu říká \emph{bare metal}. Příklady: VMware ESXi \zdrojo{W20}{OS 6}, Hyper-V \zdroj{W337}{}.
+  \item \pojem{Typ 2} má \pojem{pod sebou operační systém} a běží v něm jako aplikace \zdrojo{W20}{OS 6}. Příklady: VirtualBox, VMware Workstation \zdroj{W337}{}.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  v/.style={draw=black!55,minimum height=0.55cm,inner sep=1pt,align=center}]
+  \begin{scope}
+    \node[v,minimum width=5.6cm,fill=black!12] at (2.8,0) {hardware};
+    \node[v,minimum width=5.6cm,draw=akcent,fill=akcent!14] at (2.8,0.65) {hypervizor};
+    \foreach \x/\n in {0.9/VM 1,2.8/VM 2,4.7/VM 3} \node[v,minimum width=1.8cm,minimum height=1.1cm] at (\x,1.6) {\n\\systém};
+    \node at (2.8,2.55) {typ 1: ESXi, Hyper-V};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \node[v,minimum width=5.6cm,fill=black!12] at (2.8,0) {hardware};
+    \node[v,minimum width=5.6cm] at (2.8,0.65) {hostitelský operační systém};
+    \node[v,minimum width=1.8cm,minimum height=1.75cm] at (0.9,1.925) {běžné\\aplikace};
+    \node[v,minimum width=3.7cm,draw=akcent,fill=akcent!14] at (3.75,1.325) {hypervizor};
+    \foreach \x in {2.8,4.7} \node[v,minimum width=1.8cm,minimum height=1.1cm] at (\x,2.25) {VM\\systém};
+    \node at (2.8,3.15) {typ 2: VirtualBox, VMware Workstation};
+  \end{scope}
+\end{tikzpicture}
+\caption{U typu 2 je mezi hypervizorem a hardwarem ještě celý hostitelský systém. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč se na servery dává typ 1 a na výuku typ 2?}{Rozhoduje to, \pojem{co je pod hypervizorem} \dopl:
+\begin{itemize}
+  \item U \pojem{typu 1} nic dalšího neběží, takže skoro celý výkon zbude na virtuální počítače. Je tu také méně programů, které můžou spadnout nebo být napadené. Počítač ale slouží jen jako server.
+  \item \pojem{Typ 2} se nainstaluje jako každý jiný program a vedle něj se dá normálně pracovat. Část výkonu si ale bere hostitelský systém. Když spadne nebo se restartuje, skončí s ním i virtuální počítače.
+\end{itemize}}
+
+\otazka{Hyper-V se zapíná ve Windows. Proč tedy patří do typu 1?}{Protože se po zapnutí a restartu spustí \pojem{přímo na hardwaru} a původní Windows běží až nad ním. Microsoft ho sám označuje jako typ 1 \zdroj{W348}{}.
+
+Windows se tedy samy stanou jakýmsi prvním virtuálním počítačem. Od ostatních se liší tím, že mají přímý přístup k hardwaru a ostatní se z nich spravují \zdroj{W369}{}.}
+
+\otazka{Co je emulace a k čemu se hodí?}{\pojem{Napodobení jiného zařízení nebo systému} programem, případně hardwarem. „Emulátory se všeobecně odkazují na schopnost počítačového programu nebo konkrétního zařízení napodobit, emulovat jiný program či zařízení.“ \zdrojo{W19}{ot.~14, s.~1}
+\begin{itemize}
+  \item \pojem{Výhody}: spustí program pro úplně jinou platformu, třeba pro jinou architekturu procesoru \zdrojo{W20}{OS 6}. Zachová i jeho původní vzhled a chování \zdrojo{W19}{ot.~14, s.~1}.
+  \item \pojem{Nevýhody}: nízký výkon a chyby v kompatibilitě \zdrojo{W20}{OS 6}.
+\end{itemize}
+Příklad: program DOSBox napodobí starý počítač, takže v něm jdou spustit hry pro DOS.}
+
+\otazka{Jaký je rozdíl mezi emulací a virtualizací?}{\pojem{Kdo vykonává instrukce.} Emulátor je překládá v programu, takže může napodobit i úplně jiný procesor, ale je pomalý. Virtualizace pouští většinu instrukcí přímo na skutečném procesoru, takže je rychlá, ale hostovaný systém musí být pro stejnou architekturu \zdroj{W336}{}.
+
+Příklad na počítači s procesorem x86: Windows pro x86 virtualizuješ, systém z mobilu s procesorem ARM musíš emulovat.}
+
+\otazka{Co je plná virtualizace?}{Virtualizace celého počítače: „virtualizují se důsledně všechny součásti počítače“ \zdrojo{W19}{ot.~14, s.~4}. Hostovaný systém ani aplikace proto \pojem{nepotřebují žádnou úpravu}. Do virtuálního počítače se nainstaluje obyčejný systém z ISO.
+
+\begin{itemize}
+  \item \pojem{Výhody}: libovolný systém, dobrá izolace \zdrojo{W20}{OS 6} a snadný přenos, protože nezávisí na konkrétním hardwaru \zdrojo{W19}{ot.~14, s.~4}.
+  \item \pojem{Nevýhoda}: hypervizor stojí mezi systémem a hardwarem. Řadu operací, například práci s diskem, musí udělat sám ve vlastním programu, a to zdržuje \zdrojo{W19}{ot.~14, s.~2}.
+\end{itemize}}
+
+\otazka{Co je paravirtualizace?}{Virtualizace, při které \pojem{hostovaný systém ví, že je virtuální}, a s hypervizorem spolupracuje. Hardware se napodobuje jen částečně \zdrojo{W19}{ot.~14, s.~2}.
+\begin{itemize}
+  \item \pojem{Výhoda}: místo zakázané instrukce systém rovnou požádá hypervizor o službu. Odpadá zdlouhavé napodobování, takže je to rychlejší \zdrojo{W20}{OS 6}.
+  \item \pojem{Nevýhoda}: systém se musí upravit. U Linuxu to jde, protože má otevřený kód. U Windows by to musel udělat výrobce \zdrojo{W19}{ot.~14, s.~3}.
+\end{itemize}
+Typickým zástupcem je hypervizor Xen. Dnes se častěji upravují jen \pojem{ovladače} disku a sítě, které se do hostovaného systému doinstalují, a jádro zůstane původní \zdroj{W347}{}.}
+
+\otazka{K čemu je hardwarová podpora virtualizace (Intel VT-x, AMD-V)?}{Řeší spor o to, \pojem{kdo má nejvyšší oprávnění}. Procesor má úrovně ochrany. Jádro operačního systému běží na úrovni 0 a smí všechno, programy na úrovni 3 a nesmějí zasahovat mimo svůj prostor \zdroj{P06}{20}. Hostovaný systém čeká, že poběží na nule. Tam ale musí být hypervizor, jinak by nad počítačem ztratil kontrolu \zdrojo{W19}{ot.~14, s.~2}.
+\begin{itemize}
+  \item \pojem{Bez podpory} se hostovaný systém posune na horší úroveň a hypervizor za něj zakázané instrukce kontroluje a provádí programem \zdrojo{W19}{ot.~14, s.~3}. To je pomalé.
+  \item \pojem{S podporou} má procesor zvláštní režim jen pro hypervizor. Systém zůstane na své nule beze změny a při nebezpečné operaci procesor sám předá řízení hypervizoru \zdroj{W345}{}.
+\end{itemize}
+Podpora se zapíná v Setupu. Virtualizaci, která ji využívá, se říká \pojem{hardwarová}, té bez ní \pojem{softwarová} \zdrojo{W20}{OS 6}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.62cm,font=\footnotesize\sffamily,
+  v/.style={draw=black!55,minimum width=4.2cm,minimum height=0.5cm,inner sep=1pt}]
+  \node[v] at (0,2) {aplikace}; \node[v] at (0,1) {hostovaný systém};
+  \node[v,draw=akcent,fill=akcent!14] at (0,0) {hypervizor};
+  \foreach \y/\t in {0/0,1/1,2/3} \node[left] at (-2.2,\y) {\t};
+  \node at (0,3) {bez podpory procesoru};
+  \begin{scope}[xshift=7.6cm]
+    \node[v] at (0,2) {aplikace}; \node[v] at (0,1) {hostovaný systém};
+    \node[v,draw=akcent,fill=akcent!14] at (0,0) {hypervizor};
+    \foreach \y/\t in {0/zvláštní režim,1/0,2/3} \node[left] at (-2.2,\y) {\t};
+    \node at (0,3) {VT-x, AMD-V};
+  \end{scope}
+\end{tikzpicture}
+\caption{Čísla jsou úrovně ochrany. Bez podpory procesoru musí hostovaný systém z nuly ustoupit, s podporou na ní zůstane. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co jsou kontejnery?}{\pojem{Virtualizace na úrovni operačního systému.} Jádro systému rozdělí programy do oddělených prostředí. Kontejner je obyčejný proces, který má vlastní soubory, vlastní pohled na síť a omezenou paměť a procesor \zdroj{W353}{}.
+
+Vlastní jádro nemá, \pojem{používá jádro hostitele} \zdroj{W347}{}. Žádný operační systém se v něm nespouští, a proto naběhne skoro hned a zabere málo místa. Ve cvičení se jako kontejner (CT) v Proxmoxu zprovozňuje webová aplikace, třeba WordPress \zdrojo{P26}{cvičení 10}. Nejznámější program na kontejnery je Docker.}
+
+\otazka{Porovnej virtuální počítač a kontejner.}{Virtuální počítač virtualizuje \pojem{hardware}, kontejner \pojem{operační systém} \zdroj{W353}{}\zdroj{W347}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{virtuální počítač} & \textbf{kontejner} \\
+\midrule
+jádro systému & vlastní & společné s hostitelem \\
+start & musí naběhnout celý systém & spustí se jen aplikace, skoro hned \\
+velikost & celý operační systém, gigabajty & jen aplikace a její knihovny \\
+izolace & silnější, odděluje hypervizor & slabší, odděluje jen jádro \\
+systém uvnitř & libovolný & jen pro stejné jádro \\
+příklady & VirtualBox, Hyper-V, Proxmox VM & Docker, Proxmox CT \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Všechny rozdíly plynou z prvního řádku, tedy z toho, komu patří jádro.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  v/.style={draw=black!55,minimum height=0.52cm,inner sep=1pt,align=center}]
+  \node[v,minimum width=5.6cm,fill=black!12] at (2.8,0) {hardware};
+  \node[v,minimum width=5.6cm] at (2.8,0.62) {hypervizor};
+  \foreach \x in {0.9,2.8,4.7} {
+    \node[v,minimum width=1.8cm,draw=akcent,fill=akcent!14] at (\x,1.24) {vlastní jádro};
+    \node[v,minimum width=1.8cm] at (\x,1.86) {knihovny};
+    \node[v,minimum width=1.8cm] at (\x,2.48) {aplikace};}
+  \node at (2.8,3.1) {virtuální počítače};
+  \begin{scope}[xshift=7.4cm]
+    \node[v,minimum width=5.6cm,fill=black!12] at (2.8,0) {hardware};
+    \node[v,minimum width=5.6cm,draw=akcent,fill=akcent!14] at (2.8,0.62) {jedno společné jádro};
+    \foreach \x in {0.9,2.8,4.7} {
+      \node[v,minimum width=1.8cm] at (\x,1.24) {knihovny};
+      \node[v,minimum width=1.8cm] at (\x,1.86) {aplikace};}
+    \node at (2.8,3.1) {kontejnery};
+  \end{scope}
+\end{tikzpicture}
+\caption{Virtuální počítač si nese vlastní jádro, kontejnery se dělí o jádro hostitele. Proto jsou menší, ale hůř oddělené. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč v kontejneru na Linuxu nespustíš Windows?}{Protože kontejner \pojem{nemá vlastní jádro}. Programy pro Windows potřebují jádro Windows, ale k dispozici je jen jádro Linuxu. V kontejnerech Proxmoxu proto běží jen linuxové distribuce \zdroj{W347}{}.
+
+Různé distribuce Linuxu vedle sebe ale běžet mohou, protože jádro mají společné.}
+
+\otazka{Porovnej emulaci, plnou virtualizaci, paravirtualizaci a kontejnery.}{Čím víc se toho s hostitelem \pojem{sdílí}, tím je řešení rychlejší, ale tím méně svobody má to, co běží uvnitř \zdroj{W336}{}\zdrojo{W20}{OS 6}\dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLl@{}}
+\toprule
+ & \textbf{co může běžet uvnitř} & \textbf{jak} & \textbf{rychlost} \\
+\midrule
+emulace & systém i pro jiný procesor & instrukce se překládají & nízká \\
+plná virtualizace & neupravený systém, stejný procesor & většina instrukcí přímo & vysoká \\
+paravirtualizace & upravený systém & systém žádá hypervizor & vyšší \\
+kontejner & aplikace pro stejné jádro & sdílené jádro hostitele & skoro bez ztráty \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Co všechno se dá virtualizovat?}{Kromě celého počítače i další věci \zdrojo{W20}{OS 6}:
+\begin{itemize}
+  \item \pojem{Servery}: víc virtuálních serverů na jednom fyzickém. „V současnosti bývá běžné používat virtualizaci serverů.“ Opakem je \pojem{vyhrazený server}, kde má zákazník jeden fyzický počítač jen pro sebe a nedělí se o jeho prostředky s jinými \zdroj{P25}{41}.
+  \item \pojem{Desktopy}: plocha zaměstnance běží na serveru a na jeho počítač se posílá jen obraz. Data neopustí server, ale bez sítě se nedá pracovat \zdroj{W361}{}\dopl.
+  \item \pojem{Úložiště}: víc disků se spojí do jednoho celku, ze kterého se přiděluje místo. Uživatel neví, na kterém disku data leží \zdroj{W363}{}.
+  \item \pojem{Síť}: jedna fyzická síť se programově rozdělí na víc oddělených (VLAN, otázka 23), nebo se vytvoří soukromá síť přes internet, tedy VPN.
+\end{itemize}}

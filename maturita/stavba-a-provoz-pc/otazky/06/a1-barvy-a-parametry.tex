@@ -1,0 +1,115 @@
+% Podotázka a, 1. část: zobrazovací jednotky, aditivní míchání barev, parametry
+\section{Zobrazovací jednotky, barvy a parametry}\label{sec:06-barvy}
+
+\otazka{Co je zobrazovací jednotka a jak se připojuje k počítači?}{Výstupní zařízení, které převádí elektrický signál na \pojem{viditelný obraz} \zdroj{L27}{2}.
+
+Připojuje se přes grafickou kartu nebo video adaptér. Úkolem grafické karty je „zpracování a převod digitálních dat na signály, které se použijí pro zobrazení na zobrazovací jednotce“ \zdroj{P18}{2}. Karta obraz vypočítá, monitor ho jen ukáže.}
+
+\otazka{Jaké druhy zobrazovacích jednotek znáš a odkud berou světlo?}{CRT, LCD, plazma, OLED, elektronický papír a dataprojektory \zdroj{P18}{1}. Nejlépe se pamatují podle toho, \pojem{kde světlo vzniká}:
+\begin{itemize}
+  \item \pojem{bod svítí sám}: CRT, plazma, OLED;
+  \item \pojem{bod světlo jen propouští}: LCD, svítí za ním podsvícení;
+  \item \pojem{bod světlo odráží}: elektronický papír, využívá světlo z okolí;
+  \item \pojem{dataprojektor}: obraz se tvoří uvnitř a promítne se na plátno \dopl.
+\end{itemize}
+Z toho se dá odvodit většina vlastností. Bod, který svítí sám, se umí úplně zhasnout, a proto má dobrou černou.}
+
+\otazka{Co je pixel a subpixel a proč oko vidí jen jednu barvu?}{\pojem{Pixel} je jeden obrazový bod. Skládá se ze tří \pojem{subpixelů}, červeného, zeleného a modrého \zdroj{L1}{115}. Každý svítí jinak silně a jejich poměr určí barvu celého pixelu.
+
+Bod je „natolik malý, že lidské oko neregistruje jednotlivé luminofory“ \zdroj{P18}{11}. Tři světla proto splynou v jeden odstín. Dá se to ověřit: kapka vody na displeji telefonu funguje jako lupa a barevné subpixely jsou vidět \dopl.}
+
+\otazka{Co je aditivní míchání barev?}{Je to „způsob míchání barev, při němž se jednotlivé složky barev sčítají a vytváří tak světlo větší intenzity“ \zdroj{P18}{3}.
+
+Slovo aditivní znamená \pojem{sčítací}. Začíná se od tmy a přidává se světlo, takže každá další složka výsledek zesvětlí. Používá ho všechno, co samo svítí: monitor, televize, projektor. Barevnému modelu se říká \pojem{RGB} podle anglických názvů red, green, blue.}
+
+\obr[0.27\textwidth]{06/aditivni}{V překryvu dvou světel vzniká světlejší barva, uprostřed se všechny tři složí na bílou.}{\zdroj{P18}{3}}
+
+\otazka{Co vznikne složením základních barev?}{\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{svítí} & \textbf{výsledek} \\
+\midrule
+červená + zelená & žlutá \\
+zelená + modrá & azurová (cyan) \\
+červená + modrá & purpurová (magenta) \\
+všechny tři naplno & bílá \\
+všechny tři stejně, ale slaběji & šedá \\
+nic & černá \\
+\bottomrule
+\end{tabular}
+\end{center}
+První čtyři řádky ukazuje i snímek vyučujícího \zdroj{P18}{3}. Zvláštní je žlutá: běžný displej žádný žlutý subpixel nemá, svítí červený a zelený vedle sebe.}
+
+\otazka{Proč právě červená, zelená a modrá?}{Protože v oku jsou \pojem{tři druhy čípků}, buněk citlivých na barvu. Jedny reagují hlavně na červenou, druhé na zelenou a třetí na modrou část světla. Když se podráždí ve správném poměru, mozek vidí danou barvu, i když v ní žádné „žluté“ světlo není \dopl. Třemi světly se tak dá oku namíchat skoro cokoli.}
+
+\otazka{Jaký je rozdíl mezi aditivním a subtraktivním mícháním?}{Aditivní světlo \pojem{přidává}, subtraktivní ho \pojem{ubírá} \zdroj{P18}{3}\zdroj{P20}{4--7}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{aditivní} & \textbf{subtraktivní} \\
+\midrule
+základní barvy & červená, zelená, modrá (RGB) & azurová, purpurová, žlutá a černá (CMYK) \\
+začíná se od & tmy & bílého papíru \\
+další barva & zesvětlí & ztmaví \\
+všechny dohromady & bílá & téměř černá, proto se černá přidává zvlášť \\
+kde & displeje, projektory & tiskárny (viz otázka 7) \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jaké parametry u zobrazovacích jednotek sleduješ?}{\begin{itemize}
+  \item \pojem{barvy}: gamut (jaké barvy umí) a barevná hloubka (kolik odstínů);
+  \item \pojem{čas}: obnovovací frekvence a doba odezvy, záleží na nich plynulost pohybu;
+  \item \pojem{světlo}: jas, kontrast a pozorovací úhel;
+  \item \pojem{velikost a jemnost}: úhlopříčka, rozlišení, poměr stran.
+\end{itemize}
+Vyučující výslovně jmenuje obnovovací frekvenci, gamut a zobrazovací úhel \zdroj{P24}{7}. Odezvu, rozlišení, jas a kontrast probírá u LCD \zdroj{P18}{24--28}.}
+
+\otazka{Co je obnovovací frekvence?}{\pojem{Kolikrát za sekundu se obraz překreslí.} Udává se v hertzích (Hz). Čím je vyšší, tím menší skok udělá pohybující se předmět mezi dvěma snímky a pohyb je plynulejší \dopl.
+
+U CRT na ní závisí i blikání. Vyučující považuje za ergonomickou hodnotu 72 Hz, nižší je pro delší práci nepřípustná, optimální je 75 až 85 Hz a nejlépe 100 Hz a více \zdroj{P13}{7}. LCD při překreslování nebliká, takže mu na běžnou práci stačí 60 Hz. Hráči volí víc kvůli plynulosti \dopl.}
+
+\otazka{Co je doba odezvy?}{\pojem{Za jak dlouho pixel změní stav}, udává se v milisekundách a menší je lepší. Podle vyučujícího má být pod 20 ms. Nad 35 ms vzniká „rušivé mlžení“ na hranách pohybujících se předmětů \zdroj{P18}{24}.
+
+Je to typický parametr LCD. Buňka má určitou setrvačnost, protože se v ní musí molekuly tekutých krystalů \pojem{fyzicky natočit}. U CRT ani OLED se nic neotáčí, a proto s odezvou problém nemají.}
+
+\otazka{Jaký je rozdíl mezi obnovovací frekvencí a dobou odezvy?}{\begin{itemize}
+  \item \pojem{Obnovovací frekvence}: jak často přijde nový snímek. Když je nízká, pohyb je trhaný.
+  \item \pojem{Doba odezvy}: jak rychle se jeden pixel přebarví. Když je dlouhá, za předměty zůstávají šmouhy.
+\end{itemize}
+Musí k sobě pasovat. Pixel by se měl stihnout přebarvit dřív, než přijde další snímek \dopl. Příklad s čísly je v oddílu \enquote{\nameref{sec:06-postupy}}.}
+
+\otazka{Co je rozlišení a poměr stran?}{\pojem{Rozlišení} je počet bodů v ose X krát počet bodů v ose Y \zdroj{P13}{5}. \pojem{Poměr stran} je jejich podíl. Starší monitory měly 4:3, například 1024×768, dnes je běžných 16:9, například 1920×1080 \zdroj{P13}{6}.
+
+Samotné rozlišení o jemnosti obrazu nic neříká. Stejný počet pixelů je na telefonu jemný a na velké televizi zblízka hrubý. Proto se udává i \pojem{PPI}, počet pixelů na palec \zdroj{W130}{}.}
+
+\otazka{Co je barevná hloubka?}{\pojem{Počet bitů pro záznam barvy jednoho pixelu.} Číslo udává mocninu dvojky \zdroj{P13}{8}:
+\begin{itemize}
+  \item 8 bitů: \(2^{8}\) = \textbf{256} barev;
+  \item 24 bitů: \(2^{24}\) = asi \textbf{16,7 milionu} barev. Každá ze tří složek má 8 bitů, tedy 256 úrovní jasu.
+\end{itemize}
+Když je bitů málo, jsou mezi sousedními odstíny velké kroky. Na plynulém přechodu, třeba na obloze, jsou pak vidět pruhy \dopl.}
+
+\otazka{Co je gamut?}{Je to „dosažitelná oblast barev v určitém barvovém prostoru“. Barvy mimo ni se dají zobrazit jen přibližně. Jinak řečeno, \pojem{jak velký výřez ze všech barev} jednotka dokáže ukázat \zdroj{P18}{4}.
+
+Příklad: velmi sytá tyrkysová leží mimo gamut běžného monitoru. Monitor místo ní ukáže nejbližší barvu, kterou umí, tedy méně sytou.
+
+Gamut monitoru má v grafu tvar \pojem{trojúhelníku}, protože se barvy míchají ze tří základních. Každá základní barva je jeden vrchol a mícháním se dá dostat jen dovnitř. Širší gamut proto vyžaduje sytější základní barvy \dopl.}
+
+\obr[0.36\textwidth]{06/gamut}{Barevná plocha jsou všechny viditelné barvy. Trojúhelníky jsou gamuty dvou druhů monitorů, běžného (sRGB) a širšího. Gamut tisku (CMYK) má jiný tvar.}{\zdroj{P18}{4}}
+
+\otazka{Je větší barevná hloubka totéž co větší gamut?}{\pojem{Není.} Gamut říká, jak \emph{syté} barvy displej umí, tedy jak velká je oblast. Barevná hloubka říká, na kolik \emph{kroků} je oblast rozdělená.
+
+Přirovnání: gamut je délka pravítka, barevná hloubka počet jeho dílků \dopl.}
+
+\otazka{Co je pozorovací (zobrazovací) úhel?}{„Pozorovací úhly udávají úhel, pod kterým má obraz kontrast 10:1 popř. 5:1 (podle výrobce)“. Po jeho překročení obraz prudce ztrácí kontrast, barvy blednou a někdy přejdou do inverze, tedy do negativu \zdroj{P18}{5}.
+
+Je to hlavně problém LCD. Světlo tam prochází vrstvou krystalů, a když jí jde šikmo, krystaly ho pootočí jinak než světlo jdoucí kolmo \dopl. CRT, plazma a OLED mají úhel prakticky neomezený \zdroj{L27}{173}, protože jejich body svítí samy do všech stran.}
+
+\obr[0.5\textwidth]{06/pozorovaci-uhel}{Úhel se měří od krajní polohy vlevo ke krajní poloze vpravo. Hodnota 160° tedy znamená 80° na každou stranu od kolmice.}{\zdroj{P18}{5}}
+
+\otazka{Co je jas a co kontrast?}{\begin{itemize}
+  \item \pojem{Jas}: kolik světla vydává bílá plocha \zdroj{L27}{80}. Vyšší je potřeba ve světlé místnosti a na slunci.
+  \item \pojem{Kontrast}: poměr jasu bílé a černé \zdroj{L27}{75}. Když bílá svítí tisíckrát víc než černá, je kontrast 1000:1.
+\end{itemize}
+Kontrast závisí hlavně na černé. Když jas černé klesne na polovinu, kontrast se zdvojnásobí, aniž by bílá svítila víc. Proto mají nejvyšší kontrast displeje, jejichž body se umějí úplně zhasnout.}

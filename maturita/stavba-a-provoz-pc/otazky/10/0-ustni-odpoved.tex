@@ -1,0 +1,98 @@
+% Ústní odpověď na celou otázku 10. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:10-ustni}
+
+\subsection*{Definice zavedení OS, BIOS a Setup}
+
+Operační systém je \pojem{základní programové vybavení počítače}. Zprostředkovává komunikaci mezi uživatelem a hardwarem, typicky jsou to Windows nebo Linux. Jeho hlavní část se jmenuje \pojem{jádro}, anglicky kernel, a ta řídí procesor, paměť a zařízení.
+
+Když je počítač vypnutý, systém leží na disku. Procesor ale vykonává programy z operační paměti a ta je \pojem{volatilní}, to znamená, že se po vypnutí smaže. Systém se proto musí při každém zapnutí znovu načíst z disku do operační paměti a spustit. Tomu se říká \pojem{zavedení operačního systému} neboli bootování.
+
+Má to jeden háček. Aby se dalo něco načíst z disku, musí už nějaký program běžet. Ten první program je \pojem{BIOS}, Basic Input-Output System. Je to \pojem{firmware}, tedy program uložený přímo v čipu na základní desce. Čip je \pojem{nevolatilní}, obsah udrží i bez napájení, takže procesor má po zapnutí hned co spustit.
+
+Celé zavádění potom funguje jako \pojem{štafeta}. Malý program v čipu připraví počítač a spustí o něco větší program na disku. Ten umí najít a spustit velký operační systém. Každý má jen jeden úkol: připravit dalšího a předat mu řízení.
+
+BIOS připraví hardware, najde na disku operační systém a předá mu řízení. Na novějších počítačích dělá totéž jeho nástupce \pojem{UEFI}.
+
+Součástí BIOSu je \pojem{Setup}. To je aplikace, kterou se nastavují parametry základní desky. Dostanu se do ní hned po zapnutí klávesou \pojem{Delete} nebo \pojem{F2}.
+
+Pro zavádění systému je v Setupu nejdůležitější \pojem{boot sekvence}. Je to pořadí, v jakém počítač prohledává média, aby na nich našel zavaděč operačního systému, například nejdřív flash disk a potom pevný disk. Není to tedy pořadí operačních systémů, to se často plete.
+
+Samotný Setup je v nevolatilní paměti společně s BIOSem. Moje nastavení včetně boot sekvence se ale tradičně ukládá do \pojem{volatilní paměti zálohované baterií}. Když se baterie vybije, počítač se vrátí k výchozímu nastavení.
+
+\subsection*{Od zapnutí počítače po zavedení OS}
+
+Teď projdu, co se děje od zapnutí až po přihlášení. Po stisku tlačítka se rozběhne zdroj, a jakmile je napětí stabilní, procesor začne vykonávat firmware.
+
+První větší krok je \pojem{POST}, Power On Self Test. Je to diagnostický program, který zkontroluje procesor, paměť, grafickou kartu a další hardware. Když najde chybu a ještě nejde obraz, ozve se \pojem{beep kód}, tedy pípání, podle kterého se závada určí. Bez funkční paměti by třeba nebylo kam systém nahrát, takže start skončí hned tady.
+
+Když je všechno v pořádku, firmware vezme boot sekvenci a hledá první médium, ze kterého jde systém zavést. Hledá na něm \pojem{zavaděč}, anglicky bootloader. To je malý program, který najde na disku jádro operačního systému, nahraje ho do paměti a spustí. Když zavaděč nenajde na žádném médiu, vypíše hlášku, že chybí zaváděcí zařízení. Často stačí vyndat zapomenutý flash disk.
+
+Kde zavaděč leží, to záleží na typu firmwaru. Starší cesta je \pojem{BIOS a MBR}. MBR, Master Boot Record, je \pojem{první sektor disku} a má jen 512 bajtů. Je v něm začátek zavaděče a \pojem{tabulka oddílů}, tedy jak startovat a jak je disk rozdělený. Oddíl je samostatná část disku, se kterou se pracuje, jako by to byl další disk.
+
+BIOS načte MBR do paměti a spustí ho. Kód z MBR se podívá do tabulky, který oddíl je označený jako \pojem{aktivní}, a načte z něj první sektor, takzvaný boot sektor. Ten už najde pokračování zavaděče. Dělá se to po krocích, protože do jednoho sektoru se celý zavaděč nevejde.
+
+Novější cesta je \pojem{UEFI a GPT}. GPT, GUID Partition Table, je novější tabulka oddílů. Na disku je zvláštní malý oddíl \pojem{ESP}, EFI System Partition, a v něm jsou zavaděče jednotlivých systémů jako obyčejné soubory. UEFI umí tenhle oddíl samo přečíst a zavaděč rovnou spustí. Aktivní oddíl k tomu nepotřebuje a cesta je kratší.
+
+UEFI má navíc \pojem{Secure Boot}. Před spuštěním ověří digitální podpis zavaděče, a když nesedí, nespustí ho. Chrání to před škodlivým programem, který by naběhl dřív než systém.
+
+U Windows se potom spustí \pojem{Windows Boot Manager}. Ten má uložený seznam, jaké systémy jsou v počítači a na kterém oddílu. Když je jich víc, ukáže nabídku. Pak spustí zavaděč vybraných Windows a ten nahraje do paměti jádro a nejnutnější ovladače.
+
+U Linuxu má stejnou roli \pojem{GRUB}. Zobrazí nabídku a nahraje do paměti jádro a k němu nejnutnější ovladače, aby se jádro vůbec dostalo k disku.
+
+V tu chvíli přebírá řízení jádro. Načte ostatní \pojem{ovladače}, spustí \pojem{služby}, to jsou programy běžící na pozadí, a nakonec se objeví přihlašovací obrazovka. Po přihlášení je systém připravený k práci.
+
+\subsection*{Příprava počítače a instalace jednoho OS}
+
+Když instaluju jeden systém, začnu přípravou. Nejdřív ověřím, že počítač splňuje \pojem{systémové požadavky}. Rozlišují se minimální, se kterými systém půjde nainstalovat, a doporučené, se kterými se na něm dá normálně pracovat. Windows 11 navíc chtějí UEFI se Secure Boot a bezpečnostní čip TPM, takže na starý počítač nejdou.
+
+Potom \pojem{zálohuju data} na jiné médium, protože při formátování disku se jeho obsah smaže.
+
+Pak si připravím \pojem{instalační médium}. Stáhnu soubor ISO, což je obraz instalačního disku, a zapíšu ho na flash disk programem \pojem{Rufus}. Obyčejné zkopírování nestačí. Flash disk musí být bootovatelný, tedy firmware na něm musí najít zavaděč. Když chci mít na jednom flash disku víc systémů, použiju \pojem{YUMI}.
+
+V Setupu zkontroluju režim UEFI a Secure Boot a povolím start z USB. Boot sekvenci ani nemusím měnit, většinou stačí při startu zmáčknout třeba \pojem{F12} a flash disk vybrat jednorázově.
+
+Z flash disku se spustí instalátor. Ten nabídne upgrade, který zachová programy a soubory, nebo \pojem{čistou instalaci}, která začíná od nuly. Na prázdném disku vyberu čistou a dostanu se k rozdělení disku. Tady už musím vědět, jaké oddíly existují.
+
+Na disku s MBR můžou být nejvýš \pojem{čtyři primární oddíly}, protože v tabulce jsou jen čtyři místa. Když jich potřebuju víc, udělám z jednoho \pojem{rozšířený} a v něm vytvořím \pojem{logické oddíly}. Rozšířený oddíl je tedy jen obal, data jsou až v logických. MBR navíc zvládne disk jen do \pojem{2 terabajtů}.
+
+V Linuxu se první disk jmenuje sda a čísla 1 až 4 jsou vyhrazená pro místa v tabulce. První logický oddíl je proto vždycky \pojem{sda5}, i kdyby byl primární jen jeden.
+
+\pojem{GPT} tahle omezení odstranilo. Všechny oddíly jsou rovnocenné, může jich být mnohem víc a disk může být větší než 2 terabajty. Tabulka je navíc na disku dvakrát, takže se dá při poškození obnovit. Na nový počítač proto dávám GPT.
+
+I pro jeden systém se vyplatí disk rozdělit. Rozumné je dát zvlášť \pojem{systém} a zvlášť \pojem{data}. Když se systém pokazí, přeinstaluju jen první oddíl a data zůstanou. Také se líp zálohují. Proti poruše disku mě to ale nechrání, protože fyzicky je disk pořád jeden. Malé pomocné oddíly, třeba ESP, si instalátor vytvoří sám.
+
+Pořadí přípravy je vždycky stejné. Na nový disk se nejdřív zapíše tabulka oddílů, potom se vytvoří oddíly a nakonec se každý \pojem{naformátuje}, to znamená, že se na něm vytvoří souborový systém, tedy pravidla, podle kterých jsou soubory uložené. Pro Windows je to \pojem{NTFS}, pro Linux většinou \pojem{ext4}.
+
+Instalátor zkopíruje soubory a počítač restartuje. V tu chvíli má naběhnout z disku. Když se místo toho instalace spustí znovu, je v boot sekvenci první USB a stačí flash disk vyndat.
+
+Na konci vytvořím uživatelský účet, ale tím to nekončí. Nainstaluju \pojem{ovladače}, hlavně pro čipovou sadu, síť a grafiku, potom \pojem{aktualizace} a programy. Ovladač sítě je dobré mít předem na flash disku, protože bez něj se nestáhnou ani ty ostatní. Nakonec udělám zálohu hotového systému, aby šel příště rychle obnovit.
+
+\subsection*{Příprava počítače a instalace více OS}
+
+Na jednom disku může být i víc operačních systémů. Říká se tomu \pojem{multiboot}, u dvou systémů \pojem{dual boot}. Hodí se to, když potřebuju třeba Windows na hry a Linux na programování. Běží ale vždycky \pojem{jen jeden} a k přepnutí musím počítač restartovat. Výhoda je, že má pro sebe celý výkon počítače. Když potřebuju oba současně, je lepší \pojem{virtualizace}, kdy jeden systém běží v okně druhého.
+
+Základní pravidlo je, že \pojem{každý systém má vlastní oddíl}. Systémy mají různé souborové systémy a navzájem by si přepsaly soubory. Pokud už na disku Windows jsou, zálohuju data a pak ve Správě disků oddíl s Windows \pojem{zmenším}. Tím vznikne volné místo pro druhý systém. Rozdělit disk můžu i programem \pojem{GParted}.
+
+Oba systémy se musí instalovat ve \pojem{stejném režimu}, tedy oba přes UEFI, nebo oba přes BIOS. Zavaděč z jednoho režimu totiž neumí spustit systém nainstalovaný v druhém. Proto se před instalací podívám, v jakém režimu běží ten první.
+
+Hodně záleží na \pojem{pořadí instalace}. Když chci dvoje Windows, instaluju nejdřív \pojem{starší verzi}. Novější instalátor tu starší pozná a přidá ji do nabídky, kdežto starý zavaděč novější systém spustit neumí.
+
+Když kombinuju Windows s Linuxem, instaluju \pojem{nejdřív Windows}. Jejich instalátor totiž s Linuxem nepočítá a na první místo nastaví svůj zavaděč, který Linux nenabídne. Linux naopak Windows najde a přidá je do nabídky GRUBu. Když to udělám obráceně, Linux z disku nezmizí, jen ho nejde vybrat a musím opravit zavaděč.
+
+Disk potom může vypadat třeba takhle. Na začátku je malý ESP, ve kterém jsou zavaděče obou systémů. Potom oddíl pro Windows, oddíl pro Linux a zbytek je \pojem{společný datový oddíl}. Ten naformátuju na NTFS, protože ho přečtou oba systémy. Linuxový ext4 totiž Windows samy nečtou.
+
+Který systém se spustí, vybírám v \pojem{bootovacím manažeru}. To je aplikace umožňující vybrat si operační systém, který nabootuje. Manažer tedy vybírá a zavaděč zavádí. Třeba GRUB umí obojí. Šipkami vyberu systém a potvrdím ho klávesou Enter. Když nic nestisknu, po několika sekundách se spustí výchozí. Který to je a jak dlouho se čeká, se dá nastavit.
+
+Když na disku s MBR žádný manažer není, spustí se ten systém, který má \pojem{aktivní oddíl}. Nezáleží tedy na tom, který se instaloval první. Když se jako aktivní označí oddíl bez zavaděče, počítač nenaběhne.
+
+Ve Windows je ještě dobré vypnout \pojem{Rychlé spuštění}. Počítač se s ním totiž nevypne úplně, část systému se jen uspí na disk. Kdyby pak Linux zapisoval na stejný oddíl, můžou se data poškodit. A když je disk zašifrovaný \pojem{BitLockerem}, což je šifrování zabudované ve Windows, uložím si předem obnovovací klíč. Po změně zavaděče si ho totiž Windows můžou při startu vyžádat a bez něj se k datům nedostanu.
+
+Když se zavaděč poškodí, data na disku zůstávají a stačí ho opravit. U Windows nastartuju z instalačního média a zvolím \pojem{automatickou opravu spouštění}. U Linuxu nastartuju \pojem{live verzi}, tedy systém, který běží z flash disku bez instalace, a GRUB znovu nainstaluju.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 až 13 minut. Když čas dochází, vynech značení sda5, Secure Boot, BitLocker a opravu zavaděče.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{P27}{úlohy 2, 10, 14, 24, 29}, \zdroj{P04}{26--37}, \zdrojo{VP3}{odd.~2}.
+Start počítače: \zdroj{P04}{32--35}, \zdroj{P10}{6--9, 16--19, 23}, \zdrojo{W19}{ot.~10, s.~1}, \zdroj{L24}{97--98}, \zdroj{W1}{}, \zdroj{W225}{}, \zdroj{W243}{}.
+Jeden OS: \zdroj{P10}{3--4, 7--15, 23}, \zdrojo{P27}{úlohy 8, 12, 13, 16, 23, 43}, \zdrojo{P26}{cvičení 8 a 11}, \zdrojo{VP3}{odd.~4}, \zdroj{W3}{}.
+Více OS: \zdrojo{P27}{úlohy 22, 34}, \zdroj{P10}{3, 57}, \zdrojo{W19}{ot.~10, s.~2}, \zdroj{W225}{}, \zdroj{W231}{}, \zdroj{W232}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

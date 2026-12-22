@@ -1,0 +1,86 @@
+% Podotázka b: Srovnání modelů ISO/OSI a TCP/IP
+\section{Srovnání modelů ISO/OSI a TCP/IP}\label{sec:20-srovnani}
+
+\otazka{Co všechno znamená TCP/IP?}{\begin{itemize}
+  \item \pojem{Dva protokoly}: Transmission Control Protocol a Internet Protocol.
+  \item \pojem{Celá rodina protokolů}, tedy i UDP, HTTP, DNS a další.
+  \item \pojem{Síťový model}: představa, na jaké vrstvy se síť dělí a co mají dělat \zdrojo{W19}{ot.~20, s.~5}.
+\end{itemize}
+Jméno dostala rodina po svých dvou nejdůležitějších protokolech.}
+
+\otazka{Jaké vrstvy má TCP/IP a co dělají?}{\begin{enumerate}
+  \item \pojem{Vrstva síťového rozhraní}: ovládá konkrétní přenosovou cestu a posílá po ní rámce.
+  \item \pojem{Síťová} (internetová): dopraví pakety přes směrovače až k cíli.
+  \item \pojem{Transportní}: spojuje aplikace na koncových počítačích, protokoly TCP a UDP.
+  \item \pojem{Aplikační}: protokoly jednotlivých služeb, například HTTP, DNS, SMTP \zdrojo{W19}{ot.~20, s.~5--6}.
+\end{enumerate}
+Druhá vrstva se anglicky jmenuje \pojem{Internet layer}. Doslova by to byla mezisíťová vrstva, ale tento překlad se nepoužívá a říká se prostě síťová \zdroj{P25}{98}.}
+
+\otazka{Které vrstvy si v obou modelech odpovídají?}{\pojem{1 a 2 = síťové rozhraní, 3 = síťová, 4 = transportní, 5 až 7 = aplikační} \zdrojo{W19}{testy POS, s.~6}\zdroj{L8}{9}. Prostřední dvě vrstvy tedy zůstaly, sloučily se jen kraje.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.58cm,font=\footnotesize\sffamily,
+  b/.style={draw=tonpozor,minimum width=3.6cm,inner sep=0pt},
+  m/.style={draw=akcent,fill=akcent!12,minimum width=3.6cm,inner sep=0pt}]
+  \node at (0,7.9) {\textbf{ISO/OSI}}; \node at (4.6,7.9) {\textbf{TCP/IP}};
+  \foreach \y/\t in {7/7 aplikační,6/6 prezentační,5/5 relační,4/4 transportní,3/3 síťová,2/2 linková,1/1 fyzická}
+    \node[b,minimum height=0.58cm] at (0,\y) {\t};
+  \node[m,minimum height=1.74cm] at (4.6,6) {aplikační};
+  \node[m,minimum height=0.58cm] at (4.6,4) {transportní};
+  \node[m,minimum height=0.58cm] at (4.6,3) {síťová (internetová)};
+  \node[m,minimum height=1.16cm] at (4.6,1.5) {síťové rozhraní};
+  \foreach \y in {4.5,3.5,2.5} \draw[dashed,citace] (1.8,\y) -- (2.8,\y);
+  \node[anchor=west] at (6.7,6) {HTTP, DNS, DHCP, SMTP, FTP, SSH};
+  \node[anchor=west] at (6.7,4) {TCP, UDP};
+  \node[anchor=west] at (6.7,3) {IP, ICMP};
+  \node[anchor=west] at (6.7,1.5) {Ethernet, Wi-Fi};
+\end{tikzpicture}
+\caption{Sedm vrstev proti čtyřem a příklady protokolů. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Srovnej modely ISO/OSI a TCP/IP.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& \textbf{ISO/OSI} & \textbf{TCP/IP} \\
+\midrule
+počet vrstev & 7 & 4 \\
+povaha & vzor, teoretický popis & skutečně používané řešení \\
+postup vzniku & nejdřív model, potom ověření v praxi & nejdřív protokoly, potom popis vrstev \\
+konkrétní protokoly & neurčuje, říká jen, co má vrstva dělat & určuje, třeba TCP a UDP na transportní vrstvě \\
+relační a prezentační & samostatné vrstvy & řeší si je aplikace \\
+spolehlivost & v podstatě na každé vrstvě & až na transportní \\
+použití dnes & výuka, názvy a čísla vrstev & Internet a běžné sítě \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdrojo{W19}{ot.~20, s.~4--6}\zdrojo{W20}{POS 3}
+
+Shodují se v tom hlavním: práci dělí na vrstvy, každá využívá služby té pod sebou a data se cestou dolů zapouzdřují.}
+
+\otazka{V čem se modely liší v řešení spolehlivosti a proč ji TCP/IP nechává až na transportní vrstvu?}{ISO/OSI ji řeší \pojem{v podstatě na každé vrstvě}, TCP/IP \pojem{až na transportní}, tedy v koncových počítačích \zdrojo{W19}{ot.~20, s.~5}. Má to tři důvody:
+\begin{itemize}
+  \item \pojem{Rychlost}: směrovač paket jen předá dál. Kdyby čekal na potvrzení a pamatoval si všechna spojení, zdržoval by \zdrojo{W19}{ot.~20, s.~5}.
+  \item \pojem{Ne každý ji potřebuje}: soubor si vybere spolehlivé TCP, hovor rychlé UDP \zdrojo{W19}{ot.~20, s.~6}.
+  \item \pojem{Kontrola po cestě by nestačila}: data se mohou poškodit i uvnitř směrovače, takže si je koncový počítač stejně musí ověřit sám \dopl.
+\end{itemize}}
+
+\otazka{Jaké požadavky měl TCP/IP splnit a jak se projevily?}{Vznikl pro síť amerického ministerstva obrany (ARPANET) a měl splnit dvě věci \zdrojo{W19}{ot.~20, s.~5}:
+\begin{itemize}
+  \item \pojem{žádná centrální část}, kterou by šlo zničit jedním zásahem;
+  \item \pojem{odolnost}: síť funguje dál, i když její část vypadne.
+\end{itemize}
+Proto směrovače posílají každý paket samostatně, a když jedna cesta přestane fungovat, použijí jinou \dopl. Internet tuhle vlastnost převzal.}
+
+\otazka{Proč se ISO/OSI jako celek neprosadil a k čemu je dnes?}{Nejdřív se sepsaly požadavky na síť a vydaly jako standard. Teprve potom se řešilo, \pojem{jestli jde model uskutečnit} \zdrojo{W19}{ot.~20, s.~4}. Výsledek byl složitý. TCP/IP mezitím \pojem{fungovalo} a rozšířilo se na všechny systémy \zdrojo{W19}{ot.~20, s.~5}.
+
+Dnes slouží ISO/OSI \pojem{jako společný jazyk}. Podle jeho vrstev se vyučuje, popisují se zařízení a hledají závady. Říká se přepínač L2 nebo směrovač L3, i když skutečná komunikace běží podle TCP/IP \zdroj{W21}{35}.}
+
+\otazka{Kam se v TCP/IP poděla relační a prezentační vrstva?}{Jejich práce nezmizela, \pojem{převzaly ji aplikace a aplikační protokoly} \zdrojo{W19}{ot.~20, s.~6}. Příklad webu \dopl:
+\begin{itemize}
+  \item relační: přihlášeného uživatele drží cookie, malý údaj uložený v prohlížeči;
+  \item prezentační: server v odpovědi HTTP uvede, v jakém kódování text je, a šifrování zajistí TLS.
+\end{itemize}}
+
+\otazka{Proč TCP/IP svou nejnižší vrstvu podrobně nepopisuje?}{Protože \pojem{závisí na použité technologii} a TCP/IP má fungovat nad jakoukoli \zdrojo{W19}{ot.~20, s.~5}. Určuje jen, jak má nejnižší vrstva spolupracovat se síťovou. Doplní ji například Ethernet nebo Wi-Fi \zdroj{W21}{34}.
+
+Proto mohla později přibýt Wi-Fi a protokol IP se kvůli ní měnit nemusel \dopl.}

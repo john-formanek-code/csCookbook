@@ -1,0 +1,140 @@
+% Podotázka b: Struktury na datovém médiu a jejich vlastnosti
+\section{Struktury na datovém médiu}\label{sec:12-struktury}
+
+\otazka{Jaké struktury na disku se dají zálohovat?}{Disk je uspořádaný ve \pojem{vrstvách} a zálohovat jde kteroukoli z nich, od největší po nejmenší:
+\begin{enumerate}
+  \item \pojem{celý disk}: všechno včetně tabulky oddílů a zavaděče;
+  \item \pojem{tabulka oddílů}: MBR nebo GPT, zápis o rozdělení disku;
+  \item \pojem{oddíl}: část disku, která se chová jako samostatný disk;
+  \item \pojem{souborový systém}: určuje, jak jsou v oddílu uložené soubory a jejich metadata;
+  \item \pojem{složka a soubor}: to, s čím pracuje uživatel.
+\end{enumerate}
+Čím výš se začne, tím víc se obnoví najednou, ale tím je záloha větší \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \draw[fill=black!18] (0,0) rectangle (1.3,1.2) node[midway,align=center] {tabulka\\oddílů};
+  \draw[fill=black!6] (1.3,0) rectangle (3.0,1.2) node[midway,align=center] {oddíl se\\zavaděčem};
+  \draw (3.0,0) rectangle (8.0,1.2) node[midway,align=center] {oddíl se systémem (C:)\\souborový systém NTFS};
+  \draw (8.0,0) rectangle (13.2,1.2);
+  \node[align=center] at (9.9,0.6) {oddíl s daty (D:)\\NTFS};
+  \draw[akcent,thick,fill=akcent!12] (11.6,0.25) rectangle (12.9,0.95) node[midway,black] {složka};
+  \draw[akcent,thick,|-|] (0,-0.45) -- node[below,black] {obraz celého disku: vrátí funkční počítač na prázdný disk} (13.2,-0.45);
+  \draw[akcent,thick,|-|] (3.0,1.65) -- node[above,black] {obraz oddílu} (8.0,1.65);
+  \draw[akcent,thick,|-|] (11.4,1.65) -- node[above,black] {záloha souborů} (13.1,1.65);
+\end{tikzpicture}
+\caption{Stejný disk, tři rozsahy zálohy. Záloha souborů neobsahuje systém ani zavaděč. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je sektor a proč na něm při zálohování záleží?}{\pojem{Nejmenší adresovatelná jednotka disku} \zdroj{P09}{15}, tradičně 512 bajtů \zdroj{P10}{15}. Disk jako takový nezná soubory, umí jen přečíst nebo zapsat sektor s daným číslem.
+
+Program proto může disk zkopírovat, i když jeho obsahu vůbec nerozumí: přečte sektor po sektoru od prvního do posledního.}
+
+\otazka{Co je MBR, co obsahuje a co se stane, když se poškodí?}{\pojem{Master Boot Record}, hlavní spouštěcí záznam v prvním sektoru disku \zdroj{P10}{7}. Do jeho 512 bajtů se vejde \zdroj{P10}{8}:
+\begin{itemize}
+  \item \pojem{zavaděč}, kterému BIOS při startu předá řízení;
+  \item \pojem{tabulka oddílů}, nejvýš se čtyřmi záznamy \zdroj{P10}{10};
+  \item číselný identifikátor disku.
+\end{itemize}
+Zvládne disk nejvýš do 2 TB \zdroj{P10}{7}.
+
+Když se MBR poškodí, soubory na disku zůstanou, ale \pojem{systém neví, kde oddíly začínají}. Disk vypadá jako prázdný a nejde z něj nastartovat. Kopie souborů MBR neobsahuje, obraz celého disku ano \dopl.}
+
+\otazka{Co je GPT a čím je pro zálohování lepší než MBR?}{\pojem{GUID Partition Table}, novější standard pro popis rozdělení disku, součást EFI \zdroj{P10}{13}. Zvládne i disky nad 2 TB, ve Windows má standardně 128 oddílů a nedělí je na primární a logické \zdroj{P10}{13--14}.
+
+Hlavní výhoda pro bezpečnost dat: tabulka je na disku \pojem{dvakrát}, na začátku a na konci \zdroj{P10}{15}. Když se první poškodí, opraví se podle druhé.
+
+Skutečnou zálohu to nenahradí. Obě kopie jsou na stejném disku.}
+
+\obr[0.32\textwidth]{12/gpt-schema}{GPT: zeleně hlavní tabulka na začátku disku, modře její kopie na konci.}{\zdroj{P10}{15}}
+
+\otazka{Co je diskový oddíl?}{„Slouží k rozdělení fyzického disku na oddíly (fyzické nebo logické), se kterými je možné nezávisle manipulovat“ \zdroj{P10}{4}.
+
+Rozdělený disk se jeví jako \pojem{několik samostatných disků}. Každý může mít jiný souborový systém i jiný operační systém \zdroj{P10}{4}. Pro zálohování je podstatné slovo \emph{nezávisle}: jeden oddíl jde zálohovat nebo obnovit, aniž by se sáhlo na ostatní.}
+
+\obr[0.5\textwidth]{12/oddily}{Jeden fyzický disk se v systému tváří jako tři disky C, D a E.}{\zdroj{P10}{5}}
+
+\otazka{Jak rozdělení disku na oddíly usnadňuje zálohování?}{Prezentace to uvádí mezi důvody pro dělení disku \zdroj{P10}{3}. Smyslem je \pojem{oddělit systém od dat} \zdrojo{VP3}{odd.~1.1}, protože se chovají jinak:
+\begin{itemize}
+  \item \pojem{systém (C:)} se mění málo a dá se znovu nainstalovat. Stačí občas obraz oddílu.
+  \item \pojem{data (D:)} se mění denně a jsou nenahraditelná. Zálohují se často a po souborech.
+\end{itemize}
+Když se systém zničí, obnoví se jen C a data na D zůstanou nedotčená. Kdyby bylo všechno dohromady, vrátila by obnova systému i data do starého stavu \dopl.}
+
+\otazka{Stačí zálohovat oddíl C:, aby počítač po obnově naběhl?}{\pojem{Nestačí.} Zavaděč, tedy program, který spouští operační systém, leží jinde:
+\begin{itemize}
+  \item u disku s MBR v prvním sektoru disku \zdroj{P10}{16};
+  \item u disku s GPT na malém zvláštním oddílu ESP (viz otázka 10).
+\end{itemize}
+Po obnově samotného C: by na disku byla všechna data, ale počítač by nevěděl, jak systém spustit. Úplná záloha disku proto obsahuje i tyto části \zdrojo{W297}{s.~31}. Nejjistější je zálohovat celý disk.}
+
+\otazka{Co je souborový systém a proč ho zálohovací program potřebuje znát?}{„Předpis jakým jsou uloženy informace na datovém médiu ve formě souboru nebo adresáře“ \zdrojo{P27}{úloha 16}. Příkladem je NTFS, ext4 nebo FAT32.
+
+Souborový systém rozděluje oddíl na \pojem{clustery}, tedy nejmenší kousky místa, které může soubor dostat, a vede si přehled, \pojem{které jsou obsazené}. Když mu program rozumí, uloží jen je. Clonezilla to umí u běžných systémů, u neznámého musí zkopírovat všechny sektory \zdroj{W295}{}. Obraz disku 1 TB, na kterém je 100 GB dat, má pak kolem 100 GB místo 1 TB \dopl.}
+
+\otazka{Co jsou metadata a proč je musí záloha zachovat?}{\pojem{Údaje o souboru, ne jeho obsah.} Metadata „popisují strukturu systému souborů a nesou další služební a doplňující informace“: velikost, čas poslední změny a přístupu, vlastníka, oprávnění a seznam bloků \zdroj{P10}{29}.
+
+Když se ztratí, soubor jde otevřít, ale:
+\begin{itemize}
+  \item kdokoli ho může číst, nebo se k němu naopak nedostane jeho vlastník;
+  \item nejde poznat, která verze je novější;
+  \item v Linuxu se nespustí skript, protože nemá právo ke spuštění \dopl.
+\end{itemize}}
+
+\otazka{Jaký souborový systém zvolit pro disk se zálohami?}{Takový, který \pojem{zvládne velké soubory a zachová oprávnění}. Pro Windows NTFS, pro Linux ext4.
+\begin{itemize}
+  \item \pojem{FAT32} se nehodí: soubor může mít nejvýš 4 GB \zdroj{P10}{44} a obraz disku bývá mnohem větší. Oprávnění neumí vůbec.
+  \item \pojem{exFAT} velké soubory zvládne a čte ho Windows, Linux i macOS, ale oprávnění také neukládá \dopl.
+  \item \pojem{NTFS a ext4} mají žurnál, takže odpojení během zápisu přežijí lépe \zdroj{P10}{37}.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi zálohou souborů a obrazem disku?}{Záloha souborů ukládá \pojem{vybrané soubory}, obraz \pojem{celý disk nebo oddíl} i se systémem.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{záloha souborů} & \textbf{obraz disku} \\
+\midrule
+obsahuje & dokumenty, vybrané složky & systém, programy, nastavení i data \\
+velikost & malá & velká \\
+jak často & denně i častěji & týdně, měsíčně, před změnou \\
+obnova souboru & snadná & závisí na programu \\
+obnova počítače & nejdřív instalace systému a programů & najednou, i na prázdný disk \\
+příklad & Historie souborů & Clonezilla, True Image \\
+\bottomrule
+\end{tabularx}
+\end{center}
+V praxi se kombinují: občas obraz, denně soubory \dopl.}
+
+\otazka{Co je obraz disku (image) a čím se liší od klonu?}{Obraz je \pojem{přesný otisk disku nebo oddílu uložený do souboru}. Obsahuje zaváděcí kód, systém, ovladače, programy i data \zdrojo{W297}{s.~31}. Klon je stejný otisk zapsaný \pojem{přímo na jiný disk} \zdroj{W311}{}.
+\begin{itemize}
+  \item \pojem{Obraz}: na jeden velký disk se jich vejde víc z různých dnů. Před použitím se musí obnovit. Hodí se i pro hromadnou instalaci, například celé učebny.
+  \item \pojem{Klon}: zabere celý disk, ale jde z něj hned startovat. Typické použití je přechod z HDD na větší SSD.
+\end{itemize}
+Pro pravidelné zálohování je vhodnější obraz, protože uchová víc verzí \dopl.}
+
+\otazka{Co je bitová kopie (sektor po sektoru) a kdy se použije?}{Kopie \pojem{všech sektorů, využitých i nevyužitých} \zdrojo{W19}{ot.~12, s.~1}. Program se o obsah nezajímá, takže velikost odpovídá celému disku.
+
+Použije se, když:
+\begin{itemize}
+  \item souborový systém není známý nebo je oddíl zašifrovaný BitLockerem \zdrojo{W20}{OS 4};
+  \item disk je poškozený nebo z něj byl smazán důležitý soubor \zdrojo{W19}{ot.~12, s.~1}. Obsah smazaného souboru totiž na pevném disku zůstává, dokud ho něco nepřepíše \zdroj{L24}{122}.
+\end{itemize}}
+
+\otazka{Na jaká média se zálohuje a jaké mají vlastnosti?}{Každé médium je kompromis mezi cenou, rychlostí a životností.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{médium} & \textbf{výhody} & \textbf{nevýhody} \\
+\midrule
+externí HDD & výhodný poměr kapacity a ceny \zdroj{P09}{11} & citlivý na nárazy \zdroj{P09}{34} \\
+SSD, flash disk & rychlý přístup, odolnost proti otřesům \zdroj{P09}{72} & vyšší cena, omezená životnost buněk \zdroj{P09}{72}; na léta v šuplíku se nehodí \dopl \\
+optický disk & DVD-R lze zapsat jen jednou, zálohu nikdo nepřepíše \zdroj{P12}{9} & malá kapacita, vadí mu světlo \zdroj{L25}{54} \\
+magnetická páska \zdroj{P09}{56} & velká kapacita; vyjmutá leží mimo počítač, virus na ni nedosáhne & drahá mechanika, čte se jen postupně \dopl \\
+NAS & společný pro celou síť, disky v RAID \zdroj{P11}{26} & stále připojený, dosáhne na něj ransomware \\
+cloud & jiné místo, přežije požár & rychlost internetu, důvěra v poskytovatele \zdroj{W308}{} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Vybírá se podle rychlosti, ceny, spolehlivosti, doby uchování a kompatibility \zdrojo{W19}{ot.~12, s.~2}.}
+
+\obr[0.32\textwidth]{12/nas}{NAS (Network Attached Storage), síťové úložiště s vyměnitelnými disky. Do sítě zálohuje víc počítačů najednou.}{\zdroj{P11}{27}}

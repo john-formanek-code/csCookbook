@@ -1,0 +1,72 @@
+% Podotázka a: Definice bezpečnosti a její rozbor
+\section{Definice bezpečnosti a její rozbor}\label{sec:16-definice}
+
+\otazka{Co je bezpečnost v IT?}{\pojem{Soubor opatření}, která brání cizím osobám v přístupu a zároveň zajišťují, aby počítač fungoval bez obtíží, tak jak má \zdrojo{W20}{OS 7}.
+
+Obě poloviny jsou stejně důležité. Není to tedy jen antivir, ten řeší jedinou hrozbu. Nepomůže, když selže disk, vypadne proud, někdo ukradne notebook nebo uživatel sám prozradí heslo.}
+
+\otazka{Jak definici bezpečnosti rozebereš?}{Čtyřmi otázkami, které na sebe navazují \dopl:
+\begin{enumerate}
+  \item \pojem{Co chráním?} Data, hardware, programy a běžící službu.
+  \item \pojem{Před čím?} Před hrozbami: útočník, malware, porucha, výpadek proudu, chyba člověka.
+  \item \pojem{Čeho chci dosáhnout?} Důvěrnosti, integrity a dostupnosti.
+  \item \pojem{Čím?} Opatřeními: technickými, softwarovými a pravidly pro lidi.
+\end{enumerate}
+Příklad: účetní data (1) chráním před poruchou disku (2), aby byla dostupná (3), pomocí RAID 1 a zálohy (4).}
+
+\otazka{Co znamenají důvěrnost, integrita a dostupnost?}{Tři \pojem{cíle bezpečnosti} \zdroj{W418}{}. Každé opatření slouží aspoň jednomu z nich a každý útok nebo porucha aspoň jeden poruší.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.14\linewidth}LLL@{}}
+\toprule
+\textbf{cíl} & \textbf{co znamená} & \textbf{jak se poruší} & \textbf{čím se chrání} \\
+\midrule
+důvěrnost & k datům se dostane jen oprávněný & ukradený notebook, odposlechnuté heslo & šifrování, autentifikace, oprávnění \\
+integrita & data jsou správná a nezměněná & přepsané číslo účtu, vir v souboru & oprávnění, kontrolní součet (hash) \\
+dostupnost & data a služba jsou po ruce, když jsou potřeba & výpadek proudu, vadný disk, ransomware & UPS, RAID, druhý zdroj, záloha \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Příklady jsou doplněné \dopl.}
+
+\otazka{Co je hrozba, zranitelnost a riziko?}{\begin{itemize}
+  \item \pojem{Hrozba}: cokoli, co může škodit \zdroj{W419}{}, třeba zloděj, malware nebo výpadek proudu.
+  \item \pojem{Zranitelnost}: slabé místo, které hrozba může využít \zdroj{W419}{}, třeba slabé heslo nebo chyba v programu.
+  \item \pojem{Riziko}: jak je pravděpodobné, že se to stane, a jak velká bude škoda \dopl.
+\end{itemize}
+Na příkladu domu: hrozba je zloděj, zranitelnost otevřené okno. Zloděje zrušit nejde, okno zavřít ano. Proto se opatření nejčastěji zaměřují na \pojem{zranitelnosti}.}
+
+\otazka{Jaké druhy hrozeb existují?}{Podle původu \dopl:
+\begin{itemize}
+  \item \pojem{úmyslné}: útočník, malware, krádež;
+  \item \pojem{neúmyslné}: smazaný soubor, vylitá káva, špatné nastavení;
+  \item \pojem{technické a přírodní}: porucha disku nebo zdroje, výpadek proudu, požár, blesk.
+\end{itemize}
+Nebezpečí nemusí přijít jen zvenku. \pojem{Vnitřní} útok dělá někdo, kdo má do systému oprávněný přístup a zneužije ho \zdroj{L60}{}. Heslo ho nezastaví, protože ho zná. Pomáhá dát každému jen ta práva, která ke své práci potřebuje.}
+
+\otazka{Proč zvýšení bezpečnosti často snižuje dostupnost?}{Protože každá překážka pro útočníka je \pojem{překážkou i pro uživatele} \zdroj{L41}{}. Zapomenuté heslo nebo ztracený klíč k šifrovanému disku zastaví i oprávněného majitele.
+
+Opatření se proto volí podle hodnoty dat. Herní počítač nepotřebuje čipovou kartu, server banky ano. Příliš přísná pravidla navíc lidé obcházejí, třeba heslem na papírku \dopl.}
+
+\otazka{Jak se bezpečnost operačních systémů a PC dělí?}{Školní dělení má dvě kategorie \zdrojo{P27}{úlohy 38, 44}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+\textbf{technické (hardwarové)} & \textbf{softwarové} \\
+\midrule
+UPS & šifrování úložného média (HDD, SSD) \\
+RAID 1, RAID 5, RAID 6 & autentifikace (login + password) \\
+redundantní napájení (PSU) & osobní firewall (Personal FireWall) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\pojem{RAID 0} nepatří ani do jedné, protože data nijak nechrání.}
+
+\otazka{Podle čeho poznáš, jestli je opatření hardwarové, nebo softwarové?}{Podle toho, \pojem{co ochranu vykonává}: fyzické zařízení, nebo program, který běží na systému \zdrojo{W20}{OS 7}.
+
+Liší se i cílem. Technická opatření ze školního seznamu drží počítač v chodu při poruše, tedy hlavně \pojem{dostupnost}. Softwarová brání neoprávněnému přístupu, tedy hlavně \pojem{důvěrnost} \dopl.
+
+Některá stojí na hranici. Firewall může být program i samostatné zařízení a RAID může řídit řadič i operační systém \zdroj{P11}{15}. U zkoušky je zařaď podle školního klíče: osobní firewall je softwarový, RAID technický.}
+
+\otazka{Proč se opatření kombinují do vrstev?}{Protože \pojem{žádné samo nezachytí všechno}, a když jedno selže, má ještě šanci další \dopl. Podvodný e-mail projde filtrem, ale uživatel ho pozná. Když ne, zachytí přílohu antivir. Když ne, škodu omezí účet bez práv správce a data vrátí záloha.}

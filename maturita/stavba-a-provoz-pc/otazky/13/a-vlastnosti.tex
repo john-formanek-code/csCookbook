@@ -1,0 +1,110 @@
+% Podotázka a: Vlastnosti OS, parametry HW, licence
+\section{Vlastnosti OS, parametry HW a licence}\label{sec:13-vlastnosti}
+
+\otazka{Co je operační systém?}{„Základní programové vybavení počítače, které je zavedeno do operační paměti (volatilní) po startu počítače. Zprostředkovává komunikaci mezi uživatelem a technickým vybavením počítače pomocí prostředí uživatele.“ \zdrojo{P27}{úloha 14}
+
+Jinak řečeno: bez operačního systému by každý program musel sám umět ovládat disk, paměť i obrazovku. Systém to udělá za všechny a mezi programy rozděluje čas procesoru a paměť.}
+
+\otazka{Co je Linux?}{„Přesněji GNU/Linux je operační systém složený z jádra (autor Linus Torvalds) a základních knihoven a nástrojů, které pocházejí převážně z projektu GNU (založil Richard Stallman).“ \zdrojo{VP3}{odd.~2.3}
+
+Název se používá ve dvou významech. V užším smyslu je Linux \pojem{samotné jádro} \zdrojo{W19}{ot.~13, s.~1}, v běžné řeči celý systém, který si nainstaluješ. Obě části do sebe zapadly: projekt GNU měl nástroje, ale chybělo mu jádro, a Torvalds napsal právě jádro \zdroj{L38}{}.}
+
+\otazka{Z čeho se Linux skládá a co dělá jádro?}{\pojem{Jádro (kernel)} komunikuje přímo s hardwarem a spravuje paměť, procesy a soubory. Kolem něj jsou \zdrojo{W19}{ot.~13, s.~1}:
+\begin{itemize}
+  \item \pojem{knihovny}: hotové funkce, které programy sdílejí;
+  \item \pojem{moduly}: části jádra pro jednotlivé funkce, typicky ovladače, které se dají načíst až podle potřeby;
+  \item \pojem{shell}: program, který čte a provádí příkazy uživatele;
+  \item \pojem{aplikace} a grafické prostředí.
+\end{itemize}
+Program si o hardware vždy říká jádru. Díky tomu dva programy nezapíšou na stejné místo disku a chyba programu nemusí shodit celý systém.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.72cm,font=\footnotesize\sffamily]
+  \foreach \y/\t in {4/{uživatel},3/{aplikace a grafické prostředí, shell (Bash)},2/{knihovny a nástroje, hlavně GNU},0/{hardware: procesor, paměť, disky, síť}}
+    \draw[black!55] (0,\y) rectangle (8.4,\y+0.8) node[midway,black] {\t};
+  \draw[akcent,thick,fill=akcent!10] (0,1) rectangle (8.4,1.8) node[midway,black] {jádro Linux: procesy, paměť, soubory, ovladače};
+  \draw[-{Latex},black!60] (8.8,4.4) -- (8.8,0.4) node[midway,right,align=left,black] {požadavek jde\\přes jádro};
+\end{tikzpicture}
+\caption{Vrstvy linuxového systému. Aplikace ani uživatel nesahají na hardware přímo, prostředníkem je jádro. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Je Linux Unix?}{\pojem{Vychází z něj, ale není to on.} Přebírá jeho principy, například jeden strom adresářů, práva a malé příkazy, které se dají spojovat. S Unixem ale nemá „ani jeden řádek společného zdrojového kódu“ \zdrojo{VP3}{odd.~2.3}. Proto se označuje jako systém unixového typu, anglicky UNIX-like \zdroj{L14}{1}.}
+
+\otazka{Jaké vlastnosti má Linux jako operační systém?}{\begin{itemize}
+  \item \pojem{Víceúlohový a víceuživatelský} \zdrojo{VP3}{odd.~2.3}.
+  \item \pojem{Síťový}: unixové systémy se od začátku vyvíjely s podporou protokolů TCP/IP a jdou provozovat jako serverové i desktopové \zdroj{P25}{54}.
+  \item \pojem{Přenositelný}: podporuje různé platformy \zdrojo{W19}{ot.~13, s.~1}, od telefonů po velké servery.
+  \item \pojem{Textový i grafický}: grafické prostředí je samostatná část, která se nemusí instalovat.
+  \item \pojem{Otevřený}: zdrojový kód je veřejný \zdrojo{VP3}{odd.~2.3}.
+\end{itemize}}
+
+\otazka{Co znamená víceúlohový a co víceuživatelský systém?}{\pojem{Víceúlohový} (multitasking) zpracovává několik programů současně. Dnešní systémy včetně Linuxu používají preemptivní multitasking: o tom, jak dlouho program poběží, rozhoduje jen operační systém, takže pád jednoho programu neovlivní ostatní \zdrojo{VP3}{odd.~2.1}.
+
+\pojem{Víceuživatelský} (multiuser) rozlišuje uživatele jménem a heslem a umožňuje jim data sdílet i chránit před ostatními \zdrojo{VP3}{odd.~2.1}. Právě proto má Linux u každého souboru vlastníka a práva.}
+
+\otazka{Co je distribuce?}{\pojem{Hotový systém sestavený kolem jádra Linux.} Obsahuje jádro, nástroje, téměř vždy správce balíčků a obvykle i grafické prostředí \zdroj{L38}{}. Lze ji volně stáhnout a nainstalovat, nebo nejdřív vyzkoušet z média v režimu live \zdrojo{VP3}{odd.~2.3}.
+
+Distribucí je hodně, protože je zdrojový kód otevřený. Každý si může sestavit systém pro svůj účel.}
+
+\otazka{Čím se distribuce liší a kterou si vybrat?}{Liší se \pojem{účelem, prostředím, nároky na hardware a správou balíčků}, tedy tím, jak se do nich instalují programy. Rozhoduje účel \zdroj{L14}{1}:
+\begin{itemize}
+  \item \pojem{Debian}: stabilní základ, častý na serverech;
+  \item \pojem{Ubuntu, Linux Mint}: běžný počítač a začátečníci, vycházejí z Debianu;
+  \item \pojem{Red Hat Enterprise Linux}: podnikové servery s placenou podporou;
+  \item \pojem{Fedora}: novější programy, pro počítač i vývoj.
+\end{itemize}
+Na server se vybírá stabilní systém s dlouhou podporou, protože výpadek po aktualizaci by zasáhl všechny uživatele. Na vlastním počítači víc záleží na vzhledu a na nových verzích programů \dopl.}
+
+\otazka{Co jsou GNOME a KDE?}{\pojem{Grafická prostředí}, tedy plocha, panely, okna a nastavení. Nejsou součástí jádra, a proto jde na stejné distribuci mít různý vzhled.
+\begin{itemize}
+  \item \pojem{GNOME} je jednoduché a používá ho třeba Ubuntu.
+  \item \pojem{KDE} se dá skoro celé přizpůsobit \zdrojo{W20}{OS 5}.
+\end{itemize}
+Na serveru se obvykle neinstaluje žádné, aby zbytečně nebralo paměť \dopl.}
+
+\otazka{Kde všude se Linux používá?}{Skoro všude \pojem{kromě stolních počítačů}, kde je jeho podíl nízký. Běží na serverech, v telefonech (Android používá linuxové jádro), v routerech a v televizích \zdroj{L38}{}.
+
+Důvod je stejný ve všech případech: jádro se smí upravit, ořezat a přenést na jiný hardware bez poplatků.}
+
+\otazka{Jaké druhy systémových požadavků rozlišujeme a co se posuzuje?}{Tři druhy podle toho, \pojem{co má na počítači fungovat} \zdrojo{VP3}{odd.~Požadavky na HW}:
+\begin{itemize}
+  \item \pojem{minimální}: operační systém lze nainstalovat;
+  \item \pojem{doporučené}: počítač se dá použít pro kancelářskou práci;
+  \item \pojem{speciální}: dané programy, které bývají náročnější než samotný systém, třeba databáze nebo virtuální stroje.
+\end{itemize}
+Posuzuje se procesor, operační paměť, velikost disku, grafická karta, zobrazovací jednotka a připojení k internetu \zdrojo{VP3}{odd.~Požadavky na HW}. U Linuxu se vyplatí ověřit i podporu konkrétních zařízení. Většina ovladačů je přímo v jádře \zdroj{L38}{}, ale u nejnovější karty může chybět. Nejrychlejší test je spustit distribuci v režimu live \dopl.}
+
+\otazka{Kolik toho Linux potřebuje konkrétně?}{Záleží hlavně na tom, jestli má \pojem{grafické prostředí}.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{systém} & \textbf{RAM} & \textbf{disk} \\
+\midrule
+Debian bez plochy, minimum \zdroj{W313}{} & 512 MB & 4 GB \\
+Ubuntu s plochou \zdroj{W316}{} & 6 GB & 25 GB \\
+školní virtuální stroj \zdrojo{P26}{cvičení 8} & 4096 MiB & 24 GiB \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přesná čísla se mění s verzí. Podstatný je poměr: bez plochy stačí zlomek paměti, a proto se Linux hodí na servery i na starší počítače. Parametry hotového systému ukážou příkazy \texttt{lscpu} (procesor), \texttt{free -h} (paměť) a \texttt{lsblk} (disky a oddíly) \dopl.}
+
+\otazka{Co znamenají označení x86, x64 a ARM u obrazu ISO?}{\pojem{Architekturu procesoru}, pro kterou je systém přeložený. Označení x86 je 32bitový a x64 (také amd64) 64bitový systém \zdrojo{P27}{úloha 26}, ARM se používá v telefonech, v Raspberry Pi a v některých noteboocích.
+
+Špatná volba znamená, že se instalátor vůbec nespustí. Běžný počítač dnes potřebuje obraz amd64 \dopl.}
+
+\otazka{Co je softwarová licence?}{\pojem{Smlouva, která určuje, co smíš s programem dělat}: na kolika počítačích ho použít, jestli ho smíš kopírovat, měnit a předávat dál. Program je chráněný autorským právem, takže co licence nedovolí, je zakázané \dopl.
+
+Podle licence se software dělí na dva hlavní druhy: proprietární, u kterého jsou práva omezená a kód bývá tajný, a svobodný neboli open source.}
+
+\otazka{Co znamená open source a co je jeho opak?}{Open source znamená, že je k programu \pojem{k dispozici zdrojový kód} a každý ho může upravovat a dál šířit \zdrojo{VP3}{odd.~2.3}. Zdrojový kód je text, který napsal programátor. Bez něj máš jen hotový strojový kód, který jde spustit, ale prakticky ne pochopit a opravit.
+
+Opakem je \pojem{proprietární} software, například Windows. Kód je tajný, program se nesmí upravovat a šířit se smí jen podle smlouvy, kterou uživatel odsouhlasí při instalaci. Praktický rozdíl: chybu v otevřeném programu může najít a opravit kdokoli, v uzavřeném jen výrobce \dopl.}
+
+\otazka{Co je GNU GPL a co znamená copyleft?}{GNU General Public License je licence jádra Linux \zdroj{W319}{}. Dovoluje program \pojem{používat, zkoumat, upravovat i šířit dál} \zdroj{W317}{}, ale s jednou podmínkou: kdo ho upraví a předá dalším, musí jim zpřístupnit i zdrojový kód, a to zase pod GPL \zdroj{W318}{}. V zápiscích je to řečeno krátce: musí opět přiložit zdrojové kódy \zdrojo{VP3}{odd.~2.3}. Tomuto principu se říká \pojem{copyleft}, slovní hříčka s copyright.
+
+Proč ta podmínka vznikla: bez ní by firma mohla svobodný program vzít, uzavřít ho a prodávat jako svůj. Kdo si program upraví jen pro sebe, zveřejnit nemusí nic \zdroj{W318}{}.}
+
+\otazka{Znamená svobodný software, že je zdarma?}{\pojem{Ne, jde o svobodu, ne o cenu.} Anglické \emph{free} má oba významy, a proto se to plete. Svobodný program se smí i prodávat \zdroj{W317}{}. Opačně to také neplatí: spousta programů zdarma (freeware) má kód tajný a měnit se nesmí.
+
+Linux je obvykle obojí. Firmy na něm vydělávají tím, že prodávají \pojem{služby, ne kopii programu}. Třeba Red Hat má placené předplatné s podporou \zdroj{L38}{}. Pro banku nebo nemocnici je důležitější, že jí někdo závadu hned vyřeší, než že ušetří za licenci.}

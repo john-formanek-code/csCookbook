@@ -1,0 +1,248 @@
+% Otázka 22, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{MAC a ARP v praxi}\label{sec:22-dopl1}
+
+\otazka{Proč telefon ve Wi-Fi nepoužívá svou skutečnou adresu MAC?}{Aby ho podle ní \pojem{nešlo sledovat}. Adresa MAC se ve Wi-Fi vysílá nešifrovaně, i když je síť chráněná heslem. Se stálou adresou by šlo poznat, že tentýž telefon byl ráno na nádraží a odpoledne v obchodě. Telefon si proto pro každou síť vymyslí náhodnou \zdroj{W848}{}.
+
+V jedné síti ji obvykle nechává stejnou, správci sítě ale i tak komplikuje práci \dopl:
+\begin{itemize}
+  \item v seznamu zařízení na směrovači nepoznáš, komu patří;
+  \item když si telefon adresu změní, přestane mu platit rezervace v DHCP i nastavená rodičovská kontrola.
+\end{itemize}
+Pro vlastní domácí síť se proto dá náhodná adresa v nastavení Wi-Fi vypnout.}
+
+\otazka{Jak počítač pozná, že jeho novou IP adresu už někdo používá?}{\pojem{Zeptá se na ni protokolem ARP.} Než adresu začne používat, pošle broadcast „kdo má tuto adresu?“ \zdroj{W849}{}:
+\begin{itemize}
+  \item nikdo neodpoví: adresa je volná a počítač ji ostatním ohlásí jako svou;
+  \item někdo odpoví: adresa je obsazená a počítač ji nepoužije. Kdyby byla z DHCP, odmítne ji a požádá o jinou \zdroj{W523}{}.
+\end{itemize}
+Je to jiné použití ARP než obvykle. Normálně tazatel potřebuje znát MAC, tady doufá, že odpověď nepřijde.
+
+Kontrola proběhne při nastavení adresy a pravidelně se neopakuje. Proto o konfliktu obvykle dostane zprávu ten, kdo se připojil jako druhý, i když chybu udělal ten první.}
+
+\otazka{Proč záznamy v tabulce ARP po chvíli zmizí?}{Protože dvojice IP a MAC \pojem{neplatí navždy}. Když vyměníš směrovač, nová krabice má stejnou IP adresu, ale jinou MAC. Kdyby si počítače pamatovaly starou, posílaly by rámce zařízení, které už v síti není, a internet by nešel, přestože je všechno nastavené správně. Zastaralé záznamy se proto musí mazat \zdroj{W510}{}.
+
+Doba platnosti je kompromis. Krátká znamená víc dotazů broadcastem, dlouhá delší výpadek po každé změně. Když nechceš čekat, tabulku ve Windows vyprázdní správce příkazem \texttt{arp -d *} \dopl.}
+
+\section{DHCP a plánování adres}\label{sec:22-dopl2}
+
+\otazka{Proč si počítač a DHCP server vymění čtyři zprávy, a ne dvě?}{Protože serverů může být v síti \pojem{víc a počítač na začátku nezná žádný}. Dotaz pošle všem a nabídek mu může přijít několik. Jednu si vybere a zprávou Request to oznámí znovu broadcastem. Ostatní servery tak zjistí, že jejich nabídka propadla, a adresu mohou dát někomu jinému \zdroj{W523}{}. Potvrzení Ack pak znamená, že adresa opravdu platí.
+
+Že první dvě zprávy slouží jen k hledání, je vidět při prodloužení pronájmu. Počítač už svůj server zná a stačí Request a Ack \zdroj{W523}{}.
+
+Server přitom odpovídá počítači, který ještě nemá IP adresu. Zná ale jeho MAC z dotazu, takže mu rámec doručí, nebo pošle odpověď broadcastem \dopl.}
+
+\otazka{DHCP server ve škole přestal fungovat. Kdy si toho lidé všimnou?}{\pojem{Ne hned a ne všichni.} Kdo už adresu má, používá ji, dokud nevyprší pronájem \zdroj{W523}{}:
+\begin{enumerate}
+  \item V polovině doby počítač požádá svůj server o prodloužení. Když neodpoví, adresa platí dál.
+  \item Před koncem pronájmu se zeptá broadcastem kteréhokoli serveru.
+  \item Po vypršení musí adresu přestat používat. Windows si pak nastaví 169.254.x.x.
+\end{enumerate}
+První proto poruchu poznají nově připojená zařízení. Když jednomu internet jde a druhý vedle něj má adresu 169.254.x.x, podezírej DHCP, ne kabely.
+
+Délka pronájmu je kompromis. Krátký rychle vrací adresy po návštěvnících Wi-Fi, dlouhý nechá víc času na opravu serveru \dopl.}
+
+\otazka{Tiskárna má mít stálou adresu. Nastavíš ji přímo v ní, nebo v DHCP serveru?}{Většinou je lepší \pojem{rezervace v DHCP serveru}. K adrese MAC tiskárny se zapíše pevná IP a tiskárna ji pak dostane pokaždé, i když si o ni žádá jako kdokoli jiný \zdroj{L33}{25}. Výhody \dopl:
+\begin{itemize}
+  \item všechny stálé adresy jsou zapsané na jednom místě;
+  \item když se změní brána nebo DNS, rozešlou se tiskárně samy;
+  \item server tu adresu nedá nikomu jinému.
+\end{itemize}
+Ručně se nastaví to, co musí fungovat i bez DHCP, tedy směrovač a sám DHCP server. Taková adresa má ležet mimo rozsah, který server rozdává. Jinak ji časem dostane někdo další a vznikne konflikt.
+
+U rezervace pamatuj, že po výměně tiskárny se změní MAC a záznam je potřeba upravit.}
+
+\otazka{Broadcast neprojde směrovačem. Musí být DHCP server v každé podsíti?}{\pojem{Nemusí, dotaz předá DHCP relay.} Je to funkce směrovače: dotaz zachytí a pošle ho dál jako běžný paket přímo na adresu serveru. Připíše k němu svou adresu v té podsíti, takže server pozná, odkud dotaz přišel, a vybere adresu ze správného rozsahu \zdroj{W523}{}.
+
+Škola s oddělenými podsítěmi pro učebny, kabinety a Wi-Fi tak vystačí s jedním serverem a třemi rozsahy.
+
+Podle toho se dá hledat i závada. Když v nové podsíti mají všichni 169.254.x.x a jinde DHCP funguje, nejspíš na směrovači chybí nastavený relay \dopl.}
+
+\otazka{Proč firmě nedávat rozsah 192.168.1.0/24, když je privátní a volný?}{Protože ho má \pojem{spousta domácností} a při připojení přes VPN se obě sítě srazí. Zaměstnanec má doma adresu 192.168.1.50/24 a chce na firemní server 192.168.1.10. Podle masky server leží v jeho vlastní síti, takže ho počítač může hledat doma místo ve VPN \zdroj{W850}{}.
+
+Stejně dopadne spojení dvou firem, které si vybraly stejný rozsah: jedna z nich se musí přečíslovat \zdroj{W564}{}.
+
+Privátní adresa nemusí být jedinečná na celém světě. Musí ale být jedinečná mezi všemi sítěmi, které se někdy propojí. Firma si proto vybere méně obvyklý kus z 10.0.0.0/8, třeba 10.62.0.0/16 \dopl.}
+
+\otazka{Jak rozdělíš adresy ve škole, aby se v nich dalo vyznat i za pět let?}{\pojem{Po celých blocích s rezervou}, ne natěsno podle dnešního počtu počítačů. Privátních adres je dost, takže není proč šetřit \dopl. Příklad:
+\begin{center}\small
+\begin{tabularx}{0.8\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{hlavní budova} & \textbf{dílny} \\
+\midrule
+celá budova & 10.62.0.0/16 & 10.63.0.0/16 \\
+učebny & 10.62.10.0/24 & 10.63.10.0/24 \\
+kabinety & 10.62.20.0/24 & 10.63.20.0/24 \\
+Wi-Fi & 10.62.30.0/24 & 10.63.30.0/24 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Co tím získáš:
+\begin{itemize}
+  \item z adresy 10.62.20.7 hned poznáš budovu i účel;
+  \item ostatním směrovačům stačí na celou budovu jeden záznam;
+  \item pravidlo firewallu platí pro celou skupinu, ne pro jednotlivé počítače;
+  \item pro další patro vezmeš volné číslo a nic nepřečísluješ.
+\end{itemize}
+Těsné podsítě spočítané metodou VLSM se vyplatí tam, kde je adres málo, hlavně u veřejných. Podsíť obvykle odpovídá jedné VLAN, viz otázka 23.}
+
+\section{NAT a cesta zvenku dovnitř}\label{sec:22-dopl3}
+
+\otazka{Doma ti běží herní server, ale kamarád se na něj nepřipojí. Co s tím?}{Nastav na směrovači \pojem{přesměrování portů}. Bez něj směrovač neví, kterému počítači příchozí spojení patří, protože záznam v překladové tabulce vzniká, až když někdo začne zevnitř. Pravidlo ten záznam nahradí natrvalo \zdroj{L33}{30}:
+\begin{enumerate}
+  \item Dej serveru stálou vnitřní adresu, nejlépe rezervací v DHCP.
+  \item Na směrovači zapiš, že port hry patří adrese 192.168.1.10.
+  \item Povol tento port i ve firewallu počítače.
+  \item Kamarádovi dej svou veřejnou adresu. Adresa 192.168.1.10 mu nepomůže, tu hledá u sebe doma.
+\end{enumerate}
+Vyzkoušej to z jiné sítě, třeba přes mobilní data. Otevřený port pak vidí celý internet, ne jen kamarád. Otevírej proto jen to nutné a server aktualizuj \dopl.}
+
+\otazka{Přesměrování portů máš správně, a přesto nefunguje. Jak poznáš, že za to může poskytovatel?}{Porovnej \pojem{adresu WAN na směrovači} s adresou, pod kterou tě vidí internet (ukáže ji třeba web, který vypíše tvoji IP). Když se liší, je mezi tebou a internetem ještě jeden NAT, a to u poskytovatele. Říká se mu CGNAT. Adresa WAN pak často leží v rozsahu 100.64.0.0 až 100.127.255.255 \zdroj{W851}{}.
+
+Poskytovatel tak schová mnoho zákazníků za jednu veřejnou adresu, protože jich nemá dost. Příchozí spojení skončí u jeho zařízení, a to o tvém pravidle nic neví. Pomůže veřejná adresa od poskytovatele, IPv6, nebo VPN na server s veřejnou adresou \dopl.
+
+Společná adresa má i jiný háček. Když web zablokuje jednoho zákazníka podle adresy, odstřihne i všechny ostatní za ní \zdroj{W852}{}.}
+
+\otazka{Jak se spojí dva hráči, když jsou oba schovaní za NATem?}{\pojem{Seznámí je server, ke kterému se oba připojí zevnitř.} Ten uvidí jejich veřejné adresy i porty a pak postupuje takhle \zdroj{W853}{}:
+\begin{enumerate}
+  \item Každému pošle adresu a port toho druhého.
+  \item Oba začnou skoro současně posílat pakety UDP přímo na sebe.
+  \item Odchozí paket vytvoří záznam ve vlastním směrovači a pakety druhého hráče už tímto otvorem projdou.
+\end{enumerate}
+Technice se říká hole punching, prorážení děr. Směrovač při ní nikdo neobchází, jen každý začal zevnitř.
+
+Některý NAT to nedovolí. Data pak celou dobu tečou přes server (relay). To funguje vždy, ale server to zatěžuje a odezva se prodlouží \zdroj{W853}{}. Stejně se spojují i hovory přes internet \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  k/.style={draw=black!50,minimum width=1.9cm,minimum height=0.7cm},n/.style={draw=akcent,fill=akcent!12,minimum width=1.9cm,minimum height=0.7cm}]
+  \node[k] (a) at (0,0) {hráč A};
+  \node[n] (na) at (3.4,0) {NAT A};
+  \node[n] (nb) at (9.4,0) {NAT B};
+  \node[k] (b) at (12.8,0) {hráč B};
+  \node[k] (s) at (6.4,1.9) {server};
+  \draw (a) -- (na); \draw (nb) -- (b);
+  \draw[dashed,{Latex[length=2mm]}-{Latex[length=2mm]}] (na) -- (s) node[midway,above left] {1. seznámení};
+  \draw[dashed,{Latex[length=2mm]}-{Latex[length=2mm]}] (nb) -- (s) node[midway,above right] {1. seznámení};
+  \draw[akcent,thick,{Latex[length=2mm]}-{Latex[length=2mm]}] (na) -- (nb);
+  \node[akcent] at (6.4,-0.65) {2. přímé spojení, oba začali zevnitř};
+\end{tikzpicture}
+\caption{Server hráče jen seznámí, hra pak běží přímo mezi nimi. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\section{IPv6 v praxi}\label{sec:22-dopl4}
+
+\otazka{Proč má podsíť IPv6 skoro vždy prefix /64, i když v ní je pár počítačů?}{Aby si zařízení mohlo druhou polovinu adresy \pojem{vytvořit samo}. První polovina je prefix sítě, druhá identifikátor rozhraní \zdroj{L8}{39}. Je to stejný princip jako NetID a HostID, jen se tu nepočítá, kolik počítačů se do podsítě vejde. Vejdou se vždycky.
+
+Plánují se tedy jen podsítě, ne jejich velikost. Kdo dostane od poskytovatele prefix /48, má na ně 16 bitů, tedy \(2^{16}=65\,536\) podsítí.
+
+V IPv4 by to bylo hrozné plýtvání. Jenže adres IPv6 je tolik, že se vyplatí část obětovat za to, že odpadne počítání masek i metoda VLSM \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[draw=akcent,fill=akcent!12] (0,0) rectangle (4.8,0.65);
+  \draw[draw=akcent,fill=akcent!5] (4.8,0) rectangle (6.8,0.65);
+  \draw[draw=black!50] (6.8,0) rectangle (13.4,0.65);
+  \node at (2.4,0.32) {\texttt{2001:0db8:0001}};
+  \node at (5.8,0.32) {\texttt{0002}};
+  \node at (10.1,0.32) {\texttt{0000:0000:0000:0005}};
+  \node[below] at (2.4,0) {od poskytovatele, 48 bitů};
+  \node[below] at (5.8,0) {podsíť, 16};
+  \node[below] at (10.1,0) {identifikátor rozhraní, 64 bitů};
+  \draw[|-|,akcent] (0,0.95) -- (6.75,0.95) node[midway,above] {prefix sítě /64};
+\end{tikzpicture}
+\caption{Adresa \texttt{2001:db8:1:2::5/64} rozdělená na části. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Adresa 169.254.x.x znamená problém. Znamená ho i adresa začínající fe80?}{\pojem{Ne.} Obě jsou link-local, tedy platné jen v místní síti, a směrovač je nepustí dál \zdroj{W21}{91}. V IPv4 je to ale nouzové řešení, když selže DHCP. V IPv6 ji má povinně každé rozhraní, i když všechno funguje \zdroj{W553}{}.
+
+IPv6 ji potřebuje na začátku. Počítač musí promluvit se směrovačem dřív, než se od něj dozví prefix sítě, a na to mu adresa link-local stačí. Směrovač se jí hlásí také \zdroj{W854}{}, proto bývá i výchozí brána zapsaná jako \texttt{fe80::} a není to chyba.
+
+Problém poznáš jinak: počítač má \emph{jen} adresu \texttt{fe80::} a žádnou veřejnou. Pak se přes IPv6 domluví se sousedy, ale na internet ne.}
+
+\otazka{Jak si počítač sám vytvoří adresu IPv6 a proč na to IPv4 potřebuje DHCP?}{Od směrovače se dozví prefix a \pojem{zbytek si vymyslí}. Postupu se říká SLAAC \zdroj{L8}{48}\zdroj{W558}{}:
+\begin{enumerate}
+  \item vytvoří si adresu link-local a ověří, že ji nikdo nemá;
+  \item zeptá se, jestli je v síti směrovač;
+  \item směrovač ohlásí prefix sítě a sebe jako výchozí bránu;
+  \item počítač k prefixu přidá náhodný identifikátor a znovu ověří, že je volný.
+\end{enumerate}
+Možné je to díky délce adresy. Kdyby si dvacet počítačů náhodně vybíralo z 254 adres jedné sítě IPv4, dva z nich by se shodly přibližně v každém druhém případě. Ve 64 bitech je shoda skoro vyloučená. V IPv4 proto adresy raději přiděluje a hlídá DHCP server a vymyšlená adresa 169.254.x.x je jen nouzovka \dopl.}
+
+\otazka{Proč má počítač několik adres IPv6 a jedna z nich se pořád mění?}{\pojem{Kvůli soukromí.} S IPv6 obvykle odpadá NAT a web vidí přímo adresu počítače. Kdyby její druhá polovina byla stálá, poznal by tentýž notebook doma, ve škole i v kavárně, protože by se měnil jen prefix. Počítač proto mívá \zdroj{W563}{}:
+\begin{itemize}
+  \item adresu link-local pro místní síť;
+  \item stálou adresu, na které ho najdou ostatní;
+  \item dočasnou, pod kterou sám navazuje spojení a kterou po hodinách až dnech vymění.
+\end{itemize}
+Do DNS a do pravidel firewallu proto patří ta stálá \dopl.
+
+Úplné soukromí to nedá. Prefix domácnosti zůstává a web tě pozná i podle cookies \zdroj{W563}{}.}
+
+\otazka{Kdy nestačí SLAAC a nasadí se DHCPv6?}{Když správce potřebuje \pojem{určovat a evidovat, kdo má jakou adresu}, typicky ve firmě. U SLAAC si adresu volí zařízení samo a nikdo o ní nevede záznam, takže se zpětně těžko hledá, komu patřila. To nevadí doma nebo ve Wi-Fi pro hosty.
+
+Proti IPv4 je tu past: DHCPv6 nepředá výchozí bránu. Tu zařízení vždy zjistí z ohlášení směrovače \zdroj{L8}{49}. I v síti s DHCPv6 proto směrovač ohlášení posílat musí a zároveň v nich stanicím říká, jestli mají DHCPv6 použít \zdroj{W854}{}.}
+
+\otazka{IPv6 nemá broadcast. Jak tedy najde adresu MAC souseda?}{Protokolem \pojem{NDP} (Neighbor Discovery Protocol), který v IPv6 nahrazuje ARP \zdroj{L8}{42}. Dotaz nepošle všem, ale na skupinovou adresu (multicast) odvozenou z konce hledané adresy. Poslouchá na ní hledané zařízení a jen výjimečně někdo další \zdroj{W553}{}. Hledané zařízení pak odpoví přímo tazateli.
+
+Výhoda je vidět ve velké síti. Dotazem ARP se musí zabývat každý počítač, jen aby zjistil, že není pro něj. Dotaz NDP ostatní počítače neruší \dopl.
+
+NDP toho navíc umí víc. Najde směrovač, ověří, že adresa není obsazená, a hlídá, jestli soused ještě odpovídá \zdroj{W854}{}.}
+
+\otazka{V IPv6 má každé zařízení veřejnou adresu. Není to bez NAT nebezpečné?}{\pojem{Není, pokud směrovač filtruje příchozí spojení.} Mít veřejnou adresu neznamená být dostupný. NAT cizí spojení nepustí jen proto, že pro ně nemá záznam. Totéž udělá stavový firewall: propustí odpovědi na to, co začalo zevnitř, a zbytek zahodí \zdroj{W855}{}.
+
+Povolit přístup je pak jednodušší. Ve firewallu se zapíše adresa zařízení a port a nic se nepřekládá. Dva domácí servery proto mohou oba používat port 443, což přesměrování za jednou adresou IPv4 nedovolí \dopl. Jestli NAT vůbec chrání, řeší otázka 25.}
+
+\otazka{Počítač má adresu IPv4 i IPv6. Kterou použije?}{Obvykle \pojem{IPv6, když ji má i server}. Prohlížeč se zeptá DNS na obě a začne s IPv6. Když se spojení nenaváže do zlomku sekundy, zkusí souběžně i IPv4 a nechá si to, které uspěje první \zdroj{W856}{}. Uživatel tak nemusí poznat, že IPv6 nefunguje. Jen se mu stránky otevírají s malým zpožděním.
+
+Horší je, když má počítač jen IPv6 a server jen IPv4, protože přímo se nedomluví \zdroj{L8}{39}. Pomůže překlad na hranici sítě: DNS server vrátí místo adresy IPv4 uměle složenou IPv6 a směrovač pakety pro ni překládá \zdroj{W857}{}. Takhle fungují některé mobilní sítě \dopl.}
+
+\section{Porty a URI v praxi}\label{sec:22-dopl5}
+
+\otazka{Web na tvém počítači přes localhost funguje, ale z jiného počítače ne. Proč?}{Nejspíš poslouchá \pojem{jen na adrese 127.0.0.1}. Program si při spuštění volí nejen port, ale i adresu, na které spojení přijímá \zdroj{W858}{}:
+\begin{itemize}
+  \item 127.0.0.1: jen z téhož počítače;
+  \item 192.168.1.10: jen přes rozhraní s touto adresou;
+  \item 0.0.0.0: přes všechna rozhraní.
+\end{itemize}
+Zjistíš to příkazem \texttt{netstat -ano}, v Linuxu \texttt{ss -tlnp}. Ve výpisu pod odpovědí je první služba vidět jen zevnitř, druhá i ze sítě. Poslední číslo označuje proces, podle něj program najdeš ve Správci úloh \zdroj{W859}{}.
+
+Když služba poslouchá na 0.0.0.0, a přesto zvenku nejde, podezírej firewall. Poslouchat jen na 127.0.0.1 bývá i záměr, třeba u databáze, kterou má vidět jen web na stejném počítači \dopl.}
+
+{\small
+\begin{verbatim}
+Proto  Local Address      Foreign Address    State        PID
+TCP    127.0.0.1:8080     0.0.0.0:0          LISTENING    4312
+TCP    0.0.0.0:443        0.0.0.0:0          LISTENING    1180
+\end{verbatim}
+}
+
+\otazka{Jak může na jedné IP adrese a portu 443 běžet padesát různých webů?}{Rozliší se podle \pojem{jména}. Na portu poslouchá jediný webový server a prohlížeč mu řekne, který web chce. Udělá to dvakrát:
+\begin{itemize}
+  \item při navazování TLS, aby server vybral správný certifikát \zdroj{W860}{};
+  \item v samotném dotazu HTTP, aby vybral správnou stránku \zdroj{W603}{}.
+\end{itemize}
+Proto často nefunguje, když místo jména veřejného webu zadáš jeho IP adresu. Server neví, který z padesáti webů myslíš, a certifikát je vydaný na jméno.
+
+Plyne z toho i omezení soukromí. Jméno při navazování TLS obvykle putuje nešifrovaně, takže správce sítě vidí, na jaký web jdeš, ale ne kterou stránku čteš \dopl.}
+
+\otazka{Která část URL dojde k DNS serveru, která k webovému a která zůstane v prohlížeči?}{DNS server dostane \pojem{jen jméno}, webový server i cestu a dotaz, a fragment za křížkem \pojem{zůstane v prohlížeči} \zdroj{W554}{}. Rozbor adresy \texttt{https://www.example.com/rozvrh?trida=4A\#pondeli}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+\textbf{část} & \textbf{k čemu slouží} & \textbf{kdo ji použije} \\
+\midrule
+\texttt{https} & určí, jak se k serveru připojit: port 443 a šifrování & prohlížeč \\
+\texttt{www.example.com} & podle ní se najde IP adresa a vybere web & DNS i webový server \\
+\texttt{/rozvrh?trida=4A} & server podle ní připraví stránku & jen webový server \\
+\texttt{\#pondeli} & najde se místo ve stažené stránce & jen prohlížeč \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Změna třídy proto znamená nový dotaz na server, změna dne za křížkem ne. A heslo do adresy nepatří ani s HTTPS. Po cestě je zašifrované, ale zůstane v historii prohlížeče a v záznamech serveru \dopl.}
+
+\otazka{Proč se z mezery v adrese stane \%20 a proč na tom záleží?}{Protože URI smí obsahovat \pojem{jen omezenou sadu znaků} a některé z nich v něm mají svůj úkol. Ostatní se zapíšou procentem a šestnáctkovou hodnotou bajtu. Mezera má hodnotu 20 \zdroj{W554}{}, písmeno č má dva bajty, a tak se zapíše \texttt{\%C4\%8D}.
+
+Není to jen vzhled. Kdo hledá hudbu R\&B a pošle \texttt{?q=R\&B}, tomu server vyhledá jen R, protože znak \& odděluje parametry. Správně je \texttt{?q=R\%26B}. Programátor proto hodnoty z formuláře vždy kóduje \dopl.
+
+Prohlížeč to v adresním řádku často skryje a ukáže čitelnou podobu. Zakódovaný tvar uvidíš, když adresu zkopíruješ jinam.}

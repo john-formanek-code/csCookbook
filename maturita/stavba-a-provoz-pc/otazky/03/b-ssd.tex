@@ -1,0 +1,161 @@
+% Podotázka b: SSD disky (flash paměť, buňka, opotřebení, řadič, formáty)
+\section{SSD disky}\label{sec:03-ssd}
+
+\otazka{Co je SSD?}{„SSD je typ datového média, které ukládá data na flash paměť“ \zdroj{P09}{70}. Zkratka znamená \pojem{Solid State Drive}. Nemá pohyblivé mechanické části a má mnohem nižší spotřebu.
+
+Slovo disk je jen zvyk, nic kulatého se uvnitř netočí. Počítač s ním ale pracuje stejně jako s pevným diskem \zdroj{L24}{140}.}
+
+\otazka{Z čeho se SSD skládá?}{\begin{itemize}
+  \item \pojem{Čipy flash paměti}: v nich jsou data. Je jich víc, aby se dalo číst z několika současně.
+  \item \pojem{Řadič}: malý procesor, který rozhoduje, kam se co zapíše, a opravuje chyby.
+  \item \pojem{DRAM}: rychlá paměť s tabulkou, kde která data leží. Levná SSD ji nemají.
+  \item \pojem{Konektor}: SATA nebo M.2 \zdroj{P09}{71}, \zdroj{W60}{}.
+\end{itemize}}
+
+\obr[0.48\textwidth]{03/ssd-deska}{Deska SSD: vpravo osm čipů flash paměti, vlevo řadič a pod ním DRAM, na kraji konektory SATA.}{\zdroj{P09}{71}}
+
+\otazka{Co je flash paměť?}{„Flash paměť (nebo jen flash) je nevolatilní, semipermanentní, elektricky programovatelná (zapisovatelná) paměť s libovolným přístupem“ \zdroj{P09}{67}. To znamená:
+\begin{itemize}
+  \item \pojem{nevolatilní}: data zůstanou i bez napájení;
+  \item \pojem{semipermanentní}: obsah je trvalý, ale dá se smazat a přepsat;
+  \item \pojem{elektricky programovatelná}: zapisuje se napětím přímo v zařízení;
+  \item \pojem{s libovolným přístupem}: na kterékoli místo se dostane stejně rychle, nic se nepřetáčí ani neotáčí.
+\end{itemize}}
+
+\otazka{Jak je udělaná buňka flash paměti?}{Je to unipolární \pojem{tranzistor se dvěma hradly}. Horní je \pojem{ovládací} (CG, control gate), pod ním je \pojem{plovoucí} (FG, floating gate), izolované vrstvou oxidu \zdroj{P09}{67--68}.
+
+Plovoucí se mu říká proto, že není k ničemu připojené. Elektrony, které se na něj dostanou, jsou uvězněné, a tím je uložená informace.}
+
+\obr[0.50\textwidth]{03/bunka}{Buňka flash v řezu. Plovoucí hradlo (floating gate) je ze všech stran obklopené oxidem.}{\zdroj{P09}{68}}
+
+\otazka{Jak se do buňky zapisuje a jak se maže?}{\begin{itemize}
+  \item \pojem{Zápis}: na ovládací hradlo se přivede vyšší napětí a elektrony projdou tenkým oxidem na plovoucí hradlo.
+  \item \pojem{Mazání}: opačné napětí elektrony z plovoucího hradla odsaje zpět.
+\end{itemize}
+Bez vysokého napětí elektrony izolací neprojdou, proto data vydrží i ve vypnutém stavu \zdroj{W58}{}.}
+
+\otazka{Jak se z buňky čte?}{Na ovládací hradlo se přivede napětí a sleduje se, \pojem{jestli tranzistor vede proud}. Záporný náboj na plovoucím hradle působí proti tomuto napětí, takže se tranzistor neotevře.
+\begin{itemize}
+  \item Bez náboje vede: \pojem{1}, smazaný stav.
+  \item S nábojem nevede: \pojem{0}, zapsaný stav \zdroj{L1}{19--20}, \zdroj{W58}{}.
+\end{itemize}
+Čtení náboj nespotřebuje, na rozdíl od paměti DRAM.}
+
+\otazka{Co je stránka a blok?}{\begin{itemize}
+  \item \pojem{Stránka}: nejmenší část, kterou jde číst a zapsat, několik kB.
+  \item \pojem{Blok}: skupina mnoha stránek. Je to nejmenší část, kterou jde smazat \zdroj{L1}{19}, \zdroj{W58}{}.
+\end{itemize}
+Vyučující zdůrazňuje právě organizaci po blocích: s každým se dá pracovat samostatně a obsah ostatních zůstane zachován, na rozdíl od EEPROM \zdroj{P09}{67}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.62cm,font=\footnotesize\sffamily]
+  \node[anchor=west] at (0,0.55) {1. změna souboru};
+  \foreach \i/\t/\s in {0/A/8,1/B/8,2/C/8,3/volná/0} \draw[fill=akcent!\s] (0,-\i-1) rectangle (1.5,-\i) node[midway] {\t};
+  \foreach \i/\t/\s in {0/volná/0,1/volná/0,2/volná/0,3/volná/0} \draw[fill=akcent!\s] (1.8,-\i-1) rectangle (3.3,-\i) node[midway] {\t};
+  \node at (0.75,-4.5) {blok 1}; \node at (2.55,-4.5) {blok 2};
+  \begin{scope}[xshift=4.6cm]
+  \node[anchor=west] at (0,0.55) {2. nová verze B jinam};
+  \foreach \i/\t/\s in {0/A/8,2/C/8,3/B nová/30} \draw[fill=akcent!\s] (0,-\i-1) rectangle (1.5,-\i) node[midway] {\t};
+  \draw[fill=black!18] (0,-2) rectangle (1.5,-1) node[midway] {neplatná};
+  \foreach \i in {0,...,3} \draw (1.8,-\i-1) rectangle (3.3,-\i) node[midway] {volná};
+  \node at (0.75,-4.5) {blok 1}; \node at (2.55,-4.5) {blok 2};
+  \end{scope}
+  \begin{scope}[xshift=9.2cm]
+  \node[anchor=west] at (0,0.55) {3. garbage collection};
+  \foreach \i in {0,...,3} \draw (0,-\i-1) rectangle (1.5,-\i) node[midway] {volná};
+  \foreach \i/\t/\s in {0/A/8,1/C/8,2/B nová/30,3/volná/0} \draw[fill=akcent!\s] (1.8,-\i-1) rectangle (3.3,-\i) node[midway] {\t};
+  \node at (0.75,-4.5) {blok 1}; \node at (2.55,-4.5) {blok 2};
+  \end{scope}
+\end{tikzpicture}
+\caption{Přepis stránky B: zapíše se jinam, platné stránky se později přesunou a starý blok se celý smaže. Skutečný blok má stránek mnohem víc. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč nejde stránku flash jednoduše přepsat?}{Protože zápis umí jen \pojem{přidat elektrony, tedy změnit 1 na 0}. Zpět na 1 vrátí buňky jen mazání a to jde pouze po celých blocích \zdroj{L1}{19}, \zdroj{W58}{}.
+
+Řadič proto novou verzi zapíše jinam a starou stránku jen označí za neplatnou. V době klidu pak platné stránky přesune a uvolněný blok smaže. Tomu se říká \pojem{garbage collection} \zdroj{L24}{151}.
+
+Pevný disk tenhle problém nemá, staré sektory prostě přemagnetuje.}
+
+\otazka{Co znamená SLC, MLC, TLC a QLC?}{\pojem{Počet bitů v jedné buňce}: jeden, dva, tři a čtyři \zdroj{W59}{}, \zdroj{L1}{20}. Více bitů vyžaduje rozlišit více úrovní náboje, vždy dvakrát tolik.
+
+Vyjde to levněji, ale paměť je \pojem{pomalejší a méně trvanlivá}. Úrovně jsou blízko u sebe, takže se náboj musí nastavit přesněji a i malé opotřebení buňku posune do sousední úrovně. SLC rozlišuje jen dva stavy, proto snese mnohem větší změnu \zdroj{W59}{}.
+
+Vyučující uvádí obvykle 1 bit na buňku \zdroj{P09}{67}. To platí pro SLC, dnešní SSD mají většinou TLC nebo QLC.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.18cm,font=\footnotesize\sffamily]
+  \foreach \x/\n/\t in {0/2/SLC,2.6/4/MLC,5.2/8/TLC,7.8/16/QLC} {
+    \pgfmathsetmacro{\h}{16/\n}
+    \foreach \i in {1,...,\n} {
+      \pgfmathsetmacro{\s}{int(4+40*(\i-1)/(\n-1))}
+      \draw[fill=akcent!\s] (\x,{(\i-1)*\h}) rectangle (\x+1.6,{\i*\h});
+    }
+    \node at (\x+0.8,-2) {\t};
+    \node at (\x+0.8,18) {\n\ úrovní};
+  }
+  \draw[-{Latex}] (-0.5,0) -- (-0.5,16) node[midway,left] {náboj};
+\end{tikzpicture}
+\caption{Stejný rozsah náboje se dělí na čím dál užší pásma. Proto je u QLC snadné úroveň splést. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč se flash paměť opotřebovává?}{Při zápisu a mazání se elektrony \pojem{protlačují izolačním oxidem} a ten se tím postupně poškozuje. Některé elektrony v něm uvíznou, hranice mezi stavy se rozmaže a blok se nakonec musí vyřadit \zdroj{W58}{}.
+
+Čtení se do počtu přepisů nepočítá. Proto SSD, ze kterého se hlavně čte, vydrží velmi dlouho.}
+
+\otazka{Co je wear leveling?}{\pojem{Rovnoměrné rozkládání opotřebení.} Řadič počítá, kolikrát byl každý blok smazán, a přednostně zapisuje do nejméně použitých \zdroj{L24}{147--148}. Bez toho by se bloky s často měněným souborem brzy zničily, zatímco ostatní by zůstaly skoro nové.
+
+SSD má navíc \pojem{skrytou rezervní kapacitu}, kterou nahrazuje vadné bloky \zdroj{L24}{156}.}
+
+\otazka{Co je TRIM a k čemu slouží?}{\pojem{Příkaz operačního systému}, kterým SSD oznámí, že určité bloky už nepotřebuje, protože v nich ležela data smazaných souborů \zdroj{L24}{161}, \zdroj{W61}{}.
+
+Při smazání souboru totiž systém změní jen svou evidenci. SSD by dál považovalo stará data za platná a zbytečně je přesouvalo. S TRIM je může předem smazat, takže zápis zůstane rychlý a paměť se méně opotřebí.
+
+Důsledek: soubor smazaný z SSD většinou \pojem{nejde obnovit}. Na pevném disku data zůstávají, dokud je něco nepřepíše \zdroj{L24}{161}.}
+
+\otazka{Co udává TBW?}{\pojem{Total Bytes Written}, v praxi v terabajtech: kolik dat jde za životnost SSD celkem zapsat \zdroj{L24}{145}. Je to způsob, jak vyjádřit \pojem{omezenou životnost buněk} jedním číslem.
+
+Disk po překročení obvykle nepřestane fungovat hned, ale spolehnout se na něj už nedá. Příklad výpočtu je dál \viz{sec:03-postupy}.}
+
+\otazka{Jaké jsou výhody a nevýhody SSD proti pevnému disku?}{Vyučující uvádí \zdroj{P09}{72}:
+\begin{itemize}
+  \item \pojem{výhody}: nižší spotřeba, kratší přístupové časy, vyšší přenosová rychlost, nulová hlučnost, odolnost proti otřesům, nízká hmotnost;
+  \item \pojem{nevýhody}: omezená životnost buněk, vyšší cena.
+\end{itemize}
+Skoro všechny výhody plynou z toho, že se v SSD nic nepohybuje.}
+
+\otazka{Kde je rozdíl mezi SSD a HDD největší a proč?}{V \pojem{náhodném přístupu}, tedy u mnoha malých souborů. Pevný disk musí pro každý přesunout hlavu a počkat na otočení plotny. SSD na nic nečeká a čte z mnoha čipů současně.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{HDD} & \textbf{SSD} \\
+\midrule
+přístup k datům & několik ms & pod 0,1 ms \\
+náhodných čtení za sekundu & asi 150 & přes 100\,000 \\
+plynulé čtení & asi 200 MB/s & stovky MB/s (SATA), jednotky GB/s (NVMe) \\
+co ho opotřebuje & mechanika & zápis \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{L24}{164, 172--174} Systém při startu otevírá tisíce malých souborů. Proto počítač po výměně HDD za SSD působí tak svižně.}
+
+\otazka{Jaké podoby SSD má?}{\begin{itemize}
+  \item \pojem{2,5″ SATA}: tvar notebookového disku.
+  \item \pojem{mSATA}: malá karta pro notebooky, dnes ji nahradilo M.2 \zdroj{P09}{73, 75}.
+  \item \pojem{M.2}: karta do slotu na desce, komunikuje přes SATA, nebo přes PCI Express \zdroj{P09}{75--76}.
+\end{itemize}
+Tvar tedy \pojem{neurčuje rychlost}. Disk M.2 se SATA je stejně rychlý jako obyčejný na kabelu. Slot musí podporovat stejný způsob komunikace jako disk. Rozměry a klíče M.2 jsou v otázce 2.}
+
+\obr[0.32\textwidth]{03/msata}{Malá deska je SSD mSATA, pod ní pro srovnání disk 2,5″.}{\zdroj{P09}{74}}
+
+\otazka{Co je NVMe a proč nestačí SATA?}{\pojem{Non-Volatile Memory Express}, rozhraní pro komunikaci s flash pamětí. Množství operací provádí současně, takže využije paralelní přenos \zdroj{P09}{76}. Data jdou přes PCI Express.
+
+SATA vznikla pro pevné disky. SSD s tímto rozhraním jen emuluje pevný disk, systém k němu tak přistupuje a jeho potenciál se plně nevyužije \zdroj{P09}{70}.}
+
+\otazka{Dá se z M.2 SSD spustit Windows?}{\pojem{Windows 8, 10 a 11 ano}, ale jen s podporou UEFI a čipové sady na základní desce. Windows 7 přímou podporu nemají \zdroj{P09}{77}.
+
+Důvod: starý BIOS disk NVMe nezná, a neumí z něj proto načíst systém. M.2 disk se SATA vidí počítač jako obyčejný disk \dopl.}
+
+\otazka{Ztratí SSD data, když bude dlouho vypnuté?}{\pojem{Časem může.} Izolace není dokonalá a elektrony z plovoucího hradla pomalu unikají, u opotřebené paměti rychleji \zdroj{W60}{}.
+
+Na archivaci v šuplíku je proto pevný disk nebo optické médium vhodnější.}

@@ -1,0 +1,261 @@
+% Podotázka a: Vrstvy, jejich účel, jednotky
+\section{Vrstvy, jejich účel a jednotky}\label{sec:20-vrstvy}
+
+\otazka{Co je síťový protokol?}{Je to „soubor pravidel pro komunikaci (u sítí)“ \zdroj{P25}{98}. Pravidla určují, \pojem{jak zpráva vypadá, v jakém pořadí se zprávy posílají a co se stane při chybě}. Je to jako společný jazyk: dva počítače s různými systémy se domluví jen tehdy, když oba dodrží stejný protokol, například HTTP.}
+
+\otazka{Proč se síťová komunikace dělí do vrstev?}{Protože \pojem{jeden velký problém se rozdělí na několik menších} \zdrojo{W20}{POS 3} a každý se dá řešit zvlášť:
+\begin{itemize}
+  \item \pojem{Výměna jedné části}: kabel jde nahradit Wi-Fi a prohlížeč se měnit nemusí. Změna uvnitř jedné vrstvy se ostatních nedotkne \dopl.
+  \item \pojem{Spolupráce výrobců}: síťovou kartu dělá jedna firma, systém druhá a prohlížeč třetí \dopl.
+  \item \pojem{Hledání závad}: kontroluje se vrstva po vrstvě, od kabelu po aplikaci \dopl.
+\end{itemize}}
+
+\otazka{Co si navzájem poskytují sousední vrstvy?}{\pojem{Nižší vrstva poskytuje službu vyšší.} Každá vrstva využívá služeb své nižší sousední vrstvy a svoje služby nabízí vyšší \zdrojo{W19}{ot.~20, s.~1}. Například síťová vrstva chce doručit paket k sousedovi. Jak se signál přenese po kabelu, neřeší, to je služba vrstev pod ní.
+
+Vrstva zná jen své dvě sousedky. Proto se změna jedné vrstvy nešíří dál.}
+
+\otazka{Co znamená ISO/OSI, jaký problém model řešil a proč se mu říká referenční?}{\pojem{OSI} je Open Systems Interconnection, propojení otevřených systémů. \pojem{ISO} je mezinárodní organizace pro normalizaci, která model vydala \zdrojo{W19}{ot.~20, s.~1}.
+
+První sítě byly \pojem{uzavřená řešení jednotlivých výrobců}. Zařízení různých značek spolu nespolupracovala a zákazník byl závislý na jednom dodavateli \zdrojo{W19}{ot.~20, s.~1}. Otevřený systém se naopak domluví s kýmkoli, kdo dodrží stejná pravidla.
+
+Referenční znamená \pojem{vzorový}: je to předloha, na kterou se odkazují další modely \zdrojo{W20}{POS 3}. Říká, co má která vrstva dělat, ale sám není hotovým protokolem ani programem.}
+
+\otazka{Vyjmenuj vrstvy ISO/OSI, jejich úkol, jednotku, adresy a zařízení.}{Čísluje se \pojem{odspodu}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.17\linewidth}Llll@{}}
+\toprule
+& \textbf{vrstva} & \textbf{na co odpovídá} & \textbf{jednotka} & \textbf{adresa} & \textbf{zařízení} \\
+\midrule
+7 & aplikační \newline application & Co chce aplikace po síti? & data & -- & \\
+6 & prezentační \newline presentation & V jakém tvaru data jsou? & data & -- & \\
+5 & relační \newline session & Kdo s kým mluví a dokdy? & data & -- & \\
+4 & transportní \newline transport & Kterému programu? Došlo vše? & segment & port & \\
+3 & síťová \newline network & Do které sítě a kudy? & paket & IP & směrovač \\
+2 & linková (spojová) \newline data link & Komu v této síti? & rámec & MAC & přepínač, most \\
+1 & fyzická \newline physical & Jak vypadá jednička a nula? & bit & žádná & hub, opakovač \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Jednotky a adresy: \zdroj{P25}{80, 82, 92}\zdroj{L15}{1}\zdroj{W21}{26}, zařízení: \zdroj{P25}{32}.
+
+Pořadí se nemusíš učit nazpaměť, odvodíš ho z toho, \pojem{co se musí vyřešit dřív}: signál \(\rightarrow\) soused \(\rightarrow\) cizí síť \(\rightarrow\) program \(\rightarrow\) rozhovor \(\rightarrow\) tvar dat \(\rightarrow\) obsah \dopl.}
+
+\otazka{Do jakých tří skupin se vrstvy ISO/OSI dělí?}{\begin{itemize}
+  \item \pojem{Orientované na přenos}: fyzická, linková a síťová. Starají se, aby data došla na správný počítač.
+  \item \pojem{Přizpůsobovací}: transportní. Vyrovnává rozdíl mezi tím, co umí síť, a tím, co potřebuje aplikace.
+  \item \pojem{Orientované na aplikace}: relační, prezentační a aplikační \zdrojo{W19}{ot.~20, s.~1}\zdroj{L8}{9}.
+\end{itemize}
+Příklad přizpůsobení: síť pakety občas ztratí, ale soubor musí dojít celý. Transportní vrstva proto chybějící část vyžádá znovu.}
+
+\otazka{Co dělá fyzická vrstva?}{\pojem{Přenáší jednotlivé bity po přenosovém médiu}, aniž rozumí jejich významu. Určuje \zdrojo{W19}{ot.~20, s.~1--2}:
+\begin{itemize}
+  \item jaký signál je jednička a jaký nula a jak dlouho trvá jeden bit;
+  \item kolik kontaktů a jaký tvar mají konektory;
+  \item jaké signály jdou kterým vodičem.
+\end{itemize}
+Patří sem opakovač (repeater) a rozbočovač (hub), které signál jen zesílí, vytvarují a pošlou dál \zdroj{P25}{32}.}
+
+\otazka{Proč na fyzické vrstvě nejsou adresy a proč se MAC adrese nemá říkat fyzická?}{„Na fyzické vrstvě se data přenáší v podobě bitů, tam se s žádnou adresou nesetkáme.“ \zdroj{P25}{80} Fyzická vrstva \pojem{vidí jen proud jedniček a nul}, ne zprávu s odesílatelem a příjemcem. Hub proto neví, komu data patří, a pošle je na všechny porty kromě příchozího \zdroj{P25}{32}.
+
+MAC adresa patří až na \pojem{linkovou} vrstvu, takže název fyzická adresa je kvůli ISO/OSI nesmysl \zdrojo{VP7}{POS}. Vyučující jí říká linková, HW, MAC nebo ethernetová \zdroj{P25}{80}. Starý název přesto uvidíš ve Windows ve výpisu \texttt{ipconfig /all} \zdroj{P25}{17}.}
+
+\otazka{Co dělá linková vrstva?}{\pojem{Přenáší rámce mezi sousedními zařízeními v jedné síti.} Říká se jí také spojová. Její úkoly \zdrojo{W19}{ot.~20, s.~2}:
+\begin{itemize}
+  \item pozná začátek a konec rámce v proudu bitů;
+  \item používá MAC adresy;
+  \item kontroluje, jestli se rámec nepoškodil;
+  \item řídí, kdo smí na sdílené médium vysílat (přístupové metody, viz otázka 19).
+\end{itemize}
+Pracuje na ní most (bridge) a přepínač (switch) \zdroj{P25}{32}. Pracuje podle ní Ethernet i Wi-Fi \zdroj{L15}{1}.
+
+Uvnitř se dělí na dvě podvrstvy: nižší \pojem{MAC} řídí přístup k médiu, vyšší \pojem{LLC} přenáší celé rámce a spolupracuje se síťovou vrstvou \zdrojo{W19}{ot.~20, s.~3}. Odtud má jméno i MAC adresa.}
+
+\otazka{Co je rámec a z čeho se skládá?}{\pojem{Blok dat na linkové vrstvě} (frame). Druhů je víc, ale všechny „mají hlavičku, přenášená data a patičku“ \zdroj{P25}{80}:
+\begin{itemize}
+  \item \pojem{hlavička}: MAC adresa příjemce, MAC adresa odesílatele, délka nebo typ;
+  \item \pojem{data}: obvykle celý paket ze síťové vrstvy;
+  \item \pojem{patička}: kontrolní součet FCS.
+\end{itemize}
+Adresa příjemce je první schválně. Přepínač tak může vybrat výstupní port dřív, než dorazí zbytek rámce \zdroj{P25}{101}.}
+
+\otazka{K čemu je patička rámce a co se stane s poškozeným rámcem?}{Je v ní \pojem{FCS (Frame Check Sequence)}, kontrolní součet, většinou nějaká varianta kódu CRC \zdroj{P25}{80}. Odesílatel ho spočítá z obsahu rámce, příjemce výpočet zopakuje. Když výsledek nesouhlasí, rámec se poškodil.
+
+Ethernet chybu jen \pojem{zjistí, neopraví}. Dnešní přepínač (store\&forward) poškozený rámec zahodí \zdroj{P25}{101}. Opakování zajistí až TCP na transportní vrstvě \dopl.}
+
+\otazka{Co dělá síťová vrstva?}{„Síťová vrstva zajišťuje komunikaci mezi sítěmi.“ \zdroj{P25}{98} Má dva hlavní úkoly:
+\begin{itemize}
+  \item \pojem{adresování}: IP adresa určuje síť i zařízení v ní;
+  \item \pojem{směrování} (routing): výběr cesty přes další sítě.
+\end{itemize}
+Transportní vrstvě pak připadá, že pracuje s jednou velkou sítí \zdrojo{W19}{ot.~20, s.~3}. Zařízením této vrstvy je směrovač (router) \zdroj{P25}{98}, případně přepínač třetí vrstvy.}
+
+\otazka{Jaký je rozdíl mezi rámcem a paketem?}{\pojem{Rámec doručuje v jedné síti, paket přes více sítí.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& \textbf{rámec} & \textbf{paket} \\
+\midrule
+vrstva & linková (2) & síťová (3) \\
+adresy & MAC odesílatele a příjemce na daném úseku & IP obou koncových účastníků \\
+kam dojde & k sousednímu zařízení & až do cíle \\
+patička & ano, FCS & ne \\
+vztah & nese v sobě paket & je zabalený v rámci \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdrojo{W19}{ot.~20, s.~3}\zdroj{L8}{55}}
+
+\otazka{Co dělá transportní vrstva?}{\pojem{Doručuje data mezi programy na koncových počítačích.} Síťová vrstva končí u počítače, transportní až u konkrétní aplikace \zdrojo{W19}{ot.~20, s.~3}. Dělá tři věci:
+\begin{itemize}
+  \item rozlišuje aplikace podle čísla portu;
+  \item dělí velká data na segmenty a u příjemce je skládá;
+  \item podle potřeby zajistí spolehlivost.
+\end{itemize}
+Aplikace si vybere: \pojem{TCP} je spolehlivé, \pojem{UDP} rychlé \zdrojo{W19}{ot.~20, s.~6}.}
+
+\otazka{Proč se data dělí na segmenty?}{Protože \pojem{do jednoho rámce se vejde jen omezené množství}, v Ethernetu 1500 bajtů \zdrojo{VP4}{MTU}. Další důvody \dopl:
+\begin{itemize}
+  \item při chybě se opakuje jen malý kousek, ne celý soubor;
+  \item na lince se střídají data více aplikací a jeden velký přenos ji nezablokuje.
+\end{itemize}
+Každý segment dostane pořadové číslo, aby šel celek znovu složit \zdroj{L17}{1}.}
+
+\otazka{Proč je transportní vrstva jen v koncových zařízeních?}{Protože \pojem{směrovači stačí IP adresa}, aby paket poslal dál. Kterému programu data patří a jestli došla všechna, řeší až koncové počítače \zdrojo{W19}{ot.~20, s.~6}\zdroj{L8}{10}. Síť uvnitř tak zůstane jednoduchá a rychlá.
+
+Výjimkou jsou zařízení, která do portů nahlížejí schválně, například firewall nebo překlad adres NAT \dopl.}
+
+\otazka{Co dělá relační vrstva a čím se liší relace od spojení?}{\pojem{Navazuje, udržuje a ukončuje relaci} (session), tedy rozhovor dvou aplikací. Může i určovat, kdo má kdy vysílat, když to nejde oběma současně \zdrojo{W19}{ot.~20, s.~4}.
+
+Spojení je mezi dvěma zařízeními, relace mezi dvěma aplikacemi na nich \zdroj{W21}{29}. Například přihlášení v e-shopu je jedna relace, i když se během ní otevře a zavře několik spojení \dopl.
+
+V praxi má tato vrstva ze všech nejméně práce \zdrojo{W19}{ot.~20, s.~4}, a proto ji TCP/IP jako samostatnou vůbec nemá.}
+
+\otazka{Co dělá prezentační vrstva?}{Zajišťuje, aby data \pojem{znamenala na obou stranách totéž}. Nižší vrstvy přenesou bity přesně, ale jejich význam neřeší. Patří sem \zdrojo{W19}{ot.~20, s.~4}:
+\begin{itemize}
+  \item kódování znaků;
+  \item komprese a dekomprese;
+  \item šifrování a dešifrování.
+\end{itemize}
+Když příjemce zvolí špatné kódování, přijdou všechny bity správně, ale místo ž se zobrazí nesmysl. To je chyba na prezentační vrstvě.}
+
+\otazka{Je webový prohlížeč na aplikační vrstvě?}{\pojem{Ne, je nad ní.} Na aplikační vrstvě jsou aplikační protokoly, nikoli aplikace \zdroj{W21}{29}. Prohlížeč používá protokol HTTP a ten teprve na aplikační vrstvu patří. Vrstva určuje, jak aplikace komunikují se sítí a jak si předávají data \zdrojo{W19}{ot.~20, s.~4}.}
+
+\otazka{Co je PDU a jak se jmenuje na jednotlivých vrstvách?}{\pojem{Protocol Data Unit}, jednotka dat, se kterou vrstva pracuje. Skládá se z hlavičky dané vrstvy a z dat, která přišla od vrstvy nad ní \zdroj{W21}{25}. Odspodu to jsou \pojem{bit, rámec, paket, segment} a nahoře \pojem{data} \zdroj{L15}{1}. Protokol UDP svou jednotku nazývá datagram \zdroj{L17}{1}.
+
+Různá jména pomáhají: když někdo řekne rámec, je jasné, že mluví o linkové vrstvě a MAC adresách.}
+
+\otazka{Co je zapouzdření?}{Při odesílání \pojem{každá vrstva přidá k datům z vyšší vrstvy svoji hlavičku} (encapsulation). Hlavička jsou řídicí údaje, které vrstva potřebuje ke své práci, třeba adresy. Bloky vyšších protokolů jsou tak nakonec zabalené v rámci \zdroj{L8}{10}. U příjemce probíhá opak, \pojem{rozbalení} (decapsulation): každá vrstva svoji hlavičku přečte, odstraní a zbytek předá nahoru \zdroj{W21}{30}.
+
+Nižší vrstva obsah nečte, jsou to pro ni obyčejná data. Právě proto může Ethernet nést libovolný protokol.
+
+Cenou je \pojem{režie}: hlavičky zabírají místo, které by mohla využít data. Proto se nevyplatí posílat data po příliš malých kouscích \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.72cm,font=\footnotesize\sffamily,
+  d/.style={draw=tonpozor,fill=white,minimum height=0.5cm,inner sep=0pt},
+  h/.style={draw=akcent,fill=akcent!12,minimum height=0.5cm,inner sep=0pt}]
+  \node[anchor=east] at (-0.2,4) {aplikační};
+  \node[anchor=east] at (-0.2,3) {transportní};
+  \node[anchor=east] at (-0.2,2) {síťová};
+  \node[anchor=east] at (-0.2,1) {linková};
+  \node[anchor=east] at (-0.2,0) {fyzická};
+  \node[d,minimum width=3cm] at (5.3,4) {data HTTP};
+  \node[h,minimum width=1.1cm] at (3.25,3) {TCP};
+  \node[d,minimum width=3cm] at (5.3,3) {data HTTP};
+  \node[h,minimum width=1.1cm] at (2.15,2) {IP};
+  \node[d,minimum width=1.1cm] at (3.25,2) {TCP};
+  \node[d,minimum width=3cm] at (5.3,2) {data HTTP};
+  \node[h,minimum width=1.4cm] at (0.9,1) {Ethernet};
+  \node[d,minimum width=1.1cm] at (2.15,1) {IP};
+  \node[d,minimum width=1.1cm] at (3.25,1) {TCP};
+  \node[d,minimum width=3cm] at (5.3,1) {data HTTP};
+  \node[h,minimum width=0.9cm] at (7.25,1) {FCS};
+  \node at (3.95,0) {1 0 1 1 0 0 1 0 1 1 1 0 0 1 0 1 1 0 \dots};
+  \node[anchor=west] at (8.1,4) {data (zpráva)};
+  \node[anchor=west] at (8.1,3) {segment: porty};
+  \node[anchor=west] at (8.1,2) {paket: IP adresy};
+  \node[anchor=west] at (8.1,1) {rámec: MAC adresy};
+  \node[anchor=west] at (8.1,0) {bity};
+  \draw[-{Stealth},citace,thick] (-2.3,4.2) -- (-2.3,-0.2) node[midway,above,rotate=90,black] {odesílatel balí};
+  \draw[{Stealth}-,citace,thick] (11.7,4.2) -- (11.7,-0.2) node[midway,below,rotate=90,black] {příjemce rozbaluje};
+\end{tikzpicture}
+\caption{Modře je to, co vrstva právě přidala. Všechno ostatní dostala shora a bere to jako data. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Podle čeho příjemce pozná, kterému protokolu má obsah předat?}{\pojem{Každá hlavička nese údaj o tom, co je uvnitř}:
+\begin{itemize}
+  \item hlavička rámce typ obsahu, například že nese paket IP \zdroj{P25}{80}\zdroj{W21}{49};
+  \item hlavička paketu protokol, například TCP nebo UDP \zdroj{W21}{86};
+  \item hlavička segmentu \pojem{cílový port}, například 443 pro HTTPS \zdroj{P25}{92}.
+\end{itemize}
+Bez těchto údajů by příjemce rámec rozbalil a nevěděl, komu má obsah dát.}
+
+\otazka{Co znamená, že spolu komunikují protější vrstvy?}{\begin{itemize}
+  \item \pojem{Svisle} (skutečně): data jdou u odesílatele dolů, po médiu a u příjemce nahoru.
+  \item \pojem{Vodorovně} (logicky): údajům jedné vrstvy rozumí jen stejná vrstva na druhé straně \zdroj{W21}{30}.
+\end{itemize}
+Pořadové číslo, které zapíše TCP v tvém počítači, čte až TCP na serveru. Přepínače a směrovače po cestě ho jen přenesou.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.62cm,font=\footnotesize\sffamily,
+  v/.style={draw=tonpozor,minimum width=2.1cm,minimum height=0.46cm,inner sep=0pt},
+  s/.style={draw=akcent,fill=akcent!12,minimum width=2.1cm,minimum height=0.46cm,inner sep=0pt}]
+  \foreach \x in {0,12.3} {
+    \node[v] at (\x,4) {aplikační};
+    \node[v] at (\x,3) {transportní};
+    \node[v] at (\x,2) {síťová};
+    \node[v] at (\x,1) {linková};
+    \node[v] at (\x,0) {fyzická};}
+  \node[s] at (4.1,1) {linková}; \node[s] at (4.1,0) {fyzická};
+  \node[s] at (8.2,2) {síťová}; \node[s] at (8.2,1) {linková}; \node[s] at (8.2,0) {fyzická};
+  \node at (0,4.9) {počítač}; \node at (12.3,4.9) {server};
+  \node at (4.1,1.9) {přepínač}; \node at (8.2,2.9) {směrovač};
+  \draw[dashed,citace,{Stealth}-{Stealth}] (1.15,4) -- (11.15,4) node[midway,above,black] {vodorovně: HTTP s HTTP};
+  \draw[dashed,citace,{Stealth}-{Stealth}] (1.15,3) -- (7.0,3) node[midway,above,black] {TCP s TCP} -- (7.0,3.55) -- (9.4,3.55) -- (9.4,3) -- (11.15,3);
+  \draw[akcent,thick,-{Stealth}] (0,-0.45) -- (0,-0.9) -- (3.6,-0.9) -- (3.6,-0.45);
+  \draw[akcent,thick,-{Stealth}] (4.6,-0.45) -- (4.6,-0.9) -- (7.7,-0.9) -- (7.7,-0.45);
+  \draw[akcent,thick,-{Stealth}] (8.7,-0.45) -- (8.7,-0.9) -- (12.3,-0.9) -- (12.3,-0.45);
+  \node at (1.8,-1.45) {rámec 1}; \node at (6.15,-1.45) {rámec 1}; \node at (10.5,-1.45) {rámec 2};
+\end{tikzpicture}
+\caption{Přepínač čte jen hlavičku rámce, směrovač rámec rozbalí a vytvoří nový. Porty a data čte až server. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Která zařízení pracují na které vrstvě?}{\begin{itemize}
+  \item \pojem{Fyzická (L1)}: opakovač, rozbočovač. Zesílí a vytvarují signál.
+  \item \pojem{Linková (L2)}: most, přepínač. Rozhodují podle MAC adresy.
+  \item \pojem{Síťová (L3)}: směrovač. Rozhoduje podle IP adresy a směrovací tabulky.
+  \item \pojem{Transportní až aplikační (L4 až L7)}: brána, dnes jako Internet Gateway neboli proxy server \zdroj{P25}{32--33}.
+\end{itemize}
+Zařízení vyšší vrstvy umí i všechny nižší. Koncový počítač a server mají všech sedm. Víc v otázce 21.}
+
+\otazka{Co se stane s rámcem ve směrovači a která adresa zůstává?}{\pojem{Rámec zanikne a vytvoří se nový}, paket uvnitř pokračuje dál:
+\begin{enumerate}
+  \item Směrovač zkontroluje rámec, odstraní hlavičku a patičku a vyndá paket.
+  \item Podle cílové IP adresy najde ve směrovací tabulce, kam paket poslat \zdroj{P25}{32}.
+  \item Sníží TTL o jedničku. Při nule paket zahodí \zdroj{P25}{170}.
+  \item Zabalí paket do nového rámce: odesílatel je teď směrovač, příjemce další zařízení na cestě \dopl.
+\end{enumerate}
+\pojem{MAC adresy se tedy mění na každém úseku, IP adresy zůstávají} od původního odesílatele až ke koncovému příjemci \zdroj{L8}{55}. Je to jako cesta s přestupy: cíl na jízdence se nemění, jen pokaždé nastoupíš do jiného vlaku. Výjimkou je překlad adres NAT, který IP adresu cestou schválně přepíše (viz otázka 22).}
+
+\otazka{Popiš cestu webového požadavku všemi vrstvami.}{Zadáš \texttt{http://www.firma.cz}:
+\begin{enumerate}
+  \item DNS převede jméno na IP adresu serveru.
+  \item Server je v jiné síti, takže počítač pošle data výchozí bráně. Její MAC adresu zjistí protokolem ARP.
+  \item TCP naváže se serverem spojení na portu 80.
+  \item \pojem{Aplikační}: prohlížeč vytvoří požadavek HTTP.
+  \item \pojem{Transportní}: přidají se porty, vznikne segment.
+  \item \pojem{Síťová}: přidá se IP adresa počítače a serveru, vznikne paket.
+  \item \pojem{Linková}: přidá se MAC adresa počítače a brány, vznikne rámec.
+  \item \pojem{Fyzická}: rámec odejde jako signál.
+  \item Směrovače předávají paket dál, server ho rozbalí a stejnou cestou pošle odpověď \zdroj{W21}{30--31, 116}.
+\end{enumerate}}
+
+\otazka{Co je MTU a co se stane s paketem, který je větší?}{\pojem{Maximum Transmission Unit}: největší množství dat, které jde poslat v jednom rámci bez dělení. V Ethernetu je to \pojem{1500 bajtů} \zdrojo{VP4}{MTU}. Limit existuje proto, aby jedno zařízení neobsadilo linku příliš dlouho a aby se při chybě neopakovalo moc dat \dopl.
+
+Větší paket se musí \pojem{fragmentovat}: rozdělí se na menší pakety, každý dostane vlastní hlavičku a cílová stanice je zase složí \zdroj{L8}{54--55}. Ztráta jediného kousku ale znehodnotí celý paket. TCP proto radši předem dělí data na segmenty, které se do rámce vejdou \dopl.}
+
+\otazka{Co je TTL a proč ho nemá i linková vrstva?}{\pojem{Time To Live}, životnost paketu. Každý směrovač toto číslo sníží o jedničku a při nule paket zahodí. Kolování paketu ve smyčce tak po čase skončí. Na linkové vrstvě nic takového není \zdroj{P25}{170}.
+
+Rámec měl zůstat v jedné síti, kde se smyčka nečekala. Když vznikne, rámce krouží dál, a proto přepínače potřebují protokol STP (viz otázka 21).}

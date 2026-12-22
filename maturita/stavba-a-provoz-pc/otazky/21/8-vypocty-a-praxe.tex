@@ -1,0 +1,88 @@
+% Výpočty a praktické úlohy k otázce 21
+\section{Praktické úlohy}\label{sec:21-postupy}
+
+\otazka{Kolik kolizních a broadcastových domén je v síti na obrázku?}{\pojem{6 kolizních a 2 broadcastové domény} \dopl. Pravidla plynou z toho, co který prvek dělá:
+\begin{enumerate}
+\item Každý kabel u přepínače nebo směrovače je jedna kolizní doména.
+\item Všechno, co visí na jednom hubu, je dohromady jedna kolizní doména i s kabelem nahoru.
+\item Broadcastových domén je tolik, kolik sítí směrovač odděluje. Přepínače ani huby počet nemění.
+\end{enumerate}
+
+Vlevo jsou tři počítače (1 až 3) a kabel ke směrovači (4). Vpravo je kabel od směrovače k druhému přepínači (5) a hub se svými počítači (6). Směrovač má dvě rozhraní, proto dvě broadcastové domény.
+
+Kdyby se hub nahradil přepínačem, měl by každý z jeho tří počítačů i kabel nahoru vlastní doménu. Kolizních domén by bylo 5 + 4 = 9, broadcastové by zůstaly 2.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  prv/.style={draw=akcent,thick,fill=akcent!12,minimum width=1.7cm,minimum height=0.6cm},
+  pc/.style={draw,minimum width=0.75cm,minimum height=0.5cm},
+  c/.style={tonpozor,font=\footnotesize\sffamily\bfseries}]
+  \node[prv] (r) at (0,0) {router};
+  \node[prv] (s1) at (-3.6,-1.4) {switch 1};
+  \node[prv] (s2) at (3.6,-1.4) {switch 2};
+  \node[prv] (h) at (3.6,-2.9) {hub};
+  \draw (r) -- node[c,above left] {4} (s1);
+  \draw (r) -- node[c,above right] {5} (s2);
+  \foreach \x/\n in {-5.0/1,-3.6/2,-2.2/3} \draw (s1) -- node[c,left,pos=0.6] {\n} (\x,-4.15) node[pc,below] {PC};
+  \draw (s2) -- (h);
+  \foreach \x in {2.6,3.6,4.6} \draw (h) -- (\x,-4.15) node[pc,below] {PC};
+  \draw[tonpozor,dashed,rounded corners] (2.0,-4.85) rectangle (5.4,-1.95);
+  \node[c] at (5.1,-2.3) {6};
+  \draw[akcent,rounded corners] (-5.7,-5.05) rectangle (-1.5,-0.75);
+  \draw[akcent,rounded corners] (1.8,-5.05) rectangle (5.6,-0.75);
+  \node[akcent] at (-3.6,-5.35) {1. broadcastová doména};
+  \node[akcent] at (3.7,-5.35) {2. broadcastová doména};
+\end{tikzpicture}
+\caption{Čísla označují kolizní domény, šestou ohraničuje čárkovaný rámeček. Plné rámečky jsou broadcastové domény, patří do nich i kabel k rozhraní směrovače. \dopl}
+\end{figure}
+
+\otazka{Jak vypadá CAM tabulka po několika rámcích?}{Zapisuje se vždy \pojem{odesílatel a příchozí port}. Na portech 1 až 4 jsou počítače A, B, C a D, tabulka je na začátku prázdná \dopl:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{rámec} & \textbf{odejde na porty} & \textbf{tabulka po něm} \\\midrule
+A pro C & 2, 3, 4 & A = 1 \\
+C pro A & 1 & A = 1, C = 3 \\
+B pro D & 1, 3, 4 & A = 1, B = 2, C = 3 \\
+D broadcast & 1, 2, 3 & A = 1, B = 2, C = 3, D = 4 \\
+A pro D & 4 & beze změny \\\bottomrule
+\end{tabular}\end{center}
+Broadcast jde všem i tehdy, když přepínač zná všechny adresy. D se přitom ale do tabulky zapíše jako každý jiný odesílatel.}
+
+\otazka{Jak vybrat správný kabel?}{Podle \pojem{vzdálenosti, rychlosti, rušení a prostředí} \zdrojo{VP5}{odd.~5}. Příklady \dopl:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{situace} & \textbf{volba} & \textbf{proč} \\\midrule
+zásuvky v učebně & UTP, drát, plášť LSZH & krátká trasa, kabelem se nehýbe, hodně lidí \\
+počítač k zásuvce & patch kabel, lanko, přímý & často se ohýbá \\
+server, 10 Gb/s & Cat 6A & nižší kategorie to na 100 m nezvládne \\
+výrobní hala s motory & stíněný, uzemněný & silné rušení \\
+dvě vzdálené budovy & optika single-mode & víc než 100 m, bez rušení a přepětí \\\bottomrule
+\end{tabular}\end{center}}
+
+\otazka{Jak nakrimpovat konektor RJ-45 a ověřit, že je dobře?}{Jsou potřeba \pojem{krimpovací kleště}, konektor vhodný pro drát nebo lanko a tester \dopl:
+\begin{enumerate}
+\item Odstraň kousek pláště a nepoškoď přitom izolaci vodičů.
+\item Páry rozpleť a narovnej v pořadí T568B: bílo-oranžová, oranžová, bílo-zelená, modrá, bílo-modrá, zelená, bílo-hnědá, hnědá.
+\item Vodiče zastřihni rovně a krátce. Čím kratší část je rozpletená, tím menší je přeslech.
+\item Zasuň je do konektoru západkou dolů až na doraz. Dovnitř musí zajít i plášť, aby konektor nedržel jen za vodiče.
+\item Zkontroluj pořadí zepředu a kleště silně stiskni. Kontakty proříznou izolaci a spojí se s vodiči.
+\item Druhý konec zapoj stejně a kabel ověř testerem.
+\end{enumerate}
+Tester zkouší vodiče jeden po druhém. Když se na druhém konci rozsvítí 1 až 8 ve stejném pořadí, je kabel v pořádku. Číslo, které nesvítí, znamená přerušený nebo nedotlačený vodič, prohozená čísla špatné pořadí barev.}
+
+\otazka{Počítač nemá síť. Jak zjistíš, jestli je chyba v kabelu nebo v prvcích?}{Postupuj \pojem{od fyzické vrstvy nahoru} a měň vždy jen jednu věc \dopl:
+\begin{enumerate}
+\item Svítí kontrolka u síťové karty a na portu přepínače? Když ne, vyměň patch kabel.
+\item Zapoj jiný počítač do stejné zásuvky. Když funguje, je chyba v původním počítači.
+\item Zkontroluj propojení na patch panelu a zkus jiný port přepínače.
+\item Trasu ve zdi prověř testerem.
+\item Když linka svítí, je kabel nejspíš v pořádku. Ověř IP adresu příkazem \texttt{ipconfig} a zkus \texttt{ping} na výchozí bránu.
+\end{enumerate}}
+
+\otazka{Jaké prvky potřebuje malá kancelář a k čemu každý z nich je?}{Přibližně toto \dopl:
+\begin{itemize}
+\item \pojem{směrovač} připojí kancelář k internetu,
+\item \pojem{přepínač} propojí počítače a tiskárny mezi sebou,
+\item \pojem{přístupový bod} připojí notebooky a telefony bez kabelu,
+\item \pojem{rozvaděč s patch panelem} soustředí a chrání zakončení kabelů,
+\item \pojem{zásuvky a pevné kabely} v lištách přivedou síť ke stolům, patch kabely ji dovedou do počítačů.
+\end{itemize}
+První tři jsou aktivní a potřebují napájení, ostatní jsou pasivní.}

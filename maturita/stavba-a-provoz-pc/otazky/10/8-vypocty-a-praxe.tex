@@ -1,0 +1,51 @@
+% Výpočty a praktické úlohy k otázce 10
+\section{Výpočty a praxe}\label{sec:10-vypocty}
+
+\otazka{Vypočítej, jak velký disk zvládne MBR. Co to znamená pro disk 4 TB?}{Adresa sektoru má 32 bitů, takže jde očíslovat \(2^{32}\) sektorů po 512 bajtech \zdroj{P10}{8}:
+
+\(2^{32} \times 512\ \text{B} = 2^{41}\ \text{B}\), tedy \pojem{2 TB}
+
+Sektory s vyšším číslem se do adresy nevejdou, takže je nejde zařadit do žádného oddílu. Ze 4TB disku by \pojem{skoro polovina zůstala nevyužitá}. Řešením je GPT \dopl.}
+
+\otazka{Na disku s MBR jsou dva primární oddíly a rozšířený se třemi logickými. Jak se jmenují v Linuxu?}{\pojem{sda1, sda2} jsou primární, \pojem{sda3} je rozšířený a \pojem{sda5, sda6, sda7} logické.
+
+Číslo sda4 se vynechá, protože čísla 1 až 4 patří místům v MBR. Data jde uložit na pět oddílů: dva primární a tři logické. Do sda3 přímo nic neuložíš \zdrojo{P27}{úloha 8}\zdroj{P10}{23}.}
+
+\otazka{Potřebuješ na disku s MBR šest oddílů pro data. Jak to uděláš?}{Například \pojem{3 primární + 1 rozšířený se 3 logickými}: \(3 + 3 = 6\). Stačí i jeden primární a rozšířený s pěti logickými.
+
+Čtyři primární udělat nejde. Všechna místa v tabulce by byla obsazená a na rozšířený by nezbylo. Kdo to udělá, musí jeden primární smazat, nebo přejít na GPT \zdroj{P10}{10, 23}.}
+
+\otazka{Navrhni rozdělení disku pro starší počítač bez UEFI se dvěma systémy.}{Bez UEFI musí být \pojem{MBR}, tedy nejvýš čtyři záznamy:
+\begin{itemize}
+  \item sda1: primární a \pojem{aktivní}, zavaděč Windows;
+  \item sda2: primární, Windows na NTFS;
+  \item sda3: rozšířený přes celý zbytek disku;
+  \item sda5, sda6, sda7: logické, tedy Linux na ext4, swap a společná data na NTFS.
+\end{itemize}
+Dva primární oddíly patří Windows, protože jejich zavaděč aktivní primární oddíl potřebuje. Linux na logickém být může, GRUB se zapíše do MBR a najde ho i tam \dopl.}
+
+\otazka{Co prozradí hlášení, když počítač při startu skončí?}{Říká, \pojem{kam až start došel}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{hlášení} & \textbf{co selhalo} & \textbf{první krok} \\
+\midrule
+No bootable device & firmware nenašel žádný zavaděč & vyndat flash disk, ověřit v Setupu disk a boot sekvenci \\
+BOOTMGR is missing & začátek zavaděče běží, zbytek zavaděče Windows chybí & zkontrolovat aktivní oddíl, opravit zavaděč z instalačního média \\
+\texttt{grub rescue>} & GRUB nenašel své soubory, třeba po smazání oddílu s Linuxem & znovu nainstalovat GRUB, nebo obnovit zavaděč Windows \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ve všech třech případech prošel POST, základní hardware tedy funguje \zdroj{W225}{}\zdroj{W231}{}\dopl.}
+
+\otazka{Instalátor Windows hlásí, že vybraný disk nemá styl oddílů GPT. Co uděláš?}{Instalátor běží v režimu \pojem{UEFI, ale disk je MBR}. Možnosti jsou tři \zdroj{W229}{}:
+\begin{itemize}
+  \item převést disk na GPT nástrojem \texttt{mbr2gpt}, \pojem{data zůstanou};
+  \item všechny oddíly smazat a nechat instalátor vytvořit GPT, \pojem{data se ztratí};
+  \item spustit instalátor v režimu BIOS a nechat MBR.
+\end{itemize}
+Opačná hláška, že disk je GPT, znamená instalátor spuštěný přes BIOS. Pak stačí v nabídce F12 vybrat položku s UEFI \dopl.}
+
+\otazka{Jak nastavíš boot sekvenci pro instalaci a jak pro běžný provoz?}{\pojem{Pro instalaci} USB nebo DVD první, disk druhý. \pojem{Pro běžný provoz} disk první a ostatní média zakázat nebo dát za něj.
+
+Důvod je rychlost i bezpečnost. Kdyby bylo USB pořád první, stačilo by připojit cizí flash disk a počítač by z něj nastartoval mimo Windows. Setup se proto ve firmách chrání heslem \dopl.}

@@ -1,0 +1,106 @@
+% Ústní odpověď na celou otázku 2. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:02-ustni}
+
+\subsection*{Rozhraní a konektor}
+
+\pojem{Rozhraní} je dohodnutý způsob, jak si dvě zařízení předávají data. Určuje, kolik vodičů mezi nimi vede, jak rychle se přenáší a podle jakých pravidel. \pojem{Konektor} je jen ta část, kterou vidím a do které zapojím kabel. Jeden konektor může sloužit více rozhraním, třeba přes USB-C jdou data, obraz i nabíjení.
+
+U každého rozhraní sleduju hlavně dvě věci. První je, jestli je \pojem{paralelní}, nebo \pojem{sériové}. Paralelní posílá několik bitů najednou, každý po svém vodiči, sériové je posílá za sebou.
+
+Zdálo by se, že rychlejší je paralelní. Jenže při vysoké frekvenci se vodiče navzájem ruší a bity nedorazí ve stejnou chvíli. Sériové může běžet na mnohem vyšší frekvenci, a proto se dnes používá skoro všude.
+
+Druhá věc je, jestli je signál \pojem{analogový}, nebo \pojem{digitální}. Analogový je plynule proměnné napětí, takže každé rušení ho zkreslí. Digitální přenáší jen nuly a jedničky, a dokud je příjemce rozezná, dorazí data beze změny.
+
+\subsection*{Disky}
+
+Začnu staršími rozhraními disků. První je \pojem{EIDE}, vylepšené rozhraní IDE. Říká se mu taky ATA, dnes \pojem{PATA}, tedy paralelní ATA. Zkratka IDE znamená, že řídicí elektronika je přímo na disku, a ne na samostatné kartě. Po kabelu tak už jdou hotová digitální data, kterým rušení tolik nevadí.
+
+Poznám ho podle širokého plochého kabelu a konektoru se \pojem{40 piny}. Na jeden kabel jdou dva disky. Jeden se nastaví jako \pojem{master} a druhý jako \pojem{slave}, aby bylo jasné, kterému z nich příkaz patří. Rychlejší verze potřebují kabel s 80 žilami, kde jsou přidané vodiče uzemněné a brání rušení. Napájení jde do disku zvlášť.
+
+Vedle toho existovalo \pojem{SCSI}, taky paralelní. Připojí až osm zařízení včetně řadiče a nemusí to být jen disky, ale třeba i skener nebo pásková jednotka. Aby se rozlišila, má každé vlastní číslo, SCSI ID. Oba konce sběrnice uzavírá \pojem{terminátor}, aby se od nich signál neodrážel zpátky.
+
+SCSI bylo dražší než IDE, takže v běžných počítačích se nerozšířilo a používalo se hlavně v serverech.
+
+PATA nahradila sériová \pojem{SATA}. Má úzký datový kabel a vedle něj širší napájecí konektor. Oba mají výřez ve tvaru L, takže nejdou otočit.
+
+Na jeden port patří jen \pojem{jedno zařízení}, takže master a slave se už nenastavuje a disky se nedělí o rychlost. Nejnovější verze skutečně přenese asi \pojem{600 megabajtů za sekundu}, zatímco PATA končila na 133.
+
+SATA má i další podoby. \pojem{eSATA} je vnější konektor pro externí disky. Nepřenáší napájení, takže disk potřebuje vlastní zdroj, a to řeší varianta eSATAp. \pojem{mSATA} je zmenšená verze pro SSD v noteboocích.
+
+Podobně se ze SCSI stalo sériové \pojem{SAS}, Serial Attached SCSI, které se používá v serverech. K řadiči SAS můžu připojit i disk SATA, ale opačně to nejde, protože řadič SATA nezná příkazy SCSI.
+
+Nejnovější je \pojem{M.2}. Je to slot přímo na desce, do kterého se SSD zasune jako malá kartička, bez kabelů.
+
+Pozor, M.2 je jen \pojem{tvar}. Disk v něm může komunikovat přes SATA, nebo přes PCI Express, což je rychlá sběrnice, na kterou se připojuje i grafická karta. Rozhraní, které na ní SSD používá, se jmenuje \pojem{NVMe}. Je několikanásobně rychlejší než SATA, protože jde po rychlejší sběrnici a zvládá hodně operací současně.
+
+Co se do slotu vejde, určují \pojem{klíče}, tedy výřezy v kontaktech. Klíč B je pro SATA nebo dvě linky PCI Express, klíč M pro čtyři linky. Když do slotu, který má jen PCI Express, zasunu disk SATA, počítač ho nenajde, i kdyby tam zapadl. Před koupí se proto dívám do manuálu desky, co její slot opravdu podporuje.
+
+\subsection*{Obraz}
+
+Pro připojení monitoru je nejstarší \pojem{VGA}. Má 15 pinů ve třech řadách, bývá modrý a kabel se přišroubuje. Je \pojem{analogový}: červená, zelená a modrá barva jde každá po svém vodiči jako napětí a další dva signály určují začátek řádku a začátek snímku. Hodilo se to pro staré monitory CRT, tedy s klasickou obrazovkou, které s analogovým signálem pracují přímo.
+
+Plochý LCD monitor je ale digitální. Grafická karta tedy obraz převede na analogový, monitor ho převede zpátky a obraz se tím zhorší. Proto vzniklo \pojem{DVI}, které umí obraz poslat rovnou digitálně.
+
+\pojem{DVI-D} je jen digitální, \pojem{DVI-A} jen analogové a \pojem{DVI-I} umí obojí. Z DVI-I proto stačí na VGA jednoduchá redukce. Z DVI-D ne, protože v něm žádný analogový signál není. Zvuk DVI nepřenáší.
+
+\pojem{HDMI} na DVI navazuje. Obraz posílá stejným způsobem, ale přidává \pojem{zvuk}, takže k televizi stačí jeden kabel. Kromě běžné velikosti existuje mini a micro pro malá zařízení. Verze se liší hlavně tím, jak velké rozlišení a kolik snímků za sekundu zvládnou.
+
+\pojem{DisplayPort} poznám podle jednoho zkoseného rohu. Taky přenáší obraz i zvuk, ale data posílá v \pojem{paketech}, tedy po malých balíčcích, podobně jako síť. Díky tomu můžu na jeden výstup připojit několik monitorů za sebou.
+
+K výstupu DisplayPort jde jednoduchým adaptérem připojit monitor s HDMI, protože grafická karta umí vyslat přímo signál HDMI. Opačně to nejde, výstup HDMI pakety vytvořit neumí.
+
+\subsection*{LAN}
+
+Do místní sítě, zkráceně LAN, se počítač připojuje konektorem \pojem{RJ-45}. Je průhledný, má \pojem{osm kontaktů} a plastovou západku, která ho drží v zásuvce. Vypadá jako telefonní RJ-11, jen je širší.
+
+Nasazuje se na \pojem{kroucenou dvojlinku}, tedy kabel, kde jsou vodiče po dvojicích zkroucené, aby se omezilo rušení. Přenáší se přes něj Ethernet, nejpoužívanější technologie místních sítí, dnes běžně rychlostí jeden \pojem{gigabit za sekundu}.
+
+Když jsou oba konce kabelu zapojené stejně, je to \pojem{přímý} kabel. Ten vede z počítače do přepínače, tedy do zařízení, které počítače v síti propojuje. \pojem{Křížený} kabel se dřív používal pro přímé spojení dvou počítačů, protože vysílač jednoho musí vést na přijímač druhého. Dnes si to počítače prohodí samy.
+
+\subsection*{Zvuk}
+
+Nejběžnější zvukový konektor je \pojem{jack 3,5 milimetru}. Je analogový, takže zvuková karta musí zvuk nejdřív převést z čísel na napětí. Vede levý i pravý kanál, tedy stereo.
+
+Na počítači jsou jacky barevné. \pojem{Zelený} je pro sluchátka a přední reproduktory, \pojem{růžový} pro mikrofon a \pojem{modrý} je linkový vstup, třeba z přehrávače. Mikrofon má vlastní konektor, protože dává velmi slabý signál a ten se musí nejdřív zesílit. Ostatní barvy jsou pro další reproduktory prostorového zvuku.
+
+\pojem{Cinch} je kulatý konektor s jedním kolíkem uprostřed. Vede jen jeden signál, takže na stereo potřebuju dva, červený pro pravý kanál a bílý pro levý. Najdu ho hlavně na zesilovačích a přehrávačích.
+
+\pojem{S/PDIF} přenáší zvuk \pojem{digitálně}. Data jdou mimo převodník ve zvukové kartě a na analogový signál je převede až zesilovač, takže se do zvuku nedostane rušení z počítače. Má provedení koaxiální, které používá právě konektor cinch, a \pojem{optické}, kde data nese světlo.
+
+\subsection*{Univerzální rozhraní}
+
+Univerzální rozhraní slouží různým zařízením. Ze starých je to nejdřív \pojem{RS-232}, sériový port. Na počítači má \pojem{9 nebo 25 kolíků} a připojovala se k němu myš nebo modem.
+
+Je \pojem{asynchronní}, to znamená, že nemá společný hodinový signál. Příjemce pozná začátek podle \pojem{start bitu}, potom přijdou datové bity, případně paritní bit pro kontrolu, a nakonec stop bit. Obě strany proto musí mít předem nastavenou stejnou rychlost.
+
+RS-232 je pomalý, ale jednoduchý a spolehlivý. Pořád se proto používá v průmyslu nebo pro první nastavení síťových přepínačů.
+
+\pojem{LPT} je paralelní port, hlavně pro tiskárny. Posílá osm bitů najednou a na počítači má \pojem{25 dutinek}, takže ho s RS-232 nespletu.
+
+Počítač a tiskárna si každý přenos navzájem potvrzují. Počítač oznámí, že jsou data připravená, tiskárna je převezme a ohlásí, že může přijít další bajt. Tomu se říká \pojem{handshaking}.
+
+\pojem{PS/2} je kulatý konektor se šesti kolíky, fialový pro klávesnici a zelený pro myš. Zapojuju ho při vypnutém počítači, protože se s připojením za provozu nepočítá.
+
+Tyhle porty nahradilo \pojem{USB}, Universal Serial Bus. Dřív měla skoro každá periferie jiný konektor, USB je jedno pro všechno. Zařízení připojím za provozu, systém ho sám rozpozná a kabel ho i napájí.
+
+Všechno řídí počítač. Postupně se zařízení ptá, jestli mají data, a samo od sebe žádné vysílat nesmí. Přes rozbočovače, takzvané \pojem{huby}, jich může být až \pojem{127} a celé zapojení tvoří víceúrovňovou hvězdu.
+
+\pojem{USB 2.0} má 480 megabitů za sekundu. \pojem{USB 3.0} přidalo další vodiče a má 5 gigabitů, poznám ho většinou podle modrého plastu. Původní kontakty zůstaly na stejném místě, takže starší zařízení funguje i v novém portu, jen svou původní rychlostí. Další generace má 10 gigabitů.
+
+S verzí nesmím plést tvar konektoru. \pojem{USB-A} je na počítači, \pojem{USB-B} třeba na tiskárně. \pojem{USB-C} je oboustranné a postupně nahrazuje všechny ostatní. Dá se přes něj nabíjet i notebook, protože se nabíječka a zařízení předem dohodnou na vyšším napětí.
+
+\pojem{FireWire} od firmy Apple mělo nahradit SCSI. Používalo se hlavně pro digitální kamery, protože tehdejší USB bylo na video pomalé. Zařízení spolu komunikují přímo a počítač k tomu nepotřebují, a to je hlavní rozdíl proti USB. Na nové počítače už se nedává.
+
+\pojem{Thunderbolt} vyvinul Intel s Applem. V jednom kabelu spojuje PCI Express, tedy rychlá data, a DisplayPort, tedy obraz, a přidává napájení. První verze měly konektor mini DisplayPort, dnes je to USB-C a poznám ho podle \pojem{blesku}. K notebooku tak jedním kabelem připojím monitor, disk i nabíječku.
+
+Celý vývoj jde stejným směrem: od paralelního k sériovému, od analogového k digitálnímu a od mnoha jednoúčelových konektorů k jednomu univerzálnímu, kterým je dnes USB-C.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Když čas dochází, vynech křížený kabel, převod mezi DisplayPortem a HDMI a složení přenosu přes RS-232.\par
+\textbf{Zdroje k odpovědi.}
+Rozhraní: \zdrojo{L52}{s.~1}, \zdroj{P05}{33}.
+Disky: \zdroj{P22}{6--14}, \zdroj{P09}{41--64, 73--76}, \zdroj{P08}{10}, \zdroj{W30}{}, \zdroj{W31}{}, \zdroj{W32}{}, \zdroj{W34}{}.
+Obraz: \zdroj{P22}{15--18}, \zdroj{P13}{15--17}, \zdroj{P08}{15--16}, \zdrojo{L54}{s.~13--20}, \zdroj{W36}{}, \zdroj{W38}{}.
+LAN: \zdroj{P22}{19}, \zdroj{P08}{5}, \zdroj{P25}{28--30}.
+Zvuk: \zdroj{P22}{20}, \zdroj{P08}{7, 13}, \zdroj{W41}{}.
+Univerzální: \zdroj{P08}{8, 18--33}, \zdroj{P22}{21--27}, \zdroj{W26}{}, \zdroj{W28}{}, \zdroj{W29}{}, \zdroj{W42}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

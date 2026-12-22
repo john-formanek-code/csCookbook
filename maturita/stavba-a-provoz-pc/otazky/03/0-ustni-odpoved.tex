@@ -1,0 +1,103 @@
+% Ústní odpověď na celou otázku 3. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:03-ustni}
+
+\subsection*{Pevné disky}
+
+Úložná zařízení uchovávají programy a data natrvalo. Operační paměť se po vypnutí smaže, kdežto úložiště si data pamatuje i \pojem{bez napájení}. Podle principu máme tři druhy: \pojem{magnetické} jsou pevné disky, \pojem{polovodičové} jsou SSD, flash disky a paměťové karty, a \pojem{optická} jsou média CD, DVD a Blu-ray.
+
+Pevný disk, zkratkou \pojem{HDD}, slouží k trvalému uchování většího množství dat. Rozšířil se hlavně díky výhodnému poměru kapacity a ceny, a proto se používá dodnes, i když jsou SSD rychlejší.
+
+Uvnitř se na společné ose točí jedna nebo víc \pojem{ploten}. To jsou tuhé kotouče s tenkou magnetickou vrstvou. Nad každým povrchem je \pojem{čtecí a zapisovací hlava}. Všechny hlavy drží jedno rameno, takže se pohybují společně.
+
+Při \pojem{zápisu} hlava vytvoří magnetické pole a zmagnetuje pod sebou malé místo jedním, nebo druhým směrem. Při \pojem{čtení} pozná, kde se směr magnetizace mění, a elektronika z toho složí jedničky a nuly. Magnetizace zůstane i po vypnutí, proto disk data neztratí.
+
+Hlava se plotny nedotýká. Točící se plotna strhává vzduch a na něm hlava \pojem{plave}, jen několik nanometrů nad povrchem. Proto disku vadí nárazy a prach. Kdyby hlava do plotny narazila, zničí vrstvu i data. Při vypnutí se hlavy \pojem{zaparkují} mimo data.
+
+Rozložení dat popisuje \pojem{geometrie disku}. \pojem{Stopa} je kružnice na jednom povrchu. \pojem{Sektor} je její úsek a je to nejmenší část, kterou jde samostatně adresovat. \pojem{Cylindr} neboli válec tvoří všechny stopy, na které se disk dostane bez pohybu hlaviček, tedy stopy stejného čísla na všech površích.
+
+Dřív se sektor hledal podle čísla cylindru, hlavy a sektoru. Tomu se říká \pojem{CHS} a počítač k tomu musel znát rozměry disku. Dnes se používá \pojem{LBA}, kde jsou sektory jednoduše očíslované od nuly a skutečné místo si najde disk sám.
+
+Rychlost ovlivňuje hlavně \pojem{přístupová doba}, tedy jak dlouho trvá, než se hlava dostane k datům. Nejdřív se musí přesunout nad správnou stopu a pak počkat, až se pod ni plotna otočí. Dohromady to je asi 5 až 10 milisekund, a to je proti procesoru strašně dlouho. Čekání zkrátí vyšší otáčky, běžně 5400 nebo 7200 za minutu, ale disk je pak hlučnější a víc se zahřívá.
+
+Disku proto nejvíc vyhovují velké soubory uložené v kuse. Data si navíc připravuje ve vyrovnávací paměti, \pojem{cache}. Když přijde víc požadavků najednou, pomáhá \pojem{NCQ}: disk si je seřadí tak, aby se hlava co nejmíň přesouvala. Funguje to jako výtah, který taky bere patra cestou.
+
+Kapacita závisí na hustotě záznamu. U staršího podélného zápisu \pojem{LMR} leží magnetická pole vodorovně. Když jich bylo moc blízko u sebe, navzájem se ovlivňovala a data se ztrácela. U kolmého \pojem{PMR} stojí na výšku, takže se jich vedle sebe vejde víc.
+
+U šindelového \pojem{SMR} se navíc stopy částečně překrývají jako šindele na střeše. Kapacita vzroste, ale přepis je pomalý, protože se musí znovu zapsat i sousední stopy. SMR se proto hodí na archivaci, ne do diskového pole.
+
+\subsection*{RAID}
+
+Každý disk se může porouchat. Proto se disky spojují do pole \pojem{RAID}, což je metoda zabezpečení dat při selhání disku. Počítač celé pole vidí jako jeden disk. Používá se hlavně v serverech a v síťových úložištích NAS.
+
+\pojem{RAID 0} ukládá části souborů střídavě na všechny disky, tomu se říká \pojem{prokládání}. Je rychlý a využije celou kapacitu, ale nic nechrání. Když selže jeden disk, přijdu o všechno, takže to vlastně není skutečný RAID.
+
+\pojem{RAID 1} je \pojem{zrcadlení}. Stejná data jsou na dvou discích, takže když jeden selže, pracuju dál s druhým. Platím za to polovinou kapacity.
+
+\pojem{RAID 5} potřebuje aspoň tři disky. K datům ukládá \pojem{paritu}, tedy doplňkovou informaci, ze které jde obsah chybějícího disku dopočítat. Parita zabere kapacitu jednoho disku a pole vydrží výpadek jednoho disku.
+
+Zjednodušeně si to představím jako součet. Na prvním disku je pětka, na druhém trojka a na třetí uložím osmičku. Když druhý disk selže, spočítám osm mínus pět a trojku mám zpátky. Ve skutečnosti se nesčítá, ale používá se logická operace XOR. Aby jeden disk nebyl přetížený, parita se mezi disky střídá.
+
+\pojem{RAID 6} má parity dvě, potřebuje aspoň čtyři disky a vydrží výpadek dvou. \pojem{RAID 10} prokládá data přes zrcadlené dvojice, takže je rychlý i bezpečný, ale dražší.
+
+Po výpadku je pole v \pojem{degradovaném stavu}: funguje, ale pomaleji. Vadný disk se vymění a data se na nový dopočítají, tomu se říká \pojem{rekonstrukce}.
+
+Pole může řídit přímo operační systém, to je levnější \pojem{softwarový} RAID, nebo zvláštní řadič, to je \pojem{hardwarový} RAID, který šetří procesor. Ani jeden ale \pojem{nenahrazuje zálohu}. Když soubor omylem smažu, zmizí ze všech disků najednou.
+
+\subsection*{SSD disky}
+
+SSD, Solid State Drive, ukládá data do \pojem{flash paměti} a nemá žádné pohyblivé části.
+
+Základem je \pojem{buňka}. Je to tranzistor, který má navíc \pojem{plovoucí hradlo}, tedy malou plošku obalenou izolací. Při zápisu se na ni vyšším napětím dostanou elektrony, a protože je kolem izolace, zůstanou tam uvězněné i bez napájení. Při čtení se zjistí, jestli tranzistor vede proud. Prázdná buňka znamená jedničku, buňka s elektrony nulu. Při mazání opačné napětí elektrony zase odsaje.
+
+Když se rozliší víc úrovní náboje, vejde se do buňky víc bitů. \pojem{SLC} má jeden bit, \pojem{MLC} dva, \pojem{TLC} tři a \pojem{QLC} čtyři. Víc bitů znamená levnější a větší paměť, ale také pomalejší a s kratší životností, protože úrovně jsou blízko u sebe a snáz se spletou.
+
+Flash má jednu zvláštnost. Zapisuje se po malých \pojem{stránkách}, ale maže jen po celých \pojem{blocích}, a zapsat jde jen do smazaného místa. SSD proto změněná data uloží jinam a původní místo jen označí za neplatné. Bloky potom uklidí na pozadí: přesune z nich platná data a celý blok smaže.
+
+Každé mazání buňku trochu opotřebí, takže vydrží jen omezený počet přepisů. Proto řídicí obvod uvnitř, \pojem{řadič}, rozděluje zápisy rovnoměrně mezi všechny bloky. To je \pojem{wear leveling}.
+
+Pomáhá i příkaz \pojem{TRIM}, kterým operační systém oznámí, která data už nepotřebuje. SSD je pak nemusí přesouvat a má předem připravené místo na zápis. Životnost udává výrobce jako \pojem{TBW}, tedy kolik terabajtů jde celkem zapsat. Na běžnou práci stačí na mnoho let.
+
+Proti pevnému disku je SSD mnohem rychlejší, protože nečeká na hlavu ani na otáčení. Nejvíc to poznám u spousty malých souborů, třeba při startu systému. Je také tichý, lehký, úsporný a nevadí mu otřesy, takže se hodí do notebooku.
+
+Nevýhodou je vyšší cena a omezená životnost buněk. Proto se na SSD dává systém a programy a na pevný disk velké objemy dat.
+
+SSD se vyrábí jako 2,5palcový disk se \pojem{SATA}, nebo jako malá destička do slotu \pojem{M.2}. Pozor, i do M.2 existují disky, které jedou jen přes SATA, takže podle tvaru rychlost nepoznám. SATA vznikla pro pevné disky a SSD brzdí. Nejrychlejší proto používají rozhraní \pojem{NVMe} přes PCI Express, které zvládá mnoho operací současně.
+
+\subsection*{Flash disky a paměťové karty}
+
+\pojem{USB flash disk} používá stejnou flash paměť, jen s jednodušším řadičem a konektorem USB. Má obvykle podobu klíčenky a nahradil diskety. Je malý, levný a odolný, ale pomalejší než SSD. Hodí se na přenášení souborů, ne jako jediná záloha. Než ho vytáhnu, dám ho v systému \pojem{bezpečně odebrat}, aby se stihla zapsat všechna data.
+
+\pojem{Paměťové karty} jsou úložiště pro fotoaparáty, telefony nebo kamery. Nejrozšířenější je \pojem{SD} a její zmenšená verze \pojem{microSD}. Podle kapacity se dělí na obyčejnou SD, větší \pojem{SDHC} a ještě větší \pojem{SDXC}. Starší zařízení novější typ karty nemusí přečíst.
+
+Na kartě je i \pojem{rychlostní třída}, tedy nejnižší zaručená rychlost zápisu. Ta je důležitá třeba pro video, protože kamera nemůže na pomalou kartu čekat. Starším typem je \pojem{CompactFlash}, větší karta pro profesionální fotoaparáty.
+
+\subsection*{Optická média CD, DVD a BD}
+
+Optické médium je plastový kotouč s průměrem \pojem{12 centimetrů}, který se čte \pojem{laserem}. Data jsou na \pojem{spirále}, která začíná u středu. Tvoří ji prohlubně, anglicky \pojem{pity}, a mezi nimi rovná místa, \pojem{landy}. Pokrývá je tenká kovová vrstva, která odráží světlo.
+
+V mechanice disk otáčí motor a hlava s laserem se posouvá od středu k okraji. Při \pojem{čtení} laser svítí na spirálu a senzor měří odraz. Od rovného místa se světlo vrací dobře, od prohlubně slabě. Jednička je tam, kde se odraz změní, tedy na hraně prohlubně. Kde se nic nemění, jsou nuly.
+
+Média dělíme podle počtu zápisů. \pojem{ROM} se lisuje v továrně a dá se jen číst, takhle se prodávala hudba, filmy a hry.
+
+\pojem{R} jde zapsat jednou. Místo prohlubní má vrstvu organického \pojem{barviva}. Laser ho při vypalování silně zahřeje, tím se barvivo nevratně změní a odráží méně světla.
+
+\pojem{RW} jde přepsat, udává se okolo tisíce přepisů. Má vrstvu slitiny, která může být ve dvou stavech: \pojem{krystalický} světlo odráží, \pojem{amorfní}, tedy neuspořádaný, ho pohlcuje. Při zápisu laser místo roztaví a ono rychle ztuhne jako amorfní. Při \pojem{mazání} ho zahřeje méně, ale déle, a slitina se vrátí do krystalického stavu.
+
+Označení \pojem{DL} znamená dvě vrstvy nad sebou. Bližší je polopropustná a laser se zaostří vždycky na tu, kterou právě čte. DVD má pak místo 4,7 gigabajtu 8,5.
+
+Kapacita záleží na tom, jak malý bod laser vytvoří. Menší bod umožní menší prohlubně a hustší spirálu. Proto se u každé generace zkracuje \pojem{vlnová délka} laseru a zvětšuje \pojem{numerická apertura}, která říká, z jak širokého úhlu čočka světlo soustředí.
+
+\pojem{CD} má infračervený laser a kapacitu 700 megabajtů. \pojem{DVD} má červený a 4,7 gigabajtu. \pojem{Blu-ray}, zkratkou BD, má modrofialový a 25 gigabajtů na jednu vrstvu, tedy 50 na dvě. Data má jen desetinu milimetru pod povrchem, aby k nim byla čočka blízko, takže mu víc vadí škrábance.
+
+\pojem{Životnost} se podle typu a kvality liší, od několika let po víc než sto let. Škodí teplo, vlhkost, světlo a škrábance, takže disky patří do krabičky, na chladné a suché místo.
+
+Mechaniky se dnes připojují přes SATA, externí přes USB. Optická média ale z velké části nahradily flash disky a internet.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech NCQ, přirovnání parity k součtu, rychlostní třídy karet a softwarový a hardwarový RAID.\par
+\textbf{Zdroje k odpovědi.}
+Pevné disky: \zdroj{P09}{11--31}, \zdroj{L24}{6, 19--20, 43--44, 71}, \zdroj{L1}{92}.
+RAID: \zdroj{P11}{2--16, 22--26}, \zdroj{W55}{}.
+SSD: \zdroj{P09}{67--76}, \zdroj{L1}{19--20, 106--108}, \zdroj{L24}{145--164}, \zdroj{W58}{}, \zdroj{W59}{}.
+Flash disky a karty: \zdroj{P09}{66}, \zdrojo{W19}{ot.~3, s.~8--9}, \zdroj{W64}{}.
+Optická média: \zdroj{P12}{2--34}, \zdroj{L25}{6, 25--29, 48, 53--55}, \zdroj{W69}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

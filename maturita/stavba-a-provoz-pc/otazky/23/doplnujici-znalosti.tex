@@ -1,0 +1,156 @@
+% Otázka 23, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Co VLAN dokáže a co ne}\label{sec:23-dopl1}
+
+\otazka{Je VLAN totéž co VPN? Šifruje data?}{\pojem{Není a nešifruje.} Zkratky jsou si podobné, ale řeší opačný úkol \dopl:
+\begin{itemize}
+  \item \pojem{VLAN} rozdělí jednu místní síť na několik oddělených. Oddělení zajišťuje přepínač tím, že rámce do cizí VLAN nepustí.
+  \item \pojem{VPN} naopak spojí vzdálená místa přes internet do jedné sítě. Cizím přepínačům a směrovačům po cestě věřit nemůže, proto data šifruje (viz otázka 25).
+\end{itemize}
+Značka v rámci je tedy jen štítek, ne zámek. Kdo se připojí přímo na kabel trunku, přečte data ze všech VLAN, které po něm jdou.}
+
+\otazka{Chrání VLAN hosty na Wi-Fi před sebou navzájem?}{\pojem{Ne}, oddělí je jen od ostatních VLAN. Uvnitř jedné VLAN spolu zařízení mluví přímo a provoz neprojde směrovačem ani firewallem, který by ho mohl zastavit \zdroj{W861}{}. Nakažený notebook hosta tak může napadnout ostatní hosty.
+
+Dát každému vlastní VLAN by znamenalo spoustu podsítí. Místo toho se zapne \pojem{izolace}: zařízení v téže VLAN se dostanou jen k bráně, ne k sobě navzájem. Přepínače na to mají izolované porty \zdroj{W861}{} a přístupové body volbu izolace klientů \dopl. Hodí se v hotelu, v kavárně nebo ve škole, kde host potřebuje jen internet.}
+
+\otazka{Proč může být nejvýš 4094 VLAN a co s tím dělají velká datová centra?}{Protože číslo VLAN má ve značce \pojem{12~bitů}, tedy 2\(^{12}\)~=~4096 možností, a první a poslední jsou vyhrazené \zdroj{W577}{}. Pro školu je to víc než dost.
+
+Poskytovatel cloudu ale potřebuje oddělené sítě pro tisíce zákazníků a každý jich může chtít několik. Používá proto \pojem{VXLAN}: celý rámec se zabalí do obyčejného paketu UDP a k němu se přidá číslo sítě s 24~bity, takže sítí může být asi 16 milionů \zdroj{W578}{}. Druhá výhoda je, že paket projde přes směrovače. Dva servery v různých budovách tak můžou být v jedné virtuální síti, i když mezi nimi vede běžná síť IP.}
+
+\otazka{Co udělá obyčejný nespravovaný přepínač s rámcem, který má značku VLAN?}{Většinou ho \pojem{přepošle i se značkou}, jako by v něm nic zvláštního nebylo \zdroj{W862}{}. Značka je totiž až za adresami MAC a ty jsou jediné, co takový přepínač potřebuje \dopl.
+
+Oddělení ale nezajistí. Broadcast ze všech VLAN pošle na všechny porty a kdokoli na nich ho uvidí. Některé starší přepínače navíc největší značkované rámce zahodí, protože jsou o 4~bajty delší, než čekají. Projeví se to záludně: ping projde, ale velké soubory ne \dopl. Mezi dva přepínače s VLAN proto patří zase jen spravovaný.}
+
+\otazka{Smazal jsi VLAN a počítače v ní jsou bez sítě, i když jsou kabely v pořádku. Proč?}{Protože jejich porty \pojem{zůstaly zařazené do VLAN, která už neexistuje}. Do VLAN~1 se samy nevrátí a přepínač na ně nic neposílá \dopl.
+
+Pomůže VLAN znovu vytvořit, nebo porty zařadit jinam. Správné pořadí je obrácené: nejdřív přesunout porty a teprve potom smazat VLAN. Poznáš to z výpisu \texttt{show vlan brief}, kde porty osiřelé VLAN chybějí.}
+
+\section{Telefony, Wi-Fi a servery}\label{sec:23-dopl2}
+
+\otazka{Jak IP telefon pozná, do které VLAN má posílat hovor?}{\pojem{Řekne mu to přepínač.} Správce nastaví na portu dvě čísla: VLAN pro data a VLAN pro hlas. Přepínač číslo hlasové VLAN pravidelně oznamuje zprávami, kterými si sousední zařízení sdělují, kdo jsou (protokol LLDP, u Cisca CDP) \zdroj{W863}{}.
+
+Telefon potom své rámce sám značkuje. Počítač zapojený za telefonem posílá rámce bez značky a ty spadnou do datové VLAN. Port je pořád typu access, jen \pojem{navíc přijímá značkované rámce s hlasem} \zdroj{W864}{}.
+
+Když telefon těmto zprávám nerozumí, dostane adresu z datové VLAN \zdroj{W863}{}. Hovory pak jdou společně s běžným provozem, nebo se telefon k ústředně vůbec nepřipojí \dopl.}
+
+\otazka{Zajistí samotná hlasová VLAN, že se hovor nebude sekat?}{\pojem{Ne}, VLAN provoz jen oddělí, ale kabel mají všechny společný. Když ho zaplní kopírování velkého souboru, čeká ve frontě i hovor \dopl.
+
+Přednost zajistí až \pojem{priorita}. Značka 802.1Q má kromě čísla VLAN i místo pro stupeň důležitosti \zdroj{W577}{}. Každý přepínač na trunku ho tak vidí, a když to má nastavené, pustí rámce s hlasem před ostatní \dopl. Jak přednost pro hovory funguje v celé síti, popisuje otázka 18.}
+
+\otazka{Jak jeden přístupový bod vysílá síť pro školu i pro hosty?}{Vysílá víc názvů sítě (\pojem{SSID}) a \pojem{každý název patří k jiné VLAN} \zdroj{W839}{}. Když přijde rámec od hosta, přístupový bod mu dá značku hostovské VLAN a pošle ho do přepínače. Proto musí být jeho port trunk \dopl.
+
+Vzduch ale zůstává společný. Každý název navíc pravidelně vysílá zprávu „tady jsem“, a to nejnižší rychlostí, takže deset názvů by zabralo znatelnou část času. Doporučují se nejvýš tři \zdroj{W839}{}. Když je potřeba víc skupin, použije se jeden název a do VLAN uživatele zařadí přihlášení přes 802.1X \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={draw,minimum height=0.85cm,minimum width=2.3cm,align=center}]
+  \node[k] (n1) at (0,0.85) {notebook\\učitele};
+  \node[k] (n2) at (0,-0.85) {telefon\\hosta};
+  \node[k,draw=akcent,thick,fill=akcent!12] (ap) at (5.2,0) {přístupový\\bod};
+  \node[k,draw=akcent,thick,fill=akcent!12] (sw) at (9.6,0) {přepínač};
+  \node[k] (v1) at (13.4,0.85) {VLAN 10\\síť školy};
+  \node[k] (v2) at (13.4,-0.85) {VLAN 50\\jen internet};
+  \draw[dashed,thick] (n1.east) -- node[above,sloped] {SSID Skola} (ap.170);
+  \draw[dashed,thick] (n2.east) -- node[below,sloped] {SSID Hoste} (ap.190);
+  \draw[line width=2pt,akcent] (ap) -- node[above,text=black] {trunk} node[below,text=black] {10, 50} (sw);
+  \draw (sw.10) -- (v1.west); \draw (sw.350) -- (v2.west);
+\end{tikzpicture}
+\caption{Dvě bezdrátové sítě z jednoho přístupového bodu. Ve vzduchu je odlišuje název, na kabelu značka VLAN. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč někdy vede trunk i k serveru?}{Aby byl jeden server \pojem{přímo ve více VLAN} a provoz k němu nemusel přes směrovač. Server pak musí značkám 802.1Q rozumět, Linux to umí sám \zdroj{W21}{73}.
+
+Nejčastěji jde o server s virtuálními počítači (viz otázka 14). Uvnitř běží \pojem{virtuální přepínač}, který se chová jako skutečný: po trunku přijme značkované rámce, značku odstraní a rámec předá virtuálnímu počítači z dané VLAN. Web pro veřejnost a účetnictví tak můžou běžet na jednom stroji, a přitom být v oddělených sítích \dopl.}
+
+\section{Trunk v praxi a útok na něj}\label{sec:23-dopl3}
+
+\otazka{Co je VLAN hopping a k čemu útočník potřebuje dvě značky?}{Je to \pojem{proniknutí do cizí VLAN bez směrovače}. Jedna cesta je vyjednat si s přepínačem trunk, když port zůstal v režimu dynamic \zdroj{P25}{163--164}. Druhá je dvojí značkování: první přepínač odstraní vnější značku a druhý se řídí vnitřní \zdroj{W865}{}\zdroj{W576}{37}.
+\begin{enumerate}
+  \item Útočník je ve VLAN~1, která je na trunku zároveň native. Pošle rámec se značkami 1 a 20.
+  \item První přepínač přečte jen vnější značku~1. Je to VLAN, do které port patří, a tak ji některé přepínače přijmou. Rámce native VLAN se po trunku posílají bez značky, proto ji odstraní.
+  \item Druhý přepínač uvidí značku~20 a rámec doručí do VLAN~20.
+\end{enumerate}
+Funguje to \pojem{jen jedním směrem}. Odpověď oběti žádné dvě značky nemá, takže útočník nic nepřečte, může jen škodit.
+
+Obrana: jako native se nastaví číslo, které \pojem{nemá žádný uživatel} \zdroj{W865}{}. Útočník pak nemá první značku, kterou by mu přepínač odstranil.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={draw,minimum height=0.85cm,minimum width=2.1cm,align=center},
+  t/.style={draw,fill=akcent!15,minimum height=0.5cm,minimum width=0.6cm,inner sep=1pt,anchor=west},
+  d/.style={draw,minimum height=0.5cm,minimum width=1cm,inner sep=1pt,anchor=west}]
+  \node[k,draw=tonpozor,thick] (u) at (0,0) {útočník\\VLAN 1};
+  \node[k] (s1) at (4.4,0) {přepínač 1};
+  \node[k] (s2) at (8.8,0) {přepínač 2};
+  \node[k] (o) at (13.2,0) {oběť\\VLAN 20};
+  \draw[-{Stealth}] (u) -- (s1);
+  \draw[-{Stealth},line width=1.4pt,akcent] (s1) -- node[below,yshift=-1mm,text=black] {trunk, native 1} (s2);
+  \draw[-{Stealth}] (s2) -- (o);
+  \node[t] at (1.1,0.95) {1}; \node[t] at (1.7,0.95) {20}; \node[d] at (2.3,0.95) {data};
+  \node[t] at (5.8,0.95) {20}; \node[d] at (6.4,0.95) {data};
+  \node[d] at (10.5,0.95) {data};
+\end{tikzpicture}
+\caption{Dvojí značkování. Každý přepínač odstraní jednu značku a oba se přitom chovají správně. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Přepínač jiného výrobce nezná slova access a trunk. Jak ho nastavíš?}{Pro každou VLAN se u portu volí, jestli je \pojem{tagged} (rámce odcházejí se značkou), nebo \pojem{untagged} (bez značky). Navíc má port číslo \pojem{PVID}: do této VLAN spadne vše, co přijde bez značky \zdroj{W866}{}\zdroj{W862}{}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{Cisco} & \textbf{jiní výrobci} \\
+\midrule
+port pro počítač & access ve VLAN 10 & untagged ve VLAN 10, PVID 10 \\
+spoj mezi přepínači & trunk, povolené VLAN 10 a 20 & tagged ve VLAN 10 a 20 \\
+rámec bez značky na trunku & patří do native VLAN & patří do VLAN podle PVID \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Častá chyba: port se nastaví jako untagged ve VLAN~10, ale PVID zůstane~1. Rámce k počítači pak chodí z VLAN~10, ale jeho vlastní odcházejí do VLAN~1, takže se s nikým nedomluví \dopl.}
+
+\otazka{Mezi přepínači jsou dva trunky a jeden jen čeká jako záloha. Jak využít oba?}{Buď \pojem{agregací}, kdy se z nich stane jedna linka, nebo \pojem{rozdělením VLAN}. Varianty STP, které počítají cesty pro každou VLAN zvlášť, umějí jeden spoj odstavit jen pro některé VLAN \zdroj{W21}{78}.
+
+Příklad: VLAN 10 a 20 jdou prvním trunkem, VLAN 30 a 40 druhým. Při výpadku jednoho přejdou všechny na zbylý \dopl. Agregace je jednodušší a zátěž rozdělí sama. Rozdělení VLAN pomůže, když trunky vedou ke dvěma různým přepínačům, kde se spojit do jedné linky obvykle nedají.}
+
+\section{Směrování mezi VLAN v praxi}\label{sec:23-dopl4}
+
+\otazka{Jakými příkazy se nastaví router on a stick?}{Na směrovači se pro každou VLAN vytvoří \pojem{podrozhraní}. Příkaz \texttt{encapsulation dot1q} mu určí číslo VLAN a IP adresa bude výchozí bránou počítačů \zdroj{W21}{72}. Port přepínače, který ke směrovači vede, musí být trunk.
+
+Číslo za tečkou je jen název podrozhraní. Dává se stejné jako číslo VLAN kvůli přehlednosti \zdroj{L16}{1}. Fyzické rozhraní IP adresu nemá, jen se zapne.}
+
+\Needspace*{10\baselineskip}
+\begin{verbatim}
+interface gi0/0.10
+ encapsulation dot1q 10
+ ip address 192.168.10.1 255.255.255.0
+interface gi0/0.20
+ encapsulation dot1q 20
+ ip address 192.168.20.1 255.255.255.0
+interface gi0/0
+ no shutdown
+\end{verbatim}
+
+\otazka{Jak se totéž nastaví na L3 přepínači?}{Místo podrozhraní se pro každou VLAN vytvoří \pojem{virtuální rozhraní} \texttt{interface vlan} s adresou brány a směrování se zapne příkazem \texttt{ip routing} \zdroj{W21}{72--73}.
+
+Příkaz \texttt{encapsulation} tu chybí, protože provoz žádným trunkem ke směrovači nejde. Zapomenuté \texttt{ip routing} je častá chyba: počítače se dovolají na svou bránu, ale do jiné VLAN už ne \dopl.}
+
+\Needspace*{8\baselineskip}
+\begin{verbatim}
+ip routing
+interface vlan 10
+ ip address 192.168.10.1 255.255.255.0
+interface vlan 20
+ ip address 192.168.20.1 255.255.255.0
+\end{verbatim}
+
+\otazka{Počítače ve stejné VLAN se vidí, ale do jiné VLAN se nedostanou. Kde hledat chybu?}{V \pojem{bráně a směrování}, protože uvnitř VLAN síť funguje. Postupuje se směrem k cíli, od druhého kroku příkazem \texttt{ping} \dopl:
+\begin{enumerate}
+  \item \pojem{Adresa počítače}. Když začíná 169.254, žádost se k serveru DHCP v jiné VLAN nedostala a na bráně chybí DHCP relay (viz otázka 22).
+  \item \pojem{Vlastní brána}, například 192.168.10.1. Když neodpoví, má počítač špatně nastavenou bránu nebo masku, nebo VLAN neprojde trunkem ke směrovači.
+  \item \pojem{Brána cílové VLAN}, 192.168.20.1. Když neodpoví, rozhraní pro VLAN~20 chybí nebo je vypnuté.
+  \item \pojem{Cílový počítač}. Když mlčí jen on, ověř, že je zapnuté směrování a že má bránu nastavenou i cílový počítač. Bez ní dotaz dostane, ale neví, kam poslat odpověď.
+\end{enumerate}
+Když je všechno správně, bývá na vině firewall ve Windows. Ten často odpovídá jen počítačům z vlastní podsítě \dopl.}
+
+\otazka{Učitel se má dostat k počítačům žáků, žáci k učitelům ne. Proč nestačí zakázat provoz z VLAN žáků?}{Protože by se zahodily \pojem{i odpovědi}. Učitel otevře spojení, počítač žáka odpoví, ale odpověď už je provoz z VLAN žáků do VLAN učitelů a zákaz ji zastaví \dopl.
+
+Pravidlo proto musí rozlišit, \pojem{kdo spojení začal}. Umí to stavový firewall: spojení navázané učitelem si zapamatuje a odpovědi pustí, nové spojení od žáka ne. Obyčejný seznam pravidel na přepínači posuzuje každý paket zvlášť a souvislost nevidí. Oba způsoby popisuje otázka 25.}

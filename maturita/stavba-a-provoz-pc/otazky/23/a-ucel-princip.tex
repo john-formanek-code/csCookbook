@@ -1,0 +1,87 @@
+% Podotázka a: Účel a princip VLAN
+\section{Účel a princip VLAN}\label{sec:23-princip}
+
+\otazka{Co je VLAN?}{\pojem{Virtual LAN}, virtuální lokální síť. „Slouží k logickému rozdělení sítě nezávisle na fyzickém uspořádání.“ \zdroj{P25}{152}
+
+\emph{Logicky} znamená v nastavení, \emph{fyzicky} znamená kabely a krabice. Jeden přepínač se jakoby rozřeže na několik menších samostatných, ale udělá se to konfigurací a nic se nepřepojuje.}
+
+\obr[0.72\textwidth]{23/tri-prepinace-nebo-vlan}{Vlevo tři sítě a tři přepínače, vpravo totéž na jednom přepínači s VLAN 10, 20 a 30. Pro počítače se nic nezměnilo.}{\zdroj{P25}{152}}
+
+\otazka{Jaký problém VLAN vyřešila?}{\pojem{Plýtvání přepínači.} Ve větších sítích bylo potřeba oddělit počítače do samostatných sítí, a to z administrativních, provozních nebo bezpečnostních důvodů. Existovalo v podstatě jediné řešení: do každého přípojného místa dát tolik přepínačů, kolik oddělených sítí tam mělo být \zdroj{P25}{152}.
+
+Příklad: tři sítě ve čtyřech patrech znamenají 12 přepínačů, i kdyby v každém byly obsazené jen dva porty. S VLAN stačí čtyři.}
+
+\otazka{Jak přepínač doručuje rámce, když VLAN nemá?}{Podle \pojem{CAM tabulky}, ve které je u každé MAC adresy číslo portu \zdroj{P25}{100}:
+\begin{enumerate}
+  \item Z hlavičky rámce přečte cílovou MAC adresu a hledá ji v tabulce.
+  \item Když ji najde, pošle rámec jen na uvedený port.
+  \item Když ji nenajde, pošle rámec na všechny porty mimo příchozího. Stejně zachází s broadcastem.
+\end{enumerate}
+Tabulku si přepínač plní sám ze \emph{zdrojových} adres příchozích rámců (podrobně otázka 21).}
+
+\otazka{Co je broadcastová doména a proč vadí, když je příliš velká?}{\pojem{Skupina zařízení, ke kterým se dostane broadcast}, tedy rámec určený pro všechny. Přepínač ho posílá na všechny porty mimo příchozího, takže bez VLAN tvoří všechny propojené přepínače jednu doménu. Hranicí je směrovač, ten broadcast standardně dál nešíří \zdroj{P25}{100}.
+
+Každý broadcast obsadí všechny linky a musí ho zpracovat všechny počítače, i když se jich netýká. Posílá ho přitom každé zařízení, třeba když žádá o IP adresu. Čím víc zařízení v doméně je, tím víc zbytečné práce všichni mají \dopl.}
+
+\otazka{Jak přepínač VLAN od sebe oddělí?}{V CAM tabulce je vedle čísla portu, MAC adresy a doby života ještě \pojem{číslo VLAN}. Komunikovat spolu mohou jen porty ze stejné VLAN \zdroj{P25}{153--154}.
+\begin{enumerate}
+  \item Přepínač podle příchozího portu určí VLAN rámce.
+  \item Cílovou MAC adresu hledá jen mezi záznamy se stejným číslem VLAN \zdroj{W21}{67}.
+  \item Záznam z jiné VLAN pro něj jako by neexistoval.
+\end{enumerate}
+Příklad tabulky \dopl:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{MAC adresa} & \textbf{port} & \textbf{VLAN} \\
+\midrule
+počítač učitele A & 1 & 10 \\
+počítač učitele B & 2 & 10 \\
+počítač žáka & 3 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Broadcast a rámec pro neznámou adresu rozešle přepínač jen do portů téže VLAN. Když ho pošle učitel A, dostane ho učitel B, žák ne. Každá VLAN je proto \pojem{samostatná broadcastová doména} \zdroj{L34}{142}.}
+
+\otazka{Z jakých důvodů se VLAN používají?}{Vyučující uvádí pět důvodů \zdroj{P25}{152--153}:
+\begin{enumerate}
+  \item \pojem{Snížení broadcastů}: vznikne více menších broadcastových domén a síť je rychlejší. To je hlavní výhoda.
+  \item \pojem{Zjednodušená správa}: k přesunu zařízení do jiné sítě stačí změnit nastavení, ne kabely.
+  \item \pojem{Zvýšení zabezpečení}: komunikace je oddělená ve VLAN, kam není jiný přístup.
+  \item \pojem{Oddělení speciálního provozu}: IP telefonie, bezdrátové přístupové body, správa zařízení.
+  \item \pojem{Snížení hardwaru}: na jednom přepínači může být víc sítí, takže se lépe využije. Pro tři zařízení v oddělené síti není potřeba samostatný přepínač s osmi porty.
+\end{enumerate}
+Pomůcka: \emph{méně provozu, méně práce, méně rizik, zvláštní provoz bokem, méně krabic}.}
+
+\otazka{Jak přesně VLAN zvyšuje bezpečnost? Stačí sama?}{Zařízení z jiné VLAN \pojem{neuvidí rámce ani broadcasty} a nedostane se k počítačům přímo, i když je zapojené do stejného přepínače. Stejného oddělení by šlo dosáhnout samostatnými přepínači, ale VLAN je praktičtější \zdroj{P25}{152}.
+
+Sama nestačí. Jakmile se VLAN propojí směrovačem, prošlo by mezi nimi všechno. Pravidla, kdo kam smí, se nastavují až tam \dopl{} (viz otázka 25).}
+
+\otazka{Jak může jedna zásuvka obsloužit IP telefon i počítač?}{Do zásuvky se přivede \pojem{VLAN pro telefonii i VLAN pro přístup do sítě} a komunikaci rozdělí telefon \zdroj{P25}{153}. Je v něm malý přepínač, do kterého se zapojí počítač \dopl.
+
+Ušetří se tak druhý kabel a druhý port. Hlas je oddělený proto, aby ho nezdržoval běžný provoz. Stažený soubor může o chvilku počkat, v hovoru by bylo zpoždění hned slyšet \dopl.}
+
+\otazka{Jaké mají VLAN nevýhody?}{Podle vyučujícího jedinou: \pojem{o něco vyšší cenu} zařízení s podporou VLAN \zdroj{P25}{152}. Nejlevnější přepínače bez správy je neumí \dopl.
+
+V praxi k tomu patří i práce navíc: nastavení se musí promyslet a udržovat na všech přepínačích a pro komunikaci mezi VLAN je nutný směrovač nebo L3 přepínač \dopl.}
+
+\otazka{Jaká čísla může VLAN mít a čím je výjimečná VLAN 1?}{Čísla jsou \pojem{1 až 4094}. VLAN 1 je \pojem{default VLAN}: ve výchozím stavu jsou v ní všechny porty a na rozdíl od ostatních nejde smazat, „lze ji pouze vypnout“ \zdroj{P25}{153} (k vypnutí viz oddíl \enquote{\nameref{sec:23-rozpory}}). Proto dva počítače zapojené do nového přepínače hned komunikují.
+
+K číslu se přidává jméno, aby se správce lépe orientoval \zdroj{P25}{155}. Pro přepínač je důležité jen číslo. Do VLAN 1 se nemá dávat citlivý provoz, protože v ní skončí každý port, který nikdo nenastavil \dopl.}
+
+\otazka{Na které vrstvě VLAN pracuje a jaký má vztah k IP podsíti?}{VLAN pracuje na \pojem{2. vrstvě}, linkové, protože rozhoduje o rámcích a MAC adresách. Podsítě jsou na 3. vrstvě, síťové, a pracují s IP adresami \zdroj{L16}{1}.
+
+V praxi platí \pojem{jedna VLAN = jedna podsíť} \zdroj{W21}{138}. Je to nutné kvůli směrování. Kdyby měly dvě VLAN stejný rozsah, směrovač by nevěděl, kam data poslat, a počítač by cíl marně hledal ve své vlastní síti. Dobrý zvyk je dát číslo VLAN i do adresy, například VLAN 20 = 192.168.20.0/24 \dopl.}
+
+\otazka{Nestačilo by dát počítačům jen různé IP podsítě a VLAN nenastavovat?}{\pojem{Ne}, na přepínači by dál tvořily jednu broadcastovou doménu.
+\begin{itemize}
+  \item Broadcast na 2. vrstvě přepínač stejně rozešle na všechny porty, IP adresy ho nezajímají.
+  \item Uživatel si může sám přepsat IP adresu a ocitne se v cizí podsíti. VLAN si sám nezmění, ta je nastavená v přepínači.
+\end{itemize}
+Podsíť je tedy domluva mezi počítači, VLAN je oddělení, které vynutí přepínač \dopl.}
+
+\otazka{Zmenšují VLAN kolizní domény?}{\pojem{Ne, zmenšují broadcastové domény.} Kolizní doména je část sítě, kde se mohou srazit dvě současná vysílání. Přepínač ji odděluje na každém portu, i když žádné VLAN nemá \zdroj{L33}{22}.}
+
+\otazka{Pozná počítač, ve které je VLAN?}{\pojem{Ne.} Odesílá obyčejný rámec bez čísla VLAN. Teprve přepínač ví, do které VLAN patří port, ze kterého rámec přišel \zdroj{W21}{68}. Proto se na počítači při zavedení VLAN nemusí nic instalovat, jen dostane IP adresu ze správné podsítě \dopl.}
+
+\otazka{Musí být celá VLAN na jednom přepínači?}{\pojem{Nemusí}, a právě to je její síla. Stejná VLAN může být na mnoha přepínačích, takže učitel v přízemí a učitel ve třetím patře jsou v jedné síti. Zařazení portů se přitom nastavuje na každém přepínači zvlášť \zdroj{P25}{153} a přepínače se propojí trunkem, tedy linkou, přes kterou jde víc VLAN najednou \zdroj{P25}{162}.}

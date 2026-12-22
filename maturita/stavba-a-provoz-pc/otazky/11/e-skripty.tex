@@ -1,0 +1,188 @@
+% Podbod d, 2. část: Skripty (Batch a stručně PowerShell)
+\section{Skripty: Batch a PowerShell}\label{sec:11-skripty}
+
+\otazka{Co je dávkový soubor (Batch)?}{Obyčejný \pojem{textový soubor s příkazy}, které příkazový řádek provede jeden po druhém. Má příponu \texttt{.bat} nebo \texttt{.cmd} a spustí se dvojklikem nebo napsáním názvu \zdrojo{VP3}{odd.~3.1, 3.2}.
+
+Používá se na opakovanou práci: zálohu, zakládání účtů, připojení síťových disků. Nic se neinstaluje, stačí Poznámkový blok. V Průzkumníku se vyplatí zapnout zobrazení přípon, jinak snadno vznikne soubor \texttt{ahoj.bat.txt}, který se nespustí, ale otevře jako text \zdrojo{VP3}{odd.~3.2}.}
+
+\otazka{Vysvětli po řádcích první dávkový soubor pod odpovědí.}{Vypíše pozdrav a počká na klávesu \zdrojo{VP3}{odd.~3.2}:
+\begin{enumerate}
+  \item \texttt{@echo off} vypne vypisování samotných příkazů. Zavináč skryje i tento první řádek.
+  \item \texttt{rem} je komentář, neprovede se.
+  \item \texttt{title} nastaví titulek okna, \texttt{color 1F} modré pozadí a bílé písmo. Velikost okna by změnil \texttt{mode con:cols=60 lines=10}.
+  \item \texttt{echo} vypíše text, \texttt{echo.} prázdný řádek.
+  \item \texttt{pause > nul} čeká na klávesu. Přesměrování do \texttt{nul} zahodí výzvu, kterou by \texttt{pause} jinak vypsal.
+\end{enumerate}
+Bez posledního řádku by okno po dvojkliku hned zmizelo.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+rem Prvni program
+title Ahoj svete
+color 1F
+echo Hello World!
+echo.
+pause > nul
+\end{verbatim}
+\end{minipage}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{11/echo-zapnute}\caption{bez \texttt{@echo off}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{11/echo-vypnute}\caption{s \texttt{@echo off}}
+  \end{subfigure}
+  \caption{Vlevo okno ukazuje i cestu a příkazy, vpravo jen jejich výsledek. \textcolor{citace}{\zdrojo{VP3}{odd.~3.2}}}
+\end{figure}
+
+\otazka{Proč skript místo ě, š, č vypisuje nesmyslné znaky?}{Protože editor uložil soubor v \pojem{jiném kódování}, než ve kterém ho okno čte. České Windows používají v příkazovém řádku znakovou sadu OEM-852, takže pomůže uložit soubor v ní \zdrojo{VP3}{odd.~3.1}. Nejjednodušší je psát ve skriptech bez diakritiky \dopl.}
+
+\otazka{Jak ve skriptu vytvoříš proměnnou a jak ji použiješ?}{Vytvoří ji \pojem{\texttt{set jmeno=hodnota}}, použije se mezi procenty: \texttt{\%jmeno\%} \zdrojo{VP3}{odd.~3.3}. Příkazový řádek nahradí \texttt{\%jmeno\%} hodnotou ještě předtím, než příkaz provede.
+
+Kolem rovnítka \pojem{nesmí být mezery}. Po \texttt{set x = 5} vznikne proměnná s názvem \texttt{x} a mezerou a \texttt{\%x\%} zůstane prázdné. Bezpečný zápis i pro hodnoty s mezerou je \texttt{set \textquotedbl{}cil=C:\textbackslash Moje data\textquotedbl{}} \dopl.}
+
+\otazka{Jak skript načte vstup od uživatele? Ukaž na programu Papoušek.}{Přepínačem \pojem{\texttt{set /p}} \zdrojo{VP3}{odd.~3.3}. Text za rovnítkem se ukáže jako výzva a co uživatel napíše, uloží se do proměnné \texttt{opakuj}. Poslední \texttt{echo} ji vypíše dvakrát.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+title Papousek
+echo Ahoj, jsem virtualni papousek Lora, rad opakuji!
+set /p opakuj=Napis mi neco:
+echo.
+echo %opakuj%, %opakuj%!
+pause > nul
+\end{verbatim}
+\end{minipage}
+
+\obr[0.6\textwidth]{11/papousek}{Běh programu Papoušek: vstup se uložil do proměnné a vypsal se dvakrát.}{\zdrojo{VP3}{odd.~3.3}}
+
+\otazka{Jak se v Batchi počítá a na co si dát pozor?}{Příkazem \pojem{\texttt{set /a}} \zdrojo{VP3}{odd.~3.3}, například \texttt{set /a vysledek=\%cislo\%*2}. Umí jen \pojem{celá čísla} \dopl:
+\begin{itemize}
+  \item \texttt{set /a x=7/2} dá 3, zbytek se zahodí;
+  \item zbytek po dělení počítá procento, ve skriptu zdvojené: \texttt{set /a z=7\%\%2} dá 1. Hodí se na zjištění, jestli je číslo sudé;
+  \item slovo místo čísla se bere jako název prázdné proměnné, tedy 0. Proto program Zdvojnásobovač po zadání slova vypíše nulu \zdrojo{VP3}{odd.~3.3}.
+\end{itemize}}
+
+\otazka{Které systémové proměnné znáš a k čemu jsou dobré?}{Připravuje je systém a \pojem{skript díky nim funguje na každém počítači}, protože nemusí znát jméno uživatele ani umístění složek. Seznam vypíše \texttt{set} \zdrojo{VP3}{odd.~3.3}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{\quad}lX@{}}
+\toprule
+\textbf{proměnná} & \textbf{význam} & \textbf{proměnná} & \textbf{význam} \\
+\midrule
+\texttt{\%date\%}, \texttt{\%time\%} & datum, čas & \texttt{\%username\%} & jméno uživatele \\
+\texttt{\%windir\%} & \texttt{C:\textbackslash Windows} & \texttt{\%userprofile\%} & složka uživatele \\
+\texttt{\%appdata\%} & AppData\textbackslash Roaming & \texttt{\%computername\%} & název počítače \\
+\texttt{\%programfiles\%} & složka programů & \texttt{\%random\%} & náhodné číslo 0 až 32\,767 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Trvale se mění v okně Proměnné prostředí. Uživatelské platí pro jednoho člověka, systémové pro všechny. Proměnná \texttt{PATH} obsahuje složky, ve kterých systém hledá spouštěné programy \dopl.}
+
+\obr[0.27\textwidth]{11/promenne}{Proměnné prostředí: nahoře uživatelské, dole systémové pro celý počítač.}{\zdrojo{VP3}{odd.~3.3}}
+
+\otazka{Jak se zapisuje podmínka if a else?}{\texttt{if podmínka (příkazy) else (příkazy)}. Když se použije \texttt{else}, musí být \pojem{příkazy v závorkách} \zdrojo{VP3}{odd.~3.4}. Slovo \texttt{else} stojí na stejném řádku jako uzavírací závorka, jinak ho příkazový řádek pokládá za samostatný neznámý příkaz \dopl.
+
+Příklad: \texttt{if 15 == 5 (echo Rovnaji se!) else (echo Nerovnaji se!)} vypíše druhou zprávu \zdrojo{VP3}{odd.~3.4}.}
+
+\otazka{Jaké operátory porovnání má Batch a proč nepoužívá < a >?}{\pojem{EQU, NEQ, LSS, LEQ, GTR, GEQ} \zdrojo{VP3}{odd.~3.4}. Znaky \texttt{<} a \texttt{>} už totiž znamenají přesměrování.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+\toprule
+\textbf{zápis} & \textbf{význam} & \textbf{zápis} & \textbf{význam} \\
+\midrule
+\texttt{EQU}, \texttt{==} & rovná se (equal) & \texttt{NEQ} & nerovná se (not equal) \\
+\texttt{LSS} & menší (less) & \texttt{LEQ} & menší nebo rovno \\
+\texttt{GTR} & větší (greater) & \texttt{GEQ} & větší nebo rovno \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Rozdíl mezi \texttt{==} a \texttt{EQU}: první porovnává text, druhý u čísel hodnotu. \texttt{05 == 5} proto neplatí, \texttt{05 EQU 5} platí \dopl.}
+
+\otazka{Napiš skript, který vydělí dvě čísla a ohlídá dělení nulou.}{Podstatná je \pojem{kontrola před výpočtem} \zdrojo{VP3}{odd.~3.4}:
+\begin{enumerate}
+  \item \texttt{set /p} načte obě čísla.
+  \item Když je druhé nula, skript vypíše chybu a \texttt{exit /b 1} ho ukončí s kódem 1, tedy neúspěchem.
+  \item Jinak se vypočítá podíl a vypíše. Pro 8 a 2 vyjde 4, pro 7 a 2 vyjde 3 (jen celá část).
+\end{enumerate}}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+set /p prvni=Zadej prvni cislo:
+set /p druhe=Zadej druhe cislo:
+if %druhe% EQU 0 (
+    echo Nulou nelze delit!
+    exit /b 1
+)
+set /a vysledek=%prvni%/%druhe%
+echo Vysledek je %vysledek%
+\end{verbatim}
+\end{minipage}
+
+\otazka{Jak skript zjistí, jestli složka existuje, a vytvoří ji?}{Podmínkou \pojem{\texttt{if exist}}, opačně \texttt{if not exist} \zdrojo{VP3}{odd.~3.5}:
+
+\texttt{if not exist \textquotedbl{}\%appdata\%\textbackslash Pokus\textbackslash\textquotedbl{} md \textquotedbl{}\%appdata\%\textbackslash Pokus\textquotedbl{}}
+
+Uvozovky chrání před mezerou v cestě. Lomítko na konci zaručí, že jde o složku, ne o soubor stejného jména \dopl. Bez kontroly by \texttt{md} při druhém spuštění ohlásil, že složka už existuje.}
+
+\otazka{Jaké druhy cyklu for má Batch?}{Pět, přepínač určuje, \pojem{přes co se cyklus opakuje} \zdrojo{VP3}{odd.~3.8}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\textbf{tvar} & \textbf{opakuje se pro} & \textbf{příklad množiny} \\
+\midrule
+\texttt{for} & soubory v závorce & \texttt{(*.txt)} \\
+\texttt{for /d} & složky & \texttt{(*)} \\
+\texttt{for /r} & soubory i v podsložkách & \texttt{(*.log)} \\
+\texttt{for /l} & čísla: začátek, krok, konec & \texttt{(1,1,5)} \\
+\texttt{for /f} & řádky souboru nebo výstupu příkazu & \texttt{(zaci.txt)} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Celý příkaz: \texttt{for \%\%f in (*.txt) do echo \%\%\textasciitilde nf} vypíše názvy textových souborů bez přípony.
+
+Přímo v okně se proměnná píše s jedním procentem (\texttt{\%f}), ve skriptu se dvěma (\texttt{\%\%f}). Je to nejčastější důvod, proč vyzkoušený příkaz ve skriptu nefunguje.}
+
+\otazka{Jak z textového souboru se sloupci vypíšeš jen některé?}{Cyklem \pojem{\texttt{for /f}} s nastavením v uvozovkách \zdrojo{VP3}{odd.~3.7, 3.8}. Příklad pro soubor \texttt{zaci.txt} se sloupci Jméno, Příjmení, Třída:
+
+\texttt{for /f \textquotedbl{}skip=1 tokens=1,3\textquotedbl{} \%\%a in (zaci.txt) do echo \%\%a \%\%b}
+\begin{itemize}
+  \item \texttt{skip=1} přeskočí první řádek s nadpisy;
+  \item \texttt{tokens=1,3} vybere první a třetí sloupec; první je v \texttt{\%\%a}, další automaticky v \texttt{\%\%b};
+  \item \texttt{delims=;} by změnilo oddělovač, výchozí je mezera a tabulátor.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{11/for-tokens}\caption{první dva sloupce}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.49\textwidth}\centering
+    \includegraphics[width=\linewidth]{11/for-findstr}\caption{jen řádky se jménem Michal}
+  \end{subfigure}
+  \caption{Příkaz napsaný přímo v okně, proto \texttt{\%a} s jedním procentem. Vpravo řádky nejdřív vybere \texttt{findstr} a cyklus z nich vypíše jen jméno a příjmení. \textcolor{citace}{\zdrojo{VP3}{odd.~3.7}}}
+\end{figure}
+
+\otazka{Jak skriptu předáš parametr a k čemu je to dobré?}{Napíše se za název: \texttt{zaloha.bat C:\textbackslash Data D:\textbackslash Zaloha}. Uvnitř je první v \pojem{\texttt{\%1}} a druhý v \pojem{\texttt{\%2}} \zdrojo{W275}{call}. Stejný skript tak bez úprav poslouží pro různé složky.
+
+Vlnovka hodnotu upraví: \texttt{\%\textasciitilde 1} je první parametr bez uvozovek a \texttt{\%\textasciitilde dp0} složka, ve které skript leží. Ta se hodí, když si má skript najít soubor vedle sebe.}
+
+\otazka{Jak skript pozná, že příkaz selhal?}{Podle \pojem{errorlevelu}, číselného kódu, který po sobě zanechá poslední příkaz. Nula obvykle znamená úspěch, jiné číslo chybu: \texttt{if \%errorlevel\% NEQ 0 echo Chyba} \dopl. Bez kontroly by skript ohlásil hotovou zálohu, i když se nic nezkopírovalo.
+
+Výjimkou je \texttt{robocopy}: kódy 0 až 7 jsou v pořádku (například 1 = něco se zkopírovalo), chyba je až od 8 \zdrojo{W275}{robocopy}.}
+
+\otazka{Co je PowerShell a čím se liší od příkazového řádku?}{Novější příkazové prostředí a skriptovací jazyk od Microsoftu, který příkazový řádek a Batch \pojem{postupně nahrazuje} \zdrojo{VP3}{odd.~3.1}. Hlavní rozdíl: příkazy si nepředávají text, ale \pojem{objekty s vlastnostmi} \zdroj{W278}{}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+& \textbf{cmd} & \textbf{PowerShell} \\
+\midrule
+názvy příkazů & krátké, nejednotné & sloveso-podstatné jméno \\
+výstup & text & objekty \\
+přípona skriptu & \texttt{.bat}, \texttt{.cmd} & \texttt{.ps1} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Objekt má výhodu při dalším zpracování. U textu se velikost souboru musí vystřihnout z řádku, u objektu stačí napsat \texttt{.Length}. Názvy se dají odhadnout: \texttt{Get-Service} vypíše služby, \texttt{Stop-Service} službu zastaví, \texttt{Get-Process} vypíše procesy \dopl.}

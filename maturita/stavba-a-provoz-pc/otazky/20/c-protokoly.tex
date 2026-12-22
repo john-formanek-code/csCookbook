@@ -1,0 +1,202 @@
+% Podotázka c: Rodina protokolů TCP/IP, základní protokoly, jejich účel, vrstva
+\section{Rodina protokolů TCP/IP}\label{sec:20-protokoly}
+
+\otazka{Vyjmenuj základní protokoly TCP/IP s vrstvou, účelem a portem.}{Port mají jen protokoly \pojem{aplikační vrstvy}, protože port slouží k rozlišení služeb nad TCP a UDP:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.17\linewidth}Ll@{}}
+\toprule
+\textbf{protokol} & \textbf{vrstva TCP/IP} & \textbf{účel} & \textbf{port} \\
+\midrule
+Ethernet & síťové rozhraní & přenos rámců v kabelové síti & -- \\
+ARP & rozhraní / síťová & k IP adrese najde MAC adresu & -- \\
+IP & síťová & adresy a doprava paketů mezi sítěmi & -- \\
+ICMP & síťová & hlášení chyb, ping & -- \\
+TCP & transportní & spolehlivý přenos se spojením & -- \\
+UDP & transportní & rychlý přenos bez záruky & -- \\
+DHCP & aplikační & přidělí IP adresu a nastavení sítě & 67, 68/udp \\
+DNS & aplikační & převod jmen na IP adresy & 53/udp i tcp \\
+HTTP, HTTPS & aplikační & web, HTTPS šifrovaně & 80, 443/tcp \\
+SMTP & aplikační & odesílání pošty & 25/tcp, 465, 587 \\
+POP3 & aplikační & stažení pošty & 110/tcp, 995 s TLS \\
+IMAP & aplikační & práce s poštou na serveru & 143/tcp, 993 s TLS \\
+FTP & aplikační & přenos souborů & 21, 20/tcp \\
+SSH & aplikační & vzdálený přístup, šifrovaně & 22/tcp \\
+Telnet & aplikační & vzdálený přístup, nešifrovaně & 23/tcp \\
+SNMP & aplikační & sledování a správa zařízení & 161, 162/udp \\
+NTP & aplikační & přesný čas & 123/udp \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Porty: \zdroj{P25}{92--93}, SNMP přes UDP: \zdroj{W519}{}, vrstvy: \zdrojo{W19}{ot.~20, s.~7--8}.}
+
+\otazka{Co je Ethernet a co určuje?}{Nejrozšířenější technologie \pojem{kabelových lokálních sítí}. Určuje podobu rámce, MAC adresy i přenos signálu po kabelu. Zasahuje proto do \pojem{fyzické i linkové vrstvy} ISO/OSI \zdrojo{W19}{testy POS, s.~7}, v TCP/IP do vrstvy síťového rozhraní \zdroj{W21}{34}.
+
+Doručení nezaručuje: poškozený rámec se zahodí a opakování nechává na vyšších vrstvách \dopl.}
+
+\otazka{Co dělá protokol IP?}{\pojem{Dává zařízením adresy a dopravuje pakety mezi sítěmi.} Internet Protocol je na síťové vrstvě a pracuje podle něj směrovač \zdroj{P25}{98}. Je \zdrojo{W19}{ot.~20, s.~7}:
+\begin{itemize}
+  \item \pojem{nespojovaný}: paket odešle bez domluvy s příjemcem a každý může jít jinou cestou;
+  \item \pojem{nespolehlivý}: nezaručuje doručení a o nápravu se nestará.
+\end{itemize}
+Slovo nespolehlivý neznamená špatný. Znamená jen, že záruku nedává, a dodat ji může TCP.
+
+Používají se verze 4 a 6 \zdroj{P25}{82}. Obě jsou na síťové vrstvě a liší se hlavně délkou adres (viz otázka 22), takže TCP ani HTTP se kvůli přechodu měnit nemusí. Právě to je výhoda vrstev.}
+
+\otazka{K čemu je ARP, jak funguje a na které vrstvě je?}{\pojem{Address Resolution Protocol} zjistí \pojem{k IP adrese MAC adresu} zařízení ve stejné síti:
+\begin{enumerate}
+  \item Počítač se podívá do své ARP tabulky, jestli adresu už zná.
+  \item Když ne, pošle dotaz broadcastem: kdo má tuto IP adresu? Dotaz dostanou všichni v síti.
+  \item Vlastník adresy odpoví svou MAC adresou, a to přímo tazateli.
+  \item Počítač si dvojici na čas uloží do tabulky \zdroj{L8}{42}.
+\end{enumerate}
+Dotaz neprojde přes směrovač. Pro cíl v jiné síti se proto hledá MAC adresa výchozí brány.
+
+ARP stojí \pojem{na rozhraní linkové a síťové vrstvy}: pracuje s IP adresami, ale cestuje přímo v rámci, ne v paketu. U zkoušky řekni, že propojuje adresy obou vrstev.}
+
+\otazka{K čemu je ICMP?}{\pojem{Internet Control Message Protocol} přenáší \pojem{hlášení o chybách a testovací zprávy} síťové vrstvy. IP samo chyby neoznamuje. Zprávu dostane odesílatel například, když \zdroj{L8}{59}:
+\begin{itemize}
+  \item směrovač nemá cílovou síť ve směrovací tabulce, a paket proto zahodí \zdrojo{W19}{testy POS, s.~8};
+  \item koncové zařízení je nedostupné;
+  \item TTL kleslo na nulu.
+\end{itemize}
+ICMP chybu jen oznámí, neopraví.}
+
+\otazka{Jak funguje ping a co z výsledku poznáš?}{Pošle \pojem{dotaz protokolem ICMP} a čeká na odpověď \zdroj{W21}{98}. Když odpověď dorazí, fungují obě zařízení i cesta mezi nimi až po síťovou vrstvu. Ukáže také, jak dlouho odpověď trvala.
+
+Chybějící odpověď \pojem{nemusí znamenat vypnutý počítač}. Windows s veřejným síťovým profilem ping zahazují \zdroj{P25}{52}. A úspěšný ping neříká nic o tom, jestli běží webový server, ten je na vyšší vrstvě.}
+
+\otazka{Co je síťový port a jak se porty dělí?}{\pojem{Adresa transportní vrstvy}, 16bitové číslo. Na serveru rozlišuje služby, na klientovi aplikace a jejich spojení. V hlavičce segmentu je proto zdrojový i cílový port \zdroj{P25}{92}. Skupiny jsou tři \zdroj{P25}{92}:
+\begin{itemize}
+  \item \pojem{0 až 1023}: dobře známé, pro nejběžnější služby;
+  \item \pojem{1024 až 49\,151}: registrované pro konkrétní aplikace;
+  \item \pojem{49\,152 až 65\,535}: dynamické, dočasně pro klienty.
+\end{itemize}
+Služba potřebuje pevné číslo, aby ji klient našel. Číslo klienta se server dozví z příchozího segmentu, a proto může být pokaždé jiné \zdroj{W21}{101}.}
+
+\otazka{Co je socket?}{Dvojice \pojem{IP adresa a port}, například 192.168.0.10:443 \zdroj{W21}{31}. IP adresa najde počítač, port program na něm. Jedno spojení TCP určuje dvojice socketů, klientův a serverův.
+
+Proto se nepopletou dvě stránky ze stejného serveru: server má v obou případech port 443, ale klient použije pro každé spojení jiný dynamický port \zdroj{W21}{101}.}
+
+\otazka{Jaké vlastnosti má TCP?}{\pojem{Transmission Control Protocol} je spojovaný a spolehlivý \zdrojo{W19}{ot.~20, s.~7}:
+\begin{itemize}
+  \item před přenosem \pojem{naváže spojení} a na konci ho obě strany řádně ukončí;
+  \item data \pojem{čísluje a potvrzuje}, ztracená pošle znovu;
+  \item předá je aplikaci \pojem{ve správném pořadí};
+  \item \pojem{řídí tok}, aby nezahltil příjemce \zdroj{L17}{1}.
+\end{itemize}
+Aplikace se o segmentech a ztrátách vůbec nedozví. Používá ho web, pošta, přenos souborů i SSH.}
+
+\otazka{Jak probíhá třícestné navázání spojení TCP a proč nestačí dvě zprávy?}{\begin{enumerate}
+  \item Klient pošle \pojem{SYN}: chci se spojit.
+  \item Server odpoví \pojem{SYN + ACK}: potvrzuji a taky se chci spojit.
+  \item Klient pošle \pojem{ACK}: potvrzuji \zdroj{L8}{58}\zdroj{L17}{1}.
+\end{enumerate}
+SYN znamená synchronizace: strana jím oznámí číslo, od kterého bude svá data číslovat. ACK (acknowledgement) je potvrzení. Po třech zprávách obě strany znají čísla toho druhého a \pojem{vědí, že se slyší v obou směrech}.
+
+Po dvou zprávách by server nevěděl, jestli jeho odpověď dorazila. Mohl by tak držet otevřené spojení kvůli staré, v síti zdržené žádosti, o kterou už nikdo nestojí \zdroj{W513}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.75cm,font=\footnotesize\sffamily]
+  \draw[tonpozor,thick] (0,0) -- (0,-5.2); \draw[tonpozor,thick] (7,0) -- (7,-5.2);
+  \node at (0,0.35) {klient}; \node at (7,0.35) {server};
+  \draw[akcent,thick,-{Stealth}] (0,-0.4) -- (7,-1.2) node[midway,above,sloped,black] {SYN};
+  \draw[akcent,thick,-{Stealth}] (7,-1.6) -- (0,-2.4) node[midway,above,sloped,black] {SYN + ACK};
+  \draw[akcent,thick,-{Stealth}] (0,-2.8) -- (7,-3.6) node[midway,above,sloped,black] {ACK};
+  \draw[citace,dashed,thick,{Stealth}-{Stealth}] (0,-4.6) -- (7,-4.6) node[midway,above,black] {spojení navázáno, posílají se data};
+  \node[anchor=east,align=right] at (-0.2,-0.4) {chci se spojit};
+  \node[anchor=west,align=left] at (7.2,-1.6) {slyším tě,\\souhlasím};
+  \node[anchor=east,align=right] at (-0.2,-2.8) {i já tě slyším};
+\end{tikzpicture}
+\caption{Třícestné navázání spojení (three-way handshake). \textcolor{citace}{Podle \zdroj{L8}{58}}}
+\end{figure}
+
+\otazka{Jak TCP zajistí, že dojdou všechna data?}{\pojem{Číslováním, potvrzováním a opakováním}:
+\begin{enumerate}
+  \item Data mají pořadová čísla, takže je příjemce složí správně, i když dorazí v jiném pořadí.
+  \item Příjemce pošle potvrzení s číslem dat, \pojem{která čeká jako další} \zdroj{L17}{1}.
+  \item Když potvrzení nepřijde včas, odesílatel data pošle znovu \zdroj{L8}{58}.
+\end{enumerate}
+Potvrzuje se jen to, co došlo v pořádku. Na poškozená data příjemce nereaguje, a tak je odesílatel po chvíli zopakuje sám.}
+
+\otazka{K čemu je okno v TCP?}{Určuje, \pojem{kolik dat smí odesílatel poslat bez čekání na potvrzení}. Velikost hlásí příjemce podle toho, kolik zvládne zpracovat. Okno řeší dvě věci \zdroj{L8}{58--59}\zdroj{L17}{1}:
+\begin{itemize}
+  \item \pojem{rychlost}: kdyby se čekalo na potvrzení každého segmentu, linka by většinu času zahálela;
+  \item \pojem{řízení toku}: pomalý příjemce okno zmenší, a odesílatel ho tak nezahltí.
+\end{itemize}}
+
+\otazka{Jaké vlastnosti má UDP a proč se používá, když může data ztratit?}{\pojem{User Datagram Protocol} data jen opatří porty a odešle. \pojem{Nenavazuje spojení, nepotvrzuje, neopakuje a nehlídá pořadí} \zdrojo{W19}{ot.~20, s.~7}\zdroj{W514}{}. Díky tomu má malou hlavičku a nezdržuje.
+
+Hodí se tam, kde jsou \pojem{opožděná data k ničemu}. Když v hovoru vypadne zlomek sekundy, člověk si toho skoro nevšimne. TCP by chybějící část poslalo znovu, všechno za ní by čekalo a hovor by se zasekl. Proto UDP používají hovory, živé vysílání a hry \zdroj{L17}{1}. U souboru je to naopak: chvíli počkat nevadí, ale jediný chybějící bajt ho může poškodit.
+
+UDP se hodí i pro krátký dotaz a odpověď, třeba DNS. Navazovat spojení by trvalo déle než dotaz sám \dopl.}
+
+\otazka{Srovnej TCP a UDP.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& \textbf{TCP} & \textbf{UDP} \\
+\midrule
+spojení & naváže se třemi zprávami & žádné \\
+doručení & potvrzuje a opakuje & bez záruky \\
+pořadí & zachová & nezaručí \\
+řízení toku & ano, oknem & ne \\
+režie a zdržení & větší & malé \\
+jednotka & segment & datagram \\
+použití & web, pošta, soubory, SSH & hovory, hry, DNS, DHCP, NTP \\
+přirovnání & doporučený dopis & pohlednice \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdrojo{W19}{ot.~20, s.~7}\zdroj{L17}{1}\zdroj{P25}{92--93}, přirovnání \dopl}
+
+\otazka{K čemu je DHCP a proč používá UDP?}{\pojem{Dynamic Host Configuration Protocol} \pojem{automaticky přidělí zařízení IP adresu} \zdrojo{VP7}{POS} a s ní i masku, výchozí bránu a DNS server \zdroj{L8}{42}. Bez něj by se muselo každé zařízení nastavit ručně. Server má port 67, klient 68 \zdroj{P25}{92}.
+
+Klient na začátku nemá adresu a nezná ani server. \pojem{Spojení TCP tedy nemá odkud a kam navázat}, a proto se ptá broadcastem přes UDP \dopl. Jednotlivé kroky jsou v otázce 22.}
+
+\otazka{K čemu je DNS a který protokol používá?}{\pojem{Domain Name System} překládá \pojem{doménová jména na IP adresy} \zdroj{P25}{38}. Bez něj by web fungoval jen po zadání číselné adresy.
+
+Běžný dotaz jde přes \pojem{UDP 53}, protože je krátký. \pojem{TCP 53} slouží pro zónový přenos mezi servery, případně pro zabezpečenou variantu DNSSEC \zdroj{P25}{92}. Při zónovém přenosu si servery předávají celou databázi jmen a nic se z ní nesmí ztratit \dopl. Princip DNS je v otázce 15.}
+
+\otazka{Jak funguje HTTP a co přidává HTTPS?}{\pojem{HyperText Transfer Protocol} přenáší webové stránky stylem \pojem{dotaz a odpověď} \zdroj{W21}{115}: prohlížeč požádá o stránku a server vrátí její obsah, nebo chybu, třeba 404, když stránka neexistuje. Používá TCP port 80 \zdroj{P25}{92} a data posílá \pojem{nešifrovaně} \zdrojo{W19}{ot.~20, s.~7}.
+
+\pojem{HTTPS} má port 443 a mezi HTTP a TCP vkládá protokol \pojem{TLS} \zdroj{P25}{92}. Ten zajistí tři věci \zdroj{W524}{}:
+\begin{itemize}
+  \item data jsou šifrovaná, cestou je nikdo nepřečte;
+  \item certifikát dokazuje, že server je opravdu ten, za který se vydává;
+  \item změna dat po cestě se pozná.
+\end{itemize}}
+
+\otazka{Jak putuje e-mail a které protokoly se použijí?}{\begin{enumerate}
+  \item Tvůj program pošle zprávu na tvůj poštovní server protokolem \pojem{SMTP}.
+  \item Tvůj server ji předá serveru příjemce, zase přes \pojem{SMTP}.
+  \item Příjemce si ji přečte přes \pojem{IMAP} nebo \pojem{POP3} \zdroj{W21}{119--120}.
+\end{enumerate}
+Odesílání a čtení jsou různé úlohy: SMTP zprávu doručí na server, který je pořád zapnutý. Tam počká, až si ji příjemce otevře \dopl.}
+
+\otazka{Jaký je rozdíl mezi POP3 a IMAP?}{\pojem{POP3 poštu stáhne, IMAP s ní pracuje na serveru} \zdroj{P25}{92--93}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& \textbf{POP3} & \textbf{IMAP} \\
+\midrule
+kde pošta zůstane & v počítači, ze serveru se obvykle smaže & na serveru \\
+více zařízení & nevhodné & všude stejný stav a složky \\
+bez internetu & stažené zprávy jsou k dispozici & jen to, co si program uložil \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{L13}{1}, řádek bez internetu \dopl}
+
+\otazka{Proč FTP potřebuje dva porty?}{\pojem{File Transfer Protocol} přenáší soubory a odděluje \pojem{příkazy od dat}. Port 21 je příkazový kanál (přihlášení, výpis složky), port 20 datový kanál pro aktivní režim \zdroj{P25}{92}. Během dlouhého přenosu tak jde pořád posílat příkazy, třeba přenos zrušit \dopl.
+
+V \pojem{aktivním} režimu otevírá datové spojení server směrem ke klientovi, což často zastaví firewall. V \pojem{pasivním} otevírá obě spojení klient \zdroj{W522}{}. FTP nešifruje ani heslo \dopl.}
+
+\otazka{Jaký je rozdíl mezi Telnetem a SSH?}{Oba zpřístupní \pojem{příkazový řádek vzdáleného zařízení}, třeba přepínače. Telnet (port 23) posílá všechno čitelně: „Nešifrovaný přenos včetně přihlašovacích údajů!“ \zdroj{P25}{92} Kdo provoz zachytí, přečte i heslo.
+
+\pojem{SSH}, Secure Shell (port 22), celou komunikaci šifruje \zdroj{P25}{92, 143}. Při připojení navíc ukáže otisk klíče serveru. Kdyby někdo podstrčil vlastní server, otisk by nesouhlasil, a proto je důležité ho zkontrolovat \zdroj{P25}{149}.}
+
+\otazka{K čemu jsou SNMP a NTP?}{\begin{itemize}
+  \item \pojem{SNMP} (Simple Network Management Protocol) slouží ke \pojem{sledování a správě síťových zařízení} z jednoho místa. Port 161 slouží k dotazům, 162 pro zprávy trap \zdroj{P25}{93}. Dohledový program se ptá přepínačů a směrovačů na jejich stav, zprávu \pojem{trap} pošle zařízení samo, když se něco stane \dopl.
+  \item \pojem{NTP} (Network Time Protocol) \pojem{synchronizuje čas} počítačů, port 123 \zdroj{P25}{93}. Se špatným časem nejdou porovnat záznamy z více zařízení a selže ověření certifikátu nebo přihlášení do domény \dopl.
+\end{itemize}}

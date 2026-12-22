@@ -1,0 +1,55 @@
+% Výpočty a praktické úlohy k otázce 16, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:16-postupy}
+
+\otazka{Co heslu pomůže víc: čtyři znaky navíc, nebo více druhů znaků?}{\pojem{Delší heslo.} Počet kombinací je počet znaků, ze kterých se vybírá, umocněný na délku hesla. Délka je tedy v exponentu, počet druhů znaků jen v základu.
+
+Příklad pro útočníka, který má ukradený hash a zkusí 100 miliard hesel za sekundu, což jedna výkonná grafická karta u rychlého hashe zvládne \zdroj{W433}{}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Llll@{}}
+\toprule
+\textbf{heslo} & \textbf{výpočet} & \textbf{kombinací} & \textbf{vyzkouší všechny za} \\
+\midrule
+8 malých písmen & \(26^{8}\) & \(2{,}1\cdot 10^{11}\) & 2 sekundy \\
+8 libovolných znaků & \(95^{8}\) & \(6{,}6\cdot 10^{15}\) & 18 hodin \\
+12 malých písmen & \(26^{12}\) & \(9{,}5\cdot 10^{16}\) & 11 dní \\
+15 malých písmen & \(26^{15}\) & \(1{,}7\cdot 10^{21}\) & 530 let \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Dvanáct obyčejných písmen je tedy lepších než osm znaků se symboly a lépe se pamatují. Platí to jen pro náhodná hesla, slovo ze slovníku padne hned \dopl.}
+
+\otazka{Jak ověříš, že se stažený soubor nezměnil?}{\pojem{Spočítáš jeho hash a porovnáš s hodnotou na webu výrobce.} Liší-li se v jediném znaku, soubor je poškozený nebo podvržený, tedy je porušená jeho integrita. Ve Windows hash spočítá příkaz \texttt{Get-FileHash}, v Linuxu \texttt{sha256sum} \dopl.
+
+Hash musí pocházet z důvěryhodného místa. Kdo dokáže na webu vyměnit soubor, vymění i hash vedle něj \dopl.}
+
+\otazka{Jak ve cvičení nastavíš přihlašování přes pGinu a MySQL?}{Na dvou virtuálních počítačích ve společné síti \zdrojo{P26}{cvičení 1--7}:
+\begin{enumerate}
+  \item Ověř spojení mezi VM1 a VM2 příkazem \texttt{ping} v obou směrech.
+  \item Na VM1 nainstaluj WAMP a potřebné knihovny Visual C++. Ikona má být zelená.
+  \item Povol přístup z jiného počítače a v phpMyAdmin vytvoř uživatele s heslem a prázdnou databázi.
+  \item Na VM2 nainstaluj pGinu, zapni modul MySQL a zadej adresu VM1, uživatele a databázi.
+  \item Tlačítkem Test ověř spojení. Chybějící tabulky vytvoří Create Tables.
+  \item Do databáze přidej uživatele a skupiny, v záložce Gateway je přiřaď k místním skupinám.
+  \item Přihlas se na VM2 účtem, který existuje jen v databázi.
+\end{enumerate}}
+
+\obr[0.5\textwidth]{16/pgina-mysql}{Nastavení modulu MySQL: nahoře server a účet pro čtení databáze, uprostřed názvy tabulek a sloupců. Test ověří spojení, Create Tables vytvoří chybějící tabulky.}{\zdrojo{P26}{cvičení 4}}
+
+\otazka{Test v pGině hlásí chybu připojení. Co postupně zkontroluješ?}{Od sítě k databázi \dopl:
+\begin{enumerate}
+  \item Odpovídá VM1 na \texttt{ping}? Pokud ne, je chyba v síti virtuálních počítačů.
+  \item Běží MySQL, tedy je ikona WAMP zelená?
+  \item Pouští firewall na VM1 příchozí spojení k databázi? Ve výchozím stavu ne.
+  \item Smí se uživatel databáze připojit z jiného počítače, nebo jen z toho, kde databáze běží?
+  \item Rozumí pGina \pojem{způsobu ověření hesla}? Nová MySQL používá jiný než dřív a stará pGina ho nezná \zdrojo{P26}{cvičení 3}. Nejjednodušší je nainstalovat starší verzi WAMP \zdrojo{P26}{cvičení 7}.
+\end{enumerate}
+Když se test připojí, ale hlásí chybějící tabulky, chyba to není. Stačí je tlačítkem vytvořit \zdrojo{P26}{cvičení 7}.}
+
+\otazka{Počítač je zavirovaný. Jak budeš postupovat?}{\begin{enumerate}
+  \item \pojem{Odpojit od sítě}, aby se nákaza nešířila a útočník ztratil spojení.
+  \item Vypnout a nastartovat aktuální \pojem{systém z externího média} (live OS). Malware z disku tak neběží a nemůže se schovat.
+  \item Zkontrolovat disk antivirem z tohoto média, při vážné nákaze přeformátovat oddíly i MBR.
+  \item Spustit počítač, prohlédnout procesy (Ctrl+Alt+Del) a registry, znovu použít antivir \zdrojo{VP3}{závěr, antivir}.
+  \item Obnovit data ze zálohy z doby před nákazou a nainstalovat aktualizace.
+  \item Z jiného, čistého počítače \pojem{změnit hesla}, která se na napadeném používala \dopl.
+\end{enumerate}}

@@ -1,0 +1,47 @@
+% Výpočty a praktické úlohy k otázce 12, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:12-postupy}
+
+\otazka{Jak dlouho trvá úplná záloha 100 GB a jak dlouho přírůstek 5 GB při rychlosti 100 MB/s?}{\pojem{Doba = objem dat / rychlost.}
+\begin{itemize}
+  \item Úplná: 100\,000 MB / 100 MB/s = 1000 s, tedy asi \textbf{17 minut}.
+  \item Přírůstek: 5000 MB / 100 MB/s = 50 s, tedy necelá \textbf{minuta}.
+\end{itemize}
+Počítá se rychlost \pojem{nejpomalejšího článku}, obvykle cílového disku nebo sítě. Doma na rozdílu nezáleží. Ve firmě s terabajty dat by úplná záloha trvala hodiny a nestihla by se přes noc, proto se v týdnu ukládají jen změny \dopl.}
+
+\otazka{Jak vytvoříš obraz disku Clonezillou?}{\begin{enumerate}
+  \item Nahraj Clonezillu na flash disk, například programem Rufus.
+  \item Připoj externí disk, na který se vejdou obsazená data.
+  \item Nastartuj počítač z flash disku.
+  \item Zvol zálohu do souboru (obraz). Druhá možnost, z disku na disk, dělá klon.
+  \item Vyber, kam se obraz uloží, a potom disk nebo oddíl, který se má zálohovat.
+  \item Nech obraz na konci zkontrolovat a externí disk odpoj.
+\end{enumerate}
+U výběru disků se dívej na velikost a výrobce. Záměna zdroje a cíle při obnově znamená ztrátu dat \dopl.}
+
+\otazka{Disk selhal. Jak vrátíš počítač do provozu?}{\begin{enumerate}
+  \item Ověř, že je opravdu vadný disk: vidí ho Setup? Není uvolněný kabel?
+  \item Vyměň ho za stejně velký nebo větší.
+  \item Nastartuj ze \pojem{záchranného média}, například z flash disku s Clonezillou.
+  \item Obnov na nový disk poslední \pojem{obraz systému}.
+  \item Nastartuj systém a nainstaluj aktualizace, které vyšly od vytvoření obrazu.
+  \item Obnov \pojem{data}: úplnou zálohu a po ní změny.
+  \item Zkontroluj několik souborů a \pojem{hned udělej novou úplnou zálohu}.
+\end{enumerate}
+Bez obrazu se kroky 4 a 5 změní na instalaci Windows, ovladačů a programů \dopl.}
+
+\otazka{Jak ověříš, že je záloha v pořádku?}{Od nejrychlejší kontroly po nejjistější:
+\begin{enumerate}
+  \item \pojem{Záznam}: skončila úloha bez chyby a má záloha rozumnou velikost?
+  \item \pojem{Kontrola čitelnosti}: většina programů umí zálohu po vytvoření přečíst a ověřit \zdrojo{W19}{ot.~12, s.~1}.
+  \item \pojem{Zkušební obnova}: pár souborů do jiné složky, obraz systému třeba do virtuálního počítače.
+\end{enumerate}
+Jen třetí krok ověří celý postup včetně toho, že je k dispozici heslo a záchranné médium \dopl.}
+
+\otazka{Soubory zašifroval ransomware. Jak postupuješ při obnově ze zálohy?}{\begin{enumerate}
+  \item \pojem{Odpoj počítač od sítě} \zdrojo{VP3}{antivir}, aby se nákaza nešířila. Disk se zálohami \emph{nepřipojuj}.
+  \item Zjisti, kdy k napadení došlo, a najdi \pojem{starší zálohu}, která je určitě čistá.
+  \item Disk smaž a systém obnov z čistého obrazu nebo nainstaluj znovu. Virus by v napadeném systému mohl zůstat.
+  \item Aktualizuj systém a změň hesla.
+  \item Teprve potom připoj zálohu a obnov data \zdroj{W303}{}.
+\end{enumerate}
+Bez odpojené zálohy zbývá jen naděje, že pro daný typ existuje dešifrovací nástroj. Zaplacení nic nezaručuje \dopl.}

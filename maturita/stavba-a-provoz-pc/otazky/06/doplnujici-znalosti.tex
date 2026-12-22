@@ -1,0 +1,201 @@
+% Otázka 6, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Barvy, jas a ostrost}\label{sec:06-dopl1}
+
+\otazka{Dva monitory vedle sebe ukazují jinou bílou. Který je špatně?}{\pojem{Žádný}, jen mají jinak nastavenou \pojem{teplotu bílé}. Bílá vznikne složením červené, zelené a modré a záleží na jejich poměru. Víc modré dá studenou bílou, víc červené teplou \zdroj{L27}{8}.
+
+Teplota se udává v kelvinech a čísla jdou proti pocitu: kolem 3000~K je žlutavé světlo žárovky, kolem 9000~K namodralá bílá \dopl. Oko si na jednu bílou zvykne a rozdíl uvidí teprve při srovnání. Proto nastav u obou monitorů v nabídce stejnou teplotu barev. Stejně funguje i noční režim, který večer ubere modrou \dopl.}
+
+\otazka{Proč pixel s hodnotou 128 nesvítí napůl, když je rozsah 0 až 255?}{Protože čísla jsou rozdělená \pojem{podle citlivosti oka}, ne podle množství světla. Oko vnímá poměr: ve tmě pozná i malé přidání, na jasné ploše ne. Tmavé odstíny jsou proto uložené v jemnějších krocích \zdroj{L27}{15}.
+
+Závislost jasu na čísle se jmenuje \pojem{gamma křivka}. Hodnota 128 dá jen asi pětinu nejvyššího jasu, poloviční jas odpovídá hodnotě 186 \zdroj{L27}{15--17}.
+
+Kdyby byly kroky rovnoměrné, viděl bys ve stínech pruhy a ve světlech by se rozdíly mezi sousedními čísly ztrácely.}
+
+\otazka{K čemu je kalibrace, když má monitor dobré barvy už z výroby?}{Kalibrace vrátí monitor do \pojem{známého a opakovatelného stavu}. Nastaví se teplota bílé, jas a průběh gammy \zdroj{W681}{}. Každý kus svítí trochu jinak a s věkem se mění, takže tovární nastavení časem neplatí.
+
+Oko na to nestačí, protože se přizpůsobí. Používá se \pojem{sonda}, která se přiloží na displej. Program zobrazuje známé barvy, sonda změří, co opravdu svítí, a rozdíl se opraví \dopl. Potom se změří i zbylé odchylky a uloží se do profilu, viz otázka 7.
+
+Smysl to má pro grafika a fotografa. V kanceláři stačí rozumně nastavit jas a teplotu bílé.}
+
+\otazka{Jak může levný panel ukázat miliony barev, když každá složka umí jen 64 úrovní?}{\pojem{Střídá dva sousední odstíny} tak rychle, že je oko zprůměruje. Šestibitový panel umí třeba úrovně 128 a 132. Když je bude pravidelně střídat, vidíš 130. Této metodě se říká \pojem{FRC} (dithering v čase) \zdroj{L27}{96}.
+
+Bez ní by panel měl jen $64^3$, tedy asi 262 tisíc barev \zdroj{L27}{10}, a na obloze by byly vidět pruhy. Cenou je méně klidný obraz \zdroj{L27}{96}. Podobně pracuje tiskárna, jen místo střídání v čase klade vedle sebe body různých barev \dopl.}
+
+\otazka{Monitor má na krabici HDR, ale obraz lepší není. Proč?}{HDR signál možná jen \pojem{přijme, ale neumí ho ukázat}. HDR (vysoký dynamický rozsah) znamená větší rozdíl mezi nejtmavším a nejsvětlejším místem jednoho obrazu, víc barev a jemnější přechody. Displej k tomu potřebuje \zdroj{W682}{}:
+\begin{itemize}
+  \item \pojem{vysoký jas} pro odlesky a světla;
+  \item \pojem{tmavou černou} ve stejném obrazu. LCD proto musí umět měnit podsvícení, OLED to zvládne sám;
+  \item \pojem{širší gamut a víc bitů na barvu}, jinak vzniknou pruhy.
+\end{itemize}
+Levnému monitoru tyto vlastnosti chybějí. Jasná místa stlačí a obraz pak bývá spíš šedý \dopl. Samotný nápis HDR tedy nic nezaručuje, hledej změřený jas, kontrast a místní stmívání.}
+
+\otazka{Kdy už vyšší rozlišení neuvidíš?}{Když jsou pixely menší než \pojem{nejmenší úhel, který oko rozliší}. Je to asi jedna úhlová minuta \zdroj{W683}{}. Záleží tedy na hustotě pixelů i na vzdálenosti:
+\begin{itemize}
+  \item \pojem{Telefon} ze 30~cm potřebuje kolem 300~PPI \zdroj{W683}{}.
+  \item \pojem{Monitor} z dvojnásobné vzdálenosti jen polovinu, asi 150~PPI.
+  \item \pojem{Televize} ze tří metrů už jen 30~PPI.
+\end{itemize}
+Hustotu spočítáš jako úhlopříčku v pixelech dělenou úhlopříčkou v palcích \zdroj{W130}{}. Monitor Full HD s úhlopříčkou 24 palců má $\sqrt{1920^2+1080^2}\,/\,24 = 2203/24 = $ \textbf{92~PPI}, takže jemnější rozlišení na něm poznáš. Televize Full HD s 55 palci má 40~PPI, a ze tří metrů proto 4K skoro nic nepřidá.}
+
+\section{Obraz v pohybu}\label{sec:06-dopl2}
+
+\otazka{Monitor má v reklamě odezvu 1 ms, a přesto dělá šmouhy. Jak je to možné?}{Výrobce uvádí jen \pojem{nejrychlejší přechod mezi dvěma odstíny šedé}. Jiné přechody téhož panelu můžou trvat mnohonásobně déle \zdroj{L27}{65}. Za tmavými předměty pak zůstává stopa, které se u monitorů říká ghosting. S ghostingem klávesnice má společné jen jméno.
+
+Monitor to umí zrychlit funkcí \pojem{overdrive}: krystalům dá na chvíli větší napětí, než je potřeba, aby se otočily dřív \dopl. Když to přežene, pixel cíl přestřelí a za předmětem se objeví opačná, často světlá stopa \zdroj{W684}{}.
+
+V nabídce monitoru proto nevol automaticky nejsilnější stupeň. Vyzkoušej ho na pohybujícím se obrazu a rozhoduj se podle nezávislého měření.}
+
+\otazka{Proč je pohyb trochu rozmazaný i na displeji OLED s téměř nulovou odezvou?}{Protože se \pojem{obraz mezi snímky nehýbe, ale oko ano}. Displej drží každý snímek beze změny, dokud nepřijde další. Oko přitom předmět sleduje plynule, takže se stojící snímek rozmaže na sítnici \zdroj{W685}{}. S odezvou pixelu to nesouvisí.
+
+Pomůže jen zkrátit dobu, po kterou snímek svítí:
+\begin{itemize}
+  \item \pojem{vyšší obnovovací frekvence}, protože se snímky střídají častěji;
+  \item \pojem{černá mezera mezi snímky} nebo blikající podsvícení. Obraz je ostřejší, ale tmavší a někomu blikání vadí.
+\end{itemize}
+Právě proto měly staré CRT monitory ostrý pohyb: bod jen krátce blikl a pohasl \zdroj{W685}{}.}
+
+\otazka{Obraz je ostrý i plynulý, ale hra reaguje opožděně. Čím to může být?}{Vysokým \pojem{zpožděním na vstupu} (input lag). Monitor signál před zobrazením upravuje, třeba přepočítá rozlišení nebo gammu, a teprve potom ho ukáže \zdroj{L27}{81}. Snímky chodí pravidelně a jsou ostré, jen o něco později.
+
+Odezva ani obnovovací frekvence to neprozradí:
+\begin{itemize}
+  \item \pojem{odezva}: jak rychle se pixel přebarví, projeví se šmouhami;
+  \item \pojem{obnovovací frekvence}: jak často přijde nový snímek, projeví se trhaným pohybem;
+  \item \pojem{input lag}: jak dlouho se na snímek čeká, projeví se opožděnou reakcí.
+\end{itemize}
+Nejhorší to bývá u televizí, které obraz hodně vylepšují. Mají proto \pojem{herní režim}, který většinu úprav vypne \dopl.}
+
+\otazka{Koupíš monitor 144 Hz, ale pohyb je stejný jako dřív. Kde je chyba?}{Nejspíš v \pojem{nastavení systému}, který dál posílá 60 snímků za sekundu. Postupuj od nejjednoduššího:
+\begin{enumerate}
+  \item V nastavení obrazovky otevři upřesnění zobrazení a zvol vyšší frekvenci \zdroj{W686}{}.
+  \item Když v nabídce není, může za to \pojem{nízká propustnost} kabelu nebo portu. Víc snímků znamená víc dat. Zkus jiný kabel a jiný vstup monitoru, viz otázka 2.
+  \item Zkontroluj, že hra opravdu tolik snímků vytvoří. Když jich grafická karta zvládne 60, monitor jen každý ukáže víckrát \dopl.
+\end{enumerate}
+Rozdíl nejsnáz poznáš, když rychle kroužíš kurzorem nebo táhneš okno.}
+
+\section{LCD, OLED a elektronický papír v praxi}\label{sec:06-dopl3}
+
+\otazka{Proč z některého displeje bolí oči hlavně při nízkém jasu?}{Protože se někdy stmívá \pojem{rychlým blikáním}. Podsvícení se střídavě zapíná a vypíná a čím kratší dobu svítí, tím tmavší se obraz zdá. Je to pulzně šířková modulace (PWM) \zdroj{W687}{}. Při plném jasu svítí téměř pořád, při nízkém jsou mezery nejdelší.
+
+LCD tedy nebliká překreslováním jako CRT, ale podsvícení blikat může. Stmívat blikáním se můžou i displeje OLED. Citlivého člověka unaví nebo ho rozbolí hlava \dopl.
+
+Ověříš to jednoduše: sniž jas na minimum a mávni před bílou plochou rukou. Když ji vidíš \pojem{trhaně jako ve stroboskopu}, displej bliká \zdroj{W687}{}. Pomůže nastavit vyšší jas nebo koupit model, který jas řídí plynule.}
+
+\otazka{Jak může mít LCD tmavší černou, když světlo dodává podsvícení?}{Musí \pojem{ztlumit samotné podsvícení}. Jde to dvěma způsoby:
+\begin{itemize}
+  \item \pojem{Celé najednou}. V tmavé scéně černá ztmavne, ale ztmavne i všechno ostatní. Z rozdílu mezi nejsvětlejší a nejtmavší scénou vzniká reklamní číslo dynamický kontrast. V jednom obrazu ho nikdy neuvidíš, takže podle něj nevybírej \zdroj{L27}{77}.
+  \item \pojem{Po částech} (local dimming). Diody jsou za celou plochou a ztlumí se jen tam, kde je obraz tmavý \zdroj{L27}{119}. Kontrast se tím zlepší doopravdy.
+\end{itemize}
+Jedna zóna ale osvětluje mnoho pixelů. Kolem bílých titulků na černém pozadí je proto vidět světlý \pojem{závoj}. Čím víc zón, tím je menší. Proto vznikly displeje mini-LED s velkým počtem drobných diod \dopl. OLED závoj nemá, protože jeho nejmenší zónou je jeden bod.}
+
+\otazka{QLED a OLED se liší jedním písmenem. Je to skoro totéž?}{\pojem{Není, QLED je LCD}. Má podsvícení i tekuté krystaly \zdroj{L27}{170}. Černá tedy není dokonalá, zato se nevypaluje.
+
+Navíc má jen vrstvu \pojem{kvantových teček}. To jsou nepatrné krystaly, které pohltí světlo a vyzáří ho v jiné, velmi čisté barvě. Podsvícení svítí modře a tečky z části světla udělají červenou a zelenou. Barevné filtry pak dostanou přesně ty barvy, které potřebují. Méně světla se ztratí a displej zobrazí sytější odstíny \zdroj{W121}{}.
+
+U OLED naopak svítí každý bod sám a podsvícení chybí.}
+
+\otazka{Proč se vyvíjí MicroLED, když už existuje OLED?}{Má \pojem{výhody OLED bez organické látky, která stárne}. Každý bod je samostatná dioda, takže černá je dokonalá a odezva okamžitá. Diody jsou ale anorganické, vydrží déle, svítí silněji a téměř se nevypalují \zdroj{L11}{1}\zdroj{W689}{}.
+
+Brání mu \pojem{výroba}. Displej 4K má $3840 \times 2160 \times 3$, tedy skoro 25 milionů subpixelů. Tolik drobných diod se musí vyrobit zvlášť, přenést na panel, vyzkoušet a vadné vyměnit \zdroj{W689}{}. U OLED se organická vrstva nanese na celou plochu najednou \dopl. Proto je MicroLED zatím hlavně u velmi drahých velkých obrazovek a u malých displejů.}
+
+\otazka{Na OLED zůstal obrys lišty. Je displej zničený?}{\pojem{Nemusí být.} Můžou to být dvě různé věci \zdroj{L27}{164}:
+\begin{itemize}
+  \item \pojem{Dočasná stopa} (retence). Místa, která dlouho svítila, jsou teplejší a chvíli se chovají jinak. Po čase zmizí.
+  \item \pojem{Vypálení}. Organická látka se na více používaných místech opotřebovala a svítí slaběji. To už se nevrátí.
+\end{itemize}
+Displej se brání sám. Občas spustí krátkou údržbu, která rozdíly mezi body vyrovná a část stop odstraní \zdroj{W688}{}. Obvykle běží až po vypnutí, proto ho hned nevytahuj ze zásuvky. Obraz navíc čas od času nenápadně posune o pár bodů, aby se hrany opotřebovaly rovnoměrněji \dopl.
+
+U počítače pomůže automaticky skrývat hlavní panel, snížit jas a nastavit krátkou dobu do vypnutí obrazovky.}
+
+\otazka{Proč čtečka knih občas celá problikne černě?}{\pojem{Maže zbytky minulých stránek.} Částice barvy se po jedné změně nepřesunou všechny úplně přesně, a tak pod novým textem prosvítá starý. Také tomu se říká ghosting \zdroj{L27}{179}\zdroj{L1}{125}.
+
+Čtečka proto po několika stránkách nastaví všechny body na černou a pak na bílou, čímž je srovná do stejného výchozího stavu \zdroj{L27}{179}. Nedělá to při každém otočení, protože to zdržuje, ruší a stojí energii. Častější mazání si obvykle můžeš zapnout v nastavení \dopl.}
+
+\otazka{Šetří tmavý režim baterii?}{\pojem{U OLED ano, u LCD téměř ne.} Spotřeba OLED závisí na tom, kolik bodů svítí a jak silně \zdroj{L27}{155}. U LCD svítí podsvícení stejně i pod černým obrazem \zdroj{L27}{145}.}
+
+\otazka{Na bílé ploše monitoru je jeden bod žlutý. Co je vadné?}{\pojem{Modrý subpixel}, který nesvítí. Bílá se skládá z červené, zelené a modré. Když modrá chybí, zbude červená a zelená, a ty dají dohromady žlutou.
+
+Stejnou úvahou najdeš každou vadu. Zobraz přes celou obrazovku postupně jednotlivé barvy \dopl:
+\begin{itemize}
+  \item bod je černý na všech barvách: nesvítí celý pixel;
+  \item barevný bod na černé ploše: jeho subpixel svítí trvale;
+  \item tmavý bod jen na červené: nesvítí červený subpixel.
+\end{itemize}
+Tečku nejdřív opatrně otři, může to být prach. Nový monitor takto zkontroluj hned po koupi. Kolik vadných bodů je ještě v pořádku, stanoví výrobce, a jediný obvykle k reklamaci nestačí \dopl.}
+
+\section{Dataprojektory v praxi}\label{sec:06-dopl4}
+
+\otazka{Projektor má vysoký kontrast, ale v rozsvícené třídě je obraz vybledlý. Proč?}{Protože se světlo z místnosti \pojem{přičte k bílé i k černé}. Projektor tmu promítnout neumí, takže kontrast z katalogu platí jen v úplné tmě.
+
+Příklad: projektor s 3000 lumeny svítí na plátno o ploše 3~m². Osvětlení je lumeny děleno plochou \zdroj{W129}{}, tedy 3000 / 3 = 1000~lx. Okna přidají 300~lx. Bílá má 1300~lx, černá 300~lx a kontrast je jen \textbf{asi 4:1}.
+
+Proto nejdřív \pojem{zatáhni závěsy nebo zhasni} světla u plátna. Teprve potom řeš silnější projektor nebo menší obraz. Při dvojnásobné šířce i výšce je plocha čtyřnásobná a osvětlení čtvrtinové.}
+
+\otazka{Vyplatí se do učebny laserový projektor místo lampového?}{Při \pojem{každodenním používání obvykle ano}. Lampa vydrží jen několik tisíc hodin \zdroj{W115}{}, postupně slábne a musí se měnit. Laserový zdroj vydrží několikanásobně déle, podle výrobce 20 až 30 tisíc hodin, a lampa se nekupuje vůbec \zdroj{W132}{}.
+
+Laser navíc svítí naplno hned po zapnutí a není nutné čekat, až vychladne \dopl. Lampový projektor je levnější na pořízení, a když se používá pár hodin měsíčně, výměny se skoro nedočká.
+
+Laser je tady \pojem{jen zdroj světla}. Obraz stále tvoří LCD, DMD nebo LCoS.}
+
+\otazka{Obraz z projektoru je lichoběžník. Proč ho nemáš hned srovnat tlačítkem Keystone?}{Protože tím \pojem{přijdeš o část rozlišení}. Zkreslení vzniká, když projektor nemíří na plátno kolmo: vzdálenější strana obrazu se roztáhne víc.
+
+Digitální korekce obraz předem zúží na opačnou stranu. Použije tedy méně pixelů čipu a zbytek nechá tmavý. Obraz se navíc musí přepočítat, takže písmena jsou méně ostrá \zdroj{W690}{}.
+
+Správné pořadí je jiné:
+\begin{enumerate}
+  \item postav projektor kolmo k plátnu;
+  \item když to nejde, použij posun objektivu (lens shift), pokud ho projektor má. Obraz posouvá opticky a bez ztráty;
+  \item až nakonec použij Keystone, a to co nejméně \dopl.
+\end{enumerate}}
+
+\section{3D zobrazení}\label{sec:06-dopl5}
+
+\otazka{Proč v některém 3D kině nevadí naklonit hlavu, a v jiném ano?}{Záleží na \pojem{druhu polarizace} \zdroj{W124}{}:
+\begin{itemize}
+  \item \pojem{Lineární}: světlo pro každé oko kmitá v jiném pevném směru. Filtry v brýlích musí mít stejný směr jako filtry projektorů. Když hlavu nakloníš, směry se rozejdou a každé oko začne vidět oba obrazy.
+  \item \pojem{Kruhová}: směr kmitání se u jednoho obrazu otáčí doprava, u druhého doleva. Na náklonu nezáleží, protože pravotočivé světlo zůstane pravotočivé.
+\end{itemize}
+Vyučující ukazuje polarizaci lineární, s vodorovným a svislým směrem \zdroj{P18}{73}. Princip oddělení je u obou stejný, kruhová je jen pohodlnější.}
+
+\otazka{Proč má pasivní 3D na televizi jen poloviční rozlišení?}{Protože se \pojem{oba obrazy dělí o jeden displej}. V kině může mít každé oko vlastní projektor. Televize má na povrchu proužky polarizační fólie: liché řádky vidí jedno oko, sudé druhé. Každé tak dostane jen polovinu řádků \zdroj{L27}{189}.
+
+Aktivní brýle to řeší jinak, obrazy střídají v čase. Rozlišení zůstane celé, ale displej musí mít dvojnásobnou frekvenci a brýle potřebují baterii. Vždy se tedy něčeho vzdáš: \pojem{buď bodů, nebo snímků}.}
+
+\otazka{Jak může displej ukázat 3D bez brýlí?}{Pošle každému oku světlo \pojem{z jiných sloupců pixelů}. Oči jsou od sebe několik centimetrů, takže se na displej dívají pod trochu jiným úhlem \zdroj{W127}{}:
+\begin{itemize}
+  \item \pojem{Paralaxní bariéra}: před displejem je clona se štěrbinami. Každé oko přes stejnou štěrbinu vidí vedlejší sloupec.
+  \item \pojem{Lentikulární čočky}: úzké svislé čočky ohnou světlo sousedních sloupců do různých směrů. Neztrácí se světlo na cloně.
+\end{itemize}
+Funguje to jen z určitého místa a vodorovné rozlišení se dělí mezi obě oči. Hodí se proto spíš pro malý displej s jedním divákem než pro televizi v obýváku.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  % oci (0,+-0.8), barriera x=6, displej x=7.5; paprsek: y_d = y_e + (y_s - y_e)*7.5/6
+  \foreach \s in {-1.28,0,1.28} {
+    \draw[akcent,thick] (0,0.8) -- (7.5,{0.8+(\s-0.8)*1.25});
+    \draw[citace,thick,dashed] (0,-0.8) -- (7.5,{-0.8+(\s+0.8)*1.25});
+    \fill[akcent!45] (7.5,{0.8+(\s-0.8)*1.25-0.2}) rectangle (7.8,{0.8+(\s-0.8)*1.25+0.2});
+    \draw[tonpozor] (7.5,{0.8+(\s-0.8)*1.25-0.2}) rectangle (7.8,{0.8+(\s-0.8)*1.25+0.2});
+    \draw[tonpozor,fill=black!15] (7.5,{-0.8+(\s+0.8)*1.25-0.2}) rectangle (7.8,{-0.8+(\s+0.8)*1.25+0.2});
+    \node[right] at (7.85,{0.8+(\s-0.8)*1.25}) {L};
+    \node[right] at (7.85,{-0.8+(\s+0.8)*1.25}) {P};
+  }
+  \foreach \a/\b in {-2.1/-1.36, -1.2/-0.08, 0.08/1.2, 1.36/2.1}
+    \draw[tonpozor,line width=2.5pt] (6,\a) -- (6,\b);
+  \draw[tonpozor,fill=white] (0,0.8) circle (0.16);
+  \draw[tonpozor,fill=white] (0,-0.8) circle (0.16);
+  \node[left] at (-0.2,0.8) {levé oko};
+  \node[left] at (-0.2,-0.8) {pravé oko};
+  \node[above] at (6,2.1) {bariéra};
+  \node[above] at (7.65,2.1) {displej};
+\end{tikzpicture}
+\caption{Paralaxní bariéra: stejnou štěrbinou vidí levé oko sloupec L a pravé oko sousední sloupec P. \textcolor{citace}{\zdroj{W127}{}}}
+\end{figure}
+
+\otazka{Proč z 3D obrazu bolí oči a hlava?}{Oči dostávají \pojem{dva protichůdné pokyny}. Stáčejí se podle toho, jak daleko se předmět zdá, ale zaostřit musí stále na plochu displeje, odkud světlo přichází \zdroj{W131}{}. Ve skutečnosti jsou obě vzdálenosti vždy stejné a mozek je na to zvyklý.
+
+Druhou příčinou je nedokonalé oddělení, kdy oko slabě vidí i obraz určený druhému \zdroj{W131}{}. Únava roste, když předmět vystupuje hodně před displej a když sedíš blízko \dopl.}
+
+\otazka{Proč 3D televize zmizely, ale brýle pro virtuální realitu ne?}{Obojí ukazuje každému oku jiný obraz, ale \pojem{přínos je jiný}. U televize 3D jen přidalo hloubku k běžnému filmu. Lidé kvůli tomu museli nosit brýle, obraz byl tmavší a pořadů bylo málo. O funkci nebyl zájem a výrobci ji přestali dávat i do nových modelů \zdroj{W128}{}.
+
+Brýle pro virtuální realitu mají displej přímo před každým okem, takže se \pojem{obrazy nemusí oddělovat} filtrem. Čidla sledují pohyb hlavy a obraz se podle něj mění, můžeš se tedy rozhlížet. To televize nenabídne. Rozpor mezi zaostřením a stáčením očí ale zůstává \dopl.}

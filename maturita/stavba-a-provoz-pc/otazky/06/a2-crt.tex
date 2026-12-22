@@ -1,0 +1,55 @@
+% Podotázka a, 2. část: monitor CRT
+\section{Monitor CRT}\label{sec:06-crt}
+
+\otazka{Co znamená CRT a z čeho se obrazovka skládá?}{\pojem{Cathode Ray Tube}, česky katodová trubice \zdroj{P18}{6}. Je to skleněná baňka, uvnitř které je vakuum \zdroj{L51}{3}, aby elektrony nenarážely do molekul vzduchu.
+
+Zezadu dopředu je v ní \pojem{elektronové dělo} (1), svazky elektronů (2), zaostřovací cívky (3), \pojem{vychylovací cívky} (4), připojení anody (5), \pojem{maska} (6) a vrstva \pojem{luminoforů} na stínítku (7) \zdroj{P18}{12}.}
+
+\obr[0.4\textwidth]{06/crt-schema}{Čísla odpovídají textu. V detailu (8) je vidět, jak paprsky procházejí otvorem masky (6) a každý dopadne na svou barvu.}{\zdroj{P18}{12}}
+
+\otazka{Jak vzniká obraz v CRT, krok za krokem?}{\begin{enumerate}
+  \item Tři \pojem{elektronová děla} vyšlou paprsky elektronů, jeden pro každou základní barvu \zdroj{P18}{7}. Kladná \pojem{anoda} je přitahuje ke stínítku \zdroj{L53}{1}.
+  \item Elektromagnetické pole \pojem{vychylovacích cívek} je nasměruje na správné místo \zdroj{P18}{7}.
+  \item \pojem{Maska} oddělí paprsky pro jednotlivé barvy \zdroj{P18}{8}.
+  \item Paprsky dopadnou na \pojem{luminofory} a ty se na určitou dobu rozzáří \zdroj{P18}{7}.
+  \item Paprsek pokračuje na další bod, řádek po řádku, a po posledním se vrátí na začátek \zdroj{L53}{2}.
+\end{enumerate}
+\pojem{Jas} řídí síla paprsku: čím víc energie luminofor dostane, tím jasněji svítí. \pojem{Barvu} určí poměr tří paprsků. Elektrony samy barevné nejsou, záleží jen na tom, na který luminofor dopadnou \zdroj{L27}{22}.}
+
+\otazka{Co je luminofor?}{Je to „látka, která po předchozím dodání energie vyzařuje světlo“ \zdroj{P18}{8}. V CRT energii dodá \pojem{náraz elektronů}. Podle složení látky je světlo červené, zelené nebo modré.
+
+Stejný princip se vrací u plazmy, jen tam energii dodává ultrafialové záření.}
+
+\otazka{K čemu je maska?}{Je to „kovová děrovaná fólie, jejímž úkolem je oddělit a nasměrovat paprsky pro jednotlivé luminofory na stínítku“ \zdroj{P18}{8}.
+
+Tři paprsky přicházejí každý pod trochu jiným úhlem. Otvorem masky projdou tak, že \pojem{každý vidí jen luminofor své barvy}. Bez masky by \enquote{červený} paprsek rozsvítil i zelené a modré body a barvy by se smíchaly \dopl.}
+
+\otazka{Jaké typy stínítek se používaly?}{Delta, štěrbinová (in line) a trinitron. Liší se uspořádáním luminoforů a masky \zdroj{P18}{8--9}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L L@{}}
+\toprule
+ & \textbf{delta} & \textbf{štěrbinová} & \textbf{trinitron} \\
+\midrule
+děla & do trojúhelníku & vedle sebe & vedle sebe \\
+maska & kulaté otvory & podlouhlé štěrbiny & svislé pruhy po celé výšce \\
+luminofory & kulaté body & krátké proužky & souvislé svislé pruhy \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Čím větší otvory maska má, tím víc elektronů projde a tím je obraz jasnější. Proto má trinitron z těchto tří obraz nejjasnější \zdroj{L27}{28}.}
+
+\obr[0.42\textwidth]{06/crt-stinitka}{Shora dolů: postavení trysek (děl), tvar masky a uspořádání luminoforů u tří typů obrazovek.}{\zdroj{P18}{9}}
+
+\otazka{Proč CRT z principu bliká?}{Protože \pojem{nikdy nesvítí celý obraz najednou}. Paprsek kreslí postupně, a když je dole, horní řádky už zhasly \zdroj{L27}{31}. Celý obraz se proto musí mnohokrát za sekundu obnovit. Při nízké frekvenci oko blikání vnímá a unaví se.
+
+Bod LCD naopak svítí stále a jen změní odstín, když přijde nový snímek \zdroj{L27}{176}. Proto 60 Hz na CRT unavuje, ale na LCD ne.}
+
+\otazka{Jaké má CRT výhody a nevýhody a proč ho nahradilo LCD?}{\begin{itemize}
+  \item \pojem{Výhody}: ostrost obrazu, vysoký kontrast, vysoká životnost, věrnost barev.
+  \item \pojem{Nevýhody}: vyzařování škodlivého záření, z principu blikající obraz, vysoká hmotnost, vysoká spotřeba, ovlivnění obrazu magnetickým polem \zdroj{P18}{13}.
+\end{itemize}
+Rozhodly hlavně \pojem{rozměry}. Paprsek potřebuje prostor, aby se vychýlil až do rohů, takže větší obrazovka musí být i hlubší a těžší \zdroj{L27}{47}. LCD je ploché, nebliká a má menší spotřebu.
+
+Škodlivé záření je rentgenové. Vzniká, když se rychlé elektrony prudce zabrzdí o stínítko, a většinu ho pohltí tlusté sklo \zdroj{W122}{}.}
+
+\otazka{Co se stane, když k CRT přiblížíš magnet?}{\pojem{Obraz se zdeformuje a změní barvy.} Magnet vychýlí elektrony stejně jako cívky, a ty dopadnou na cizí luminofor. Hrozí i nevratné poškození \zdroj{P18}{13}, protože silný magnet zdeformuje kovovou masku \zdroj{W122}{}. Paprsky pak míří vedle i potom, co magnet odneseš.}

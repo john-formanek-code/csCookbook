@@ -1,0 +1,205 @@
+% Podotázka: Kabely a jejich značení
+\section{Kabely a jejich značení}\label{sec:21-kabely}
+
+\otazka{Jak se dělí síťové kabely?}{Podle toho, čím přenášejí data, na \pojem{metalické a optické} \zdrojo{VP4}{Dělení sítí}:
+\begin{itemize}
+\item \textbf{metalické} vedou elektrický signál: kroucená dvojlinka a koaxiální kabel (tlustý a tenký),
+\item \textbf{optické} vedou světlo: single-mode a multi-mode, podle materiálu skleněné nebo plastové. Sklo přenáší lépe.
+\end{itemize}}
+
+\otazka{Jak je postavená kroucená dvojlinka?}{Má \pojem{osm měděných vodičů ve čtyřech párech}, barvy izolace jsou oranžová, zelená, modrá a hnědá \zdroj{P25}{20}. V páru má jeden vodič plnou barvu a druhý je bílý s proužkem téže barvy. Vodiče v páru jsou zkroucené a zkroucené jsou i páry mezi sebou \zdroj{P15}{51}. Všechno drží společný plášť. Anglicky Twisted Pair, zkratka TP.}
+
+\obr[0.6\textwidth]{21/tp-kabely}{Zleva nestíněný Cat 5e, nestíněný Cat 6 s plastovou výplní mezi páry, stíněný Cat 5 se společnou fólií a Cat 6A s fólií na každém páru.}{\zdroj{P25}{20}}
+
+\otazka{Proč jsou vodiče v páru zkroucené?}{Aby se \pojem{rušení odečetlo}. Přijímač vyhodnocuje jen rozdíl napětí mezi oběma vodiči páru \zdroj{P15}{52}. Díky zkroucení se oba střídavě dostávají blíž ke zdroji rušení, takže se do nich naindukuje skoro stejné a v rozdílu zmizí \zdroj{W529}{}.
+
+Příklad: signál je \(+1\)~V a \(-1\)~V, rozdíl 2~V. Rušení přidá oběma 0,3~V, vznikne \(+1{,}3\)~V a \(-0{,}7\)~V a rozdíl je pořád 2~V \dopl.
+
+Zkroucení omezuje i \pojem{přeslech}, tedy rušení jednoho páru druhým. Proto se páry při montáži konektoru nemají zbytečně rozplétat \dopl.}
+
+\otazka{Čím se liší nestíněný a stíněný kabel?}{Stíněný má kolem vodičů \pojem{fólii nebo kovové opletení}, nestíněný spoléhá jen na zkroucení \zdrojo{VP4}{Dělení sítí} \zdrojo{VP5}{odd.~1.2.2}:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & \textbf{nestíněný (UTP)} & \textbf{stíněný (FTP, STP)} \\\midrule
+výhody & levný, ohebný, snadná montáž & odolný proti rušení \\
+nevýhody & citlivější na rušení a přeslech & dražší, tlustší, musí se uzemnit \\
+použití & kanceláře, byty & průmysl, vedle silových kabelů \\\bottomrule
+\end{tabular}\end{center}
+Rušení se zachytí ve stínění místo ve vodičích a musí mít kam odtéct. Stínění proto musí být spojité po celé trase včetně konektorů a v rozvaděči \pojem{uzemněné}. Jinak dražší kabel nepřinese nic navíc \dopl.}
+
+\otazka{Co znamenají zkratky UTP, FTP a STP?}{Říkají, \pojem{jak je dvojlinka (TP) stíněná}:
+\begin{itemize}
+\item \pojem{UTP} (Unshielded Twisted Pair) je nestíněná \zdroj{P25}{21} \zdroj{P15}{53},
+\item \pojem{STP} (Shielded) je stíněná \zdroj{P15}{53}, stínění může být fólie nebo opletení \zdrojo{VP4}{Dělení sítí},
+\item \pojem{FTP} (Foiled) je stíněná hliníkovou fólií \zdrojo{VP4}{Dělení sítí}.
+\end{itemize}
+Na kabelech bývá i přesnější zápis s lomítkem. Před ním je stínění celého kabelu, za ním stínění jednotlivých párů \zdroj{L12}{1}. U je nic, F fólie a S opletení. \pojem{S/FTP} má tedy opletení kolem celého kabelu a fólii kolem každého páru.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+  \foreach \xs/\n in {0/{UTP: bez stínění},4.6/{FTP: společná fólie},9.2/{S\slash FTP: opletení a fólie párů}} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[thick,fill=black!6] (0,0) circle (1.3);
+      \draw[fill=white] (0,0) circle (1.12);
+      \foreach \a in {45,135,225,315} {
+        \begin{scope}[shift={(\a:0.62)}]
+          \draw[fill=akcent!12] (-0.13,0) circle (0.12);
+          \draw[fill=akcent!50] (0.13,0) circle (0.12);
+        \end{scope}}
+      \node at (0,-1.65) {\n};
+    \end{scope}}
+  \draw[tonpozor,very thick] (4.6,0) circle (1.08);
+  \draw[tonpozor,very thick,densely dotted] (9.2,0) circle (1.08);
+  \foreach \a in {45,135,225,315}
+    \draw[tonpozor,thick] (9.2,0) ++(\a:0.62) circle (0.33);
+\end{tikzpicture}
+\caption{Řez kabelem se čtyřmi páry. Silná čára je společná fólie, tečkovaná opletení, kroužek kolem páru fólie páru. \dopl}
+\end{figure}
+
+\otazka{Co znamená kategorie kabelu?}{Říká, \pojem{jak rychlý signál kabel spolehlivě přenese}. Rychlejší přenos potřebuje vyšší frekvenci, a ta v kabelu víc slábne a víc ruší sousední páry. Vyšší kategorie proto páry lépe odděluje, třeba plastovou výplní nebo stíněním \dopl.
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{kategorie} & \textbf{rychlost na 100 m} & \textbf{poznámka} \\\midrule
+Cat 5 & 100 Mb/s & starší, nahradila ji 5e \\
+Cat 5e & 1 Gb/s & podle vyučujícího dnes nejběžnější \zdroj{P25}{20} \\
+Cat 6 & 1 Gb/s & na kratší vzdálenost i 10 Gb/s \\
+Cat 6A & 10 Gb/s & páry vždy stíněné \zdroj{P25}{20} \\\bottomrule
+\end{tabular}\end{center}
+Rychlosti podle \zdrojo{W19}{ot.~21, s.~1--2} a \zdrojo{VP5}{odd.~1.2.2}. Cat 5e se od Cat 5 liší přísnějšími limity přeslechu, protože gigabit posílá data po všech čtyřech párech najednou \zdroj{L43}{}. Vyšší kategorie než 6A jsou hlavně pro datová centra. Kategorii musí mít celá trasa, rozhoduje její nejslabší článek \dopl.}
+
+\otazka{Kdy použít drát a kdy lanko a jak se to na kabelu pozná?}{\pojem{Drát} je jeden plný vodič, je pevný, má menší útlum a patří do rozvodů ve zdi. \pojem{Lanko} je z mnoha tenkých drátků, je pružné a hodí se na patch kabely, se kterými se hýbe \zdrojo{VP4}{Dělení sítí} \zdrojo{VP5}{odd.~1.2.2}.
+
+Na plášti bývá nápis \zdrojo{W19}{ot.~21, s.~4}, školní test se na něj ptal \zdrojo{W19}{testy POS, s.~5}:
+\begin{itemize}
+\item \pojem{SOLID CABLE} nebo \pojem{INSTALLATION CABLE} je drát,
+\item \pojem{PATCH CABLE} je lanko,
+\item \pojem{FIBER CABLE} je optický kabel.
+\end{itemize}}
+
+\otazka{Co znamená potisk \texttt{BELDEN 1583E UTP CAT5E 4PR AWG24 100 OHM}?}{Čte se zleva a říká, \pojem{co je to za kabel a jaké normě vyhovuje} \zdroj{P25}{21}:
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule
+\textbf{údaj} & \textbf{význam} \\\midrule
+BELDEN 1583E & výrobce a jeho typ kabelu \\
+UTP & nestíněná kroucená dvojlinka \\
+CAT5E & kategorie \\
+4PR & čtyři páry \\
+AWG24 & tloušťka vodiče (American Wire Gauge) \\
+ISO/IEC 11801, EN50173 & normy, podle kterých je ověřený \\
+100 OHM & charakteristická impedance \\
+067M & metráž, kolikátý metr kabelu to je \\\bottomrule
+\end{tabular}\end{center}
+U AWG platí, že \pojem{vyšší číslo je tenčí vodič} \zdroj{W546}{}. Tenký vodič má větší odpor, a proto se hodí jen na krátké kabely \dopl.}
+
+\obr[0.85\textwidth]{21/tp-potisk}{Potisk na plášti kroucené dvojlinky.}{\zdroj{P25}{21}}
+
+\otazka{Proč se na kabelu uvádí charakteristická impedance?}{Je to odpor, který kabel klade \pojem{střídavému signálu}. Kroucená dvojlinka má 100 ohmů \zdroj{P25}{21}, koaxiální kabel starších sítí měl 50 ohmů \zdroj{P15}{50}.
+
+Musí být \pojem{v celé trase stejná}. Kde se změní, třeba na špatném konektoru, tam se část signálu odrazí zpátky a ruší další data. Podobně se ozvěna odráží od stěny \dopl.}
+
+\otazka{Co znamená LSZH na plášti a kam takový kabel patří?}{Low Smoke Zero Halogen je izolace, která při vysoké teplotě \pojem{málo kouří a neobsahuje halogeny}, tedy chlor, fluor, brom a jod \zdroj{P25}{22}. Stejný význam mají zkratky LSOH, LS0H, LSNH a LSFH.
+
+Obyčejné \pojem{PVC} při hoření uvolňuje zdraví škodlivý chlorovodík \zdroj{W544}{} a hustý kouř. Kabely LSZH proto patří do míst, odkud se při požáru musí dostat hodně lidí, třeba do škol a nemocnic \dopl.}
+
+\otazka{Co na kabelu znamená FRNC, RP a WBF?}{Označují, \pojem{co plášť vydrží} \zdroj{P25}{22}:
+\begin{itemize}
+\item \textbf{FRNC} (Flame Retardant, Non Corrosive) nešíří oheň a při hoření neprodukuje korozivní látky. Někdy je místo toho uvedená norma IEC 332.
+\item \textbf{RP} (Rodent Protected) je ochrana proti hlodavcům, nejčastěji ze skleněné příze.
+\item \textbf{WBF} (Waterblocking Yarn) je vodoblokující příze, která brání pronikání vlhkosti. Když je ze skla, chrání zároveň proti hlodavcům.
+\end{itemize}
+RP a WBF bývají na optických kabelech. Ty vedou často venku nebo v zemi, kde vlhkost i hlodavci opravdu hrozí \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{21/izolace-iec}\caption{UTP Cat 5e, IEC 332.1}
+  \end{subfigure}\hspace{1.5em}
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{21/izolace-lsoh}\caption{LSOH, Rodent Protected}
+  \end{subfigure}
+  \caption{Značení izolace na plášti. \textcolor{citace}{(a) \zdroj{P25}{25}, (b) \zdroj{P25}{23}}}
+\end{figure}
+
+\otazka{Co je T568A a T568B a proč zapojení určuje norma?}{Jsou to dva způsoby, jak \pojem{připojit vodiče na kontakty konektoru} RJ-45. Společný způsob musí být, aby spolu mohla komunikovat zařízení různých výrobců. Určuje ho standard ANSI/TIA/EIA 568 \zdroj{P25}{28}.
+
+Liší se jen \pojem{prohozením oranžového a zeleného páru}. Běžně se používá B \zdroj{P25}{29}. Pořadí T568B od prvního kontaktu: bílo-oranžová, oranžová, bílo-zelená, modrá, bílo-modrá, zelená, bílo-hnědá, hnědá.}
+
+\obr[0.6\textwidth]{21/t568}{Zapojení T568A a T568B. Konektor je natočený kontakty k sobě, západkou dolů.}{\zdroj{P25}{29}}
+
+\otazka{Čím se liší přímý a křížený kabel?}{\pojem{Přímý} (straight-through) má oba konce zapojené stejně, obvykle T568B. Připojuje počítač k přepínači a používá se i mezi aktivními prvky \zdroj{P25}{29}. Zapojení A na obou koncích by fungovalo také, jen není běžné.
+
+\pojem{Křížený} (crossover) má na jednom konci T568A a na druhém T568B. Sloužil k přímému propojení dvou počítačů bez přepínače. S přímým kabelem by byl vysílač spojený s vysílačem a přijímač s přijímačem, takže by se počítače neslyšely. Prohozením párů vede vysílač jednoho na přijímač druhého \zdroj{P25}{30}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{21/kabel-primy}\caption{přímý kabel}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.56\textwidth}\centering
+    \includegraphics[width=\linewidth]{21/kabel-krizeny}\caption{křížený kabel}
+  \end{subfigure}
+  \caption{U přímého kabelu mají obě zástrčky stejné pořadí barev, u kříženého se liší. \textcolor{citace}{(a) \zdroj{P25}{29}, (b) \zdroj{P25}{30}}}
+\end{figure}
+
+\otazka{Proč dnes křížený kabel skoro nepotřebujeme?}{Protože si zařízení \pojem{prohodí vysílání a příjem samo}. Většina počítačů už umí komunikovat i přes přímý kabel, překřížení zajistí jeden z dvojice automaticky \zdroj{P25}{30}. Počítač a přepínač se vždycky spojovaly přímým kabelem, protože křížení dělá přepínač \zdroj{P25}{100}.}
+
+\otazka{Co je rollover kabel?}{Konzolový kabel, kterým se počítač připojí ke \pojem{konzolovému portu} zařízení Cisco a nastavuje ho přes sériovou linku \zdroj{P25}{30}. Vodiče má na druhém konci v obráceném pořadí, první kontakt vede na poslední \dopl. Bývá plochý a bleděmodrý a k počítači se připojuje přes redukci. Data počítačové sítě nepřenáší, slouží jen ke správě.}
+
+\obr[0.42\textwidth]{21/kabel-rollover}{Rollover: barvy jsou na druhé zástrčce v opačném pořadí.}{\zdroj{P25}{31}}
+
+\otazka{Proč má segment z kroucené dvojlinky nejvýš 100 metrů?}{Protože s délkou roste \pojem{útlum}, tedy zeslabení signálu, a na konci už by ho přijímač nerozeznal od rušení \dopl. Limit 100 metrů uvádí i vyučující \zdroj{P25}{32}. Za každým aktivním prvkem začíná nových 100 metrů, protože signál vyšle znovu v plné síle. Na delší trasu se použije optika.}
+
+\otazka{Jak je postavený koaxiální kabel a proč ho dvojlinka nahradila?}{Od středu má \pojem{vnitřní vodič, izolaci, stínění a plášť} \zdrojo{W19}{ot.~21, s.~2}. Všechny části mají společnou osu, odtud český název souosý \zdrojo{VP4}{Dělení sítí}. Stínění je zároveň druhým vodičem.
+
+Propojovaly se jím starší sítě a karty k tomu měly konektor BNC \zdroj{P15}{50}. Počítače na něm visely na jednom společném kabelu, takže jedno přerušení vyřadilo celý segment. U dvojlinky má každý počítač vlastní kabel do přepínače a porucha postihne jen jeho \dopl. Dnes se koaxiál používá hlavně pro televizi \zdrojo{VP5}{odd.~1.2.1}.}
+
+\obr[0.52\textwidth]{21/koax-bnc}{Tenký koaxiální kabel s konektory BNC a síťová karta, která má BNC i RJ-45.}{\zdroj{P15}{50}}
+
+\otazka{Jak přenáší data optické vlákno?}{Světlem: „Optické vlákno je skleněné nebo plastové vlákno, které přenáší signál prostřednictvím světla“ \zdroj{P15}{55}. Skládá se z \pojem{jádra a pláště}. Jádro je opticky hustší než plášť, proto se paprsek na jejich rozhraní úplně odráží a zůstává uvnitř i v ohybu \zdroj{L34}{78--79}. Vysílač, laser nebo LED, bliká podle bitů a na druhém konci světlo zachytí světelný senzor \dopl.}
+
+\otazka{Čím se liší vlákno single-mode a multi-mode?}{\pojem{Průměrem jádra}, a tím i počtem paprsků (vidů) a dosahem \zdroj{L34}{78, 82--83} \zdrojo{VP5}{odd.~1.1}:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+ & \textbf{single-mode (jednovidové)} & \textbf{multi-mode (mnohovidové)} \\\midrule
+jádro & velmi tenké & silnější \\
+paprsků & jeden & mnoho \\
+dosah & desítky kilometrů & stovky metrů \\
+použití & mezi budovami a městy & uvnitř budov \\
+cena & dražší vysílače & levnější vysílače \\\bottomrule
+\end{tabular}\end{center}
+Proč mnohovidové dosáhne méně: každý paprsek se odráží jinak a urazí \pojem{různě dlouhou cestu}. Na konec dorazí v různou chvíli, krátký záblesk se roztáhne a začne se slévat s dalším \zdroj{L34}{80}. Čím delší kabel nebo rychlejší přenos, tím je to horší.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily]
+  \draw[thick] (0,0) rectangle (6.2,1.6);
+  \fill[akcent!12] (0,0.35) rectangle (6.2,1.25);
+  \draw[akcent] (0,0.35) -- (6.2,0.35) (0,1.25) -- (6.2,1.25);
+  \draw[thick] (0,0.8) -- (6.2,0.8);
+  \draw[thick,dashed] (0,0.8) -- (0.62,1.25) -- (1.86,0.35) -- (3.1,1.25) -- (4.34,0.35) -- (5.58,1.25) -- (6.2,0.8);
+  \draw[thick,densely dotted] (0,0.8) -- (1.55,1.25) -- (4.65,0.35) -- (6.2,0.8);
+  \node at (3.1,-0.35) {multi-mode: silné jádro, mnoho paprsků};
+  \begin{scope}[xshift=7.6cm]
+    \draw[thick] (0,0) rectangle (6.2,1.6);
+    \fill[akcent!12] (0,0.7) rectangle (6.2,0.9);
+    \draw[akcent] (0,0.7) -- (6.2,0.7) (0,0.9) -- (6.2,0.9);
+    \draw[thick] (0,0.8) -- (6.2,0.8);
+    \node at (3.1,-0.35) {single-mode: tenké jádro, jeden paprsek};
+  \end{scope}
+\end{tikzpicture}
+\caption{Podélný řez vláknem, jádro je vybarvené. Lomené paprsky mají delší cestu než přímý, proto dorazí později. \dopl}
+\end{figure}
+
+\otazka{Jaké výhody a nevýhody má optika proti mědi?}{Signál se přenáší \pojem{na větší vzdálenost s menší ztrátou} a velkou rychlostí, typicky 10 nebo 40 Gb/s \zdroj{P15}{55}. Světlu \pojem{nevadí elektromagnetické rušení} \zdroj{L34}{79}. Budovy navíc nejsou elektricky spojené, takže se po kabelu nedostane do druhé budovy přepětí od blesku \dopl.
+
+Nevýhodou je hlavně cena převodníků mezi elektrickým a světelným signálem na obou koncích \zdrojo{VP4}{Dělení sítí}. Zakončení a spojování je náročné, vlákna se svařují \zdrojo{W19}{ot.~21, s.~3} a konce musí být čisté.}
+
+\otazka{Co znamená potisk \texttt{24G50/125 OM3 WBF} na optickém kabelu?}{Kabel má \pojem{24 mnohovidových vláken} \zdroj{P25}{25} \zdroj{W530}{}:
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule
+\textbf{údaj} & \textbf{význam} \\\midrule
+24 & počet vláken \\
+G & druh vlákna, tady mnohovidové \\
+50/125 & průměr jádra a pláště v mikrometrech \\
+OM3 & třída mnohovidového vlákna, jednovidová mají OS \\
+WBF & vodoblokující příze \zdroj{P25}{22} \\\bottomrule
+\end{tabular}\end{center}
+Školní test se ptal na podobné zápisy: \texttt{24 MM} je 24 vláken multi-mode, \texttt{8*9/125} je 8 vláken single-mode \zdrojo{W19}{testy POS, s.~6}. Single-mode se pozná podle tenkého jádra, tedy podle \pojem{malého čísla před lomítkem}.}
+
+\obr[0.4\textwidth]{21/optika-om3}{Potisk na optickém kabelu. Znaky před číslem 24 popisují použití uvnitř i venku a ochranné vrstvy.}{\zdroj{P25}{25} \zdroj{W530}{}}
+
+\otazka{Jak se čte označení 1000BASE-T?}{Číslo je \pojem{rychlost} v Mb/s, BASE znamená \pojem{přenos v základním pásmu} a písmeno na konci \pojem{médium}, T je kroucená dvojlinka \zdroj{W21}{55}. Základní pásmo znamená, že signál jde do kabelu přímo, nemoduluje se na nosnou vlnu jako u modemu \dopl.
+
+Není to označení kabelu, ale způsobu přenosu po něm. Stejně se čte 100BASE-TX nebo 10GBASE-T, optické varianty mají jiné písmeno, třeba 1000BASE-SX \zdroj{W21}{55--56}.}

@@ -1,0 +1,239 @@
+% Podotázka e: Skenery
+\section{Skenery}\label{sec:05-skenery}
+
+\otazka{Co je skener?}{„Skener je zařízení, které slouží pro přenos dat nejčastěji z papíru, filmu či diapozitivu do počítače“ \zdroj{P21}{2}. Výsledkem je vždy \pojem{obrázek}. Když má jít text upravovat, je potřeba ještě program OCR \zdroj{P21}{2}.
+
+Je to opak tiskárny: tiskárna dělá z dat papír, skener z papíru data.}
+
+\otazka{Jak skener postupuje při snímání stránky?}{\begin{enumerate}
+  \item Zdroj světla \pojem{osvětlí} řádek předlohy.
+  \item Světlé místo odrazí hodně světla, tmavé málo.
+  \item \pojem{Snímač} převede odražené světlo na elektrický náboj.
+  \item \pojem{A/D převodník} z něj udělá čísla \zdroj{P21}{13}.
+  \item Motor \pojem{posune} hlavu o řádek dál a vše se opakuje \zdroj{L29}{3}.
+  \item Řádky se složí do obrázku a ten se uloží, obvykle s kompresí.
+\end{enumerate}}
+
+\otazka{Podle čeho se skenery dělí?}{\begin{itemize}
+  \item \pojem{Podle snímače}: CCD (Charge Coupled Device) a CIS (Contact Image Sensor) \zdroj{P21}{3}.
+  \item \pojem{Podle uspořádání snímače}: lineární (řádkové) a plošné \zdroj{P21}{18}.
+  \item \pojem{Podle konstrukce}: bubnové, ploché, filmové a ruční \zdroj{P21}{32}.
+\end{itemize}}
+
+\otazka{Jakou cestou jde světlo ve skeneru CCD?}{\pojem{Lampa, předloha, zrcadla, objektiv, CCD čip} \zdroj{P21}{4}. Zrcadla cestu světla poskládají do malého prostoru a objektiv obraz celé šířky stránky zmenší na krátký čip. Díky objektivu skener zvládne i předlohu, která neleží úplně rovně, třeba hřbet knihy \dopl.
+
+Skener CCD je \pojem{jednoprůchodový}: všechny barevné složky sejme najednou, při jediném přejetí předlohy \zdroj{P21}{4}. Čip má totiž tři řady pixelů a každá má filtr jedné základní barvy \zdroj{L29}{4}.}
+
+\obr[0.36\textwidth]{05/skener-ccd}{Skener s lineárním CCD: světlo se od předlohy odráží přes dvě zrcadla do objektivu a na čip s filtry RGB, odtud jde signál do A/D převodníku.}{\zdroj{P21}{20}}
+
+\otazka{Proč se musí skener CCD před snímáním zahřát?}{Aby se během snímání \pojem{neměnila intenzita světla} \zdroj{P21}{4}. Předlohu osvětluje lampa podobná zářivce a ta svítí naplno až po zahřátí. Kdyby se skenovalo hned, byl by začátek stránky tmavší než konec.}
+
+\otazka{Co je CCD?}{\pojem{Polovodičový čip citlivý na světlo} \zdroj{P21}{4}. Dopadající světlo v něm vytvoří elektrický náboj a ten se pak bod po bodu vysune ven. Proto vyučující říká, že „CCD není nic jiného než posuvný registr vystavený působení světla“ \zdroj{P21}{5}.
+
+Posuvný registr je řada paměťových buněk, ve které se obsah při každém taktu posune o jednu buňku dál. Tady se posouvá náboj, který vyrobilo světlo.}
+
+\otazka{Jak světlo v CCD vytvoří náboj a proč náboj hned neodteče?}{Funguje tu \pojem{fotoefekt}. Částice světla (foton) narazí do atomu, předá mu energii a uvolní jeho elektron \zdroj{P21}{6}. \pojem{Čím víc světla, tím víc uvolněných elektronů}, takže počet elektronů měří jas.
+
+Odtéct nemohou, protože elektroda je od polovodiče oddělená tenkou \pojem{izolační vrstvou} oxidu křemičitého \zdroj{P21}{7}. Kladná elektroda elektrony přitahuje, ale nepustí je dál. Hromadí se tedy pod ní a čekají na přečtení. U fotodiody izolace není, elektrony se rovnou podílejí na vodivosti \zdroj{P21}{7}.}
+
+\Needspace*{14\baselineskip}
+\otazka{Jaké jsou tři fáze činnosti CCD?}{\begin{enumerate}
+  \item \pojem{Příprava}: bez přístupu světla se odeberou všechny volné elektrony, čímž se smaže zbytek předchozího obrazu \zdroj{P21}{8}.
+  \item \pojem{Expozice}: na elektrody 1 se přivede kladné napětí a na čip se nechá působit světlo. Elektrony se shromáždí pod elektrodami 1 \zdroj{P21}{9--10}.
+  \item \pojem{Snímání}: po uzavření závěrky se náboje postupně posouvají k výstupu \zdroj{P21}{11--12}.
+\end{enumerate}}
+
+\obr[0.6\textwidth]{05/ccd-expozice}{Expozice: vlevo dopadlo hodně fotonů, a proto se pod elektrodou 1 sešlo víc elektronů než vpravo.}{\zdroj{P21}{9}}
+
+\otazka{Jak se náboj z CCD přečte?}{\pojem{Trojfázovým hodinovým signálem}. Na elektrodách 2 se napětí zvyšuje a na elektrodách 1 se současně snižuje, takže se elektrony přesunou pod elektrody 2 \zdroj{P21}{11}. Pak se totéž opakuje mezi 2 a 3, 3 a 1 a stále dokola \zdroj{P21}{12}.
+
+Náboje všech pixelů tak putují k výstupu. Tam slabý signál zesílí zesilovač \zdroj{P21}{12} a A/D převodník z něj udělá digitální hodnotu \zdroj{P21}{13}.}
+
+\obr[0.42\textwidth]{05/ccd-posun}{Posun náboje: červená elektroda má kladné napětí. Shluk se přesouvá z elektrody 2 na 3 a potom na 1 dalšího pixelu, až dojde k zesilovači.}{\zdroj{P21}{13}}
+
+\otazka{Jak funguje skener CIS?}{Má jeden \pojem{řádek senzorů co nejblíže předloze} a svítí na ni tři řádky svítivých diod v základních barvách přímo ve čtecí hlavě. Tím odpadá optický systém, tedy zrcadla a velký objektiv, snižuje se cena a prodlužuje životnost hlavy \zdroj{P21}{14}.
+
+Snímač je stejně široký jako stránka, takže není co zmenšovat. Barva se získá tak, že se diody rychle střídají a senzor změří zvlášť červenou, zelenou a modrou \dopl.}
+
+\otazka{Jaké má CIS výhody a nevýhody?}{Všechny plynou z toho, že je \pojem{celý snímač i se světlem v malé hlavě těsně u předlohy}.
+\begin{itemize}
+  \item \pojem{Výhody}: hlava je menší, levnější a jednodušší na výrobu. Diodám stačí 5 V, protože není potřeba vysoké napětí pro zářivku ani čas na ustálení jejího světla \zdroj{P21}{16}.
+  \item \pojem{Nevýhody}: nejde snímat průhledné předlohy, tedy diapozitivy, fólie a filmy. Na tmavých plochách rozliší méně než špičkové CCD a osvětlení rychle slábne se vzdáleností od předlohy \zdroj{P21}{17}, takže hřbet knihy vyjde tmavý a neostrý.
+\end{itemize}
+Praktický důsledek: skener je tenký, začne snímat hned a často mu stačí kabel USB \dopl.}
+
+\otazka{Porovnej CCD a CIS.}{CCD je \pojem{kvalitnější a větší}, CIS \pojem{levnější a menší}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{CCD} & \textbf{CIS} \\
+\midrule
+zdroj světla & lampa, musí se zahřát & tři řádky LED, svítí hned \\
+optika & zrcadla a objektiv & senzor těsně u předlohy \\
+napájení & vysoké napětí pro lampu & 5 V \\
+kvalita & lepší, i tmavá místa & nižší na tmavých plochách \\
+průhledné předlohy & ano, s nástavcem & v zásadě ne \\
+velikost a cena & větší, dražší & menší, levnější \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Podle \zdroj{P21}{4, 14--17, 34}. Pro kancelář stačí CIS, na fotografie, knihy a filmy je lepší CCD.}
+
+\obr[0.52\textwidth]{05/cis-ccd}{Nahoře CIS: diody, řada drobných čoček a senzor těsně pod sklem. Dole CCD: světlo se skládá přes zrcadla do objektivu a na krátký čip.}{\zdroj{P21}{3}}
+
+\otazka{Jaký je rozdíl mezi lineárním a plošným snímačem?}{\pojem{Lineární} snímá jeden řádek, \pojem{plošný} celý obraz najednou \zdroj{P21}{18--21}.
+\begin{itemize}
+  \item \pojem{Lineární (řádkový)}: čtečka čárového kódu, skener, fax. Druhý rozměr doplní posuv předlohy nebo samotného snímače \zdroj{P21}{20}.
+  \item \pojem{Plošný}: digitální fotoaparáty a kamery.
+\end{itemize}
+Skeneru lineární snímač stačí, protože se papír nehýbe a může ho číst řádek po řádku. Fotoaparát musí zachytit všechno ve stejném okamžiku, jinak by se pohybující se předmět zkreslil \zdroj{L28}{10}.}
+
+\otazka{Jak funguje čtečka čárového kódu?}{Sejme z kódu \pojem{jediný řádek}, který nemusí být ani kolmý na čáry, a pošle impulsy odpovídající černým a bílým čarám. Počítač je zpracuje na číslice \zdroj{P21}{19}.
+
+Šikmé čtení nevadí, protože se protáhnou všechny čáry i mezery stejně a jejich poměr zůstane \zdroj{L29}{12}. QR kód je dvourozměrný, a proto potřebuje plošný snímač \zdroj{L29}{14}.}
+
+\obr[0.27\textwidth]{05/carovy-kod}{Šikmý řez kódem a výstupní signál: každý přechod mezi černou a bílou je jedna hrana.}{\zdroj{P21}{19}}
+
+\otazka{Jak se čte plošný snímač CCD?}{Je to \pojem{mnoho lineárních CCD na jednom čipu} a náboje z nich přebírá vodorovné CCD \zdroj{P21}{22}.
+\begin{enumerate}
+  \item Ze všech svislých CCD se vysune první pixel do vodorovného.
+  \item Vodorovné CCD celý řádek přesune k jedinému zesilovači.
+  \item Cyklus se opakuje, dokud nejsou sloupce prázdné \zdroj{P21}{23}.
+\end{enumerate}}
+
+\obr[0.42\textwidth]{05/plosny-ccd}{Svislé registry posílají náboje dolů do vodorovného registru a ten je vysouvá doleva k zesilovači.}{\zdroj{P21}{24}}
+
+\otazka{Jak se snímá barevný obraz?}{Snímač sám vidí \pojem{jen jas, ne barvu}. Barvu dodají filtry, a to dvěma způsoby \zdroj{P21}{25}:
+\begin{itemize}
+  \item \pojem{tři čipy}: každá ze základních barev R, G, B má vlastní CCD s filtrem;
+  \item \pojem{jeden čip}: filtry jsou v šachovnicovém vzoru přímo před jednotlivými pixely.
+\end{itemize}
+\pojem{Ploché skenery} dělají totéž po řádcích. Lineární CCD má tři řady pixelů a před každou filtr jedné barvy \zdroj{L29}{1, 4}. CIS má řadu jedinou bez filtrů a místo nich střídá červenou, zelenou a modrou diodu \dopl. Princip je pokaždé stejný: tři měření jasu, jedno pro každou základní barvu.}
+
+\otazka{Jak funguje tříčipový snímač a kde se používá?}{Obraz z objektivu projde \pojem{dvěma polopropustnými zrcadly s barevnými filtry} a rozdělí se na tři čipy \zdroj{P21}{27}. Každý pixel tak má všechny tři barvy opravdu změřené, nic se nedopočítává.
+
+Používají ho profesionální kamery. Je větší a dražší kvůli třem čipům a seřízení optiky \zdroj{P21}{26}.}
+
+\obr[0.24\textwidth]{05/tri-cipy}{Hranol rozdělí světlo na červenou, zelenou a modrou a každou složku snímá vlastní CCD.}{\zdroj{P21}{27}}
+
+\otazka{Co je Bayerova maska a proč je v ní nejvíc zelené?}{\pojem{Mozaika červených, zelených a modrých filtrů} na pixelech jediného čipu. Je v digitálních fotoaparátech a amatérských kamerách \zdroj{P21}{28}, protože je levná a malá.
+
+Každý pixel změří jen jednu barvu. Zbylé dvě se \pojem{interpolují}, tedy dopočítají z nejbližších pixelů \zdroj{P21}{29}.
+
+Zelených buněk je dvakrát víc než červených nebo modrých, protože \pojem{lidské oko je nejcitlivější na žlutozelenou} a informace o ní je nejdůležitější \zdroj{P21}{29}.}
+
+\obr[0.4\textwidth]{05/bayer}{Bayerovo uspořádání: v každém čtverci 2 × 2 jsou dva zelené pixely, jeden červený a jeden modrý.}{\zdroj{P21}{31}}
+
+\otazka{Jaké typy skenerů existují podle konstrukce?}{Čtyři \zdroj{P21}{32}:
+\begin{itemize}
+  \item \pojem{Bubnové}: profesionální laboratoře, nejvyšší kvalita.
+  \item \pojem{Ploché}: běžné, do domácnosti a kanceláře.
+  \item \pojem{Filmové}: jen na skenování filmů.
+  \item \pojem{Ruční}: malé, předlohou se přejíždí rukou.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/plochy}\caption{plochý \zdroj{P21}{37}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/filmovy}\caption{filmový \zdroj{P21}{38}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/rucni}\caption{ruční \zdroj{P21}{44}}
+  \end{subfigure}
+  \caption{(a) Ve víku je prosvětlovací nástavec na film. (b) Film projíždí před malým okénkem. (c) Tyčový skener se táhne po stránce, pod ním je příslušenství.}
+\end{figure}
+
+\otazka{Jak funguje bubnový skener?}{Předloha je \pojem{upevněná na bubnu, který se rychle otáčí} a posunuje \zdroj{P21}{33}. Světlo snímá fotonásobič PMT (Photo Multiplier Tube), elektronka, která dokáže slabý signál zesílit. Proto zachytí i jemné rozdíly v tmavých místech.
+
+Snímá se vždy jen jeden bod \zdroj{L29}{9}, takže je to velmi kvalitní, ale pomalé a drahé.}
+
+\obr[0.38\textwidth]{05/bubnovy}{Bubnový skener: předloha je přichycená na válci, který se otáčí před snímací hlavou.}{\zdroj{P21}{33}}
+
+\otazka{Jak je udělaný plochý skener?}{Je to obdélníková krabice s víkem a \pojem{skleněnou plochou}, na kterou se pokládá předloha. Pod sklem je snímač, zdroj světla a soustava zrcadel \zdroj{P21}{36}.
+
+Je určený hlavně pro neprůhledné předlohy. Filmy a diapozitivy zvládne s \pojem{prosvětlovacím nástavcem}, který je prosvítí shora směrem ke snímači \zdroj{P21}{34}. Bez něj by se světlo od průhledného filmu neodrazilo.}
+
+\otazka{Čím se filmový skener liší od plochého?}{\pojem{Kratší cestou světla a lepší optikou} \zdroj{P21}{39}:
+\begin{itemize}
+  \item plochý: předloha, tři zrcadla, optika, snímač;
+  \item filmový: předloha, optika, snímač.
+\end{itemize}
+Film se z jedné strany prosvítí a z druhé se obraz promítne přímo na snímač. Kvalita se blíží bubnovému skeneru, ale na nic jiného než na film ho použít nejde \zdroj{P21}{38}. Vysoké rozlišení potřebuje proto, že políčko filmu je malé a pak se hodně zvětšuje \dopl.}
+
+\otazka{Jak funguje ruční skener a co je gamma korekce?}{\begin{enumerate}
+  \item Po stisku tlačítka LED osvětlí předlohu, zrcadlo odrazí obraz do čoček a ty zaostří \pojem{jediný řádek} na CCD \zdroj{P21}{41}.
+  \item Čidla převedou světlo na napětí a analogový čip provede \pojem{gamma korekci} \zdroj{P21}{42}.
+  \item A/D převodník řádek převede na čísla a čeká na další \zdroj{P21}{43}.
+\end{enumerate}
+\pojem{Gamma korekce} zdůrazní tmavé tóny, protože oko je na ně citlivější \zdroj{P21}{42}. Bez ní by stíny vypadaly jako jednolitá čerň.
+
+Skener posouvá ruka, takže nerovnoměrný pohyb obraz deformuje \zdroj{L29}{2}.}
+
+\otazka{Jaké jsou hlavní parametry skeneru?}{\begin{itemize}
+  \item \pojem{Rozlišení} v PPI (pixels per inch): kolik bodů připadá na palec \zdroj{P21}{50}.
+  \item \pojem{Barevná hloubka}: „kolik bitů je zapotřebí pro uložení informace o barvě jednoho bodu“ \zdroj{P21}{50}. Počet barev je dvě na počet bitů: 1 bit stačí na černou a bílou, 8 bitů na 256 odstínů šedi, 24 bitů na 16,7 milionu barev.
+\end{itemize}
+U rozlišení je důležité \pojem{optické}, to skener opravdu změří. \pojem{Interpolované} vznikne dopočítáním bodů mezi změřenými, takže žádný nový detail nepřidá a jen zvětší soubor \dopl.}
+
+\obr[0.5\textwidth]{05/nastaveni}{Nastavení skenování: rozlišení v ppi a typ výstupu od černobílého (1 bit) po miliony barev (24 bitů).}{\zdroj{P21}{50}}
+
+\otazka{Jaký je rozdíl mezi PPI a DPI?}{\pojem{PPI} jsou pixely obrazu na palec, \pojem{DPI} body, které na palec natiskne tiskárna \zdroj{L30}{27}. Jeden barevný pixel tiskárna skládá z mnoha bodů, proto je její DPI vyšší než PPI obrázku.
+
+U skeneru je správně PPI, protože zaznamenává pixely \zdroj{P21}{50}. V obchodech se přesto často píše DPI.}
+
+\otazka{Proč se obrázky komprimují a jaký je rozdíl mezi ztrátovou a bezeztrátovou kompresí?}{Aby se \pojem{zmenšil objem ukládaných dat} \zdroj{P21}{45}.
+\begin{itemize}
+  \item \pojem{Ztrátová}: vypustí méně důležité informace a zmenší data na zlomek. Původní obraz už nejde obnovit \zdroj{P21}{45}. Příklad je JPEG.
+  \item \pojem{Bezeztrátová}: data jen zapíše úsporněji, takže po rozbalení jsou úplně stejná. Příklad je PNG. Nejjednodušší metoda RLE místo stovky bílých pixelů za sebou zapíše „100× bílá“ \dopl.
+\end{itemize}
+Bezeztrátová proto hodně zmenší text na bílém papíře, ale fotografii málo, protože v ní se stejné pixely skoro neopakují.}
+
+\otazka{Co je JPEG a na co se hodí?}{\pojem{Standardní metoda ztrátové komprese} pro obrázky v dostatečné kvalitě. Hodí se na fotografie, nehodí se na perokresbu, ikony a text \zdroj{P21}{46}.
+
+Důvod: vypouští to, co oko skoro nevidí, tedy drobné detaily a jemné rozdíly barev. Na fotce to nevadí, ale ostrou hranu písmene takhle zjednodušit nejde a vzniknou kolem ní šmouhy.
+
+Když se obrázek opakovaně upraví a uloží, kvalita se pokaždé zhorší, protože každé uložení znovu něco vypustí. Originál se proto ukládá bezeztrátově \dopl.}
+
+\otazka{Srovnej formáty JPEG, PNG, BMP a TIFF.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lp{0.2\linewidth}LL@{}}
+\toprule
+\textbf{formát} & \textbf{komprese} & \textbf{čím se vyznačuje} & \textbf{na co se hodí} \\
+\midrule
+JPEG & ztrátová & malé soubory & fotografie \\
+PNG & bezeztrátová & umí průhlednost, náhrada za GIF, ale bez animace & grafika, text, snímky obrazovky \\
+BMP & většinou žádná & ukládá pixel po pixelu, jednoduchý, velké soubory & jednoduché ukládání \\
+TIFF & bezeztrátová & neoficiální standard pro snímky k tisku & tisk a archiv \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Podle \zdroj{P21}{46--49}. Naskenované dokumenty se dnes nejčastěji ukládají do \pojem{PDF}, uvnitř kterého je obrázek a případně i rozpoznaný text \dopl.}
+
+\otazka{Co je OCR?}{„Optical Character Recognition“ \zdroj{P21}{51}, \pojem{optické rozpoznávání znaků}. Program převede text zachycený jako obrázek do textového souboru \zdroj{P21}{2}, takže ho jde upravovat, kopírovat a prohledávat.
+
+Není to hardware. Skener dodá jen obrázek, rozpoznání dělá program, například ABBYY FineReader nebo OmniPage \zdroj{P21}{57}.}
+
+\Needspace*{18\baselineskip}
+\otazka{Jak OCR rozpozná text?}{\begin{enumerate}
+  \item \pojem{Rozbor stránky}: najde bílá místa a podle nich určí odstavce, sloupce, nadpisy a obrázky \zdroj{P21}{51}.
+  \item \pojem{Srovnání se vzory}: každý znak porovná bod po bodu se vzory v paměti \zdroj{P21}{52}.
+  \item \pojem{Extrakce rysů}: nerozpoznané znaky prozkoumá důkladněji a pomaleji \zdroj{P21}{53}.
+  \item \pojem{Kontrola pravopisu}: některé programy opraví typické chyby \zdroj{P21}{53}.
+  \item \pojem{Zbytek nechá na člověku}: buď znak nahradí zástupným, třeba \texttt{\#}, nebo ukáže zvětšený výřez a požádá o správnou klávesu \zdroj{P21}{54}.
+\end{enumerate}
+Horší jsou znaky rozpoznané špatně, protože na ty program neupozorní. Typicky si splete O a 0 \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/ocr-bitmapa}\caption{písmeno jako bitová mapa}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/ocr-vzory}\caption{srovnání se vzory}
+  \end{subfigure}
+  \caption{(a) Skener vidí jen jedničky a nuly, ne písmeno A. (b) Program hledá mezi uloženými vzory ten nejpodobnější. \textcolor{citace}{\zdroj{P21}{55}}}
+\end{figure}
+
+\otazka{Co je extrakce rysů a proč nestačí vzory?}{Hledání \pojem{typických tvarů znaku}, třeba že A tvoří dvě šikmé čáry a jedna vodorovná \dopl. Vzory fungují jen pro písma, která program zná, a jediná skvrna srovnání bod po bodu pokazí.
+
+Extrakce je náročnější, ale program si z nových znaků vytváří pracovní abecedu, takže se rozpoznávání postupně zrychluje \zdroj{P21}{53}.}

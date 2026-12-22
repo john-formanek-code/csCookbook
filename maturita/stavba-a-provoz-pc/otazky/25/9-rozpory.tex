@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji k otázce 25
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:25-rozpory}
+
+U zkoušky používej terminologii vyučujícího. Tabulka ukazuje, kde se na ni může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Internet Gateway je totéž co proxy server a pracuje na transportní až aplikační vrstvě \zdroj{P25}{33} & Jinde je proxy jen na 7.~vrstvě \zdroj{L8}{76}. Brána je širší pojem: kromě proxy obsahuje i filtrování podle portů, a proto začíná už na 4.~vrstvě. \\
+HTTPS je HTTP přes TLS/SSL \zdroj{P25}{92} & SSL je starší předchůdce TLS a dnes se už nepoužívá \zdroj{W606}{}. Název se drží ze zvyku, třeba ve spojení SSL certifikát. \\
+NAT omezuje přístup do vnitřní sítě \zdroj{L8}{51} & Stejný dokument i poznámky studenta říkají, že NAT ochranou není \zdroj{L8}{77}\zdrojo{W20}{POS 8}. Omezení je vedlejší účinek, ne účel. \\
+Proti DDoS se nedá skoro bránit \zdrojo{W20}{POS 8} & Úplná obrana opravdu není, ale dopad snižuje filtrování u poskytovatele \zdroj{W616}{}. \\
+\end{longtable}}

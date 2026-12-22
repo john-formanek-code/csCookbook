@@ -1,0 +1,39 @@
+% Praktické úlohy k otázce~15
+\section{Praktické úlohy}\label{sec:15-postupy}
+
+\otazka{V jakém pořadí uděláš celé školní cvičení od prázdného počítače?}{\begin{enumerate}
+  \item Vytvořit virtuální server a nainstalovat Windows Server 2022.
+  \item Pevná adresa 100\,+\,x, název \pojem{DC-příjmení}, bod obnovy.
+  \item Role AD DS a DNS, povýšení na řadič, doména \pojem{příjmení.cz}.
+  \item Zpětná zóna, záznam PTR, kontrola \texttt{nslookup}.
+  \item Skupina \pojem{IT4B} a dva uživatelé.
+  \item Vytvořit virtuálního klienta: adresa 200\,+\,x, název W10-příjmení, \pojem{DNS na server}.
+  \item Připojit do domény, restartovat a \pojem{přihlásit se doménovým uživatelem}.
+\end{enumerate}
+Pořadí je podle \zdrojo{P26}{cvičení 12, 13}. Nejčastěji se zapomíná na přejmenování před povýšením a na DNS u klienta.}
+
+\otazka{Počítač hlásí, že doménu nelze kontaktovat. Jak postupuješ?}{Od nejjednoduššího ke složitějšímu, v každém kroku jeden příkaz \dopl:
+\begin{enumerate}
+  \item \texttt{ipconfig /all}: je adresa ve stejné síti a \pojem{DNS server je řadič}? Tady bývá chyba nejčastěji.
+  \item \texttt{ping 192.168.218.105}: funguje spojení? Když ne, řeší se kabel, síť virtuálního počítače nebo adresa.
+  \item \texttt{nslookup bilek.cz}: zná DNS doménu? Když ne, chyba je v zóně nebo se ptáš jiného serveru.
+  \item Je zadané \pojem{celé jméno} bilek.cz a sedí čas?
+\end{enumerate}
+Po opravě DNS se vymaže paměť příkazem \texttt{ipconfig /flushdns}, aby si klient nepamatoval starou odpověď.}
+
+\otazka{Ping na adresu řadiče funguje, na jméno ne. Co to znamená?}{Že \pojem{síť je v pořádku a chyba je v DNS}. Ping na adresu DNS vůbec nepotřebuje, ping na jméno ho musí nejdřív přeložit.
+
+Možné příčiny: klient má nastavený jiný DNS server, na řadiči neběží služba DNS, nebo v zóně chybí záznam A \dopl.}
+
+\otazka{Navrhni doménu pro učebnu s 15 počítači a dvěma skupinami žáků.}{\begin{itemize}
+  \item \pojem{Doména}: jedna, například \texttt{skola.cz}, jeden les. Víc domén by jen přidalo práci.
+  \item \pojem{Řadiče}: dva s DNS, aby výpadek jednoho nezastavil výuku.
+  \item \pojem{OU}: Učitelé, Žáci a Počítače.
+  \item \pojem{Skupiny}: IT4A, IT4B, Ucitele, na ně oprávnění ke složkám.
+  \item \pojem{GPO}: na Žáky zákaz ovládacích panelů, na Počítače nastavení firewallu, na doménu pravidla hesel.
+\end{itemize}
+OU tedy určí, \emph{jaké zásady} žák dostane, skupina určí, \emph{kam smí} \dopl.}
+
+\otazka{GPO na doméně zakazuje ovládací panely, GPO na OU Učitelé je povoluje. Co platí pro učitele?}{Ovládací panely budou \pojem{povolené}. Pořadí je místní, lokalita, doména, OU a při rozporu platí poslední \zdroj{W403}{}. Pro žáky v jiné OU platí zákaz z domény.
+
+Kdyby GPO na OU tohle nastavení vůbec neřešilo, nebylo by co přepsat a zákaz by platil i pro učitele.}

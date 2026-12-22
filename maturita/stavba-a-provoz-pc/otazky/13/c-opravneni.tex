@@ -1,0 +1,190 @@
+% Podotázka c: Skupiny, uživatelé, oprávnění podrobně, vytvoření uživatele
+\section{Uživatelé, skupiny a oprávnění}\label{sec:13-opravneni}
+
+\otazka{Proč má Linux uživatele a k čemu je potřebuje?}{Aby bylo jasné, \pojem{kdo co smí}. Každý program běží pod určitým uživatelem a každý soubor nějakému uživateli patří \zdrojo{W19}{ot.~13, s.~3}. Jádro při každém přístupu porovná, kdo žádá a komu soubor patří.
+
+Uživatelem není jen člověk. Vlastní účet mají i služby, například webový server. Když ho někdo napadne, útočník získá jen práva tohoto účtu, ne celého počítače.}
+
+\otazka{Co je UID a jaké druhy uživatelů podle něj rozlišujeme?}{\pojem{UID (User ID) je číslo uživatele} \zdrojo{W19}{ot.~13, s.~3}. Systém pracuje s ním, jméno je jen pro lidi.
+\begin{itemize}
+  \item \pojem{0} má root, správce;
+  \item \pojem{od 1000} jsou běžní uživatelé \zdroj{W323}{};
+  \item čísla mezi tím patří systémovým účtům, pod kterými běží služby.
+\end{itemize}}
+
+\otazka{Kdo je root a proč se pod ním nemá běžně pracovat?}{\pojem{Privilegovaný uživatel, superuživatel} \zdroj{P25}{44}. Kontrola práv se na něj nevztahuje, takže může přečíst, změnit i smazat cokoli.
+
+Důvody, proč pod ním nepracovat \zdroj{W315}{}:
+\begin{itemize}
+  \item překlep může nenávratně poškodit systém;
+  \item škodlivý program spuštěný pod rootem získá neomezená práva.
+\end{itemize}
+Pod běžným uživatelem škoda zůstane v jeho domovském adresáři.}
+
+\otazka{Co je sudo a čím se liší od su?}{\pojem{sudo provede jeden příkaz s právy superuživatele} („superuser do, proveď jako superuživatel“). Je to běžná alternativa k přihlášení jako root \zdroj{P25}{44}. Příklad: \texttt{sudo apt update}. Příkaz \texttt{su petr} naopak přepne na jiného uživatele, chce \emph{jeho} heslo a platí, dokud nezadáš \texttt{exit} \zdrojo{W19}{ot.~13, s.~3}.
+
+Proč je sudo bezpečnější: zadáváš vlastní heslo, takže heslo správce nemusí nikdo další znát, a práva platí jen pro jeden příkaz. Sudo nesmí používat každý, uživatel k tomu musí mít povolení, obvykle členstvím ve skupině \texttt{sudo} \dopl.}
+
+\obr[0.62\textwidth]{13/sudo}{Nastavení adresy bez sudo skončí hlášením Operation not permitted, se sudo projde bez chyby.}{\zdroj{P25}{44}}
+
+\otazka{Co je skupina a jaký je rozdíl mezi primární a doplňkovou?}{Skupina \pojem{sdružuje uživatele, kterým se práva přidělují společně}. Uživatel může být ve více skupinách, ale jednu má vždy nastavenou jako základní \zdrojo{W19}{ot.~13, s.~3}.
+\begin{itemize}
+  \item \pojem{Primární} (základní): dostane ji každý nový soubor, který uživatel vytvoří. Její číslo GID je v \texttt{/etc/passwd}.
+  \item \pojem{Doplňková}: přidává další práva, například skupina \texttt{sudo}.
+\end{itemize}
+Členství ukáže příkaz \texttt{id} nebo \texttt{groups}.}
+
+\otazka{Co je v souborech /etc/passwd a /etc/group?}{V \texttt{/etc/passwd} je \pojem{seznam uživatelů}, jeden na řádek. Údaje odděluje dvojtečka \zdroj{L40}{}\zdroj{W324}{}. Příklad: \texttt{pepik:x:1001:1001:Josef Novák:/home/pepik:/bin/bash}
+\begin{itemize}
+  \item \texttt{pepik}: přihlašovací jméno;
+  \item \texttt{x}: heslo tu není, je v \texttt{/etc/shadow};
+  \item \texttt{1001:1001}: UID a číslo primární skupiny;
+  \item \texttt{Josef Novák}: popis uživatele;
+  \item \texttt{/home/pepik}: domovský adresář;
+  \item \texttt{/bin/bash}: shell, který se spustí po přihlášení.
+\end{itemize}
+V \texttt{/etc/group} je \pojem{seznam skupin a jejich členů}, třeba \texttt{ucitele:x:1005:jana,petr}.}
+
+\otazka{Proč nejsou hesla v /etc/passwd, když se tak jmenuje?}{Protože \texttt{/etc/passwd} \pojem{musí umět přečíst každý}. Programy z něj převádějí UID na jméno, třeba \texttt{ls -l}. Hesla se proto přesunula do \texttt{/etc/shadow}, který přečte jen správce \zdroj{W324}{}.
+
+Ani tam není samotné heslo, ale jeho \pojem{hash}, tedy otisk, ze kterého se heslo nedá spočítat zpět. Při přihlášení se ze zadaného hesla spočítá nový otisk a porovná se s uloženým. Kdyby se k souboru dostal útočník, mohl by hesla zkoušet hádat, proto je i tak chráněný.}
+
+\otazka{Jak vytvoříš nového uživatele?}{\begin{enumerate}
+  \item \texttt{sudo useradd -m -s /bin/bash jana} vytvoří účet;
+  \item \texttt{sudo passwd jana} nastaví heslo;
+  \item \texttt{sudo usermod -aG ucitele jana} ji přidá do skupiny;
+  \item \texttt{id jana} ověří výsledek.
+\end{enumerate}
+Přepínač \pojem{-m} vytvoří domovský adresář \zdrojo{W20}{OS 5}, \texttt{-s} určí shell \zdroj{L40}{}. Bez \texttt{-m} by účet vznikl, ale uživatelka by obvykle neměla kam ukládat soubory a nastavení \zdroj{W321}{}. Dokud nemá heslo, nepřihlásí se.}
+
+\otazka{Co se při vytvoření uživatele v systému změní?}{Přibude \pojem{řádek v /etc/passwd} a v \texttt{/etc/shadow}, obvykle vznikne \pojem{stejnojmenná skupina} v \texttt{/etc/group} a adresář v \texttt{/home}. Do něj se zkopíruje výchozí nastavení a jeho vlastníkem se stane nový uživatel \zdroj{L40}{}\zdroj{W321}{}.
+
+Účet jde vytvořit i ručně úpravou těchto souborů, příkaz jen všechno udělá najednou a bez chyb.}
+
+\otazka{Jaký je rozdíl mezi useradd a adduser?}{\pojem{useradd} je základní příkaz ve všech distribucích, údaje se zadávají přepínači a na nic se neptá. \pojem{adduser} je v Debianu a Ubuntu a je interaktivní: sám založí domovský adresář a zeptá se na heslo i jméno \zdroj{L40}{}.
+
+Do skriptu se proto hodí \texttt{useradd}, pro ruční práci \texttt{adduser}.}
+
+\otazka{Jak vytvoříš skupinu a přidáš do ní uživatele?}{\texttt{sudo groupadd ucitele} vytvoří skupinu a \texttt{sudo usermod -aG ucitele jana} do ní přidá uživatelku \zdrojo{W20}{OS 5}. Skupinu smaže \texttt{groupdel}.
+
+Přepínač \texttt{-G} znamená doplňkové skupiny a \texttt{-a} (append) přidat. \pojem{Bez -a se seznam skupin přepíše}, takže uživatel vypadne ze všech, které v příkazu nejsou \zdroj{W322}{}. Takhle si správce snadno sebere vlastní členství ve skupině \texttt{sudo}. Nové členství platí až po dalším přihlášení.}
+
+\otazka{Jak uživatele zablokuješ a jak smažeš?}{\begin{itemize}
+  \item \texttt{sudo usermod -L jana} \pojem{zamkne heslo}, takže se jím uživatelka nepřihlásí. Odemkne se přepínačem \texttt{-U} \zdroj{W322}{}.
+  \item \texttt{sudo userdel jana} \pojem{smaže účet}, ale soubory nechá. S přepínačem \texttt{-r} smaže i domovský adresář \zdroj{W335}{}.
+\end{itemize}
+U zaměstnance, který odchází, se účet nejdřív zamkne a maže se, až když jsou jeho data předaná.}
+
+\otazka{Pro koho se v Linuxu nastavují práva?}{„Pro každý soubor a adresář se ukládají práva UGO“ \zdroj{P10}{47}:
+\begin{itemize}
+  \item \pojem{u} (user): vlastník souboru;
+  \item \pojem{g} (group): skupina souboru;
+  \item \pojem{o} (other): všichni ostatní.
+\end{itemize}
+Zkratka \texttt{a} (all) znamená všechny tři najednou. Pozor, \texttt{o} není owner, tedy vlastník.}
+
+\otazka{Co znamenají práva r, w, x u souboru a u adresáře?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{právo} & \textbf{soubor} & \textbf{adresář} \\
+\midrule
+\texttt{r} (read) & číst obsah & vypsat názvy položek \\
+\texttt{w} (write) & měnit obsah & vytvářet, mazat a přejmenovávat položky \\
+\texttt{x} (execute) & spustit jako program & vstoupit a dostat se k položkám uvnitř \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Podle \zdroj{L14}{1} a \zdrojo{W19}{ot.~17, s.~4}. Pomůže představa, že adresář je seznam jmen: \texttt{r} seznam čte, \texttt{w} do něj připisuje a škrtá a \texttt{x} dovolí projít dovnitř.}
+
+\otazka{Jak přečteš řádek z výpisu ls -l?}{Prvních deset znaků je \pojem{typ a tři trojice práv} \zdroj{L40}{}. Kde je pomlčka, právo chybí. Příklad: \texttt{-rwxr-x--- 1 jana ucitele 512 Dec 22 10:15 zaloha.sh}. Vlastnice jana smí vše, skupina ucitele číst a spouštět, ostatní nic. Dál je ve výpisu velikost, čas změny a název.
+
+První znak je typ: \texttt{-} obyčejný soubor, \texttt{d} adresář (directory), \texttt{l} symbolický odkaz, \texttt{b} a \texttt{c} zařízení \zdrojo{W19}{ot.~17, s.~4}. Je na tom vidět zásada, že v Linuxu se skoro se vším pracuje jako se souborem, i se zařízením.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.62cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \i/\z in {0/-,1/r,2/w,3/x,4/r,5/-,6/x,7/-,8/-,9/-}
+    \draw[black!55] (\i,0) rectangle ++(1,0.62) node[midway,font=\normalsize\ttfamily,black] {\z};
+  \foreach \a in {1,4,7} \draw[akcent,very thick] (\a,0) rectangle ++(3,0.62);
+  \node[align=center] at (0.5,1.0) {typ};
+  \node at (2.5,1.0) {vlastník (u)}; \node at (5.5,1.0) {skupina (g)}; \node at (8.5,1.0) {ostatní (o)};
+  \foreach \x/\t/\v in {2.5/{4 + 2 + 1}/7,5.5/{4 + 0 + 1}/5,8.5/{0 + 0 + 0}/0}
+    {\node at (\x,-0.35) {\t}; \node[font=\normalsize\bfseries\sffamily,akcent] at (\x,-0.85) {\v};}
+\end{tikzpicture}
+\caption{Zápis -rwxr-x-{}-{}- je číselně 750. První znak je typ souboru a do čísla se nepočítá. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Vlastník patří i do skupiny souboru. Které právo se na něj použije?}{\pojem{Jen práva vlastníka.} Systém hledá první kategorii, která sedí, v pořadí vlastník, skupina, ostatní, a další už nezkoumá \zdroj{W329}{}. Práva se nesčítají.
+
+Důsledek je překvapivý: u souboru s právy \texttt{-{}-{}-{}-rwxrwx} vlastník obsah nepřečte, i když všichni ostatní ano. Může si ale práva změnit, protože je vlastník. V NTFS se naopak oprávnění ze skupin sčítají \zdrojo{VP3}{odd.~Slučování oprávnění}.}
+
+\otazka{Adresář má právo r, ale ne x. Co v něm uživatel může?}{\pojem{Jen vypsat názvy souborů.} Obsah souborů nepřečte ani do adresáře nevstoupí, dostane hlášení \texttt{Permission denied}.
+
+Opačně, s \texttt{x} bez \texttt{r}, názvy nevypíše, ale soubor, jehož jméno zná, otevře. Proto se u adresářů obě práva téměř vždy dávají společně, tedy 5 nebo 7. Právo \texttt{x} je potřeba na každém adresáři po cestě k souboru \zdroj{W329}{}.}
+
+\otazka{Soubor má práva jen pro čtení. Může ho uživatel přesto smazat?}{\pojem{Ano, když má právo w a x k adresáři}, ve kterém soubor leží. Smazat soubor znamená škrtnout jeho jméno v adresáři, takže se mění adresář, ne obsah souboru.
+
+Platí to i naopak: k souboru můžeš mít všechna práva, ale když nesmíš zapisovat do adresáře, nesmažeš ho \dopl.}
+
+\otazka{Jak funguje číselný zápis práv?}{Každé právo má \pojem{hodnotu: r = 4, w = 2, x = 1}. V každé trojici se hodnoty sečtou, takže vyjdou tři číslice: vlastník, skupina, ostatní \zdroj{L14}{1}.
+
+\begin{center}\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{číslo} & \textbf{znaky} & \textbf{dvojkově} & \textbf{význam} \\
+\midrule
+7 & \texttt{rwx} & 111 & všechno \\
+6 & \texttt{rw-} & 110 & čtení a zápis \\
+5 & \texttt{r-x} & 101 & čtení a spuštění \\
+4 & \texttt{r-{}-} & 100 & jen čtení \\
+0 & \texttt{-{}-{}-} & 000 & nic \\
+\bottomrule
+\end{tabular}
+\end{center}
+Každý součet je \pojem{jednoznačný}: 5 může vzniknout jen jako 4 + 1. Hodnoty 4, 2, 1 jsou totiž váhy tří bitů ve dvojkové soustavě. Tři bity mají osm možností, proto stačí na každou trojici jedna \pojem{osmičková} číslice 0 až 7 \dopl.}
+
+\otazka{Jak se používá chmod?}{\pojem{chmod (change mode) mění práva}, a to dvěma způsoby \zdrojo{W19}{ot.~17, s.~4--5}:
+\begin{itemize}
+  \item \pojem{Číselně}: \texttt{chmod 755 skript.sh} nastaví všechna práva naráz.
+  \item \pojem{Symbolicky}: komu (\texttt{u g o a}), co udělat (\texttt{+} přidat, \texttt{-} odebrat, \texttt{=} nastavit přesně) a jaké právo. Příklady: \texttt{chmod u+x soubor}, \texttt{chmod go-w soubor}, \texttt{chmod u=rwx,g=rw,o=r soubor}.
+\end{itemize}
+Přepínač \texttt{-R} změní i všechno uvnitř adresáře. Číselný zápis se hodí, když chceš přesný výsledek, symbolický, když měníš jen jedno právo a ostatní mají zůstat. Práva smí měnit vlastník a root.}
+
+\otazka{Kterým příkazem zajistíš, aby soubor skript.sh mohl spustit jen vlastník?}{Ve školním testu je správně \texttt{chmod 764 skript.sh} \zdrojo{P27}{úloha 33}. Vlastník má 7, tedy i spuštění, skupina 6 (čtení a zápis) a ostatní 4 (jen čtení).
+
+Zbylé možnosti nevyhoví: 777 spuštění dovolí všem, 647 vlastníkovi ne, ale ostatním ano, a 674 dovolí spuštění skupině. Rychlá kontrola: \pojem{právo x znamená liché číslo}. V praxi by se častěji použilo 744 nebo 700, aby skupina nemohla skript měnit.}
+
+\otazka{Která práva jsou obvyklá a kde?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{číslo} & \textbf{znaky} & \textbf{použití} \\
+\midrule
+644 & \texttt{rw-r-{}-r-{}-} & běžný soubor, ostatní jen čtou \\
+600 & \texttt{rw-{}-{}-{}-{}-{}-{}-} & soukromý soubor, například klíč SSH \\
+755 & \texttt{rwxr-xr-x} & program, skript nebo veřejný adresář \\
+700 & \texttt{rwx-{}-{}-{}-{}-{}-} & soukromý adresář \\
+770 & \texttt{rwxrwx-{}-{}-} & adresář, který sdílí skupina \\
+777 & \texttt{rwxrwxrwx} & všichni smějí všechno, vyhnout se mu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Výběr je doplněný \dopl. Zásada zní: dát jen tolik práv, kolik je potřeba. Příkaz \texttt{chmod 777} sice odstraní chybu Permission denied, ale soubor pak může změnit kdokoli, i napadená služba.}
+
+\otazka{Jak změníš vlastníka a skupinu souboru?}{Příkazem \pojem{chown} (change owner) \zdrojo{W19}{ot.~17, s.~5}:
+\begin{itemize}
+  \item \texttt{sudo chown petr soubor.txt} změní vlastníka;
+  \item \texttt{sudo chown petr:ucitele soubor.txt} vlastníka i skupinu;
+  \item \texttt{chgrp ucitele soubor.txt} jen skupinu.
+\end{itemize}
+Vlastníka smí změnit jen root. Kdyby to mohl každý, dal by se vlastní soubor podstrčit někomu jinému. Skupinu může změnit i vlastník, ale jen na takovou, jejímž je členem \dopl.}
+
+\otazka{Jaká práva dostane nový soubor, když nic nenastavíš?}{Obvykle \pojem{644, nový adresář 755}. Vlastník tedy soubor čte i mění, ostatní ho jen čtou. Rozhoduje o tom \texttt{umask}, maska, která novým souborům některá práva odebere, běžně zápis skupině a ostatním \zdroj{W327}{}.
+
+Obyčejný soubor nikdy nevznikne spustitelný. Právo \texttt{x} se musí přidat ručně příkazem \texttt{chmod}, a to chrání před nechtěným spuštěním.}
+
+\otazka{K čemu jsou zvláštní práva SUID, SGID a sticky bit?}{Řeší situace, \pojem{na které obyčejné rwx nestačí} \zdroj{L14}{1}\zdroj{W326}{}:
+\begin{itemize}
+  \item \pojem{SUID} u programu: běží s právy svého vlastníka, ne toho, kdo ho spustil. Díky tomu si běžný uživatel příkazem \texttt{passwd} změní heslo, i když sám do \texttt{/etc/shadow} zapisovat nesmí.
+  \item \pojem{SGID} u adresáře: nové soubory v něm dostanou jeho skupinu, ne primární skupinu autora. Hodí se na složku, kterou sdílí tým.
+  \item \pojem{Sticky bit} u adresáře: soubor smí smazat jen jeho vlastník, vlastník adresáře nebo root. Má ho \texttt{/tmp}. Zapisovat tam musí všichni, a bez něj by si proto mohli navzájem mazat soubory.
+\end{itemize}
+Ve výpisu je poznáš podle písmene \texttt{s} nebo \texttt{t} na místě \texttt{x}, například \texttt{/tmp} má \texttt{drwxrwxrwt}.}

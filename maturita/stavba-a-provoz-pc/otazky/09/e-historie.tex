@@ -1,0 +1,120 @@
+% Podotázka e: Historie OS
+\section{Historie operačních systémů}\label{sec:09-historie}
+
+\otazka{Jakými etapami operační systémy prošly a proč?}{Každá etapa \pojem{řešila problém té předchozí}. Když si pamatuješ problém, pořadí si odvodíš:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L l@{}}
+\toprule
+\textbf{etapa} & \textbf{co vadilo předtím} & \textbf{co přinesla} & \textbf{kdy a příklad} \\
+\midrule
+dávkové zpracování & drahý počítač mezi úlohami stál & systém sám spouští jednu úlohu za druhou & 50. léta \\
+sdílení času & uživatel čekal na výsledek a nemohl zasáhnout & víc lidí pracuje s jedním počítačem najednou & 60. léta, Unix 1969 \\
+osobní počítače & velký počítač byl jen pro firmy a školy & malý a jednoduchý systém pro jednoho člověka & MS-DOS 1981 \\
+grafické rozhraní & příkazy se musely znát zpaměti & okna, ikony a myš & Macintosh 1984, Windows 1985 \\
+ochrana a sítě & pád programu shodil celý počítač, počítače se začaly propojovat & oddělené programy, účty a práva & Linux 1991, Windows NT 1993 \\
+mobilní systémy & počítač nešlo mít stále u sebe & ovládání dotykem, oddělené aplikace & iPhone 2007, Android 2008 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Souhrn podle \zdrojo{VP3}{odd.~2.3}, \zdroj{P02}{8, 65, 73}, \zdroj{W206}{}, vysvětlení \dopl.}
+
+\otazka{Jak se pracovalo s počítači, když ještě neměly operační systém?}{\pojem{Obsluha pouštěla jeden program po druhém ručně.} Program a data se četly z děrných štítků a pásek \zdroj{P02}{8}, u počítače ENIAC se program původně měnil přepojováním a i po vylepšení trvala změna několik hodin \zdroj{P02}{13}.
+
+Každý program si hardware ovládal sám. Mezi úlohami drahý počítač stál, a právě kvůli tomu operační systémy vznikly.}
+
+\otazka{Co je dávkové zpracování?}{Úlohy se připraví předem do \pojem{dávky} a systém je zpracuje jednu za druhou bez zásahu člověka. Tak pracovaly první operační systémy v 50. letech \zdroj{L1}{43}. Řídily spouštění programů a dávaly jim společné podprogramy pro vstup a výstup, což dělá každý systém dodnes \zdroj{W205}{}.
+
+Procesor se využil lépe, ale s programem nešlo za běhu komunikovat. Uživatel odevzdal štítky a výsledek dostal za několik hodin. V malém to známe i dnes: dávkový soubor \texttt{.bat} je seznam příkazů, které se provedou za sebou \dopl.}
+
+\otazka{Co přineslo sdílení času?}{\pojem{Víc lidí mohlo pracovat s jedním počítačem současně}, každý u svého terminálu. Procesor mezi nimi rychle přepínal, takže každý měl dojem, že má počítač pro sebe. Rozšířilo se v 60. letech \zdroj{W206}{}.
+
+Tady vznikl víceúlohový a víceuživatelský systém, a s ním i potřeba chránit data jednoho uživatele před druhým \dopl.}
+
+\otazka{Co je Unix a proč je důležitý?}{\pojem{Víceúlohový a víceuživatelský systém z roku 1969.} Brzy byl přepsaný do jazyka C, a proto ho šlo na rozdíl od starších systémů přenést na různé počítače \zdroj{W214}{}.
+
+Z jeho myšlenek vychází Linux \zdrojo{VP3}{odd.~2.3} i dnešní macOS: stromová struktura adresářů nebo práva pro vlastníka, skupinu a ostatní \dopl.}
+
+\otazka{Co je MS-DOS?}{\pojem{Diskový operační systém Microsoftu z roku 1981 pro počítač IBM PC.} Je textový a může v něm běžet jen jeden program \zdrojo{VP3}{odd.~2.3}.
+\begin{itemize}
+  \item Každý program se ovládal jinak a pro práci se soubory vznikly nadstavby, například Norton Commander \zdrojo{VP3}{odd.~2.3}.
+  \item Většinu vstupů a výstupů prováděl přes BIOS \zdroj{P04}{27}.
+  \item Pomohl obecnému rozšíření osobních počítačů \zdrojo{VP3}{odd.~2.3}.
+\end{itemize}
+Jednoduchost byla tehdy výhoda. Počítač měl málo paměti a jednoho uživatele, takže ochranu ani střídání programů nepotřeboval \dopl.}
+
+\otazka{Kdy se objevilo grafické uživatelské rozhraní a co změnilo?}{Podle školních zápisků \pojem{poprvé na počítačích Apple v roce 1984}, tedy na Macintoshi. Microsoft měl použitelnou nadstavbu až s Windows 3.1 v roce 1992 \zdrojo{VP3}{odd.~2.3}.
+
+Uživatel už nemusel znát příkazy, stačilo ukázat myší na ikonu. Počítač tak začali používat i lidé, kteří o něm nic nevěděli. Programy navíc dostaly jednotné ovládání, protože okna a nabídky kreslí systém \dopl.}
+
+\otazka{Jaký je rozdíl mezi Windows postavenými na DOSu a řadou NT?}{V \pojem{základu, na kterém stojí}. První Windows z roku 1985 byly jen nadstavba MS-DOS: nejdřív se spustil DOS a v něm teprve Windows jako program. Neměly plochu a okna se nemohla překrývat \zdroj{P02}{73}. Pro firmy vznikla v roce 1993 řada NT s vlastním jádrem.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{řada na základě DOSu} & \textbf{řada NT} \\
+\midrule
+základ & MS-DOS & vlastní nové jádro \\
+stabilita & chyba programu často shodila celý systém & programy oddělené od jádra i od sebe \\
+účty a práva k souborům & v zásadě ne & ano \\
+pro koho & domácnosti & firmy, od XP všichni \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Obě řady \pojem{spojil až Windows XP} v roce 2001, který dal stabilní jádro NT i domácím uživatelům \zdrojo{VP3}{odd.~2.3}\zdroj{W203}{}. Stojí na něm všechny další Windows i Windows Server.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>=Stealth,
+  v/.style={draw=akcent,rounded corners=2pt,minimum height=0.7cm,minimum width=0.85cm,align=center,inner sep=2pt},
+  d/.style={v,fill=akcent!7}, n/.style={v,fill=akcent!24}]
+  \node[left,align=right] at (-0.8,1.3) {na DOSu};
+  \node[left,align=right] at (-0.8,0) {řada NT};
+  \node[d] (a) at (0,1.3) {1.0};
+  \node[d] (b) at (1.6,1.3) {3.1};
+  \node[d] (c) at (3.2,1.3) {95};
+  \node[d] (e) at (4.8,1.3) {98};
+  \node[d] (f) at (6.4,1.3) {ME};
+  \node[n] (g) at (1.6,0) {NT 3.1};
+  \node[n] (h) at (3.2,0) {NT 4.0};
+  \node[n] (i) at (4.8,0) {2000};
+  \node[n] (j) at (7.4,0) {XP};
+  \node[n] (k) at (8.75,0) {Vista};
+  \node[n] (l) at (9.95,0) {7};
+  \node[n] (m) at (11.15,0) {8};
+  \node[n] (o) at (12.35,0) {10};
+  \node[n] (p) at (13.55,0) {11};
+  \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(e); \draw[->] (e)--(f);
+  \draw[->] (g)--(h); \draw[->] (h)--(i); \draw[->] (i)--(j); \draw[->] (j)--(k); \draw[->] (k)--(l); \draw[->] (l)--(m); \draw[->] (m)--(o); \draw[->] (o)--(p);
+  \draw[->,dashed] (f.east) -| (j.north);
+\end{tikzpicture}
+\caption{Dvě řady Windows. Windows XP nahradil obě, dál pokračuje jen NT. \zdrojo{VP3}{odd.~2.3}\zdroj{W203}{}}
+\end{figure}
+
+\otazka{Co přinesly nejdůležitější verze Windows?}{Roky jsou ze školních zápisků \zdrojo{VP3}{odd.~2.3}. Důležitější než přesný rok je pořadí a novinka:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{verze} & \textbf{rok} & \textbf{čím je důležitá} \\
+\midrule
+Windows 1.0 & 1985 & první grafická nadstavba DOSu \\
+Windows 3.1 & 1992 & první opravdu použitelná nadstavba, verze for Workgroups přidala podporu sítě \\
+Windows NT 3.1 & 1993 & nové jádro, verze pro pracovní stanice a servery \\
+Windows 95 & 1995 & výrazná změna grafického rozhraní, Plug and Play: systém zařízení sám rozpozná \\
+Windows XP & 2001 & jádro NT i pro domácnosti, konec řady na DOSu \\
+Windows 11 & 2021 & dnešní verze, jen 64bitová \zdroj{W3}{} \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jak vznikl Linux a kde se dnes používá?}{Spojením dvou částí \zdrojo{VP3}{odd.~2.3}: \pojem{jádra}, které v roce 1991 zveřejnil Linus Torvalds, a \pojem{nástrojů projektu GNU}, který založil Richard Stallman. Proto se přesně říká GNU/Linux. Vychází z Unixu, ale nemá s ním ani řádek společného zdrojového kódu.
+
+Rozšířil se díky tomu, že je zdarma a s otevřeným kódem: kdokoli ho může přizpůsobit svému zařízení. Běží proto na serverech, v routerech a chytrých televizích a na jeho jádru stojí i Android \dopl.}
+
+\otazka{Co změnily sítě a mobilní telefony?}{\pojem{Sítě} donutily systém počítat s cizími lidmi. Windows for Workgroups přidaly síť mezi rovnocennými počítači a Windows NT už měly zvláštní verzi pro servery \zdrojo{VP3}{odd.~2.3}. Jakmile je počítač v síti, potřebuje účty, práva a pravidelné opravy chyb \dopl.
+
+\pojem{Mobilní telefony} přinesly ovládání dotykem a šetření baterie. Ochrana je přísnější než na počítači: každá aplikace je oddělená a o přístup ke kameře nebo poloze se musí zeptat. Nejrozšířenější jsou Android a iOS \dopl.}
+
+\otazka{Jak souvisí vývoj systémů s vývojem procesorů?}{\pojem{Procesor je obvykle napřed a systém jeho možnosti využije až později.} Prezentace to ukazuje na procesoru 80386: byl 32bitový, ale vývoj operačních systémů za ním zaostal \zdroj{P04}{28}.
+
+Uměl i stránkování \zdroj{P06}{23}, přesto na něm většina lidí dál používala MS-DOS v reálném režimu. Naplno ho využily až Linux a Windows NT, tedy systémy s oddělenými programy a virtuální pamětí \dopl.}

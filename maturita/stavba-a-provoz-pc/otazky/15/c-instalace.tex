@@ -1,0 +1,119 @@
+% Podotázka c: Požadavky HW dle využití WS, instalace WS
+\section{Požadavky na hardware a instalace Windows Serveru}\label{sec:15-instalace}
+
+\otazka{Podle čeho se určují požadavky serveru na hardware?}{\pojem{Podle druhu služeb}, které zajišťuje \zdroj{P25}{40}. Vyučující jmenuje:
+\begin{itemize}
+  \item \pojem{výkon}: vícejádrové a víceprocesorové sestavy, serverové procesory;
+  \item \pojem{paměť}: dostatečná kapacita;
+  \item \pojem{úložiště}: kapacita a rychlost, tedy pole RAID a SSD;
+  \item \pojem{síť}: rychlé nebo víceportové síťové karty;
+  \item \pojem{chlazení a spolehlivost}: paměti ECC, RAID 1 a vyšší, redundantní zdroje.
+\end{itemize}
+Výkon určuje, jak rychle server odpovídá. Spolehlivost určuje, jestli vůbec odpovídá.}
+
+\otazka{Jaký hardware potřebují jednotlivé role?}{Každou roli brzdí něco jiného:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\textbf{role} & \textbf{na čem záleží nejvíc} \\
+\midrule
+řadič domény, DNS, DHCP & malé nároky, dotazy jsou krátké; důležitá je spolehlivost \\
+souborový server & kapacita a rychlost disků, RAID, propustnost sítě \\
+webový server (IIS) & síťové karty, procesor a paměť podle aplikace \\
+databázový server & paměť a rychlé SSD \\
+virtualizace (Hyper-V) & hodně jader, paměť pro všechny virtuální počítače, SSD v poli RAID \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Řadič, web a virtualizace jsou podle \zdrojo{W20}{OS 9}, soubory a databáze jsou doplněné \dopl.}
+
+\otazka{Stačí minimální požadavky Windows Serveru pro skutečný provoz?}{\pojem{Ne.} Minimum (s grafickým prostředím 2\,GB paměti a 32\,GB na disku) říká jen to, že se systém nainstaluje. Skutečná potřeba záleží na rolích, aplikacích a počtu klientů \zdroj{W373}{}.
+
+Školní cvičení dává virtuálnímu serveru dvojnásobek: 4096\,MiB paměti a 64\,GB disku \zdrojo{P26}{cvičení 12}.}
+
+\otazka{Proč musí být server připojený na UPS?}{Protože velkou část dat drží v \pojem{operační paměti}, která se bez napájení smaže. UPS (záložní zdroj) udrží server řádově desítky minut a umožní ho \pojem{řádně ukončit}. Pro delší výpadky se přidává elektrocentrála \zdroj{P25}{40}.
+
+Bez UPS by výpadek proudu mohl poškodit databázi, třeba tu, ve které jsou uložené účty celé domény.}
+
+\otazka{Proč má server ECC, RAID a dva zdroje?}{Aby \pojem{porucha jedné součástky server nezastavila}:
+\begin{itemize}
+  \item \pojem{ECC}: paměť najde a opraví chybu v jednom bitu;
+  \item \pojem{RAID 1, 5, 6}: data přežijí poruchu disku;
+  \item \pojem{redundantní zdroj}: když jeden vypadne, napájí druhý.
+\end{itemize}
+RAID, UPS a redundantní zdroj řadí škola mezi technické zabezpečení \zdrojo{P27}{úloha 38}. RAID ale není záloha: smazaný soubor zmizí ze všech disků najednou.}
+
+\otazka{Čím se liší edice Standard a Datacenter?}{Hlavně \pojem{počtem virtuálních serverů}, které na ní smí běžet. Role mají skoro stejné. Standard dovoluje dva, Datacenter neomezeně \zdroj{W375}{}.
+
+Malé firmě nebo škole stačí Standard. Datacenter je dražší a vyplatí se tomu, kdo na jednom stroji provozuje hodně virtuálních serverů \dopl.}
+
+\otazka{Jaký je rozdíl mezi Server Core a Desktop Experience?}{Server Core \pojem{nemá grafické prostředí}, Desktop Experience ano \zdroj{W377}{}. Volí se při instalaci a později to přepnout nejde.
+\begin{itemize}
+  \item \pojem{Server Core} se ovládá příkazy, nebo na dálku z jiného počítače. Zabere méně místa a je bezpečnější, protože v něm běží méně programů, které by šlo napadnout.
+  \item \pojem{Desktop Experience} má plochu a Správce serveru. Snáz se ovládá, proto je vhodný na učení.
+\end{itemize}
+U vyhrazeného serveru dává Core smysl, protože plochu stejně nikdo nevidí. Pozor: v nabídce instalátoru znamená položka bez dodatku \emph{Desktop Experience} právě Server Core.}
+
+\otazka{Jak připravíš virtuální počítač pro Windows Server v Hyper-V?}{Podle školního cvičení \zdrojo{P26}{cvičení 12}:
+\begin{enumerate}
+  \item Virtuální počítač pojmenovat, např. VM-W2022-Bilek, a uložit do své složky.
+  \item Nastavit disk 64\,GB, paměť 4096\,MiB a síť s přístupem na internet.
+  \item Nainstalovat systém a nastavit \pojem{pevnou adresu}.
+  \item Přejmenovat na DC-příjmení.
+  \item Vypnout automatické spuštění, aby se server nezapínal při každém startu školního počítače a nezabíral paměť.
+  \item Vytvořit \pojem{bod obnovy} (checkpoint). Uloží stav virtuálního počítače, ke kterému se vrátíš, když se nepovede povýšení na řadič domény.
+\end{enumerate}
+Checkpoint není záloha, protože leží na stejném disku jako virtuální počítač a je na něm závislý (viz otázka~14).}
+
+\otazka{Jak se Windows Server instaluje?}{\begin{enumerate}
+  \item Připravit \pojem{USB flash} s instalací a po stisku F12 z něj nabootovat.
+  \item Vybrat \pojem{edici a typ instalace}.
+  \item Zvolit \emph{Custom: Install Windows only}, tedy čistou instalaci.
+  \item Vybrat \pojem{oddíl}, případně ho naformátovat.
+  \item Po restartu nastavit \pojem{heslo účtu Administrator}.
+  \item Přihlásit se přes Ctrl+Alt+Delete a potvrdit síť.
+  \item Zkontrolovat Správce zařízení a doplnit \pojem{ovladače}.
+\end{enumerate}
+Postup je podle \zdrojo{P26}{cvičení 11} a \zdroj{W380}{}.}
+
+\otazka{Jaký je rozdíl mezi volbami Upgrade a Custom?}{\pojem{Upgrade} zachová soubory, nastavení a programy a jde použít jen tehdy, když na počítači už běží podporovaná verze Windows. \pojem{Custom} instaluje čistý systém a nic nepřenáší \zdrojo{P26}{cvičení 11}.
+
+Na nový server patří Custom. Tady si také vybereš oddíl, takže server může být na disku vedle Windows 10.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{15/typ-instalace}\caption{typ instalace}
+  \end{subfigure}\hspace{0.04\textwidth}
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{15/oddily}\caption{výběr oddílu}
+  \end{subfigure}
+  \caption{(a) Upgrade zachová soubory a programy, Custom instaluje načisto. (b) Oddíl s Windows 10 zůstává, server se instaluje na oddíl 5. \textcolor{citace}{\zdrojo{P26}{cvičení 11}}}
+\end{figure}
+
+\otazka{Co uděláš po instalaci, když Správce zařízení ukazuje vykřičníky?}{Vykřičník znamená, že pro zařízení \pojem{chybí ovladač}. Nainstaluješ ovladače základní desky, ve cvičení z přiloženého DVD, a pak seznam zkontroluješ znovu. Zbylé, třeba pro síťovou kartu, doinstaluješ zvlášť \zdrojo{P26}{cvičení 11}.
+
+Nejdůležitější je síťová karta. Bez ní je server k ničemu a nestáhne si ani ostatní ovladače.}
+
+\obr[0.42\textwidth]{15/ovladace}{Skupina Other devices: vykřičník mají Ethernet Controller, sériové porty i řadič SMBus, tedy zařízení bez ovladače.}{\zdrojo{P26}{cvičení 11}}
+
+\otazka{Co na serveru nastavíš, než mu přidáš první roli?}{\begin{enumerate}
+  \item \pojem{Pevnou IP adresu}, masku, bránu a DNS.
+  \item \pojem{Název počítače}, ve škole DC-příjmení \zdrojo{P26}{cvičení 12}.
+  \item Čas a aktualizace systému.
+\end{enumerate}
+Název i adresa se mění \pojem{před} povýšením na řadič domény. Potom už jsou zapsané v DNS a v AD a změna je složitější \dopl.}
+
+\otazka{Proč musí mít server pevnou IP adresu?}{Protože ho klienti \pojem{hledají na stále stejném místě}. Adresu serveru mají zapsanou v nastavení jako server DNS. Kdyby ji přidělovalo DHCP a jednou se změnila, klienti by se ptali na adrese, kde už nikdo není.
+
+Ve škole končí adresa serveru číslem 100\,+\,x a klienta 200\,+\,x, kde x je číslo počítače \zdrojo{P26}{cvičení 8, 12}. Díky tomu se adresy ve třídě nepřekryjí.}
+
+\otazka{Jaký je rozdíl mezi rolí a funkcí?}{\pojem{Role} je hlavní úloha serveru, kvůli které existuje: DNS, DHCP, Active Directory, Hyper-V, webový server IIS. \pojem{Funkce} (feature) je doplněk, který roli nebo systému pomáhá, třeba zálohování.
+
+Po instalaci je zapnuté jen minimum. Každá další služba totiž spotřebuje paměť a může obsahovat chybu, kterou jde zneužít. Správce proto přidá jen to, co je potřeba \dopl.}
+
+\otazka{Co je Správce serveru?}{\pojem{Server Manager}, hlavní nástroj pro správu Windows Serveru. Otevře se po přihlášení a dělají se v něm dvě věci \zdroj{W396}{}\dopl:
+\begin{itemize}
+  \item v nabídce \emph{Manage} se \pojem{přidávají role a funkce};
+  \item z nabídky \emph{Tools} se \pojem{spouštějí konzole}: DNS (zóny a záznamy), Uživatelé a počítače služby Active Directory (účty, skupiny, organizační jednotky) a Správa zásad skupiny (GPO).
+\end{itemize}}

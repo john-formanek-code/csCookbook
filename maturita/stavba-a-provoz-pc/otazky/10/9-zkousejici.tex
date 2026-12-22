@@ -1,0 +1,34 @@
+% Doplňující otázky zkoušejícího k otázce 10
+\section{Doplňující otázky zkoušejícího}\label{sec:10-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Vybila se baterie na základní desce. Nastartuje počítač?}{\pojem{Většinou ano.} BIOS i Setup jsou v nevolatilní paměti a systém je na disku. Ztratí se jen uživatelské nastavení, tedy čas nebo boot sekvence, a použijí se výchozí hodnoty \zdroj{P04}{36--37}.
+
+Problém nastane, když výchozí hodnoty nesedí k instalaci, třeba se změní režim UEFI a BIOS. Pak se musí nastavit znovu \dopl.}
+
+\otazka{Dostaneš počítač, kde po zapnutí nenaběhne systém. Jak najdeš, ve které fázi je chyba?}{Postupuj podle \pojem{pořadí startu}:
+\begin{enumerate}
+  \item Nic se neděje: napájení a zdroj.
+  \item Pípá nebo nemá obraz: chyba při POST, tedy paměť, grafika nebo procesor.
+  \item Logo výrobce a potom hláška o zaváděcím zařízení: boot sekvence, disk nebo zavaděč.
+  \item Nabídka se ukáže, ale systém se nespustí: zavaděč systému nebo jádro.
+  \item Objeví se logo Windows a pak modrá obrazovka: ovladač nebo systémové soubory.
+\end{enumerate}
+Poslední krok, který proběhl správně, ukazuje na ten následující \zdroj{W225}{}\dopl.}
+
+\otazka{Instaluješ druhý systém. Co je nejhorší chyba, kterou můžeš udělat, a jak jí předejít?}{\pojem{Smazat nebo naformátovat špatný oddíl.} Instalátor nabízí i vymazání celého disku a rozdíl je v jednom kliknutí.
+
+Pomůže záloha na jiném médiu, zapsat si předem velikosti oddílů a před potvrzením zkontrolovat souhrn. V Linuxu nejsou písmena jednotek, takže C: poznáš jen podle velikosti a souborového systému NTFS \dopl.}
+
+\otazka{Proč nejde nainstalovat Windows 11 na starý počítač s BIOSem a co s tím?}{Windows 11 vyžadují \pojem{UEFI se Secure Boot a čip TPM} \zdroj{W3}{}, starý počítač nemá ani jedno.
+
+Nejdřív se vyplatí zjistit, jestli deska UEFI přece jen nemá a není jen zapnutý režim CSM. Jinak zbývá novější hardware, nebo Linux. Zůstat u Windows 10 není dobré řešení, protože už jim skončila podpora \zdroj{W241}{} a nové bezpečnostní chyby se neopravují.}
+
+\otazka{Virus napadl MBR. Stačí přeinstalovat Windows?}{\pojem{Nemusí to stačit.} MBR leží mimo všechny oddíly, takže formátování C: se ho nedotkne. Virus v zavaděči se navíc spustí dřív než systém i antivirus \zdroj{L24}{98}.
+
+Postup je nastartovat z čistého live média, zálohovat data, přepsat MBR a přeformátovat oddíly \zdrojo{VP3}{odd.~4}. U UEFI tomuhle druhu útoku brání Secure Boot.}
+
+\otazka{Kamarád chce Windows na hry a Linux do školy. Co mu poradíš?}{Jestli má Linux jen na výuku, stačí \pojem{virtuální stroj} ve Windows: nemusí dělit disk a oba systémy běží naráz. Když ho chce používat naplno nebo má málo paměti, je lepší \pojem{dual boot}.
+
+Postup: záloha, Windows první, zmenšit C:, Linux do volného místa, společná data na NTFS a výběr v GRUBu. Hry nech ve Windows, které mají k hardwaru přímý přístup v obou případech \dopl.}

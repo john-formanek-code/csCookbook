@@ -1,0 +1,113 @@
+% Ústní odpověď na celou otázku 12. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:12-ustni}
+
+\subsection*{Definice zálohování a její rozbor}
+
+Zálohování je proces, při kterém vzniká \pojem{kopie dat}, aby se data dala obnovit, když se originál ztratí nebo poškodí.
+
+Rozeberu to po částech. Je to \pojem{proces}, takže se pravidelně opakuje. Vzniká \pojem{kopie}, originál tedy zůstává na svém místě. Kopie musí být na \pojem{jiném médiu}, protože jinak s jednou poruchou přijdu o obojí. A smyslem je \pojem{obnova}. Záloha, ze které se data nedají dostat zpátky, je k ničemu, a proto se musí obnova občas vyzkoušet.
+
+O data se dá přijít různě. Selže disk, omylem smažu soubor, někdo ukradne notebook, vyhoří budova. Nebo soubory zašifruje \pojem{ransomware}, tedy škodlivý program, který za odemčení chce výkupné.
+
+Se zálohou se často plete \pojem{RAID}, což je pole z více disků. Třeba RAID 1 zapisuje stejná data na dva disky. Chrání ale jen před poruchou disku. Když soubor smažu, zmizí hned z obou. RAID proto zálohu v žádném případě nenahrazuje. Hodí se k tomu, aby server při poruše disku běžel dál.
+
+Stejný problém má \pojem{synchronizace}, například složka v cloudu. Smazání se za chvíli přenese i tam.
+
+Něco jiného je i \pojem{archivace}. To je dlouhodobé uložení dat, která už se nemění a běžně je nepotřebuju, třeba starého účetnictví. Záloha je druhá kopie živých dat, v archivu bývá naopak originál, který se z počítače přesunul jinam. Takže i archiv potřebuje svou zálohu.
+
+Nejcennější jsou data, která nejde stáhnout ani koupit znovu, tedy dokumenty, fotky a databáze. Systém a programy se dají znovu nainstalovat, jejich záloha hlavně šetří čas.
+
+Jak často zálohovat, poznám podle toho, \pojem{kolik práce si můžu dovolit ztratit}. Když zálohuju jednou denně, přijdu nejvýš o jeden den. Druhá věc je, jak dlouho může obnova trvat. Doma klidně dva dny počkám, ale obchod, kterému nejde pokladna, potřebuje být zpátky co nejdřív.
+
+\subsection*{Struktury na datovém médiu}
+
+Téma mluví o strukturách, protože zálohovat nemusím jen soubory. Disk je uspořádaný ve vrstvách a zálohovat můžu kteroukoli z nich. Půjdu od největší po nejmenší.
+
+\pojem{Celý disk} je dlouhá řada \pojem{sektorů}, nejmenších jednotek, které mají vlastní adresu. Na jeho začátku je \pojem{tabulka oddílů}, tedy zápis o tom, jak je disk rozdělený.
+
+Starší typ je \pojem{MBR}, Master Boot Record. Je to první sektor disku a kromě tabulky je v něm i \pojem{zavaděč}, malý program, který spouští operační systém. MBR zvládne nejvýš čtyři primární oddíly a disk do dvou terabajtů. Když se poškodí, soubory na disku pořád jsou, ale systém neví, kde oddíly začínají, a počítač nenaběhne.
+
+Novější je \pojem{GPT}, GUID Partition Table. Zvládne mnohem větší disky i víc oddílů a druhou kopii tabulky si ukládá na konec disku. Když se první poškodí, opraví se podle druhé.
+
+\pojem{Oddíl}, anglicky partition, je část disku, která se chová jako samostatný disk. Když mám systém na jednom oddílu a data na druhém, můžu každý zálohovat jinak: systém občas, data každý den. Rozdělení disku tak zálohování usnadňuje.
+
+V oddílu je \pojem{souborový systém}, třeba NTFS nebo ext4. To je předpis, podle kterého jsou na médiu uložené soubory a adresáře. Místo rozděluje na \pojem{clustery}, malé bloky, a vede si přehled, které jsou obsazené.
+
+Kromě samotného obsahu ukládá i \pojem{metadata}, tedy informace o souboru: velikost, čas poslední změny, vlastníka a oprávnění. Dobrá záloha je musí zachovat. Když soubory zkopíruju na flash disk se systémem FAT32, o oprávnění přijdu a soubor větší než čtyři gigabajty tam vůbec neuložím.
+
+Nejníž jsou \pojem{složky a soubory}. Z těchhle vrstev plynou dva způsoby zálohování.
+
+\pojem{Záloha souborů} je malá a snadno z ní vytáhnu jeden dokument. Po výměně disku ale musím nejdřív znovu nainstalovat systém i programy.
+
+\pojem{Obraz disku}, anglicky image, je uložený otisk celého disku nebo oddílu, i se zavaděčem a systémem. Z něj obnovím celý počítač na prázdný disk. Podobný je \pojem{klon}, jenže ten se nezapíše do souboru, ale rovnou na druhý disk, ze kterého se pak dá hned nastartovat.
+
+Program na obrazy buď rozumí souborovému systému a uloží jen \pojem{obsazené clustery}, nebo kopíruje disk \pojem{sektor po sektoru}. Tomu se říká bitová kopie. Je velká jako celý disk, ale funguje i na neznámý nebo zašifrovaný oddíl a zachytí i zbytky smazaných souborů.
+
+Vlastnosti má i samotné \pojem{médium}, na které zálohuju. Pevný disk má velkou kapacitu za málo peněz, ale vadí mu pády. Flash disk je malý a praktický na přenášení, na dlouhé skladování se ale nehodí. Vypálené DVD už nikdo nepřepíše, má však malou kapacitu. Firmy používají i magnetické pásky, které mají velkou kapacitu a leží mimo počítač, takže se k nim virus nedostane.
+
+\subsection*{Druhy zálohování}
+
+Podle toho, kolik dat se ukládá, máme tři základní druhy.
+
+\pojem{Úplná záloha} uloží pokaždé všechno. Zabere nejvíc místa i času, ale obnova je nejjednodušší, protože stačí jedna jediná záloha. Je základem pro obě zbývající.
+
+\pojem{Přírůstková} uloží jen to, co se změnilo od poslední zálohy jakéhokoli druhu. Je nejmenší a nejrychlejší. K obnově ale potřebuju úplnou zálohu a po ní všechny přírůstky ve správném pořadí. Tvoří \pojem{řetěz}, takže když se jeden přírůstek poškodí, všechny další jsou nepoužitelné.
+
+\pojem{Rozdílová} uloží všechno, co se změnilo od poslední úplné. Den ode dne tedy roste, ale k obnově stačí dvě zálohy: úplná a poslední rozdílová.
+
+Jak program pozná, co se změnilo? Buď podle velikosti a času souboru, nebo podle \pojem{atributu Archive}, který se značí písmenem A. Systém ho zapne, když soubor vznikne nebo se změní. Úplná a přírůstková záloha ho po uložení vypne. Rozdílová ho nechá zapnutý, a proto druhý den uloží tentýž soubor znovu.
+
+Existuje i \pojem{zrcadlová záloha}, která udržuje přesnou kopii složky. Obnova je okamžitá, stačí soubory zkopírovat zpátky, ale smazaný soubor při další záloze zmizí i z kopie.
+
+Podle stavu systému může být záloha \pojem{online}, tedy za běhu, nebo \pojem{offline}, při vypnutém systému. Za běhu se soubory můžou měnit přímo během kopírování. Program si proto nejdřív zachytí stav disku v jednom okamžiku a zálohuje až ten.
+
+A podle místa může být \pojem{lokální}, třeba na externím disku nebo na síťovém úložišti NAS, anebo \pojem{vzdálená}, třeba v cloudu. Lokální je rychlá, ale požár zničí i ji. Vzdálená požár přežije, ale obnova závisí na rychlosti internetu.
+
+Zálohu můžu navíc \pojem{komprimovat}, aby zabrala méně místa, a \pojem{šifrovat}. Je v ní totiž kopie všech mých dat, takže kdo ji ukradne, má totéž, jako by ukradl počítač.
+
+\subsection*{Rozbor zálohování na příkladu}
+
+Ukážu to na příkladu. V počítači je 100 gigabajtů dat a každý den přibude 5 gigabajtů nových souborů. Zálohuju každý večer a v neděli udělám úplnou zálohu.
+
+Kdyby byla \pojem{úplná} každý den, zabere týden asi 700 gigabajtů. U \pojem{přírůstkové} má každý další den jen 5 gigabajtů, takže dohromady 130. U \pojem{rozdílové} má pondělí 5, úterý 10, středa 15 a tak dál až do soboty, kdy má 30. Dohromady je to 205 gigabajtů.
+
+Teď ve čtvrtek ráno selže disk. Poslední záloha je ze středy večer. U přírůstkové potřebuju \pojem{čtyři zálohy}: neděli, pondělí, úterý a středu, přesně v tomhle pořadí. U rozdílové stačí \pojem{dvě}: neděle a středa. V obou případech ztratím jen práci ze čtvrtečního rána.
+
+Na pořadí záleží, protože novější verze souboru musí přepsat starší. Začnu tedy nedělní úplnou zálohou a změny nahrávám až po ní. Obráceně by staré nedělní verze přepsaly soubory změněné ve středu.
+
+A co když je úterní záloha poškozená? U přírůstkové se dostanu jen do pondělí, protože řetěz je přerušený. U rozdílové mi úterý vůbec nechybí, středeční záloha totiž obsahuje i úterní změny.
+
+Přírůstkovou tedy zvolím, když mám málo místa nebo málo času na zálohování. Rozdílovou, když chci jednodušší a jistější obnovu. Úplnou ale musím pravidelně opakovat u obou, jinak by se řetěz pořád prodlužoval a rozdílová by rostla, až by byla velká jako úplná.
+
+Jedna kopie ale nestačí. Používá se \pojem{pravidlo 3-2-1}: tři kopie dat, na dvou různých médiích a jedna mimo budovu. V mém příkladu je originál v počítači, druhá kopie na síťovém úložišti a třetí v cloudu.
+
+Aspoň jedna kopie má být \pojem{odpojená}. Ransomware totiž zašifruje všechno, kam se z napadeného počítače dostane, i připojený externí disk. K disku, který leží ve skříni, se nedostane.
+
+Nechávám si taky \pojem{několik starších záloh}, ne jen tu poslední. Když se soubor poškodí a všimnu si toho až za dva týdny, je poškozený i ve všech novějších zálohách a pomůže jen verze z doby předtím.
+
+A nakonec zálohu \pojem{ověřím}. Podívám se, jestli proběhla bez chyby, a jednou za čas zkusím obnovit pár souborů do jiné složky. Teprve potom vím, že mám opravdu zálohu.
+
+\subsection*{Programy pro zálohování}
+
+Programy se liší hlavně tím, jestli zálohují celý disk, nebo jen soubory.
+
+Celé disky a oddíly zálohuje \pojem{Clonezilla}. Je zdarma a spouští se z flash disku jako \pojem{live systém}, tedy systém, který běží z operační paměti. Funguje proto, i když systém na disku nenaběhne, a soubory se při zálohování nemění. Ukládá jen obsazená místa a zvládne MBR i GPT. Umí ale jen úplnou zálohu a z obrazu neobnoví jeden soubor.
+
+\pojem{Acronis True Image} je placený program. Zálohuje disk, oddíl i jednotlivé soubory, pracuje za běhu Windows a umí úplnou, přírůstkovou i rozdílovou zálohu. Dá se naplánovat, ze zálohy vytáhnu i jediný soubor a vytvořím si s ním záchranné médium pro případ, že systém nenaběhne.
+
+Přímo ve Windows je \pojem{Historie souborů}, která průběžně ukládá starší verze dokumentů na externí nebo síťový disk. Neobsahuje ale systém, takže po výměně disku musím Windows nainstalovat znovu.
+
+Se zálohovacími programy se někdy plete \pojem{GParted}. Ten ale disk jen dělí na oddíly, zálohu nevytvoří.
+
+Programy se dají kombinovat. Jednou za čas udělám Clonezillou obraz systému a dokumenty zálohuju každý den po souborech. Když pak disk selže, vyměním ho, vrátím obraz, a tím mám zase funkční počítač. Nakonec nahraju nejnovější dokumenty.
+
+Při výběru se dívám, co program umí zálohovat, jestli běží \pojem{automaticky}, jestli umí zálohu zašifrovat a jak se z ní obnovuje. Automatika je důležitá, protože ruční zálohu člověk dřív nebo později zapomene.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech média, zrcadlovou zálohu a rozdíl mezi obrazem a klonem.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{W19}{ot.~12, s.~1}, \zdroj{P11}{2--4, 9}, \zdroj{L24}{93}.
+Struktury: \zdroj{P09}{11, 15, 34}, \zdroj{P10}{3--4, 6--8, 13--16, 29, 44}, \zdrojo{P27}{úloha 16}, \zdrojo{W297}{s.~31}.
+Druhy: \zdrojo{W19}{ot.~12, s.~1}, \zdrojo{W297}{s.~32--34}, \zdrojo{P27}{úloha 20}, \zdroj{W288}{}, \zdroj{W294}{}.
+Příklad: \zdroj{W298}{}, \zdroj{W303}{}, \zdroj{W307}{}, výpočty jsou vlastní.
+Programy: \zdrojo{P27}{úlohy 9, 19, 27}, \zdroj{W295}{}, \zdrojo{W297}{s.~31--34}, \zdroj{W289}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

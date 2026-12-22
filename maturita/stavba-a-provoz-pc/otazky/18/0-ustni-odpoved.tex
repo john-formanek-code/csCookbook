@@ -1,0 +1,99 @@
+% Ústní odpověď na celou otázku 18. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:18-ustni}
+
+\subsection*{Základní pojmy: z čeho se síť skládá}
+
+Počítačová síť je \pojem{skupina propojených počítačů, které spolu komunikují a předávají si data}. Hlavním smyslem je \pojem{sdílení dat a zařízení}. Bez sítě se soubory musely nosit na disketě a tiskárnu potřeboval každý počítač. V síti stačí jedna tiskárna pro celou kancelář a dokument je na jednom místě pro všechny. Dnes přes síť běží i zprávy, video nebo databáze.
+
+Každá síť se skládá z uzlů a z přenosových médií, která je spojují. \pojem{Uzel}, anglicky node, je zařízení zapojené do sítě. V užším smyslu jsou to jen \pojem{koncová zařízení}, u kterých komunikace začíná nebo končí, třeba počítač, telefon nebo tiskárna. V širším smyslu k nim patří i \pojem{aktivní síťové prvky}, které data po cestě zpracují a pošlou dál.
+
+\pojem{Přenosové médium} je to, čím signál prochází: měděný kabel, optické vlákno, nebo u Wi-Fi vzduch. Samotný kabel nebo konektor je \pojem{pasivní prvek}, protože data nijak nemění a nemá napájení.
+
+Z aktivních prvků jsou nejdůležitější dva. \pojem{Switch}, česky přepínač, propojuje zařízení uvnitř jedné sítě a data pošle jen na ten port, kde je příjemce. \pojem{Router}, česky směrovač, propojuje různé sítě mezi sebou a vybírá, kudy data půjdou dál. Doma bývá obojí v jedné krabičce.
+
+Počítače v síti mívají dvě role. \pojem{Server} poskytuje nějakou službu, třeba soubory, tisk nebo webové stránky, a \pojem{klient} o ni žádá. Když otevřu web, můj prohlížeč je klient a stránku mu pošle webový server.
+
+Aby si zařízení od různých výrobců rozuměla, musí používat stejný \pojem{protokol}, tedy soubor pravidel pro komunikaci. Ten určuje, jak zpráva vypadá, kdo kdy odpovídá a co se stane při chybě. Je to jako u lidí, domluví se jen ti, kdo mluví stejným jazykem. Dnes se používá hlavně rodina protokolů \pojem{TCP/IP}.
+
+Data se neposílají vcelku, ale rozdělená na malé bloky, na \pojem{pakety}. Každý paket má kromě dat \pojem{hlavičku}, kde je adresa odesílatele a příjemce, podobně jako na obálce dopisu. Má to dvě výhody: když se jeden paket ztratí, stačí poslat znovu jen ten jeden, a o jednu linku se může dělit víc uživatelů, protože se jejich pakety střídají.
+
+Největšímu množství dat, které se vejde do jednoho bloku, se říká \pojem{MTU}. V Ethernetu, tedy v běžné kabelové síti, je to \pojem{1500 bajtů}. I malá fotka se proto rozdělí na stovky paketů a příjemce si je zase složí ve správném pořadí.
+
+\subsection*{Základní pojmy: adresy a služby}
+
+Aby paket došel na správné místo, potřebuje adresu. Adresa přitom nepatří počítači, ale jeho \pojem{síťovému rozhraní}, tedy například síťové kartě. Počítač se dvěma kartami má proto dvě adresy.
+
+\pojem{MAC adresu} má karta z výroby a používá se jen uvnitř jedné sítě. Nepozná se z ní ale, kde zařízení je. Na to je \pojem{IP adresa}, která se nastavuje podle toho, kam je zařízení připojené, a díky ní jde data doručit i do jiné sítě. MAC adresa je tedy něco jako výrobní číslo, kdežto IP adresa něco jako adresa bydliště, která se po přestěhování změní.
+
+K IP adrese patří \pojem{maska}. Podle ní počítač pozná, která část adresy označuje síť, a tím i to, jestli je příjemce ve stejné síti, nebo v jiné. S běžnou maskou patří do jedné sítě třeba všechny adresy, které začínají 192.168.1.
+
+Když je příjemce ve stejné síti, pošle mu počítač data přímo. Když je v jiné, pošle je na \pojem{výchozí bránu}. To je adresa routeru v mojí síti, takový východ ven. Když brána chybí, dostanu se jen k zařízením ve vlastní síti.
+
+Lidé si čísla špatně pamatují, a proto existuje \pojem{DNS}, které překládá jména na IP adresy. Zadám jméno webu, počítač se zeptá DNS serveru a ten mu vrátí adresu.
+
+Všechny tyto údaje můžu zadat ručně, což se dělá třeba u serverů a tiskáren, aby se jejich adresa neměnila. Běžným počítačům je přidělí server \pojem{DHCP} automaticky.
+
+Když počítač žádný DHCP server nenajde, nastaví si sám adresu, která začíná \pojem{169.254}, a já podle ní hned poznám, že přidělování adres nefunguje. Nastavení si vypíšu příkazem \pojem{ipconfig} a spojení vyzkouším příkazem \pojem{ping}. Nejdřív zkusím bránu, potom nějakou adresu v Internetu a nakonec jméno. Kde se to zastaví, tam je závada.
+
+Podle počtu příjemců rozlišujeme \pojem{unicast} pro jednoho, \pojem{multicast} pro skupinu a \pojem{broadcast} pro všechny v síti. Broadcast používá právě DHCP, protože nový počítač ještě neví, koho se má zeptat. Router ho dál nepustí, takže zůstane uvnitř jedné sítě. Té oblasti, kam broadcast dojde, se říká \pojem{broadcastová doména}.
+
+\subsection*{Základní pojmy: rychlost a zpoždění}
+
+\pojem{Přenosová rychlost} říká, kolik bitů se přenese za sekundu. Pozor na jednotky: rychlost sítě se udává v \pojem{bitech}, velikost souboru v \pojem{bajtech} a jeden bajt má osm bitů. Linka 100 megabitů za sekundu tedy přenese nejvýš 12,5 megabajtu za sekundu. Ve skutečnosti naměřím ještě o něco míň, protože část kapacity zaberou hlavičky a o linku se obvykle dělí víc uživatelů.
+
+Druhá důležitá veličina je \pojem{latence}, tedy zpoždění. Je to doba, za kterou data dorazí k cíli. Vzniká tím, že signál musí překonat vzdálenost a každé zařízení po cestě data chvíli zpracovává.
+
+Rychlost a zpoždění jsou přitom dvě různé věci. Připojení přes vzdálenou družici může být rychlé, takže film se stáhne dobře. Signál ale letí nahoru, dolů a odpověď stejnou cestou zpátky, a tak se při hovoru nebo hře na každou reakci čeká.
+
+Důležitý je i směr. Když se obě strany musí střídat, jako u vysílačky, je to \pojem{half duplex}. Když můžou vysílat a přijímat najednou, jako u telefonu, je to \pojem{full duplex}. Tak pracuje dnešní kabelová síť se switchem.
+
+\subsection*{Rozdělení podle rozsahu}
+
+Sítě se dělí podle několika hledisek. Nejčastější je \pojem{rozsah}, tedy největší vzdálenost mezi zařízeními. Nejmenší je \pojem{PAN}, osobní síť v dosahu jednoho člověka, třeba telefon a sluchátka přes Bluetooth. Protože jsou zařízení na baterii, je tu důležitější malá spotřeba než rychlost.
+
+\pojem{LAN} je místní síť v bytě, škole nebo firmě. Je rychlá, má malé zpoždění a obvykle patří jednomu majiteli. Staví se z Ethernetu, tedy kabelů a switchů, a z bezdrátové Wi-Fi. \pojem{MAN} je městská síť, která spojuje jednotlivé LAN v rozsahu města, například budovy úřadů.
+
+\pojem{WAN} je síť velkého rozsahu mezi městy, státy i kontinenty. Když má firma pobočky ve dvou městech, vlastní kabel mezi nimi obvykle nepoloží, takže si spojení \pojem{pronajme od poskytovatele}. Vlastní síť tohoto rozsahu mívají třeba ministerstva nebo železnice.
+
+\pojem{GAN} je síť celosvětová, v podstatě jen hodně velká WAN. Přesná hranice v metrech mezi těmito sítěmi není.
+
+Největší sítí je \pojem{Internet}. Slovo internet s malým písmenem znamená jakékoli propojení sítí, doslova mezi-síť. S velkým písmenem je to ta jedna konkrétní, celosvětová.
+
+\subsection*{Rozdělení podle topologie}
+
+Další hledisko je \pojem{topologie}, tedy uspořádání uzlů. \pojem{Fyzická} topologie říká, jak vedou kabely. \pojem{Logická} říká, jak mezi uzly opravdu putují data. Obě se můžou lišit a za chvíli ukážu kde.
+
+\pojem{Sběrnice} je jeden společný kabel, ke kterému jsou připojené všechny počítače. Je levná, ale vysílat může v jednu chvíli jen jeden a přerušený kabel vyřadí celou síť. Na obou koncích musí být \pojem{terminátor}, který signál pohltí, aby se neodrážel zpátky.
+
+V \pojem{kruhu} je každý uzel spojený se dvěma sousedy a data běží jedním směrem. Vysílat smí jen ten, kdo má \pojem{token}, něco jako štafetový kolík, takže se nikdo s nikým nesrazí. Výpadek jednoho uzlu ale kruh přeruší.
+
+Dnes se používá \pojem{hvězda}, kde je každé zařízení připojené vlastním kabelem ke switchi uprostřed. Když se jeden kabel přeruší, přestane fungovat jen jedno zařízení. Snadno se rozšiřuje a závada se v ní dobře hledá. Slabým místem je switch, bez něj nefunguje nic, a spotřebuje se víc kabelů.
+
+Spojením několika hvězd vznikne \pojem{strom}. Na hlavní switch se připojí switche v jednotlivých patrech a na ně počítače. Tak vypadá síť ve většině škol a firem. V topologii \pojem{mesh} vede mezi uzly víc cest, takže výpadek jedné linky síť obejde jinudy. Takhle je propojený Internet. Spojit každý uzel s každým je ale drahé, takže se víc cest dělá jen mezi důležitými uzly.
+
+Rozdíl mezi fyzickou a logickou topologií je dobře vidět na starém rozbočovači, anglicky \pojem{hub}. Kabely vedou do hvězdy, ale hub pošle každý signál všem, takže se síť chová jako sběrnice. Když vysílají dva počítače najednou, signály se smíchají a vznikne \pojem{kolize}. Oba pak musí vysílat znovu.
+
+Oblasti, kde se to může stát, se říká \pojem{kolizní doména}. Switch pošle data jen tomu, komu patří, a tím kolize odstranil.
+
+\subsection*{Další rozdělení}
+
+Podle vztahu počítačů jsou dva základní typy. V síti \pojem{klient-server} server poskytuje služby a klienti o ně žádají. Vše se spravuje na jednom místě, takže se hodí pro větší sítě, například pro školu, kde se každý přihlašuje účtem uloženým na serveru. Na serveru závisí všichni, a proto má záložní zdroj napájení a disky zapojené tak, aby výpadek jednoho nevadil.
+
+V síti \pojem{peer-to-peer} jsou si všichni rovni a každý počítač může být klientem i serverem. Nemusím kupovat server, jen sdílím složku nebo tiskárnu. Oprávnění ale nastavuju na každém počítači zvlášť, a když někdo svůj počítač vypne, ostatní se k jeho souborům nedostanou. Proto se hodí jen pro malé sítě, nejvýš asi do deseti až třiceti počítačů.
+
+Podle \pojem{přenosového média} jsou sítě kabelové a bezdrátové. Měděný kabel, dnes hlavně kroucená dvojlinka, je levný a stačí do sta metrů. Optické vlákno vede světlo, zvládne kilometry a neruší ho elektromagnetické pole, takže se používá na páteřní trasy, tedy na hlavní spoje mezi budovami.
+
+Bezdrát dává volnost pohybu, ale o vzduch se dělí všichni v okolí. Rádiové vlny projdou i zdí, takže pokryjí celý byt, zato je zachytí kdokoli v dosahu. Kromě rádia jde použít i světlo, třeba laser mezi dvěma budovami, to ale potřebuje přímou viditelnost.
+
+Když to shrnu na příkladu, běžná školní síť je místní síť LAN, zapojená do stromu, typu klient-server, s kabely i Wi-Fi a přes router připojená k Internetu.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech MTU, multicast a světelný bezdrát.\par
+\textbf{Zdroje k odpovědi.}
+Síť, uzly, prvky: \zdrojo{VP4}{Úvod}, \zdroj{P25}{32, 40}.
+Protokol a pakety: \zdroj{P25}{54, 98}, \zdroj{W21}{12}, \zdrojo{VP4}{Dělení sítí}.
+Adresy a služby: \zdroj{P25}{3, 15--17, 38, 68, 80--82, 100}, \zdrojo{L48}{odd.~DHCP}.
+Rychlost a zpoždění: \zdrojo{W20}{POS 1}, \zdroj{P25}{32, 100}, \zdrojo{VP4}{Dělení sítí}.
+Rozsah: \zdroj{P25}{19, 98}, \zdrojo{VP4}{Úvod, Dělení sítí}.
+Topologie: \zdrojo{VP4}{Dělení sítí}, \zdroj{W21}{14--16}, \zdrojo{W19}{ot.~18, s.~3--5}, \zdroj{L8}{3--6}, \zdroj{P25}{32, 100}.
+Další dělení: \zdroj{P25}{40}, \zdrojo{VP4}{Dělení sítí}, \zdrojo{VP5}{odd.~1, 2}.
+Příklady a přirovnání jsou doplněné.}

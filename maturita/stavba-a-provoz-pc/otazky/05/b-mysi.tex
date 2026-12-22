@@ -1,0 +1,107 @@
+% Podotázka b: Myši
+\section{Myši}\label{sec:05-mysi}
+
+\otazka{Co je počítačová myš?}{Myš „je základní polohovací zařízení“ \zdroj{P16}{26}. Kurzor na obrazovce \pojem{kopíruje její pohyb} a tlačítky se vybírá a potvrzuje.
+
+Velký význam má hlavně v grafickém prostředí (GUI), kde se ukazuje na ikony a okna. V příkazovém řádku stačí klávesnice. Proto se myš rozšířila až s počítači, které grafické prostředí měly, například Apple Macintosh \zdroj{P16}{26}.}
+
+\otazka{Jak funguje kuličková myš?}{\pojem{Kulička otáčí dvěma válečky} a jejich otáčení měří optická čidla. Proto se jí říká optomechanická \zdroj{P16}{30--31}.
+\begin{enumerate}
+  \item Pogumovaná kulička se kutálí po podložce.
+  \item Jeden váleček zachytí pohyb v ose X, druhý v ose Y.
+  \item Na konci válečku je kotouč s pravidelnými otvory.
+  \item Kotouč střídavě pouští a zakrývá světlo mezi vysílačem a přijímačem.
+  \item Myš spočítá záblesky. Kolik jich bylo, taková je dráha.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.44\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/kulickova}\caption{popis myši \zdroj{P16}{32}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/kotouc}\caption{kotouč a čidla \zdroj{P16}{31}}
+  \end{subfigure}
+  \caption{(a) 1 kulička, 2 válcový snímač s clonou a otvory, 3 LED, 4 mikrospínač tlačítka, 5 optický senzor. (b) Děrovaný kotouč mezi vysílačem a přijímačem světla.}
+\end{figure}
+
+\otazka{Jak kuličková myš pozná směr pohybu?}{Každý kotouč má \pojem{dvě čidla, která jsou fázově posunutá} \zdroj{P16}{31}. Když se kotouč točí doprava, rozsvítí se jako první čidlo A, doleva jako první čidlo B.
+
+S jediným čidlem by myš věděla jen to, že se kotouč pohnul a o kolik, ale ne kam. Stejný princip má rolovací kolečko a otočné ovladače hlasitosti \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.55cm,y=0.6cm,font=\footnotesize\sffamily]
+  \node[left] at (-0.2,0.5) {čidlo A}; \node[left] at (-0.2,-1) {čidlo B};
+  \draw[akcent,very thick] (0,0) -- (1,0) -- (1,1) -- (3,1) -- (3,0) -- (5,0) -- (5,1) -- (7,1) -- (7,0) -- (8,0);
+  \draw[tonpozor,very thick] (0,-1.5) -- (2,-1.5) -- (2,-0.5) -- (4,-0.5) -- (4,-1.5) -- (6,-1.5) -- (6,-0.5) -- (8,-0.5);
+  \draw[citace,dashed] (1,1.3) -- (1,-1.8) (2,1.3) -- (2,-1.8);
+  \node at (4,-2.4) {doprava: A předbíhá B};
+  \begin{scope}[xshift=7.6cm]
+  \draw[akcent,very thick] (0,0) -- (2,0) -- (2,1) -- (4,1) -- (4,0) -- (6,0) -- (6,1) -- (8,1);
+  \draw[tonpozor,very thick] (0,-1.5) -- (1,-1.5) -- (1,-0.5) -- (3,-0.5) -- (3,-1.5) -- (5,-1.5) -- (5,-0.5) -- (7,-0.5) -- (7,-1.5) -- (8,-1.5);
+  \draw[citace,dashed] (1,1.3) -- (1,-1.8) (2,1.3) -- (2,-1.8);
+  \node at (4,-2.4) {doleva: B předbíhá A};
+  \end{scope}
+\end{tikzpicture}
+\caption{Počet impulsů určuje dráhu, pořadí obou čidel určuje směr. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak funguje optická myš a proč nahradila kuličkovou?}{\pojem{Fotí si podložku} a porovnává snímky. Kuličku nahradil optický digitální snímač \zdroj{P16}{33}.
+\begin{enumerate}
+  \item LED osvětlí podložku zešikma, takže i drobné nerovnosti vrhají stín \dopl.
+  \item Snímač pořídí 1000 až 2000 snímků za sekundu \zdroj{P16}{33}. Tak rychle proto, aby se sousední snímky překrývaly i při prudkém pohybu.
+  \item Obvod v myši porovná po sobě jdoucí snímky a z posunu spočítá směr a velikost pohybu \zdroj{W107}{}.
+\end{enumerate}
+Proti kuličkové je přesnější a spolehlivější \zdroj{P16}{33}. Nemá totiž kuličku a válečky, na které se z podložky nabaluje prach a mastnota, takže kurzor neskáče a nic se nemusí čistit.}
+
+\obr[0.46\textwidth]{05/opticka}{Vnitřek optické myši: vpravo svítí červená LED, světlo jde plastovým hranolem na podložku pod čipem se snímačem.}{\zdroj{P16}{34}}
+
+\otazka{Proč optická myš nefunguje na skle a čím se liší laserová?}{Čidlo vyhodnocuje pohyb \pojem{podle nerovností podložky} \zdroj{P16}{34}. Čisté sklo žádné viditelné nerovnosti nemá, všechny snímky vypadají stejně a myš nemá co porovnat. Pomůže podložka nebo list papíru.
+
+\pojem{Laserová myš} pracuje na stejném principu, jen podložku osvětluje laser místo LED. Jeho světlo ukáže jemnější struktury povrchu, takže myš funguje i na lesklém dřevě nebo kovu \zdroj{W105}{}.}
+
+\otazka{Srovnej kuličkovou, optickou a laserovou myš.}{Všechny měří posun, ale jinak ho zjišťují.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+ & \textbf{kuličková} & \textbf{optická} & \textbf{laserová} \\
+\midrule
+co snímá & otáčení válečků & snímky podložky, LED & snímky podložky, laser \\
+pohyblivé části & ano & ne & ne \\
+problém & zanáší se & lesk a sklo & čisté sklo \\
+přesnost & nejnižší & dobrá & nejvyšší citlivost na povrch \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroj: \zdroj{P16}{30--35}, řádek s problémy je doplněný \dopl.}
+
+\otazka{Co znamená DPI u myši a je vyšší vždy lepší?}{\pojem{Kolik bodů myš ohlásí při posunu o jeden palec} (dots per inch), palec je 2,54 cm. Myš s 800 DPI tedy posune kurzor o 800 bodů, když ji posuneš o palec.
+
+Vyšší vždy lepší \pojem{není}. DPI určuje, jak rychle se kurzor pohybuje, ne jak přesně míříš. Při příliš vysoké hodnotě kurzor uskočí při sebemenším pohybu ruky. Smysl má na velkém monitoru, kde by se jinak muselo myší jezdit daleko \dopl. Špičkové myši nabízejí tisíce DPI \zdroj{P16}{35}.}
+
+\otazka{Jaké informace myš posílá do počítače?}{\pojem{Posun v osách X a Y a stav tlačítek}, případně otočení kolečka \zdroj{L23}{19}\zdroj{W107}{}. Neposílá, kde je kurzor. Tu polohu si počítá operační systém z jednotlivých posunů.
+
+Proto můžeš myš zvednout a položit jinam a kurzor zůstane na místě. Takovému zařízení se říká relativní \dopl.}
+
+\otazka{Jaká rozhraní myš používá?}{Čtyři \zdroj{P16}{37}:
+\begin{itemize}
+  \item \pojem{sériový port} (COM, RS-232): nejstarší, devítikolíkový konektor;
+  \item \pojem{PS/2}: šestikolíkový, u myši zelený, u klávesnice fialový;
+  \item \pojem{USB}: dnes běžné;
+  \item \pojem{bezdrátové}: přijímač v USB nebo Bluetooth.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.22\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/mys-com}\caption{sériový port}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.16\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/mys-ps2}\caption{PS/2}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.25\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/mys-usb}\caption{USB typ A}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/prijimac}\caption{přijímač}
+  \end{subfigure}
+  \caption{Konektory myši od nejstaršího po dnešní. Zelený PS/2 patří myši. \textcolor{citace}{\zdroj{P16}{25, 37}}}
+\end{figure}

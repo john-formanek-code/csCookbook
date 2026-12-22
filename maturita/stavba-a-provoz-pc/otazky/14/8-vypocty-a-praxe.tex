@@ -1,0 +1,114 @@
+% Praktické úlohy a výpočty k otázce 14
+\section{Praktické úlohy a výpočty}\label{sec:14-praxe}
+
+\otazka{Co zkontroluješ, než začneš vytvářet virtuální počítače?}{Hlavně procesor, paměť a disk hostitele \dopl:
+\begin{enumerate}
+  \item \pojem{Podporu procesoru}: Správce úloh, karta Výkon, Procesor, řádek Virtualizace. Když je zakázaná, zapíná se v Setupu jako VT-x nebo SVM Mode.
+  \item \pojem{Volnou paměť}: součet paměti virtuálních počítačů plus rezerva pro hostitele.
+  \item \pojem{Místo na disku}, nejlépe na SSD.
+  \item \pojem{Obraz ISO} se systémem.
+  \item \pojem{Síť}: kdo se má s kým vidět. Podle toho se zvolí režim.
+\end{enumerate}}
+
+\otazka{Hostitel má 16\,GB paměti. Poběží na něm server a klient podle cvičení?}{\pojem{Ano.} Oba virtuální počítače mají podle zadání 4096\,MiB, tedy 4\,GB \zdrojo{P26}{cvičení 12}:
+\[16-2\cdot 4=8\ \mathrm{GB}\]
+Hostiteli zbude 8\,GB a to mu stačí. Třetí stejný počítač by mu nechal jen 4\,GB, což je na hranici, a čtvrtý už se nevejde vůbec. Kdyby paměť došla, hostitel by začal odkládat data na disk a všechno by se zpomalilo \dopl.}
+
+\otazka{Vytvoř ve VirtualBoxu dva počítače s Windows 10, které se navzájem vidí.}{Postup podle prvního cvičení \zdrojo{P26}{cvičení 1}\dopl:
+\begin{enumerate}
+  \item V nástrojích sítě založ \pojem{síť NAT}, například s rozsahem 192.168.10.0/24.
+  \item Vytvoř \texttt{VM1\_prijmeni}: typ Windows 10, paměť, procesory a dynamický disk.
+  \item V nastavení sítě přepni kartu z NAT na síť NAT.
+  \item Vlož ISO, nainstaluj systém a potřebné programy.
+  \item Vypni ho a \pojem{naklonuj} na \texttt{VM2\_prijmeni} s novou adresou MAC.
+  \item Ve druhém změň název počítače. Oba spusť.
+  \item Příkazem \texttt{ipconfig} zjisti adresy a příkazem \texttt{ping} ověř spojení \pojem{oběma směry}.
+\end{enumerate}
+Klonuje se až po instalaci programů, aby se nic nemuselo dělat dvakrát.}
+
+\obr[0.6\textwidth]{14/dve-vm}{Cíl cvičení: dva virtuální počítače v jednom VirtualBoxu a spojení mezi nimi.}{\zdrojo{P26}{cvičení 1}}
+
+\otazka{Ping mezi dvěma virtuálními počítači nefunguje. Jak postupuješ?}{Od nejjednoduššího ke složitějšímu \dopl:
+\begin{enumerate}
+  \item \pojem{Režim sítě}: jsou oba ve stejné síti NAT nebo ve stejné vnitřní síti? V obyčejném NATu se vidět nemohou.
+  \item \pojem{Adresy}: \texttt{ipconfig} na obou. Musí být ze stejné sítě a různé. Adresa 169.254.x.x znamená, že počítač nedostal adresu od DHCP \zdroj{P25}{17}.
+  \item \pojem{Adresy MAC}: po klonování nesmějí být stejné.
+  \item \pojem{Firewall}: Windows s veřejným profilem sítě ping zahazují \zdroj{P25}{52}. Přepni síť na privátní nebo povol příchozí ping.
+\end{enumerate}
+Když jde ping jen jedním směrem, je to skoro vždy firewall na tom, který neodpovídá.}
+
+\otazka{Který síťový režim zvolíš v těchto situacích?}{Rozhoduje, \pojem{kdo se má na virtuální počítač dostat} \zdroj{W340}{}\dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LlL@{}}
+\toprule
+\textbf{úkol} & \textbf{režim} & \textbf{proč} \\
+\midrule
+jen chodit na internet & NAT & funguje hned, nic se nenastavuje \\
+dva počítače, ping a internet & síť NAT & společná síť i cesta ven \\
+webový server pro celou učebnu & síťový most & má adresu v místní síti \\
+pokus s vlastním serverem DHCP & vnitřní síť & nenaruší skutečnou síť \\
+přístup jen z hostitele & jen s hostitelem & ostatní v síti ho nevidí \\
+zkoumání viru & odpojená karta & nemá se kam šířit \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Nainstaluj Proxmox jako virtuální počítač.}{Podle osmého cvičení \zdrojo{P26}{cvičení 8}:
+\begin{enumerate}
+  \item Ve VirtualBoxu vytvoř počítač typu Debian 64bit: 16 až 20\,GiB paměti, disk 80 až 100\,GiB, 8 procesorů. Musí toho mít hodně, protože v něm poběží další virtuální počítače.
+  \item Pořadí startu nastav na disk a pak CD. Po instalaci tak počítač sám naběhne z disku.
+  \item Síťovou kartu přepni na \pojem{síťový most}, aby byl Proxmox dostupný z ostatních počítačů.
+  \item Zapni \pojem{vnořenou virtualizaci}, jinak vnitřní počítače nepoběží \dopl.
+  \item Nastartuj z ISO, zadej heslo účtu \texttt{root} a pevnou adresu 192.168.218.(100\,+\,x), kde x je číslo počítače v učebně. U počítače 12 tedy 192.168.218.112.
+  \item Z hostitele otevři v prohlížeči \texttt{https://192.168.218.112:8006} \zdroj{W347}{}.
+\end{enumerate}
+Adresa se počítá z čísla počítače proto, aby ji nikdo ve třídě neměl stejnou.}
+
+\otazka{Vytvoř v Proxmoxu virtuální počítač a spusť v něm instalaci.}{Vše se dělá ve webovém rozhraní \zdrojo{P26}{cvičení 8}:
+\begin{enumerate}
+  \item Do úložiště \texttt{local} nahraj tlačítkem \emph{Upload} \pojem{obraz ISO}. Proxmox je jiný počítač, takže k souborům na tvém disku sám nemůže.
+  \item Tlačítko \emph{Create VM}: název, ISO, disk 24\,GiB, 2 procesory a paměť 4096\,MiB.
+  \item Počítač spusť a otevři \emph{Console}, kde dokončíš instalaci.
+\end{enumerate}
+Zadání upozorňuje, že první spuštění \pojem{skončí chybovou hláškou} a je třeba upravit konfiguraci. Důvod neuvádí. Nejčastěji chybí vnořená virtualizace: zapni ji ve VirtualBoxu, nebo v Proxmoxu vypni volbu \emph{KVM hardware virtualization}. Druhá cesta se obejde bez podpory procesoru, ale počítač se jen emuluje, a je proto velmi pomalý \dopl.}
+
+\otazka{Zprovozni v Proxmoxu WordPress v kontejneru.}{Použije se hotová \pojem{šablona}, tedy připravený systém i s aplikací, takže se nic neinstaluje ručně \zdrojo{P26}{cvičení 10}:
+\begin{enumerate}
+  \item V úložišti \texttt{local}, \emph{CT Templates}, stáhni šablonu s WordPressem.
+  \item Tlačítko \emph{Create CT}: název, heslo, šablona, disk, procesor a paměť.
+  \item Nastav pevnou adresu 192.168.218.(200\,+\,x) s maskou /24.
+  \item Kontejner spusť, dokonči nastavení aplikace a adresu otevři v prohlížeči.
+\end{enumerate}
+Kontejner se hodí, protože jde o webovou aplikaci na Linuxu. Celý virtuální počítač s vlastním systémem by byl zbytečně velký \dopl.}
+
+\otazka{Připrav v Hyper-V server a klienta pro doménu.}{Oba počítače mají stejné prostředky, liší se systémem a adresou \zdrojo{P26}{cvičení 12}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+ & \textbf{server} & \textbf{klient} \\
+\midrule
+název virtuálního počítače & VM-W2022-prijmeni & VM-W10-prijmeni \\
+název systému uvnitř & DC-prijmeni & W10-prijmeni \\
+paměť a disk & 4096\,MiB, 64\,GB & 4096\,MiB, 64\,GB \\
+pevná adresa & 100\,+\,x & 200\,+\,x \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{enumerate}
+  \item Správce technologie Hyper-V, Nový, Virtuální počítač. Ulož ho do vlastní složky.
+  \item Připoj ISO a externí přepínač, aby měl internet. Nainstaluj systém.
+  \item Nastav pevnou adresu a přejmenuj počítač.
+  \item Vypni automatické spouštění s hostitelem.
+  \item Vytvoř \pojem{kontrolní bod}. K němu se vrátíš, když se nepovede instalace domény.
+\end{enumerate}
+Co se na nich dělá dál, je v otázce 15.}
+
+\otazka{Virtuální počítač nejde spustit. Co prověříš?}{Nejdřív přečti hlášku, obvykle napoví \dopl:
+\begin{itemize}
+  \item \pojem{Hláška o VT-x nebo AMD-V}: podpora je vypnutá v Setupu, nebo ji už používá jiný hypervizor. Typicky je ve Windows zapnutý Hyper-V a k tomu nainstalovaný VirtualBox.
+  \item \pojem{Málo paměti}: ubereš ji virtuálnímu počítači nebo zavřeš programy.
+  \item \pojem{Nenalezen systém}: není vložené ISO, nebo je špatné pořadí startu.
+  \item \pojem{Zastaví se za běhu}: došlo místo na disku hostitele.
+\end{itemize}}

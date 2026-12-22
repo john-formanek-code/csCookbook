@@ -1,22 +1,23 @@
-% 1.1 Základní deska a orientace na ní
+% Podotázka a: Základní deska a orientace na ní
 \section{Základní deska a orientace na ní}\label{sec:01-orientace}
 
-\otazka{Co je základní deska?}{„Základní deska (mainboard či motherboard) je základním hardwarem většiny počítačů.“ \zdroj{P04}{2}}
-
-\otazka{Jaký je hlavní úkol základní desky?}{Propojit jednotlivé součástky počítače do fungujícího celku a poskytnout jim napájení. Postupem času se její funkce rozšiřovala tak, že sama obsahuje některé součásti počítače, které se do ní dříve musely zapojovat zvlášť \zdroj{P04}{2}.}
-
-\otazka{Co se do desky instaluje a co se k ní připojuje?}{Do desky se instaluje procesor, paměti a rozšiřující karty; dále se k ní připojují mechaniky, disky a další zařízení \zdroj{P04}{3}. Deska rozvádí napětí poskytované zdrojem \zdroj{L2}{1}.}
-
-\otazka{Co najdeš na základní desce?}{Od největších prvků:
+\otazka{Co je základní deska a co je jejím úkolem?}{Základní deska (mainboard, motherboard) je „základním hardwarem většiny počítačů“ \zdroj{P04}{2}. Má dva úkoly:
 \begin{itemize}
-  \item patice procesoru (socket), kolem ní napájecí obvody pod chladiči;
-  \item sloty pro operační paměť (DIMM);
-  \item rozšiřující sloty: dnes PCI Express, dříve ISA, PCI, AGP;
-  \item slot M.2 pro SSD, konektory SATA pro disky (dříve IDE a disketová mechanika);
-  \item čipová sada (chipset) pod chladičem;
-  \item napájecí konektory: ATX 20+4 pin pro desku a samostatný konektor pro procesor \zdroj{P03}{36, 40};
-  \item čip BIOSu/UEFI a knoflíková baterie;
-  \item zadní panel s konektory (USB, síť, zvuk, video) a konektory předního panelu skříně (tlačítka, LED, USB, audio) \zdroj{L6}{}.
+  \item \pojem{propojit} jednotlivé součástky do fungujícího celku;
+  \item poskytnout jim \pojem{napájení}.
+\end{itemize}
+Procesor, paměti a rozšiřující karty se instalují přímo do desky, disky, mechaniky a další zařízení se k ní připojují \zdroj{P04}{3}. Časem k tomu přibyla integrace: deska sama obsahuje i to, co se do ní dřív zapojovalo zvlášť \zdroj{P04}{2}.}
+
+\otazka{Co najdeš na základní desce?}{Nejsnáz se hledá podle toho, k čemu co slouží:
+\begin{itemize}
+  \item \pojem{procesor}: patice (socket), kolem ní napájecí obvody pod chladiči;
+  \item \pojem{paměť}: sloty DIMM;
+  \item \pojem{karty}: sloty PCI Express, dříve ISA, PCI a AGP;
+  \item \pojem{disky}: slot M.2 pro SSD a konektory SATA, dříve IDE a konektor disketové mechaniky;
+  \item \pojem{komunikace}: čipová sada (chipset) pod chladičem;
+  \item \pojem{napájení}: velký konektor 20+4 pin pro desku a samostatný konektor pro procesor \zdroj{P03}{36, 40};
+  \item \pojem{start počítače}: čip BIOSu/UEFI a knoflíková baterie;
+  \item \pojem{připojení zvenku}: zadní panel (USB, síť, zvuk, obraz) a kolíky pro tlačítka a konektory na přední straně skříně \zdroj{L6}{}.
 \end{itemize}}
 
 \begin{figure}[!htbp]\centering
@@ -29,37 +30,41 @@
   \caption{Desky s popisem prvků: patice, North a South Bridge, sloty pro paměti, ISA/PCI/AGP, BIOS, baterie, IDE. U AT jsou porty jen jako kolíkové lišty, ATX má konektory přímo na zadní hraně desky.}
 \end{figure}
 
-\obr[0.48\textwidth]{01/deska-atx-moderni}{Moderní deska ATX: patice LGA s páčkou, 4 sloty DIMM, dlouhé PCIe x16 a krátké x1, čipová sada pod chladičem, SATA a napájení ATX dole, zadní panel nahoře.}{\zdroj{P04}{19}}
+\obr[0.48\textwidth]{01/deska-atx-moderni}{Moderní deska ATX: patice s páčkou, 4 sloty DIMM, dlouhé PCIe x16 a krátké x1, čipová sada pod chladičem, SATA a napájení ATX dole, zadní panel nahoře.}{\zdroj{P04}{19}}
 
-\otazka{Čím se základní desky liší?}{Velikostí, uspořádáním, tím, jaké procesory a paměti do nich mohou být instalovány, a jaké periferie jsou přímo na desce integrovány. Kvalita desky značně ovlivňuje stabilitu i výkon počítače. Důležitým parametrem pro výběr je typ čipové sady \zdroj{P04}{6}.}
+\otazka{Čím se základní desky liší?}{Velikostí, uspořádáním, tím, jaké procesory a paměti do nich jdou nainstalovat, a tím, co mají integrované. Důležitým parametrem při výběru je \pojem{typ čipové sady}: ovlivňuje datový tok mezi procesorem a ostatními prvky, tedy i výkon počítače \zdroj{P04}{6}.}
 
-\otazka{Co je čipová sada (chipset)?}{Součást základní desky. U starších počítačů jde obvykle o dvojici čipů, tzv.\ northbridge a southbridge (severní a jižní můstek); v současnosti bývá chipset tvořen pouze jedním čipem \zdroj{P04}{3}. Jsou to integrované obvody zajišťující komunikaci mezi CPU, pamětí a periferiemi \zdroj{L2}{1}.}
+\otazka{Co je čipová sada (chipset)?}{Integrované obvody na základní desce, které zajišťují \pojem{komunikaci mezi CPU, pamětí a periferiemi} \zdroj{L2}{1}.
 
-\otazka{Co dělal severní můstek (northbridge)?}{Zajišťoval komunikaci mezi CPU, pamětí RAM (řadič paměti), AGP portem nebo PCI Express sběrnicí a spojení s jižním můstkem. Určoval rychlost, typ procesorů a typ pamětí RAM, které lze na desce použít. Později byl integrován do procesoru \zdroj{L1}{76}.}
+U starších počítačů to byla dvojice čipů, northbridge a southbridge (severní a jižní můstek). V současnosti bývá čip jen jeden \zdroj{P04}{3}.}
 
-\otazka{Co dělá jižní můstek (southbridge)?}{Realizuje pomalejší I/O funkce, většinou obsluhu pomalejších zařízení \zdroj{L1}{76}: zvuková a síťová karta, USB, SATA, BIOS. Se severním můstkem byl dříve spojen přes PCI, nyní přes DMI \zdroj{L2}{1}.}
+\otazka{Co dělal severní a co jižní můstek?}{\begin{itemize}
+  \item \pojem{Severní (northbridge)} obsluhoval rychlé části: propojoval procesor s pamětí RAM a s grafikou. Protože v něm byl řadič paměti, určoval, jaké procesory a paměti jdou na desce použít \zdroj{L1}{76}.
+  \item \pojem{Jižní (southbridge)} obsluhuje pomalejší zařízení: disky, USB, zvuk, síť a BIOS \zdroj{L2}{1}.
+\end{itemize}
+Pomůcka: na mapě je sever nahoře. Severní můstek je blíž procesoru, jižní dál od něj.}
 
-\otazka{Kde je severní můstek dnes a proč?}{V procesoru. Mikroprocesor komunikuje s paměťovými moduly přímo; integrace řadiče paměti do procesoru má za následek značné zrychlení přístupu k RAM \zdroj{L1}{76}. U Intel Core je řadič paměti v procesoru, u Core2 byl ještě v North Bridge \zdroj{P06}{64}. S čipovou sadou (už jen jižní most) komunikuje procesor přes DMI \zdroj{P06}{61}; AMD k tomu používá PCIe \zdroj{L2}{1}.}
+\otazka{Kde je severní můstek dnes a proč?}{\pojem{V procesoru}, i s řadičem paměti. Procesor tak s pamětí komunikuje přímo, bez prostředníka, a přístup k RAM se značně zrychlil \zdroj{L1}{76}.
 
-\otazka{Co je FSB a čím byla nahrazena?}{FSB (Front Side Bus) je soustava vodičů z vývodů mikroprocesoru, kterými komunikuje s nejbližším okolím (severním můstkem) \zdroj{L1}{77}. U Intelu ji nahradila QPI (QuickPath Interconnect) \zdroj{P06}{64}, u AMD HyperTransport \zdroj{P06}{48}.}
+Dříve šlo všechno po jednom společném spoji mezi procesorem a severním můstkem, po \pojem{FSB} (Front Side Bus), a ten počítač brzdil. Na desce dnes zůstal jen jižní můstek. U Intelu ho s procesorem spojuje \pojem{DMI} \zdroj{P06}{61, 64}, u AMD PCI Express \zdroj{L2}{1}.}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.36\textwidth}\centering
     \includegraphics[width=\linewidth]{01/chipset-klasicky}\caption{klasický chipset \zdroj{P04}{4}}
   \end{subfigure}\hfill
   \begin{subfigure}[b]{0.60\textwidth}\centering
-    \includegraphics[width=\linewidth]{01/chipset-moderni-h170}\caption{moderní chipset H170 \zdroj{P04}{5}}
+    \includegraphics[width=\linewidth]{01/chipset-moderni-h170}\caption{moderní chipset \zdroj{P04}{5}}
   \end{subfigure}
-  \caption{(a) Na severní můstek jsou připojené RAM a grafika, na jižní pomalá zařízení (USB, SATA, zvuk, PCI, BIOS). (b) Severní můstek zmizel: paměť, grafika a displeje vedou přímo do procesoru, čip H170 je připojen přes DMI a obsluhuje zbytek.}
+  \caption{(a) Na severní můstek jsou připojené RAM a grafika, na jižní pomalá zařízení (USB, SATA, zvuk, PCI, BIOS). (b) Severní můstek zmizel: paměť, grafika a displeje vedou přímo do procesoru, čip je připojený přes DMI a obsluhuje zbytek.}
 \end{figure}
 
-\obr[0.50\textwidth]{01/chipset-z690}{Chipset Z690 pro Intel 12.~generace: z procesoru PCIe 5.0 pro grafiku a paměti DDR5/DDR4, čipová sada přes DMI 4.0 přidává PCIe 4.0 a 3.0, SATA, USB, síť a Wi-Fi.}{\zdroj{P06}{67}}
+\otazka{Jaké jsou formáty základních desek?}{\pojem{AT, ATX, BTX a ITX}. Formát určuje velikost a uspořádání desky. Stejně se dělí i skříně a zdroje, protože všechny tři díly k sobě musí pasovat \zdroj{P04}{8}.}
 
-\otazka{Jaké jsou formáty základních desek?}{Nejběžnější dělení je AT, ATX, BTX a ITX. Toto dělení se objevuje i u počítačové skříně a zdroje; volba těchto součástí spolu velmi úzce souvisí \zdroj{P04}{8}.}
-
-\obr[0.45\textwidth]{01/velikosti-desek.png}{Velikosti formátů desek vedle sebe, od nejmenších vestavných a Mini-ITX přes microATX a ATX až po BTX a serverové WTX.}{\zdroj{P04}{7}}
-
-\otazka{Co je formát AT?}{Formát, který vymyslela firma IBM počátkem 80.~let; až do poloviny 90.~let převažující typ desek. Lze ho osadit jen do starších skříní s odpovídajícím zdrojem \zdroj{P04}{9}. Téměř vše se muselo dokupovat ve formě rozšiřujících karet \zdroj{P08}{2}. Napájení tvoří konektor 2×6 pin \zdroj{P03}{35}; vypínač zdroje je zapojen přímo do silové části \zdroj{P03}{34}.}
+\otazka{Co je formát AT?}{\pojem{Nejstarší z formátů}, dnes už se s ním nesetkáš. Pasuje jen do starších skříní s odpovídajícím zdrojem \zdroj{P04}{9}.
+\begin{itemize}
+  \item Deska toho sama moc neuměla, téměř vše se dokupovalo jako rozšiřující karty \zdroj{P08}{2}.
+  \item Napájí se dvěma konektory vedle sebe a vypínač je zapojený přímo do silové části zdroje \zdroj{P03}{34--35}, takže počítač jde zapnout jen mechanicky.
+\end{itemize}}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.30\textwidth}\centering
@@ -71,7 +76,12 @@
   \caption{Napájení AT: dva šestikolíkové konektory vedle sebe, černé vodiče musí být uprostřed. \textcolor{citace}{\zdroj{P04}{11}}}
 \end{figure}
 
-\otazka{Co je formát ATX?}{Formát, který vytvořila společnost Intel v roce 1995; zcela nahradil formát AT. Menší standardy (microATX, FlexATX, mini-ITX) zachovávají koncepci a jen redukují velikost a počet slotů \zdroj{P04}{14}. Desky ATX mají jiné napájení a elektronické ovládání zdroje: počítač jde spustit klávesou nebo tlačítkem myši a probudit na dálku přes síťovou kartu (WoL -- Wake on LAN), pokud to deska podporuje \zdroj{P04}{15}. Zdroj ATX dodává i ve vypnutém stavu pomocné napětí 5 V \zdroj{P03}{34}. Deska se napájí konektorem 20+4 pin \zdroj{P03}{36}. ATX má 4 sloty pro paměti a až 7 slotů PCIe, microATX max.\ 4 sloty PCIe \zdroj{L2}{1}.}
+\otazka{Co je formát ATX?}{Formát od Intelu, který \pojem{zcela nahradil AT} a používá se dodnes \zdroj{P04}{14}.
+\begin{itemize}
+  \item \pojem{Elektronické ovládání zdroje}: počítač jde spustit klávesou, myší nebo na dálku po síti (Wake on LAN), pokud to deska podporuje \zdroj{P04}{15}.
+  \item \pojem{Proč to jde}: zdroj dodává i ve vypnutém stavu pomocné napětí 5 V \zdroj{P03}{34}, takže část desky pořád čeká na pokyn.
+  \item \pojem{Menší varianty}, například microATX, zachovávají koncepci, jen mají menší rozměry a méně slotů \zdroj{P04}{14}.
+\end{itemize}}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.30\textwidth}\centering
@@ -83,11 +93,24 @@
   \caption{Napájení ATX: jeden konektor s pojistkou, nejde zapojit obráceně. \textcolor{citace}{\zdroj{P04}{16}}}
 \end{figure}
 
-\otazka{Jaký je hlavní rozdíl mezi AT a ATX?}{ATX má elektronické ovládání zdroje (zapnutí klávesnicí, myší, Wake on LAN), jeden napájecí konektor a konektory přímo na zadním panelu desky. AT měl mechanický vypínač, dva napájecí konektory a téměř vše se dokupovalo jako karty \zdroj{P04}{15}\zdroj{P08}{2}.}
+\otazka{Jaký je rozdíl mezi AT a ATX?}{Hlavně \pojem{způsob zapínání}: AT má mechanický vypínač, ATX se zapíná elektronicky přes desku.
 
-\otazka{Co je formát BTX?}{Formát navržený na přelomu let 2004 a 2005 jako nástupce ATX, pro procesory s větším příkonem a teplem. Intel se po problémech s Pentiem 4 vrátil k úsporným CPU a další vývoj BTX zastavil \zdroj{P04}{20}.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{AT} & \textbf{ATX} \\
+\midrule
+zapnutí & mechanický vypínač & tlačítko přes desku, klávesnice, myš, síť \\
+napájení desky & dva konektory, jdou prohodit & jeden konektor, obráceně nejde \\
+porty & většinou na dokoupených kartách & přímo na zadním panelu desky \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{P04}{11, 15--16}\zdroj{P08}{2}}
 
-\otazka{Co je formát ITX?}{Malá deska, kterou vyvinula firma VIA Technologies v roce 2001. Je úsporná, komponenty jsou často chlazeny pasivně, má málo rozšiřujících slotů (typicky jeden). Ideální využití je v HTPC (Home Theater PC) \zdroj{P04}{24}.}
+\otazka{Co je formát BTX a proč se neujal?}{Měl být nástupcem ATX, který \pojem{lépe chladí} procesory s velkým příkonem. Problém ale zmizel jinak: Intel se po potížích s Pentiem 4 vrátil k úsporným procesorům a vývoj BTX zastavil \zdroj{P04}{20}.}
+
+\otazka{Co je formát ITX?}{\pojem{Malá úsporná deska}, 17 × 17 cm. Často ji stačí chladit pasivně, tedy bez ventilátoru, takže je tichá. Daní za velikost je málo rozšiřujících slotů, typicky jeden. Hodí se do HTPC (Home Theater PC), počítače k televizi \zdroj{P04}{24}.}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.50\textwidth}\centering
@@ -99,4 +122,17 @@
   \caption{(a) U BTX proudí vzduch rovně přes procesor; rozložení je proti ATX zrcadlově obrácené. (b) ITX: připájený procesor, pasivní chladič, jeden slot.}
 \end{figure}
 
-\otazka{Jak spolu souvisí deska, skříň a zdroj při stavbě PC?}{Postup: účel počítače \(\rightarrow\) Intel nebo AMD (socket) \(\rightarrow\) podle socketu základní deska \(\rightarrow\) skříň a zdroj podle formátu desky. Deska „určí směr stavby PC“: jaký procesor, jaké paměti (DDR4, DDR5), kolik slotů. Menší deska se do větší skříně vejde, obráceně ne \zdroj{L6}{}.}
+\otazka{Jak spolu souvisí deska, skříň a zdroj při stavbě PC?}{Každá volba určuje tu další:
+
+účel počítače \(\rightarrow\) procesor Intel, nebo AMD \(\rightarrow\) deska s odpovídající paticí \(\rightarrow\) skříň a zdroj podle formátu desky.
+
+Deska tak „určí směr stavby PC“: jaký procesor, jaké paměti a kolik slotů \zdroj{L6}{}. Menší deska se do větší skříně vejde, obráceně ne.}
+
+\otazka{Na desce ATX bez popisků máš najít severní a jižní můstek. Podle čeho je poznáš?}{Podle toho, u čeho leží \dopl:
+\begin{itemize}
+  \item \pojem{severní}: blízko patice a slotů RAM, protože obsluhuje rychlá zařízení, a bývá pod chladičem;
+  \item \pojem{jižní}: u konektorů disků a slotů PCI.
+\end{itemize}
+Když je na desce jediný čip pod chladičem dál od procesoru, jde o moderní čipovou sadu.}
+
+\otazka{Proč jsou sloty paměti hned u patice, ale konektory SATA klidně na kraji desky?}{Protože s pamětí si procesor vyměňuje \pojem{nejvíc dat} a potřebuje k ní co nejkratší a přímou cestu. Disky jsou pomalejší a jdou přes čipovou sadu, takže u nich na vzdálenosti tolik nezáleží \dopl.}

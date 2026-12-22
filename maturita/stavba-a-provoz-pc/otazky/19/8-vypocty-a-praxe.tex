@@ -1,0 +1,25 @@
+% Výpočty a praktické úlohy k otázce 19
+\section{Výpočty a praktické úlohy}\label{sec:19-postupy}
+
+\otazka{Stanice A a B se srazily. A si vylosovala 1 a B 0. Co se stane dál?}{B začne vysílat hned, A čeká jeden časový úsek. Než uplyne, B už vysílá, takže A při poslechu \pojem{slyší cizí signál a počká}, až B skončí. Kolize se neopakuje \dopl.
+
+Kdyby si vylosovaly stejné číslo, srazily by se znovu a losovaly by z dvojnásobného rozsahu. Šance, že si dvě stanice vyberou stejně:
+\begin{itemize}
+  \item po první kolizi (0 až 1): \(1/2\);
+  \item po druhé (0 až 3): \(1/4\);
+  \item po třetí (0 až 7): \(1/8\).
+\end{itemize}
+Proto se dvě stanice skoro vždy rychle rozejdou.}
+
+\otazka{V kruhu je 10 stanic a každá smí token držet nejvýš 10 ms. Jak dlouho může stanice nejdéle čekat?}{\pojem{90 ms}. V nejhorším případě ji token těsně minul a všech 9 ostatních ho využije po celou dobu:
+\[ 9 \cdot 10\ \mathrm{ms} = 90\ \mathrm{ms}. \]
+Samotné předávání tokenu trvá proti tomu jen nepatrně. Čísla jsou zvolená pro příklad \dopl.
+
+Z výpočtu je vidět výhoda i nevýhoda: čekání má \pojem{jistou horní mez}, ale s počtem stanic roste. U CSMA/CD podobné číslo spočítat nejde.}
+
+\otazka{Stanice A vysílá a stanice B a C mezitím dostanou data k odeslání. Co se stane u metody ALOHA, CSMA/CD a token?}{\begin{itemize}
+  \item \pojem{ALOHA}: B a C začnou vysílat hned. Zničí rámec stanice A i svoje vlastní a všechny tři musí po náhodné době vysílat znovu.
+  \item \pojem{CSMA/CD}: B i C slyší, že A vysílá, a čekají. Jakmile A skončí, začnou obě současně a srazí se. Hned to poznají, vyšlou jam a vylosují si čekání. Rámec stanice A prošel.
+  \item \pojem{Token}: B a C čekají na token. A dovysílá, předá ho dál a B a C vysílají jedna po druhé. Žádná kolize nenastane.
+\end{itemize}
+Na jedné situaci je tak vidět celý rozdíl: ALOHA nehledí na nikoho, CSMA/CD se srazí jen na začátku a token se střídá \dopl.}

@@ -1,0 +1,178 @@
+% Otázka 8, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Zdroj: proud, účinnost a napětí}\label{sec:08-dopl1}
+
+\otazka{Proč jednoduchý zdroj bere proud ze sítě jen v krátkých špičkách a co s tím dělá PFC?}{Protože kondenzátor za usměrňovačem se dobíjí, jen když je \pojem{napětí v síti vyšší než na něm}. To nastane jen na chvíli kolem vrcholu sinusovky. Vrchol je asi 325~V, údaj 230~V je efektivní hodnota \zdroj{L1}{171}.
+
+Celou energii tak zdroj odebere v krátkém okamžiku velkým proudem. Ten zbytečně zatěžuje vedení a ruší ostatní zařízení. \pojem{PFC} (korekce účiníku) odběr rozloží na celou vlnu \zdrojo{W19}{ot.~8, s.~3--4}:
+\begin{itemize}
+  \item \pojem{pasivní}: tlumivka na vstupu špičky jen zmírní;
+  \item \pojem{aktivní}: řízené tranzistory odebírají proud tak, aby kopíroval průběh napětí. Zdroj se pak vůči síti chová skoro jako obyčejné topení.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \x/\t in {0/bez PFC,7/s aktivním PFC} {
+    \begin{scope}[xshift=\x cm]
+      \draw[-{Latex[length=2mm]}] (0,0) -- (5.7,0) node[below left] {čas};
+      \draw[-{Latex[length=2mm]}] (0,0) -- (0,2.2);
+      \node at (2.7,2.5) {\t};
+    \end{scope}}
+  \foreach \x in {0,7} {\begin{scope}[xshift=\x cm]
+    \draw[black!55,dashed,thick] plot[domain=0:5.2,samples=160,variable=\s] ({\s},{1.8*abs(sin(\s*180/2.6))});
+  \end{scope}}
+  \foreach \c in {1.3,3.9} {\fill[akcent] (\c-0.29,0) .. controls (\c-0.13,0) and (\c-0.13,1.75) .. (\c,1.75) .. controls (\c+0.13,1.75) and (\c+0.13,0) .. (\c+0.29,0) -- cycle;}
+  \begin{scope}[xshift=7cm]
+    \foreach \c in {0,2.6} {\fill[akcent!55] (\c,0) plot[domain=0:2.6,samples=60,variable=\s] ({\c+\s},{0.36*sin(\s*180/2.6)}) -- cycle;}
+  \end{scope}
+\end{tikzpicture}
+\caption{Usměrněné napětí sítě (čárkovaně) a odebíraný proud (plocha). Vlevo stejnou energii přenese krátká vysoká špička. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Ušetří zdroj s lepším účiníkem na účtu za elektřinu?}{V domácnosti \pojem{prakticky ne}. Elektroměr tam počítá jen skutečný výkon ve wattech, a ten PFC nemění \zdrojo{W19}{ot.~8, s.~4}. Pozor na záměnu dvou podobných slov:
+\begin{itemize}
+  \item \pojem{Účinnost} říká, kolik odebrané energie se dostane k součástkám. Zbytek je teplo a na účtu ho zaplatíš.
+  \item \pojem{Účiník} říká, jak rovnoměrně zdroj proud odebírá. Je to poměr skutečného výkonu ve wattech a zdánlivého ve voltampérech, ideál je 1.
+\end{itemize}
+Lepší účiník pomáhá elektrické síti, protože vedením teče menší proud. Poznáš ho i u \pojem{UPS}: počítač s účiníkem blízko 1 využije skoro všechny její voltampéry, bez korekce by ji přetížil dřív \dopl.}
+
+\otazka{Proč si do kancelářského počítače nekupovat zdroj 1000~W?}{Protože za něj zaplatíš a \pojem{nic tím nezískáš}. Zdroj neposílá do počítače tolik, kolik má na štítku, ale jen tolik, kolik si součástky vezmou. Na účtu za elektřinu se tedy velké číslo samo neprojeví.
+
+Horší bude \pojem{účinnost}. Nejvyšší bývá kolem poloviny výkonu zdroje a při velmi malém zatížení klesá \zdroj{W161}{}. Kancelářský počítač bere v klidu třeba 40~W. Pro zdroj 1000~W jsou to jen 4~\%, pro zdroj 400~W už 10~\%.
+
+Úplně bez rezervy to ale také nejde, slabý zdroj při špičce vypadne. Správná volba je součet spotřeby a přiměřená rezerva \dopl.}
+
+\otazka{Vrátí se příplatek za účinnější zdroj?}{Záleží, \pojem{kolik počítač bere a jak dlouho běží} \dopl. Srovnej zdroj s účinností 88~\% a 92~\%, když elektřina stojí 7~Kč za kWh a počítač běží 8~hodin denně celý rok:
+\begin{itemize}
+  \item \pojem{Herní počítač, 300~W}: součástky spotřebují 876~kWh. Ze zásuvky je to 876 / 0,88 = 995~kWh, nebo 876 / 0,92 = 952~kWh. Rozdíl 43~kWh je asi \textbf{300~Kč ročně}.
+  \item \pojem{Kancelářský počítač, 50~W}: součástky spotřebují 146~kWh, rozdíl vyjde asi 7~kWh, tedy \textbf{50~Kč ročně}.
+\end{itemize}
+U serveru, který běží nepřetržitě, se příplatek vrátí rychle, v kanceláři skoro nikdy. Účinnější zdroj má ale ještě jednu výhodu: méně tepla znamená tišší ventilátor.}
+
+\otazka{Proč se nízké napětí pro procesor nevyrábí už ve zdroji?}{Protože by po kabelech tekl \pojem{obrovský proud}. Procesor může při 1,15~V potřebovat 52~A, tedy asi 60~W. Z větve 12~V na stejný výkon stačí 5~A \zdroj{L1}{175}.
+
+Ztráty ve vodiči rostou s druhou mocninou proudu. Desetkrát větší proud tak znamená stokrát větší ztráty a tlusté kabely. A kdyby se na kabelu ztratila jen desetina voltu, pro 12~V to nic není, ale procesoru by chyběla skoro desetina napětí \dopl.
+
+Měniče proto sedí \pojem{těsně u patice}. Je jich několik vedle sebe a proud si dělí. Čím víc jich je, tím větší proud zvládnou a méně se ztrácí. Hřejí, takže na nich bývá chladič \zdroj{L1}{176}. Na levné desce se slabými měniči musí výkonný procesor zpomalit, i když je sám dobře chlazený \dopl.}
+
+\otazka{Multimetr ukazuje správná napětí, a počítač přesto padá. Může za to zdroj?}{\pojem{Může.} Multimetr ukáže jen průměrnou hodnotu v jedné chvíli a tři věci nezachytí:
+\begin{itemize}
+  \item \pojem{Zátěž}: bez zatížení je napětí v pořádku a klesne až při hře. Měří se proto za běhu zátěžového testu. Větev 12~V má zůstat v toleranci 5~\%, tedy mezi 11,4 a 12,6~V \zdroj{L1}{173}.
+  \item \pojem{Zvlnění}: napětí rychle kolísá kolem správné hodnoty. Ukáže to jen osciloskop \zdroj{L1}{173}.
+  \item \pojem{Krátké špičky}: grafická karta si na okamžik vezme mnohem víc a zdroj vypne ochranou.
+\end{itemize}
+V praxi je nejrychlejší zkusit \pojem{jiný, ověřený zdroj}. Když pády zmizí, příčina je jasná \dopl.}
+
+\section{Zemnění a statická elektřina}\label{sec:08-dopl2}
+
+\otazka{Jak může statická elektřina zničit čip, když žádný výboj necítíš?}{Protože čip poškodí napětí \pojem{mnohem menší, než jaké člověk pozná}. Chůzí po koberci se v suchém vzduchu můžeš nabít až na desítky tisíc voltů, ale mnoha součástkám stačí méně než 100~V \zdroj{W696}{}. Tak slabý výboj neucítíš a neuvidíš.
+
+Uvnitř tranzistorů jsou izolační vrstvy tenké jen několik nanometrů a výboj je prorazí \dopl. Čip může přestat fungovat hned. Může být ale také jen \pojem{oslabený} a selhat až později \zdroj{W696}{}. To, že díl po montáži funguje, tedy ještě neznamená, že se nic nestalo.
+
+Proto se před prací dotkneš kovu skříně nebo použiješ náramek a díly bereš za okraj. Nejhorší je zima, kdy je v místnostech suchý vzduch.}
+
+\otazka{Má počítač zůstat při práci zapojený v zásuvce kvůli uzemnění?}{\pojem{Nemá}, patří odpojit. Je to rozšířený omyl. K výboji dojde jen mezi dvěma místy s různým napětím, takže stačí, aby ty a skříň měli \pojem{stejné napětí}. To zajistí dotyk holého kovu nebo náramek připojený ke skříni, zásuvka k tomu potřeba není.
+
+Zapojený zdroj naopak škodí. I u vypnutého počítače je na desce pomocných 5~V a zasunutí paměti nebo karty pod napětím je může zničit \dopl.}
+
+\otazka{K čemu má zdroj ochranný vodič a proč skříň bez něj někdy jemně kope?}{Aby se při poruše \pojem{skříň nestala nebezpečnou}. Kdyby se fázový vodič uvnitř uvolnil a dotkl se kovu, poteče ochranným vodičem velký proud a jistič vypne \zdroj{W697}{}. Bez ochranného vodiče by celá skříň zůstala pod napětím sítě a čekala, až se jí někdo dotkne.
+
+Jemné brnění má jiný původ. Odrušovací kondenzátory zdroje jsou zapojené mezi síť a kostru a stále jimi protéká \pojem{nepatrný proud} \zdroj{W698}{}. Normálně odteče ochranným vodičem. Když chybí, třeba ve staré prodlužovačce, ucítíš ho v prstech.
+
+Samo brnění bývá neškodné, ale říká ti, že \pojem{ochrana nefunguje}. Počítač přepoj do správně uzemněné zásuvky a tu vadnou nech opravit \dopl.}
+
+\section{UPS v praxi}\label{sec:08-dopl3}
+
+\otazka{Proč se do UPS nezapojuje laserová tiskárna?}{Protože má \pojem{velký a nárazový odběr} \zdroj{W699}{}. Fixační válce se musí rychle nahřát a potom se každou chvíli znovu přihřívají. UPS by to mohlo přetížit nebo by zbytečně přepínala na baterii, a při výpadku by se vypnula i s počítačem.
+
+Do zálohovaných zásuvek patří jen to, co potřebuješ k \pojem{uložení práce}: počítač, monitor a síťové prvky. Tiskárna počká, stačí jí přepěťová ochrana \dopl.}
+
+\otazka{Proč počítač s levnou UPS při výpadku někdy stejně zhasne?}{Nejčastěji ze tří důvodů:
+\begin{itemize}
+  \item \pojem{Málo wattů}: v klidu UPS stačí, ale výpadek přijde zrovna při hře.
+  \item \pojem{Stará baterie}: po letech udrží napětí jen pár vteřin. Za běžného provozu si toho nevšimneš \dopl.
+  \item \pojem{Průběh napětí}: levnější UPS nevyrábí z baterie hladkou sinusovku, ale schodovitou náhradu. Některé zdroje s aktivním PFC si při přepnutí vezmou krátce velký proud a UPS se přetíží \zdroj{W700}{}.
+\end{itemize}
+K dražšímu počítači proto patří UPS s \pojem{čistou sinusovkou} a výkonovou rezervou. A hlavně ji občas vyzkoušej: ulož práci, odpoj UPS od sítě a sleduj, jak dlouho počítač vydrží \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \x/\t in {0/čistá sinusovka,7/schodovitá náhrada} {
+    \begin{scope}[xshift=\x cm]
+      \draw[-{Latex[length=2mm]}] (0,0) -- (5.6,0) node[below left] {čas};
+      \draw[-{Latex[length=2mm]}] (0,-1.1) -- (0,1.3) node[right] {napětí};
+      \node at (2.6,-1.4) {\t};
+    \end{scope}}
+  \draw[akcent,very thick] plot[domain=0:5,samples=120,variable=\s] ({\s},{0.95*sin(\s*360/2.5)});
+  \begin{scope}[xshift=7cm]
+    \draw[black!55,dashed] plot[domain=0:5,samples=120,variable=\s] ({\s},{0.95*sin(\s*360/2.5)});
+    \draw[akcent,very thick] (0,0) -- (0.25,0) -- (0.25,0.8) -- (1.0,0.8) -- (1.0,0) -- (1.5,0) -- (1.5,-0.8) -- (2.25,-0.8) -- (2.25,0) -- (2.75,0) -- (2.75,0.8) -- (3.5,0.8) -- (3.5,0) -- (4.0,0) -- (4.0,-0.8) -- (4.75,-0.8) -- (4.75,0) -- (5,0);
+  \end{scope}
+\end{tikzpicture}
+\caption{Výstup UPS při napájení z baterie. Čárkovaně je pro srovnání skutečná sinusovka. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\section{Paměť, výkon a teplo}\label{sec:08-dopl4}
+
+\otazka{Po výměně paměti je několik minut černá obrazovka. Je počítač rozbitý?}{\pojem{Nemusí být.} Deska se nejdřív s novou pamětí sladí (memory training). Zkouší různá časování a napětí a hledá takové, při kterém data čte bezchybně. Signál je tak rychlý, že výsledek ovlivní i délka spojů na desce \dopl.
+
+Trvá to tím déle, čím víc paměti je osazeno, a počítač při tom vypadá zamrzlý \zdroj{W701}{}. Výsledek si deska obvykle uloží, takže další starty už jsou rychlé. Ladění se opakuje po výměně paměti nebo po resetu Setupu.
+
+Počítač proto hned nevypínej, začal by znovu. Když se ani po delší době nic nezobrazí, teprve potom zkontroluj usazení modulů a zkus start s jedním \dopl.}
+
+\otazka{MemTest86 hlásí chyby. Je určitě vadný modul?}{\pojem{Není to jisté.} Chyba znamená jen to, že se data vrátila jiná, než se zapsala. Příčina může být i jinde \zdroj{W181}{}. Ověřuj od nejlevnějšího:
+\begin{enumerate}
+  \item \pojem{Příliš rychlé nastavení}: vypni profil XMP (viz otázka 1) a zopakuj test. Pokud je paměť bez chyb, je dobrá, jen tuto rychlost v tomto počítači nezvládá.
+  \item \pojem{Špatný kontakt}: modul vyndej a znovu zasuň. Chyby někdy zmizí.
+  \item \pojem{Vadný slot, nebo modul}: testuj jeden modul v různých slotech. Když chyby putují s modulem, je vadný on. Když zůstávají u slotu, je chyba v desce nebo v procesoru.
+\end{enumerate}
+I jediná chyba je moc. Převrácený bit může skončit v uloženém souboru, a na to přijdeš, až ho budeš potřebovat \dopl.}
+
+\otazka{Proč je notebook první minutu rychlý a potom zpomalí? Je vadný?}{\pojem{Většinou není}, chová se tak záměrně. Procesor má dva limity příkonu: vyšší na krátkou dobu a nižší trvalý. Na začátku využije ten vyšší a po několika desítkách sekund přejde na trvalý \zdroj{W702}{}.
+
+Funguje to díky tomu, že studený chladič nejdřív teplo pojme sám. Jakmile se prohřeje, musí procesor vyrábět jen tolik tepla, kolik ventilátor stihne odvést. Tenký notebook ho odvede málo, a proto zpomalí víc než velký počítač se stejně pojmenovaným procesorem \dopl.
+
+Plyne z toho i rada pro testování: krátký benchmark změří jen \pojem{první sprint}. Skutečný výkon při dlouhé práci ukáže test, který běží aspoň deset minut. Závada to je, až když frekvence klesá pod základní hodnotu a teplota se drží na maximu.}
+
+\otazka{K čemu je teplovodivá pasta, když vede teplo hůř než kov?}{Aby nahradila \pojem{vzduch}, který ho vede ještě mnohem hůř \zdroj{W703}{}. Procesor i chladič vypadají rovně, ale dotýkají se jen v některých místech a mezi nimi zůstávají drobné mezery.
+
+Nejlepší je proto \pojem{co nejtenčí vrstva}, která mezery jen vyplní. Tlustá vrstva naopak překáží, protože kov by teplo vedl lépe. Úplně bez pasty se procesor během chvíle přehřeje a sníží frekvenci nebo se vypne.
+
+Střídáním tepla a chladu se pasta časem vytlačí z místa \zdroj{W703}{} a vysychá. Když starší počítač hřeje, i když je bez prachu, pomůže její výměna \dopl.}
+
+\section{Ovladače do hloubky}\label{sec:08-dopl5}
+
+\otazka{Jaký je rozdíl mezi ovladačem a firmwarem?}{\pojem{Firmware} běží v zařízení, \pojem{ovladač} v počítači. Tiskárna má ve své paměti firmware, který řídí motory a hlavu. Ovladač ve Windows jí jen překládá požadavky programů. Firmware má i SSD, router nebo základní deska, tam je to BIOS nebo UEFI.
+
+Co z toho plyne \dopl:
+\begin{itemize}
+  \item Přeinstalováním Windows zmizí ovladače, ale firmware v zařízení zůstane.
+  \item Špatný ovladač vrátíš v nouzovém režimu. Přerušená aktualizace firmwaru může \pojem{zařízení vyřadit}, protože přepisuje program, kterým se zařízení spouští. Proto se při ní nesmí vypnout proud.
+  \item Když zařízení zlobí na všech počítačích stejně, ovladač to nebude.
+\end{itemize}}
+
+\otazka{Obrazovka na chvíli zčerná a Windows ohlásí, že se ovladač grafiky obnovil. Co se stalo?}{Grafická karta přestala odpovídat a systém ji \pojem{restartoval, místo aby spadl} \zdroj{W704}{}. Windows čekají jen asi dvě sekundy. Bez toho by obraz zůstal zamrzlý a musel bys počítač vypnout.
+
+Je to jeden ze dvou způsobů, jak se systém chrání před chybnými ovladači. Druhým je \pojem{přesunout ovladač z jádra do uživatelského režimu}, kde má svou oddělenou paměť jako běžný program. Tak je to u tiskáren: když jejich ovladač spadne, přestane se tisknout, ale počítač běží dál \zdroj{W705}{}. V jádře zůstává jen to, co opravdu musí být rychlé a blízko hardwaru.
+
+Jednou za čas se zčernání nic neděje. Když se opakuje, hledej přehřátou nebo přetaktovanou kartu, slabý zdroj nebo vadný ovladač \dopl.}
+
+\otazka{Je podepsaný ovladač vždycky bezpečný?}{\pojem{Není.} Podpis říká, kdo ovladač vydal a že ho nikdo nezměnil. Neříká, že v něm \pojem{není chyba}.
+
+Útočníci toho využívají. Sami si nainstalují starý, ale pravý a podepsaný ovladač nějakého výrobce, který má známou díru, a přes ni se dostanou do jádra. Windows proto mají \pojem{seznam zakázaných ovladačů}, které nenačtou, i když jejich podpis platí \zdroj{W706}{}.
+
+Ponaučení pro praxi: stará utilita ze zapomenutého webu je riziko, i když ji Windows bez varování nainstalují. Nepotřebné programy s vlastním ovladačem je lepší odinstalovat \dopl.}
+
+\otazka{Odinstaluješ ovladač a po restartu je zpátky. Proč?}{Protože Windows mají jeho kopii v \pojem{úložišti ovladačů} (Driver Store) \zdroj{W189}{}. Odinstalováním zmizí ovladač u zařízení, ale balíček na disku zůstane. Po restartu systém najde zařízení bez ovladače a nejlepší shodu si z úložiště sám znovu nainstaluje \zdroj{W707}{}.
+
+Když je právě tento ovladač vadný, zaškrtni při odinstalování ve Správci zařízení i \pojem{odstranění softwaru ovladače}. Pak nainstaluj správnou verzi od výrobce, jinak ti systém může chybnou znovu nabídnout přes Windows Update \dopl.
+
+Úložiště má i dobrou stránku: zařízení zapojené do jiného portu funguje hned a bez internetu.}
+
+\otazka{Proč v Linuxu většinu ovladačů neinstaluješ?}{Protože jsou \pojem{součástí samotného jádra} a aktualizují se společně s ním. Jádro mezi verzemi mění své vnitřní rozhraní. Ovladač, který je v něm, vývojáři upraví rovnou s ním, ale ovladač vydaný zvlášť by po každé aktualizaci mohl přestat fungovat \zdroj{W708}{}.
+
+Windows to mají obráceně: rozhraní pro ovladače drží dlouho stejné a ovladače dodávají výrobci sami \dopl.
+\begin{itemize}
+  \item Výhoda Linuxu: běžný hardware funguje hned po instalaci a staré zařízení funguje dál, i když ho výrobce přestane podporovat.
+  \item Nevýhoda: na úplně novou kartu může jádro ovladač ještě nemít. A když výrobce nezveřejní zdrojový kód, musí se ovladač doinstalovat zvlášť.
+\end{itemize}}

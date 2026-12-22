@@ -1,0 +1,39 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 12
+\section{Doplňující otázky zkoušejícího}\label{sec:12-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Firma má RAID 5, záložní zdroj UPS a každou noc kopíruje data na druhý oddíl téhož pole. Je v bezpečí?}{\pojem{Není, nemá žádnou skutečnou zálohu.} Každé opatření kryje jen jednu věc:
+\begin{itemize}
+  \item RAID 5 zvládne poruchu jednoho disku \zdroj{P11}{10};
+  \item UPS zvládne krátký výpadek proudu;
+  \item kopie na stejném poli pomůže jen proti smazání souboru.
+\end{itemize}
+Požár, krádež nebo ransomware zničí všechno najednou. Chybí kopie na jiném zařízení a v jiné budově \dopl.}
+
+\otazka{Po obnově z přírůstkové zálohy se objevily soubory, které byly dávno smazané. Proč?}{Protože jednoduchá přírůstková záloha ukládá \pojem{jen nové a změněné soubory, ne informaci o smazání}. Soubor je v úplné záloze z neděle, ve středu ho někdo smazal, ale žádný přírůstek to neříká, a tak ho obnova vrátí.
+
+Lepší programy si ke každé záloze ukládají i seznam souborů a podle něj při obnově přebytečné smažou \dopl.}
+
+\otazka{Je lepší nechat zálohovací disk připojený trvale, nebo ho odpojovat?}{Každé má \pojem{jinou slabinu}. Připojený disk zálohuje automaticky a nezapomene se na něj, ale ransomware, přepětí i zloděj ho zasáhnou spolu s počítačem. Odpojený je v bezpečí, jenže závisí na tom, jestli si na něj člověk vzpomene.
+
+Nejlepší jsou dva: jeden trvale připojený pro denní zálohy a druhý, který se připojí jednou týdně a jinak leží jinde \dopl.}
+
+\otazka{Naklonuješ disk 2 TB s MBR na nový disk 4 TB. Proč z něj polovina není využitelná?}{Protože se s klonem přenesla i \pojem{tabulka MBR}, která adresuje nejvýš 2 TB \zdroj{P10}{7}. Druhou polovinu disku do ní nejde zapsat.
+
+Řešením je převést disk na GPT, která tohle omezení nemá \zdroj{P10}{13}. Aby z GPT nastartoval systém Windows, musí počítač používat UEFI (viz otázka 10).}
+
+\otazka{Obnovíš obraz systému na úplně jiný počítač. Naběhne?}{\pojem{Možná, ale není to jisté.} Obraz je otisk celého systému i s ovladači pro původní hardware. Na jiné základní desce nemusí systém najít ani vlastní disk. Proto má být po ruce i instalační médium systému a programů \zdroj{W303}{}.
+
+Záloha souborů tenhle problém nemá, dokumenty jdou otevřít na kterémkoli počítači \dopl.}
+
+\otazka{Navrhni zálohování malé firmy s jedním serverem.}{\begin{enumerate}
+  \item \pojem{Požadavky}: kolik práce se smí ztratit a jak dlouho smí server stát. Řekněme jeden den a čtyři hodiny.
+  \item \pojem{Rozdělení}: systém a data na různých oddílech.
+  \item \pojem{Nepřetržitý provoz}: disky serveru v RAID 1, UPS.
+  \item \pojem{Denní záloha}: v neděli úplná, ostatní dny rozdílová na NAS, automaticky v noci.
+  \item \pojem{Obraz systému}: jednou měsíčně a před většími změnami.
+  \item \pojem{Mimo budovu}: šifrovaná kopie do cloudu a odpojený disk měněný jednou týdně.
+  \item \pojem{Kontrola}: denně záznam, občas zkušební obnova.
+\end{enumerate}
+Rozdílová je zvolená kvůli krátkému času na obnovu, protože stačí dvě zálohy \dopl.}

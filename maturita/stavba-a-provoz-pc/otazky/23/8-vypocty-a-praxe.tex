@@ -1,0 +1,104 @@
+% Praktické úlohy k otázce 23, formou otázek
+\section{Praktické úlohy}\label{sec:23-postupy}
+
+\otazka{Přepínač má 24 portů: 8 ve VLAN 10, 12 ve VLAN 20 a 4 ve VLAN 30. Na kolik portů pošle broadcast z VLAN 20?}{Na \pojem{11 portů}: 12 portů VLAN 20 bez toho, ze kterého broadcast přišel. Bez VLAN by šel na 24 − 1 = 23 portů. Kdyby z přepínače vedl na dalším portu ještě trunk, který VLAN 20 povoluje, odešel by broadcast se značkou i tam. Princip podle \zdroj{P25}{100, 152}.}
+
+\otazka{U každého připojení rozhodni, zda bude port access, nebo trunk.}{Pravidlo: \pojem{jedna VLAN = access, víc VLAN = trunk} \zdroj{W21}{66}. Příklady jsou doplněné \dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LlL@{}}
+\toprule
+\textbf{co je připojeno} & \textbf{port} & \textbf{proč} \\
+\midrule
+počítač, tiskárna, kamera & access & jedna VLAN \\
+druhý přepínač s více VLAN & trunk & víc VLAN na jedné lince \\
+směrovač jako router on a stick & trunk & musí být ve všech VLAN, mezi kterými směruje \\
+přístupový bod Wi-Fi se sítí pro školu i pro hosty & trunk & dvě sítě, dvě VLAN \\
+server s virtuálními počítači v různých VLAN & trunk & server rozumí značkám \\
+nepoužívaný port & access & aby si na něm nikdo nevyjednal trunk \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Navrhni VLAN pro školu, kde jsou učitelé, žáci, tiskárny, IP telefony a Wi-Fi pro hosty.}{Každá skupina, která má \pojem{jiná práva nebo jiný druh provozu}, dostane vlastní VLAN a podsíť \dopl:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}rllL@{}}
+\toprule
+\textbf{VLAN} & \textbf{jméno} & \textbf{podsíť} & \textbf{kam smí} \\
+\midrule
+10 & Ucitele & 192.168.10.0/24 & internet, tiskárny, servery \\
+20 & Zaci & 192.168.20.0/24 & internet, vybraná tiskárna, ne k učitelům \\
+30 & Tiskarny & 192.168.30.0/24 & jen odpovídá ostatním \\
+40 & Telefony & 192.168.40.0/24 & jen telefonní ústředna \\
+50 & Hoste & 192.168.50.0/24 & jen internet \\
+99 & Sprava & 192.168.99.0/24 & jen správce, přístup k přepínačům \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{enumerate}
+  \item Pevné počítače a tiskárny zařadit podle portu, notebooky učitelů a žáků přes 802.1X.
+  \item Patra propojit trunkem a povolit na něm jen potřebné VLAN.
+  \item Mezi VLAN směrovat L3 přepínačem nebo směrovačem a tam nastavit, kdo kam smí.
+  \item VLAN 1 nechat prázdnou a nepoužívané porty vypnout.
+\end{enumerate}}
+
+\otazka{Nastav dva přepínače Cisco tak, aby VLAN 10 a 20 fungovaly na obou.}{Postup \zdroj{P25}{156--158, 166--168}:
+\begin{enumerate}
+  \item Na \pojem{obou} přepínačích vytvoř stejné VLAN.
+  \item Zařaď access porty.
+  \item Port mezi přepínači (Gi0/1) nastav na \pojem{obou} stranách jako trunk.
+  \item Zkontroluj výpisem \texttt{show vlan brief} a \texttt{show running-config}.
+\end{enumerate}
+Pod odpovědí je konfigurace S1, na S2 je stejná. Ověření: \texttt{ping} mezi počítači ve VLAN 10 na S1 a S2 projde, mezi VLAN 10 a 20 ne.}
+
+\Needspace*{21\baselineskip}
+\begin{verbatim}
+configure terminal
+vlan 10
+ name Ucitele
+vlan 20
+ name Zaci
+exit
+interface range fa0/1-8
+ switchport mode access
+ switchport access vlan 10
+interface range fa0/9-24
+ switchport mode access
+ switchport access vlan 20
+interface gi0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ switchport nonegotiate
+end
+\end{verbatim}
+
+\otazka{Počítače ve VLAN 20 na S1 a S2 spolu nekomunikují. Najdi v konfiguraci chyby.}{Oba počítače mají být na portu Fa0/5, přepínače spojuje Gi0/1:
+\begin{center}\small
+\begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+\toprule
+\textbf{S1} & \textbf{S2} \\
+\midrule
+\texttt{vlan 20} & \texttt{vlan 10} \\
+\texttt{interface fa0/5} & \texttt{interface fa0/5} \\
+\texttt{\ switchport mode access} & \texttt{\ switchport mode access} \\
+\texttt{\ switchport access vlan 20} & \\
+\texttt{interface gi0/1} & \texttt{interface gi0/1} \\
+\texttt{\ switchport mode trunk} & \texttt{\ switchport mode access} \\
+\texttt{\ switchport trunk allowed vlan 10,30} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Chyby jsou čtyři \dopl:
+\begin{enumerate}
+  \item \pojem{S1, trunk}: VLAN 20 není povolená. Oprava: \texttt{switchport trunk allowed vlan 10,20,30}. Musí se zadat celý seznam, protože příkaz ten starý nahradí.
+  \item \pojem{S2, seznam VLAN}: VLAN 20 vůbec neexistuje. Oprava: \texttt{vlan 20}.
+  \item \pojem{S2, port Fa0/5}: chybí přiřazení, port zůstal ve VLAN 1. Oprava: \texttt{switchport access vlan 20}.
+  \item \pojem{S2, port Gi0/1}: je access proti trunku, takže projde jen native VLAN. Oprava: \texttt{switchport mode trunk}.
+\end{enumerate}}
+
+\otazka{Počítač nemůže komunikovat s jiným počítačem ve stejné VLAN na druhém přepínači. Co zkontroluješ?}{Od kabelu k trunku \dopl:
+\begin{enumerate}
+  \item \pojem{Počítače}: svítí kontrolky portu? Mají oba IP adresu ze stejné podsítě a stejnou masku?
+  \item \pojem{Access porty}: existuje VLAN na obou přepínačích a jsou v ní oba porty? Ukáže to \texttt{show vlan brief}.
+  \item \pojem{Trunk}: jsou propojovací porty na obou stranách trunk? Je VLAN povolená? Je native VLAN na obou stranách stejná? Ukáže to \texttt{show running-config}.
+\end{enumerate}
+Když jde o počítače z \emph{různých} VLAN, zkontroluje se navíc výchozí brána a směrování.}

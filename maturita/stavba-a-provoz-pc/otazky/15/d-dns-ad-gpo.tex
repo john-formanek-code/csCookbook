@@ -1,0 +1,286 @@
+% Podotázka d: Instalace DNS, AD, zóny, ověření správnosti, GPO
+\section{DNS, Active Directory, zóny, ověření a GPO}\label{sec:15-dnsad}
+
+\otazka{Co je DNS a proč vzniklo?}{\pojem{Domain Name System}. „Servery DNS zajišťují překlad doménových jmen na adresy.“ \zdroj{P25}{38}
+
+Počítače spolu komunikují pomocí IP adres, ale ty se člověku špatně pamatují \zdrojo{W19}{ot.~15, s.~1}. Jméno má navíc výhodu, že zůstane stejné, i když se server přestěhuje na jinou adresu. Změní se jen záznam v DNS.}
+
+\otazka{Jak jsou jména v DNS uspořádaná?}{Jako \pojem{strom}, který se čte od konce jména. U \texttt{www.seznam.cz.} jsou to tyto úrovně \zdrojo{W19}{ot.~15, s.~1}:
+\begin{itemize}
+  \item \pojem{kořen}: tečka na konci, obvykle se nepíše;
+  \item \pojem{doména nejvyšší úrovně}: \texttt{cz};
+  \item \pojem{doména druhé úrovně}: \texttt{seznam};
+  \item \pojem{počítač}: \texttt{www}.
+\end{itemize}
+Strom má důvod: žádný server nemusí znát všechna jména na světě. Každý zná jen svou část a ví, kdo se stará o tu pod ním.
+
+Stejně vypadají jména ve vlastní doméně. Server DC-Bilek v doméně bilek.cz má úplné jméno \texttt{dc-bilek.bilek.cz}.}
+
+\otazka{Jak proběhne překlad jména, které místní DNS server nezná?}{\begin{enumerate}
+  \item Klient se zeptá \pojem{svého DNS serveru}. Ten hledá v paměti (cache).
+  \item Když odpověď nemá, zeptá se \pojem{kořenového serveru}. Ten poradí, kdo spravuje doménu \texttt{cz}.
+  \item Server pro \texttt{cz} poradí, kdo spravuje \texttt{seznam.cz}.
+  \item Tento \pojem{autoritativní server} má záznamy přímo u sebe a vrátí IP adresu.
+  \item Místní server adresu předá klientovi a na určitou dobu si ji uloží.
+\end{enumerate}
+Klient tedy položí jen jeden dotaz, zbytek práce udělá server za něj \zdrojo{W19}{ot.~15, s.~2--3}. Příště už odpoví hned z paměti.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  b/.style={draw=black!60,rounded corners=2pt,minimum height=0.75cm,align=center,inner sep=4pt},
+  s/.style={-{Stealth[length=2mm]},akcent,thick}]
+  \node[b] (k) at (0,0) {klient};
+  \node[b,fill=black!6] (l) at (3.6,0) {místní DNS server\\(cache)};
+  \node[b,anchor=west] (r) at (10,1.5) {kořenový server};
+  \node[b,anchor=west] (c) at (10,0) {server domény cz};
+  \node[b,anchor=west] (a) at (10,-1.5) {server domény seznam.cz};
+  \draw[s] (k.12) -- node[above] {1.} (k.12 -| l.west);
+  \draw[s] (k.-12 -| l.west) -- node[below] {5.} (k.-12);
+  \draw[s,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (l.north east) -- node[above,sloped,black] {2. kdo spravuje cz?} (r.west);
+  \draw[s,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (l.east) -- node[above,black] {3. kdo spravuje seznam.cz?} (c.west);
+  \draw[s,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (l.south east) -- node[below,sloped,black] {4. jaká je adresa www?} (a.west);
+\end{tikzpicture}
+\caption{Překlad jména www.seznam.cz: klient se ptá jednou, místní server postupuje od kořene dolů. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je DNS zóna?}{\pojem{Část jmen, kterou spravuje daný server}. Obsahuje záznamy a server na dotazy k nim odpovídá \zdroj{W382}{}. Příklad: zóna \texttt{bilek.cz} obsahuje jména všech počítačů v této doméně.
+
+Doména a zóna nejsou totéž. Doména je název větve stromu, zóna je kus, který má server skutečně u sebe.}
+
+\otazka{Jaký je rozdíl mezi dopřednou a zpětnou zónou?}{\pojem{Dopředná} (Forward Lookup Zone) překládá jméno na IP adresu, \pojem{zpětná} (Reverse Lookup Zone) IP adresu na jméno \zdroj{W382}{}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{dopředná} & \textbf{zpětná} \\
+\midrule
+otázka & Jakou adresu má dc-bilek? & Kdo má adresu 192.168.218.105? \\
+záznam & A & PTR \\
+název zóny & bilek.cz & 218.168.192.in-addr.arpa \\
+bez ní & nefunguje skoro nic & doména funguje, hůř se hledají chyby \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Adresa je v názvu zpětné zóny \pojem{obráceně}, protože jméno v DNS má nejobecnější část vpravo, ale IP adresa vlevo. Po otočení se dá procházet stejným stromem.}
+
+\otazka{Jaké záznamy v zóně najdeš?}{Hlavní je \pojem{A}, který jménu přiřadí adresu. Ostatní řeší zvláštní případy \zdroj{W386}{}\zdroj{W387}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{záznam} & \textbf{co říká} & \textbf{příklad} \\
+\midrule
+A & jméno má tuto adresu (pro IPv6 je to AAAA) & dc-bilek → 192.168.218.105 \\
+PTR & adresa patří tomuto jménu & 192.168.218.105 → dc-bilek.bilek.cz \\
+SRV & na kterém počítači běží služba & řadič domény → dc-bilek.bilek.cz \\
+CNAME & druhé jméno téhož počítače & www → dc-bilek.bilek.cz \\
+MX & kam doručit poštu domény & bilek.cz → mail.bilek.cz \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pro doménu ve cvičení potřebuješ první tři.}
+
+\otazka{Jaké druhy DNS serverů existují?}{\begin{itemize}
+  \item \pojem{Primární}: stará se o záznamy své zóny, do té se zapisuje.
+  \item \pojem{Sekundární}: má automatickou kopii primárního pro případ poruchy, jen pro čtení. Změny si sám průběžně stahuje.
+  \item \pojem{Cachovací}: žádnou vlastní zónu nemá, jen vyřizuje dotazy a pamatuje si odpovědi. Zrychluje odezvu a šetří provoz.
+  \item \pojem{Kořenový}: zná servery všech domén nejvyšší úrovně.
+\end{itemize}
+Dělení je podle \zdrojo{W19}{ot.~15, s.~2}. Stejně se ve Windows Serveru volí i zóna, primární nebo sekundární.}
+
+\otazka{Co je zóna integrovaná v Active Directory a proč se používá?}{Zóna uložená \pojem{v databázi AD}, ne v souboru \zdroj{W383}{}. Výhody:
+\begin{itemize}
+  \item kopíruje se mezi řadiči sama \pojem{spolu s AD};
+  \item \pojem{zapisovat jde na každém} řadiči, který má DNS, takže žádný není jen záložní;
+  \item počítač z domény si svůj záznam vytvoří sám, ale cizí přepsat nemůže.
+\end{itemize}}
+
+\otazka{Jak nainstaluješ roli DNS a založíš zóny?}{\begin{enumerate}
+  \item Nastavit serveru \pojem{pevnou IP adresu}.
+  \item Ve Správci serveru: Manage, Add Roles and Features, \pojem{DNS Server} \zdroj{W384}{}.
+  \item Otevřít konzoli DNS z nabídky Tools.
+  \item Forward Lookup Zones, New Zone, Primary, název \texttt{bilek.cz}.
+  \item Reverse Lookup Zones, New Zone, Primary, IPv4, síť \texttt{192.168.218}.
+  \item Přidat záznam \pojem{A} pro server a zaškrtnout vytvoření souvisejícího \pojem{PTR}.
+\end{enumerate}
+Při instalaci Active Directory se role DNS i dopředná zóna založí samy, ručně se pak dělá jen zpětná \dopl.}
+
+\otazka{Jak ověříš správnost DNS?}{Příkazem \pojem{\texttt{nslookup}} v obou směrech:
+\begin{itemize}
+  \item \texttt{nslookup dc-bilek.bilek.cz} vrátí adresu, tím se ověří \pojem{dopředná} zóna;
+  \item \texttt{nslookup 192.168.218.105} vrátí jméno, tím se ověří \pojem{zpětná} zóna;
+  \item \texttt{nslookup www.seznam.cz} ověří, že server vyřídí i dotazy na internet.
+\end{itemize}
+Správnost konfigurace DNS je samostatný bod zadání \zdrojo{P26}{cvičení 13}.
+
+Ve výpisu je nahoře \pojem{server, který odpověděl}, a dole samotná odpověď. Podle horní části poznáš častou chybu, že se klient ptá jiného serveru, než má. Hláška \texttt{Non-existent domain} znamená, že server jméno nezná, \texttt{timed out}, že vůbec neodpověděl \dopl.}
+
+\begin{verbatim}
+C:\> nslookup dc-bilek.bilek.cz
+Server:  dc-bilek.bilek.cz
+Address:  192.168.218.105
+
+Name:    dc-bilek.bilek.cz
+Address:  192.168.218.105
+\end{verbatim}
+
+\otazka{Klienti se ptají jen řadiče. Jak se dostanou na internet?}{Řadič \pojem{dotazy na cizí jména předá dál}, například DNS serveru poskytovatele. Nastavení se jmenuje předávání dotazů, anglicky \pojem{forwarder} \zdroj{W412}{}.
+
+Zná totiž jen svou zónu bilek.cz, ale ne seznam.cz. Klient o tom neví, ptá se pořád jednoho serveru a dostane odpověď na obojí.}
+
+\otazka{Co je Active Directory?}{\pojem{Adresářová služba Microsoftu} pro centrální správu sítě. Umožňuje nastavovat zásady, instalovat programy a aktualizace v celé organizaci a všechny informace má v jedné centrální databázi \zdrojo{W19}{ot.~15, s.~3}.
+
+\pojem{Adresářová služba} uchovává údaje o tom, co v síti je, tedy o uživatelích, počítačích, skupinách a tiskárnách. Pomůže srovnání s telefonním seznamem: jednou se zapíše a pak se z něj hodně čte. Programy se jí ptají protokolem LDAP. Se složkami na disku nemá nic společného.
+
+Bez AD má každý počítač vlastní seznam účtů. S AD je seznam \pojem{jeden} a všechny počítače se ptají jeho.}
+
+\otazka{Jaké výhody má Active Directory?}{\begin{itemize}
+  \item \pojem{Jedno místo}: účty, počítače a zdroje se spravují centrálně.
+  \item \pojem{Jedno přihlášení}: uživatel má jeden účet pro všechny počítače a služby.
+  \item \pojem{Hromadné nastavení} přes zásady skupiny.
+  \item \pojem{Škálovatelnost}: funguje v malé i velké síti.
+\end{itemize}
+Výsledkem je úspora času a nákladů \zdrojo{W19}{ot.~15, s.~3}. Cenou je závislost na řadiči a potřeba někoho, kdo ho umí spravovat \dopl.}
+
+\otazka{Co je doména Active Directory?}{„Skupina počítačů sdílejících společnou adresářovou databázi.“ \zdrojo{W19}{ot.~15, s.~4}
+
+Je to \pojem{základní jednotka AD}. Tvoří ji nejméně jeden řadič, má vlastní název ve tvaru DNS a vlastní zásady zabezpečení. Uživatel má účet v doméně, ne na počítači, a proto se přihlásí na kterémkoli z nich.}
+
+\otazka{Co je řadič domény?}{\pojem{Domain controller (DC)}: server, na kterém běží Active Directory. Má u sebe databázi domény a \pojem{ověřuje přihlášení} \zdroj{W390}{}.
+
+Obyčejný server, který je do domény jen připojený, řadičem není. Databázi nemá a ptá se stejně jako klient.}
+
+\otazka{Proč má mít doména aspoň dva řadiče?}{Aby šlo přihlašování i při \pojem{poruše jednoho z nich}. Mají běžet na různých fyzických počítačích, protože dva virtuální řadiče na jednom stroji spadnou společně \zdroj{W400}{}.
+
+Změny si řadiče předávají \pojem{replikací}: nový účet se založí na jednom a zkopíruje se i na druhý \zdroj{W389}{}. Zapisovat jde na kterémkoli.}
+
+\otazka{Jak probíhá přihlášení doménového uživatele?}{\begin{enumerate}
+  \item Uživatel na klientovi zadá jméno a heslo.
+  \item Klient ho neověřuje sám. Přes DNS najde řadič a \pojem{zeptá se jeho}.
+  \item Řadič údaje porovná s databází AD a vydá uživateli \pojem{lístek} (protokol Kerberos) \zdroj{W393}{}.
+  \item Klient uživatele přihlásí a načte zásady skupiny, které pro něj platí.
+\end{enumerate}
+Lístek funguje jako náramek na festivalu: občanku ukážeš jednou u vstupu. Ke sdílené složce nebo tiskárně se pak uživatel dostane bez dalšího zadávání hesla.}
+
+\otazka{Co je strom, les a organizační jednotka?}{Uspořádání kolem domény \zdroj{L36}{}\zdrojo{W19}{ot.~15, s.~3--4}:
+\begin{itemize}
+  \item \pojem{Organizační jednotka} (OU): část domény, do které se třídí objekty, například učitelé a žáci.
+  \item \pojem{Strom} (tree): domény, které na sebe navazují jménem, třeba \texttt{firma.cz} a \texttt{obchod.firma.cz}.
+  \item \pojem{Les} (forest): jeden nebo víc stromů se společnými adresářovými informacemi. Názvy stromů na sebe navazovat nemusí.
+\end{itemize}
+Domény v lese si \pojem{navzájem důvěřují}, takže uživatel z jedné může dostat přístup do druhé \zdroj{W390}{}. Už první doména sama tvoří strom i les, a proto se při instalaci volí \enquote{nový les}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  d/.style={draw=black!70,rounded corners=2pt,minimum height=0.65cm,inner sep=4pt,fill=white},
+  o/.style={font=\footnotesize\sffamily,text=akcent}]
+  \draw[black!40,dashed] (-2.7,-2.4) rectangle (11.2,1.0);
+  \node[anchor=north west] at (-2.6,0.95) {les};
+  \node[d] (f) at (1.6,0.2) {firma.cz};
+  \node[d] (v) at (-0.5,-1.2) {vyroba.firma.cz};
+  \node[d] (b) at (3.7,-1.2) {obchod.firma.cz};
+  \draw (f) -- (v); \draw (f) -- (b);
+  \node[d] (s) at (9.2,0.2) {dcera.cz};
+  \draw[akcent,{Stealth[length=2mm]}-{Stealth[length=2mm]}] (f) -- node[above] {důvěra} (s);
+  \node[o] (o1) at (8.2,-1.2) {OU učitelé};
+  \node[o] (o2) at (10.2,-1.2) {OU žáci};
+  \draw[akcent] (s) -- (o1); \draw[akcent] (s) -- (o2);
+  \node at (1.6,-2.05) {strom 1: společný konec jména};
+  \node at (9.2,-2.05) {strom 2};
+\end{tikzpicture}
+\caption{Jeden les se dvěma stromy. Uvnitř domény dcera.cz jsou dvě organizační jednotky. \textcolor{citace}{Strom firma.cz podle \zdrojo{W19}{ot.~15, s.~4}, zbytek \dopl}}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi organizační jednotkou a skupinou?}{Na organizační jednotku se \pojem{připojují zásady}, skupině se \pojem{dávají oprávnění} ke složkám a tiskárnám \zdroj{W390}{}\zdroj{W395}{}.
+\begin{itemize}
+  \item Objekt leží vždy jen v \pojem{jedné} OU, jako soubor ve složce.
+  \item Uživatel může být členem \pojem{mnoha} skupin, jako když má soubor víc štítků.
+\end{itemize}
+Skupina šetří práci: oprávnění ke složce dostane jednou IT4B. Nového žáka pak stačí přidat do skupiny a má všechno, co ostatní.}
+
+\otazka{Jak AD využívá DNS a co se stane bez něj?}{Řadič do DNS zapíše \pojem{záznamy SRV}, které říkají, na kterém počítači řadič běží. Klient ho podle nich najde \zdroj{W388}{}.
+
+Bez DNS by klient věděl jen název domény, ale ne to, kterého počítače se má ptát. Nešlo by se přihlásit ani připojit do domény, i kdyby řadič i síť fungovaly. Proto AD instalaci služby DNS vyžaduje \zdrojo{W19}{ot.~15, s.~3}.
+
+Má to i výhodu: když přibude druhý řadič, na klientech se nic nenastavuje.}
+
+\otazka{Jak nainstaluješ Active Directory a vytvoříš doménu?}{\begin{enumerate}
+  \item Připravit server: pevná adresa, název, jako DNS \pojem{adresa samotného serveru}.
+  \item Správce serveru: Manage, Add Roles and Features, \pojem{Active Directory Domain Services}.
+  \item Po instalaci zvolit \pojem{Promote this server to a domain controller}, tedy povýšit na řadič domény.
+  \item \emph{Add a new forest} a název domény, třeba bilek.cz.
+  \item Nechat zaškrtnutý \pojem{DNS server} a zadat heslo pro režim obnovení. V něm řadič nastartuje bez AD, když je potřeba opravit její databázi.
+  \item Ostatní nechat výchozí, spustit instalaci a počkat na restart.
+\end{enumerate}
+Postup je podle \zdroj{W396}{}. Důležité je, že jsou to \pojem{dva kroky}: přidání role jen nahraje soubory, řadičem se server stane až povýšením. Průvodce může varovat, že nejde vytvořit delegování DNS. Nadřazenou doménu \texttt{cz} totiž školní server měnit nesmí, takže se pokračuje dál.}
+
+\otazka{Jak vytvoříš skupinu IT4B a uživatele?}{V konzoli Uživatelé a počítače služby Active Directory:
+\begin{enumerate}
+  \item Pravým tlačítkem na doménu, Nový, \pojem{Organizační jednotka}, například IT4B.
+  \item V ní Nový, \pojem{Skupina}.
+  \item Nový, \pojem{Uživatel}: jméno, přihlašovací jméno, první heslo a volba, že si ho při přihlášení změní.
+  \item Ve vlastnostech skupiny na záložce Členové uživatele přidat.
+\end{enumerate}
+Zadání chce skupinu s členy, uživatele podle vlastního příjmení a druhého podle souseda \zdrojo{P26}{cvičení 13}. Obecný postup je doplněný \dopl.}
+
+\otazka{Jak ověříš, že Active Directory funguje?}{\begin{itemize}
+  \item Příkaz \pojem{\texttt{dcdiag}} spustí na řadiči sadu testů: jestli ho jde najít v DNS a jestli odpovídá \zdroj{W401}{}.
+  \item Konzole Uživatelé a počítače se otevře a ukáže doménu.
+  \item V konzoli DNS jsou v zóně domény \pojem{záznamy SRV}. Když chybí, klienti řadič nenajdou.
+\end{itemize}
+Nejlepší zkouška je ale praktická: připojit klienta a \pojem{přihlásit se doménovým účtem}. To chce i zadání \zdrojo{P26}{cvičení 13}.}
+
+\otazka{Co jsou zásady skupiny a co je GPO?}{\pojem{Group Policy} je nástroj pro hromadné nastavení počítačů a uživatelů. \pojem{GPO} (Group Policy Object) je jedna sada takových nastavení. Připojí se (link) k organizační jednotce, a platí pak jen pro objekty v ní \zdrojo{W19}{ot.~15, s.~4}. Připojit jde i k celé doméně.
+
+Smysl je jednoduchý: \pojem{jednou nastavit, všude použít}. Bez GPO by správce obcházel počítače jeden po druhém.}
+
+\otazka{K čemu se GPO používá?}{Hlavně ke třem věcem \zdrojo{W19}{ot.~15, s.~4}:
+\begin{itemize}
+  \item \pojem{firemní standardy}: skrytí ovládacích panelů, síťové tiskárny, spouštění skriptů;
+  \item \pojem{zabezpečení}: složitost hesla, oprávnění ke složkám, kdo se smí místně přihlásit;
+  \item \pojem{hromadná instalace programů}, třeba kancelářského balíku.
+\end{itemize}}
+
+\otazka{Jaké dvě části má každé GPO?}{\pojem{Konfiguraci počítače} a \pojem{konfiguraci uživatele} \zdroj{W402}{}.
+\begin{itemize}
+  \item Počítač: použije se při startu a platí pro každého, kdo u něj sedí. Příklad: nastavení firewallu.
+  \item Uživatel: použije se při přihlášení a platí na kterémkoli počítači v doméně. Příklad: zákaz ovládacích panelů.
+\end{itemize}
+Z toho plyne častá chyba: GPO s nastavením uživatele nemá účinek, když je připojené k OU, ve které jsou jen počítače.}
+
+\otazka{Jak žákům zakážeš ovládací panely?}{V konzoli \pojem{Správa zásad skupiny} \dopl:
+\begin{enumerate}
+  \item Pravým tlačítkem na OU Žáci, \pojem{vytvořit objekt GPO v této doméně a propojit ho sem}. Pojmenovat ho podle toho, co dělá.
+  \item GPO upravit: Konfigurace uživatele, Zásady, Šablony pro správu, Ovládací panely.
+  \item Zásadu zakazující přístup k Ovládacím panelům přepnout na \pojem{Povoleno}. Povoluje se zákaz, proto to zní obráceně.
+  \item Na klientovi spustit \texttt{gpupdate /force} a přihlásit se jako žák.
+\end{enumerate}
+V OU Žáci musí ležet \pojem{účty žáků}, ne jen jejich skupina.}
+
+\otazka{V jakém pořadí se zásady použijí?}{\pojem{Místní, lokalita, doména, organizační jednotka} \zdroj{W403}{}. Podle anglických názvů se tomu říká \pojem{LSDOU}. Lokalita (site) je jedno místo v síti, například budova.
+
+Každá další může předchozí přepsat, takže při rozporu \pojem{vyhraje ta poslední}, nejbližší k uživateli nebo počítači. Dává to smysl: obecné pravidlo platí pro všechny a výjimka se nastaví jen tam, kde je potřeba. Když si zásady neodporují, sečtou se.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  p/.style={draw=black!60,rounded corners=2pt,minimum height=0.95cm,minimum width=2.45cm,align=center,inner sep=3pt}]
+  \node[p] (l) at (0,0) {místní\\(Local)};
+  \node[p] (s) at (3.3,0) {lokalita\\(Site)};
+  \node[p] (d) at (6.6,0) {doména\\(Domain)};
+  \node[p,fill=akcent!12,draw=akcent] (o) at (9.9,0) {jednotka\\(OU)};
+  \foreach \a/\b in {l/s,s/d,d/o} \draw[-{Stealth[length=2mm]},thick] (\a) -- (\b);
+  \node[below=2pt of l,black!65] {použije se první};
+  \node[below=2pt of o,akcent] {při rozporu platí};
+\end{tikzpicture}
+\caption{Pořadí LSDOU: každá další úroveň může přepsat předchozí. \textcolor{citace}{Podle \zdroj{W403}{}}}
+\end{figure}
+
+\otazka{Kdy se změna GPO projeví a jak to ověříš?}{Část pro počítač se načte při \pojem{startu}, část pro uživatele při \pojem{přihlášení}. Kromě toho si klient zásady pravidelně obnovuje na pozadí, takže se změna projeví nejpozději asi do dvou hodin \zdroj{W403}{}.
+\begin{itemize}
+  \item \texttt{gpupdate /force} zásady \pojem{načte hned} \zdroj{W404}{}.
+  \item \texttt{gpresult /r} \pojem{ukáže výsledek}: která GPO se použila a která ne \zdroj{W405}{}.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi místními a doménovými zásadami?}{\pojem{Místní} má každý počítač s Windows a platí jen na něm. \pojem{Doménové} jsou uložené na řadiči a platí pro celou doménu nebo její část. Počítač mimo doménu používá jen místní \zdrojo{W19}{ot.~15, s.~4}.
+
+Když je počítač v doméně a obojí si odporuje, platí doménová, protože se použije později.}

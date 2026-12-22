@@ -1,0 +1,234 @@
+% Podotázka a: Útoky na počítačové sítě a obrana proti nim
+\section{Útoky na počítačové sítě a obrana proti nim}\label{sec:25-utoky}
+
+\otazka{Proč někdo na síť útočí?}{Buď chce \pojem{získat data}, nebo \pojem{narušit provoz}:
+\begin{itemize}
+  \item získání dat: citlivé informace, údaje o konkurenci, hesla;
+  \item sabotáž: síť se zpomalí nebo přestane fungovat, typicky útokem DDoS \zdrojo{W19}{ot.~25, s.~1};
+  \item zneužití výkonu: napadený počítač útočí na jiné nebo těží kryptoměnu \zdroj{L41}{}.
+\end{itemize}
+Poslední důvod vysvětluje, proč se útočí i na obyčejné domácí počítače, na kterých nic cenného není.}
+
+\otazka{Které tři vlastnosti má zabezpečení chránit?}{\pojem{Důvěrnost, integritu a dostupnost} dat a systémů \zdrojo{W601}{odd.~2}.
+\begin{itemize}
+  \item \pojem{Důvěrnost}: čte jen ten, kdo smí. Porušuje ji odposlech.
+  \item \pojem{Integrita}: data nikdo nepozorovaně nezmění. Porušuje ji podvržení zprávy.
+  \item \pojem{Dostupnost}: služba funguje, když je potřeba. Porušuje ji zahlcení serveru.
+\end{itemize}
+U každého útoku si stačí říct, kterou vlastnost ničí, a obrana z toho vyplyne: šifrování, ověření druhé strany, filtrování provozu.}
+
+\otazka{Jak se útoky dělí?}{Podle dvou hledisek \zdroj{L60}{}:
+\begin{itemize}
+  \item \pojem{Pasivní} útok jen zjišťuje a nic nemění, \pojem{aktivní} do systému zasahuje.
+  \item \pojem{Vnější} útočník se nabourává zvenčí, \pojem{vnitřní} má oprávněný přístup a zneužije ho.
+\end{itemize}
+Pasivní útok se špatně odhaluje, protože nenechá stopu: „Pasivní odposlech nikdo nezjistí.“ \zdroj{VP4}{} Musí se mu předejít šifrováním.
+
+Na vnitřní útok zase nestačí firewall na hranici sítě, protože provoz přes něj vůbec nejde. Pomáhá rozdělení sítě, osobní firewall a co nejmenší oprávnění uživatelů \dopl.}
+
+\otazka{Jak začít se zabezpečením sítě, ještě než se koupí firewall?}{\pojem{Fyzickou ochranou a vypnutím toho, co se nepoužívá}. Kdo se dostane k přepínači nebo serveru, obejde většinu softwarové ochrany.
+\begin{itemize}
+  \item schované kabely, zamčené racky, nepřístupné zásuvky \zdrojo{W19}{ot.~25, s.~1};
+  \item vypnuté nepoužívané porty přepínače \zdrojo{W20}{POS 8};
+  \item změněná výchozí hesla zařízení \zdroj{W21}{168};
+  \item vypnuté zbytečné služby.
+\end{itemize}
+Příklad od vyučujícího: protokol \pojem{CDP} hlásí sousedním zařízením podrobnosti o přepínači a ty by útočníkovi pomohly. Má se proto vypnout, aspoň na portech k uživatelům \zdroj{P25}{151}.}
+
+\otazka{Co je skenování portů a jak se mu bránit?}{Zkoušení, \pojem{na kterých portech počítač odpovídá}. Port je číslo služby, otevřený port tedy znamená běžící službu. Útočník tak při průzkumu zjistí, co na počítači běží a v jaké verzi \zdroj{W21}{170}, a hledá k tomu známou chybu.
+
+Obrana: vypnout nepotřebné služby, na firewallu povolit jen nutné porty a skenování hlásit přes IDS \zdroj{L8}{78}. Je to včasné varování, protože samotný útok teprve přijde.}
+
+\otazka{Co je sniffing a kde je nejsnazší?}{\pojem{Odposlech paketů} na síti. Útočník hledá hlavně hesla a jiné údaje, které se přenášejí jako čitelný text \zdroj{W21}{170}. Obranou je \pojem{šifrování}: data jde zachytit dál, ale nejdou přečíst.
+
+Nejsnazší je na Wi-Fi a na hubu (rozbočovači), protože tam signál dostanou všichni. Přepínač posílá rámec jen na port příjemce, takže ostatní cizí data neslyší \zdroj{P25}{100}. Útočník ho proto musí nejdřív obelstít, třeba útokem ARP spoofing.}
+
+\otazka{Které protokoly posílají data čitelně a čím je nahradit?}{Starší protokoly vznikaly, když se odposlech neřešil. Dnes mají \pojem{šifrovanou náhradu} \zdroj{P25}{92--93}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L l l@{}}
+\toprule
+\textbf{k čemu slouží} & \textbf{nešifrovaně} & \textbf{šifrovaně} \\
+\midrule
+vzdálená konzola & Telnet, 23/tcp & SSH, 22/tcp \\
+web & HTTP, 80/tcp & HTTPS, 443/tcp \\
+čtení pošty ze serveru & POP3, 110/tcp & POP3 přes TLS, 995/tcp \\
+práce s poštou na serveru & IMAP4, 143/tcp & IMAP4 přes TLS, 993/tcp \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Proč se místo Telnetu používá SSH?}{Protože Telnet nic nešifruje: „i přihlašovací údaje včetně hesel jsou přenášeny v textové nešifrované podobě“ \zdroj{P25}{138}. Kdo odposlechne přihlášení správce, ovládne celý přepínač.
+
+\pojem{SSH} (Secure Shell) slouží ke stejnému účelu, tedy k práci na vzdáleném zařízení v příkazovém řádku, ale \pojem{celá komunikace je šifrovaná} \zdroj{P25}{143}. Telnet je na přepínači ve výchozím stavu povolený i vedle SSH, proto se má vypnout \zdroj{P25}{145}.}
+
+\obr[0.5\textwidth]{25/ssh-transport}{Přepínač Cisco: nápověda ukazuje, čím se lze připojit. Volba \texttt{ssh} zakáže Telnet.}{\zdroj{P25}{146}}
+
+\otazka{K čemu je otisk klíče při prvním připojení přes SSH?}{\pojem{Ověří, že na druhé straně je správný server.} Pokud by někdo podstrčil vlastní server, otisk by nesouhlasil. Vyučující to označuje za nejkritičtější místo připojení \zdroj{P25}{149}.
+
+Po odpovědi \texttt{yes} se klíč uloží. Příště se porovná sám, a když nesouhlasí, spojení se nenaváže \zdroj{P25}{149}. Samotné šifrování totiž nestačí: šifrovat se dá i s podvodníkem.}
+
+\obr[0.75\textwidth]{25/ssh-otisk}{První připojení: SSH ukáže otisk klíče (fingerprint) a ptá se, zda pokračovat. Otisk se má porovnat s údajem od správce.}{\zdroj{P25}{149}}
+
+\otazka{Jaký je rozdíl mezi enable password a enable secret na zařízení Cisco?}{\pojem{Password} uloží heslo do konfigurace čitelně, \pojem{secret} šifrovaně, proto se má používat secret \zdroj{P25}{125}. Přesněji jde o hash, takže se z výpisu zpátky převést nedá \dopl. Oba chrání přechod do privilegovaného režimu, ve kterém jde přepínač nastavovat \zdroj{P25}{136}.
+
+Rozdíl se ukáže, když někdo uvidí výpis konfigurace. Výukové heslo \texttt{cisco} se v provozu nesmí použít \zdroj{P25}{125}, protože ho zná každý.}
+
+\otazka{Co zajišťuje TLS a jak vznikne zabezpečené spojení?}{\pojem{Šifrování, neporušenost dat a ověření serveru} \zdroj{W607}{}. HTTPS je obyčejné HTTP uvnitř TLS. Zjednodušeně:
+\begin{enumerate}
+  \item Prohlížeč a server si dohodnou \pojem{společný klíč}. Po síti se neposílá, takže ho nejde odposlechnout.
+  \item Server pošle \pojem{certifikát}. To je potvrzení, komu patří klíč serveru, podepsané certifikační autoritou.
+  \item Prohlížeč ověří podpis, platnost a jméno serveru.
+  \item Data se šifrují společným klíčem.
+\end{enumerate}
+Bez kontroly certifikátu by se prohlížeč mohl bezpečně spojit s útočníkem. Certifikátu jde věřit, pokud jde věřit autoritě, která ho vydala \zdroj{L19}{1}.}
+
+\otazka{Co je VPN a kdy se používá?}{\pojem{Virtual Private Network}: propojení počítačů přes nedůvěryhodnou síť, jako by byly ve stejné místní síti. Při navazování se ověří obě strany a komunikace je šifrovaná \zdroj{L8}{79}. Používá se dvěma způsoby \zdroj{W21}{174}:
+\begin{itemize}
+  \item jeden zaměstnanec se připojí z domova nebo z cest do firemní sítě;
+  \item dvě pobočky jsou propojené trvale, tunel vytvoří jejich směrovače a uživatel o něm neví.
+\end{itemize}
+Anonymitu VPN nedává. Správce místní sítě sice neuvidí navštívené weby, ale \pojem{vidí je provozovatel VPN}, protože přes něj provoz odchází \zdroj{L8}{80}.}
+
+\otazka{Co je spoofing a jaké má druhy?}{\pojem{Podvržení identity}: útočník se vydává za jiné zařízení. Druhy se liší tím, co falšuje \zdroj{W21}{171}:
+\begin{itemize}
+  \item \pojem{IP spoofing}: zdrojovou adresu v paketu, aby se při útoku nedalo zjistit, odkud přišel;
+  \item \pojem{ARP spoofing}: přiřazení adresy MAC k IP;
+  \item \pojem{DNS spoofing}: přiřazení IP adresy ke jménu;
+  \item \pojem{DHCP spoofing}: nastavení sítě, falešný server DHCP rozdá počítačům sebe jako výchozí bránu nebo DNS \zdroj{L21}{2}.
+\end{itemize}
+Všechny mají stejnou příčinu: starší protokoly věří zprávě, aniž by ověřily, kdo ji poslal.}
+
+\otazka{Jak funguje ARP spoofing a jak se mu bránit?}{Protokol ARP zjišťuje, jaká adresa MAC patří k IP adrese, a \pojem{odpovědi neověřuje} \zdroj{W614}{}.
+\begin{enumerate}
+  \item Útočník v místní síti pošle oběti zprávu, že IP adresa výchozí brány má jeho MAC.
+  \item Bráně pošle, že jeho MAC má i IP adresa oběti.
+  \item Data v obou směrech tečou přes něj a on je posílá dál, takže si nikdo ničeho nevšimne.
+\end{enumerate}
+Útok funguje jen uvnitř jedné sítě, protože zprávy ARP přes směrovač neprojdou.
+
+Obrana je na přepínači: zprávy ARP porovná se seznamem, komu server DHCP přidělil jakou adresu, a nepravdivou zahodí \zdroj{L8}{78}. Šifrování chrání data i tehdy, když útok projde.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  u/.style={draw=black!70, rounded corners=2pt, align=center, minimum width=2.7cm, minimum height=0.95cm}]
+  \node[u] (o) at (0,0) {počítač oběti\\192.168.1.10};
+  \node[u] (g) at (10,0) {výchozí brána\\192.168.1.1};
+  \node[u, draw=akcent, thick] (a) at (5,-2.3) {útočník\\MAC AA:AA};
+  \draw[dashed, citace] (o) -- node[above, black] {tudy by data měla jít} (g);
+  \draw[-{Stealth}, akcent, thick] (a.north west) -- (o.south east);
+  \draw[-{Stealth}, akcent, thick] (a.north east) -- (g.south west);
+  \node[align=left, anchor=east] at (2.6,-1.75) {192.168.1.1\\má MAC AA:AA};
+  \node[align=left, anchor=west] at (7.4,-1.75) {192.168.1.10\\má MAC AA:AA};
+\end{tikzpicture}
+\caption{ARP spoofing: útočník pošle oběma stranám nepravdivé přiřazení adres (modré šipky). Obě strany pak data posílají přes něj. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je útok man in the middle?}{Útočník se dostane \pojem{mezi dvě komunikující strany} a data odposlouchává, nebo je dokonce mění \zdroj{W21}{172}. Každé straně se přitom vydává za tu druhou \zdroj{L21}{2}.
+
+Dostane se tam třeba přes ARP spoofing nebo falešnou Wi-Fi. Obrana je \pojem{šifrování s ověřením totožnosti}: certifikát u HTTPS, otisk klíče u SSH, VPN.}
+
+\otazka{Jak funguje DNS spoofing a jak se liší od phishingu?}{DNS překládá jména na IP adresy. Útočník do paměti serveru DNS dostane \pojem{falešný záznam}, takže k pravému jménu vrátí jeho adresu. Server si odpovědi pamatuje, proto ji dostanou i další uživatelé \zdroj{W615}{}.
+
+Při phishingu klikneš na špatnou adresu, tady napíšeš správnou, a přesto skončíš jinde.
+
+Pomáhá \pojem{kontrola certifikátu}, protože falešný web nemá platný certifikát pro cizí jméno. Na straně DNS pomáhá DNSSEC, který odpovědi digitálně podepisuje, takže se podvržená pozná \zdroj{W605}{}.}
+
+\otazka{Co je DoS a DDoS a co je botnet?}{\pojem{DoS} (Denial of Service) je útok, který zahltí službu tak, že ji oprávnění uživatelé nemohou používat. Data útočník nezíská, cílem je \pojem{dostupnost}.
+
+\pojem{DDoS} (Distributed DoS) je totéž z mnoha počítačů najednou \zdroj{L21}{1}. Obvykle je tvoří \pojem{botnet}, síť napadených počítačů řízená z jednoho místa. Majitel o tom většinou neví \zdroj{W21}{171}.
+
+Rozdíl je v obraně. Jeden zdroj stačí zablokovat podle adresy. U tisíců zdrojů se útok špatně odlišuje od běžných návštěvníků \dopl.}
+
+\otazka{Jak funguje SYN flood?}{Zneužívá \pojem{třífázový handshake protokolu TCP}: SYN, SYN-ACK, ACK. Server si už po první zprávě vyhradí místo pro spojení a čeká na potvrzení. Útočník pošle hodně zpráv SYN a potvrzení nikdy nepřijde.
+
+Místo pro rozpracovaná spojení je omezené. Když se zaplní, server nové zájemce odmítá. Útok tedy nemusí zahltit linku, a proto na něj stačí poměrně málo paketů \zdrojo{W602}{odd.~2}.
+
+Obrana: server si o nepotvrzeném spojení \pojem{nic neukládá}. Údaje zakóduje do své odpovědi a spojení založí, až je klient potvrzením vrátí. Říká se tomu SYN cookies \zdrojo{W602}{odd.~3.6}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, x=1cm, y=0.62cm]
+  \draw[black!70] (0,0) -- (0,-5) (4,0) -- (4,-5);
+  \node[above] at (0,0) {klient}; \node[above] at (4,0) {server};
+  \draw[-{Stealth}] (0,-0.5) -- node[above, sloped] {SYN} (4,-1.2);
+  \draw[-{Stealth}] (4,-1.6) -- node[above, sloped] {SYN-ACK} (0,-2.3);
+  \draw[-{Stealth}] (0,-2.7) -- node[above, sloped] {ACK} (4,-3.4);
+  \node at (2,-4.3) {spojení navázáno};
+  \begin{scope}[xshift=7.2cm]
+  \draw[black!70] (0,0) -- (0,-5) (4,0) -- (4,-5);
+  \node[above] at (0,0) {útočník}; \node[above] at (4,0) {server};
+  \foreach \y in {0.5,1.4,2.3,3.2} \draw[-{Stealth}, akcent, thick] (0,-\y) -- node[above, sloped, black] {SYN} (4,-\y-0.7);
+  \foreach \y in {1.2,2.1,3.0,3.9} \draw[fill=black!15, draw=black!60] (4.15,-\y-0.2) rectangle (4.75,-\y+0.2);
+  \node[align=left, anchor=west] at (4.9,-2.55) {čekající\\spojení};
+  \end{scope}
+\end{tikzpicture}
+\caption{Vlevo běžné navázání spojení. Vpravo SYN flood: potvrzení ACK nepřijde a na serveru přibývají čekající spojení, až dojde místo. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Dá se proti DDoS vůbec bránit?}{\pojem{Úplně ne, ale dopad jde zmenšit.} V poznámkách studenta stojí, že pomůže jen silnější technika, než má útočník \zdrojo{W20}{POS 8}. V praxi se používá:
+\begin{itemize}
+  \item filtrování u \pojem{poskytovatele internetu}, k serveru dojde jen zbytek \zdroj{W616}{};
+  \item rozložení služby na více serverů \dopl;
+  \item firewall, který omezí počet požadavků z jedné adresy \dopl.
+\end{itemize}
+Firewall ve firmě sám nestačí. Když je plná linka od poskytovatele, zahodí nežádoucí provoz pozdě.}
+
+\otazka{Jak se útočí na hesla a jak se bránit?}{Každý způsob má \pojem{jinou obranu}, samotné „silné heslo“ nestačí \zdroj{W21}{172--173}\zdroj{L41}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{útok} & \textbf{jak funguje} & \textbf{co pomáhá} \\
+\midrule
+hrubá síla (brute force) & zkouší všechny kombinace & délka hesla, zablokování po několika pokusech \\
+slovníkový & zkouší jen častá a uniklá hesla, je mnohem rychlejší & heslo, které není slovo ani jeho obměna \\
+uniklé heslo & heslo z jedné služby zkusí v ostatních & pro každou službu jiné \\
+phishing, keylogger & heslo prozradí uživatel nebo ho zapíše malware & opatrnost, antivir, druhý faktor \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\pojem{Druhý faktor} pomůže, i když heslo unikne: útočníkovi chybí třeba mobil. Podrobně viz otázka~16.}
+
+\otazka{Co je sociální inženýrství a phishing?}{\pojem{Sociální inženýrství} (social engineering) je způsob, jak z člověka vylákat informaci nebo ho přimět něco udělat. Nemusí k tomu být potřeba žádná technika \zdroj{W21}{172}. \pojem{Phishing} je jeho nejčastější podoba: podvodná zpráva nebo stránka, která se vydává třeba za banku a láká z uživatele údaje \zdroj{L41}{}\zdrojo{W19}{ot.~16, s.~4}.
+
+Pozná se podle toho, že spěchá, vyhrožuje a odkaz vede na jinou adresu \dopl. Školní test: přílohu \texttt{modelka.jpg} od kolegy \pojem{v žádném případě neotevírat}, ani když je v počítači antivir \zdrojo{P27}{úloha 5}.
+
+Správce sítě může přidat filtr na poštovním serveru a druhý faktor, který zmenší škodu, když někdo heslo prozradí \dopl. Podrobně viz otázka~16.}
+
+\otazka{Proč je Wi-Fi zranitelnější než kabel?}{Protože se šíří vzduchem a \pojem{vysílání může přijmout každý v dosahu}, i před budovou. Proto se musí šifrovat \zdroj{L8}{64}. Ke kabelu se útočník musí nejdřív fyzicky dostat.
+
+Navíc \pojem{název sítě nic nedokazuje}, může si ho nastavit kdokoli. Útočník tak může spustit falešný přístupový bod se stejným názvem a číst provoz těch, kdo se k němu připojí \zdroj{W621}{}. Na cizí Wi-Fi proto pomáhá HTTPS nebo VPN a neodklikávat varování o certifikátu \dopl.}
+
+\otazka{Čím se liší WEP, WPA, WPA2 a WPA3?}{Jsou to způsoby zabezpečení Wi-Fi a každý \pojem{opravuje slabinu předchozího}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{verze} & \textbf{co je důležité} \\
+\midrule
+WEP & prolomený, klíč jde ze zachycených dat rychle zjistit \zdroj{W21}{164} \\
+WPA & rychlá náhrada pro stará zařízení, stačila aktualizace \zdroj{L8}{64} \\
+WPA2 & silné šifrování AES, nejčastější \zdroj{L8}{64} \\
+WPA3 & lépe chrání před hádáním hesla \zdroj{W617}{} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+U WPA2 útočníkovi stačí jednou zachytit přihlášení a hesla pak zkouší na svém počítači, kde žádný limit pokusů není. Proto musí být heslo dlouhé. U WPA3 musí každý pokus proběhnout \pojem{přímo se sítí} \dopl. WEP a WPA se už používat nemají.}
+
+\otazka{Co je segmentace a před čím chrání?}{\pojem{Rozdělení sítě na oddělené části}, například vlastní VLAN pro vedení, zaměstnance, hosty a kamery. Přechod mezi nimi hlídá směrovač nebo firewall.
+
+Jedním z důvodů pro VLAN je podle vyučujícího „oddělení komunikace do speciální VLAN, kam není jiný přístup“ \zdroj{P25}{152}. Segmentace útoku nezabrání, ale \pojem{omezí jeho šíření}. Pomáhá i proti ransomwaru \zdroj{L41}{}. Podrobně o VLAN viz otázka~23.}
+
+\otazka{Co je port security a před čím chrání?}{Funkce přepínače, která na portu \pojem{povolí jen určité adresy MAC}. Kdo do zásuvky zapojí jiné zařízení, nemůže komunikovat, port se obvykle vypne \zdrojo{W19}{ot.~25, s.~1--2}.
+
+Brání i zaplavení přepínače. Útočník posílá rámce s vymyšlenými adresami MAC, až zaplní \pojem{tabulku CAM}, kde má přepínač zapsáno, na kterém portu je která adresa. Když pro adresu nemá záznam, pošle rámec na všechny porty \zdroj{P25}{100}. Chová se tedy jako hub a útočník vidí i cizí provoz \zdroj{L8}{78}.
+
+Kde nestačí: adresu MAC jde v systému změnit \zdroj{W21}{168}. Spolehlivější je ověřit uživatele, to dělá 802.1X.}
+
+\otazka{Co je 802.1X a jakou roli má server RADIUS?}{Protokol, který \pojem{pustí zařízení do sítě až po přihlášení}. Funguje na zásuvce přepínače i na Wi-Fi \zdroj{L8}{77}.
+\begin{enumerate}
+  \item Klient se připojí a port propustí jen přihlašovací zprávy.
+  \item Přepínač předá údaje serveru \pojem{RADIUS}, který má databázi uživatelů \zdroj{W21}{165}.
+  \item Server údaje ověří a port se otevře. Může také určit, do které VLAN uživatel patří. Kdo se nepřihlásí, zůstane venku nebo skončí v oddělené síti pro hosty \zdroj{P25}{153}.
+\end{enumerate}
+Výhoda je vidět na firemní Wi-Fi. Každý má \pojem{vlastní přihlášení}, takže když zaměstnanec odejde, zruší se jen jeho účet. Doma mají všichni jedno společné heslo a to by se muselo změnit na všech zařízeních \dopl.}

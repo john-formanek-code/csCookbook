@@ -1,0 +1,176 @@
+% Otázka 17, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Jméno, data a místo na disku}\label{sec:17-dopl1}
+
+\otazka{Jak může stejný program ukládat na NTFS, FAT32 i na síťový disk?}{Protože \pojem{o souborovém systému vůbec neví}. V operačním systému je mezi programy a souborovými systémy společná vrstva, v Linuxu se jmenuje VFS (Virtual File System) \zdroj{W803}{}. Program jen řekne „otevři“ nebo „zapiš“. Vrstva požadavek předá tomu souborovému systému, na kterém soubor leží, a teprve ten ví, do kterých clusterů zapsat.
+
+Když tedy systém dostane podporu dalšího souborového systému, umějí s ním hned pracovat všechny programy. Platí to i obráceně: když Windows neotevřou disk s ext4, nepomůže jiný editor ani prohlížeč, protože podpora chybí v systému, ne v programu \dopl.}
+
+\otazka{Proč se složka z Linuxu nemusí celá zkopírovat do Windows?}{Protože \pojem{pravidla pro jména souborů nejsou všude stejná}:
+\begin{itemize}
+  \item Linux rozlišuje velikost písmen, Windows běžně ne \zdroj{W446}{}. Soubory \texttt{Plan.txt} a \texttt{plan.txt} jsou v Linuxu dva, ve Windows by měly stejné jméno a jeden by přepsal druhý.
+  \item Ve Windows jsou některé znaky zakázané, například dvojtečka, otazník a hvězdička \zdroj{W281}{}. Mají tam jiný význam: dvojtečka odděluje písmeno disku, hvězdička a otazník nahrazují jiné znaky. V Linuxu ve jméně být můžou.
+\end{itemize}
+Soubory, které putují mezi systémy, proto pojmenovávej jen písmeny, číslicemi, pomlčkou a podtržítkem \dopl.}
+
+\otazka{Smazal jsi v Linuxu velký soubor, ale volné místo nepřibylo. Proč?}{Smazalo se jen \pojem{jméno}. Místo se uvolní teprve tehdy, když na data nevede žádné další jméno a nemá je otevřená žádný program \zdroj{W804}{}. Příčina je tedy jedna z těchto:
+\begin{itemize}
+  \item soubor má ještě pevný odkaz, tedy druhé jméno;
+  \item používá ho běžící program. Typicky server píše do protokolu, který správce smazal. Místo se vrátí, až se program ukončí nebo restartuje.
+\end{itemize}
+Má to i výhodu: v Linuxu jde aktualizovat program, který zrovna běží. Běžící kopie dál čte stará data a příští spuštění už najde nový soubor. Windows otevřený soubor obvykle smazat nedovolí, proto po aktualizacích častěji chtějí restart \dopl.}
+
+\otazka{Může soubor zabírat na disku méně, než je jeho velikost?}{\pojem{Ano, když souborový systém neukládá všechno doslova.} NTFS to umí dvěma způsoby:
+\begin{itemize}
+  \item \pojem{komprese}: data uloží zkráceně a při čtení je rozbalí \zdroj{W479}{};
+  \item \pojem{řídký soubor} (sparse): dlouhé úseky nul vůbec nezapíše. Jen si poznamená, kde jsou, a při čtení je doplní \zdroj{W805}{}.
+\end{itemize}
+Řídký soubor se hodí třeba pro obraz disku virtuálního počítače, kde je velká část zatím prázdná. Pozor při kopírování na FAT32 nebo exFAT: tyhle systémy řídké soubory neumějí \zdroj{W446}{}, takže se nuly zapíšou doopravdy a kopie bude mnohem větší \dopl.}
+
+\otazka{Na disku je volné místo, a přesto nejde uložit soubor. Co může být příčinou?}{Volné místo je \pojem{jen jedna z podmínek}. Zkontroluj postupně:
+\begin{itemize}
+  \item \pojem{velikost souboru}: FAT32 má limit 4~GB;
+  \item \pojem{oprávnění a kvótu}: uživatel do složky zapisovat nesmí, nebo už svůj podíl vyčerpal;
+  \item \pojem{rezervu pro správce}: ext drží malou část místa jen pro uživatele root, aby systém běžel i na zaplněném disku \zdroj{W806}{};
+  \item \pojem{počet souborů}: ext při formátování připraví určitý počet inode a každý soubor jeden potřebuje \zdroj{W806}{}. Miliony malých souborů je můžou vyčerpat dřív než místo.
+\end{itemize}
+V posledním případě Linux hlásí, že na disku není místo, i když tam je. Rozliší to příkaz \texttt{df -h}, který ukáže místo, a \texttt{df -i}, který ukáže inode \dopl.}
+
+\otazka{Omylem smažeš důležitý soubor a nemáš zálohu. Na čem záleží, jestli půjde obnovit?}{Na tom, jestli jeho clustery ještě \pojem{nic nepřepsalo}. Systém je má za volné a použije je, kdykoli něco ukládá \zdroj{W807}{}.
+\begin{enumerate}
+  \item Podívej se do koše. Soubor v něm smazaný není, jen přesunutý.
+  \item Přestaň počítač používat. Na disk zapisuje i prohlížení webu.
+  \item Spusť obnovovací program a nalezené soubory ukládej na \pojem{jiný disk} \zdroj{W807}{}, jinak si přepíšeš to, co hledáš.
+\end{enumerate}
+Naději zmenšují dvě věci. Na SSD příkaz TRIM smazaná data brzy opravdu odstraní \zdroj{L24}{161}. A na FAT se při smazání zruší i řetěz odkazů, takže fragmentovaný soubor nejde snadno poskládat, i když jsou všechny kousky na místě \dopl.}
+
+\section{Oprávnění NTFS v praxi}\label{sec:17-dopl2}
+
+\otazka{Přidáš uživatele do skupiny, která má ke složce přístup, a on se tam nedostane. Proč?}{Nejspíš se \pojem{znovu nepřihlásil}. Při přihlášení mu systém vydá přístupový token, tedy záznam o tom, kdo je a do kterých skupin patří \zdroj{W808}{}. Podle něj se pak posuzuje každý přístup k souboru. Nová skupina se v něm objeví až po odhlášení a novém přihlášení \dopl.
+
+Když to nepomůže, hledej dál: odepření v některé jiné skupině, přísnější oprávnění sdílení, nebo vypnuté dědění na podsložce. Hádat nemusíš. Ve vlastnostech složky je v upřesňujícím nastavení zabezpečení karta \emph{Efektivní přístup}, která pro zvoleného uživatele výsledek spočítá \dopl.}
+
+\otazka{Proč povolení nastavené přímo na souboru přebije odepření zděděné ze složky?}{Protože \pojem{bližší nastavení je přesnější}: kdo nastavil něco přímo na souboru, chtěl výjimku z toho, co platí pro celou složku. Windows proto záznamy v ACL řadí takto a rozhodne první, který se přístupu týká \zdroj{W450}{}:
+\begin{enumerate}
+  \item odepření nastavená přímo;
+  \item povolení nastavená přímo;
+  \item zděděná odepření;
+  \item zděděná povolení.
+\end{enumerate}
+Pravidlo, že odepření má přednost, tedy platí mezi záznamy stejné úrovně. Důsledek: na zděděné odepření se nedá úplně spolehnout. Kdo smí u souboru měnit oprávnění, ten si ho obejde \dopl.}
+
+\otazka{Změníš oprávnění složky, ale v některé podsložce se nic nestane. Proč?}{Podsložka má nejspíš \pojem{vypnuté dědění}. Jinak systém změnu sám rozešle do všech podsložek a souborů, které už existují \zdroj{W809}{}. Druhá možnost je, že podsložka dědí, ale má navíc vlastní záznamy. Ty změna nahoře neodstraní.
+
+Poznáš to v upřesňujícím nastavení zabezpečení: u každého záznamu je napsáno, odkud je zděděný. Nápravou je dědění zase zapnout.
+
+Windows nabízejí i nahrazení oprávnění u všech podřízených objektů. Tím se celý strom sjednotí, ale zmizí i výjimky, které někdo nastavil záměrně, třeba přístup k podsložce Mzdy jen pro účetní \dopl.}
+
+\otazka{Při vypínání dědičnosti se Windows zeptají, co se zděděnými oprávněními. Co zvolit?}{Obvykle \pojem{převést je na vlastní}. Na složce zůstanou stejné záznamy, jen už nejsou zděděné, a ty potom odebereš jen ty, které vadí.
+
+Druhá volba zděděné záznamy odstraní \zdroj{W452}{} a zůstane jen to, co bylo nastavené přímo. Když přímo nebylo nic, je seznam prázdný. Prázdný seznam přitom neznamená, že smí všichni, ale že \pojem{nesmí nikdo} \zdroj{W809}{}. Napravit to může vlastník, který smí oprávnění vždy změnit, nebo správce, když vlastnictví převezme \dopl.}
+
+\otazka{Jak nastavíš složku, kam žáci odevzdají práce, ale cizí si neotevřou?}{\pojem{Na složce jim dovolíš jen vytvářet a na souboru dostane práva jen jeho autor.} Základní oprávnění na to nestačí. Použijí se zvláštní, tedy podrobnější, ze kterých jsou ta základní složená \zdroj{W453}{}:
+\begin{itemize}
+  \item \pojem{žáci}: vypsat obsah a vytvářet soubory, s platností jen pro tuto složku;
+  \item \pojem{Creator Owner}, zástupce za toho, kdo soubor vytvořil: úplné řízení, ale jen pro podsložky a soubory;
+  \item \pojem{učitelé}: úplné řízení všeho.
+\end{itemize}
+Stejně se ve firmách nastavuje server s osobními složkami zaměstnanců \zdroj{W810}{}. Rozhoduje tu údaj, \pojem{pro co oprávnění platí}. Žák smí do složky něco přidat, ale na cizí soubory uvnitř se jeho oprávnění nevztahuje. Uvidí jen jejich jména \dopl.}
+
+\otazka{Jak může zálohovací program přečíst i soubory, ke kterým správce nemá oprávnění?}{Nepoužije oprávnění, ale \pojem{právo}. Windows to rozlišují \zdroj{L37}{}: oprávnění patří k souboru a říká, kdo s ním smí co dělat. Právo patří uživateli a dovoluje nějakou akci v celém systému, třeba vypnout počítač nebo zálohovat.
+
+Kdo má právo zálohovat, tomu systém při záloze vydá obsah bez ohledu na ACL \zdroj{W811}{}. Bez toho by stačilo, aby si uživatel soubor zamkl jen pro sebe, a v záloze by chyběl.
+
+Cena je zřejmá: takový účet může vynést jakákoli data. Právo se proto dává jen lidem, kteří zálohy opravdu dělají \zdroj{W811}{}.}
+
+\section{Oprávnění v Linuxu nad rámec rwx}\label{sec:17-dopl3}
+
+\otazka{K souboru v Linuxu má mít přístup ještě jeden člověk navíc. Jak to uděláš bez nové skupiny?}{Přidáš mu záznam do \pojem{ACL}. Umí ho ext3 i ext4 \zdroj{W459}{} a k vlastníkovi, skupině a ostatním jím doplníš libovolné další uživatele a skupiny \zdroj{W470}{}. Je to stejná myšlenka jako v NTFS.
+\begin{itemize}
+  \item \texttt{setfacl -m u:petr:rw zprava.txt} dovolí Petrovi číst a zapisovat;
+  \item \texttt{getfacl zprava.txt} seznam vypíše.
+\end{itemize}
+Kdybys Petra přidal do skupiny souboru, dostal by se i ke všemu ostatnímu, co skupině patří. Nevýhoda je, že výjimku není na první pohled vidět, ve výpisu \texttt{ls -l} ji prozradí jen znak \texttt{+} za právy. Když výjimek přibývá, je přehlednější založit skupinu \dopl.}
+
+\otazka{Disk s ext4 připojíš k jinému počítači a soubory na něm patří někomu jinému. Proč?}{V inode není jméno vlastníka, ale jeho \pojem{číslo} (UID) \zdroj{W326}{}. Jméno si k němu každý počítač najde ve svém seznamu uživatelů. Když má číslo 1000 doma Jana a na druhém počítači Petr, uvidíš jako vlastníka Petra a Petr se k Janiným souborům opravdu dostane.
+
+Windows ukládají místo jména identifikátor SID, který má každý účet na každém počítači jiný. Po přenosu disku proto uvidíš neznámý účet, ne cizí jméno. V obou systémech ale platí, že na cizím počítači rozhoduje jeho správce, a chránit přenášená data umí jen šifrování \dopl.}
+
+\otazka{Komu patří kopie cizího souboru v Linuxu a jaká má práva?}{\pojem{Tomu, kdo ji vytvořil.} Kopie je nový soubor. Vlastníkem nového souboru je ten, kdo ho založil, a práva omezí jeho umask \zdroj{W812}{}. Kdo smí cizí soubor číst, může si tak pořídit kopii, se kterou si už dělá, co chce.
+
+Přesun v rámci oddílu vlastníka i práva zachová, protože se jen přepíše záznam v adresáři. Logika je stejná jako u NTFS, liší se jen to, \pojem{odkud nový soubor práva vezme}: v NTFS ze složky, do které přišel, v Linuxu z originálu a z masky toho, kdo kopíruje \dopl.}
+
+\section{Jak data přežijí výpadek a chybu disku}\label{sec:17-dopl4}
+
+\otazka{Proč ext3 zapíše na disk nejdřív data a teprve potom jejich metadata?}{Aby metadata nikdy \pojem{neukazovala na místo, kam se data ještě nezapsala}. Do žurnálu totiž jdou běžně jen metadata, takže obsah souboru se po výpadku podle žurnálu opravit nedá. Tohle pořadí je v ext3 výchozí \zdroj{W459}{}.
+
+Představ si to obráceně: záznam už tvrdí, že soubor leží v těchto blocích, a vypadne proud. Po startu v něm bude to, co v blocích zůstalo z dřívějška \zdroj{W459}{}, klidně kus cizího smazaného dokumentu. Při správném pořadí jen chybí poslední změna \dopl.
+
+Obecná zásada: nejdřív připrav nový obsah, až potom na něj ukaž.}
+
+\otazka{Jak program uloží dokument, aby po výpadku nezůstal napůl přepsaný?}{\pojem{Starý soubor nepřepisuje, vedle něj napíše nový} a hotový ho přejmenuje na původní jméno:
+\begin{enumerate}
+  \item celý dokument zapíše do dočasného souboru;
+  \item počká, až ho systém opravdu přenese na disk. Do té doby může být jen v operační paměti \zdroj{W813}{};
+  \item přejmenuje ho přes starý. To je jediný nedělitelný krok, takže pod tímto jménem je vždy celá stará, nebo celá nová verze \zdroj{W814}{}.
+\end{enumerate}
+Samotný žurnál by nestačil, protože hlídá strukturu, a ne obsah. Přejmenování ale změnou struktury je, takže přesně tenhle krok ochrání. Proto se ve složce vedle otevřeného dokumentu občas objeví soubor s podivným jménem \dopl.}
+
+\otazka{Počítač po výpadku proudu hlásí chybu disku. Jak postupuješ?}{\pojem{Nejdřív zachraň data, teprve potom opravuj.} Oprava dává do pořádku strukturu a poškozené soubory při tom může i zahodit \dopl.
+\begin{enumerate}
+  \item Jde-li disk ještě číst, zkopíruj důležitá data jinam.
+  \item Nech proběhnout opravu při startu. NTFS i ext se nejdřív spraví podle žurnálu.
+  \item Ve Windows spusť \texttt{chkdsk C: /f}, který opraví strukturu. S volbou \texttt{/r} hledá i vadné sektory \zdroj{W191}{}.
+  \item V Linuxu spusť \texttt{fsck}, ale jen na \pojem{odpojeném} oddílu \zdroj{W477}{}. Na připojeném by stejné tabulky měnil zároveň program i systém a poškodily by se ještě víc.
+  \item Když se chyby vracejí, odchází disk, ne souborový systém. Zkontroluj S.M.A.R.T. (viz otázka~3) a disk vyměň.
+\end{enumerate}}
+
+\otazka{Co je copy-on-write a proč s ním souborový systém nepotřebuje žurnál?}{\pojem{Změněná data nikdy nepřepíšou stará, zapíšou se na volné místo.} Teprve když je vše hotové, přepne se odkaz na novou verzi \zdroj{W469}{}. Pracují tak ZFS a Btrfs.
+
+Když proud vypadne před přepnutím, platí dál stará verze, které se nikdo nedotkl. Není co opravovat a nic se nemusí zapisovat dvakrát jako u žurnálu \zdroj{W469}{}.
+
+Cenou je fragmentace. Soubor, který se často mění uprostřed, třeba databáze, se postupně rozhází po celém disku. Potřeba je i dost volného místa, protože nová verze vzniká dřív, než zmizí stará \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  b/.style={draw=black!60,fill=white,minimum width=1.15cm,minimum height=0.6cm,inner sep=1pt},
+  n/.style={draw=akcent,thick,fill=akcent!15,minimum width=1.15cm,minimum height=0.6cm,inner sep=1pt},
+  s/.style={draw=black!35,text=black!50,fill=black!6,minimum width=1.15cm,minimum height=0.6cm,inner sep=1pt},
+  h/.style={-{Stealth[length=2mm]}}]
+  \begin{scope}
+    \node[b] (r) at (1.4,1.5) {odkaz}; \node[b] (a) at (0,0) {A}; \node[b] (c) at (1.4,0) {B};
+    \draw[h] (r) -- (a); \draw[h] (r) -- (c);
+    \node[align=center,anchor=north] at (1.4,-0.45) {1. před změnou};
+  \end{scope}
+  \begin{scope}[xshift=5.3cm]
+    \node[b] (r) at (1.4,1.5) {odkaz}; \node[b] (a) at (0,0) {A}; \node[b] (c) at (1.4,0) {B}; \node[n] (d) at (2.8,0) {nové B};
+    \draw[h] (r) -- (a); \draw[h] (r) -- (c);
+    \node[align=center,anchor=north] at (1.4,-0.45) {2. nová data vedle,\\platí stará verze};
+  \end{scope}
+  \begin{scope}[xshift=10.6cm]
+    \node[n] (r) at (1.4,1.5) {odkaz}; \node[b] (a) at (0,0) {A}; \node[s] (c) at (1.4,0) {B}; \node[n] (d) at (2.8,0) {nové B};
+    \draw[h] (r) -- (a); \draw[h,akcent,thick] (r) -- (d);
+    \node[align=center,anchor=north] at (1.4,-0.45) {3. přepnutý odkaz,\\staré B se uvolní};
+  \end{scope}
+\end{tikzpicture}
+\caption{Copy-on-write při změně bloku B. V každém okamžiku vede odkaz na úplnou verzi souboru. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč snapshot souborového systému vznikne hned a skoro nezabere místo?}{Protože se \pojem{nic nekopíruje}. Copy-on-write stará data stejně nepřepisuje, takže stačí je neuvolnit a zapamatovat si starý odkaz. Snapshot a současný stav mají na začátku všechny bloky společné \zdroj{W815}{} a místo přibývá až s tím, co se změní.
+
+Hodí se před aktualizací systému nebo před zálohou, aby se data během kopírování neměnila. Na rozdíl od snapshotu virtuálního počítače (viz otázka~14) z něj jde vytáhnout i jediný soubor \dopl.
+
+Dvě věci překvapí:
+\begin{itemize}
+  \item \pojem{Není to záloha.} Když se společný blok poškodí, je špatně v obou verzích \zdroj{W815}{}.
+  \item Smazání velkého souboru místo neuvolní, dokud ho drží některý snapshot \dopl.
+\end{itemize}}
+
+\otazka{Jak souborový systém pozná, že disk vrátil poškozená data?}{Podle \pojem{kontrolního součtu}. ZFS a Btrfs ho mají uložený ke každému bloku dat a při čtení ho porovnají. Když nesouhlasí a existuje druhá kopie, třeba v zrcadle na dalším disku, vezmou data z ní a vadnou kopii opraví \zdroj{W468}{}\zdroj{W816}{}.
+
+Jiné ochrany tohle neumějí \dopl:
+\begin{itemize}
+  \item Žurnál hlídá jen to, aby se operace dokončila.
+  \item RAID~1 může zjistit, že se disky liší, ale neví, který má pravdu.
+  \item NTFS ani ext4 součty obsahu souborů nemají. Poškozená fotka se ukáže, až když ji otevřeš, a mezitím se zkopíruje i do záloh.
+\end{itemize}}

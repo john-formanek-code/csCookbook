@@ -1,0 +1,112 @@
+% Podotázka b: záložní zdroje UPS
+\section{Záložní zdroje UPS}\label{sec:08-ups}
+
+\otazka{Co je UPS a proč se používá?}{\pojem{Uninterruptible Power Supply}, záložní zdroj. Zapojuje se mezi zásuvku a počítač a při výpadku sítě ho napájí z baterie \zdroj{P23}{2}\zdroj{L1}{176}.
+
+Bez ní výpadek způsobí \pojem{ztrátu dat nebo zastavení služby}: obsah RAM zmizí a přerušený zápis může poškodit soubory \dopl. Nepostradatelná je ve zdravotnictví, telekomunikacích, zabezpečovací a výpočetní technice \zdroj{P23}{2}. Patří k \pojem{technickému zabezpečení} počítače, stejně jako RAID \zdrojo{P27}{úloha 38}.}
+
+\otazka{Z čeho se UPS skládá?}{\begin{itemize}
+  \item \pojem{Měnič AC/DC}: ze střídavého napětí dělá stejnosměrné a dobíjí baterii;
+  \item \pojem{baterie}: zásoba energie;
+  \item \pojem{měnič DC/AC} (střídač): ze stejnosměrného napětí baterie vyrábí střídavé pro připojená zařízení \zdroj{P23}{2}.
+\end{itemize}
+Baterie pracuje jen se stejnosměrným proudem, a proto jsou potřeba dva měniče, jeden dovnitř a druhý ven.}
+
+\otazka{Jaká baterie v UPS je?}{Většinou \pojem{olověný akumulátor} \zdroj{L1}{176}, například 12~V, 7~Ah \zdroj{P23}{3}. Ampérhodiny říkají, jak velký proud dodá po jakou dobu, napětí krát kapacita je zásoba energie, tady 84~Wh.
+
+Baterie stárne, hlavně v teple. Po několika letech se vymění a mezitím se občas zkusí, zda výpadek opravdu vydrží \dopl.}
+
+\obr[0.27\textwidth]{08/ups-baterie}{Olověná baterie do UPS. Je uzavřená a bez údržby, vymění se celá.}{\zdroj{P23}{3}}
+
+\otazka{Jaké parametry UPS sleduješ a jak podle nich vybíráš?}{\begin{itemize}
+  \item \pojem{Skutečný výkon} ve wattech \zdroj{P23}{5}. Musí stačit na příkon počítače i s monitorem, herní počítač bere výrazně víc než kancelářský \zdroj{P23}{8}.
+  \item \pojem{Doba zálohování}: někomu stačí pár minut na uložení práce, jiný chce ještě půl hodiny pracovat \zdroj{P23}{7}.
+  \item \pojem{Typ}: off-line, line-interactive, nebo on-line \zdroj{P23}{9}. Vybírá se podle toho, jaké problémy sítě má řešit \zdroj{P23}{19}.
+  \item \pojem{Komunikace} s počítačem \zdroj{P23}{20}: díky ní se při výpadku práce sama uloží a počítač vypne \zdroj{P23}{4}.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi VA a W?}{\begin{itemize}
+  \item \pojem{Zdánlivý výkon} ve voltampérech (VA) je prosté napětí krát proud. Bývá na UPS napsaný nejvýrazněji.
+  \item \pojem{Skutečný výkon} ve wattech (W) je to, co zařízení opravdu spotřebuje. Je důležitější \zdroj{P23}{5}.
+\end{itemize}
+U střídavého proudu se část energie jen přelévá tam a zpět, watty proto nikdy nejsou větší než voltampéry \dopl. Dopočítat je z údaje VA je téměř nemožné \zdroj{P23}{6}, a tak se vždy porovnávají \pojem{watty počítače s watty UPS}.}
+
+\otazka{Které problémy v síti může UPS řešit?}{Podle \zdroj{P23}{19}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{problém} & \textbf{co to je} \\
+\midrule
+podpětí & napětí nižší o více než 15~\% \\
+přepětí & napětí vyšší o více než 10~\% \\
+napěťové rázy & krátkodobé, ale velmi vysoké napětí, například po úderu blesku \dopl \\
+kolísání frekvence & odchylka od 50~Hz \\
+harmonické zkreslení & průběh napětí už není čistá sinusovka \\
+šum & rušení přidané k napětí \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Nejlépe je řeší on-line UPS, protože výstupní napětí sama vyrábí.}
+
+\otazka{Jak funguje off-line UPS?}{Běžně jde proud \pojem{ze sítě přímo na výstup}, jen přes odrušovací filtr, a baterie není připojená. Když filtr rušení nezvládne nebo síť vypadne, UPS \pojem{přepne na baterii}. Stejnosměrný proud se převede na střídavý a zvýší na 230~V \zdroj{P23}{10--11}.
+\begin{itemize}
+  \item \pojem{Výhody}: jednoduchá konstrukce, nižší cena.
+  \item \pojem{Nevýhody}: neumí automaticky regulovat výstupní napětí, delší doba přepnutí.
+\end{itemize}}
+
+\obr[0.5\textwidth]{08/ups-offline}{Off-line: plná šedá čára je normální režim přímo ze sítě, přerušovaná je napájení z baterie po přepnutí.}{\zdroj{P23}{12}}
+
+\otazka{Proč počítači nevadí, že off-line UPS přepíná se zpožděním?}{Prodleva je malá a počítačové zdroje s ní obvykle nemívají problém \zdroj{P23}{11}. Zdroj má totiž v \pojem{kondenzátoru} malou zásobu energie, která krátký výpadek překlene \zdroj{L1}{173}. Potíž může nastat u slabého nebo plně zatíženého zdroje.}
+
+\otazka{Jak funguje line-interactive UPS a co je AVR?}{Je to vylepšená off-line. Proud jde pořád ze sítě na výstup, ale UPS navíc \pojem{upravuje napětí} \zdroj{P23}{13--14}.
+
+\pojem{AVR} je automatická regulace napětí. Dočasné podpětí nebo přepětí vyrovná na 230~V přepnutím odboček na transformátoru, jednodušší modely umí napětí jen zvýšit \zdroj{P23}{14}. Na baterii kvůli tomu nepřepíná, takže ji šetří.
+\begin{itemize}
+  \item \pojem{Výhody}: poloviční prodleva přepnutí, regulace napětí, zpravidla lepší filtrace.
+  \item \pojem{Nevýhoda}: vyšší cena \zdroj{P23}{13--14}.
+\end{itemize}}
+
+\obr[0.5\textwidth]{08/ups-interactive}{Line-interactive: jediný obousměrný měnič u baterie ji v normálním režimu dobíjí a při výpadku z ní napájí výstup.}{\zdroj{P23}{15}}
+
+\otazka{Jak funguje on-line UPS a proč má nulovou dobu přepnutí?}{Na principu \pojem{dvojité konverze}: střídavé napětí mění na stejnosměrné a z něj hned vyrábí nové střídavé. Baterie je trvale připojená mezi oběma měniči \zdroj{P23}{16}. Při výpadku se proto \pojem{nic nepřepíná}, jen výstupní měnič začne brát energii z baterie.
+\begin{itemize}
+  \item \pojem{Výhody}: nulová doba sepnutí, naprostá minimalizace rušení.
+  \item \pojem{Nevýhody}: větší opotřebení baterie, vysoká cena \zdroj{P23}{17}.
+\end{itemize}}
+
+\obr[0.5\textwidth]{08/ups-online}{On-line: energie jde vždy přes AC/DC a DC/AC, baterie je mezi nimi. Nahoře je obtok, kterým se UPS přemostí při poruše nebo servisu, aby se počítač nemusel vypnout.}{\zdroj{P23}{18}}
+
+\otazka{Porovnej tři typy UPS.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L L@{}}
+\toprule
+\zdroj{P23}{10--18} & \textbf{off-line} & \textbf{line-interactive} & \textbf{on-line} \\
+\midrule
+normální provoz & přímo ze sítě & ze sítě, upravuje napětí & přes dva měniče \\
+regulace napětí & ne & ano, po skocích & ano, úplná \\
+doba přepnutí & delší & asi poloviční & nulová \\
+baterie & odpojená & dobíjí se, jinak v záloze & trvale v obvodu \\
+cena & nejnižší & střední & nejvyšší \\
+hodí se pro \dopl & stolní počítač & kancelář, menší server & důležité servery \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jak UPS komunikuje s počítačem a k čemu to je?}{Přes \pojem{RS232, USB nebo SNMP} \zdroj{P23}{20}. První dvě rozhraní vedou k jednomu počítači, SNMP je síťový protokol, takže UPS hlásí stav na dálku.
+
+Když UPS oznámí výpadek, počítač uloží data, ukončí aplikace a připraví se k vypnutí, případně pošle zprávu správci \zdroj{L1}{176}. Bez toho by po vybití baterie zhasl stejně tvrdě jako bez UPS.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/ups-zadni-a}\caption{konektory IEC}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/ups-zadni-b}\caption{běžné zásuvky}
+  \end{subfigure}
+  \caption{Zadní strana UPS. Nahoře je datový port k počítači, průchozí ochrana síťového kabelu (IN a OUT) a žlutý konektor baterie. \textcolor{citace}{\zdroj{P23}{21}}}
+\end{figure}
+
+\otazka{Co je motorgenerátor?}{Záložní zdroj pro \pojem{dlouhodobé napájení}. Většinou jde o dieselový agregát, který při pravidelném doplňování nafty může pracovat nepřetržitě \zdroj{P23}{22}.
+
+Naskočí ale až za několik sekund, proto se kombinuje s UPS, která tuhle dobu překlene. Tak to mají nemocnice a datová centra \dopl.}
+
+\obr[0.36\textwidth]{08/motorgenerator}{Dieselový motor vpředu pohání generátor.}{\zdroj{P23}{23}}

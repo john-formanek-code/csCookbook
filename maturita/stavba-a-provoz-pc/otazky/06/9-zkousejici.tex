@@ -1,0 +1,85 @@
+% Doplňující otázky zkoušejícího k otázce 6
+\section{Doplňující otázky zkoušejícího}\label{sec:06-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Popiš cestu obrazu od procesoru až do oka.}{\begin{enumerate}
+  \item Procesor pošle grafické kartě, co se má nakreslit.
+  \item Karta spočítá snímek a uloží ho do grafické paměti jako čísla R, G, B pro každý pixel.
+  \item Podle obnovovací frekvence ho posílá kabelem do monitoru.
+  \item Elektronika monitoru převede čísla na napětí tranzistorů.
+  \item Krystaly podle napětí natočí polarizaci světla z podsvícení, druhý filtr ho zeslabí a barevný filtr obarví.
+  \item Oko dopadající světlo tří subpixelů \pojem{složí na jednu barvu} \dopl.
+\end{enumerate}}
+
+\otazka{Kde vzniká světlo a čím se řídí jas u každé technologie?}{Těmito dvěma údaji se dá popsat každý displej \zdroj{P18}{7, 16, 31, 41, 47, 62}\zdroj{L27}{22, 141, 153}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{technologie} & \textbf{kde vzniká světlo} & \textbf{čím se řídí jas bodu} \\
+\midrule
+CRT & v luminoforu po dopadu elektronů & silou elektronového paprsku \\
+LCD & v podsvícení CCFL nebo LED & natočením krystalů napětím \\
+plazma & ve scintilátoru po dopadu UV & délkou svícení (PWM) \\
+OLED & v organické vrstvě & proudem, případně délkou svícení \\
+e-papír & v okolí, displej jen odráží & poměrem černých a bílých částic \\
+DLP & v lampě & dobou, kdy zrcátko míří do objektivu \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Které zobrazovací technologie využívají polarizaci?}{\begin{itemize}
+  \item \pojem{LCD}: dva zkřížené filtry a mezi nimi krystaly;
+  \item \pojem{LCD projektor}: tři takové panely;
+  \item \pojem{LCoS}: polarizační dělič místo dvou filtrů;
+  \item \pojem{pasivní 3D}: filtry před projektory a v brýlích;
+  \item \pojem{aktivní 3D}: každé sklo brýlí je jeden velký pixel LCD, který se napětím zatmí.
+\end{itemize}
+Všude platí totéž: souhlasný směr projde, kolmý ne \zdroj{P18}{16, 54, 70, 72}\zdroj{L27}{191}.}
+
+\otazka{Jakými třemi způsoby se dají aditivně smíchat barvy?}{\begin{itemize}
+  \item \pojem{Vedle sebe}: tři malé subpixely, které oko nerozliší. CRT, LCD, plazma, OLED.
+  \item \pojem{Přes sebe}: tři celé obrazy se překryjí. LCD projektor, LCoS, CRT projektor, 3DLP.
+  \item \pojem{Po sobě}: barvy se rychle střídají v čase. Jednočipový DLP s kotoučem.
+\end{itemize}
+Jen třetí způsob může mít duhový efekt \zdroj{P18}{11, 54, 61, 67}.}
+
+\otazka{Srovnej CRT, LCD, plazmu a OLED.}{Rozhoduje, jestli bod svítí sám \zdroj{P18}{13, 28, 36--37, 43--44}\zdroj{L27}{171--176}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L L L@{}}
+\toprule
+ & \textbf{CRT} & \textbf{LCD} & \textbf{plazma} & \textbf{OLED} \\
+\midrule
+bod svítí sám & ano & ne & ano & ano \\
+černá & velmi dobrá & slabší & velmi dobrá & dokonalá \\
+odezva & rychlá & pomalejší & rychlá & rychlá \\
+úhly & neomezené & omezené & neomezené & neomezené \\
+vypálení & ano & téměř ne & ano & ano \\
+hlavní nevýhoda & velikost, blikání & černá, úhly, odezva & spotřeba, velký pixel & životnost modré \\
+dnes & nevyrábí se & nejčastější & nevyrábí se & telefony, TV, monitory \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Všimni si vzoru: tři technologie, u kterých \pojem{svítí samotný bod}, mají stejné výhody i stejné riziko vypálení. LCD je ve všem opačné.}
+
+\otazka{Podívám se na LCD přes polarizační brýle a otočím hlavu. Co uvidím?}{Obraz při určitém natočení \pojem{ztmavne, až zčerná}. Světlo z LCD je už polarizované předním filtrem, brýle jsou další filtr, a když jsou na něj kolmo, nepropustí nic \zdroj{L27}{48, 53}.
+
+Je to nejjednodušší důkaz, jak LCD funguje.}
+
+\otazka{Vysvětli rozdíl mezi pojmy LCD, TFT, IPS, LED a OLED.}{Popisují \pojem{různé věci}, proto se dají kombinovat:
+\begin{itemize}
+  \item \pojem{LCD}: technologie, obraz tvoří tekuté krystaly;
+  \item \pojem{TFT}: způsob řízení, každý subpixel má tranzistor;
+  \item \pojem{IPS} (TN, MVA): uspořádání krystalů v panelu;
+  \item \pojem{LED}: podsvícení;
+  \item \pojem{OLED}: jiná technologie, body svítí samy.
+\end{itemize}
+Běžný monitor je LCD s řízením TFT, panelem IPS a podsvícením LED \zdroj{P18}{22, 26, 39}\zdroj{L27}{170}.}
+
+\otazka{Který projektor vybereš do učebny a který do domácího kina?}{Do \pojem{učebny} LCD nebo DLP s co nejvyšším výkonem v ANSI lumenech, protože se nezatemňuje. LCD je tišší a nemá duhový efekt, DLP méně trpí prachem.
+
+Do \pojem{domácího kina} LCoS nebo kvalitní DLP: v zatemněné místnosti rozhoduje kontrast a černá, ne maximální jas \zdroj{P18}{57, 64, 69}\dopl.}
+
+\otazka{Proč černá na plátně nemůže být tmavší než samotné plátno?}{Protože projektor světlo jen \pojem{přidává}, neumí ho ubrat. Je to aditivní míchání. Černá znamená, že na to místo nesvítí, a vidíme tedy plátno osvětlené místností.
+
+Proto se u projekce zatemňuje \dopl.}

@@ -1,0 +1,79 @@
+% Ústní odpověď na celou otázku 19. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:19-ustni}
+
+\subsection*{Co je přístupová metoda}
+
+Přístupová metoda jsou pravidla, podle kterých se zařízení v síti střídají ve vysílání. Potřebuju je tam, kde víc stanic používá jedno \pojem{sdílené médium}. Stanice je třeba počítač nebo tiskárna a médium je to, čím se šíří signál, tedy kabel nebo vzduch. Sdílí se proto, že je to levnější než vést zvlášť spoj mezi každou dvojicí, a protože většina stanic stejně vysílá jen občas.
+
+S příjmem problém není. Poslouchat můžou všichni najednou a každý si vezme jen data se svojí adresou. Problém je vysílání. Když začnou vysílat dva současně, signály se smíchají a nejde z nich přečíst nic. Tomu se říká \pojem{kolize}. Je to stejné, jako když dva lidé mluví přes sebe.
+
+Data se posílají po blocích, kterým se říká \pojem{rámce}. Stačí, aby se rámec s cizím překryl jen kouskem, a je celý zničený a musí se poslat znovu. Úkolem přístupové metody je tedy kolizím zabránit, nebo se s nimi aspoň rychle vypořádat. V modelu ISO/OSI patří do \pojem{linkové vrstvy}, která řeší přenos uvnitř jedné sítě.
+
+Podle toho dělím metody na dvě skupiny. \pojem{Nedeterministické} pracují s náhodou. Kolize v nich vznikat můžou a dopředu nevím, za jak dlouho se dostanu na řadu. Patří sem ALOHA a CSMA/CD. \pojem{Deterministické} mají pevné pořadí, takže kolize nevznikají a umím spočítat nejdelší čekání. Sem patří token.
+
+\subsection*{ALOHA}
+
+Nejjednodušší je \pojem{ALOHA}. Vymyslela se pro rádiovou síť, ve které všechny stanice sdílely jeden kanál. Kdo má data, hned je \pojem{vysílá} a na nikoho se neohlíží.
+
+Potom čeká na \pojem{potvrzení} od příjemce. Když potvrzení nepřijde, bere to tak, že rámec zničila kolize, počká \pojem{náhodně dlouhou dobu} a pošle ho znovu. Ta náhoda je podstatná. Kdyby obě stanice čekaly stejně dlouho, srazily by se zase, a to pořád dokola.
+
+Slabina je v tom, že nikdo neposlouchá. Rámec mi může pokazit ten, kdo začne vysílat během něj, ale i ten, kdo začal těsně přede mnou a ještě neskončil. Aby můj rámec prošel, musí být tedy klid nejen po dobu mého vysílání, ale i stejně dlouho před ním.
+
+To zlepšuje \pojem{taktovaná ALOHA}, anglicky slotted. Čas se rozdělí na stejné úseky, \pojem{sloty}, a začít vysílat se smí jen na začátku slotu. Rámce se pak překryjí buď celé, nebo vůbec. Kdo si vybral jiný slot, ten mi neublíží. Nebezpečná doba se tím zkrátí na polovinu a kanálem projde až dvakrát víc dat. Stanice ale musí mít sladěné hodiny.
+
+ALOHA se hodí tam, kde se vysílá málo a krátce. Při větším provozu přibývá kolizí, každá znamená další opakování a každé opakování je další vysílání, které se může srazit. Užitečných dat pak projde čím dál míň, až se síť může úplně \pojem{zahltit}.
+
+\subsection*{CSMA/CD}
+
+Další krok je zřejmý: nejdřív si poslechnout, jestli je volno. Tak pracuje \pojem{CSMA/CD}, metoda klasického Ethernetu. Zkratka ji celou popisuje. \pojem{Carrier Sense} je naslouchání, stanice tedy zjišťuje, jestli je na médiu signál. \pojem{Multiple Access} znamená, že médium sdílí víc stanic. A \pojem{Collision Detection} je detekce kolizí.
+
+Když chce stanice vysílat, nejdřív poslouchá. Když vysílá někdo jiný, počká, až skončí. Když je volno, začne, a během vysílání \pojem{poslouchá dál} a kontroluje, jestli je na kabelu opravdu to, co posílá.
+
+Samotné poslouchání předem totiž nestačí. Signál nějakou dobu běží kabelem, takže stanice na druhém konci ještě slyší ticho, i když já už vysílám, a začne taky. Nebo dvě stanice čekají, až třetí domluví, a pak spustí obě ve stejný okamžik.
+
+Když stanice pozná, že na kabelu je něco jiného, než poslala, přestane posílat data a vyšle krátký rušivý signál \pojem{jam}. Díky němu si kolize všimnou všichni a poškozený rámec zahodí. Proti metodě ALOHA je to velký rozdíl. Stanice nečeká na potvrzení, které nepřijde, ale o kolizi ví hned a nevysílá zbytečně zbytek zničeného rámce.
+
+Potom počká náhodnou dobu a zkusí to znovu. Pravidlu, podle kterého čeká, se říká \pojem{backoff}. Po první kolizi si stanice vylosuje nulu, nebo jedničku, a tolik krátkých úseků počká. Když se srazí znovu, losuje od nuly do tří, potom od nuly do sedmi, takže rozsah se pokaždé \pojem{zdvojnásobí}.
+
+Důvod je jednoduchý. Stanice neví, kolik jich o médium soutěží. Když jsou dvě, stačí malý rozsah a skoro se nečeká. Když je jich hodně, srážejí se opakovaně, rozsah roste a stanice se v čase rozptýlí.
+
+Kolizi jde zjistit jen během vysílání, a z toho plyne, že \pojem{rámec nesmí být moc krátký}. Představím si nejhorší případ: můj signál skoro doběhne na druhý konec sítě a tam právě někdo začne vysílat. Zpráva o srážce se teď musí vrátit celou cestu ke mně. Kdybych mezitím skončil, myslel bych si, že je všechno v pořádku, a rámec bych neopakoval. Ze stejného důvodu nesmí být moc dlouhá ani síť.
+
+Tohle všechno platí pro starý Ethernet na společném kabelu nebo s \pojem{hubem}, který signál posílal všem. Dnes se používá \pojem{switch}. Každý počítač k němu má vlastní kabel a v něm zvlášť cestu pro vysílání a zvlášť pro příjem. Tomu se říká \pojem{full duplex}, vysílá se a přijímá současně, jako u telefonu. Kolize tam nemá jak vzniknout, takže se CSMA/CD nepoužívá.
+
+Médium zůstalo sdílené u \pojem{Wi-Fi}. Tam se ale kolize při vysílání zjistit nedá, protože vlastní signál přehluší všechny ostatní. Wi-Fi se proto snaží kolizím předejít a náhodnou dobu čeká už před vysíláním.
+
+\subsection*{Token -- princip činnosti}
+
+Úplně jiný přístup je \pojem{token}. Je to krátký zvláštní rámec, který obíhá od stanice ke stanici a představuje \pojem{právo vysílat}. Vysílat smí jen ten, kdo ho právě má. Kdo nic nepotřebuje, hned ho pošle dál. Token je jenom jeden, takže dva najednou vysílat nemůžou a kolize nevzniknou. Je to jako mikrofon, který si lidé podávají dokola, a mluví jen ten, kdo ho drží.
+
+Nejlépe je to vidět na síti \pojem{Token Ring}, kde stanice tvoří kruh a data jdou jedním směrem. Když chci něco poslat, počkám, až ke mně dorazí volný token. Označím ho jako \pojem{obsazený} a připojím k němu data s adresou příjemce. Stanice po cestě rámec jen předávají dál.
+
+Příjemce pozná svoji adresu, data si \pojem{zkopíruje} a v rámci označí, že je převzal. Rámec doběhne celým kruhem zpátky ke mně. Vidím potvrzení, rámec z kruhu \pojem{odstraním} a pošlu dál volný token. Na řadě je další stanice.
+
+Aby si nikdo nenechal token napořád, smí ho každý držet jen \pojem{omezenou dobu}. Díky tomu umím spočítat nejdelší čekání. V nejhorším případě mi token zrovna utekl a všechny ostatní stanice ho využijí naplno. Když je v kruhu deset stanic a každá vysílá nejvýš deset milisekund, čekám nejdéle devětkrát deset, tedy devadesát milisekund. U CSMA/CD nic takového říct nejde, protože tam rozhoduje los.
+
+Token se může \pojem{ztratit}, třeba když se vypne stanice, která ho zrovna má. Pak by nesměl vysílat nikdo. Proto jedna ze stanic navíc hlídá, jestli token obíhá, a když dlouho nepřijde, vytvoří nový. Říká se jí \pojem{aktivní monitor}. Kdyby vypadla ona, ostatní si zvolí jinou.
+
+Kruh přitom nemusí být vidět. Kabely můžou vést třeba do hvězdy, jako právě u sítě Token Ring, nebo jsou všechny stanice na jednom společném kabelu, to je \pojem{Token Bus}. Důležité je, že každá stanice ví, komu token předává. Takovému kruhu se říká \pojem{logický}.
+
+\subsection*{Výhody a nevýhody jednotlivých metod}
+
+\pojem{ALOHA} je nejjednodušší, stanice se nemusí na ničem domlouvat a vysílá hned. Nevýhodou je hodně kolizí a zahlcení při větším provozu.
+
+\pojem{CSMA/CD} je také jednoduchá a levná, nemá žádný řídicí prvek a při malém provozu je rychlá. S počtem stanic ale přibývá kolizí a hlavně \pojem{není zaručené}, kdy se stanice dostane na řadu. Nehodí se proto pro řízení v reálném čase, třeba pro stroje ve výrobě, kde povel musí dorazit včas.
+
+\pojem{Token} nemá kolize, dobře snáší velkou zátěž a \pojem{zaručuje} nejdelší dobu čekání, takže se používal právě ve výrobě. Platí se za to složitostí. Na token se čeká, i když nikdo jiný nevysílá, musí se hlídat jeho ztráta a porucha v kruhu může zastavit celou síť.
+
+Rozdíl je nejlépe vidět na zátěži. Je to jako křižovatka. V noci je rychlejší bez semaforu, protože na nic nečekám, a to je CSMA/CD. Ve špičce je lepší semafor, protože se auta spořádaně střídají, a to je token.
+
+Přesto vyhrál \pojem{Ethernet}. Byl levnější a jednodušší a jeho hlavní nevýhodu, tedy kolize, nakonec odstranil switch.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 10 minut. Když čas dochází, vynech Wi-Fi, logický kruh a příklad s křižovatkou.\par
+\textbf{Zdroje k odpovědi.}
+Přístupová metoda a dělení: \zdrojo{W19}{ot.~19, s.~1--2}, \zdroj{L34}{61--63}, \zdrojo{VP4}{Dělení sítí}.
+ALOHA: \zdroj{L34}{65}, \zdroj{W493}{}.
+CSMA/CD: \zdroj{W21}{45--46, 57--60}, \zdroj{L34}{66--70}, \zdrojo{W19}{ot.~19, s.~2--3}, \zdroj{W495}{}, \zdroj{P25}{32, 100, 101}.
+Token: \zdroj{L34}{64}, \zdrojo{W19}{ot.~19, s.~4--5}, \zdroj{W496}{}, \zdroj{W497}{}, \zdrojo{VP4}{Dělení sítí}.
+Výhody a nevýhody: \zdrojo{W19}{ot.~19, s.~3--5}, \zdroj{W507}{}, \zdroj{W492}{}.
+Příklady a přirovnání jsou doplněné.}

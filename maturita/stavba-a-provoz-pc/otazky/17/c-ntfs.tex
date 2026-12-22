@@ -1,0 +1,147 @@
+% Podotázka c: Oprávnění NTFS
+\section{Oprávnění NTFS}\label{sec:17-ntfs}
+
+\otazka{K čemu slouží přístupová oprávnění NTFS a kde platí?}{Určují, \pojem{kteří uživatelé nebo skupiny} mají přístup k určitým souborům a složkám a co s nimi smějí dělat \zdrojo{VP3}{odd.~NTFS}. Podle stejných zápisků:
+\begin{itemize}
+  \item platí pro uživatele u počítače i pro přístup přes síť;
+  \item nastavují se pro složky i pro jednotlivé soubory;
+  \item dají se povolit i odepřít;
+  \item fungují jen na oddílu NTFS, na FAT a FAT32 ne.
+\end{itemize}}
+
+\otazka{Co je ACL a jak podle něj Windows rozhodne?}{\pojem{Access Control List}, seznam oprávnění připojený k souboru nebo složce \zdroj{L37}{}. Prezentace ho uvádí mezi vlastnostmi NTFS \zdroj{P10}{46}. Každý řádek říká \pojem{komu}, \pojem{co} a zda \pojem{povolit, nebo odepřít}. Například řádek [Pepa, smazat] dovolí Pepovi soubor smazat \zdroj{L37}{}.
+
+Když chce uživatel soubor otevřít, Windows projdou řádky, které patří jemu nebo některé z jeho skupin. Kdo v seznamu není, nedostane se dovnitř \zdroj{W451}{}. ACL je součástí metadat souboru, proto ho FAT, který na něj nemá místo, neumí.}
+
+\otazka{Jaká jsou základní oprávnění NTFS a co dovolují?}{Od nejvyššího \zdrojo{VP3}{odd.~NTFS}:
+\begin{itemize}
+  \item \pojem{Úplné řízení}: všechna nižší oprávnění a navíc změna oprávnění a vlastnictví.
+  \item \pojem{Měnit}: všechna nižší oprávnění, mazání a změny ve složkách a souborech.
+  \item \pojem{Číst a spouštět}: čtení dokumentů a spouštění programů.
+  \item \pojem{Zobrazovat obsah složky}: výpis souborů a složek, jen u složek.
+  \item \pojem{Číst}: zobrazení obsahu, atributů a oprávnění.
+  \item \pojem{Zapisovat}: vytváření složek a souborů a změny v souborech.
+\end{itemize}
+Soubor má tedy pět základních oprávnění, složka šest.}
+
+\otazka{Jaký je rozdíl mezi „Měnit“ a „Úplné řízení“?}{S oprávněním \pojem{Měnit} jde soubor číst, přepsat i smazat, ale ne rozhodovat, kdo k němu má přístup. \pojem{Úplné řízení} přidává změnu oprávnění a převzetí vlastnictví \zdrojo{VP3}{odd.~NTFS}.
+
+Běžnému uživateli proto stačí Měnit. S úplným řízením by mohl přístup přidělit komukoli, nebo ho vzít správci \dopl.}
+
+\otazka{Jaký je rozdíl mezi odepřením a tím, že oprávnění není zaškrtnuté?}{V obou případech se uživatel k souboru nedostane, ale \pojem{jen odepření přebije povolení}.
+\begin{itemize}
+  \item \pojem{Není nastaveno nic}: přístup není povolený, stačí ale, aby ho povolila jiná skupina uživatele.
+  \item \pojem{Odepřít}: nedostane se tam, ani když mu jiná skupina přístup povoluje.
+\end{itemize}
+Pro běžné omezení tedy stačí nic nepovolit. Odepření se používá výjimečně nebo dočasně \zdrojo{VP3}{odd.~NTFS}, protože se kvůli němu špatně hledá, proč se někdo k souboru nedostane.}
+
+\otazka{Co jsou efektivní oprávnění a jak vzniknou?}{\pojem{Výsledná oprávnění, která uživatel opravdu má.} Jsou „výsledkem součtu práv uživatele a skupiny“ \zdrojo{VP3}{odd.~NTFS}. Tři pravidla slučování:
+\begin{enumerate}
+  \item Oprávnění se \pojem{sčítají} ze všech skupin i od uživatele samotného.
+  \item Oprávnění \pojem{souboru} je nadřazeno oprávnění složky. Jeden soubor tak jde znepřístupnit, aniž by se kvůli němu zakládala nová složka.
+  \item \pojem{Odepření} je nadřazeno ostatním.
+\end{enumerate}
+Příklad: Jana má Číst, skupina Účetní má Zapisovat. Jana je v ní, a proto může číst i zapisovat.}
+
+\otazka{Rozeber obrázek o slučování oprávnění. Co smí Uživatel 1 se souborem 1 a 2?}{\begin{itemize}
+  \item \pojem{Soubor 1}: podle zápisků čtení, protože oprávnění k souboru má přednost před oprávněním ke složce.
+  \item \pojem{Soubor 2}: nic. Uživatel je členem skupiny A, která má přístup odepřený, a odepření má nejvyšší prioritu \zdrojo{VP3}{odd.~NTFS}.
+\end{itemize}
+U souboru 1 to platí, když soubor oprávnění složky \pojem{nedědí}. S běžně zapnutým děděním dostane i Zápis od skupiny B a obě oprávnění se sečtou, takže výsledek je čtení i zápis \zdroj{W449}{}. U zkoušky řekni školní odpověď a tuto podmínku k ní.}
+
+\obr[0.62\textwidth]{17/slucovani}{Uživatel 1 patří do skupin A i B. Skupina B má zápis ke složce, skupina A odepřený přístup k souboru 2.}{\zdrojo{VP3}{odd.~NTFS}}
+
+\otazka{Co je dědění oprávnění?}{Nové soubory a podsložky \pojem{převezmou oprávnění nadřazené složky} \zdrojo{VP3}{odd.~NTFS}. Oprávnění se tak nastaví jednou nahoře a platí v celém stromu.
+
+Zděděná oprávnění se poznají podle šedého zaškrtávacího pole \zdrojo{VP3}{odd.~NTFS}. Přímo na souboru je změnit nejde. Mění se tam, odkud se dědí, nebo se dědění vypne.}
+
+\otazka{Jak dědění omezíš nebo vypneš?}{Dvěma způsoby \zdrojo{VP3}{odd.~NTFS}:
+\begin{itemize}
+  \item \pojem{shora}: u oprávnění nadřazené složky se v seznamu „Použít pro“ zvolí „Jen tato složka“;
+  \item \pojem{zdola}: u konkrétního souboru nebo podsložky se zruší přenos oprávnění z nadřazeného objektu.
+\end{itemize}
+Příklad: složka Firma je přístupná všem, ale podsložka Mzdy jen účetním. U Mezd se dědění vypne a oprávnění se nastaví zvlášť. V dnešních Windows k tomu slouží tlačítko \emph{Zakázat dědičnost} \dopl.}
+
+\otazka{Co se stane s oprávněním při kopírování a přesunu? Proč?}{\pojem{Dědí se vždy kromě jediného případu}, přesunu v rámci jednoho oddílu \zdrojo{VP3}{odd.~NTFS}.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{operace} & \textbf{stejný oddíl} & \textbf{jiný oddíl NTFS} \\
+\midrule
+kopírování & zdědí z cílové složky & zdědí z cílové složky \\
+přesun & \textbf{ponechá původní} & zdědí z cílové složky \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kopie je \pojem{nový soubor} a nový soubor vždy dědí. Přesun na jiný oddíl je ve skutečnosti kopie a smazání originálu. Při přesunu v rámci oddílu ale nový soubor nevzniká. Data i s oprávněními zůstanou na místě a změní se jen údaj, ve které složce soubor je \dopl.
+
+Na oddílu FAT32 nebo exFAT se oprávnění ztratí úplně.}
+
+\obr[0.5\textwidth]{17/dedeni}{Tři pravidla dědění. Výjimkou je jen třetí: přemístění v rámci jednoho oddílu.}{\zdrojo{VP3}{odd.~NTFS}}
+
+\otazka{Kdo je vlastník souboru a co smí?}{Obvykle ten, kdo soubor \pojem{vytvořil}. Vlastník může vždy změnit oprávnění, bez ohledu na to, jaká na souboru jsou \zdroj{W454}{}. Nikdy se tedy natrvalo nezamkne.
+
+Vlastnictví může převzít ten, kdo má úplné řízení \zdrojo{VP3}{odd.~NTFS}, a také správce. Hodí se to třeba u složky po zaměstnanci, který odešel: správce převezme vlastnictví a pak si přidělí oprávnění \dopl.}
+
+\otazka{Jaká oprávnění má sdílená složka?}{\begin{itemize}
+  \item \pojem{Číst}: zobrazovat jména, data a atributy, spouštět programy.
+  \item \pojem{Změnit}: navíc vytvářet, upravovat a mazat soubory a složky.
+  \item \pojem{Úplné řízení}: navíc měnit oprávnění a přebírat vlastnictví na oddílech NTFS.
+  \item \pojem{Bez přístupu}: zakáže přístup a potlačí ostatní \zdrojo{VP3}{odd.~NTFS}. V dnešních Windows je místo něj sloupec Odepřít \dopl.
+\end{itemize}
+Sdílet složku znamená nabídnout ji uživatelům ze sítě. Tahle oprávnění proto platí jen pro ně.}
+
+\otazka{Jaký je rozdíl mezi oprávněním sdílení a oprávněním NTFS?}{Oprávnění sdílení jsou méně přesná a hlídají jen \pojem{vstup ze sítě} \zdrojo{VP3}{odd.~NTFS}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& \textbf{sdílení} & \textbf{NTFS} \\
+\midrule
+platí pro & jen přístup ze sítě & síť i místní přihlášení \\
+nastavuje se na & celou složku & složky i jednotlivé soubory \\
+souborový systém & NTFS i FAT & jen NTFS \\
+úrovně & číst, změnit, úplné řízení & šest základních oprávnění \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Na oddílu FAT je sdílení jediný možný způsob zabezpečení.}
+
+\otazka{Co platí, když se oprávnění sdílení a NTFS liší?}{Při přístupu ze sítě vždy \pojem{to přísnější} \zdroj{W455}{}. Uživatel musí projít oběma kontrolami. Při místním přihlášení rozhoduje jen NTFS.
+
+Příklad: sdílení dovoluje Číst a NTFS Měnit. Po síti uživatel soubor jen přečte, přímo u počítače ho může i přepsat \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, box/.style={draw=black!60, align=center, inner sep=5pt, minimum height=0.95cm}]
+  \node (net) at (0,0.75) {uživatel ze sítě};
+  \node (loc) at (0,-0.75) {uživatel u počítače};
+  \node[box] (sh) at (4.2,0.75) {oprávnění\\sdílení};
+  \node[box] (nt) at (8.2,0) {oprávnění\\NTFS};
+  \node[box] (f) at (11.8,0) {soubor};
+  \draw[-{Stealth}, akcent, thick] (net) -- (sh);
+  \draw[-{Stealth}, akcent, thick] (sh) -- (nt);
+  \draw[-{Stealth}, akcent, thick] (loc) -- (4.2,-0.75) -- (nt);
+  \draw[-{Stealth}, akcent, thick] (nt) -- (f);
+\end{tikzpicture}
+\caption{Ze sítě se prochází dvěma kontrolami, proto vyhraje přísnější. Místní uživatel sdílení vůbec nepotká. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč nestačí zabezpečit složku jen sdílením?}{Má to dvě nevýhody \zdrojo{VP3}{odd.~NTFS}:
+\begin{itemize}
+  \item \pojem{místní přihlášení ho obejde}: kdo sedí u počítače, má přístup jako s úplným řízením;
+  \item \pojem{obejít ho jde i přes nadřazenou složku}: když je sdílená také ona, platí při vstupu přes ni její oprávnění.
+\end{itemize}
+Doporučení: složku nabídnout sdílením a oprávnění nastavit na úrovni NTFS.}
+
+\otazka{Proč se oprávnění přidělují skupinám, ne uživatelům?}{Doporučují to i zápisky \zdrojo{VP3}{odd.~NTFS}. Důvodem je \pojem{správa při změnách}: nový zaměstnanec se přidá do skupiny Účetní a má hned vše potřebné. Při odchodu se jen odebere.
+
+Kdyby se práva dávala lidem, musela by se při každé změně procházet složka po složce \dopl.}
+
+\otazka{Co jsou atributy R, A, S, H a jsou to oprávnění?}{\begin{itemize}
+  \item \pojem{R} (read only): jen pro čtení;
+  \item \pojem{A} (archive): zálohovaný, přesněji soubor změněný od poslední zálohy \zdroj{W293}{};
+  \item \pojem{S} (system): systémový;
+  \item \pojem{H} (hidden): skrytý.
+\end{itemize}
+Školní test je nazývá „4 základní atributy oprávnění u souborů“ \zdrojo{P27}{úloha 20}. Od oprávnění NTFS se liší: jsou to jen \pojem{vlastnosti souboru}, platí pro všechny uživatele stejně a fungují i na FAT \dopl.}

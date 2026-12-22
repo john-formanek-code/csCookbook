@@ -1,0 +1,196 @@
+% Podotázka a, 4. část: bezúderové tiskárny
+\section{Bezúderové tiskárny}\label{sec:07-bezuderove}
+
+\otazka{Jak funguje inkoustová tiskárna?}{\pojem{Vystřeluje na papír drobné kapky inkoustu} z trysek v tiskové hlavě. Kapka má desítky až jednotky pikolitrů a její objem má velký vliv na kvalitu: menší kapka znamená jemnější tisk \zdroj{P20}{28}.
+
+Hlava jezdí ze strany na stranu a papíru se nedotýká. Papír se po každém přejezdu kousek posune. Inkoust je v nádržce, které se říká \pojem{cartridge} \zdroj{P20}{29}.}
+
+\otazka{Jaký je rozdíl mezi drop on demand a continuous?}{Jde o to, \pojem{kdy kapka vzniká} \zdroj{P20}{29, 34}:
+\begin{itemize}
+  \item \pojem{DOD}, drop on demand (kapka na požádání): tryska vystřelí, jen když má na papíru být bod. Tak pracují domácí a kancelářské tiskárny.
+  \item \pojem{Continuous}, kontinuální: kapky létají nepřetržitě. Vybrané se vychýlí tak, aby dopadly na papír, ostatní se zachytí a vrátí do zásobníku. Tryska na nic nečeká, takže je tisk velmi rychlý. Používá se hlavně pro velkoformátový tisk široký několik metrů.
+\end{itemize}}
+
+\obr[0.4\textwidth]{07/kontinualni-schema}{Continuous: kapky dostanou náboj a elektrické pole je vychýlí na papír, nebo do sběrače.}{\zdroj{P20}{35}}
+
+\otazka{Jak funguje BubbleJet (termická hlava)?}{Kapku vytlačí \pojem{bublina} \zdroj{P20}{30}:
+\begin{enumerate}
+  \item Topný rezistor v trysce prudce zahřeje inkoust.
+  \item Inkoust se u něj začne vařit, vznikne bublina a vytlačí inkoust z trysky ven \zdroj{L30}{20}.
+  \item Kapka odletí a bublina zanikne.
+  \item V trysce vznikne podtlak, který nasaje nový inkoust.
+\end{enumerate}}
+
+\obr[0.36\textwidth]{07/bubblejet}{BubbleJet: červeně je topný rezistor. Bublina roste (1 až 4), pak zaniká (5), kapka odletí a tryska se znovu naplní (6).}{\zdroj{P20}{31}}
+
+\otazka{Jak funguje InkJet (piezoelektrická hlava)?}{Kapku vytlačí \pojem{prohnutí krystalu} \zdroj{P20}{32}. Piezokrystal je materiál, který po přivedení elektrického napětí změní tvar. V trysce se prohne, zmenší její prostor a inkoust vystříkne. Funguje jako miniaturní pumpička \zdroj{L30}{21}.
+
+Míru prohnutí jde přesně řídit, a tím i \pojem{velikost kapky} \zdroj{P20}{32}.}
+
+\obr[0.52\textwidth]{07/piezo-a}{Napětí prohne piezoelektrický prvek, komůrka se zmenší a vyletí kapka.}{\zdroj{P20}{33}}
+
+\otazka{Porovnej BubbleJet a InkJet.}{BubbleJet je \pojem{levnější}, InkJet \pojem{přesnější a trvanlivější} \zdroj{P20}{30, 32}\zdroj{L30}{20--21}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{BubbleJet (termická)} & \textbf{InkJet (piezoelektrická)} \\
+\midrule
+co vytlačí kapku & bublina po ohřátí & prohnutí krystalu \\
+velikost kapky & řídí se hůř & řídí se velmi přesně \\
+inkoust & musí snést ohřátí & na složení tolik nezáleží \\
+hlava & levná, opotřebuje se & dražší, trvanlivá \\
+kdo ji používá & hlavně HP a Canon & převážně Epson \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jaké náplně mívá inkoustová tiskárna?}{\begin{itemize}
+  \item Levnější: \pojem{dvě náplně}, černá a jedna společná pro tři barvy. Když dojde jedna z nich, mění se celá.
+  \item Kvalitnější: \pojem{každá barva zvlášť}, mění se jen ta prázdná.
+  \item Pro velmi kvalitní tisk: \pojem{více barev} než základní CMYK \zdroj{P20}{36}, například světle purpurová a světle azurová \zdroj{L30}{25}.
+\end{itemize}
+Světlé barvy se přidávají kvůli fotkám. Světlý odstín by se ze syté barvy musel tisknout řídkými body, které by byly vidět jako zrno. Se světlým inkoustem mohou být body blízko u sebe \zdroj{W135}{}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.27\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/naplne-cmyk}\caption{samostatné CMYK}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.27\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/naplne-foto}\caption{sada pro fototisk}
+  \end{subfigure}
+  \caption{(a) Každá barva má vlastní cartridge. (b) Fototiskárna má barev mnohem víc než čtyři. \textcolor{citace}{\zdroj{P20}{37}}}
+\end{figure}
+
+\otazka{Jaké má inkoustová tiskárna výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: nízká pořizovací cena, tichý provoz, kvalitní barevný tisk včetně fotek.
+  \item \pojem{Nevýhody}: drahý inkoust, zasychání inkoustu v tryskách, kvalita hodně závisí na papíru, protože se na obyčejném rozpíjí \zdroj{L30}{19, 32--33}.
+\end{itemize}
+Kvůli \pojem{zasychání} se nehodí tam, kde se tiskne jednou za dva měsíce. Ze stejného důvodu se má vypínat tlačítkem, a ne vytažením ze zásuvky: tiskárna před vypnutím zaparkuje hlavu do polohy, kde trysky vysychají nejméně \zdroj{L30}{32}.}
+
+\otazka{Jak funguje laserová tiskárna, krok za krokem?}{Laser nakreslí stránku \pojem{na fotocitlivý válec}, na něj se přichytí toner a ten se přenese a zapeče do papíru \zdroj{P20}{48--50}\zdroj{L30}{34--37}.
+\begin{enumerate}
+  \item \pojem{Příprava dat}: celá stránka se uloží do paměti a řadič ji převede na body. Válec se totiž uprostřed stránky nemůže zastavit a čekat.
+  \item \pojem{Nabití}: povrch válce dostane rovnoměrný náboj, aby měl laser co měnit.
+  \item \pojem{Osvit}: laser řádek po řádku změní náboj tam, kde má být text. Vznikne neviditelný obraz z náboje.
+  \item \pojem{Vyvolání}: na osvícená místa se přichytí toner a obraz se tím obarví.
+  \item \pojem{Přenos}: papír je nabitý opačně než toner. Opačné náboje se přitahují, takže prášek přejde na papír.
+  \item \pojem{Fixace}: teplo a tlak toner zapečou. Bez toho by prášek na papíru jen ležel a šel by setřít.
+  \item \pojem{Čištění}: stěrač setře zbytky toneru a žárovka odstraní zbylý náboj. Jinak by se stránka otiskla i na další list.
+\end{enumerate}
+Důvody jednotlivých kroků jsou zčásti doplněné \dopl.}
+
+\obr[0.62\textwidth]{07/laser-schema}{Cesta papíru zleva doprava: selenový válec s tonerem, pec, odlučovač náboje. Korona nabíjí válec, stěrač a žárovka ho čistí.}{\zdroj{P20}{50}}
+
+\otazka{Co přesně udělá laser na válci?}{\pojem{Změní náboj} v místě, kam dopadne. Válec je z materiálu, který ve tmě drží náboj a na světle začne vést proud. V běžné kancelářské tiskárně tak osvícené místo náboj ztratí \zdroj{L30}{34--35}\zdroj{W133}{}. Toner má stejný náboj jako válec, takže ho nabitý povrch odpuzuje a přichytí se jen na vybitá místa.
+
+Vyučující popisuje opačnou variantu: laser místo dopadu nabije a toner se k němu přitáhne \zdroj{P20}{49}. V obou případech platí, že \pojem{toner zůstane tam, kam svítil laser} \viz{sec:07-rozpory}.}
+
+\obr[0.5\textwidth]{07/laser-valec}{Celý válec je nabitý (modré body), laser přes deflektor a rotující zrcátko maže náboj tam, kde má být toner.}{\zdroj{P20}{51}}
+
+\otazka{Jak nakreslí jediný laser celou stránku?}{Skládá ji po řádcích a sám se přitom nehýbe:
+\begin{itemize}
+  \item Podle dat stránky svítí \pojem{přerušovaně} \zdroj{P20}{48}. Kde má být černý bod, svítí, jinde ne. V některých konstrukcích paprsek zakrývá deflektor \zdroj{L30}{38}.
+  \item \pojem{Rotující zrcátko} posouvá paprsek po celé šířce válce \zdroj{P20}{48}\zdroj{L30}{38}. Jedna jeho stěna nakreslí jeden řádek.
+  \item \pojem{Otáčení válce} zajistí, že další řádek vznikne pod předchozím.
+\end{itemize}}
+
+\otazka{Co je toner a jak se udrží na papíru?}{\pojem{Suchý jemný prášek}, který přijímá elektrický náboj a teplem se roztaví \zdroj{L30}{34--36}. Skládá se hlavně z plastu a barviva \dopl.
+
+Na papíru ho nejdřív drží jen náboj. Teprve \pojem{fixace} ho spojí natrvalo: papír projde mezi horkými přítlačnými válci, plast se roztaví a tlak ho vtlačí do vláken \zdroj{L30}{34, 36}. Proto vyjede papír teplý.
+
+Protože toner není tekutý, nevysychá a na papíru se nerozpíjí. Text je díky tomu ostřejší než z inkoustové tiskárny, i když má ta vyšší DPI \zdroj{L30}{39}.}
+
+\otazka{Jak tiskne laserová tiskárna barevně?}{Potřebuje \pojem{čtyři tonery} (CMYK) a jednu ze dvou konstrukcí \zdroj{L30}{41}:
+\begin{itemize}
+  \item jeden válec a \pojem{čtyři průchody} papíru: levnější, ale pomalejší;
+  \item čtyři válce za sebou a \pojem{jeden průchod}: rychlejší a dražší.
+\end{itemize}
+Všechny čtyři obrazy se musí přesně trefit na sebe, jinak mají písmena barevné okraje. Odstíny vznikají rastrováním stejně jako u inkoustové.}
+
+\otazka{Jaké má laserová tiskárna výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: rychlý a kvalitní tisk textu \zdroj{P20}{47}, levná černobílá strana, vyšší zatížitelnost \zdroj{L30}{39}, toner nevysychá.
+  \item \pojem{Nevýhody}: vyšší pořizovací cena a větší rozměry \dopl, fotky zvládne hůř než inkoustová \zdroj{L30}{41}, válec se opotřebovává \zdroj{L30}{39}.
+\end{itemize}
+Hodí se proto do kanceláře, kde se tiskne hodně textu.}
+
+\otazka{V čem se LED tiskárna liší od laserové a jaké má výhody?}{Jen \pojem{zdrojem světla}, zbytek postupu s válcem a tonerem je stejný. Místo jednoho paprsku rozmítaného zrcátkem má podél celého válce řadu svítivých diod a mezi nimi a válcem čočky. Hustota diod určuje rozlišení \zdroj{P20}{52--53}.
+\begin{itemize}
+  \item \pojem{Ostřejší tisk}: přes čočky vykreslí menší bod než klasický laser \zdroj{P20}{53}.
+  \item \pojem{Vyšší spolehlivost}: nemá rotující zrcátko, takže se má co méně porouchat.
+  \item Menší rozměry a nižší spotřeba \zdroj{L30}{40}.
+\end{itemize}}
+
+\obr[0.5\textwidth]{07/led-vs-laser}{Vlevo jeden laser a rotující zrcátko, vpravo řada diod přes celou šířku válce.}{\zdroj{P20}{54}}
+
+\otazka{Jak funguje tepelná (termo) tiskárna?}{Zahřeje \pojem{teplotně citlivý papír}, který v těch místech ztmavne \zdroj{P20}{38}\zdroj{L30}{12}. O teplo se stará řada topných tělísek \zdroj{P20}{39}. Barva je už v papíru, takže odpadá inkoust, toner i páska.
+
+Používá se na účtenky, lístky v parkovacích automatech a v měřicích a medicínských přístrojích \zdroj{P20}{38}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/termo-schema}\caption{princip}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.40\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/termo-foto}\caption{modul pro pokladnu}
+  \end{subfigure}
+  \caption{(a) Papír jede kolem řady topných tělísek, chladič odvádí přebytečné teplo. (b) Celé ústrojí je malé a doplňuje se jen kotouč papíru. \textcolor{citace}{\zdroj{P20}{39}}}
+\end{figure}
+
+\otazka{Jaké má tepelná tiskárna výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: vyšší rychlost než jehličková, menší velikost, málo pohyblivých dílů, a tedy málo poruch \zdroj{P20}{40}. Doplňuje se jen papír.
+  \item \pojem{Nevýhody}: text je nestálý, působí-li na něj teplo \zdroj{P20}{40}, a časem vybledne \zdroj{L30}{12}. Potřebuje speciální papír.
+\end{itemize}
+Papír na teplo reaguje pořád, i po vytištění. Účtenku k záruce si proto vyfoť.}
+
+\otazka{Jak funguje vosková tiskárna?}{Barevný \pojem{vosk se teplem přenese z role na papír} \zdroj{P20}{44}:
+\begin{enumerate}
+  \item Na přenosové roli jsou za sebou pláty základních barev, role je široká jako celá stránka.
+  \item Tisíce tepelných tělísek ohřejí vosk v místech, kde má být barva.
+  \item Vosk se tlakem přenese na papír nebo fólii.
+  \item Papír projde pod hlavou třikrát, pro každou barvu jednou. Některé tiskárny mají ještě průchod pro černou.
+\end{enumerate}}
+
+\obr[0.34\textwidth]{07/voskova-schema}{Role nese pruhy základních barev za sebou, tepelná hlava je uprostřed mezi oběma cívkami.}{\zdroj{P20}{45}}
+
+\otazka{Jaké má vosková tiskárna výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: velmi dobrá kvalita na papír, vynikající na fólie pro zpětný projektor, spolehlivost.
+  \item \pojem{Nevýhody}: konstantní náklady bez ohledu na zaplnění, pro nejvyšší kvalitu speciální papír, jen standardní velikost stránek \zdroj{P20}{46}.
+\end{itemize}
+\pojem{Konstantní náklady} plynou z role: na každou stránku se odvine celý plát každé barvy, i když je na ní jedno slovo.}
+
+\otazka{Jak funguje sublimační tiskárna?}{Teplem se z fólie \pojem{vypaří barvivo a pronikne (difunduje) do papíru} \zdroj{P20}{41}. Sublimace je přechod z pevné látky rovnou v plyn.
+
+Rozhoduje teplota tělíska: čím víc hřeje, tím víc barviva se uvolní. Bod proto může mít kterýkoli z 16,7 milionu odstínů a \pojem{rastr není potřeba}. Říká se tomu continuous tone, spojitý tón \zdroj{P20}{41}. Barvy se tisknou po sobě a nakonec se přidá průhledná ochranná vrstva \zdroj{L30}{16--18}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/sublimace-telisko}\caption{princip \zdroj{P20}{42}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/sublimace-prubeh}\caption{fólie a průběh tisku \zdroj{L30}{17}}
+  \end{subfigure}
+  \caption{(a) Teplo uvolní barvivo z fólie do papíru. (b) Na fólii se střídají pole žluté, purpurové, azurové a ochranné vrstvy, obraz vzniká postupně ve čtyřech krocích.}
+\end{figure}
+
+\otazka{Jaké má sublimační tiskárna výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: vynikající, fotografická kvalita a maximální detail obrazu.
+  \item \pojem{Nevýhody}: speciální papír, relativně pomalý tisk, relativně vysoké náklady na stránku, a to stejné bez ohledu na zaplnění \zdroj{P20}{43}.
+\end{itemize}
+Používá se na fotografie, setkáš se s ní ve fotokioscích \zdroj{L30}{16}. Na text se nehodí, protože by se na pár písmen spotřeboval celý díl fólie.}
+
+\otazka{Shrň, čím která tiskárna nanáší barvu.}{Přehled vychází z \zdroj{P20}{21--54}, příklady použití jsou zčásti doplněné \dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{tiskárna} & \textbf{barva a přenos} & \textbf{typické použití} \\
+\midrule
+jehličková & páska, úder jehličky & průpisy, sklady \\
+inkoustová & kapky inkoustu z trysky & domácnost, fotky, velké formáty \\
+laserová, LED & toner, statická elektřina a teplo & kancelář, hodně textu \\
+tepelná & teplo na citlivý papír & účtenky, lístky \\
+vosková & vosk z role, teplo a tlak & fólie, barevná grafika \\
+sublimační & barvivo z fólie, teplo & fotografie \\
+\bottomrule
+\end{tabularx}
+\end{center}}

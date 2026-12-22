@@ -1,0 +1,89 @@
+% Podotázka d: Další karty
+\section{Další karty}\label{sec:04-dalsi}
+
+\otazka{Co je televizní karta?}{„Televizní karta je zařízení umožňující sledování televizního signálu na monitoru počítače“ \zdroj{P15}{59}. Většina umí pořad i \pojem{nahrát na pevný disk} \zdroj{P15}{59}, takže počítač nahradí televizi i videorekordér.
+
+Vyrábí se jako karta do slotu, nebo jako malé zařízení do USB, které se hodí k notebooku.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/tv-pcie}\caption{karta PCIe x1}
+  \end{subfigure}\hspace{0.06\textwidth}
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/tv-usb}\caption{provedení do USB}
+  \end{subfigure}
+  \caption{(a) Dva kulaté konektory jsou vstupy pro anténu, pod kovovými kryty jsou tunery. (b) Vpravo je konektor pro anténu. \textcolor{citace}{\zdroj{P15}{60}}}
+\end{figure}
+
+\otazka{Jak televizní karta funguje a jaký signál přijímá?}{\begin{enumerate}
+  \item \pojem{Tuner} naladí jednu frekvenci z antény.
+  \item Karta ze signálu získá digitální data.
+  \item Počítač z nich dekóduje obraz a zvuk a zobrazí je, nebo je rovnou uloží na disk \dopl.
+\end{enumerate}
+Dřív karty přijímaly analogový signál, dnes digitální \zdroj{P15}{59}. Písmeno za zkratkou DVB říká, odkud signál přichází: \pojem{DVB-T} z pozemních vysílačů, \pojem{DVB-T2} je jeho novější a úspornější verze, \pojem{DVB-S} ze satelitu. Karta musí podporovat ten druh vysílání, který chceš přijímat.}
+
+\otazka{Co je modem a k čemu sloužil?}{\pojem{Převodník mezi digitálním a analogovým signálem} pro přenos dat analogovou cestou, například telefonní linkou, koaxiálním kabelem nebo rádiem \zdroj{P15}{57}. Název vznikl ze slov modulátor a demodulátor:
+\begin{itemize}
+  \item \pojem{modulace}: čísla se „zapíšou“ do změn analogového signálu;
+  \item \pojem{demodulace}: na druhé straně se z těchto změn čísla zase přečtou.
+\end{itemize}
+Modem proto musí být na obou koncích. Telefonní linka uměla přenést jen lidský hlas, a proto bylo nutné data převést na tóny.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/modem-karta}\caption{modem jako karta PCI}
+  \end{subfigure}\hspace{0.04\textwidth}
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/modem-princip}\caption{zapojení}
+  \end{subfigure}
+  \caption{Mezi modemy jde signál analogově po telefonní síti, na obou koncích je digitální. \textcolor{citace}{\zdroj{P15}{58}}}
+\end{figure}
+
+\otazka{Proč se vyrábějí SSD jako rozšiřující karty?}{Aby šlo rychlé SSD použít i na \pojem{desce bez slotu M.2} \zdroj{P15}{61}. Karta se zasune do slotu PCI Express, obvykle x4.
+
+Další důvod je místo: na kartu se vejde víc paměťových čipů a větší chladič, což se hodí v serverech \dopl.}
+
+\obr[0.36\textwidth]{04/ssd-pcie}{SSD jako karta PCIe: vpravo řady paměťových čipů flash, uprostřed řadič, dole kontakty slotu.}{\zdroj{P15}{61}}
+
+\otazka{Proč je SSD v PCI Express rychlejší než SSD v SATA?}{Protože ho nebrzdí rozhraní. \pojem{SATA skončila asi na 600 MB/s} \zdroj{P09}{63--64}, samotné čipy flash přitom zvládnou mnohem víc. PCI Express používá několik linek najednou, takže třeba 4.0 x4 přenese až 8 GB/s \zdroj{P05}{44}.
+
+Rozdíl je i v protokolu. SATA počítala s pevným diskem, který zpracovává požadavky jeden po druhém. PCI Express používá \pojem{NVMe}, navržený přímo pro paměti flash, který jich zvládne mnoho současně.}
+
+\otazka{Co je řadič?}{Obvod, který \pojem{řídí připojená zařízení a překládá mezi nimi a zbytkem počítače}. Procesor mu zadá, která data chce, a řadič se postará o signály, pořadí a chyby.
+
+Běžné řadiče USB a SATA jsou v čipové sadě desky \zdroj{P04}{4--5}. Jako karta se přidává, když port chybí, je jich málo nebo je integrovaný vadný.}
+
+\otazka{Jaké porty jde přidat rozšiřující kartou?}{Vyučující uvádí \pojem{USB, SATA, e-SATA, SCSI, FireWire, LPT a RS232} \zdroj{P15}{62}. K čemu se hodí \dopl:
+\begin{itemize}
+  \item USB: rychlejší verze ve starším počítači;
+  \item SATA a SCSI: připojení více disků;
+  \item FireWire: starší kamery;
+  \item LPT (paralelní) a RS232 (sériový): starší tiskárny, měřicí přístroje a stroje ve výrobě.
+\end{itemize}
+Staré porty se drží hlavně ve firmách, kde drahý stroj vydrží déle než počítač.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/karta-lpt}\caption{paralelní port LPT}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/karta-firewire}\caption{dva porty FireWire}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/karta-sata}\caption{dva porty SATA}
+  \end{subfigure}
+  \caption{Řadiče pro slot PCIe x1. Karta (c) má konektory uvnitř skříně, protože jsou pro interní disky. \textcolor{citace}{\zdroj{P15}{62}}}
+\end{figure}
+
+\otazka{Co je RAID řadič a čím je lepší než RAID v základní desce?}{Karta, která spojí \pojem{několik disků do jednoho pole} a počítač ho vidí jako jeden disk. Bývá do slotu x8 \zdroj{P05}{37}.
+
+Má vlastní procesor a paměť, takže výpočty pro pole dělá sama. U RAID v základní desce je většinou počítá procesor počítače. Nevýhoda: když se řadič porouchá, pole často potřebuje stejný typ \dopl. Úrovně RAID jsou v otázce 3.}
+
+\otazka{Do jakého slotu patří která karta?}{Podle toho, \pojem{kolik dat přenáší}. Slot x16 je téměř výhradně pro grafické karty, síťové karty, zvukové karty, modemy a karty s porty vystačí s menšími \zdroj{P05}{34}. Příklady vyučujícího \zdroj{P05}{35--38}:
+\begin{itemize}
+  \item \pojem{x1}: televizní karta;
+  \item \pojem{x4}: SSD;
+  \item \pojem{x8}: RAID řadič;
+  \item \pojem{x16}: grafická karta.
+\end{itemize}
+Krátká karta funguje i v delším slotu, zbylé kontakty zůstanou volné \zdroj{W6}{}. Opačně se dlouhá karta do kratšího slotu většinou nevejde.}

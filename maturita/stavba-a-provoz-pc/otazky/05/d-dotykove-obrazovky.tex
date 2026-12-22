@@ -1,0 +1,113 @@
+% Podotázka d: Dotykové obrazovky
+\section{Dotykové obrazovky}\label{sec:05-dotyk}
+
+\otazka{Proč je dotyková obrazovka vstupní i výstupní zařízení a jaké má výhody?}{Protože \pojem{displej obraz ukazuje a dotyková vrstva nad ním přijímá povely}. „Dotykové obrazovky (displeje) jsou vstupní i výstupní zařízení“ \zdroj{P19}{2}.
+
+Výhody jsou dvě: \pojem{lepší interakce} se zobrazeným obsahem, protože se sahá přímo na to, co je vidět, a \pojem{nic dalšího není potřeba držet} v ruce \zdroj{P19}{2}. Nevýhodou jsou otisky, chybějící hmatová odezva a únava ruky u svislého monitoru \dopl.}
+
+\otazka{Jaké technologie dotykových obrazovek znáš?}{Čtyři \zdroj{P19}{3}. Liší se tím, \pojem{co prst změní}:
+\begin{itemize}
+  \item \pojem{rezistivní}: tlakem spojí dvě vodivé vrstvy;
+  \item \pojem{kapacitní}: změní elektrickou kapacitu;
+  \item \pojem{s infračerveným zářením}: přeruší paprsky;
+  \item \pojem{s povrchovou vlnou}: pohltí část ultrazvuku.
+\end{itemize}}
+
+\otazka{Z čeho se skládá rezistivní displej?}{Ze \pojem{dvou vodivých vrstev oddělených vzduchem} \zdroj{P19}{4}:
+\begin{enumerate}
+  \item nahoře pružná membrána s tenkou průhlednou kovovou vrstvou;
+  \item tenká vzduchová mezera s izolačním rastrem, který drží vrstvy od sebe;
+  \item dole pevná průhledná kovová vrstva.
+\end{enumerate}
+Říká se mu také odporový a patří k prvním řešením \zdroj{P19}{4}. Stavba je podobná membránové klávesnici: tlak prohne horní vrstvu a ta se dotkne spodní.}
+
+\obr[0.45\textwidth]{05/rezistivni}{Prst prohne polyesterovou fólii a vodivé vrstvy se spojí; izolační podpěry je jinak drží od sebe.}{\zdroj{P19}{5}}
+
+\otazka{Jak rezistivní displej spočítá polohu dotyku?}{Z \pojem{napětí v místě spojení}. Na jednu vrstvu se přivede napětí od levého okraje k pravému, takže směrem doprava plynule klesá. Druhá vrstva v místě dotyku toto napětí převezme a z jeho velikosti vyjde souřadnice X.
+
+Potom se totéž udělá shora dolů pro souřadnici Y. Stačí na to čtyři vodiče \dopl.}
+
+\otazka{Jaké výhody a nevýhody má rezistivní displej?}{Vychází z toho, že \pojem{rozhoduje jen tlak} \zdroj{P19}{7}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+\textbf{výhody} & \textbf{nevýhody} \\
+\midrule
+reaguje téměř na cokoli: prst v rukavici, tužku & průsvitnost pouze 80 \% \\
+odolný & nevhodný tam, kde záleží na věrnosti barev \\
+necitlivý na vlhkost & asi 5 milionů dotyků v jednom místě (4 vodiče) \\
+vhodný pro klepání & nevhodný pro posouvání \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Posouvat se na něm špatně dá proto, že prst musí po celou dobu tlačit.}
+
+\otazka{Jak funguje kapacitní displej?}{Využívá \pojem{vodivosti lidského těla}. Povrch je pokrytý vodivou vrstvou. Dotykem vznikne kapacita mezi okrajem displeje a rukou, obvod se uzavře a z naměřených kapacit se určí poloha prstu \zdroj{P19}{8}.
+
+Kapacita je schopnost uchovat náboj. Prst se chová jako druhá deska kondenzátoru a část náboje na sebe stáhne \dopl. Není proto potřeba tlačit a displej se neprohýbá.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.33\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/kapacitni-a}\caption{změna pole prstem \zdroj{P19}{9}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/kapacitni-vrstvy}\caption{vrstvy displeje \zdroj{P19}{10}}
+  \end{subfigure}
+  \caption{(a) Nahoře pole mezi vodiči v klidu, dole ho prst částečně odvede. (b) Síť čidel leží nad samotným LCD.}
+\end{figure}
+
+\otazka{Jaké výhody a nevýhody má kapacitní displej?}{Podle vyučujícího \zdroj{P19}{11}:
+\begin{itemize}
+  \item \pojem{Výhody}: vysoké rozlišení, světelná propustnost až 95 \% a odolnost přes 300 milionů dotyků v jednom místě.
+  \item \pojem{Nevýhoda}: reaguje jen na vodivý předmět, ne na obyčejný stylus nebo ruku v rukavici.
+\end{itemize}
+Vydrží víc než rezistivní, protože se nic neprohýbá, a obraz je jasnější, protože nemá vzduchovou mezeru. Speciální rukavice a pera na něm fungují proto, že jsou vodivé \dopl.}
+
+\Needspace*{17\baselineskip}
+\otazka{Jak funguje infračervená dotyková obrazovka a kde se používá?}{Nad displejem je \pojem{síť infračervených paprsků}. V místě, kde je prst přeruší, se vyhodnotí souřadnice \zdroj{P19}{12}. V rámu jsou na dvou stranách diody a proti nim detektory. Přerušený svislý paprsek dá souřadnici X, vodorovný Y.
+
+Výhodou je, že jde o \pojem{rám, kterým se vybaví jakýkoli monitor}, i starý CRT \zdroj{P19}{12}. Na obraz se nic nepokládá, takže se nezhorší, a reaguje na jakýkoli předmět. Nevýhodou je menší přesnost \zdroj{L27}{204}.
+
+Používá se u pokladen, při prezentacích na televizích a u medicínských a strojních zařízení \zdroj{P19}{14}.}
+
+\obr[0.31\textwidth]{05/infra}{Infračervené diody nahoře a vlevo, detektory dole a vpravo. Prst zakryje jeden svislý a jeden vodorovný paprsek.}{\zdroj{P19}{13}}
+
+\otazka{Jak funguje displej s povrchovou vlnou (SAW)?}{Po skle běží \pojem{ultrazvuková vlna} a prst ji naruší. SAW je Surface Acoustic Wave \zdroj{P19}{15}.
+\begin{enumerate}
+  \item V rozích pevné průhledné plochy jsou 2 vysílače a 2 přijímače, pro každou osu jedna dvojice.
+  \item Vlna se šíří přes pole reflektorů na protilehlou stranu \zdroj{P19}{15}.
+  \item Prst pohltí část energie vlny \zdroj{P19}{16}.
+  \item Řídicí jednotka z toho vyhodnotí polohu.
+\end{enumerate}
+Polohu prozradí čas: podle toho, kdy přijde zeslabená část vlny, se pozná, jak daleko prst je \dopl.}
+
+\obr[0.31\textwidth]{05/saw}{Vysílače v rohu posílají vlny, odrazné plochy je rozvedou po skle a detektory zaznamenají zeslabení.}{\zdroj{P19}{16}}
+
+\otazka{Jaké výhody a nevýhody má displej SAW?}{Obraz \pojem{nekryje žádná vrstva}, je tam jen sklo \zdroj{P19}{17}.
+\begin{itemize}
+  \item \pojem{Výhody}: velké rozlišení dotyku, rychlá odezva, vysoký jas, spolehlivost a trvanlivý povrch odolný proti poškrábání.
+  \item \pojem{Nevýhody}: vysoká citlivost na znečištění a hluchá místa.
+\end{itemize}
+Nečistota pohlcuje vlnu stejně jako prst, takže se tváří jako trvalý dotyk a místa za ní vlna nedosáhne \dopl.}
+
+\otazka{Srovnej čtyři dotykové technologie.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+\textbf{technologie} & \textbf{reaguje na} & \textbf{silná stránka} & \textbf{slabina} \\
+\midrule
+rezistivní & tlak čehokoli & rukavice, vlhko & propustnost 80 \%, posouvání \\
+kapacitní & vodivý předmět & propustnost 95 \%, multi-touch & rukavice \\
+infračervená & přerušení paprsku & rám na jakýkoli monitor & malá přesnost \\
+SAW & pohlcení vlny & jas a tvrdé sklo & nečistoty \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Podle \zdroj{P19}{4--17}, slabina infračervené podle \zdroj{L27}{204}.}
+
+\otazka{Co je multi-touch?}{Je to „schopnost vnímat více dotyků najednou v jednom okamžiku“ \zdroj{P19}{18}. Kombinací prstů vznikají \pojem{gesta} pro různé operace \zdroj{P19}{18--19}, třeba přiblížení roztažením dvou prstů, otočení nebo posun.
+
+Podmínkou je, že displej umí každý dotyk změřit samostatně. Moderní kapacitní displej má pod sklem mřížku průhledných vodičů a měří každé křížení zvlášť \zdroj{L27}{203}. Základní rezistivní displej to neumí, protože ze dvou míst spojení vyjde jediné napětí \dopl.}
+
+\otazka{Kde se dotykové obrazovky používají?}{V navigacích a PDA, mobilních telefonech, tabletech, monitorech, pokladních systémech a při ovládání průmyslových zařízení \zdroj{P19}{20}.
+
+Technologie se volí \pojem{podle prostředí}. V telefonu je kapacitní kvůli gestům a obrazu, u stroje obsluhovaného v rukavicích spíš rezistivní \dopl.}

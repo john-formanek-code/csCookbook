@@ -1,0 +1,209 @@
+% Otázka 15, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Výběr, licence a správa serveru}\label{sec:15-dopl1}
+
+\otazka{Je Windows Server bezpečnější než Windows 10?}{\pojem{Sám o sobě skoro ne}, základ mají podobný. Bezpečnější je tím, \pojem{jak se používá} \dopl:
+\begin{itemize}
+  \item běží na něm jen role, které jsou potřeba;
+  \item nikdo na něm neprohlíží web ani neotvírá přílohy;
+  \item přihlašuje se na něj jen správce.
+\end{itemize}
+Server Core přidá ještě to, že v něm chybí spousta programů, které by šlo napadnout \zdroj{W377}{}.
+
+Když na serveru pracuješ jako na obyčejném počítači, celá výhoda zmizí. A zároveň je to lákavější cíl: kdo ovládne řadič, ovládne celou doménu \dopl.}
+
+\otazka{Za co všechno se u Windows Serveru platí a co je CAL?}{Za dvě věci: za \pojem{výkon stroje} a za \pojem{to, kdo ho používá} \zdroj{W376}{}.
+\begin{itemize}
+  \item \pojem{Licence na jádra} procesoru. Edice určí, kolik virtuálních serverů smí na stroji běžet.
+  \item \pojem{CAL} (Client Access License) pro každého uživatele nebo každé zařízení, které server využívá. Není to program, jen právo.
+\end{itemize}
+U CAL si vybíráš, co vyjde levněji \dopl:
+\begin{itemize}
+  \item \pojem{na zařízení}, když se u jednoho počítače střídá víc lidí, třeba ve školní učebně;
+  \item \pojem{na uživatele}, když jeden člověk používá počítač, notebook i telefon.
+\end{itemize}
+Častá chyba v rozpočtu je započítat jen samotný server. U Linuxu tyhle poplatky odpadají, platí se nanejvýš podpora \dopl.}
+
+\otazka{Jak se spravuje server, který nemá plochu ani monitor?}{\pojem{Na dálku z jiného počítače} \zdroj{W377}{}:
+\begin{itemize}
+  \item \pojem{RSAT}: stejné konzole jako na serveru (DNS, uživatelé, GPO), jen nainstalované ve Windows správce;
+  \item \pojem{Windows Admin Center}: správa přes webový prohlížeč;
+  \item \pojem{PowerShell}: příkaz se spustí na jednom serveru nebo na deseti najednou.
+\end{itemize}
+První nastavení se udělá přímo na místě. Server Core na to má textovou nabídku \pojem{SConfig}, kde se zadá síť, název a doména \zdroj{W381}{}.
+
+Proto Server Core v praxi nevadí. I server s plochou se obvykle spravuje takhle, protože stojí v zamčené místnosti a správce sedí jinde \dopl.}
+
+\otazka{Server v jiném městě po aktualizaci nenaběhne a vzdálená plocha nejde. Jak ho opravíš bez cestování?}{Přes \pojem{samostatný malý počítač na základní desce serveru}, zkratkou BMC. Mívá vlastní síťový konektor a na procesoru ani na operačním systému serveru nezávisí. Funguje, i když je server vypnutý, stačí mu zapojený zdroj \zdroj{W785}{}.
+
+Umí server zapnout a restartovat, hlásí teploty a vadné díly \zdroj{W785}{}. U značkových serverů (iLO, iDRAC) ukáže v prohlížeči i obrazovku, takže se na dálku dostaneš do Setupu nebo připojíš instalační ISO \dopl.
+
+Vzdálená plocha naproti tomu běží \pojem{uvnitř} systému, takže s ním i spadne. Je to stejný rozdíl jako mezi konzolí a vzdálenou plochou u virtuálního počítače (viz otázka~14).
+
+Kdo se dostane k BMC, má server celý. Proto patří do oddělené sítě a výchozí heslo se mění hned \dopl.}
+
+\section{DNS v provozu}\label{sec:15-dopl2}
+
+\otazka{V DNS jsi změnil adresu webu, ale část lidí chodí ještě den na starý server. Proč?}{Protože si odpověď \pojem{pamatují jejich DNS servery}. U každého záznamu je napsáno, jak dlouho si ho smí ostatní nechat v paměti. Ta doba se jmenuje \pojem{TTL} (Time To Live) \zdroj{L8}{72--73}\zdroj{W386}{}. Než vyprší, nikdo se na novou adresu neptá.
+
+Dlouhé TTL šetří dotazy, krátké zrychlí změnu. Správné stěhování proto vypadá takhle \dopl:
+\begin{enumerate}
+  \item Den předem TTL zkrátit třeba na pět minut.
+  \item Změnit adresu. Starý server ještě nechat běžet.
+  \item Až na něj nikdo nechodí, vypnout ho a TTL zase prodloužit.
+\end{enumerate}
+Neplést s TTL v paketu IP. Tam stejná zkratka znamená, kolik směrovačů smí paket ještě projít (viz otázka~20).}
+
+\otazka{Jak sekundární DNS server pozná, že má starou kopii zóny?}{Podle \pojem{sériového čísla}. Zóna ho má v prvním záznamu a při každé změně se zvýší. Sekundární server se v pravidelných intervalech zeptá na číslo primárního, a když je vyšší než jeho, stáhne si novou kopii \zdroj{W386}{}\zdroj{W382}{}. Primární mu navíc může o změně sám dát vědět.
+
+Z toho plyne známá závada: správce upraví soubor zóny ručně, zapomene zvýšit číslo a záložní server odpovídá postaru dál. Klient pak dostává \pojem{jednou správnou a podruhé starou adresu} podle toho, koho se zeptal \dopl. Zóna integrovaná v Active Directory tenhle problém nemá, kopíruje se s databází.
+
+Kopírování zóny se povoluje jen vlastním serverům. Jinak by si kdokoli stáhl seznam všech počítačů v síti \zdroj{W382}{}.}
+
+\otazka{Firma má veřejný web firma.cz. Proč není dobré pojmenovat stejně i vnitřní doménu?}{Protože by vnitřní DNS server zónu firma.cz považoval \pojem{za svou celou} a na internet by se na ni už neptal. Neznal by adresu veřejného webu, a zaměstnanci by se na vlastní stránky nedostali. Správce by musel všechny veřejné záznamy opisovat ručně dovnitř a hlídat každou změnu \dopl.
+
+Doporučuje se proto \pojem{registrované jméno s novou předponou}, třeba \texttt{ad.firma.cz} \zdroj{W398}{}. Na veřejném webu nic nemění a nikdo cizí ho nezíská.
+
+Ve cvičení se doména jmenuje přímo podle příjmení \zdrojo{P26}{cvičení 13}. V oddělené školní síti to nevadí \dopl.}
+
+\otazka{Příkaz nslookup bilek.cz vrátí adresu, a klient přesto řadič nenajde. Co může chybět?}{\pojem{Záznam SRV.} Klient se totiž neptá na adresu domény, ale na to, \pojem{který počítač v ní dělá řadič}. Ověříš to stejnou otázkou, jakou pokládá on \zdroj{W388}{}:
+
+\texttt{nslookup -type=srv \_ldap.\_tcp.dc.\_msdcs.bilek.cz}
+
+Odpověď má obsahovat jméno řadiče. Název se čte od konce: v doméně bilek.cz, mezi řadiči, služba adresáře.
+
+Když nepřijde nic, řadič se do DNS nezapsal. Obvykle má v síťové kartě nastavený cizí DNS server, třeba od poskytovatele, a snaží se zapsat tam \zdroj{W412}{}. Oprav to a restartuj na něm službu Netlogon, která záznamy vytváří \dopl.}
+
+\section{Active Directory uvnitř}\label{sec:15-dopl3}
+
+\otazka{Dva správci změní na dvou řadičích totéž, třeba telefon jednoho uživatele. Co bude platit?}{\pojem{Poslední zápis.} Oba řadiče změnu přijmou, protože jsou rovnocenné. Při replikaci se zjistí rozpor a novější hodnota přepíše starší na všech \zdroj{W392}{}.
+
+Je to daň za to, že se dá zapisovat \pojem{na kterémkoli řadiči}, i když je zrovna bez spojení s ostatními. Opačné řešení by bylo mít jeden hlavní, ale při jeho výpadku by nikdo nezměnil ani heslo \dopl.
+
+Než se změna rozšíří, chvíli trvá. Nový účet proto na jednom počítači už funguje a na druhém, který se zeptal jiného řadiče, ještě ne \dopl.}
+
+\otazka{Proč některé úkoly v Active Directory smí dělat jen jeden řadič?}{Protože u nich by pravidlo \enquote{platí poslední zápis} nadělalo škodu. Rozporu je potřeba \pojem{předejít, ne ho opravovat} \zdroj{W392}{}. Takovým úkolům se říká \pojem{role FSMO}. Příklady:
+\begin{itemize}
+  \item \pojem{Přidělování čísel pro nové účty}. Dva účty se stejným identifikátorem SID by měly stejná práva. Jeden řadič proto rozdává ostatním zásoby čísel, které se nepřekrývají.
+  \item \pojem{Změna struktury databáze}, tedy jaké údaje se o objektech vůbec evidují.
+  \item \pojem{Čas a hesla}. Jeden řadič určuje čas pro celou doménu a jako první se dozví o změně hesla. Když někde heslo nesedí, ostatní se před odmítnutím zeptají ještě jeho.
+\end{itemize}
+Když řadič s takovou rolí vypadne, přihlašování běží dál. Časem ale dojdou zásoby čísel nebo se rozejdou hodiny. Roli proto správce převede na jiný řadič \dopl.}
+
+\otazka{Smazal jsi omylem organizační jednotku se třiceti žáky. Proč nepomůže druhý řadič?}{Protože se na něj \pojem{zkopírovalo i smazání}. Replikace chrání před poruchou serveru, ne před chybou člověka. Je to stejné jako RAID, který taky není záloha \dopl.
+
+Pomůže něco, co drží \pojem{starší stav}:
+\begin{itemize}
+  \item \pojem{Koš služby Active Directory} vrátí objekt i s jeho členstvím ve skupinách. Musí se ale zapnout předem, sám zapnutý není \zdroj{W787}{}.
+  \item \pojem{Záloha řadiče}. Dělá se nástrojem, který databázi zná, ne kopií souborů ani starým bodem obnovy \zdroj{W400}{}.
+\end{itemize}
+Založit účty znovu se stejnými jmény nestačí. Mají jiný SID, takže ke starým souborům nemají přístup (viz otázka~11).}
+
+\otazka{Jak Kerberos ověří uživatele, aniž by heslo putovalo po síti?}{Uživatel dokáže, že heslo zná, a \pojem{dál se prokazuje lístky} \zdroj{W393}{}:
+\begin{enumerate}
+  \item Počítač z hesla vypočítá klíč a zašifruje jím krátkou zprávu s časem. Řadič klíč zná taky, takže pozná, že heslo je správné \dopl.
+  \item Řadič vydá \pojem{hlavní lístek}. Ten potvrzuje, kdo uživatel je, a platí několik hodin.
+  \item Když chce uživatel třeba na souborový server, vymění u řadiče hlavní lístek za \pojem{lístek pro tuhle jednu službu}.
+  \item Lístek předloží serveru. Ten ho ověří sám a řadiče se ptát nemusí.
+\end{enumerate}
+Výhody jsou tři: heslo se zadá jednou, služba ho nikdy nevidí a řadič není zahlcený dotazy při každém otevření souboru.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>={Stealth[length=2mm]},
+  b/.style={draw=black!60,minimum width=2.9cm,minimum height=0.6cm,align=center}]
+  \node[b] at (0,0) {klient}; \node[b,draw=akcent,fill=akcent!14] at (5.6,0) {řadič domény}; \node[b] at (11.6,0) {souborový server};
+  \foreach \x in {0,5.6,11.6} \draw[citace] (\x,-0.3) -- (\x,-4.75);
+  \draw[->] (0,-0.85) -- node[above] {důkaz, že znám heslo} (5.6,-0.85);
+  \draw[->,akcent,thick] (5.6,-1.6) -- node[above] {hlavní lístek} (0,-1.6);
+  \draw[->] (0,-2.35) -- node[above] {hlavní lístek, chci na server} (5.6,-2.35);
+  \draw[->,akcent,thick] (5.6,-3.1) -- node[above] {lístek pro server} (0,-3.1);
+  \draw[->] (0,-4.0) -- node[above,pos=0.75] {lístek pro server} (11.6,-4.0);
+  \node[anchor=east] at (11.45,-4.5) {ověří ho sám};
+\end{tikzpicture}
+\caption{Přihlášení lístky. S heslem pracuje jen první krok, server ho nikdy nedostane. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Počítač s vybitou baterií na desce nepustí doménového uživatele, i když heslo je správné. Proč?}{Protože má \pojem{špatný čas}. Bez baterie se hodiny po vytažení ze zásuvky vrátí na staré datum (viz otázka~1) a Kerberos zprávy se starým datem odmítá. Je to schválně: kdyby na čase nezáleželo, mohl by útočník odposlechnout přihlašovací zprávu a později ji \pojem{poslat znovu}. Proto je v ní čas a povolený rozdíl je jen pár minut \zdroj{W413}{}.
+
+V doméně se o to běžně nestaráš. Čas určuje jeden řadič a ostatní počítače se podle něj seřizují samy \zdroj{W392}{}. Ten jediný má mít čas z internetu nebo z jiného přesného zdroje.
+
+Pozor na virtuální řadič. Po obnovení uloženého stavu má staré hodiny, a než se srovnají, přihlašování nefunguje \dopl.}
+
+\otazka{Jak AD pozná, na který řadič má počítač poslat, když jich je ve firmě deset v různých městech?}{Podle \pojem{lokality} (anglicky \emph{site}). Správce do AD zapíše, které rozsahy adres IP patří ke které pobočce. Řadič z adresy počítače pozná, kde počítač stojí, a pošle ho na řadič ve stejné budově \zdroj{W786}{}.
+
+Lokality řídí i \pojem{replikaci}. Uvnitř budovy se změny posílají skoro hned, mezi městy v naplánovaných časech a komprimovaně, aby nezahltily pomalejší linku \zdroj{W786}{}.
+
+Tím se liší od domén a organizačních jednotek. Ty popisují, \pojem{kdo co spravuje}, lokality popisují, \pojem{kudy vedou kabely} \zdroj{L36}{}\dopl. Když na ně správce zapomene, všechno funguje, ale přihlášení v pobočce trvá dlouho, protože se počítač ptá řadiče na druhém konci republiky \dopl.}
+
+\otazka{Může se účtem z Active Directory přihlašovat i školní web nebo Linux?}{\pojem{Ano, přes otevřené protokoly}, kterým rozumí i jiné systémy než Windows:
+\begin{itemize}
+  \item \pojem{LDAP} je jazyk pro dotazy do adresáře \zdroj{W394}{}. Web se zeptá, jestli uživatel existuje, ve kterých je skupinách a jestli sedí heslo. Vlastní databázi účtů pak nepotřebuje.
+  \item \pojem{Kerberos} umožní přihlášení lístkem, bez nového zadávání hesla.
+\end{itemize}
+Častý omyl je, že LDAP je databáze nebo konkurence AD. Je to jen způsob, jak se s adresářem mluví, a AD ho používá také \dopl.
+
+Jde to i obráceně. Program \pojem{Samba} udělá řadič domény ze serveru s Linuxem a počítače s Windows se k němu připojí jako obvykle \zdroj{W784}{}. Ušetří se licence, ale chybí některé funkce a správa je pracnější \dopl.}
+
+\otazka{Je Entra ID (dřív Azure AD) totéž co Active Directory v cloudu?}{\pojem{Není}, i když starý název tak zněl. Řeší jiný úkol \zdroj{W788}{}\dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{Active Directory} & \textbf{Entra ID} \\
+\midrule
+kde běží & na vlastním řadiči & u poskytovatele v cloudu \\
+k čemu přihlašuje & k počítačům, složkám a tiskárnám ve firmě & k webovým aplikacím, třeba k Teams \\
+jak & Kerberos, LDAP & webové protokoly \\
+nastavení počítačů & zásady skupiny & nástroj Intune \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Vysvětluje to praxi: v tradiční síti se notebook bez spojení s firmou nemá kde zeptat, cloudová služba je dostupná odkudkoli. Mnoho firem proto používá obojí a účty z AD do cloudu \pojem{synchronizuje}, aby měl člověk jedno heslo \dopl.}
+
+\section{Zásady skupiny v praxi}\label{sec:15-dopl4}
+
+\otazka{Žák si odnese školní notebook domů. Platí na něm dál zásady skupiny?}{\pojem{Ano, ty poslední, které stihl načíst.} Server totiž zásady nikomu neposílá. Klient si je \pojem{stahuje sám} od řadiče při startu, při přihlášení a pak pravidelně na pozadí \zdroj{W403}{}. Doma řadič nenajde, takže nic nového nedostane, ale co už má nastavené, zůstane \dopl.
+
+Z toho plyne i opačný problém. Když správce vydá novou zásadu, notebook, který měsíc nebyl ve škole, ji nemá. Řeší se to připojením přes VPN nebo správou přes internet \dopl.}
+
+\otazka{Jak zabráníš tomu, aby si pobočka přepsala bezpečnostní pravidlo celé firmy?}{U připojení GPO k doméně zapneš \pojem{Vynuceno} (Enforced). Běžně vyhrává zásada nejbližší k uživateli, tahle ale platí před všemi nižšími \zdroj{W403}{}.
+
+Existuje i opačná volba. Na organizační jednotce jde zapnout \pojem{Blokovat dědičnost} (Block Inheritance), a zásady shora se na ni nepřenesou. Když se obě potkají, \pojem{vynucení je silnější} \dopl. Dává to smysl: jinak by se každá jednotka mohla z pravidel vyvázat sama.
+
+Obojí používej výjimečně. Kdo pak hledá, proč nějaké nastavení platí, už nevystačí s jednoduchým pořadím LSDOU \dopl.}
+
+\otazka{Chceš učitelům nastavit delší heslo, a připojíš proto GPO k jejich organizační jednotce. Proč to nefunguje?}{Protože pravidla hesel pro doménové účty platí jen \pojem{pro celou doménu} \zdroj{W789}{}. Doménové heslo totiž neověřuje počítač učitele, ale řadič, a ten se řídí zásadou připojenou k doméně.
+
+GPO na organizační jednotce s počítači nějaký účinek má, ale jiný, než čekáš: změní pravidla jen pro \pojem{místní účty} na nich \zdroj{W789}{}.
+
+Přísnější pravidla pro část lidí se nastavují zvlášť. Jmenují se \pojem{podrobné zásady hesel} (fine-grained) a přiřazují se \pojem{skupině}, ne organizační jednotce \zdroj{W790}{}.}
+
+\section{Uživatelé a počítače v doméně}\label{sec:15-dopl5}
+
+\otazka{Jak založíš celou třídu uživatelů najednou?}{\pojem{Skriptem ze seznamu.} Jména se připraví v tabulce, uloží jako soubor CSV a PowerShell ho projde řádek po řádku. Pro každý řádek vytvoří účet a přidá ho do skupiny.
+
+Skript má tři výhody: třicet účtů trvá stejně dlouho jako jeden, neudělá překlep uprostřed a příští rok se použije znovu. Heslo si každý při prvním přihlášení změní, takže ho správce nezná \dopl.}
+
+\begin{verbatim}
+$heslo = Read-Host "První heslo" -AsSecureString
+Import-Csv C:\zaci.csv -Encoding UTF8 | ForEach-Object {
+  New-ADUser -Name $_.Jmeno -SamAccountName $_.Login `
+    -Path "OU=IT4B,DC=bilek,DC=cz" -AccountPassword $heslo `
+    -ChangePasswordAtLogon $true -Enabled $true
+  Add-ADGroupMember -Identity "IT4B" -Members $_.Login
+}
+\end{verbatim}
+
+\otazka{Může si do domény připojit notebook i obyčejný uživatel?}{Ve výchozím nastavení \pojem{ano}, každý doménový uživatel až deset počítačů \zdroj{W410}{}. Musí být ale zároveň správcem toho notebooku, protože se mění nastavení systému \dopl.
+
+Málokdo to čeká a je to riziko. Uživatel by mohl do firemní sítě přivést soukromý počítač, který nikdo nespravuje. Správci proto tenhle počet obvykle \pojem{nastaví na nulu} a připojování povolí jen vybraným lidem \dopl.}
+
+\otazka{Počítač po návratu ke starému snapshotu hlásí, že selhal vztah důvěry s doménou. Co se stalo?}{Nesouhlasí \pojem{heslo počítače}. Každý počítač v doméně má svůj účet a k němu heslo, které si sám zhruba jednou za měsíc mění \zdroj{W791}{}. Snapshot vrátil i staré heslo, ale řadič si pamatuje nové. Počítač se tedy neprokáže a řadič ho odmítne \dopl.
+
+Uživatel za to nemůže a jeho heslo je v pořádku. Oprava \zdroj{W408}{}:
+\begin{enumerate}
+  \item Přihlas se \pojem{místním} účtem správce. Doménový nemusí fungovat.
+  \item V PowerShellu spusť \texttt{Test-ComputerSecureChannel -Repair} s účtem správce domény. Počítač a řadič si domluví nové heslo.
+  \item Když to nepomůže, počítač z domény odpoj a znovu připoj.
+\end{enumerate}
+Stejná chyba nastane, když někdo účet počítače v AD smaže. Pak ho musíš připojit znovu, nebo účet obnovit z koše \dopl.}

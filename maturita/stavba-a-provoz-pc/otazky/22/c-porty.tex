@@ -1,0 +1,77 @@
+% Podotázka c: Porty
+\section{Porty}\label{sec:22-porty}
+
+\otazka{Co je port na transportní vrstvě?}{\pojem{Číslo, které na jednom zařízení odliší konkrétní aplikaci nebo službu.} „Adresy na transportní vrstvě jsou síťové porty.“ \zdroj{P25}{92} IP adresa přivede data k počítači a port k programu: IP adresa je jako číslo domu, port jako číslo bytu.
+
+V rodině TCP/IP je to 16bitové číslo \zdroj{P25}{92}, takže může být od 0 do 65\,535. S portem na přepínači má společné jen jméno: ten je zásuvka pro kabel, kdežto síťový port je pouze číslo v hlavičce \zdroj{W21}{100}.}
+
+\otazka{Proč jsou v hlavičce segmentu dva porty?}{Protože spojení má dva konce \zdroj{P25}{92}:
+\begin{itemize}
+  \item \pojem{cílový port} říká, které službě na serveru data patří;
+  \item \pojem{zdrojový port} říká, které aplikaci nebo relaci na klientovi má server odpovědět.
+\end{itemize}
+V odpovědi se oba prohodí. Požadavek jde z portu 51000 na port 443, odpověď z portu 443 na port 51000.}
+
+\otazka{Jak se poznají dvě karty prohlížeče, které mají otevřený stejný web?}{Podle \pojem{různého zdrojového portu}. Cílová adresa i port 443 jsou stejné, ale operační systém dá každému spojení jiný dynamický port \zdroj{W21}{101}.
+
+Spojení TCP je určené oběma konci: IP adresou a portem klienta a IP adresou a portem serveru. Stačí, aby se lišil jeden z těchto údajů \dopl.}
+
+\otazka{Do jakých skupin se porty dělí?}{Do tří \zdroj{P25}{92}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{rozsah} & \textbf{název} & \textbf{použití} \\
+\midrule
+0--1023 & (dobře) známé, well known & nejběžnější služby, spouštět je mohou jen privilegovaní uživatelé \\
+1024--49151 & registrované, registered & konkrétní aplikace, použití se má registrovat \\
+49152--65535 & dynamické a soukromé & dočasně je přiděluje systém, nepatří pevně žádné aplikaci \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Omezení u známých portů chrání důvěryhodnost služby. Kdyby si port 22 mohl na sdíleném serveru otevřít kdokoli, spustil by podvržené přihlášení a sbíral hesla \dopl.}
+
+\otazka{Proč má služba známý port, ale klient dynamický?}{\pojem{Klient musí předem vědět, kam se připojit}, ale server se číslo klienta dozví z příchozího segmentu. Kdyby webový server poslouchal pokaždé jinde, nikdo by ho nenašel.
+
+Na serveru navíc obvykle běží jedna instance služby, takže jí stačí jedno číslo. Na klientovi běží spojení mnoho, a proto každé potřebuje vlastní \zdroj{W21}{101}.}
+
+\otazka{Jaké porty mají nejběžnější služby?}{Podle tabulky vyučujícího \zdroj{P25}{92--93}. Začni těmi, které potkáváš denně: web 80 a 443, DNS 53, pošta 25, vzdálená konzola 22.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{port} & \textbf{protokol} & \textbf{účel} \\
+\midrule
+20, 21/tcp & FTP & přenos souborů, 21 příkazy, 20 data v aktivním režimu \\
+22/tcp & SSH & šifrovaná vzdálená konzola \\
+23/tcp & Telnet & nešifrovaná vzdálená konzola \\
+25/tcp & SMTP & odesílání pošty, také 465 a 587 \\
+53/udp, 53/tcp & DNS & překlad jmen, TCP pro přenosy zón \\
+67, 68/udp & DHCP & 67 server, 68 klient \\
+80/tcp & HTTP & web \\
+110/tcp & POP3 & čtení pošty, šifrovaně 995 \\
+123/udp & NTP & synchronizace času \\
+143/tcp & IMAP4 & práce s poštou na serveru, šifrovaně 993 \\
+161, 162 & SNMP & správa sítě, 162 oznámení (trap) \\
+443/tcp & HTTPS & šifrovaný web \\
+1433/tcp & MSSQL & databáze Microsoft SQL Server \\
+3306/tcp & MySQL & databáze \\
+3389/tcp & RDP & vzdálená plocha Windows \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Šifrovaná varianta má \pojem{vlastní port}, aby server hned věděl, jak se spojením zacházet: 80 \(\rightarrow\) 443, 23 \(\rightarrow\) 22, 110 \(\rightarrow\) 995, 143 \(\rightarrow\) 993.}
+
+\otazka{Proč musíš u portu uvést i transportní protokol a čím se TCP a UDP liší?}{Protože \pojem{TCP a UDP mají vlastní čísla portů} a stejné číslo může znamenat něco jiného \zdroj{P25}{92}. Příkladem je DNS: běžný překlad jde přes 53/UDP, přenos celé zóny mezi servery přes 53/TCP \zdroj{P25}{92}. Pravidlo ve firewallu proto vždy obsahuje číslo i protokol.
+
+\begin{itemize}
+  \item \pojem{TCP} naváže spojení, doručení potvrzuje a ztracené části pošle znovu \zdroj{W21}{102}. Používá ho web, pošta a přenos souborů.
+  \item \pojem{UDP} data jen pošle. Doručení nezaručuje, ale je jednodušší a nezdržuje \zdroj{W21}{102}. Používá ho DNS, DHCP a NTP \zdroj{P25}{92--93}.
+\end{itemize}
+Podrobně otázka 20.}
+
+\otazka{Co je socket?}{\pojem{Dvojice IP adresa a port}, zapsaná s dvojtečkou, například 192.168.1.10:80 \zdroj{L34}{24}. IP adresa najde počítač, port program na něm. Socket tak jednoznačně určuje jeden konec komunikace a spojení TCP je určené dvojicí socketů, klientovým a serverovým.}
+
+\otazka{Může služba běžet na jiném portu a mohou dvě služby sdílet jeden?}{\pojem{Na jiném portu běžet může} \zdroj{P25}{92}. Klient ho ale musí znát, a proto se píše do adresy za dvojtečku, například \texttt{http://192.168.1.10:8080}. Dělá se to třeba tehdy, když je obvyklý port obsazený \dopl.
+
+\pojem{Dvě služby na jednom portu} jsou jen výjimka. Musí se dát rozlišit jinak, například podle aplikačního protokolu \zdroj{P25}{92}. Normálně by systém nevěděl, kterému programu data předat, a druhou službu vůbec nespustí \dopl.}

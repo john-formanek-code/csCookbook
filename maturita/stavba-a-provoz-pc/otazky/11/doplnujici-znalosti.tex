@@ -1,0 +1,196 @@
+% Otázka 11, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Aktivace a nové verze ve firmě}\label{sec:11-dopl1}
+
+\otazka{Jak se aktivují Windows ve firmě se stovkami počítačů?}{Ne po jednom u Microsoftu, ale \pojem{hromadně přes vlastní server} \zdroj{W258}{}. Server s klíčem pro celou firmu běží ve vnitřní síti (KMS, Key Management Service). Počítače si ho samy najdou a on jim aktivaci potvrdí. Podobně to jde i přes doménu: počítač se aktivuje tím, že do ní patří.
+
+Taková aktivace platí jen na určitou dobu a počítač se musí \pojem{pravidelně znovu ozvat} \zdroj{W738}{}. Firmě se to hodí: když se notebook ztratí nebo ho zaměstnanec při odchodu nevrátí, nemá se kde ozvat a aktivace mu časem vyprší \dopl.
+
+Pro počítače, které se do firemní sítě nedostanou, je klíč s omezeným počtem aktivací. Ten se ověří jednou přímo u Microsoftu a obnovovat se nemusí \zdroj{W258}{}.}
+
+\otazka{Proč firma nainstaluje opravy hned, ale novou verzi Windows až za čas?}{Protože jsou to \pojem{dva různé druhy aktualizací} \zdroj{W739}{}:
+\begin{itemize}
+  \item \pojem{Opravy} vycházejí každý měsíc a zavírají chyby v zabezpečení. Odkládat je znamená nechat otevřené dveře, o kterých už útočníci vědí.
+  \item \pojem{Nová verze systému} vychází jednou za rok a mění funkce. Může si nerozumět s účetním programem nebo se starším ovladačem.
+\end{itemize}
+Novou verzi proto nejdřív dostane pár zkušebních počítačů, a když je všechno v pořádku, přijdou na řadu ostatní.
+
+Čekat ale nejde pořád. Podporu nemají Windows 11 jako celek, \pojem{každá verze má vlastní konec podpory} \zdroj{W261}{}. I na Windows 11 tak můžeš mít systém, který už opravy nedostává.}
+
+\section{Systém a registry pod povrchem}\label{sec:11-dopl2}
+
+\otazka{Windows se chovají divně a nevíš, který program za to může. Jak ho najdeš?}{Pomůže \pojem{čistý start}: systém se spustí jen s tím, co opravdu potřebuje, a ostatní se pak přidává zpátky \zdroj{W740}{}.
+\begin{enumerate}
+  \item V \texttt{msconfig} na kartě Služby skrýt služby Microsoftu a zbytek vypnout.
+  \item Ve Správci úloh vypnout aplikace po spuštění. Zapsat si, které byly zapnuté.
+  \item Restartovat a vyzkoušet, jestli problém trvá.
+\end{enumerate}
+Když zmizel, viníkem je něco z vypnutého. Zapni polovinu věcí a zkus to znovu. Podle výsledku poznáš, ve které polovině je, a tu zase rozdělíš \dopl. Když problém trvá i po čistém startu, hledej v systému, ovladačích nebo hardwaru.}
+
+\otazka{Počítač se v noci sám restartoval. Jak zjistíš proč?}{V \pojem{Prohlížeči událostí} (\texttt{eventvwr.msc}), v protokolu Systém. Najdi čas restartu a čti, co se stalo \emph{těsně před ním} \dopl:
+\begin{itemize}
+  \item záznam o plánovaném restartu: nejspíš se dokončovala aktualizace;
+  \item vůbec nic a potom náhlý start: vypadl proud nebo zlobí zdroj;
+  \item záznam s kódem chyby: systém spadl na modrou obrazovku.
+\end{itemize}
+Událost, která hlásí, že systém nebyl řádně vypnutý, je \pojem{následek, ne příčina}. Windows ji zapíšou až při dalším startu \zdroj{W741}{}.
+
+Červených chyb je v protokolu dost i na zdravém počítači. Důležité jsou jen ty, které časem sedí k problému \dopl.}
+
+\otazka{Co se v počítači stane, když se zapne zásada skupiny, třeba zákaz Ovládacích panelů?}{\pojem{Zapíše se hodnota do registrů}, do zvláštního klíče \texttt{Policies} \zdroj{W742}{}. Windows i programy se při rozhodování dívají nejdřív tam a teprve potom na běžné nastavení. Zásada má proto vždy přednost. Stav Nenakonfigurováno nezapíše nic a platí to, co si zvolil uživatel.
+
+Uživatel zákaz nezruší ze dvou důvodů: běžný účet nemá právo do těchto klíčů zapisovat \dopl{} a systém zásady \pojem{pravidelně obnovuje} \zdroj{W742}{}.
+
+Vysvětluje to i častý návod na internetu: ve Windows Home editor zásad chybí, ale řadu věcí jde nastavit ručním zápisem stejné hodnoty v regeditu \dopl.}
+
+\otazka{Zrychlí počítač čistič registrů?}{\pojem{Ne, a může ho poškodit} \zdroj{W743}{}.
+\begin{itemize}
+  \item \pojem{Proč nepomůže:} registry jsou databáze. Program si z nich vyžádá konkrétní klíč podle cesty a zbytek neprochází, takže pár tisíc zapomenutých záznamů nic nezpomaluje.
+  \item \pojem{Proč škodí:} čistič nemůže vědět, jestli některý klíč ještě někdo nepotřebuje. Když smaže špatný, přestane fungovat program, nebo i celé Windows.
+\end{itemize}
+Tyto nástroje často ohlásí stovky chyb hlavně proto, aby prodaly placenou verzi. Pomalému počítači pomůže něco jiného: vypnout programy, které se spouštějí samy, odinstalovat nepoužívané, přidat paměť nebo vyměnit HDD za SSD \dopl.}
+
+\otazka{Přidal jsi složku do proměnné PATH, ale otevřené okno příkaz pořád nezná. Proč?}{Protože každý program dostane při spuštění \pojem{vlastní kopii proměnných} od programu, který ho spustil \zdroj{W744}{}. Okno, které už běželo, má pořád starou kopii. Stačí otevřít nové.
+
+Trvalé hodnoty jsou uložené v registrech \zdroj{W744}{}, odkud si je bere Průzkumník a po něm nová okna. Podle toho se liší dva příkazy \zdrojo{W275}{setx}:
+\begin{itemize}
+  \item \texttt{set} změní jen kopii v tomto okně, po zavření je pryč;
+  \item \texttt{setx} zapíše hodnotu do registrů. Projeví se až v nově otevřených oknech, v tomto ne.
+\end{itemize}}
+
+\otazka{Proč na 64bitových Windows fungují 32bitové programy, ale 32bitové ovladače ne?}{Protože program běží \pojem{odděleně od systému, ovladač uvnitř jádra} \dopl.
+\begin{itemize}
+  \item 32bitový \pojem{program} dostane svoje prostředí (WOW64), které jeho požadavky překládá pro 64bitový systém. Sám o tom ani neví \zdroj{W202}{}.
+  \item \pojem{Ovladač} se načte přímo do 64bitového jádra. V jednom procesu se 32bitový a 64bitový kód míchat nedá \zdroj{W202}{}, a proto tam 32bitový ovladač běžet nemůže \zdroj{W745}{}.
+\end{itemize}
+V praxi to znamená, že starý skener, ke kterému výrobce nikdy nevydal 64bitový ovladač, na Windows~11 nepojede. Jeho program přitom spustit půjde.}
+
+\section{Účty a práva v praxi}\label{sec:11-dopl3}
+
+\otazka{Jak to, že zaměstnanec najde na každém firemním počítači svou plochu a nastavení?}{Má \pojem{cestovní profil}, který je uložený na serveru \zdroj{W274}{}. Při přihlášení se stáhne do počítače, při odhlášení se změny pošlou zpátky.
+
+Má to dvě slabiny \dopl. Když si uživatel uloží na plochu velké soubory, kopírují se pokaždé a přihlášení trvá dlouho. A když je přihlášený na dvou počítačích najednou, změny se můžou přepsat.
+
+Velké složky, hlavně Dokumenty, se proto radši \pojem{přesměrují}: leží jen na serveru a otevírají se odtud, takže se nic nekopíruje \zdroj{W746}{}. Do učebny se zase hodí \pojem{povinný profil}. Změny se po odhlášení zahodí a další žák najde plochu vždy stejnou \zdroj{W274}{}.}
+
+\otazka{Proč okno spuštěné jako správce nevidí síťový disk Z:, když v Průzkumníku je?}{Protože UAC při přihlášení správce vytvoří \pojem{dvě oddělené relace}, běžnou a správcovskou. Písmeno síťového disku patří jen té, ve které vzniklo \zdroj{W747}{}. Disk se připojil v běžné relaci, takže správcovské okno o písmenu Z: nic neví.
+
+Řešení jsou dvě:
+\begin{itemize}
+  \item psát místo písmene \pojem{celou síťovou cestu}, třeba \texttt{\textbackslash\textbackslash server\textbackslash data}. To je lepší i do skriptů;
+  \item připojit disk ve správcovském okně znovu příkazem \texttt{net use} \dopl.
+\end{itemize}}
+
+\otazka{Škola má na všech počítačích stejné heslo místního správce. Co hrozí?}{\pojem{Kdo ovládne jeden počítač, má je všechny.} Stačí, aby heslo odpozoroval žák nebo ho útočník získal z jednoho napadeného počítače, a přihlásí se s ním kdekoli \zdroj{W748}{}.
+
+Každý počítač má mít heslo jiné. Pamatovat si jich třicet by ale nikdo nedokázal, a proto to ve Windows umí zařídit systém sám (Windows LAPS): na každém počítači nastaví náhodné heslo, pravidelně ho mění a uloží na server, kde ho přečte jen pověřený správce \zdroj{W748}{}.
+
+Je to stejná zásada jako u hesel na weby: jedno prozrazené heslo nesmí otevřít víc dveří \dopl.}
+
+\section{Soubory a příkazy bez nehod}\label{sec:11-dopl4}
+
+\otazka{Jak pojmenovávat soubory, aby se v nich vyznali lidé i skripty?}{Krátce, bez mezer a \pojem{s datem od roku}, například \texttt{zapis\_2026-12-22.txt}. Každé pravidlo má důvod:
+\begin{itemize}
+  \item \pojem{Datum od roku:} seřazení podle názvu je pak i seřazení podle času. U zápisu od dne by 3.\,2. stálo před 5.\,1., protože se porovnává nejdřív první číslo.
+  \item \pojem{Bez mezer:} mezera v příkazu odděluje parametry. Název s mezerou musí být v uvozovkách, jinak se rozpadne na dva.
+  \item \pojem{Bez diakritiky:} na jiném systému nebo ve starším programu se může pokazit \dopl.
+  \item \pojem{Nerozlišovat jen velikostí písmen:} \texttt{Data} a \texttt{data} jsou pro Windows totéž, pro Linux ne \zdroj{W281}{}.
+  \item \pojem{Málo úrovní složek:} spousta programů nezvládne cestu delší než 260 znaků \zdroj{W281}{}. Soubor pak nejde otevřít ani zkopírovat, i když na disku je. Pomůže zkrátit názvy nadřazených složek.
+\end{itemize}}
+
+\otazka{Jak si nanečisto vyzkoušíš příkaz, který maže nebo přepisuje?}{Nejdřív ho spusť tak, aby \pojem{jen vypsal, čeho by se dotkl}:
+\begin{itemize}
+  \item místo \texttt{del *.tmp} nejdřív \texttt{dir *.tmp}. Zástupný znak vybere stejné soubory;
+  \item \texttt{robocopy} s přepínačem \texttt{/L} vypíše plán kopírování i mazání a nic neprovede \zdrojo{W275}{robocopy}. U zrcadlení \texttt{/MIR} je to nutnost: když zaměníš zdroj a cíl, zmizí z originálu všechno, co ve staré záloze není;
+  \item v cyklu \texttt{for} dej před příkaz slovo \texttt{echo}. Místo kopírování se vypíšou hotové příkazy a vidíš, co se dosadilo za proměnné;
+  \item v PowerShellu mají měnící příkazy přepínač \texttt{-WhatIf}: \texttt{Remove-Item *.tmp -WhatIf} \dopl.
+\end{itemize}
+Když výpis sedí, pusť příkaz doopravdy. Příkazový řádek totiž \pojem{nemá koš ani tlačítko Zpět}.}
+
+\otazka{Program zamrzl. Jak ho ukončíš příkazem a proč nejdřív bez přepínače /f?}{\pojem{\texttt{taskkill /im notepad.exe}} program požádá, aby se zavřel. S \pojem{\texttt{/f}} ho systém ukončí násilím \zdrojo{W275}{taskkill}. Bez \texttt{/f} má program šanci zeptat se na uložení práce, s ním o neuložená data přijdeš \dopl.
+
+Když běží víc kopií, ukončí se podle názvu všechny. Jednu vybereš číslem procesu PID: \texttt{tasklist | findstr /i notepad} ho vypíše a \texttt{taskkill /pid 4120} ukončí jen ten jeden \zdrojo{W275}{tasklist, taskkill}.
+
+Příkaz se hodí tam, kde Správce úloh nejde otevřít, ve skriptu a při správě na dálku \dopl.}
+
+\otazka{Proč skript uvnitř závorek vypisuje pořád starou hodnotu proměnné?}{Protože příkazový řádek přečte \pojem{celý blok v závorkách najednou} a všechna \texttt{\%pocet\%} v něm nahradí hodnotou ještě před spuštěním \zdroj{W749}{}. Horní cyklus pod odpovědí proto u každého souboru vypíše 0, i když proměnná ve skutečnosti roste.
+
+Řešením je \pojem{odložené nahrazování}. Zapne se řádkem \texttt{setlocal enabledelayedexpansion} \zdrojo{W275}{setlocal} a proměnná se píše mezi vykřičníky. Dosadí se pak až ve chvíli, kdy se příkaz provádí, takže dolní cyklus čísluje 1, 2, 3.
+
+Stejně se chová i \texttt{\%errorlevel\%}: uvnitř závorek ukazuje hodnotu z doby před blokem \zdroj{W749}{}.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+set pocet=0
+for %%f in (*.txt) do (
+    set /a pocet+=1
+    echo %pocet%: %%f
+)
+
+setlocal enabledelayedexpansion
+set pocet=0
+for %%f in (*.txt) do (
+    set /a pocet+=1
+    echo !pocet!: %%f
+)
+\end{verbatim}
+\end{minipage}
+
+\otazka{Skript spustil jiný soubor .bat a dál už nepokračoval. Proč?}{Protože ho spustil \pojem{bez příkazu \texttt{call}}. Napsané jen \texttt{druhy.bat} znamená: pokračuj tam. První skript tím končí a nic po něm se neprovede \dopl.
+
+Řádek \texttt{call druhy.bat} první skript jen pozastaví. Až druhý doběhne, vrátí se na další řádek \zdroj{W750}{} a v \texttt{\%errorlevel\%} zůstane, jak dopadl. Velký skript se tak dá rozdělit na menší, které jdou zkoušet zvlášť.
+
+U programů, třeba \texttt{robocopy} nebo \texttt{ping}, se \texttt{call} nepíše. Na jejich konec skript čeká sám \dopl.}
+
+\section{PowerShell a automatizace}\label{sec:11-dopl5}
+
+\otazka{K čemu je dobré, že si příkazy PowerShellu předávají objekty? Ukaž příklad.}{S výsledkem se dá pracovat \pojem{podle názvů vlastností}, nic se nemusí vystřihávat z textu. Příkaz pod odpovědí najde ve složce Data největší soubory:
+\begin{enumerate}
+  \item \texttt{Get-ChildItem} vypíše soubory i z podsložek. Do roury nejde text, ale celé soubory se všemi vlastnostmi.
+  \item \texttt{Where-Object} nechá jen ty větší než 100 MB.
+  \item \texttt{Sort-Object} je seřadí od největšího.
+  \item \texttt{Select-Object} vybere, co se má ukázat.
+\end{enumerate}
+Pravidlo pro názvy je pořád stejné, \pojem{sloveso a podstatné jméno} \zdroj{W278}{}. Kdo zná \texttt{Get-Service}, odhadne i \texttt{Stop-Service}. V \texttt{cmd} by totéž znamenalo hledat velikost v textu z \texttt{dir}, který navíc vypadá jinak v českých a jinak v anglických Windows \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+Get-ChildItem C:\Data -Recurse -File |
+    Where-Object Length -gt 100MB |
+    Sort-Object Length -Descending |
+    Select-Object Name, Length
+\end{verbatim}
+\end{minipage}
+
+\otazka{Proč v PowerShellu funguje dir, ale dir /s skončí chybou?}{Protože \texttt{dir} je tu jen \pojem{přezdívka (alias)} pro \texttt{Get-ChildItem}. Je tam kvůli lidem zvyklým na \texttt{cmd} a stejně tak \texttt{ls} kvůli lidem z Linuxu \zdroj{W751}{}. Přepínače se ale nepřevzaly. \texttt{/s} proto PowerShell pochopí jako název složky a ohlásí, že neexistuje. Správně je \texttt{dir -Recurse}.
+
+Stejně se liší \texttt{copy}, \texttt{del} nebo \texttt{ren}: jsou to interní příkazy \texttt{cmd} a PowerShell je musel nahradit svými. \pojem{Externí programy}, třeba \texttt{ipconfig}, \texttt{ping} nebo \texttt{robocopy}, fungují v obou stejně, protože jsou to samostatné soubory \dopl.}
+
+\otazka{Stažený skript .ps1 se odmítá spustit. Proč a co s tím?}{PowerShell má proti nechtěnému spuštění \pojem{tři pojistky} \zdroj{W752}{}\zdroj{W278}{}:
+\begin{enumerate}
+  \item Dvojklik skript nespustí, jen ho otevře v editoru.
+  \item Samotný název nestačí, musí se napsat i cesta: \texttt{.\textbackslash skript.ps1}.
+  \item \pojem{Zásady spouštění} (execution policy) na běžných Windows skripty úplně zakazují.
+\end{enumerate}
+Vlastní skripty povolí \texttt{Set-ExecutionPolicy RemoteSigned -Scope CurrentUser}. Stažené pak musí mít podpis, nebo je po přečtení odblokuješ příkazem \texttt{Unblock-File}.
+
+Je to \pojem{pojistka proti omylu, ne ochrana proti útočníkovi}. Obsah skriptu jde do okna i vložit a zásada tomu nezabrání \zdroj{W278}{}. Skript si proto vždy nejdřív přečti.}
+
+\otazka{Jak zařídíš, aby se záloha spouštěla každý večer sama?}{V \pojem{Plánovači úloh} (\texttt{taskschd.msc}). Úloha říká tři věci: \pojem{kdy} se spustí (spouštěč), \pojem{co} se má provést (akce) a \pojem{pod kterým účtem}. Totéž jedním příkazem \zdrojo{W275}{schtasks create}:
+
+\texttt{schtasks /create /tn Zaloha /tr C:\textbackslash Skripty\textbackslash zaloha.bat /sc daily /st 20:00}
+
+Přepínače znamenají název úlohy, co spustit, jak často a v kolik. Spouštěčem nemusí být jen čas, ale i přihlášení uživatele, start počítače nebo událost v protokolu \dopl.
+
+Mysli i na to, že počítač může být večer vypnutý. Ve vlastnostech úlohy proto zapni volbu, která zmeškané spuštění dožene \dopl.}
+
+\otazka{Skript po dvojkliku funguje, ale z Plánovače úloh ne. Kde hledáš chybu?}{V tom, že úloha běží \pojem{v jiném prostředí} než tvoje okno:
+\begin{itemize}
+  \item \pojem{Jiná aktuální složka.} Ve skriptu piš celé cesty.
+  \item \pojem{Chybí síťové disky.} Písmena disků z tvého přihlášení úloha nezná a bez uloženého hesla se dostane jen k místním souborům \zdrojo{W275}{schtasks create}. Pomůže síťová cesta a účet, který k ní má přístup.
+  \item \pojem{Chybí práva správce.} Kvůli UAC běží úloha s běžnými právy, dokud v ní nezapneš nejvyšší \zdroj{W753}{}.
+  \item \pojem{Změněné heslo.} Úloha má uložené staré a přestane se spouštět \zdrojo{W275}{schtasks create}.
+  \item \pojem{Čeká na klávesu.} Příkaz \texttt{pause} nikdo neuvidí a skript nikdy neskončí \dopl.
+\end{itemize}
+Protože okno nikdo nesleduje, má skript \pojem{výsledek zapisovat do souboru}. K příkazu v něm se připíše \texttt{>> C:\textbackslash Skripty\textbackslash log.txt 2>\&1}, tedy výstup i chyby na konec protokolu \dopl.}

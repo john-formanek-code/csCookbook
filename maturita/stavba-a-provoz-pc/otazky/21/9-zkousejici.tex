@@ -1,0 +1,22 @@
+% Doplňující otázky zkoušejícího k otázce 21
+\section{Doplňující otázky zkoušejícího}\label{sec:21-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Popište cestu dat z počítače na webový server přes všechny prvky.}{\pojem{Síťová karta} sestaví rámec s MAC adresou výchozí brány a vyšle signál. Ten projde patch kabelem, zásuvkou, kabelem ve zdi a patch panelem, tedy pasivními prvky, které v něm nic nemění.
+
+\pojem{Přepínač} podle cílové MAC adresy pošle rámec na port směrovače. \pojem{Směrovač} rámec rozbalí, podle cílové IP adresy vybere rozhraní, vymění MAC adresy a pošle paket dál \zdrojo{W19}{ot.~21, s.~7}. Další směrovače postup opakují až k serveru \dopl.}
+
+\otazka{Proč nestačí na celou firmu jeden velký přepínač bez směrovače?}{Celá firma by byla \pojem{jedna broadcastová doména}. Každý broadcast by musely zpracovat všechny počítače a s jejich počtem by zátěž rostla \zdroj{W21}{54}. Nedalo by se ani oddělit třeba účetní oddělení, protože všichni by byli v jedné síti. A bez směrovače by se firma nepřipojila k internetu, protože přepínač mezi sítěmi předávat neumí \dopl.}
+
+\otazka{Dá se v síti s přepínačem odposlouchávat?}{Mnohem hůř než na hubu, protože přepínač posílá rámce \pojem{jen příjemci}. Cizí stanice uvidí broadcasty a první rámce, než se adresa zapíše \zdroj{P25}{100}.
+
+Útočník toho ale může zneužít: zaplní CAM tabulku smyšlenými adresami, takže se do ní skutečné nevejdou a přepínač začne rámce rozesílat všem jako hub \dopl. Obranu popisuje otázka 25.}
+
+\otazka{Co znamená zkratka STP?}{Má \pojem{dva významy} a rozhoduje souvislost. U kabelů je to Shielded Twisted Pair, stíněná dvojlinka \zdroj{P15}{53}. U přepínačů Spanning Tree Protocol, ochrana proti smyčkám \zdroj{P25}{170}. Když padne u zkoušky bez vysvětlení, uveď oba.}
+
+\otazka{Jak zjistíte, zda je neznámá krabička hub, nebo přepínač?}{Nejjednodušší je \pojem{štítek a hledání modelu}. Pokusem: připoj tři počítače, mezi dvěma pusť kopírování a na třetím program Wireshark, který zachytává síťový provoz. Když vidí cizí data, je to hub. Když vidí jen broadcasty, je to přepínač, který už zná adresy \dopl.}
+
+\otazka{Přepínač je po 100 metrech kabelu. Jak dlouhý může být další kabel?}{Zase \pojem{100 metrů}. Přepínač rámec přijme a vyšle úplně nový signál, stejně jako kdysi opakovač, takže se zeslabení nesčítá. Patch panel by nepomohl, je pasivní a signál jen vede dál. Na dlouhé trasy se ale stejně použije optika, aby na cestě nebylo zbytečně mnoho napájených prvků \dopl.}
+
+\otazka{Fungoval by kabel, kdyby měl na obou koncích stejné, ale vymyšlené pořadí barev?}{Propojený by byl a jednoduchý tester by ukázal, že je v pořádku. Síť by ale mohla být \pojem{pomalá nebo by vypadávala}. Signál jednoho páru vede vždy po dvou určených kontaktech, například 1 a 2 nebo 3 a 6. Kdyby tyto dva vodiče nebyly z téhož zkrouceného páru, rušení by se neodečetlo a rámce by se poškozovaly. Zapojení T568A i T568B zaručují, že \pojem{ke každé dvojici kontaktů patří jeden zkroucený pár} \dopl.}

@@ -1,0 +1,179 @@
+% Podotázka a: Princip směrování, Směrovací tabulka
+\section{Princip směrování a směrovací tabulka}\label{sec:24-princip}
+
+\otazka{Co je směrování a na které vrstvě probíhá?}{\pojem{Hledání cesty}, kterou se paket dostane ze zdrojové sítě do cílové. Anglicky routing.
+
+Probíhá na \pojem{síťové vrstvě} (L3), která zajišťuje komunikaci mezi sítěmi. Zařízení, které na ní pracuje, je směrovač neboli router \zdroj{P25}{98}. Rozhoduje se podle cílové IP adresy \zdrojo{W19}{testy POS, s.~8}.}
+
+\otazka{Proč nestačí propojit všechny počítače světa přepínači do jedné sítě?}{Protože by se \pojem{zahltila} a cíl by v ní nešel najít:
+\begin{itemize}
+  \item \pojem{Broadcast}, tedy zprávu určenou všem, dostane každý v síti. S miliardami zařízení by nic jiného neprošlo \zdrojo{W19}{ot.~24, s.~1}.
+  \item \pojem{MAC adresa} neříká, kde zařízení leží. Nepozná se z ní, zda je cíl v naší síti, nebo v jiné \zdroj{P25}{82}.
+  \item Přepínač by musel mít v tabulce každé zařízení na světě.
+\end{itemize}
+Řešením je mnoho menších sítí a mezi nimi směrovače. Směrovač broadcast dál nepouští \zdroj{P25}{100}.}
+
+\otazka{Co je směrovač a co dělá?}{„Slouží k propojování sítí. Podle směrovací tabulky určuje, přes které rozhraní (kterým směrem) odešle paket.“ \zdroj{P25}{32}
+
+Musí mít \pojem{nejméně dvě rozhraní}, každé v jiné síti a s adresou z té sítě \zdroj{P25}{38}, například 192.168.1.1 a 192.168.2.1. Jeden směrovač má proto víc IP adres: adresa se přiděluje rozhraní, ne zařízení \zdroj{P25}{3}.}
+
+\otazka{Jak počítač pozná, jestli je cíl v jeho síti?}{Podle \pojem{masky}. Jedničkové bity masky říkají, která část adresy je číslo sítě (NetID). Počítač ho zjistí u sebe i u cíle a porovná \zdroj{P25}{82}.
+
+Příklad pro počítač 192.168.218.33 s maskou 255.255.255.0, kde síť určují první tři čísla:
+\begin{itemize}
+  \item jeho síť je 192.168.218;
+  \item cíl 192.168.218.77 má také 192.168.218, takže je \textbf{místní};
+  \item cíl 192.168.219.5 má 192.168.219, takže je \textbf{v jiné síti} a paket musí přes směrovač.
+\end{itemize}
+Obecně je adresa sítě logický součin adresy a masky \zdroj{P25}{84}: kde má maska jedničku, bit adresy zůstane, kde má nulu, zapíše se nula. Tak se postupuje hlavně u masek, kde hranice padne doprostřed čísla, třeba /26.}
+
+\otazka{Jaký je rozdíl mezi přímým a nepřímým směrováním?}{Rozhoduje, zda je cíl \pojem{ve stejné síti} \zdroj{L34}{155}, \zdroj{L8}{39--40}:
+\begin{itemize}
+  \item \pojem{Přímé}: cíl je v naší síti. Rámec dostane rovnou MAC adresu cíle a směrovač není potřeba.
+  \item \pojem{Nepřímé}: cíl je v jiné síti. Rámec dostane MAC adresu výchozí brány, ale cílová IP adresa v paketu zůstane adresou skutečného příjemce.
+\end{itemize}}
+
+\otazka{Co je výchozí brána?}{\pojem{Adresa rozhraní směrovače}, přes který se připojujeme do dalších sítí \zdroj{P25}{68}. Anglicky default gateway. Počítač na ni pošle všechno, co nepatří do jeho vlastní sítě a pro co nemá jinou cestu.
+
+V učebně je to 192.168.218.1 \zdroj{P25}{38}.}
+
+\obr[0.42\textwidth]{24/vychozi-brana}{Ruční nastavení ve Windows: výchozí brána 192.168.218.1 je ze stejné sítě jako adresa počítače 192.168.218.49.}{\zdroj{P25}{68}}
+
+\otazka{Proč musí výchozí brána ležet ve stejné síti jako počítač?}{Protože jinak by k ní počítač \pojem{potřeboval další směrovač}. Paket pro bránu se posílá v rámci na její MAC adresu a tu jde zjistit jen uvnitř vlastní sítě. Vyučující píše, že z principu musí adresa brány patřit do naší sítě \zdroj{P25}{68}.
+
+Příklad chyby: počítač 192.168.1.10 s maskou 255.255.255.0 a bránou 192.168.2.1 se do internetu nedostane.}
+
+\otazka{Co se stane, když počítač nemá nastavenou výchozí bránu?}{Vlastní síť funguje, do ostatních se \pojem{nedostane}. Pro cizí adresu nemá v tabulce žádný řádek, takže paket ani neodešle. Linux ohlásí \texttt{Network is unreachable}, síť je nedosažitelná \zdroj{P25}{70}.}
+
+\obr[0.62\textwidth]{24/ping-brana}{Stejný příkaz před doplněním výchozí brány a po něm: nejdřív „Network is unreachable“, po \texttt{route add default gw} už 8.8.8.8 odpovídá.}{\zdroj{P25}{71}}
+
+\otazka{Co znamená další skok (next hop)?}{\pojem{Sousední směrovač}, kterému se má paket předat, aby se přiblížil k cíli \zdrojo{W19}{ot.~24, s.~1}. V tabulce počítače se ten sloupec jmenuje brána.
+
+Směrovač nezná celou trasu, řeší jen nejbližší krok. Má to výhodu: kdyby paket nesl celou cestu od začátku, první výpadek by ho zastavil. Takhle se každý směrovač rozhodne podle toho, co ví právě teď.}
+
+\otazka{Co přesně udělá směrovač s paketem, který mu přijde?}{\begin{enumerate}
+  \item Přijme rámec, který je určený jeho MAC adrese, a vybalí z něj paket.
+  \item Přečte \pojem{cílovou IP adresu} \zdrojo{W19}{ot.~24, s.~1}.
+  \item Ve \pojem{směrovací tabulce} najde nejpřesnější odpovídající řádek.
+  \item Sníží \pojem{TTL} o jedničku \zdroj{P25}{170}.
+  \item Zjistí MAC adresu dalšího skoku, nebo přímo cíle, když je v připojené síti. Slouží k tomu protokol \pojem{ARP}: zeptá se všech v síti, kdo má danou IP adresu, a její vlastník odpoví svou MAC adresou \zdroj{L8}{42}.
+  \item Zabalí paket do \pojem{nového rámce} a odešle ho vybraným rozhraním.
+\end{enumerate}
+Když řádek nenajde nebo TTL klesne na nulu, paket zahodí.}
+
+\otazka{Které adresy se při cestě přes směrovače mění a které ne?}{\pojem{MAC adresy se mění na každém úseku, IP adresy zůstávají.} Rámec nese MAC adresu odesílatele a příjemce na daném úseku, paket nese IP adresu původního odesílatele a koncového příjemce \zdroj{L8}{40}.
+
+Důvod: MAC adresa platí jen uvnitř jedné sítě. Přepínač v síti A nezná kartu počítače v síti B, proto musí být rámec určený někomu, kdo v síti A opravdu je, tedy směrovači.
+
+Pomůcka: IP adresa je adresa na obálce dopisu, MAC adresa je jméno řidiče, který dopis veze na dalším úseku. Výjimkou je NAT, při kterém domácí směrovač přepíše soukromou adresu na veřejnou. To už ale není směrování, je to práce navíc \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \tikzset{uzel/.style={draw=tonpozor,thick,minimum width=1.5cm,minimum height=0.75cm,align=center},
+           smer/.style={draw=akcent,thick,fill=akcent!12,circle,minimum size=1.05cm,inner sep=1pt}}
+  \node[uzel] (a) at (0,0) {PC A};
+  \node[smer] (r1) at (5,0) {R1};
+  \node[smer] (r2) at (10,0) {R2};
+  \node[uzel] (b) at (15,0) {PC B};
+  \draw[thick] (a) -- node[above] {síť 192.168.1.0/24} (r1);
+  \draw[thick] (r1) -- node[above] {síť 10.0.0.0/30} (r2);
+  \draw[thick] (r2) -- node[above] {síť 192.168.2.0/24} (b);
+  \node[below,align=center,citace] at (0,-0.5) {192.168.1.10};
+  \node[below,align=center,citace] at (15,-0.5) {192.168.2.20};
+  \foreach \x/\od/\kam/\ttl in {2.5/A/{R1 vlevo}/64, 7.5/{R1 vpravo}/{R2 vlevo}/63, 12.5/{R2 vpravo}/B/62} {
+    \draw[-{Stealth},thick,akcent] (\x-1.2,-0.45) -- (\x+1.2,-0.45);
+    \node[akcent,align=center] at (\x,-1.15) {\textbf{MAC z:} \od\\\textbf{MAC na:} \kam};
+    \node[align=center] at (\x,-2.35) {IP z: 192.168.1.10\\IP na: 192.168.2.20};
+    \node[align=center] at (\x,-3.2) {TTL \ttl};
+  }
+\end{tikzpicture}
+\caption{Cesta paketu přes dva směrovače. Barevné MAC adresy jsou na každém úseku jiné, IP adresy pořád stejné. TTL klesne na každém směrovači o jedničku. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je TTL a proč v paketu je?}{\pojem{Time to live} je číslo v hlavičce IP paketu, které brání nekonečnému kroužení. Každý směrovač ho sníží o jedničku, a když dosáhne nuly, paket zahodí \zdroj{P25}{170}.
+
+Běžnému paketu to nevadí, protože začíná s hodnotou mnohem větší, než kolik směrovačů na cestě potká. Na nulu se dostane jen paket, který bloudí dokola \dopl.}
+
+\otazka{Co udělá směrovač, když pro cílovou adresu nemá žádný záznam?}{Paket \pojem{zahodí} \zdroj{P25}{100} a odesílateli pošle chybové hlášení \zdrojo{W19}{testy POS, s.~8}.
+
+Přepínač se chová přesně opačně: rámec s neznámou adresou rozešle na všechny porty kromě příchozího \zdroj{P25}{100}. V malé síti to nevadí, ale kdyby totéž dělaly směrovače, každý paket s neznámým cílem by obletěl celý internet.}
+
+\otazka{Co je směrovací tabulka?}{\pojem{Seznam cest do známých sítí}, podle kterého se rozhoduje, kterým rozhraním paket odejde. Každý řádek říká: do téhle sítě se jde tudy.
+
+Pomůcka: rozhraní je silnice a směrovací tabulka jsou směrové cedule na křižovatce \zdrojo{W19}{ot.~24, s.~2}.}
+
+\otazka{Proč jsou v tabulce sítě, a ne jednotlivé počítače?}{Aby byla \pojem{malá a rychlá}. Celá síť se označí jediným záznamem, a to svou první adresou \zdroj{P25}{82}. Směrovači stačí dopravit paket do správné sítě, konkrétní počítač najde až poslední směrovač.
+
+Sousední sítě jde navíc sloučit do jedné větší, například 192.168.0.0/24 a 192.168.1.0/24 do 192.168.0.0/23 \zdroj{P25}{90}. Když obě leží stejným směrem, stačí na ně jeden řádek.}
+
+\otazka{Co obsahuje řádek směrovací tabulky?}{Odpovídá na otázky \pojem{kam, kudy a jak dobře}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+\textbf{položka} & \textbf{co říká} & \textbf{příklad} \\
+\midrule
+cílová síť & kam cesta vede & 192.168.2.0 \\
+maska & jak velká ta síť je & 255.255.255.0 \\
+brána (další skok) & kterému směrovači paket předat & 10.0.0.2 \\
+rozhraní & kudy paket odejde & 10.0.0.1 \\
+metrika & jak je cesta výhodná & 1 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Příklad se čte: paket pro síť 192.168.2.0 pošli svým rozhraním 10.0.0.1 směrovači 10.0.0.2. U sítě, kterou má zařízení přímo u sebe, brána chybí, protože žádný další směrovač není potřeba. \zdrojo{W19}{ot.~24, s.~2}, \zdroj{L34}{171}}
+
+\otazka{Jak se záznamy do směrovací tabulky dostanou?}{Třemi způsoby \zdrojo{W19}{ot.~21, s.~7}, \zdroj{W21}{147}:
+\begin{itemize}
+  \item \pojem{Přímo připojená síť}: přidá se sama, jakmile má rozhraní adresu a je zapnuté.
+  \item \pojem{Statický záznam}: zapíše ho správce.
+  \item \pojem{Dynamický záznam}: směrovač se ho naučí od ostatních směrovacím protokolem.
+\end{itemize}
+Bez prvního druhu by nefungovaly ani zbylé dva: další skok musí ležet v síti, kterou směrovač má přímo u sebe.}
+
+\otazka{Má směrovací tabulku i obyčejný počítač?}{\pojem{Ano}, i počítač se musí rozhodnout, kam paket poslat. Mívá v ní vlastní síť a výchozí bránu. Od směrovače se liší tím, že cizí pakety nepřeposílá.
+
+Vypíše se příkazem \texttt{route print} ve Windows \zdroj{L34}{155} a \texttt{ip route} v Linuxu \zdroj{W595}{}.}
+
+\otazka{Co je výchozí cesta a proč se zapisuje 0.0.0.0 s maskou 0.0.0.0?}{Cesta pro \pojem{všechny ostatní sítě}, tedy pro cíle, které v tabulce nejsou \zdroj{L34}{155}. Samé nuly v masce znamenají, že se nemusí shodovat ani jeden bit, takže řádku vyhovuje úplně každá adresa. Zkráceně se píše 0.0.0.0/0.
+
+Díky ní nemusí domácí směrovač znát celý internet, stačí mu jeden řádek. V tabulce počítače je to právě výchozí brána.}
+
+\otazka{Co je pravidlo nejdelší shody?}{Když adrese vyhovuje víc řádků, použije se ten s \pojem{nejdelší maskou}, tedy s největším počtem shodných bitů \zdroj{W581}{}. Postupuje se od konkrétního k obecnému \zdroj{L34}{155}.
+
+Postup:
+\begin{enumerate}
+  \item U každého řádku zjisti, zda cílová adresa patří do jeho sítě.
+  \item Z řádků, které vyhovují, vyber ten s největším číslem za lomítkem.
+  \item Paket pošli tam, kam ukazuje.
+\end{enumerate}
+Příklad: adresa 10.20.30.40 vyhovuje sítím 10.0.0.0/8 i 10.20.30.0/24. Vyhraje druhá.
+
+Důvod: delší maska popisuje menší skupinu adres, je to tedy přesnější informace. Je to jako cedule „Praha“ a „Praha 6, letiště“: kdo jede na letiště, řídí se tou druhou. Výchozí cesta s nulovou maskou je proto vždycky až poslední možnost \dopl.}
+
+\otazka{Co je metrika?}{Číslo, které \pojem{oceňuje cestu}, aby šlo z více cest do stejné sítě vybrat nejvýhodnější. Menší je lepší \zdrojo{W19}{ot.~24, s.~3}, \zdroj{L8}{40}.
+
+Počítat se dá z různých věcí: z počtu směrovačů na cestě (hop count), z rychlosti linek nebo ze zpoždění \zdrojo{W19}{ot.~24, s.~8}. Každý směrovací protokol to dělá jinak, proto metriky dvou protokolů nejde porovnávat, stejně jako kilometry s korunami.}
+
+\otazka{Co když cestu do stejné sítě nabízí správce i směrovací protokol?}{Rozhodne \pojem{důvěryhodnost zdroje}, říká se jí administrativní vzdálenost (administrative distance). Je to číslo a menší vyhrává. Ruční záznam správce má přednost před tím, co se směrovač naučil protokolem \zdroj{L34}{171, 173}.
+
+Metriku tu použít nejde, protože ji každý zdroj počítá po svém. Je to jako když dva známí radí cestu na nádraží: nejdřív se rozhodneš, komu víc věříš (administrativní vzdálenost), a teprve z cest, které navrhl on, vybereš kratší (metrika) \dopl.}
+
+\otazka{Čím se liší směrovací tabulka, tabulka CAM a tabulka ARP?}{Každá odpovídá na jinou otázku:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllL@{}}
+\toprule
+\textbf{tabulka} & \textbf{kde je} & \textbf{co přiřazuje} & \textbf{jak se plní} \\
+\midrule
+směrovací & směrovač, počítač & síť \(\rightarrow\) brána a rozhraní & připojené sítě, správce, směrovací protokol \\
+ARP & směrovač, počítač & IP adresa \(\rightarrow\) MAC adresa & odpověďmi na dotazy ARP \\
+CAM & přepínač & MAC adresa \(\rightarrow\) port & sama ze zdrojových adres rámců \zdroj{P25}{100} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Při odesílání paketu se použijí v tomhle pořadí: směrovací tabulka řekne, komu paket předat, ARP doplní jeho MAC adresu a přepínač podle CAM najde port, na kterém je.}
+
+\otazka{Směruje jen směrovač, nebo to umí i přepínač?}{Umí to i \pojem{přepínač L3} (Layer 3 switch). Směrovač je softwarové zařízení, rozhoduje v něm program, a proto má větší zpoždění. Přepínač L3 dělá totéž hardwarem. Nevýhodou jsou omezené možnosti: jen statické směrování a omezený počet sítí \zdroj{P25}{164}.
+
+Hodí se ke směrování mezi VLAN uvnitř budovy, kde je sítí málo a rychlost je důležitá.}

@@ -1,0 +1,101 @@
+% Ústní odpověď na celou otázku 24. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:24-ustni}
+
+\subsection*{Princip směrování}
+
+\pojem{Směrování}, anglicky routing, je hledání cesty, kterou se data dostanou z jedné sítě do druhé. Probíhá na síťové vrstvě, tedy na třetí vrstvě modelu ISO/OSI. Data jsou tu rozdělená na bloky, kterým se říká \pojem{pakety}.
+
+Proč je to potřeba? Uvnitř jedné sítě si počítače předávají data přes přepínač podle MAC adres, tedy podle adres síťových karet. Celý svět ale do jedné sítě zapojit nejde. Zahltily by ji zprávy určené všem a z MAC adresy se nepozná, kde zařízení leží. Proto existuje mnoho menších sítí a propojují je \pojem{směrovače}, anglicky routery.
+
+Směrovač má nejméně dvě síťová rozhraní, každé v jiné síti a s adresou z té sítě. Když mu přijde paket, rozhodne, kterým rozhraním ho pošle dál.
+
+Jak ale počítač pozná, že má směrovač vůbec použít? Podívá se na \pojem{masku sítě}, která říká, jaká část IP adresy označuje síť. Řekněme, že mám adresu 192.168.1.10 a síť určují první tři čísla. Cíl 192.168.1.20 je tedy ve stejné síti a data mu pošlu rovnou. Tomu se říká \pojem{přímé směrování}.
+
+Když cíl v mojí síti není, pošlu paket na \pojem{výchozí bránu}. To je adresa směrovače v mojí síti, přes který se dostanu do ostatních sítí. Tohle je \pojem{nepřímé směrování}. Kdybych výchozí bránu nenastavil, dostanu se jen na počítače ve vlastní síti.
+
+\subsection*{Cesta paketu přes dva směrovače}
+
+Ukážu to na příkladu. Počítač A má adresu 192.168.1.10 a posílá data počítači B, který má 192.168.2.20. Mezi nimi jsou za sebou dva směrovače, první a druhý.
+
+Počítač A podle masky zjistí, že B je v jiné síti. Do paketu napíše cílovou IP adresu počítače B. Paket ale zabalí do \pojem{rámce}, který má na sobě MAC adresu prvního směrovače, protože to je jeho výchozí brána.
+
+První směrovač rámec rozbalí, přečte cílovou IP adresu a podívá se do své tabulky. Síť 192.168.2 přímo u sebe nemá, ale v tabulce stojí, že se k ní jde přes druhý směrovač. Zabalí tedy paket do nového rámce s MAC adresou druhého směrovače a odešle ho.
+
+Druhý směrovač udělá totéž, jenže on už má síť 192.168.2 přímo na svém rozhraní. Dalšího prostředníka nepotřebuje a rámec adresuje rovnou počítači B.
+
+Je na tom vidět to nejdůležitější. \pojem{IP adresy zůstávají} celou cestu stejné, protože říkají, kdo data poslal a komu patří. \pojem{MAC adresy se mění} na každém úseku, protože platí jen uvnitř jedné sítě. Když zařízení potřebnou MAC adresu nezná, zeptá se na ni v síti protokolem \pojem{ARP}.
+
+Každý směrovač přitom rozhodoval sám a řešil jen \pojem{další skok}, tedy komu paket předat teď. Celou cestu dopředu nikdo neplánoval. Je to jako na silnici, kde na každé křižovatce čtu nový ukazatel.
+
+Směrovač ještě sníží o jedničku \pojem{TTL}, time to live. To je číslo v hlavičce paketu, které omezuje jeho životnost. Když klesne na nulu, směrovač paket zahodí. Bloudící paket tak nemůže v síti kroužit donekonečna.
+
+\subsection*{Směrovací tabulka}
+
+Kam paket poslat, tedy směrovač zjistí ve \pojem{směrovací tabulce}. Jeden její řádek říká: do téhle sítě se jde tudy. Vlastní tabulku má i každý počítač, ve Windows si ji vypíšu příkazem route print.
+
+V řádku je \pojem{adresa cílové sítě} a její \pojem{maska}, potom \pojem{brána}, tedy adresa dalšího směrovače, a \pojem{rozhraní}, kterým má paket odejít. K tomu patří \pojem{metrika}, číslo, které říká, jak je cesta dobrá. Čím menší, tím lepší.
+
+V tabulce jsou schválně celé sítě, ne jednotlivé počítače, jinak by byla obrovská. Řádky vznikají třemi způsoby. Přímo připojené sítě si směrovač doplní sám, jakmile dostane adresu na rozhraní. Další zapíše ručně správce a zbytek se může naučit od jiných směrovačů.
+
+Jedné adrese může vyhovovat víc řádků. Pak platí pravidlo \pojem{nejdelší shody}. Použije se řádek s nejdelší maskou, protože popisuje nejmenší, a tedy nejpřesnější skupinu adres. Když mám cestu pro celou síť 10 a zvlášť pro síť 10.20.30, tak pro adresu 10.20.30.40 vyhraje ta druhá. Je to jako cedule na Prahu a vedle ní cedule na pražské letiště. Když jedu na letiště, řídím se tou přesnější.
+
+Nejobecnější je \pojem{výchozí cesta}, zapsaná jako samé nuly. Vyhovuje jí každá adresa, takže se použije, až když se nenajde nic přesnějšího. Když chybí i ona, směrovač paket \pojem{zahodí} a odesílateli pošle chybové hlášení. Nerozešle ho na všechny strany, jak by to udělal přepínač.
+
+\subsection*{Směrované a směrovací protokoly}
+
+Tyhle dva pojmy znějí skoro stejně, ale znamenají něco jiného.
+
+\pojem{Směrovaný protokol}, anglicky routed, nese uživatelská data. Z jeho adresy je poznat síť i konkrétní zařízení, takže ho směrovače dokážou doručit do jiné sítě. Dnes je to \pojem{IP}, ve verzi 4 a 6. Dřív se používal třeba i IPX.
+
+\pojem{Směrovací protokol}, anglicky routing, uživatelská data nenese. Mluví jím směrovače mezi sebou. Říkají si, které sítě znají, a podle toho si samy plní směrovací tabulky. Patří sem \pojem{RIP}, \pojem{OSPF}, \pojem{EIGRP} a \pojem{BGP}.
+
+Pomáhá mi přirovnání k dopravě. Směrovaný protokol je auto, které veze náklad. Směrovací protokol je domluva silničářů, podle které se staví ukazatele.
+
+\subsection*{Statické a dynamické směrování}
+
+Vrátím se k příkladu. Aby první směrovač věděl, že síť 192.168.2 je za druhým, musí se ten řádek do tabulky nějak dostat.
+
+Při \pojem{statickém směrování} ho tam zapíše ručně správce. Zadá cílovou síť, masku a adresu dalšího skoku. Druhému směrovači musí zase zapsat cestu zpátky do sítě 192.168.1. Na to se často zapomíná. Paket pak sice dojde, ale \pojem{odpověď se nevrátí}, protože druhý směrovač neví kudy.
+
+\pojem{Výhodou} je jednoduchost. Směrovač nic nepočítá a cestu nezmění nikdo zvenku. \pojem{Nevýhodou} je, že se tabulka sama nepřizpůsobí. Když vypadne linka, musím cestu opravit ručně, a ve velké síti by to bylo moc práce. Hodí se proto do malých sítí a tam, kde vede ven jen jedna cesta.
+
+U \pojem{dynamického směrování} běží na směrovačích směrovací protokol. Druhý směrovač oznámí, že má u sebe síť 192.168.2, a první si ji zapíše sám. Když nějaká linka vypadne, najdou si náhradní cestu. Používá se ve větších sítích, kde vede k cíli víc cest. Cenou je zátěž směrovačů a provoz navíc.
+
+V praxi se obojí \pojem{kombinuje}. Uvnitř firmy běží protokol a do internetu vede jedna statická výchozí cesta.
+
+\subsection*{Rozdělení směrovacích protokolů}
+
+Směrovací protokoly se dělí podle dvou věcí. První je, \pojem{kde pracují}. Internet se skládá z \pojem{autonomních systémů}. Autonomní systém je skupina sítí pod jednou správou, třeba celá síť jednoho poskytovatele internetu.
+
+Uvnitř autonomního systému se používají vnitřní protokoly, zkratkou \pojem{IGP}. To jsou RIP, OSPF a EIGRP. Mezi autonomními systémy se používají vnější, zkratkou \pojem{EGP}, a dnes je to BGP.
+
+Druhá věc je, \pojem{jak se směrovače o sítích dozvědí}. U protokolů typu \pojem{distance vector} zná směrovač jen svoje sousedy. Od nich se dozví, jaké sítě znají a jak daleko, a připočítá si cestu k sousedovi. Zná tedy vzdálenost a směr, ale nemá mapu celé sítě. Je to jako ukazatel u silnice: Brno, vlevo, 60 kilometrů. Kudy silnice vede dál, z něj nepoznám a musím mu věřit.
+
+Protokoly typu \pojem{link state} tu mapu mají. Každý směrovač rozešle všem ostatním informaci o svých linkách, takže si každý složí obraz celé sítě a nejkratší cesty si spočítá sám. To už je jako vlastní navigace. Rozhodování je přesnější, ale stojí víc výkonu a paměti.
+
+\subsection*{Konvergence a smyčky}
+
+Důležitý rozdíl je v tom, jak rychle síť zareaguje na změnu. Než se o ní dozvědí všechny směrovače, mají některé v tabulkách starou cestu. Tomu, jak se směrovače postupně znovu shodnou, se říká \pojem{konvergence}. U distance vector trvá dlouho, protože zpráva jde postupně od souseda k sousedovi. U link state se rozešle hned všem.
+
+Mezitím může vzniknout \pojem{směrovací smyčka}. Druhému směrovači třeba vypadne síť 192.168.2. Než to stihne oznámit, řekne mu první: já tam cestu znám. Druhý neví, že ta cesta vede přes něj samotného, a uvěří. Od té chvíle si pakety posílají mezi sebou pořád dokola. Právě tady pomůže TTL, protože je po čase zahodí.
+
+\subsection*{Základní zástupci}
+
+\pojem{RIP} je nejjednodušší a je typu distance vector. Cestu vybírá podle \pojem{počtu skoků}, tedy směrovačů na cestě. Na rychlost linek nehledí a změny se šíří pomalu, takže se hodí jen do malých sítí.
+
+\pojem{OSPF} je typu link state a používá se ve větších firmách. Je to otevřený standard, takže se domluví směrovače různých výrobců. Každá linka má \pojem{cenu} podle své rychlosti a hledá se cesta s nejmenším součtem. Kdyby vedla k cíli přímá pomalá linka a oklika po dvou rychlých, RIP vybere tu přímou a OSPF tu rychlejší okliku.
+
+\pojem{EIGRP} je od firmy Cisco. Říká se mu hybridní, protože spojuje vlastnosti obou skupin: mapu sítě nemá, ale posílá jen změny a reaguje rychle.
+
+\pojem{BGP} propojuje poskytovatele internetu. Nehledá nejrychlejší linku, ale řídí se hlavně \pojem{pravidly správce}, třeba cenou a smlouvami.
+
+Takže domácnosti nebo malé firmě s jedním připojením stačí statická výchozí cesta, do velké firemní sítě patří OSPF a mezi poskytovateli běží BGP.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Když čas dochází, vynech přirovnání, EIGRP a smyčku. Příklad se dvěma směrovači nech, dá se podle něj vysvětlit skoro všechno ostatní. Nakresli si ho na tabuli.\par
+\textbf{Zdroje k odpovědi.}
+Princip a cesta paketu: \zdroj{P25}{32, 38, 68, 82, 98, 100, 170}, \zdroj{L34}{155}, \zdroj{L8}{39--42}, \zdrojo{W19}{ot.~24, s.~1}.
+Tabulka: \zdroj{P25}{82, 100}, \zdroj{L34}{155, 171}, \zdrojo{W19}{ot.~24, s.~2--3}, \zdroj{W581}{}.
+Směrované a směrovací protokoly: \zdrojo{W19}{ot.~24, s.~3}.
+Statické a dynamické směrování: \zdrojo{W19}{ot.~24, s.~1}, \zdroj{L34}{173}, \zdroj{W21}{147}.
+Rozdělení, konvergence a zástupci: \zdrojo{W19}{ot.~24, s.~3--8}, \zdroj{L34}{174--176}, \zdroj{W21}{147--150}.
+V kurzu vyučujícího směrovací protokoly rozepsané nejsou, proto se opírají o práce studentů školy a materiály jiných škol. Přirovnání a příklady jsou doplněné.}

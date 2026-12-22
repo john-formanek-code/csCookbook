@@ -1,0 +1,228 @@
+% Výpočty a praktické úlohy k otázce 22, od nejlehčích
+\section{Výpočty a praktické úlohy}\label{sec:22-vypocty}
+
+\otazka{Jak převedeš číslo 218 do dvojkové soustavy a zpět?}{Postupně odečítej \pojem{váhy bitů} 128, 64, 32, 16, 8, 4, 2, 1. Kde se váha vejde, napiš 1.
+
+218 − 128 = 90, 90 − 64 = 26, 32 se nevejde, 26 − 16 = 10, 10 − 8 = 2, 4 se nevejde, 2 − 2 = 0. Vyjde 11011010 \zdroj{P25}{82}.
+
+Zpět váhy s jedničkou sečti: 128 + 64 + 16 + 8 + 2 = 218.}
+
+\otazka{Jaký prefix má maska 255.255.240.0 a jakou masku má /27?}{\pojem{Spočítej jedničky.}
+\begin{itemize}
+  \item 255.255.240.0: 8 + 8 + 4 = \pojem{/20}, protože 240 je 11110000.
+  \item /27: tři celé bajty jsou 24 bitů a zbývají 3 jedničky. 11100000 = 224, tedy \pojem{255.255.255.224} \dopl.
+\end{itemize}
+Hodnoty bajtu masky podle počtu jedniček: 128, 192, 224, 240, 248, 252, 254, 255.}
+
+\otazka{Urči síť, broadcast a počet adres pro 192.168.218.33 s maskou 255.255.255.0.}{Pravidla vyučujícího \zdroj{P25}{84}:
+\begin{enumerate}
+  \item \pojem{síť} = adresa AND maska: 192.168.218.0;
+  \item \pojem{broadcast} = adresa OR negovaná maska (0.0.0.255): 192.168.218.255;
+  \item \pojem{počet adres} = negovaná maska + 1 = 255 + 1 = 256;
+  \item \pojem{použitelných} = 256 − 2 = 254, od .1 do .254.
+\end{enumerate}
+AND dá jedničku, jen když ji mají obě čísla, OR když ji má aspoň jedno. Negovaná maska je v každém bajtu 255 minus maska.}
+
+\otazka{Urči síť, broadcast a rozsah pro 192.168.10.130/26.}{Rozhoduje jen poslední bajt, maska v něm má 192 = 11000000 \dopl.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+adresa & \texttt{10|000010} & 130 \\
+maska & \texttt{11|000000} & 192 \\
+\midrule
+síť (HostID samé 0) & \texttt{10|000000} & 128 \\
+broadcast (HostID samé 1) & \texttt{10|111111} & 191 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Síť je \pojem{192.168.10.128/26}, broadcast 192.168.10.191, použitelné adresy 129 až 190, tedy 62.}
+
+\otazka{Jak najdeš síť rychle bez převodu do dvojkové soustavy?}{Přes \pojem{velikost bloku}: 256 mínus číslo masky v bajtu, kde je hranice. Sítě začínají na násobcích bloku a hledáš nejbližší násobek dolů.
+
+Příklad 192.168.1.77 s maskou 255.255.255.224: blok je 256 − 224 = 32. Násobky jsou 0, 32, 64, 96. Číslo 77 leží mezi 64 a 96, takže síť je \pojem{192.168.1.64/27} a broadcast o jednu pod další sítí, 192.168.1.95 \dopl.}
+
+\otazka{Vyřeš školní testové úlohy na síť a broadcast.}{Úlohy a odpovědi z testů: \zdrojo{W19}{testy POS, s.~8--9}. Blok je doplněný.
+
+\begin{center}\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+\textbf{zadání} & \textbf{hledá se} & \textbf{blok} & \textbf{výsledek} \\
+\midrule
+198.222.96.251/27 & síť & 32 & 198.222.96.224 \\
+172.21.8.111, 255.255.255.248 & síť & 8 & 172.21.8.104 \\
+25.14.138.17, 255.255.255.252 & broadcast & 4 & 25.14.138.19 \\
+126.198.11.81/27 & broadcast & 32 & 126.198.11.95 \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Urči síť a broadcast pro 192.168.3.4/22.}{Hranice je ve \pojem{třetím bajtu}. Maska je 255.255.252.0, blok 256 − 252 = 4. Číslo 3 leží mezi 0 a 4, takže síť je \pojem{192.168.0.0/22}.
+
+Další síť začíná na 192.168.4.0, broadcast je o jednu adresu níž, \pojem{192.168.3.255}. Na HostID zbývá 32 − 22 = 10 bitů, takže adres je \(2^{10}\) = 1024 a použitelných 1022 \dopl.}
+
+\otazka{Jaký prefix potřebuješ pro 50, 100 a 500 počítačů?}{Hledej nejmenší \pojem{\(2^n - 2\)}, které stačí i s adresou pro směrovač \dopl:
+\begin{itemize}
+  \item 50 + 1 = 51: \(2^6 - 2\) = 62, prefix 32 − 6 = \pojem{/26};
+  \item 100 + 1 = 101: \(2^7 - 2\) = 126, \pojem{/25};
+  \item 500 + 1 = 501: \(2^9 - 2\) = 510, \pojem{/23}.
+\end{itemize}
+Chyták je 254 počítačů: se směrovačem je to 255 adres a /24 už nestačí.}
+
+\otazka{Síť 192.168.10.0/24 je rozdělená na podsítě /29. Nastav počítač v páté podsíti.}{Blok je 8, podsítě začínají 0, 8, 16, 24, \pojem{32}. Pátá je tedy 192.168.10.32/29 s adresami .33 až .38 a broadcastem .39.
+
+Řešení testu: počítač 192.168.10.38, maska 255.255.255.248, brána 192.168.10.33 \zdrojo{W19}{testy POS, s.~10}. Počítač může mít kteroukoli volnou adresu z rozsahu. Že má směrovač první použitelnou, je zvyk, ne pravidlo.}
+
+\otazka{Jak rozdělíš síť na podsítě pro různě velké skupiny zařízení?}{Postup vyučujícího \zdroj{P25}{88} jde použít na jakékoli zadání:
+\begin{enumerate}
+  \item Ke každé skupině \pojem{přičti 1 adresu} pro rozhraní směrovače.
+  \item Vyber nejmenší velikost, která stačí: 4, 8, 16, 32, 64 nebo 128 adres. Dvě z nich použít nejde.
+  \item Urči masku: 128 adres je /25, 64 je /26, 32 je /27, 16 je /28, 8 je /29.
+  \item Skupiny seřaď \pojem{od největší}.
+  \item Síť rozpůl. Jednu polovinu přiděl, \pojem{druhou, která zbývá, půl dál} pro další skupinu.
+\end{enumerate}
+Když vyjde nulová rezerva, zvol raději větší podsíť. Podsítě tak mají různě dlouhé masky, čemuž se říká VLSM (Variable Length Subnet Mask) \zdroj{L33}{29}.}
+
+\otazka{Rozděl 192.168.88.0/24 pro 80 počítačů, 30 notebooků, 20 tabletů, 5 serverů a 3 tiskárny.}{Příklad vyučujícího, adresy se přidělují od konce \zdroj{P25}{88--89}:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrll@{}}
+\toprule
+\textbf{skupina} & \textbf{potřeba} & \textbf{použitelných} & \textbf{rezerva} & \textbf{přidělí se} & \textbf{zbývá} \\
+\midrule
+počítače & 80 + 1 & 126 & 45 & 192.168.88.128/25 & 192.168.88.0/25 \\
+notebooky & 30 + 1 & 62 & 31 & 192.168.88.64/26 & 192.168.88.0/26 \\
+tablety & 20 + 1 & 30 & 9 & 192.168.88.32/27 & 192.168.88.0/27 \\
+servery & 5 + 1 & 14 & 8 & 192.168.88.16/28 & 192.168.88.0/28 \\
+tiskárny & 3 + 1 & 6 & 2 & 192.168.88.8/29 & 192.168.88.0/29 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Serverům by přesně stačilo 8 adres, ale rezerva by byla nulová, proto dostaly 16.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.0625cm,y=1cm,font=\footnotesize]
+  \draw[draw=akcent,fill=akcent!4] (0,0) rectangle (8,0.8);
+  \draw[draw=akcent,fill=akcent!30] (8,0) rectangle (16,0.8);
+  \draw[draw=akcent,fill=akcent!24] (16,0) rectangle (32,0.8);
+  \draw[draw=akcent,fill=akcent!18] (32,0) rectangle (64,0.8);
+  \draw[draw=akcent,fill=akcent!12] (64,0) rectangle (128,0.8);
+  \draw[draw=akcent,fill=akcent!7] (128,0) rectangle (256,0.8);
+  \node at (24,0.4) {/28}; \node at (48,0.4) {tablety /27};
+  \node at (96,0.4) {notebooky /26}; \node at (192,0.4) {počítače /25};
+  \foreach \x in {0,16,32,64,128} \node[below] at (\x,0) {.\x};
+  \node[below left,inner xsep=0pt] at (256,0) {.255};
+  \draw[black!50] (4,0.8) -- (4,1.8); \node[right,inner sep=2pt] at (4,1.72) {volné /29};
+  \draw[black!50] (12,0.8) -- (12,1.45); \node[right,inner sep=2pt] at (12,1.37) {tiskárny /29};
+  \draw[black!50] (24,0.8) -- (24,1.1); \node[right,inner sep=2pt] at (24,1.02) {servery /28};
+\end{tikzpicture}
+\caption{Rozdělení 256 adres sítě 192.168.88.0/24. Každá podsíť začíná na násobku své velikosti. \textcolor{citace}{Podle \zdroj{P25}{89}}}
+\end{figure}
+
+\otazka{Vyzkoušej si to sám: 192.168.10.0/24 pro 100 počítačů, 50 telefonů a 10 serverů.}{Postup je stejný jako u předchozího příkladu \dopl:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+\textbf{skupina} & \textbf{potřeba} & \textbf{použitelných} & \textbf{podsíť} & \textbf{broadcast} \\
+\midrule
+počítače & 100 + 1 & 126 & 192.168.10.128/25 & 192.168.10.255 \\
+telefony & 50 + 1 & 62 & 192.168.10.64/26 & 192.168.10.127 \\
+servery & 10 + 1 & 14 & 192.168.10.48/28 & 192.168.10.63 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po telefonech zbývá 192.168.10.0/26. Serverům stačí 16 adres, takže se půlí \pojem{dvakrát}: na dvě /27 a druhá z nich na dvě /28. Volné zůstanou 192.168.10.0/27 a 192.168.10.32/28.}
+
+\otazka{Proč se při dělení postupuje od největší podsítě?}{Protože podsíť musí začínat na \pojem{násobku své velikosti}. Síť se 128 adresami jen na .0 nebo .128.
+
+Kdyby tiskárny začínaly na .0 a servery na .128, byly by načaté obě poloviny a síť se 128 adresami by se už nevešla \dopl. Od největší k nejmenší na sebe podsítě vždy přesně navazují.}
+
+\otazka{Slouč, co půjde: sítě 192.168.0.0/24 až 192.168.4.0/24.}{Podívej se na poslední bity třetího bajtu \zdroj{P25}{90--91}:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{sítě} & \textbf{bity} & \textbf{výsledek} \\
+\midrule
+0 a 1 & 0000, 0001 & liší se v 1 bitu, 192.168.0.0/23 \\
+1 a 2 & 0001, 0010 & liší se ve 2 bitech, nejde \\
+0 až 3 & 0000 až 0011 & liší se ve 2 bitech, 4 sítě, 192.168.0.0/22, 1024 adres \\
+1 až 4 & 0001 až 0100 & nejde celé, jen 2 a 3 na 192.168.2.0/23 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V posledním případě zůstanou tři záznamy: 192.168.1.0/24, 192.168.2.0/23 a 192.168.4.0/24.}
+
+\otazka{Které z těchto počítačů spolu mohou komunikovat bez směrovače?}{Jen ty se \pojem{stejnou adresou sítě}. Úlohy z testů \zdrojo{W19}{testy POS, s.~9--10}:
+
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{A} & \textbf{B} & \textbf{C} & \textbf{prefix} & \textbf{komunikují} \\
+\midrule
+172.30.1.3 & 172.31.1.4 & 172.30.2.224 & /16 & A a C \\
+192.168.2.3 & 192.168.3.4 & 192.168.4.224 & /22 & A a B \\
+142.30.1.2 & 142.30.1.62 & 142.30.1.92 & /26 & A a B \\
+\bottomrule
+\end{tabular}
+\end{center}
+Druhý řádek: /22 má ve třetím bajtu blok 4, takže 2 a 3 patří do 192.168.0.0, ale 4 do 192.168.4.0.}
+
+\otazka{A má 10.30.1.3/24, B 10.31.1.4/24 a C 10.30.2.224/16. Jsou na jednom přepínači bez výchozí brány. Kdo se s kým domluví?}{\pojem{Nikdo} \zdrojo{W19}{testy POS, s.~9--10}. Chyták jsou různé masky, protože každý počítač posuzuje cíl podle té svojí \dopl:
+\begin{itemize}
+  \item B je v síti 10.31.1.0, kterou nikdo jiný nemá.
+  \item C má masku /16, takže A považuje za místní a pošle mu data přímo.
+  \item A má masku /24, takže C je pro něj v cizí síti 10.30.2.0. Bránu nemá, a proto neodpoví.
+\end{itemize}
+Komunikace potřebuje oba směry. Cíl musí jako místní vidět obě strany.}
+
+\otazka{Zkrať tyto adresy IPv6 do kanonického tvaru.}{Vynech počáteční nuly a \pojem{nejdelší řadu nulových skupin} nahraď \texttt{::}.
+
+\begin{center}\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{plný zápis} & \textbf{kanonický tvar} \\
+\midrule
+\texttt{0123:0000:0000:0000:4567:0000:0000:0000} \zdroj{P25}{96--97} & \texttt{123::4567:0:0:0} \\
+\texttt{2036:0000:3e45:0000:0000:0a38:0000:6d37} \zdrojo{W19}{testy POS, s.~9} & \texttt{2036:0:3e45::a38:0:6d37} \\
+\texttt{2001:0db8:0000:00a0:0000:0000:0000:0001} \dopl & \texttt{2001:db8:0:a0::1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+V \texttt{00a0} se vynechají jen nuly na začátku, zůstane \texttt{a0}. Zpět: \texttt{2001:db8:0:a0::1} má pět vypsaných skupin, takže \texttt{::} nahrazuje 8 − 5 = 3 nulové.}
+
+\otazka{Rozhodni, co je MAC adresa, co IPv6 a co je zapsané chybně.}{Úloha z testu \zdrojo{W19}{testy POS, s.~9}, důvody jsou doplněné \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{zápis} & \textbf{co to je} & \textbf{proč} \\
+\midrule
+\texttt{6e:38:4a:92:01:17} & MAC & šest dvojic číslic, tedy 48 bitů \\
+\texttt{6e38.4a92.0117} & MAC & tři čtveřice s tečkami, zápis Cisco \\
+\texttt{6e:38:4a:92:01::17} & IPv6 & \texttt{::} nahrazuje dvě nulové skupiny do osmi \\
+\texttt{6e::38:4a:92:01::17} & chyba & \texttt{::} smí být v adrese jen jednou \\
+\texttt{6e38:4a92:0117} & chyba & na IPv6 málo skupin, v MAC patří mezi čtveřice tečky \\
+\texttt{6c.38.4a.92.01.17} & chyba & dvojice se oddělují dvojtečkou nebo pomlčkou \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Nastav v Linuxu adresu 192.168.218.49/24 a bránu 192.168.218.1.}{Tři příkazy, spouští je správce (\texttt{sudo}) \zdroj{P25}{76--78}. Nejdřív adresa s broadcastem, pak zapnutí rozhraní a nakonec výchozí cesta. DNS server se zapíše do \texttt{/etc/resolv.conf} \zdroj{P25}{72, 77}. Příkazy \texttt{ip} platí jen do restartu, trvalé nastavení se ukládá do konfiguračních souborů \dopl.}
+
+\begin{verbatim}
+ip addr add 192.168.218.49/24 brd + dev eth0
+ip link set up dev eth0
+ip route add default via 192.168.218.1
+\end{verbatim}
+
+\otazka{Internet nefunguje. Jak pomocí příkazu \texttt{ping} najdeš, kde je chyba?}{Postupuj \pojem{od sebe směrem ven}, první neúspěšný krok ukáže místo chyby \dopl:
+\begin{enumerate}
+  \item \texttt{ipconfig /all}: mám správnou adresu, masku, bránu a DNS? Adresa 169.254 ukazuje na DHCP.
+  \item \texttt{ping 127.0.0.1}: funguje TCP/IP v počítači?
+  \item \texttt{ping 192.168.218.1}: odpovídá brána? Když ne, je chyba v kabelu, adrese nebo masce.
+  \item \texttt{ping 8.8.8.8}: funguje cesta do internetu?
+  \item \texttt{ping} na jméno: když nejde jen tohle, chybí nebo nefunguje DNS \zdroj{P25}{71--72}.
+\end{enumerate}
+Ping může blokovat firewall, samotné mlčení proto chybu nedokazuje \zdroj{W21}{100}.}

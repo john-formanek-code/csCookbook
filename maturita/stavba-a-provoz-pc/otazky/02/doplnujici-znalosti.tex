@@ -1,0 +1,204 @@
+% Otázka 2, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Co se děje, když konektor zasuneš}\label{sec:02-dopl1}
+
+\otazka{Proč jde USB nebo SATA zapojit za provozu a nic se nezničí?}{Konektor má \pojem{různě dlouhé kontakty}, takže se spojují ve správném pořadí. U USB jsou datové kontakty zapuštěné, napájení a zem se proto dotknou dřív \zdroj{W25}{}. Zařízení má napětí dřív, než k němu přijde signál.
+
+SATA to má promyšlené ještě víc \zdroj{W30}{}:
+\begin{enumerate}
+  \item Nejdřív se spojí zem, její kontakty jsou nejdelší.
+  \item Potom část napájení přes odpor. Disk se nabije pomalu, takže nevznikne jiskra a ostatním diskům neklesne napětí.
+  \item Nakonec zbylé napájecí kontakty, už bez odporu.
+\end{enumerate}
+Konektor ale chrání jen elektroniku, ne data. Rozepsaný soubor se odpojením ztratí, proto disk nejdřív odeber v systému.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[fill=black!8] (-2.6,-0.25) rectangle (0,2.25); \node[align=center] at (-1.3,1) {konektor\\disku};
+  \draw[fill=akcent!45] (0,1.55) rectangle (3.4,1.95); \node[right] at (3.5,1.75) {1. zem};
+  \draw[fill=akcent!22] (0,0.80) rectangle (2.6,1.20); \node[right] at (3.5,1.00) {2. napájení přes odpor};
+  \draw[fill=akcent!8] (0,0.05) rectangle (1.8,0.45); \node[right] at (3.5,0.25) {3. zbylé napájení};
+  \draw[-{Latex[length=2mm]}] (0,-0.6) -- node[below] {směr zasouvání} (3.4,-0.6);
+\end{tikzpicture}
+\caption{Napájecí část konektoru SATA. Nejdelší kontakt se spojí první, nejkratší poslední. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Kdy stačí pasivní redukce a kdy potřebuješ aktivní adaptér?}{\pojem{Pasivní stačí, když cílový signál umí vytvořit už zdroj.} Redukce pak jen propojí správné kontakty. Když ho zdroj neumí, musí signál převést čip, a ten je v aktivním adaptéru.
+\begin{itemize}
+  \item \pojem{Pasivní}: DVI-I na VGA nebo DisplayPort na HDMI, pokud výstup umí obojí.
+  \item \pojem{Aktivní}: HDMI na VGA, HDMI na DisplayPort, USB-C na HDMI.
+\end{itemize}
+Poslední případ překvapí. DisplayPort vedený přes USB-C totiž signál pro HDMI vyslat neumí, takže v adaptéru musí být převodník \zdroj{W24}{}.
+
+Aktivní adaptér funguje jen \pojem{jedním směrem}, potřebuje napájení a má vlastní nejvyšší rozlišení. Tohle všechno před koupí zkontroluj \dopl.}
+
+\section{Disky: konektor pasuje, a přesto to nejede}\label{sec:02-dopl2}
+
+\otazka{Proč systém nenaběhne, když v Setupu změníš režim řadiče SATA?}{Protože při startu načítá \pojem{jen ovladač toho režimu, ve kterém byl nainstalovaný} \zdroj{W643}{}. Po změně nemá čím disk číst. Data jsou v pořádku, stačí režim vrátit. Změnit se může i nechtěně, když se Setup vrátí na výchozí hodnoty \dopl.
+
+Na výběr jsou hlavně dva režimy:
+\begin{itemize}
+  \item \pojem{AHCI}: řadič se ovládá způsobem navrženým pro SATA. Funguje připojení za provozu a disk si smí příkazy seřadit do výhodnějšího pořadí \zdroj{W30}{}.
+  \item \pojem{IDE}: řadič předstírá starou PATA, aby fungoval i systém, který AHCI nezná. Obě výhody tím zmizí \zdroj{W30}{}.
+\end{itemize}
+Režim proto zvol před instalací systému.}
+
+\otazka{Přidáš druhý disk M.2 a zmizí disk v portu SATA. Proč?}{Nejspíš se dělí o \pojem{stejné linky}. Slot M.2 i port SATA jsou jen konektory na konci rychlých linek z procesoru nebo z čipové sady a těch je omezený počet. Deska proto některé konektory přepíná: obsadíš slot a port SATA se odpojí. Stejně může po osazení další karty klesnout slot x16 na x8 \dopl.
+
+Disk tedy vadný není. V \pojem{manuálu desky} najdi, co se s čím vylučuje, a přepoj ho do jiného portu.}
+
+\otazka{Proč adaptér z USB na SATA není obyčejný kabel?}{Protože USB a SATA \pojem{komunikují každé jinak} a propojit vodiče nestačí. V adaptéru je čip: počítači se hlásí jako disk USB a disku jako řadič SATA \dopl.
+
+Na čipu závisí i rychlost. Starší způsob posílá disku příkazy po jednom. Novější, zvaný \pojem{UASP}, jich pošle víc a disk si je seřadí. Nejvíc je to znát u SSD, které čte mnoho malých souborů \zdroj{W642}{}.
+
+Adaptér se hodí k záchraně dat z počítače, který nestartuje: disk vyndáš a připojíš k jinému. Velký disk z běžného počítače ale potřebuje i 12 V, které obyčejný port USB nedá, takže k němu patří adaptér s vlastním zdrojem \dopl.}
+
+\section{Obraz: jak se domluví počítač a monitor}\label{sec:02-dopl3}
+
+\otazka{Jak počítač ví, jaké rozlišení monitor umí?}{\pojem{Monitor mu to sám řekne.} Má v sobě malou paměť s údaji \pojem{EDID}, kde je jeho typ, rozlišení a frekvence. Grafická karta si je přečte po pomocných vodičích v obrazovém kabelu, často i z vypnutého monitoru \zdroj{W645}{}.
+
+Když se údaje nepřečtou, systém neví, co si může dovolit, a nabídne jen nízké rozlišení. Viníkem bývá vadný kabel nebo levný přepínač a rozbočovač, který tyto vodiče nepropojí. Zkus proto nejdřív monitor připojit přímo a jiným kabelem a teprve potom hledej chybu v ovladači \dopl.}
+
+\otazka{Proč starší HDMI nezvládne 4K při 60 Hz, když je konektor stejný?}{\pojem{Tolik dat za sekundu nepřenese.}
+\begin{enumerate}
+  \item Obraz potřebuje šířku × výšku × snímky × bity na pixel: 3840 × 2160 × 60 × 24 = 11,9 Gb/s.
+  \item HDMI 1.4 přenese 8,2 Gb/s obrazu, HDMI 2.0 už 14,4 Gb/s \zdroj{W37}{}.
+\end{enumerate}
+U starší verze proto počítač nabídne 4K jen při 30 Hz a kurzor myši se viditelně trhá.
+
+Rozhoduje \pojem{nejslabší článek}: výstup, kabel, adaptér i vstup monitoru. Když se obraz nevejde, jde ubrat snímky, poslat barvy v menším rozlišení než jas, nebo obraz zkomprimovat. DisplayPort to umí kompresí DSC až na třetinu \zdrojo{L54}{s.~22}.}
+
+\otazka{Plocha je na projektoru vidět, ale film ze streamovací služby je černý. Proč?}{Film je \pojem{chráněný proti kopírování} a něco v cestě tuto ochranu, zvanou HDCP, neumí. Zdroj si před odesláním ověří, že přijímač má oprávnění, a data pak šifruje \zdroj{W640}{}. Plocha chráněná není, proto projde.
+
+Stačí jediný článek bez podpory: starý projektor, převodník na VGA, rozbočovač nebo zachytávací karta. Závadu poznáš tak, že prezentace i vlastní video se ukážou normálně. Pomůže připojit projektor přímo, bez převodníků \dopl.}
+
+\section{Síť a zvuk: co se skrývá v adaptéru a v kabelu}\label{sec:02-dopl4}
+
+\otazka{Co je uvnitř adaptéru z USB na Ethernet?}{\pojem{Celá síťová karta}, ne jen jiný tvar zásuvky. Používá se u notebooků, které nemají RJ-45 \zdrojo{L52}{s.~5}. Plynou z toho tři věci \dopl:
+\begin{itemize}
+  \item Má \pojem{vlastní MAC adresu}. Když ho přepojíš do jiného notebooku, síť ho pozná podle adaptéru, ne podle počítače.
+  \item Potřebuje \pojem{ovladač}. Pro běžné typy ho má systém v sobě.
+  \item Rychlost omezuje i port. USB 2.0 má 480 Mb/s, takže gigabitovou síť nevyužije, na tu je potřeba USB 3.0.
+\end{itemize}}
+
+\otazka{Připojíš počítač k zesilovači a z reproduktorů se ozve brum. Proč?}{Vznikla \pojem{zemní smyčka}. Když jsou počítač i zesilovač uzemněné v zásuvce, zvukový kabel je svou zemí spojí ještě jednou. V okolí síťových rozvodů se ve smyčce objeví malý proud o frekvenci 50 Hz, na zemi kabelu vytvoří napětí a to se přičte ke zvuku \zdroj{W641}{}.
+
+Digitálnímu přenosu to nevadí, protože rozlišuje jen 0 a 1. Trpí hlavně analogový jack a cinch. Zkouška: odpoj notebook od nabíječky. Když brum zmizí, je to smyčka \dopl.
+
+Přeruš ji optickým kabelem S/PDIF, který přístroje elektricky oddělí \zdroj{W39}{}, nebo oddělovacím transformátorem ve zvukovém kabelu. Ochranný vodič v zásuvce \pojem{nikdy neodpojuj}, chrání před úrazem \zdroj{W641}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,fill=akcent!12,minimum width=2.6cm,minimum height=0.8cm}]
+  \node[n] (p) at (0,0) {počítač}; \node[n] (z) at (7,0) {zesilovač};
+  \draw[very thick,tonpozor] (p.east) -- node[above] {zem zvukového kabelu} (z.west);
+  \draw[very thick,tonpozor] (p.south) -- (0,-1.5) -- node[below] {ochranný vodič v zásuvkách} (7,-1.5) -- (z.south);
+  \draw[-{Latex[length=2mm]}] (2.7,-0.75) arc[start angle=180,end angle=-100,x radius=0.8,y radius=0.42];
+  \node[right] at (4.4,-0.75) {proud 50 Hz};
+\end{tikzpicture}
+\caption{Zemní smyčka: přístroje jsou zemí spojené dvakrát. Stačí jednu cestu přerušit. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč jedna redukce z USB-C na sluchátka funguje a druhá, která vypadá stejně, ne?}{Záleží na tom, \pojem{kde je převodník D/A}, který z čísel udělá zvuk.
+\begin{itemize}
+  \item \pojem{Redukce bez elektroniky} jen propojí kontakty. Analogový zvuk do USB-C musí poslat sám telefon. Umí to jen některé a ze standardu se tato možnost už vyřadila \zdroj{W24}{}.
+  \item \pojem{Redukce s převodníkem} je vlastně malá zvuková karta v USB. Funguje proto i v počítači a kvalitu zvuku určuje ona, ne telefon \dopl.
+\end{itemize}
+Při koupi hledej v popisu zkratku DAC, tedy převodník.}
+
+\section{USB a sériová linka zblízka}\label{sec:02-dopl5}
+
+\otazka{Proč USB nepřenáší zvuk stejným způsobem jako soubor?}{Protože u souboru je důležitá \pojem{správnost}, u zvuku \pojem{včasnost}. USB má proto několik druhů přenosu \zdroj{L1}{85--86}\zdrojo{L52}{s.~2}:
+\begin{itemize}
+  \item \pojem{Nárazový} (bulk): disk a tiskárna. Nic se neztratí, ale rychlost není zaručená.
+  \item \pojem{Izochronní}: zvuk a webkamera. Má zaručenou pravidelnost, ztracená data se ale neopakují.
+  \item \pojem{Přerušovací} (interrupt): myš a klávesnice. Málo dat, zato rychlá odezva.
+  \item \pojem{Řídicí}: nastavení zařízení po připojení.
+\end{itemize}
+Chybějící bajt program rozbije, proto se musí poslat znovu. Zopakovaný kousek zvuku by přišel pozdě a byl by k ničemu. Drobný výpadek navíc skoro nikdo neuslyší \dopl.}
+
+\otazka{Proč nejde kabel USB libovolně prodloužit?}{Protože počítač čeká na odpověď jen \pojem{omezenou dobu}. Zařízení se ozve, teprve když se ho počítač zeptá, a když odpověď nepřijde včas, bere se příkaz jako ztracený. Kabel USB 2.0 proto smí mít nejvýš 5 metrů \zdroj{W25}{}.
+
+Druhý důvod je slábnutí signálu a napětí na dlouhém tenkém kabelu. Projeví se to tak, že počítač zařízení nenajde nebo se samo odpojuje.
+
+Pomůže \pojem{hub} nebo aktivní prodlužovačka, protože signál cestou obnoví. Na desítky metrů se USB převádí na síťový kabel \dopl.}
+
+\otazka{Externí disk v USB se sám odpojuje. Čím to bývá?}{Nejčastěji \pojem{nemá dost proudu}. Port USB 2.0 dá 500 mA \zdrojo{L52}{s.~3}, ale pevný disk potřebuje při roztáčení víc. Napětí na chvíli klesne, elektronika disku se restartuje a počítač to vidí jako odpojení \dopl.
+\begin{enumerate}
+  \item Zapoj ho přímo do portu na desce, bez hubu a prodlužovačky.
+  \item Zkus kratší kabel, úbytek napětí bude menší.
+  \item Použij hub s vlastním zdrojem.
+  \item Zkus jiný počítač. Tím oddělíš vadu disku od vady portu.
+\end{enumerate}
+Když se odpojí až po chvíli nečinnosti, vypíná ho nejspíš úsporný režim systému.}
+
+\otazka{Proč nesmíš Arduino spojit přímo s portem RS-232?}{Protože RS-232 používá \pojem{úplně jiná napětí}. Logická 1 je záporné napětí a logická 0 kladné, běžně kolem 12 V \zdroj{W42}{}. Arduino zná jen 0 a 5 V, takže by ho port mohl zničit. A i kdyby to přežilo, četlo by všechny bity obráceně \dopl.
+
+Mezi ně patří malý \pojem{převodník úrovní}. Data zůstávají stejná, mění se jen napětí. Proto si při koupi převodníku z USB na sériovou linku ověř, jestli má výstup pro RS-232, nebo pro obvody s 5 či 3,3 V.
+
+Velký rozdíl napětí má svůj důvod: rušení na dlouhém kabelu bit nepřeklopí tak snadno.}
+
+\otazka{Proč parita na sériové lince chybu jen ohlásí, ale RAID 5 s ní data obnoví?}{Protože RAID \pojem{ví, kde data chybí}, sériová linka ne \dopl. Parita v obou případech jen doplní počet jedniček na sudý.
+\begin{itemize}
+  \item \pojem{Sériová linka}: když počet nevyjde, některý bit se změnil, ale nikdo neví který. Znak se musí poslat znovu. Dva změněné bity se dokonce neodhalí vůbec.
+  \item \pojem{RAID 5}: porouchaný disk je známý. Na třech zbylých je třeba 1, 0 a parita 1. Jedničky jsou dvě, tedy sudý počet, takže chybí 0.
+\end{itemize}
+Obecně platí, že k opravě musíš znát místo chyby. Jak RAID paritu ukládá, je v otázce 3.}
+
+\section{USB-C a Thunderbolt: stejný konektor, různé schopnosti}\label{sec:02-dopl6}
+
+\otazka{Dva kabely USB-C vypadají stejně. Čím se mohou lišit?}{\pojem{Rychlostí, výkonem i podporou obrazu.} USB-C je jen tvar, možnosti určuje elektronika v portech a kabelu.
+
+Levný nabíjecí kabel může mít jen rychlost USB 2.0 \dopl. Obraz a Thunderbolt jsou nepovinné \zdroj{W24}{}. Proto stejný kabel telefon nabije, ale monitor se přes něj nerozsvítí.}
+
+\otazka{Proč musí být v lepším kabelu USB-C čip?}{Aby kabel mohl říct, \pojem{co vydrží}. Podle vzhledu to počítač ani nabíječka nepoznají a velký proud by slabý kabel přehřál. Čip se jmenuje \pojem{eMarker} a ohlásí, jaký proud a jakou rychlost kabel zvládne. Mít ho musí každý kabel nad 60 W a každý rychlejší než USB 2.0 \zdroj{W24}{}.
+
+Když čip chybí, zařízení zvolí bezpečnou možnost. Notebook se pak ze stowattové nabíječky nabíjí nejvýš 60 W a pomaleji, i když závadu nic neohlásí. Vyměň proto nejdřív kabel, ne nabíječku \dopl.}
+
+\otazka{Proč rychlé nabíjení zvyšuje napětí, a ne proud?}{Protože \pojem{kabel hřeje proud}, ne napětí. Výkon je napětí × proud, takže stejný výkon jde přenést dvěma způsoby:
+\begin{itemize}
+  \item 100 W při 5 V = 20 A;
+  \item 100 W při 20 V = 5 A.
+\end{itemize}
+Ztráty v kabelu rostou s druhou mocninou proudu. Čtyřikrát menší proud proto znamená šestnáctkrát menší ztráty \dopl. Tak velký proud jako v prvním případě by navíc běžný kabel vůbec nevydržel.
+
+Ze stejného důvodu vede elektřinu na dálku vysoké napětí a zdroj v počítači posílá procesoru 12 V, které se sníží až těsně u něj (viz otázka 8).}
+
+\otazka{Oba konce kabelu USB-C jsou stejné. Jak zařízení poznají, kdo koho napájí?}{\pojem{Domluví se po zvláštním vodiči} v kabelu, který se jmenuje CC. Podle něj poznají, co je na druhém konci a kterou stranou nahoru je konektor zasunutý \zdroj{W24}{}. Teprve pak zdroj pustí do kabelu napětí. Volná zásuvka USB-C je proto bez napětí, kdežto v USB-A je 5 V pořád \dopl.
+
+Role jde prohodit: notebook nabíjí telefon, ale z monitoru se sám nabíjí. U starších konektorů role určoval tvar, A k počítači a B k zařízení \zdrojo{L52}{s.~4}.
+
+Odtud známá záhada: levné zařízení se kabelem z USB-A nabíjí, ale z nabíječky USB-C ne. Výrobce v něm ušetřil součástky, podle kterých ho nabíječka pozná \dopl.}
+
+\otazka{Proč se po připojení 4K monitoru zpomalí disk ve stejném doku?}{Obraz a data se dělí o \pojem{stejné čtyři rychlé páry vodičů} v kabelu USB-C. DisplayPort si vezme dva, nebo všechny čtyři \zdroj{W24}{}. Když je monitor zabere všechny, zbude pro data jen USB 2.0, které má vlastní vodiče, a disk kopíruje asi desetkrát pomaleji.
+
+Pomůže snížit monitoru frekvenci nebo rozlišení, aby mu dva páry stačily. Druhou možností je dok s USB4 nebo Thunderboltem \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \s/\t in {0/{jen data},4.7/{data a monitor},9.4/{náročný monitor}} {
+    \node at (\s+1.9,2.95) {\t};
+    \draw[fill=black!6] (\s,0) rectangle (\s+3.8,0.42) node[midway] {USB 2.0};}
+  \foreach \i in {0,1,2,3} {\draw[fill=akcent!10] (0,0.55+\i*0.55) rectangle (3.8,0.97+\i*0.55) node[midway] {rychlé USB};}
+  \foreach \i in {0,1} {\draw[fill=akcent!10] (4.7,0.55+\i*0.55) rectangle (8.5,0.97+\i*0.55) node[midway] {rychlé USB};}
+  \foreach \i in {2,3} {\draw[fill=akcent!40] (4.7,0.55+\i*0.55) rectangle (8.5,0.97+\i*0.55) node[midway] {DisplayPort};}
+  \foreach \i in {0,1,2,3} {\draw[fill=akcent!40] (9.4,0.55+\i*0.55) rectangle (13.2,0.97+\i*0.55) node[midway] {DisplayPort};}
+\end{tikzpicture}
+\caption{Čtyři rychlé páry v kabelu USB-C a jejich rozdělení mezi data a obraz. USB 2.0 má vodiče zvlášť. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč USB4 zvládne monitor i rychlý disk najednou?}{Protože vodiče \pojem{nerozděluje napevno}. Data USB, obraz DisplayPort i PCI Express zabalí do jednoho společného proudu, kterému se říká tunelování, a kapacitu dělí podle okamžité potřeby \zdroj{W23}{}.
+
+Je to rozdíl jako mezi vyhrazenými jízdními pruhy a společnou dálnicí. Vyhrazený pruh je pro ostatní ztracený, i když po něm nikdo nejede \dopl. Princip převzalo USB4 z Thunderboltu, který takto spojoval obraz a PCI Express už dřív \zdroj{W23}{}.}
+
+\otazka{Jak může dok v obyčejném USB-A připojit monitor, když USB obraz nepřenáší?}{Obraz posílá jako \pojem{běžná data}. Ovladač v počítači vytvoří virtuální grafickou kartu, změněné části obrazu zkomprimuje a pošle přes USB. Čip v doku z nich složí signál pro monitor. Nejznámější je technologie \pojem{DisplayLink} \zdroj{W644}{}.
+
+Výhoda je, že stačí jakékoli rychlejší USB a monitorů jde přidat víc, než umí grafika v notebooku. Něco to ale stojí: kompresí se zatěžuje procesor \zdroj{W644}{} a obraz má malé zpoždění. Na kancelář to stačí, na hry ne. Bez ovladače monitor nesvítí, takže na něm neuvidíš ani Setup \dopl.}
+
+\otazka{Proč může být cizí zařízení Thunderbolt nebezpečnější než zařízení USB?}{Protože Thunderbolt je vyvedená PCI Express a zařízení na ní \pojem{čte a zapisuje paměť přímo}, bez procesoru (DMA). Proto je tak rychlé. Upravené zařízení by si ale mohlo z paměti vzít hesla nebo klíče, i když je počítač zamčený \zdroj{W646}{}. Zařízení USB tohle nemůže, do paměti za něj zapisuje řadič v počítači \dopl.
+
+Obrana má dvě části \zdroj{W646}{}:
+\begin{itemize}
+  \item Obvod \pojem{IOMMU} pustí každé zařízení jen do přidělené části paměti.
+  \item Zařízení, které s tím neumí spolupracovat, systém při zamčené obrazovce nespustí. Počká, až se uživatel přihlásí.
+\end{itemize}}

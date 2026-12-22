@@ -1,0 +1,22 @@
+% Kde si zdroje odporují a co říct u zkoušky
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:16-rozpory}
+U zkoušky používej terminologii vyučujícího. Tabulka ukazuje, kde se na ni může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Autentifikace \zdrojo{P27}{úloha 44} & Jinde autentizace \zdrojo{W19}{ot.~16, s.~1}. Význam je stejný, u zkoušky drž slovo ze zadání. Nezaměňuj s autorizací, ta řeší oprávnění. \\
+Firewall a Secure Boot jsou hardwarová bezpečnost \zdrojo{W20}{OS 7} & Vyučující řadí osobní firewall mezi softwarové \zdrojo{P27}{úloha 44}, hardwarový je jen samostatné zařízení pro celou síť. Secure Boot je funkce firmwaru UEFI. \\
+Se Secure Bootem nejde bootovat z flash disku \zdrojo{W20}{OS 7} & Jde, pokud má zavaděč platný podpis \zdroj{W1}{}. Start z externích médií zakáže až pořadí bootování a heslo do Setupu. \\
+Příloha modelka.jpg je nebezpečná \zdrojo{P27}{úloha 5} & Obrázek JPG sám program není a nakazí se jen výjimečně \zdrojo{W19}{ot.~16, s.~2}. Nebezpečí je hlavně ve skryté příponě. Odpověď vyučujícího přesto platí: neotevírat. \\
+Virus se šíří nezávisle na uživateli \zdrojo{W20}{OS 7} & Virus potřebuje hostitelský soubor, který někdo spustí. Samostatně se šíří červ \zdroj{L41}{}. \\
+Hash je nejslabší formou zabezpečení hesel ve Windows \zdrojo{W19}{ot.~16, s.~2} & Hash je naopak správný způsob uložení, horší je heslo uložené čitelně. Slabé jsou jen staré a rychlé způsoby výpočtu bez saltu. \\
+Hesla co nejrozmanitější \zdrojo{W19}{ot.~16, s.~2} & Různé druhy znaků pomáhají, ale víc pomáhá délka. Dnešní doporučení proto dávají přednost dlouhému heslu \zdroj{W427}{}. \\
+U nové MySQL nastavit uživateli starší způsob ověření hesla \zdrojo{P26}{cvičení 3} & V nejnovějších verzích už starší způsob není \zdroj{W432}{}. Pro cvičení je nejjednodušší starší WAMP, který doporučuje i vyučující \zdrojo{P26}{cvičení 7}. \\
+\end{longtable}}

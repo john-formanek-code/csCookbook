@@ -1,0 +1,66 @@
+% Podotázka: Pasivní prvky -- základní druhy, účel
+\section{Pasivní prvky -- základní druhy, účel}\label{sec:21-pasivni}
+
+\otazka{Co jsou pasivní prvky, jaké mají druhy a k čemu slouží?}{Prvky, které signál jen \pojem{vedou, zakončují nebo chrání}. „Přenášená data nijak nemění, až na drobné vyjímky nemají napájení.“ \zdroj{P25}{32} Nerozhodují, kam data půjdou. Vyučující jmenuje kabely, konektory, patch panely, rozvaděče, vyvazovací panely a lišty \zdroj{P25}{32}. Účel je doplněný \dopl:
+\begin{center}\small\begin{tabular}{@{}ll@{}}\toprule
+\textbf{prvek} & \textbf{účel} \\\midrule
+kabel & vede signál mezi prvky \\
+konektor & zakončuje kabel, aby šel zapojit a odpojit \\
+zásuvka & zakončuje pevný kabel u uživatele \\
+patch panel & soustřeďuje a zakončuje přívody v rozvaděči \\
+rozvaděč (rack) & nese a chrání prvky na jednom místě \\
+vyvazovací panel & vede kabely v rozvaděči přehledně \\
+lišta & chrání kabel mimo rozvaděč \\\bottomrule
+\end{tabular}\end{center}}
+
+\otazka{Přes které pasivní prvky vede cesta od počítače k přepínači?}{Přes \pojem{patch kabel, zásuvku, pevný kabel, patch panel a druhý patch kabel} \dopl. Každá zásuvka v budově má vlastní pevný kabel do rozvaděče, takže rozvod má tvar hvězdy. Kabely se položí jednou a co je na nich zapojené, se mění až v rozvaděči. Žádný prvek na cestě signál nezesílí, proto se limit 100 metrů pro kroucenou dvojlinku \zdroj{P25}{32} počítá pro celou trasu až k přepínači.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={draw,minimum height=0.8cm,minimum width=1.6cm,align=center},
+  a/.style={k,draw=akcent,thick,fill=akcent!12}]
+  \node[a] (pc) at (0,0) {počítač};
+  \node[k] (z) at (3.4,0) {zásuvka};
+  \node[k] (pp) at (8.8,0) {patch panel};
+  \node[a] (s) at (12.2,0) {přepínač};
+  \draw[thick] (pc) -- node[above] {patch kabel} node[below] {lanko} (z);
+  \draw[very thick] (z) -- node[above] {pevný kabel ve zdi} node[below] {drát} (pp);
+  \draw[thick] (pp) -- node[above] {patch} node[below] {kabel} (s);
+  \draw[citace,dashed,rounded corners] (7.7,-0.75) rectangle (13.3,0.95);
+  \node[citace] at (10.5,1.2) {rozvaděč};
+  \draw[tonpozor,|-|] (0,-1.15) -- node[below] {celkem nejvýš 100 m} (12.2,-1.15);
+\end{tikzpicture}
+\caption{Cesta od počítače k přepínači. Zvýrazněné prvky jsou aktivní, všechno mezi nimi je pasivní. \dopl}
+\end{figure}
+
+\otazka{Co je patch panel?}{Panel s řadou \pojem{očíslovaných zásuvek}, do kterých jsou zezadu natrvalo zapojené kabely od zásuvek v budově. Zepředu se krátkým patch kabelem propojí s portem přepínače. Je v rozvaděči, takže k němu běžní uživatelé nemají přístup \zdrojo{W19}{ot.~21, s.~4}.}
+
+\obr[0.42\textwidth]{21/patch-panely}{Patch panel zepředu (zásuvky RJ-45 s čísly) a zezadu (svorky, do kterých se zatlačí vodiče).}{\zdroj{L34}{76}}
+
+\otazka{Proč se kabely z budovy nezapojí rovnou do přepínače?}{Pevný kabel je z drátu, který se \pojem{častým ohýbáním láme}. Na patch panelu zůstane v klidu a přepojuje se jen levný ohebný kabel \dopl. Každý přívod má své číslo, takže změna trvá chvilku: počítač v jiné síti nebo telefon místo počítače znamená přehodit jeden patch kabel. Přepínač lze také vyměnit bez zásahu do rozvodu.}
+
+\otazka{Jak se liší patch panel od přepínače, když oba vypadají jako řada zásuvek?}{Patch panel je \pojem{pasivní}: každá zásuvka vpředu je spojená jen se svým kabelem vzadu, nemá napájení a porty mezi sebou nespojuje. Přepínač je aktivní, má zdroj a kontrolky a posílá rámce mezi porty \dopl.}
+
+\obr[0.42\textwidth]{21/rack-patch}{Rozvaděč: nahoře barevné patch panely, dole přepínače. Zeleným patch kabelem se počítač připojuje přes panel ke konzolovému portu, který má přepínač vzadu.}{\zdroj{P25}{102}}
+
+\otazka{Co je rack?}{Datový rozvaděč, tedy skříň nebo rám, kam se \pojem{nad sebe šroubují} přepínače, směrovače i patch panely \zdrojo{W19}{ot.~21, s.~3}. Šířka je standardní, takže do něj pasují prvky různých výrobců. Všechno je na jednom místě, chráněné před prachem a cizíma rukama, a snadněji se to chladí \dopl.}
+
+\otazka{K čemu slouží vyvazovací panel a lišty?}{\pojem{Vyvazovací panel} vede patch kabely v rozvaděči do stran a drží je pohromadě. Bez něj visí přes porty, špatně se v nich hledá a brání proudění vzduchu. \pojem{Lišta} chrání kabel, který nejde vést ve zdi, před poškozením \dopl.
+
+Datový kabel se nemá vést těsně vedle silového, protože by se do něj přenášelo rušení \zdrojo{VP5}{odd.~1.2.2}. Kde to jinak nejde, použije se stíněný kabel \dopl.}
+
+\otazka{Jaký konektor patří ke kterému kabelu?}{\pojem{Kroucená dvojlinka má RJ-45} \zdroj{P25}{28}, má osm kontaktů, pro každý vodič jeden. Koaxiální kabel měl \pojem{BNC} \zdroj{P15}{50}, který se nasadí a pootočením zajistí. Optika má nejčastěji \pojem{LC nebo SC}, starší rozvody ST \zdroj{L34}{89}. Optický konektor musí hlavně držet konec vlákna přesně proti druhému, jinak světlo neprojde \dopl.}
+
+\obr[0.4\textwidth]{21/opticke-lc-st}{Optické konektory LC (vlevo) a ST (vpravo). Bývají po dvou, protože jedním vláknem se vysílá a druhým přijímá.}{\zdroj{P15}{56}}
+
+\otazka{Proč je jiný konektor RJ-45 na drát a jiný na lanko?}{Liší se \pojem{tvarem kontaktu}, který při krimpování prořízne izolaci \zdroj{P25}{27}. Kontakt na drát má hroty, které plný vodič obkročí a sevřou. Kontakt na lanko má špičky, které se zapíchnou mezi tenké drátky. Ve špatné kombinaci spoj nedrží a časem začne vypadávat \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{21/kontakt-a}\caption{kontakt pro drát}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{21/kontakt-b}\caption{kontakt pro lanko}
+  \end{subfigure}
+  \caption{Zářezové kontakty v konektoru RJ-45. \textcolor{citace}{\zdroj{P25}{27}}}
+\end{figure}

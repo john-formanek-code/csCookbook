@@ -1,0 +1,147 @@
+% Podotázka a, 3. část: LCD
+\section{LCD}\label{sec:06-lcd}
+
+\otazka{Co je LCD a jaká je jeho základní myšlenka?}{\pojem{Liquid Crystal Display}, displej z tekutých krystalů \zdroj{P18}{14}. Krystaly samy \pojem{nesvítí}. Vzadu je zdroj světla a krystaly jen řídí, kolik ho v každém bodě projde \zdroj{P18}{16}.
+
+Dá se to představit jako okno s žaluzií: podsvícení je slunce, tekutý krystal žaluzie a barevný filtr obarvené sklo.}
+
+\otazka{Co je polarizace světla a co udělají dva polarizační filtry za sebou?}{\pojem{Polarizace} je směr, ve kterém světelná vlna kmitá. Běžné světlo kmitá všemi směry. Polarizační filtr propustí jen kmitání v jednom směru \zdroj{L27}{48}. Dá se to představit jako provaz protažený plotem: svislá vlna mezi svislými tyčkami projde, vodorovná ne.
+
+U dvou filtrů záleží na tom, jak jsou vůči sobě natočené \zdroj{L27}{53}:
+\begin{itemize}
+  \item \pojem{stejně orientované}: světlo projde;
+  \item \pojem{kolmo na sebe}: neprojde nic;
+  \item \pojem{něco mezi}: projde část.
+\end{itemize}
+Na tom LCD stojí. Filtry jsou pevné, a místo nich se \pojem{otáčí světlo} mezi nimi. Čím víc se srovná s druhým filtrem, tím je bod jasnější.}
+
+\otazka{Co jsou tekuté krystaly?}{Jsou to „organické látky, které tvoří přechod mezi pevnými látkami a kapalinami“. Jsou tekuté jako kapalina, ale jejich molekuly jsou \pojem{pravidelně uspořádané} jako v krystalu \zdroj{P18}{17}.
+
+Na displej se hodí právě obě vlastnosti dohromady. Díky první se molekuly můžou natáčet, díky druhé se natáčejí všechny společně a ovlivní světlo. Otočit je umí elektrické pole \zdroj{L27}{55}.}
+
+\otazka{Jaká tři uspořádání tekutých krystalů rozlišujeme?}{\begin{itemize}
+  \item \pojem{Smektické}: osy molekul jsou rovnoběžné a molekuly leží ve vrstvách.
+  \item \pojem{Nematické}: osy jsou rovnoběžné, ale vrstvy chybí, molekuly jsou napěchované mezi sebe.
+  \item \pojem{Cholesterické}: molekuly jsou ve vrstvách a každá vrstva je oproti předchozí pootočená \zdroj{P18}{18}.
+\end{itemize}
+Pomůcka: smektické jsou police s knihami, nematické sirky v krabičce, cholesterické točité schodiště. Slovo nematic je i v názvu panelu TN.}
+
+\obr[0.6\textwidth]{06/krystaly}{Zleva smektické (rovné vrstvy), nematické (bez vrstev) a cholesterické uspořádání (vrstvy se postupně stáčejí).}{\zdroj{P18}{19}}
+
+\otazka{Jak projde světlo buňkou LCD, když na ní není napětí?}{\begin{enumerate}
+  \item Podsvícení vyzáří světlo, které kmitá všemi směry.
+  \item \pojem{První polarizační filtr} propustí jen jeden směr, například vodorovný.
+  \item Tekuté krystaly mezi dvěma elektrodami z vodivého skla světlo ve svém přirozeném stavu \pojem{otočí asi o 90°}. Teď kmitá svisle.
+  \item \pojem{Druhý filtr} má opačnou polarizaci, propouští tedy svislý směr. Světlo projde a \pojem{bod svítí} \zdroj{P18}{16, 21}.
+\end{enumerate}
+Světlo se otáčí proto, že molekuly tvoří \pojem{šroubovici}. Povrchy obou skel mají jemné drážky, které jsou na sebe kolmé, krajní molekuly se s nimi srovnají a ty mezi nimi se postupně stáčejí \zdroj{L27}{89--90}. Takto pracuje panel TN.}
+
+\obr[0.85\textwidth]{06/lcd-princip}{Vlevo bez napětí: šroubovice otočí světlo a to projde druhým filtrem (second polarizing filter). Vpravo s napětím (voltage): molekuly se srovnají, světlo se neotočí a druhý filtr ho zastaví.}{\zdroj{P18}{21}}
+
+\otazka{Co se v téže buňce změní po přivedení napětí a jak vznikne šedá?}{\pojem{Bod zhasne.} Molekuly se srovnají podél elektrického pole a šroubovice se rozpadne. Světlo jimi projde bez otočení, dál kmitá kolmo k druhému filtru a ten ho zastaví \zdroj{L27}{89--90}.
+
+\pojem{Šedou} udělá nižší napětí. Šroubovice se narovná jen zčásti, světlo se neotočí o celých 90° a druhým filtrem projde jen jeho část \zdroj{L1}{120--121}.
+
+Podsvícení přitom svítí pořád stejně. Tmavý bod vznikl tak, že se světlo uvnitř pohltilo, ne tím, že by se něco vypnulo.}
+
+\otazka{Jak vzniká na LCD barva?}{\pojem{Barevným filtrem.} Podsvícení je bílé, každý subpixel má před sebou červený, zelený nebo modrý filtr a krystal pod ním nastaví jas \zdroj{P18}{22--23}.
+
+Filtr barvu nepřidá, jen ostatní pohltí. Většina světla se tak ztratí \zdroj{L27}{126}, a proto musí být podsvícení silné.}
+
+\obr[0.43\textwidth]{06/tft-rez}{Řez displejem TFT zdola nahoru: podsvícení (backlight), polarizační filtr, vrstva tranzistorů (TFT array), tekuté krystaly, barevné filtry R, G, B a přední polarizační filtr.}{\zdroj{P18}{22}}
+
+\otazka{Co je TFT?}{\pojem{Thin Film Transistor}, tenký foliový tranzistor. Je to aktivní zesilovací prvek, který řídí buňku displeje. Jeden TFT patří jedné barevné buňce \zdroj{P18}{22}, takže na jeden pixel jsou tři.
+
+Tranzistor funguje jako spínač a kondenzátor u něj udrží napětí buňky, dokud nepřijde další snímek \zdroj{L51}{4--5}. Zkratka TFT tedy neoznačuje jiný typ displeje, ale \pojem{způsob řízení}.}
+
+\otazka{Jaký je rozdíl mezi pasivním a aktivním displejem?}{\begin{itemize}
+  \item \pojem{Pasivní} má jen vodiče v řádcích a sloupcích a řídí se bod v jejich průsečíku. Napětí ale částečně ovlivní i sousední body, takže je kontrast nízký \zdroj{L27}{83}.
+  \item \pojem{Aktivní} má pro každou barevnou buňku vlastní tranzistor TFT \zdroj{P18}{22}. Sousedé se neovlivňují, obraz je ostrý a rychlejší, výroba je dražší \zdroj{L27}{85}.
+\end{itemize}
+Pasivní stačí pro kalkulačku nebo digitální hodinky, všechny dnešní monitory jsou aktivní.}
+
+\otazka{Jaký je rozdíl mezi transmisním a reflektivním LCD?}{\begin{itemize}
+  \item \pojem{Transmisní} propouští světlo z podsvícení. Je vidět ve tmě, ale na slunci hůř. Patří sem monitory.
+  \item \pojem{Reflektivní} má místo podsvícení vzadu odraznou vrstvu a využívá okolní světlo \zdroj{P18}{15, 20}. Na slunci je čitelné a má malou spotřebu, ve tmě nic neukáže \zdroj{L27}{135}. Příkladem je kalkulačka.
+\end{itemize}}
+
+\obr[0.4\textwidth]{06/lcd-reflexni}{Reflektivní LCD: 1 svislý polarizační filtr, 2 sklo s elektrodami ve tvaru číslic, 3 tekuté krystaly, 4 sklo, 5 vodorovný filtr, 6 odrazná vrstva. Podsvícení chybí.}{\zdroj{P18}{20}}
+
+\otazka{Čím se liší podsvícení CCFL a LED?}{\begin{itemize}
+  \item \pojem{CCFL} jsou tenké zářivkové trubice. Světlo má být bílé a rovnoměrné, ale trubic je jen pár, takže rohy panelu bývaly osvícené hůř \zdroj{P18}{25}.
+  \item \pojem{LED} jsou svítivé diody. Přinesly úsporu energie, delší životnost a rovnoměrnější světlo bez tmavých míst u krajů \zdroj{P18}{26}.
+\end{itemize}
+\enquote{LED monitor} proto není nic jiného než LCD. Obraz tvoří pořád tekuté krystaly, LED označuje jen podsvícení \zdroj{L27}{170}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=0.8\linewidth]{06/ccfl}\caption{CCFL \zdroj{P18}{25}}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=0.8\linewidth]{06/led}\caption{LED \zdroj{P18}{26}}
+  \end{subfigure}
+  \caption{(a) Několik svítících trubic. (b) Mřížka diod osvětlí plochu rovnoměrněji.}
+\end{figure}
+
+\otazka{Popiš panel TN.}{\pojem{Twisted Nematic}, stočený nematický. V klidu tvoří molekuly šroubovici a bod svítí, napětím se narovnají a bod zhasne \zdroj{L27}{89}.
+\begin{itemize}
+  \item Výhody: nízká cena, velmi krátká odezva \zdroj{L27}{88}.
+  \item Nevýhody: špatné pozorovací úhly, slabý kontrast a nepřesné barvy \zdroj{L27}{93, 112}.
+\end{itemize}
+Špatné úhly mají jasný důvod. Molekuly se po zapnutí zvedají směrem k pozorovateli, takže se na ně shora, zdola a zepředu díváš pokaždé jinak a mění se jas i barvy \dopl. Šroubovici se navíc těžko nastavuje přesný mezistupeň, a tím trpí barvy \zdroj{L27}{93}.}
+
+\otazka{Popiš panel MVA.}{\pojem{Multi-Domain Vertical Alignment}, svislé uspořádání ve více oblastech. V klidu stojí molekuly zhruba kolmo ke sklu a světlo neprojde. Po přivedení napětí se skloní a bod se rozsvítí \zdroj{L27}{98--100}.
+
+Každý subpixel je rozdělený na oblasti (domény), ve kterých se molekuly sklánějí na různé strany. Z boku se rozdíly navzájem vyrovnají \dopl, takže jsou pozorovací úhly lepší než u TN.
+\begin{itemize}
+  \item Výhody: nejtmavší černá z LCD, a tedy vynikající kontrast.
+  \item Nevýhody: nejdelší a nevyrovnaná odezva \zdroj{L27}{103}.
+\end{itemize}}
+
+\otazka{Popiš panel IPS.}{\pojem{In-Plane Switching}, přepínání v rovině. Molekuly leží rovnoběžně se sklem a v klidu světlo neprojde. Obě elektrody jsou na stejném skle vedle sebe, takže pole působí do strany a molekuly se otáčejí \pojem{ve své rovině} \zdroj{L27}{105--107}. K pozorovateli se nenaklánějí, a obraz proto vypadá zboku skoro stejně jako zepředu.
+\begin{itemize}
+  \item Výhody: nejvěrnější barvy, nejlepší pozorovací úhly, vyrovnaná odezva.
+  \item Nevýhody: vyšší cena a černá, která je spíš tmavě šedá \zdroj{L27}{109}.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.47\textwidth}\centering
+    \includegraphics[width=\linewidth]{06/mva}\caption{MVA \zdroj{L27}{99}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.47\textwidth}\centering
+    \includegraphics[width=\linewidth]{06/ips}\caption{IPS \zdroj{L27}{106}}
+  \end{subfigure}
+  \caption{(a) Vypnuté molekuly stojí šikmo jako stromeček, zapnuté se skloní do vodorovné polohy. (b) Obě elektrody jsou dole a molekuly se jen otočí v rovině displeje.}
+\end{figure}
+
+\otazka{Srovnej TN, MVA a IPS.}{Liší se tím, jak se molekuly pohybují, a z toho plyne zbytek \zdroj{L27}{112}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L L@{}}
+\toprule
+ & \textbf{TN} & \textbf{MVA} & \textbf{IPS} \\
+\midrule
+pohyb molekul & šroubovice se narovná & stojící se skloní & otočí se v rovině skla \\
+bez napětí & bod svítí & bod nesvítí & bod nesvítí \\
+kontrast & nízký & nejlepší, opravdu tmavá černá & dobrý, černá je spíš šedá \\
+odezva & velmi krátká & dlouhá, nevyrovnaná & přijatelná, vyrovnaná \\
+barvy & nepřesné & dobré & nejvěrnější \\
+pozorovací úhly & špatné & dobré & nejlepší \\
+cena & nízká & vyšší & vyšší \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůcka: TN je \pojem{rychlý}, MVA má \pojem{černou}, IPS \pojem{barvy a úhly}.}
+
+\otazka{Vadný pixel u LCD trvale svítí, nebo je trvale zhasnutý. Na čem to závisí?}{Na tom, co buňka dělá \pojem{bez napětí}. Vadný tranzistor na ni žádné nepřivede, takže zůstane v klidovém stavu. Panel TN v klidu světlo propouští, bod proto trvale svítí. MVA a IPS v klidu nepropouštějí, bod je trvale tmavý a méně ruší \zdroj{L27}{93, 112}. Vyučující uvádí vadné pixely mezi nevýhodami LCD \zdroj{P18}{28}.}
+
+\otazka{Proč LCD neumí dokonale černou?}{Protože \pojem{podsvícení svítí pořád} a trocha světla projde i úplně zavřeným krystalem \zdroj{L27}{151}. V tmavé místnosti je černý obraz tmavě šedý. Proto vyučující uvádí kontrast mezi nevýhodami LCD \zdroj{P18}{28}.}
+
+\otazka{Proč je LCD ostré jen ve svém fyzickém rozlišení?}{Protože má \pojem{pevný počet pixelů} a jiné rozlišení se musí na jeho mřížku přepočítat. Na panelu 1024×768 vychází pro 800×600 měřítko 1024 / 800 = 1,28, bod obrazu by tedy měl zabrat 1,28 pixelu. To nejde, a tak se rozloží mezi několik sousedních a obraz se zkreslí \zdroj{P18}{27}.
+
+V systému proto nastavuj fyzické (nativní) rozlišení a větší písmo jen měřítkem \dopl.}
+
+\otazka{Jaké má LCD výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: přesná geometrie a ostrost, protože pixely mají pevné místo, vysoký jas, nízká spotřeba.
+  \item \pojem{Nevýhody}: doba odezvy, omezené pozorovací úhly, vadné pixely, slabší barvy a kontrast \zdroj{P18}{28}.
+\end{itemize}
+Téměř všechny nevýhody mají stejný původ: krystal světlo jen \pojem{reguluje}. Musí se natočit, ovlivní světlo podle úhlu a úplně ho nezastaví.}

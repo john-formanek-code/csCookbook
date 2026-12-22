@@ -1,0 +1,259 @@
+% Podotázka c: Access a trunk porty
+\section{Access a trunk porty}\label{sec:23-access-trunk}
+
+\otazka{Co je access port, co je trunk port a čím se liší?}{Access přenáší \pojem{jednu VLAN bez značek}, trunk \pojem{více VLAN se značkami po jedné lince} \zdroj{P25}{162, 165}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{access} & \textbf{trunk} \\
+\midrule
+počet VLAN & jedna & více, ve výchozím stavu všechny \\
+co je připojeno & počítač, tiskárna, kamera & přepínač, směrovač, server s více VLAN \\
+rámce & obyčejné, bez značky & se značkou 802.1Q, kromě native VLAN \\
+příkaz & \texttt{switchport mode access} & \texttt{switchport mode trunk} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Access port přijatý rámec zařadí do VLAN, kterou má nastavenou. Trunk VLAN pozná ze značky v rámci. Pomůcka: access je \emph{vchod} pro jedno zařízení, trunk je \emph{dálnice} mezi přepínači.}
+
+\otazka{Proč nestačí propojit dva přepínače s VLAN 10, 20 a 30 obyčejným kabelem ve volných portech?}{Protože volné porty jsou ve výchozím nastavení \pojem{ve VLAN 1} \zdroj{P25}{161}. Kabel tak spojí jen VLAN 1 na obou stranách a rámce z VLAN 10, 20 a 30 na něj přepínač nepustí.}
+
+\otazka{Jak propojíš VLAN mezi přepínači bez trunku? Co je na tom dobré a špatné?}{Pro každou VLAN bude \pojem{jeden kabel a na každém přepínači jeden access port} zařazený do této VLAN. Pro tři VLAN jsou to tři kabely a tři porty na každé straně \zdroj{P25}{161}.
+\begin{itemize}
+  \item Výhoda: každá VLAN má vlastní linku, takže se data přenášejí současně a VLAN se o rychlost nedělí.
+  \item Nevýhoda: spotřebuje se mnoho kabelů a portů, takže se to hodí jen pro velmi malý počet VLAN \zdroj{P25}{162}.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{23/propoj-default}\caption{jeden kabel ve výchozím nastavení}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{23/propoj-access}\caption{jeden kabel pro každou VLAN}
+  \end{subfigure}
+  \caption{(a) Nefunguje, kabel je jen ve VLAN 1. (b) Funguje, ale za cenu tří kabelů a šesti portů. \textcolor{citace}{\zdroj{P25}{161}}}
+\end{figure}
+
+\otazka{Proč se tedy používá trunk?}{Stačí \pojem{jeden kabel pro všechny VLAN} a při přidání další VLAN se nemusí nic zapojovat. Osm VLAN by bez trunku potřebovalo 8 kabelů a 16 portů, s trunkem stačí 1 kabel a 2 porty. Cenou je, že se data jednotlivých VLAN na lince střídají, takže na každou připadá menší propustnost \zdroj{P25}{162}.}
+
+\obr[0.6\textwidth]{23/access-vs-trunk}{Tři VLAN mezi dvěma přepínači: vlevo tři propoje access, vpravo jediný trunk.}{\zdroj{P25}{162}}
+
+\otazka{Jak zvýšíš propustnost trunku?}{Dvěma způsoby \zdroj{P25}{162}:
+\begin{itemize}
+  \item použít porty s \pojem{vyšší rychlostí}, například gigabitové porty Gi0/1 a Gi0/2, když jsou počítače na 100Mb/s portech;
+  \item použít \pojem{agregaci portů}, tedy spojit více portů paralelně do jedné logické linky. Musí ji podporovat a mít nastavenou přepínače na obou stranách.
+\end{itemize}
+Jen přidat druhý kabel bez agregace nestačí. Mezi přepínači by vznikla smyčka a protokol STP by jednu z linek odstavil \zdroj{P25}{170} (viz otázka 21).}
+
+\otazka{Proč se rámce na trunku značkují?}{Aby cílový přepínač věděl, \pojem{do které VLAN rámec patří} a na které porty ho smí poslat \zdroj{P25}{165}. V rámci jednoho přepínače to není potřeba, protože VLAN je jasná z portu. Druhý přepínač ale původní port nevidí, takže informace musí cestovat s rámcem \zdroj{W21}{68}.}
+
+\otazka{Co je IEEE 802.1Q a jak rámec změní?}{Standard, podle kterého se do hlavičky rámce doplní \pojem{značka (tag) s informací o VLAN}. Takovým rámcům se říká značkované (\emph{tagged frames}) \zdroj{P25}{165}.
+\begin{itemize}
+  \item Výhoda: rámec se zvětší jen o 4 bajty.
+  \item Nevýhoda: obsah rámce se změnil, takže přepínač musí znovu spočítat FCS v patičce.
+\end{itemize}
+\pojem{FCS} je kontrolní součet, podle kterého příjemce pozná poškozený rámec. Se starou hodnotou by značkovaný rámec považoval za vadný a zahodil by ho. Stejný přepočet proběhne, když se značka odstraňuje \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm,
+  pole/.style={draw, minimum height=0.75cm, inner sep=1pt, align=center, anchor=west},
+  tag/.style={pole, fill=black!12}]
+  \node[anchor=west, inner xsep=0pt] at (0,2.55) {obyčejný rámec};
+  \node[pole, minimum width=2.2cm] at (0,1.95) {cílová MAC\strut};
+  \node[pole, minimum width=2.2cm] at (2.2,1.95) {zdrojová MAC\strut};
+  \node[pole, minimum width=1.3cm] at (4.4,1.95) {typ\strut};
+  \node[pole, minimum width=3.6cm] at (5.7,1.95) {data\strut};
+  \node[pole, minimum width=1.6cm] at (9.3,1.95) {FCS\strut};
+  \node[anchor=west, inner xsep=0pt] at (0,1.05) {značkovaný rámec 802.1Q};
+  \node[pole, minimum width=2.2cm] at (0,0.45) {cílová MAC\strut};
+  \node[pole, minimum width=2.2cm] at (2.2,0.45) {zdrojová MAC\strut};
+  \node[tag, minimum width=2.6cm] at (4.4,0.45) {\textbf{značka: VLAN 10}\strut};
+  \node[pole, minimum width=1.3cm] at (7,0.45) {typ\strut};
+  \node[pole, minimum width=3.6cm] at (8.3,0.45) {data\strut};
+  \node[pole, minimum width=1.6cm] at (11.9,0.45) {nový FCS\strut};
+\end{tikzpicture}
+\caption{Kam se značka vloží. Ostatní pole zůstanou, jen kontrolní součet FCS se spočítá znovu. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Popiš cestu rámce z VLAN 10 mezi dvěma přepínači.}{Značka existuje \pojem{jen na trunku} \zdroj{W21}{68--69}:
+\begin{enumerate}
+  \item Počítač A pošle obyčejný rámec do access portu přepínače S1.
+  \item S1 podle portu určí VLAN 10 a v CAM tabulce pro VLAN 10 zjistí, že cíl je za trunkem.
+  \item S1 přidá značku s číslem 10, přepočítá FCS a pošle rámec na trunk.
+  \item S2 přečte značku a cíl hledá jen ve VLAN 10.
+  \item S2 značku odstraní, znovu přepočítá FCS a pošle obyčejný rámec na access port počítače B.
+\end{enumerate}
+Počítače A a B o značce nevědí.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm, >=Stealth,
+  sw/.style={draw, thick, minimum width=1.9cm, minimum height=1.1cm, align=center},
+  pc/.style={draw, minimum width=1.9cm, minimum height=0.62cm, align=center},
+  cil/.style={pc, fill=black!12}]
+  \node[sw] (s1) at (4.2,0) {přepínač\\S1};
+  \node[sw] (s2) at (10.4,0) {přepínač\\S2};
+  \node[cil] (a) at (0,1) {A, VLAN 10};
+  \node[pc] (a2) at (0,0) {VLAN 20};
+  \node[pc] (a3) at (0,-1) {VLAN 30};
+  \node[cil] (b) at (14.6,1) {B, VLAN 10};
+  \node[pc] (b2) at (14.6,0) {VLAN 20};
+  \node[pc] (b3) at (14.6,-1) {VLAN 30};
+  \draw[very thick, ->, akcent] (a.east) -- node[above, sloped] {bez značky} (s1.150);
+  \draw (a2.east) -- (s1.west);
+  \draw (a3.east) -- node[below, sloped] {access} (s1.210);
+  \draw[line width=2pt, ->, akcent] (s1.east) -- node[above] {rámec + značka 10} node[below, text=black] {trunk: VLAN 10, 20, 30} (s2.west);
+  \draw[very thick, ->, akcent] (s2.30) -- node[above, sloped] {bez značky} (b.west);
+  \draw (s2.east) -- (b2.west);
+  \draw (s2.330) -- node[below, sloped] {access} (b3.west);
+\end{tikzpicture}
+\caption{Dva přepínače propojené trunkem. Značku přidá S1 a odstraní S2, na access portech je rámec obyčejný. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je ISL a čím se liší od 802.1Q?}{\pojem{Inter-Switch Link}, starší řešení firmy Cisco. 802.1Q rámec \pojem{upraví}, ISL ho \pojem{celý zabalí} do nového rámce, takže jde o zapouzdřený rámec (\emph{encapsulated frame}) \zdroj{P25}{165}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{IEEE 802.1Q} & \textbf{Cisco ISL} \\
+\midrule
+kdo ho podporuje & standard, všichni výrobci & jen Cisco \\
+princip & vloží značku do hlavičky & zabalí celý rámec \\
+původní rámec & změní se, FCS se přepočítá & zůstane do posledního bitu stejný \\
+zvětšení rámce & 4 bajty & 30 bajtů (hlavička 26, patička 4) \\
+dnes & běžně používaný & běžně se nepoužívá \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůcka: 802.1Q \emph{nalepí na obálku známku}, ISL \emph{dá obálku do větší obálky}.}
+
+\otazka{Co je native VLAN?}{VLAN na trunku, jejíž rámce se \pojem{posílají bez značky} \zdroj{P25}{162}:
+\begin{itemize}
+  \item příchozí rámec bez značky se zařadí do native VLAN;
+  \item odchozí rámec, který do ní patří, se neoznačí.
+\end{itemize}
+Díky tomu se na trunku domluví i zařízení, které značkám nerozumí. Obyčejný počítač připojený do trunku bude komunikovat právě v native VLAN \zdrojo{W19}{ot.~23, s.~4}.
+
+Výchozí je VLAN 1 a většinou ji lze změnit. Často slouží také jako administrativní VLAN, tedy pro správu přepínačů. Některé přepínače značkují i native VLAN, ale dá se to přenastavit \zdroj{P25}{162}.}
+
+\otazka{Co se stane, když je na obou koncích trunku jiná native VLAN?}{Rámec \pojem{skončí v jiné VLAN, než ze které vyšel}. Například S1 má native VLAN 10 a S2 VLAN 20. Rámec z VLAN 10 odejde bez značky a S2 ho zařadí do VLAN 20. Obě VLAN se tak omylem propojí \dopl. Proto má být native VLAN na obou stranách stejná \zdroj{W569}{}.}
+
+\otazka{Proč se nedoporučuje nechat native VLAN 1?}{\pojem{Z bezpečnostních důvodů}, hlavně když slouží pro správu přepínačů \zdroj{P25}{162}. Ve VLAN 1 zůstávají všechny porty, které nikdo nenastavil. Kdo se do takového portu připojí, byl by rovnou v síti, ze které se přepínače ovládají. Vybere se proto jiné číslo, které běžní uživatelé nemají \dopl.}
+
+\otazka{Jaký je rozdíl mezi default VLAN a native VLAN?}{\pojem{Default} říká, kam patří \emph{port}, který nikdo nenastavil. \pojem{Native} říká, kam patří \emph{rámec bez značky na trunku}. Pletou se proto, že obojí je z výroby VLAN 1 \zdroj{P25}{153, 162}. Native VLAN lze změnit, default zůstává VLAN 1.}
+
+\otazka{Jak nastavíš trunk na přepínači Cisco?}{\begin{enumerate}
+  \item \texttt{interface range gi0/1-2}: výběr portů, které vedou k sousedním přepínačům \zdroj{P25}{166};
+  \item \texttt{switchport mode trunk}: přepnutí do režimu trunk \zdroj{P25}{167};
+  \item \texttt{switchport trunk allowed vlan 1,150}: podle potřeby omezení povolených VLAN \zdroj{P25}{168};
+  \item stejné nastavení portu na druhém přepínači;
+  \item kontrola příkazem \texttt{show running-config} \zdroj{P25}{169}.
+\end{enumerate}}
+
+\otazka{Proč trunk porty chybí ve výpisu \texttt{show vlan}?}{Protože výpis ukazuje porty, které \pojem{patří do jedné konkrétní VLAN}, tedy access. Trunk nepatří do žádné, přenáší jich víc. Vyučující na to upozorňuje: po přepnutí do režimu trunk porty Gi0/1 a Gi0/2 z výpisu zmizí \zdroj{P25}{167}.}
+
+\obr[0.6\textwidth]{23/show-vlan-trunk}{Výpis VLAN po nastavení trunku: u VLAN 1 končí seznam portem Fa0/24, Gi0/1 a Gi0/2 v něm nejsou.}{\zdroj{P25}{167}}
+
+\otazka{Co jsou povolené VLAN na trunku?}{Seznam VLAN, jejichž rámce \pojem{smí trunkem projít}. Ve výchozím stavu projdou všechny. Příkaz \texttt{switchport trunk allowed vlan 1,150} povolí jen VLAN 1 a 150 \zdroj{P25}{168}.
+
+Omezuje se kvůli bezpečnosti a zbytečnému provozu \zdrojo{W19}{ot.~23, s.~4}: broadcasty VLAN, která na druhém přepínači nemá žádný port, tam nemají co dělat. Seznam má být na obou koncích stejný \zdroj{W21}{66}.}
+
+\obr[0.42\textwidth]{23/running-config-trunk}{Výpis konfigurace: Gi0/1 je trunk pro všechny VLAN, Gi0/2 jen pro VLAN 1 a 150.}{\zdroj{P25}{169}}
+
+\otazka{Jaké režimy (módy) může mít port přepínače Cisco?}{\begin{itemize}
+  \item \pojem{access}: vždy jedna VLAN;
+  \item \pojem{trunk}: vždy více VLAN;
+  \item \pojem{dynamic auto}: trunk bude, jen když ho nabídne druhá strana; výchozí u novějších modelů \zdroj{P25}{163};
+  \item \pojem{dynamic desirable}: sám se snaží trunk vyjednat; výchozí u starších modelů \zdroj{P25}{163}.
+\end{itemize}
+Přepínače ostatních výrobců režim dynamic nemají a jejich porty jsou z výroby access \zdroj{P25}{163}.}
+
+\otazka{Co je DTP?}{\pojem{Dynamic Trunking Protocol}, protokol Cisco, kterým port vyzve druhou stranu, aby se přepnula do režimu trunk. Vysílají ho porty v režimu trunk a dynamic desirable, porty access a dynamic auto ne \zdroj{P25}{163}.
+
+Vypíná se příkazem \pojem{\texttt{switchport nonegotiate}} na každém portu zvlášť, globálně to nejde. Hodí se hlavně na trunk, kde je další vyjednávání zbytečné \zdroj{P25}{163}.}
+
+\otazka{Jaký režim vznikne, když se propojí dva porty Cisco?}{Podle tabulky vyučujícího \zdroj{P25}{163}, řádek je jedna strana a sloupec druhá:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLLL@{}}
+\toprule
+ & \textbf{access} & \textbf{trunk} & \textbf{desirable} & \textbf{auto} \\
+\midrule
+\textbf{access} & access & jen native VLAN & access & access \\
+\textbf{trunk} & jen native VLAN & trunk & trunk & trunk \\
+\textbf{desirable} & access & trunk & trunk & trunk \\
+\textbf{auto} & access & trunk & trunk & \textbf{access} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tabulka se dá odvodit. Access vždy zakáže trunk. Stačí jedna strana, která trunk nabízí (trunk nebo desirable), a auto se přidá. \pojem{Dvě strany auto jen čekají} a trunk nevznikne. Access proti trunku je chybné nastavení: domluví se jen v native VLAN, protože její rámce jsou bez značky.}
+
+\otazka{Proč je režim dynamic nebezpečný?}{Port se navenek chová jako access. Když si k němu ale útočník připojí přepínač Cisco s portem v režimu trunk, \pojem{vyjedná se trunk a útočník se dostane ke všem VLAN}. Vyučující to označuje za velkou bezpečnostní chybu \zdroj{P25}{163--164}.
+
+Obrana \zdroj{P25}{163}:
+\begin{itemize}
+  \item každý port nastavit napevno na access, nebo trunk;
+  \item nepoužívané porty striktně na access;
+  \item na trunku vypnout DTP.
+\end{itemize}
+Nepoužívané porty je navíc dobré vypnout příkazem \texttt{shutdown} \dopl.}
+
+\otazka{Co je VTP a jaké má režimy?}{\pojem{VLAN Trunking Protocol}, protokol Cisco, kterým si přepínače přes trunk porty \pojem{předávají tabulku VLAN} \zdroj{P25}{164}. Správce tak VLAN vytvoří na jednom přepínači a na ostatních se objeví samy. Zařazení portů VTP nepřenáší, to se musí nastavit na každém přepínači \dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{režim} & \textbf{smí VLAN měnit?} & \textbf{co dělá s tabulkou} \\
+\midrule
+server (výchozí) & ano & posílá svou tabulku ostatním \\
+client & ne & používá tabulku od serveru \\
+transparent & ano, ale jen pro sebe & svou neposílá, cizí nepřebírá, jen ji předá dál \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Podle vyučujícího VTP nejde globálně vypnout, nejjednodušší je režim transparent. Obdobnou funkci má standardizovaný protokol GVRP \zdroj{P25}{164}.}
+
+\otazka{K čemu je ve VTP číslo revize a proč může být nebezpečné?}{Při každé změně tabulky se zvýší o 1. Přepínač porovná příchozí číslo se svým a \pojem{vyšší vyhrává}: převezme celou tabulku i s číslem \zdroj{P25}{164}. Díky tomu mají všichni nejnovější verzi.
+
+Nebezpečí: do sítě se zapojí starší přepínač, na kterém si někdo zkoušel VLAN, a má proto vyšší revizi. Ostatní převezmou jeho tabulku a \pojem{VLAN celé sítě zmizí} \zdroj{W571}{}. Porty ve zmizelých VLAN přestanou fungovat. Obranou je dát přepínač před zapojením do režimu transparent \dopl.}
+
+\otazka{Jaký je rozdíl mezi 802.1Q, DTP a VTP?}{Všechny tři se týkají trunku, každý ale odpovídá na jinou otázku \zdroj{P25}{163--165}:
+\begin{itemize}
+  \item \pojem{DTP}: \emph{Bude tu trunk?} Vyjedná režim portu.
+  \item \pojem{802.1Q}: \emph{Do které VLAN patří tento rámec?} Přidává značku.
+  \item \pojem{VTP}: \emph{Jaké VLAN existují?} Předává jejich seznam.
+\end{itemize}
+Standardem je jen 802.1Q, DTP a VTP jsou protokoly Cisco.}
+
+\otazka{Jak spolu mohou komunikovat zařízení z různých VLAN?}{\pojem{Jen přes zařízení 3. vrstvy}, protože VLAN jsou samostatné sítě. Říká se tomu \emph{inter-VLAN routing}, směrování mezi VLAN \zdroj{P25}{164}. Platí to i tehdy, když jsou oba počítače ve stejném přepínači \zdroj{W21}{70}. Jsou tři možnosti \zdroj{P25}{164} \zdroj{L16}{1}:
+\begin{enumerate}
+  \item \pojem{Směrovač s access porty}: každá VLAN má na směrovači vlastní port. Pro deset VLAN by jich bylo deset.
+  \item \pojem{Router on a stick}: směrovač a přepínač spojuje jediný trunk.
+  \item \pojem{L3 přepínač}: směruje sám uvnitř sebe.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=1cm,
+  sw/.style={draw, thick, minimum width=2.7cm, minimum height=0.8cm, align=center},
+  pc/.style={draw, minimum width=1.6cm, minimum height=0.6cm, align=center}]
+  \node[sw] (r) at (2.6,3.1) {směrovač};
+  \node[sw] (s) at (2.6,1.4) {L2 přepínač};
+  \draw[line width=2pt, akcent] (r.south) -- node[right, text=black, align=left] {jeden trunk\\VLAN 10, 20, 30} (s.north);
+  \node[pc] (p1) at (0.7,0) {VLAN 10};
+  \node[pc] (p2) at (2.6,0) {VLAN 20};
+  \node[pc] (p3) at (4.5,0) {VLAN 30};
+  \foreach \i in {1,2,3} \draw (s.south) -- (p\i.north);
+  \node at (2.6,-0.75) {(a) router on a stick};
+  \node[sw, minimum height=1.5cm] (l) at (10.6,2.2) {L3 přepínač\\směruje uvnitř};
+  \node[pc] (q1) at (8.7,0) {VLAN 10};
+  \node[pc] (q2) at (10.6,0) {VLAN 20};
+  \node[pc] (q3) at (12.5,0) {VLAN 30};
+  \foreach \i in {1,2,3} \draw (l.south) -- (q\i.north);
+  \node at (10.6,-0.75) {(b) L3 přepínač};
+\end{tikzpicture}
+\caption{(a) Rámec z VLAN 10 do VLAN 20 jde trunkem nahoru a zase dolů. (b) Směruje se přímo v přepínači, žádná linka se nepřetěžuje. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak funguje router on a stick?}{Jeden fyzický port směrovače se rozdělí na \pojem{virtuální podrozhraní}, pro každou VLAN jedno \zdroj{W21}{71}. Rámec z VLAN 10 přijde se značkou 10 na podrozhraní pro VLAN 10. Směrovač podle IP adresy zjistí, že cíl je ve VLAN 20, a pošle ho stejným kabelem zpět se značkou 20.
+
+Podrozhraní má IP adresu, kterou mají počítače z dané VLAN nastavenou jako \pojem{výchozí bránu} \zdroj{W21}{72}. Název znamená \enquote{směrovač na tyči}: visí na jediném kabelu. Ten je zároveň úzké hrdlo, protože data jdou po něm dvakrát \dopl.}
+
+\otazka{Proč se dnes dává přednost L3 přepínači? Jaká má omezení?}{Směrování mezi VLAN \pojem{dělá hardwarově}, takže má menší zpoždění. Směrovač je softwarové zařízení, a proto má latenci vyšší \zdroj{P25}{164}. Provoz navíc nemusí ven po jednom kabelu a zase zpátky \dopl.
+
+Omezení podle vyučujícího: jen statické směrování a omezený počet sítí, u běžných modelů 32, u vyšších 64 i více. Většinou to nevadí \zdroj{P25}{164}, protože škola nebo firma tolik VLAN nemá. Statické směrování vysvětluje otázka 24. K internetu se dál používá směrovač \dopl.}

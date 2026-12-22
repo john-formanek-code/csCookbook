@@ -1,36 +1,54 @@
-% 1.5 Operační paměť a její sloty
+% Podotázka e: Operační paměť a její sloty
 \section{Operační paměť a její sloty}\label{sec:01-pamet}
 
-\otazka{Jak dělíme paměti?}{Dle různých kritérií: podle přístupu k buňkám, podle možnosti změny dat, podle technologie paměťové buňky, podle organizace paměti. Primárně je dělíme na ROM (Read Only Memory) a RWM (Read Write Memory) \zdroj{P07}{2}.}
+\otazka{Co je operační paměť a k čemu slouží?}{Drží \pojem{programy a data, se kterými počítač právě pracuje}. Disk by na to byl pomalý, proto se program při spuštění zkopíruje do RAM \zdroj{L7}{}.
 
-\otazka{Co musí splňovat operační paměť?}{„Aby bylo možné paměť použít jako paměť operační, musí umožňovat čtení i zápis (RWM).“ Častěji vidíme označení RAM (Random Access Memory). Po ztrátě napětí se veškeré informace v ní ztratí; je energeticky závislá, tzv.\ \textbf{volatilní} \zdroj{P07}{3}.}
+Musí umožňovat \pojem{čtení i zápis}, označuje se proto jako RWM (Read Write Memory). Je \pojem{volatilní}: po ztrátě napětí se všechny informace v ní ztratí \zdroj{P07}{3}.}
 
-\otazka{Co znamená RAM?}{Random Access Memory, paměť s přímým (libovolným) přístupem: přístup k libovolné části v konstantním čase bez ohledu na fyzické umístění. Překlad „s náhodným přístupem“ je zavádějící \zdroj{L5}{}. Přístup ke všem buňkám trvá stejnou dobu \zdroj{L3}{1}.}
+\otazka{Jaký je rozdíl mezi RAM a ROM?}{\begin{itemize}
+  \item \pojem{RAM}: jde z ní číst i do ní zapisovat, bez napájení data ztratí;
+  \item \pojem{ROM} (Read Only Memory): data jsou v ní trvale a je nevolatilní, tedy nezávislá na napájení \zdroj{P07}{2--3, 8}. V počítači je v takové paměti BIOS.
+\end{itemize}
+Název Random Access Memory znamená paměť s \pojem{přímým přístupem}: na kteroukoli adresu se dostane stejně rychle. Překlad „s náhodným přístupem“ je zavádějící, nic náhodného se v ní neděje \zdroj{L5}{}.}
 
-\otazka{K čemu počítač operační paměť používá?}{Pro ukládání dat procesů, se kterými právě pracuje, z důvodu její vysoké rychlosti a krátké přístupové doby \zdroj{L7}{}. Disk je pomalý, proto se program a data při spuštění zkopírují do RAM.}
+\otazka{Co je SRAM?}{\pojem{Statická paměť.} Buňku tvoří bistabilní klopný obvod, tedy obvod, který je vždy v jednom ze dvou stavů. Ten určuje, zda je uložena 1, nebo 0 \zdroj{P07}{4}.
 
-\otazka{Jaký je rozdíl mezi volatilní a nevolatilní pamětí?}{Volatilní: data jsou po ztrátě napájení ztracena (RAM). Nevolatilní: data zůstanou i po ztrátě napájení (ROM, flash) \zdroj{L3}{1}.}
+Na jeden bit je potřeba několik tranzistorů. Buňka je proto velká a drahá, ale rychlá, a používá se jako cache \zdroj{L3}{1}.}
 
-\otazka{Co je SRAM?}{Statická paměť: paměťová buňka je realizována jako bistabilní klopný obvod, tj.\ obvod, který se může nacházet vždy v jednom ze dvou stavů, které určují, zda je uložena 1 nebo 0 \zdroj{P07}{4}. Buňka má 4 až 6 tranzistorů, je rychlejší a dražší; použití jako cache \zdroj{L3}{1}.}
+\otazka{Co je DRAM?}{\pojem{Dynamická paměť.} Informace je uložená jako elektrický náboj na kondenzátoru. Náboj se ale samovolně vybíjí, a proto je nutný pravidelný \pojem{refresh}, tedy oživování buňky \zdroj{P07}{5}: data se přečtou a zapíšou zpět na stejné místo.
 
-\otazka{Co je DRAM?}{Dynamická paměť: informace je uložena pomocí elektrického náboje na kondenzátoru. Náboj má tendenci se vybíjet; aby nedošlo ke ztrátě informace, je nutno periodicky provádět tzv.\ refresh, tj.\ oživování paměťové buňky \zdroj{P07}{5}. Buňka = 1 tranzistor a 1 kondenzátor; refresh = přečtení dat a zápis na stejné místo; pomalejší, levnější, použití hlavně v operačních pamětech \zdroj{L3}{1}.}
-
-\otazka{Srovnej SRAM a DRAM.}{Jednotranzistorová buňka DRAM je jednodušší a menší. DRAM vyžaduje refresh. DRAM dosahuje vyšší hustoty buněk, SRAM umožňuje rychlejší přístup. DRAM má nižší cenu za bit \zdroj{P07}{7}. Proto je operační paměť z DRAM (velká, levná) a cache ze SRAM (malá, rychlá).}
+Buňka má jen jeden tranzistor a jeden kondenzátor. Je proto malá a levná, ale pomalejší, a používá se jako operační paměť \zdroj{L3}{1}.}
 
 \obr[0.50\textwidth]{01/dram-sram-bunka}{(a) Buňka DRAM: jeden tranzistor a kondenzátor. (b) Buňka SRAM: klopný obvod z několika tranzistorů.}{\zdroj{P07}{6}}
 
-\otazka{Co je SDRAM?}{Synchronní DRAM: operace se provádí synchronně s hodinovým signálem CLK, tím se snižuje čekací doba CPU a zvyšuje výkon \zdroj{L3}{1}. O adresaci a časování paměti se dříve staral severní můstek \zdroj{L1}{77}, dnes řadič v procesoru.}
+\otazka{Srovnej SRAM a DRAM. Proč se operační paměť nedělá z té rychlejší?}{Kvůli \pojem{ceně a velikosti}: gigabajty SRAM by byly neúnosně drahé. Stačí jí málo na cache.
 
-\otazka{Jak se v paměti vybírá adresa (RAS, CAS)?}{Paměť vypadá jako tabulka. Horní bity adresy vybírají řádek, spodní sloupec; nejprve se vybírá řádek, pak sloupec. Doba výběru řádku je RAS (Row Access Strobe), zpoždění sloupce CAS (Column Access Strobe) \zdroj{L1}{78}.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{SRAM} & \textbf{DRAM} \\
+\midrule
+buňka & klopný obvod, více tranzistorů & jeden tranzistor, jednodušší a menší \\
+refresh & nepotřebuje & vyžaduje \\
+hustota buněk & nižší & vyšší \\
+rychlost přístupu & vyšší & nižší \\
+cena za bit & vyšší & nižší \\
+použití & cache & operační paměť \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{P07}{7}\zdroj{L3}{1}}
 
-\otazka{Co je CAS latence?}{Doba mezi okamžikem, kdy paměťový řadič požádá modul o data na nějaké adrese, a okamžikem, kdy se tato data objeví na výstupních pinech modulu. Udává se v počtu hodinových cyklů, číslo je bezrozměrné \zdroj{P07}{23}. Menší CL při stejné frekvenci = rychlejší paměť.}
+\otazka{Proč má počítač tolik druhů paměti za sebou?}{Protože žádná paměť není \pojem{rychlá, velká a levná zároveň}. Proto jdou za sebou registry, cache, operační paměť a disk, od nejrychlejší a nejmenší po nejpomalejší a největší.
 
-\otazka{Jak se vyvíjely paměťové moduly?}{DIPP \(\rightarrow\) SIPP \(\rightarrow\) SIMM \(\rightarrow\) DIMM:
+Funguje to, protože programy používají stejná data opakovaně. Většinu požadavků tak vyřídí cache \dopl.}
+
+\otazka{Jak se vyvíjely paměťové moduly?}{\pojem{DIPP \(\rightarrow\) SIPP \(\rightarrow\) SIMM \(\rightarrow\) DIMM.} Každý krok odstranil slabinu předchozího:
 \begin{itemize}
-  \item \textbf{DIPP}: obyčejné čipy osazené přímo na desce v paticích, 256 Kb, šířka 1 až 4 bity \zdroj{P07}{11};
-  \item \textbf{SIPP}: 8 bitů, 30 drátových pinů na jednom okraji, počítače 80286 a 80386SX \zdroj{P07}{13}; piny se ohýbaly a lámaly \zdroj{P07}{14};
-  \item \textbf{SIMM}: jako SIPP, ale vylepšený konektor (kontakty); 30 pinů / 8 bitů a 72 pinů / 32 bitů \zdroj{P07}{15};
-  \item \textbf{DIMM}: nahradily SIMM s nástupem Pentia; samostatné kontakty na každé straně modulu, 64 bitů \zdroj{P07}{18}.
+  \item \pojem{DIPP}: jednotlivé čipy v paticích přímo na desce \zdroj{P07}{11}, každý se montoval zvlášť;
+  \item \pojem{SIPP}: čipy na společném modulu s drátovými vývody \zdroj{P07}{13}, ty se ale často ohýbaly a lámaly \zdroj{P07}{14};
+  \item \pojem{SIMM}: totéž s lepším konektorem, místo drátů má ploché kontakty; 30 pinů a 8 bitů, později 72 pinů a 32 bitů \zdroj{P07}{15};
+  \item \pojem{DIMM}: 64 bitů, nahradil SIMM s nástupem Pentia \zdroj{P07}{18} a používá se dodnes.
 \end{itemize}}
 
 \begin{figure}[!htbp]\centering
@@ -49,15 +67,15 @@
   \caption{Vývoj modulů: samostatný čip, modul s drátovými piny, moduly s plochými kontakty.}
 \end{figure}
 
-\otazka{Jaký je hlavní rozdíl mezi SIMM a DIMM?}{DIMM má samostatné elektrické kontakty na každé straně modulu; SIMM je 32bitový, DIMM 64bitový \zdroj{P07}{18}. Samostatné kontakty na obou stranách = dvojnásobná šířka sběrnice \zdroj{L2}{1}.}
+\otazka{Jaký je hlavní rozdíl mezi SIMM a DIMM?}{DIMM má \pojem{samostatné elektrické kontakty na každé straně} modulu, a díky tomu dvojnásobnou šířku: SIMM je 32bitový, DIMM 64bitový \zdroj{P07}{18}. Pomůcka: S jako single, D jako dual.
 
-\otazka{Kolik pinů mají moduly DIMM?}{SDR 168, DDR 184, DDR2 240, DDR3 240, DDR4 288, DDR5 288 \zdroj{P07}{19, 41, 45}. Na snímku 19 je u DDR4 překlep „284“.}
+Dvojnásobná šířka znamená, že za jeden přenos projde dvakrát víc dat.}
 
-\otazka{Co je SDR SDRAM?}{Single Data Rate: data na náběžné hraně hodinového signálu \zdroj{L3}{1}. PC66 (533 MB/s), PC100 (800 MB/s), PC133 (1066 MB/s), PC150 (1200 MB/s) \zdroj{P07}{20}; napájení 3,3 V (první 5 V) \zdroj{P07}{21}; CL1 až CL3; kapacita 16 až 512 MB \zdroj{P07}{22}.}
-
-\obr[0.36\textwidth]{01/sdr-modul}{Moduly SDRAM 256 MB, PC133, CL3; dva zářezy na hraně.}{\zdroj{P07}{24}}
-
-\otazka{Co je DDR SDRAM?}{Double Data Rate: přenáší data na obou hranách hodinového signálu, takže efektivní výkon je prakticky dvojnásobný bez zvýšení frekvence; DDR na 100 MHz ≈ SDR na 200 MHz. Napájení 2,5 V nebo 2,6 V \zdroj{P07}{25}. Moduly mají 184 pinů a zámek; nejsou kompatibilní s SDRAM (168 pinů) ani s DDR2 (240 pinů) \zdroj{P07}{27}.}
+\otazka{Co je SDRAM a jaký je rozdíl mezi SDR a DDR?}{\pojem{Synchronní DRAM} pracuje v rytmu hodinového signálu, takže řadič ví, kdy data přijdou, a méně se čeká \zdroj{L3}{1}.
+\begin{itemize}
+  \item \pojem{SDR} (Single Data Rate) přenáší data jednou za takt;
+  \item \pojem{DDR} (Double Data Rate) na obou hranách hodinového signálu, tedy dvakrát za takt. Výkon je prakticky dvojnásobný, i když se frekvence nezvýší \zdroj{P07}{25}.
+\end{itemize}}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.40\textwidth}\centering
@@ -66,29 +84,26 @@
   \begin{subfigure}[b]{0.40\textwidth}\centering
     \includegraphics[width=\linewidth]{01/ddr-moduly}\caption{moduly DDR \zdroj{P07}{28}}
   \end{subfigure}
-  \caption{(a) SDR přenese 1 signál za takt, DDR 2. (b) Moduly DDR (PC3200), nahoře s chladičem; jeden zářez.}
+  \caption{(a) SDR přenese 1 signál za takt, DDR 2. (b) Moduly DDR, nahoře s chladičem; jeden zářez.}
 \end{figure}
 
-\otazka{Co je DDR2?}{Rychlejší nástupce DDR: sběrnice je taktována na dvojnásobku rychlosti paměťové buňky, za jeden cyklus buňky se přenesou čtyři slova dat \zdroj{P07}{33}. Napětí 1,8 V, časování CL4 až CL7 \zdroj{P07}{34}. 240 pinů.}
+\otazka{Co se mění mezi generacemi DDR?}{\pojem{Roste rychlost a kapacita, klesá napětí}, a tím i spotřeba. Směr je důležitější než přesná čísla:
 
-\obr[0.36\textwidth]{01/ddr2-modul}{Modul DDR2 2 GB, PC2-5300 (= DDR2-667).}{\zdroj{P07}{36}}
-
-\otazka{Co je DDR3?}{Evoluční nástupce DDR2: vyšší rychlost (od 1066 MHz), napětí sníženo z 1,8 na 1,5 V \zdroj{P07}{37}; varianta DDR3L 1,35 V \zdroj{P07}{43}. 240 pinů, jiný zářez než DDR2.}
-
-\otazka{Co je DDR4?}{Nástupce DDR3: 288 pinů, začíná na CL15, modul 2133 MHz zpracuje až 17 GB/s, napětí 1,2 V (některé 1,05 V), o 40 \% menší spotřeba než DDR3 \zdroj{P07}{41}.}
-
-\otazka{Co je DDR5?}{Používá se od Intel Alder Lake a AMD Zen 4. Až 128 GB na modul (4× více než DDR4), rozhraní 64 bitů rozdělené na 2 × 32 bitů, 288 pinů, napětí 1,1 V, rychlost až 8400 Mbps \zdroj{P07}{45}.}
-
-\obr[0.32\textwidth]{01/ddr5-trident}{Moduly DDR5 s chladičem a RGB.}{\zdroj{P07}{46}}
-
-\otazka{Co se mění mezi generacemi DDR?}{Roste frekvence, klesá napětí \zdroj{P07}{43}:
-\begin{itemize}
-  \item DDR: 200--400 MHz, 2,5--2,6 V;
-  \item DDR2: 400--1066 MHz, 1,8 V;
-  \item DDR3: 800--2133 MHz, 1,5 V (DDR3L 1,35 V);
-  \item DDR4: 2133--4266 MHz, 1,2 V (1,05 V);
-  \item DDR5: 3200--8400 MHz, 1,1 V.
-\end{itemize}}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{generace} & \textbf{piny} & \textbf{frekvence} & \textbf{napětí} \\
+\midrule
+SDR & 168 & 66--150 MHz & 3,3 V \\
+DDR & 184 & 200--400 MHz & 2,5--2,6 V \\
+DDR2 & 240 & 400--1066 MHz & 1,8 V \\
+DDR3 & 240 & 800--2133 MHz & 1,5 V \\
+DDR4 & 288 & 2133--4266 MHz & 1,2 V \\
+DDR5 & 288 & 3200--8400 MHz & 1,1 V \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdroj{P07}{19--21, 41, 43, 45} Na snímku 19 je u DDR4 překlep „284“, snímek 41 uvádí správných 288. DDR5 má navíc 64bitové rozhraní rozdělené na 2 × 32 bitů \zdroj{P07}{45}.}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.22\textwidth}\centering
@@ -97,14 +112,40 @@
   \begin{subfigure}[b]{0.50\textwidth}\centering
     \includegraphics[width=\linewidth]{01/ddr-generace}\caption{rychlost generací \zdroj{P07}{44}}
   \end{subfigure}
-  \caption{(a) S každou generací roste rychlost a kapacita čipů a klesá napětí. (b) Nejvyšší rychlost: DDR2 800, DDR3 1866, DDR4 3200, DDR5 8400 MT/s.}
+  \caption{S každou generací roste rychlost a kapacita čipů.}
 \end{figure}
 
-\otazka{Jak se označují moduly?}{Podle čipů (DDR-400) a podle propustnosti modulu (PC3200): 400 × 8 B = 3200 MB/s \zdroj{L1}{79}. DDR4-2400 = PC4-19200: 2400 je frekvence (přenosy), 19200 MB/s propustnost \zdroj{L1}{80}. Násobí se 8, protože modul je 64bitový (8 bajtů).}
+\otazka{Jak DDR zrychluje, když samotné buňky zůstávají skoro stejně rychlé?}{Z buněk se najednou přečte \pojem{víc slov} a ta se pak rychle odešlou po sběrnici. Tomu se říká \pojem{prefetch} \dopl. U DDR2 se tak během jednoho cyklu buňky přenesou čtyři slova dat \zdroj{P07}{33}, u novějších generací ještě víc.}
 
-\otazka{Proč nejde do slotu zasunout jinou generaci paměti?}{Moduly mají zámek (zářez), který zaručuje správnou instalaci do slotu \zdroj{P07}{27}. Každá generace ho má jinde, protože mají jiné napětí a protokol.}
+\otazka{Proč nejde do slotu zasunout jinou generaci paměti?}{Brání tomu \pojem{zámek (zářez)}, který zaručuje správnou instalaci do slotu \zdroj{P07}{27}. Každá generace ho má jinde, i DDR2 a DDR3, které mají shodně 240 pinů. Je to ochrana, protože generace mají jiné napětí a jinak komunikují. Parametry každé generace určuje organizace JEDEC, která schvaluje standardy \zdroj{P07}{40}, a proto k sobě pasují moduly a desky různých výrobců.}
 
-\otazka{Co je RIMM?}{Rambus Inline Memory Module (RDRAM), výroba 2001--2003, 16/32 bitů, nepříliš rozšířené kvůli ceně; přenáší 2× za cyklus, až 1600 MHz. Vyžaduje podporující desku a chipset, nepoužité sloty se musí ukončit terminátorem \zdroj{P07}{29}.}
+\otazka{Co je CAS latence?}{Doba od okamžiku, kdy \pojem{řadič požádá modul o data}, do okamžiku, kdy se \pojem{objeví na jeho výstupu}. Udává se v počtu hodinových cyklů \zdroj{P07}{23}.
+
+Při stejné frekvenci je nižší CL lepší. Mezi různými frekvencemi se samotné číslo porovnat nedá: DDR5 s CL30 může čekat stejně dlouho jako DDR4 s CL16, protože má kratší takt.}
+
+\otazka{Co znamená DDR4-2400 a PC4-19200?}{Totéž, jen jinak vyjádřené: 2400 je rychlost (přenosy), 19200 \pojem{propustnost v MB/s} \zdroj{L1}{80}. Převod je krát 8, protože modul je 64bitový, tedy přenáší 8 bajtů najednou.}
+
+\otazka{Co je dual channel a kam patří dva moduly?}{Řadič komunikuje s pamětí \pojem{dvěma oddělenými sběrnicemi najednou}, takže je propustnost až dvojnásobná. U single channel obsluhuje všechny moduly přes jednu sdílenou \zdroj{L1}{80}.
+
+Kupují se proto dva stejné moduly a dají se do \pojem{dvou různých kanálů}, tedy obvykle ob jeden slot, přesně podle manuálu desky \dopl.}
+
+\otazka{Co se stane, když osadíš moduly s různou rychlostí?}{Moduly stejné generace obvykle poběží všechny \pojem{podle nejpomalejšího} \dopl. Každý modul má na sobě čip SPD se svými parametry \zdroj{L3}{1}. BIOS je přečte a nastaví hodnoty, které zvládnou všechny.}
+
+\otazka{Co je ECC a kde se používá?}{\pojem{Error Correction Code}: technologie, která umí chybu v paměti \pojem{zjistit a opravit}. Ke každému slovu se uloží několik bitů navíc a z nich se při čtení dopočítá, jestli a kde se bit změnil. Používá se zejména v serverech a průmyslových PC \zdroj{P07}{31}, protože běží nepřetržitě a chyba by se tam prodražila.
+
+Vyučující takové moduly označuje jako RDIMM (registered) \zdroj{P07}{31}. Přesně vzato jsou to dvě vlastnosti, které se v serverech potkávají \viz{sec:01-rozpory}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/ecc-vs-nonecc}\caption{ECC a non-ECC}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/rdimm-schema}\caption{schéma RDIMM}
+  \end{subfigure}
+  \caption{(a) ECC modul má 9 čipů, běžný 8; devátý nese kontrolní bity. (b) Na RDIMM jdou adresy a příkazy přes čip uprostřed. \textcolor{citace}{\zdroj{P07}{32}}}
+\end{figure}
+
+\otazka{Co je RIMM a proč se neprosadil?}{\pojem{Rambus Inline Memory Module}, konkurent DDR. Přenášel data také dvakrát za cyklus, ale nerozšířil se hlavně \pojem{kvůli ceně}. Navíc potřeboval podporující desku a do nepoužitých slotů se musel dát terminátor \zdroj{P07}{29}.}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.40\textwidth}\centering
@@ -116,19 +157,7 @@
   \caption{RIMM s kovovým krytem čipů a terminátor do volného slotu. \textcolor{citace}{\zdroj{P07}{30}}}
 \end{figure}
 
-\otazka{Co je ECC?}{Error Correction Code: moduly označované jako RDIMM (registered). Umožňuje zjistit a opravit chybu, používá několik bitů v každém slově navíc, zabraňuje náhodné změně bitu. Uplatňuje se zejména u serverů a průmyslových PC \zdroj{P07}{31}. RCD chip = Registered Clock Driver \zdroj{P07}{32}.}
-
-\begin{figure}[!htbp]\centering
-  \begin{subfigure}[b]{0.34\textwidth}\centering
-    \includegraphics[width=\linewidth]{01/ecc-vs-nonecc}\caption{ECC a non-ECC}
-  \end{subfigure}\hspace{2em}
-  \begin{subfigure}[b]{0.46\textwidth}\centering
-    \includegraphics[width=\linewidth]{01/rdimm-schema}\caption{schéma RDIMM}
-  \end{subfigure}
-  \caption{(a) ECC modul má 9 čipů, běžný 8; devátý nese kontrolní bity. (b) Na RDIMM jdou adresy a příkazy přes čip RCD uprostřed. \textcolor{citace}{\zdroj{P07}{32}}}
-\end{figure}
-
-\otazka{Co je SO-DIMM?}{Small Outline DIMM: zmenšené moduly DIMM pro notebooky, tiskárny, routery \zdroj{P07}{47}. Rozlišují se počtem pinů a polohou výřezu: 144 pinů SDR, 200 pinů DDR a DDR2, 204 pinů DDR3, 260 pinů DDR4, 262 pinů DDR5 \zdroj{P07}{49} (snímek u DDR4 chybně uvádí 256).}
+\otazka{Co je SO-DIMM?}{\pojem{Small Outline DIMM}: zmenšený modul pro notebooky, tiskárny a routery \zdroj{P07}{47}. Generace se i tady liší počtem pinů a polohou výřezu \zdroj{P07}{49}, takže nejdou zaměnit.}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.48\textwidth}\centering
@@ -137,9 +166,5 @@
   \begin{subfigure}[b]{0.28\textwidth}\centering
     \includegraphics[width=\linewidth]{01/sodimm-vyrezy.png}\caption{výřezy SO-DIMM \zdroj{P07}{50}}
   \end{subfigure}
-  \caption{(a) SO-DIMM je zhruba poloviční proti DIMM. (b) DDR, DDR2 a DDR3 SO-DIMM mají výřez jinde, nejdou zaměnit.}
+  \caption{(a) SO-DIMM je zhruba poloviční proti DIMM. (b) DDR, DDR2 a DDR3 SO-DIMM mají výřez jinde.}
 \end{figure}
-
-\otazka{Co je dual channel?}{Single-channel: řadič obsluhuje moduly přes jednu sdílenou sběrnici. Dual-channel: řadič komunikuje dvěma oddělenými paměťovými sběrnicemi najednou, což zvyšuje propustnost \zdroj{L1}{80}. RAM paměti pracují v páru \zdroj{L2}{1}, proto se kupují dva stejné moduly.}
-
-\otazka{Co je SPD a XMP?}{SPD (Serial Presence Detect): čip na modulu, na kterém je uložena konfigurace RAM \zdroj{L3}{1}; podle něj firmware paměť nastaví. XMP (Extreme Memory Profile): předem otestované profily Intelu pro provoz pamětí na vyšší rychlosti, zapínají se v BIOSu \zdroj{W8}{}.}

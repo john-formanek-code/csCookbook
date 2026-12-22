@@ -1,0 +1,251 @@
+% Otázka 25, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Šifrování, certifikáty a VPN}\label{sec:25-dopl1}
+
+\otazka{Proč TLS používá dva druhy šifrování, a ne jeden?}{Protože každý umí něco, co druhému chybí \zdroj{L19}{1}:
+\begin{itemize}
+  \item \pojem{symetrické}: obě strany mají stejný klíč. Je rychlé, ale klíč se nejdřív musí nějak dostat k oběma;
+  \item \pojem{asymetrické}: klíče jsou dva, soukromý a veřejný. Veřejný může znát každý, takže není co tajně předávat, ale je mnohem pomalejší.
+\end{itemize}
+TLS je proto \pojem{kombinuje}. Asymetrické použije jen na začátku, aby ověřilo server a domluvilo společný klíč. Samotná data pak šifruje symetricky \zdroj{W607}{}. Stejně pracuje i SSH a VPN \dopl.}
+
+\otazka{Jak se dvě strany domluví na tajném klíči, když je celou dobu někdo poslouchá?}{Klíč po síti vůbec nepošlou, \pojem{každá si ho spočítá sama}. Představ si to jako míchání barev \zdroj{W874}{}:
+\begin{enumerate}
+  \item Obě strany se veřejně domluví na společné barvě.
+  \item Každá do ní přimíchá svou tajnou barvu a směs pošle druhé.
+  \item Do přijaté směsi přidá znovu svou tajnou. Oběma vyjde stejná barva, protože na pořadí míchání nezáleží.
+\end{enumerate}
+Kdo poslouchá, vidí společnou barvu a obě směsi, ale rozmíchat je zpátky neumí. V počítači barvy nahrazují velká čísla a výpočet, který jde snadno jen jedním směrem. Postup se jmenuje \pojem{Diffie-Hellman}.
+
+Sám ale nepozná, s kým se domlouváš. Útočník uprostřed by se mohl domluvit s každou stranou zvlášť. Server proto svou zprávu podepíše klíčem z certifikátu \zdroj{W607}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,align=center,minimum height=0.9cm,minimum width=3.3cm},t/.style={n,fill=akcent!12}]
+  \node at (0,0.85) {prohlížeč}; \node at (11,0.85) {server};
+  \node[t] (a) at (0,0) {tajné číslo A}; \node[t] (b) at (11,0) {tajné číslo B};
+  \node[n] (z) at (5.5,0) {společný základ Z};
+  \draw[-{Latex[length=2mm]}] (z)--(a); \draw[-{Latex[length=2mm]}] (z)--(b);
+  \draw[-{Latex[length=2mm]}] (0,-1.05) -- node[above] {pošle směs Z + A} (11,-1.05);
+  \draw[-{Latex[length=2mm]}] (11,-1.75) -- node[above] {pošle směs Z + B} (0,-1.75);
+  \draw (a.south) -- (0,-1.05) (b.south) -- (11,-1.05);
+  \node[t] (x) at (0,-2.75) {klíč: Z + B + A}; \node[t] (y) at (11,-2.75) {klíč: Z + A + B};
+  \draw[-{Latex[length=2mm]}] (0,-1.75) -- (x); \draw (11,-1.05) -- (11,-1.75); \draw[-{Latex[length=2mm]}] (11,-1.75) -- (y);
+  \node[align=center] at (5.5,-2.75) {obě strany mají stejný klíč,\\posluchač zná jen Z, Z + A a Z + B};
+\end{tikzpicture}
+\caption{Domluva společného klíče. Znak + znamená smíchání, které nejde vrátit. Modře podbarvené po síti nikdy nejde. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč prohlížeč věří serveru, který nikdy předtím neviděl?}{Protože za něj ručí někdo, komu už věří. Podpisy tvoří \pojem{řetěz důvěry} \zdroj{W876}{}:
+\begin{itemize}
+  \item \pojem{kořenová autorita}: její certifikát je uložený předem v systému nebo prohlížeči;
+  \item \pojem{mezilehlá autorita}: podepsala ji kořenová a vydává certifikáty dál. Kořenový klíč díky tomu leží bezpečně odpojený od sítě;
+  \item \pojem{server}: jeho certifikát podepsala mezilehlá.
+\end{itemize}
+Než autorita certifikát vydá, ověří, že žadatel doménu opravdu ovládá. Musí třeba na web umístit určený soubor nebo přidat záznam do DNS \zdroj{W875}{}.
+
+Víc certifikát neslibuje. Znamená \pojem{„mluvíš s touto adresou“}, ne „majitel je poctivý“. Platný certifikát si pořídí i podvodník, ale jen pro vlastní adresu \dopl.}
+
+\otazka{Prohlížeč varuje před certifikátem. Jak poznáš, co se stalo?}{Podle \pojem{důvodu}, který varování uvádí. Prohlížeč kontroluje hlavně tři věci a každá selže z jiné příčiny \zdroj{W607}{}\zdrojo{W603}{odd.~4.3.4}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{varování} & \textbf{častá příčina} & \textbf{co s tím} \\
+\midrule
+platnost vypršela & správce ho zapomněl obnovit, nebo máš v počítači špatné datum & zkontrolovat hodiny, jinak počkat na opravu \\
+certifikát je pro jiné jméno & špatně nastavený web, nebo tě něco přesměrovalo jinam & zkontrolovat adresu a nepokračovat \\
+neznámá autorita & zařízení si ho vydalo samo, například domácí směrovač, nebo je mezi vámi útočník & pokračovat jen u vlastního zařízení \\
+\bottomrule
+\end{tabularx}
+\end{center}
+U cizího webu se varování neobchází nikdy, protože \pojem{chybu správce od útoku zvenku nerozeznáš} \dopl.}
+
+\otazka{Útočník si dnes uloží šifrovaný provoz a za rok ukradne klíč serveru. Přečte ho?}{\pojem{U dnešního TLS ne.} Klíč serveru slouží jen k podpisu, tedy k prokázání totožnosti. Data se šifrují jiným klíčem, který vznikl pro jediné spojení a potom ho obě strany smazaly \zdroj{W607}{}. Říká se tomu \pojem{dopředná utajenost}.
+
+Starší způsob ji neměl. Prohlížeč poslal společný klíč zašifrovaný veřejným klíčem serveru. Kdo později získal soukromý klíč, otevřel si s ním celou nahrávku \dopl.
+
+Stejný rozdíl je u Wi-Fi. Kdo zjistí heslo sítě WPA2, může rozšifrovat i provoz, který zachytil dřív. U WPA3 už ne \zdroj{W617}{}.}
+
+\otazka{Co o tobě uvidí majitel Wi-Fi a co provozovatel VPN?}{Záleží na tom, \pojem{kde šifrování končí}. U HTTPS končí až na webovém serveru, u VPN už u jejího provozovatele \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{jak se připojíš} & \textbf{majitel Wi-Fi a poskytovatel internetu} & \textbf{provozovatel VPN} \\
+\midrule
+HTTP & všechno, i vyplněné údaje & nic \\
+HTTPS & jen který web navštěvuješ & nic \\
+HTTP přes VPN & jen že používáš VPN & všechno, i vyplněné údaje \\
+HTTPS přes VPN & jen že používáš VPN & jen který web navštěvuješ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Název webu prozradí například dotaz na DNS \zdroj{L8}{80}. VPN tedy HTTPS nenahrazuje, jen \pojem{přesune důvěru} od majitele Wi-Fi k provozovateli VPN. Web sám tě pozná vždycky, jakmile se na něm přihlásíš.}
+
+\otazka{Po připojení k firemní VPN se zpomalil internet. Je to závada?}{\pojem{Většinou ne, firma to tak chce.} Do tunelu jde všechno, i běžné prohlížení. Data putují nejdřív do firmy a teprve odtud na internet, takže cesta je delší a všichni se dělí o firemní linku \dopl.
+
+Firma tím získá kontrolu. Provoz projde jejím firewallem a z napadeného domácího počítače se útočník hůř dostane do vnitřní sítě \zdroj{W881}{}.
+
+Druhá možnost je \pojem{split tunneling}, rozdělený tunel: do VPN jde jen provoz pro firmu, zbytek rovnou na internet. Je rychlejší a šetří firemní linku. Počítač je ale najednou ve dvou sítích a na jednu z nich firma nevidí, proto se to z bezpečnostních důvodů nedoporučuje \zdroj{W881}{}.}
+
+\section{Útoky, které zneužívají důvěru}\label{sec:25-dopl2}
+
+\otazka{K čemu je útočníkovi podvržená zdrojová adresa, když mu pak nepřijde odpověď?}{Právě o to mu jde: \pojem{odpověď dostane oběť}. Útočník pošle malý dotaz cizímu serveru, třeba DNS, a jako odesílatele uvede adresu oběti. Server v dobré víře pošle oběti mnohem větší odpověď. Z tisíců dotazů je zahlcená linka a útočník není vidět. Říká se tomu \pojem{zesilující útok} \zdroj{W616}{}.
+
+Zneužívá se k tomu UDP, protože nenavazuje spojení. U TCP by server nejdřív čekal na potvrzení a od oběti by nepřišlo \dopl.
+
+Nejlíp se to zastaví u zdroje. Poskytovatel pustí ze sítě zákazníka jen pakety, \pojem{jejichž zdrojová adresa do té sítě patří} \zdroj{W604}{}. Oběť sama mnoho nezmůže, protože jí píšou skutečné servery.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,align=center,minimum height=0.95cm,minimum width=2.6cm}]
+  \node[n,draw=akcent,thick] (u) at (0,0) {útočník}; \node[n] (s) at (6,0) {cizí server\\třeba DNS}; \node[n,fill=akcent!12] (o) at (12,0) {oběť};
+  \draw[-{Latex[length=2mm]}] (u) -- node[above] {malý dotaz} node[below] {odesílatel: oběť} (s);
+  \draw[-{Latex[length=3mm]},line width=3pt,akcent] (s) -- node[above=2pt,black] {velká odpověď} (o);
+\end{tikzpicture}
+\caption{Zesilující útok: server odpoví tomu, kdo je v paketu napsaný jako odesílatel. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak přepínač pozná, že adresu nabízí falešný server DHCP?}{Podle \pojem{portu, ze kterého nabídka přišla}. Správce označí jako důvěryhodný jen port vedoucí k pravému serveru. Odpovědi serveru DHCP z ostatních portů přepínač zahodí \zdroj{W611}{}. Tato funkce se jmenuje DHCP snooping.
+
+Bez ní vyhrává ten, kdo odpoví dřív. Počítač se ptá broadcastem, tedy všech, a pravost serveru ověřit neumí. Nemusí jít ani o útok: stačí, když někdo do zásuvky zapojí domácí směrovač a ten začne rozdávat vlastní adresy \dopl.
+
+Přepínač si při tom zapisuje, který port dostal jakou adresu. Stejný seznam pak využije \pojem{kontrola ARP}, která podle něj odhalí podvržené odpovědi ARP \zdroj{L8}{78}.}
+
+\otazka{Proč může přijít e-mail z adresy ředitele, i když ho ředitel neposlal?}{Protože poštovní protokol odesílatele původně \pojem{vůbec neověřoval}. Odesílající počítač si může napsat jakoukoli adresu, podobně jako na papírovou obálku \zdroj{W877}{}.
+
+Dnes se ověření přidává přes DNS, protože záznamy domény smí měnit jen její majitel:
+\begin{itemize}
+  \item zveřejní seznam serverů, které smí posílat jeho poštu (SPF) \zdroj{W877}{};
+  \item zveřejní klíč, kterým příjemce zkontroluje digitální podpis zprávy (DKIM) \zdroj{W878}{};
+  \item určí, co má příjemce udělat se zprávou, která neprojde (DMARC) \zdroj{W883}{}.
+\end{itemize}
+Nezabere to, když podvodník použije podobnou doménu nebo když ředitelův účet opravdu ovládl. Neobvyklou žádost, hlavně o peníze, proto ověř jinou cestou, třeba telefonem \dopl.}
+
+\otazka{Jak může obyčejný formulář na webu vydat celou databázi?}{Když aplikace vloží text z formuláře \pojem{přímo do příkazu pro databázi}. Kdo místo jména napíše kousek příkazu SQL, změní tím jeho smysl a databáze poslechne \zdroj{W21}{171}. Útok se jmenuje SQL injection.
+
+Příčina je obecná: v jednom textu databáze nepozná, \pojem{co je příkaz a co jen data}. Oprava proto patří do programu, který je musí posílat odděleně \zdroj{W620}{}.
+
+Síťový firewall nepomůže, protože útok přijde povoleným portem jako běžný formulář. Část zachytí webový aplikační firewall (WAF), který čte obsah požadavků. Škodu zmenší i to, když má aplikace v databázi jen nutná práva \dopl.}
+
+\otazka{Proč správce schválně vystaví server, který k ničemu neslouží?}{Jako návnadu, říká se jí \pojem{honeypot} \zdroj{L41}{}. Nikdo nemá důvod se k ní připojovat, takže \pojem{každé připojení je podezřelé}. To je její výhoda proti IDS: skoro žádné falešné poplachy.
+
+Správce z ní zjistí, odkud a jak se útočí, a adresu může zablokovat pro celou síť \zdroj{L41}{}. Pomáhá i uvnitř: když se k ní připojí počítač z účtárny, je nejspíš napadený \dopl.
+
+Návnada musí být od zbytku sítě oddělená. Jinak ji útočník ovládne a bude z ní pokračovat dál \dopl.}
+
+\section{Wi-Fi v praxi}\label{sec:25-dopl3}
+
+\otazka{Pomůže skrýt název Wi-Fi nebo povolit jen vybrané adresy MAC?}{\pojem{Skoro ne}, protože oba údaje prozrazují zařízení, která se připojit smějí. Útočník chvíli poslouchá, název sítě zachytí a povolenou adresu MAC si nastaví u sebe \zdroj{W21}{168}.
+
+Zašifrovat adresu MAC nejde. Podle ní zařízení poznají, komu rámec patří, a musí si ji přečíst dřív, než ho rozšifrují \dopl.
+
+Obojí tedy zastaví jen náhodného souseda a přidá práci tobě u každé návštěvy. Skutečnou ochranou je \pojem{šifrování WPA2 nebo WPA3 s dlouhým heslem} \dopl.}
+
+\otazka{Proč jde osmimístný PIN u WPS uhodnout za pár hodin?}{Protože přístupový bod \pojem{prozradí, že je správně už první polovina} \zdroj{W613}{}. Z jednoho velkého hádání jsou tak dvě malá:
+\begin{itemize}
+  \item první čtyři číslice: 10\,000 možností;
+  \item z dalších čtyř jen tři, protože poslední je kontrolní: 1000 možností.
+\end{itemize}
+Dohromady nejvýš \textbf{11\,000 pokusů} místo sta milionů. Když jeden trvá 3 sekundy, je to asi 9 hodin \zdroj{L8}{65}.
+
+WPS mělo ušetřit psaní hesla. Kdo zná PIN, heslo sítě od něj dostane, takže nepomůže ani velmi dlouhé. WPS proto \pojem{ve směrovači vypni}.
+
+Platí to obecně: systém nemá napovídat, která část tajemství sedí. Proto i přihlašovací stránka píše „špatné jméno nebo heslo“ a neřekne, co z toho \dopl.}
+
+\otazka{Kavárna má Wi-Fi s heslem napsaným na tabuli. Chrání tě to?}{\pojem{Skoro ne}, protože heslo zná i útočník. U WPA2 s ním může rozšifrovat provoz ostatních, který zachytil \zdroj{W617}{}. Nebo spustí vlastní přístupový bod se stejným názvem i heslem.
+
+Většinu dnes zachrání HTTPS, protože obsah je šifrovaný až na web, ať je Wi-Fi jakákoli. Pozor ale na \pojem{přihlašovací stránku sítě}. Když chce heslo k e-mailu, je to podvod: falešné sítě tak hesla sbírají \zdroj{W621}{}.
+
+Ve Windows zvol pro cizí síť profil \pojem{veřejná síť}. Firewall v něm má přísnější nastavení \zdroj{W608}{}, takže tvoje sdílené složky ostatní hosté neuvidí \dopl.}
+
+\section{Firewall a návrh sítě}\label{sec:25-dopl4}
+
+\otazka{Proč patří standardní ACL blízko cíle a rozšířený blízko zdroje?}{Protože \pojem{standardní ACL nezná cíl}, rozhoduje jen podle odesílatele. U zdroje by počítači zakázal všechno, i internet. Teprve u cíle zákaz znamená „sem nesmíš“ \zdroj{W610}{}.
+
+Rozšířený zná zdroj, cíl i port, takže řekne přesně, co zakazuje. Může stát \pojem{hned u zdroje} a zakázaný provoz pak zbytečně nezatíží síť \zdrojo{W19}{ot.~25, s.~3--4}.
+
+Příklad: počítač 192.168.10.50 nesmí do účtárny, ale jinam ano. Standardní seznam se přiřadí na rozhraní směrovače k účtárně, ve směru ven. Řádek \texttt{permit any} je nutný, jinak by se do účtárny nedostal nikdo \zdrojo{W19}{ot.~25, s.~4}.}
+
+\begin{verbatim}
+access-list 25 deny host 192.168.10.50
+access-list 25 permit any
+interface GigabitEthernet0/1
+ ip access-group 25 out
+\end{verbatim}
+
+\otazka{Jak může stavový firewall hlídat UDP, když UDP žádné spojení nenavazuje?}{Spojení si \pojem{domyslí}. Zapíše si adresy a porty odchozího paketu a dovnitř pustí jen odpověď se stejnými, prohozenými údaji \zdrojo{W19}{ot.~25, s.~6}. Odpověď DNS tak projde, jen když se na ni někdo zevnitř ptal.
+
+Konec ale nepozná, protože UDP žádný nemá. Záznam proto smaže \pojem{po uplynutí časového limitu} \zdrojo{W599}{odd.~2.1.2}.
+
+V praxi to může vysvětlit hovor přes internet nebo VPN, která po chvíli ticha přestane přijímat: záznam zmizel a příchozí pakety se zahazují. Programy se tomu brání tím, že občas pošlou krátkou zprávu jen pro udržení \dopl.}
+
+\otazka{Ve Windows Firewallu jsi port 80 povolil, ale jiné pravidlo ho zakazuje. Co platí?}{\pojem{Zákaz}, ať je v seznamu kdekoli. Windows pravidla neprocházejí shora. Výslovný zákaz má přednost před povolením a pořadí nastavit nejde \zdroj{W608}{}. V ACL na směrovači by naopak rozhodlo to pravidlo, které je výš.
+
+Když aplikace přes povolení nefunguje, nehledej pořadí, ale \pojem{zapomenutý zákaz}. Často vznikne sám: program se poprvé zeptá na přístup k síti, uživatel okno zavře nebo nemá práva správce a Windows vytvoří pravidlo, které program blokuje \zdroj{W608}{}. Pomůže ho najít mezi příchozími pravidly a smazat \dopl.}
+
+\otazka{Web v DMZ potřebuje databázi z vnitřní sítě. Jak ho k ní pustíš, aby DMZ neztratila smysl?}{Povolíš \pojem{jediné spojení}: z adresy webového serveru na adresu databáze a její port. Ostatní provoz z DMZ dovnitř zůstane zakázaný. Uhlídat to jde, protože i mezi DMZ a vnitřní sítí stojí firewall \zdrojo{W599}{odd.~3.1}.
+
+Kdo web ovládne, dostane se pořád k databázi, ale ne k počítačům zaměstnanců. Riziko se dá zmenšit ještě víc \dopl:
+\begin{itemize}
+  \item účet webu v databázi smí jen to, co stránka potřebuje, například číst zboží, ale ne mzdy;
+  \item databáze stojí ve vlastní síti, oddělené od kanceláří;
+  \item nebo má web v DMZ jen kopii veřejných dat, kterou mu posílá vnitřní server. Spojení pak začíná uvnitř a z DMZ dovnitř nevede žádné.
+\end{itemize}}
+
+\otazka{Proč se napadený počítač ozývá útočníkovi sám, a ne naopak?}{Protože \pojem{zvenku dovnitř ho firewall nebo NAT nepustí}, ale zevnitř ven smí obvykle každý. Malware se proto sám připojí k řídicímu serveru a v odpovědi dostane příkazy. Stavovému firewallu to připadá jako běžné prohlížení webu \dopl.
+
+Proto se vyplatí hlídat i odchozí směr \zdroj{W21}{178}:
+\begin{itemize}
+  \item povolit ven jen potřebné. Běžný počítač nemá důvod posílat poštu přímo cizím serverům. Když to zkouší, nejspíš rozesílá spam;
+  \item všímat si pravidelných spojení na neznámou adresu, třeba každých deset minut i v noci.
+\end{itemize}
+Stejný princip používají i užitečné programy. Vzdálená podpora funguje bez nastavování firewallu, protože se \pojem{obě strany připojí ven} na společný server \dopl.}
+
+\otazka{Proč už nestačí síť jako hrad s příkopem?}{Protože \pojem{kdo překoná příkop, chodí po hradě volně}. Klasická síť věří všemu, co je uvnitř, takže útočník z jednoho napadeného notebooku pokračuje na další počítače \zdroj{W879}{}. Navíc není jasné, kde vnitřek končí: lidé pracují z domova a služby běží v cloudu.
+
+Odpovědí je \pojem{zero trust}, česky nulová důvěra: umístění v síti samo o sobě neznamená důvěru \zdroj{W879}{}.
+\begin{itemize}
+  \item Každý přístup se ověřuje zvlášť, i z kanceláře.
+  \item Povolí se jen konkrétní služba, ne celá síť.
+  \item Posuzuje se i zařízení, například zda je aktualizované.
+\end{itemize}
+Rozdíl je vidět u práce z domova. Obyčejná VPN pustí účetní do firemní sítě, zero trust jen do účetního programu. Firewall se tím neruší, firmy obojí kombinují \dopl.}
+
+\section{Dohled: IDS, záznamy a ochrana počítačů}\label{sec:25-dopl5}
+
+\otazka{Připojíš IDS do volného portu přepínače a skoro nic nehlásí. Proč?}{Protože \pojem{přepínač posílá rámce jen příjemci}. Do portu s IDS dorazí jen broadcast, cizí provoz ne. Kopii ostatního provozu dostane dvěma způsoby \zdrojo{W600}{odd.~4.2.2}:
+\begin{itemize}
+  \item \pojem{zrcadlený port}: přepínač na něj kopíruje, co prochází ostatními. Stačí ho nastavit, ale při velkém zatížení část provozu v kopii chybí;
+  \item \pojem{odbočka} (TAP): zařízení vložené do kabelu. Kopíruje všechno, ale musí se koupit a při montáži se linka přeruší.
+\end{itemize}
+Záleží i na místě. Před firewallem hlásí IDS každý pokus z internetu, za firewallem jen to, co opravdu prošlo. S druhým se pracuje líp \dopl.}
+
+\otazka{IDS odhalí 99 \% útoků a splete se jen u 1 \% běžných událostí. Jak velkou šanci má hlášení, že je pravé?}{\pojem{Jen asi 1 \%}, protože běžných událostí je mnohonásobně víc než útoků. Příklad: milion událostí denně, z toho 100 útoků.
+\begin{itemize}
+  \item pravá hlášení: 100 × 0,99 = \textbf{99};
+  \item falešné poplachy: 999\,900 × 0,01 = \textbf{9999}.
+\end{itemize}
+Útok je tedy 99 z 10\,098 hlášení. Víc proto pomůže \pojem{snížit počet omylů} než najít ještě poslední útok: při chybě 0,01 \% by falešných poplachů bylo jen 100 a pravé by bylo každé druhé hlášení.
+
+Stejná úvaha platí pro antivir, filtr spamu i lékařský test: u vzácné věci je i přesný test často na omylu \dopl.}
+
+\otazka{Proč je riskantní nechat IPS automaticky blokovat celé IP adresy?}{Protože \pojem{adresa není jeden člověk}:
+\begin{itemize}
+  \item Za jednou veřejnou adresou může být díky NAT celá škola. Jeden zavirovaný počítač pak odřízne všechny \dopl.
+  \item Adresu jde podvrhnout. Útočník pošle útok jménem tvého dodavatele a tvoje vlastní ochrana nevinného odpojí \zdroj{W604}{}.
+\end{itemize}
+Ochrana se tak dá zneužít k tomu, před čím má chránit: k \pojem{nedostupnosti}. Rozumnější je zahodit jen škodlivý paket nebo ukončit jedno spojení, celou adresu blokovat jen na krátkou dobu a důležité adresy mít na seznamu výjimek \dopl.}
+
+\otazka{Proč se záznamy ze všech zařízení posílají na jeden server?}{Protože \pojem{útočník na napadeném počítači záznamy smaže nebo změní}, ale na jejich kopii jinde nedosáhne \zdroj{W880}{}.
+
+Druhý důvod je souvislost. Firewall vidí spojení z ciziny, server pět špatných hesel a pak jedno správné, souborový server velké kopírování. Každá událost zvlášť je nenápadná, \pojem{teprve vedle sebe ukážou útok}. Systém, který záznamy sbírá a souvislosti hledá, se jmenuje SIEM \zdroj{W880}{}.
+
+Podmínkou je, aby měla všechna zařízení stejný čas, obvykle ze serveru NTP. Jinak nezjistíš, co se stalo dřív \zdroj{W880}{}.}
+
+\otazka{Antivir nic nenašel, a přesto byl počítač napadený. Jak je to možné?}{Útočník \pojem{nemusí použít žádný virus}. Přihlásí se ukradeným heslem a pracuje s nástroji, které ve Windows už jsou. Antivir pak nemá jaký soubor označit \dopl.
+
+Proto se používá ochrana, která sleduje \pojem{chování} a pamatuje si ho. Říká se jí EDR (Endpoint Detection and Response). Průběžně ukládá, které programy běžely, kam se připojovaly a kdo se přihlásil \zdroj{W882}{}. Podezřelé je třeba to, když Word spustí příkazový řádek a ten něco stahuje z internetu.
+
+Díky záznamu se jde vrátit k začátku útoku a zjistit, kudy přišel. Napadený počítač potom správce na dálku odpojí od sítě \zdroj{W882}{}. Běžné viry dál zastavuje antivir, EDR ho doplňuje \dopl.}

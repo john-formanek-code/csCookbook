@@ -1,0 +1,172 @@
+% Otázka 19, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Jiné způsoby, jak se o médium podělit}\label{sec:19-dopl1}
+
+\otazka{Co je multiplex a jak dělí médium FDMA, TDMA a CDMA?}{Multiplex je způsob, jak po jednom médiu vést \pojem{víc přenosů vedle sebe} bez kolizí. Médium se předem rozdělí \zdroj{L34}{62}\zdroj{L8}{19}:
+\begin{itemize}
+  \item \pojem{FDMA} podle frekvence: každý má svůj kanál po celou dobu. Příklad: rozhlasové stanice, kanály Wi-Fi.
+  \item \pojem{TDMA} podle času: každý má celé pásmo, ale jen ve svém pravidelném časovém úseku. Každý ví, kdy na něj přijde řada.
+  \item \pojem{CDMA} podle kódu: všichni vysílají současně, každý s jiným kódem, a cizí vysílání pro příjemce vypadá jako šum. Je to jako dvojice lidí, kteří v jedné místnosti mluví každá jiným jazykem \dopl.
+\end{itemize}
+Pevné rozdělení se vyplatí u stálého toku, třeba u hovoru. Počítače ale vysílají nárazově a přidělená část média by většinu času ležela ladem \zdroj{W493}{}. Proto sítě LAN médium přidělují podle okamžité potřeby a potřebují přístupovou metodu.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \s/\t in {0/FDMA,5/TDMA,10/CDMA} {
+    \begin{scope}[xshift=\s cm]
+      \draw[-{Latex[length=2mm]}] (0,0) -- (3.4,0) node[below left] {čas};
+      \draw[-{Latex[length=2mm]}] (0,0) -- (0,2.3) node[right] {frekvence};
+      \node at (1.55,2.65) {\t};
+    \end{scope}}
+  \foreach \i/\n/\c in {0/A/8,1/B/22,2/C/38} {\draw[fill=akcent!\c] (0.05,0.05+\i*0.62) rectangle (3.0,0.05+\i*0.62+0.56) node[midway] {\n};}
+  \begin{scope}[xshift=5cm]
+  \foreach \i/\n/\c in {0/A/8,1/B/22,2/C/38,3/A/8,4/B/22,5/C/38} {\draw[fill=akcent!\c] (0.05+\i*0.49,0.05) rectangle (0.05+\i*0.49+0.45,1.85) node[midway] {\n};}
+  \end{scope}
+  \begin{scope}[xshift=10cm]
+  \draw[fill=akcent!15] (0.05,0.05) rectangle (3.0,1.85);
+  \node[align=center] at (1.52,0.95) {A + B + C\\současně,\\různé kódy};
+  \end{scope}
+\end{tikzpicture}
+\caption{Tři pevná rozdělení média mezi stanice A, B a C. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi centralizovanou a distribuovanou metodou?}{Liší se tím, \pojem{kdo rozhoduje} o právu vysílat \zdrojo{W19}{ot.~19, s.~1--2}.
+\begin{itemize}
+  \item \pojem{Centralizovaná}: přiděluje ho hlavní zařízení. Je to přehledné a obvykle deterministické, ale když vypadne, stojí celá síť.
+  \item \pojem{Distribuovaná}: stanice jsou rovnocenné a každá se řídí sama. Patří sem ALOHA, CSMA i token.
+\end{itemize}
+Příkladem centralizované je výzva (polling): řídicí stanice se postupně ptá ostatních a vysílá jen ta, která byla právě vyzvaná \dopl.}
+
+\otazka{K čemu je princip metody ALOHA dobrý dnes?}{Samotná síť už neběží, ale \pojem{náhodný přístup} se používá dál \zdroj{W493}{}. Uplatní se tam, kde stanice pošle jen krátkou zprávu a nemá smysl jí kanál předem přidělovat:
+\begin{itemize}
+  \item mobilní telefon žádá síť o spojení (taktovaná ALOHA);
+  \item satelitní sítě s malým provozem;
+  \item bezkontaktní čipy RFID, když jich čtečka vidí víc najednou.
+\end{itemize}
+Společné mají to, že zařízení předem neví, kdo další chce vysílat, a domlouvat pořadí by trvalo déle než zpráva sama.}
+
+\section{Ethernet a CSMA/CD v praxi}\label{sec:19-dopl2}
+
+\otazka{Kolik kolizních domén má síť, kde je k přepínači připojeno pět počítačů a jeden hub se čtyřmi počítači?}{\pojem{Šest}. Každý použitý port přepínače je jedna kolizní doména \zdroj{W21}{53}:
+\begin{itemize}
+  \item 5 portů s jednotlivými počítači je 5 domén, v plném duplexu bez kolizí;
+  \item 1 port s hubem je 1 doména, kde se o médium dělí čtyři počítače a port přepínače.
+\end{itemize}
+Broadcast doména je naopak jediná, protože přepínač broadcast nezastaví a pošle ho na všechny porty \zdroj{W21}{54}.}
+
+\otazka{Proč se CSMA/CD nehodí pro vysoké rychlosti?}{Protože rychlejší stanice odvysílá stejný rámec \pojem{za kratší dobu}, ale signál po kabelu rychleji neběží. Zpráva o kolizi se k ní pak nestihne vrátit, dokud ještě vysílá, a kolizi by nepoznala. Jsou jen tři východiska \zdroj{W21}{60--62}:
+\begin{itemize}
+  \item \pojem{zkrátit síť}, aby se signál vrátil včas. Tak to udělal stomegabitový Ethernet;
+  \item \pojem{prodloužit rámec}. To znamená vysílat zbytečná data navíc;
+  \item \pojem{kolizím se úplně vyhnout}: mít plný duplex a přepínač místo hubu. Tak to funguje dnes a nejrychlejší verze už CSMA/CD vůbec nemají.
+\end{itemize}}
+
+\otazka{Je síť s přepínači ještě Ethernet, když nepoužívá CSMA/CD?}{\pojem{Ano}. Ethernet dnes určuje hlavně formát rámce, adresy MAC a fyzické rozhraní, ne přístupová metoda \dopl. Zachoval se i nejkratší dovolený rámec \zdroj{W21}{60--61}, takže starší a novější zařízení můžou být v jedné síti.
+
+Právě proto Ethernet přežil: způsob přístupu k médiu se vyměnil, ale programy ani adresy se měnit nemusely \dopl.}
+
+\otazka{Ping funguje, ale kopírování velkého souboru je velmi pomalé a na portu přibývají kolize. Co je špatně?}{Nejspíš \pojem{neshoda duplexu}: jedna strana má plný, druhá poloviční \zdroj{W506}{}\zdroj{W21}{54}.
+\begin{enumerate}
+  \item Vzniká, když se na jedné straně nastaví plný duplex ručně a druhá má automatiku. Ta se nedomluví a z opatrnosti zvolí poloviční.
+  \item Strana s plným duplexem vysílá kdykoli. Druhá to bere jako kolizi, přestane a opakuje.
+  \item Ping posílá málo dat, takže ke střetu skoro nedojde.
+\end{enumerate}
+Oprava: na obou stranách nastav \pojem{automatické vyjednávání}, nebo na obou stejnou pevnou hodnotu. Pak ověř, že kolize přestaly přibývat. Ve správně zapojené síti s přepínačem totiž žádné být nemají, takže kolize tam vždy ukazuje na závadu.}
+
+\section{Wi-Fi: jak se předchází kolizím}\label{sec:19-dopl3}
+
+\otazka{Jak probíhá vysílání podle CSMA/CA?}{\pojem{Poslouchej, počkej náhodnou dobu, vyšli a čekej na potvrzení} \zdroj{W501}{}\zdroj{W508}{}:
+\begin{enumerate}
+  \item Stanice poslouchá, zda je kanál volný.
+  \item Když je volný, vylosuje si náhodné čekání.
+  \item Odpočítává ho, jen dokud je volno. Když začne vysílat někdo jiný, odpočet zastaví a potom pokračuje \dopl.
+  \item Na nule vyšle celý rámec.
+  \item Příjemce ho potvrdí krátkým rámcem \pojem{ACK}.
+  \item Bez potvrzení stanice losuje znovu z dvojnásobného rozsahu.
+\end{enumerate}
+Losování předem má jasný důvod: nejvíc kolizí hrozí těsně po uvolnění kanálu, kdy čeká víc stanic najednou.}
+
+\otazka{Co je problém skrytého uzlu?}{Dvě stanice \pojem{slyší přístupový bod (AP), ale neslyší sebe navzájem} \zdroj{W21}{156}\zdroj{W502}{}. Obě si myslí, že je kanál volný, a jejich signály se srazí u přístupového bodu.
+
+Příčinou je vzdálenost nebo překážka, třeba zeď. Typicky vadí ve venkovních sítích, kde klienti míří směrovou anténou jen na společný vysílač \zdroj{L33}{38}. Projevuje se to tak, že signál je silný, ale přenos je pomalý a zasekává se \zdroj{L33}{39}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,fill=white,minimum width=1.7cm,minimum height=0.6cm}]
+  \draw[dashed,akcent,thick] (-3,0) circle (3.5 and 1.35);
+  \draw[dashed,tonpozor,thick] (3,0) circle (3.5 and 1.35);
+  \node[n] (a) at (-3.6,0) {notebook A}; \node[n,fill=akcent!12] (p) at (0,0) {AP}; \node[n] (b) at (3.6,0) {notebook B};
+  \draw[-{Latex[length=2mm]}] (a)--(p); \draw[-{Latex[length=2mm]}] (b)--(p);
+  \node at (-3.6,1.65) {dosah A}; \node at (3.6,1.65) {dosah B};
+  \draw[-{Latex[length=1.6mm]}] (0,-1.3) node[below] {tady se signály srazí} -- (p);
+\end{tikzpicture}
+\caption{Skrytý uzel: A nedosáhne k B a naopak, přístupový bod (AP) slyší oba. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak funguje RTS/CTS?}{Stanice si kanál před odesláním dat \pojem{zamluví} \zdroj{W21}{155--156}\zdroj{L33}{38}:
+\begin{enumerate}
+  \item Stanice pošle krátkou žádost \pojem{RTS} (Request to Send). Je v ní i doba, po kterou bude vysílat.
+  \item Přístupový bod odpoví \pojem{CTS} (Clear to Send), tedy povolením.
+  \item Stanice pošle data.
+  \item Přístupový bod je potvrdí rámcem ACK.
+\end{enumerate}
+Ostatní stanice, které zaslechly RTS nebo CTS, po uvedenou dobu mlčí.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \x/\n in {0/stanice A,4.6/přístupový bod,9.2/{stanice B (skrytá)}} {
+    \node[draw,fill=akcent!12,minimum height=0.55cm] at (\x,0) {\n}; \draw[citace] (\x,-0.28) -- (\x,-3.9);}
+  \draw[-{Latex[length=2mm]}] (0,-0.75) -- node[above] {1. RTS} (4.6,-0.95);
+  \draw[-{Latex[length=2mm]}] (4.6,-1.4) -- node[above] {2. CTS} (0,-1.6);
+  \draw[-{Latex[length=2mm]}] (4.6,-1.4) -- node[above] {2. CTS} (9.2,-1.6);
+  \draw[-{Latex[length=2mm]},very thick,akcent] (0,-2.15) -- node[above] {3. data} (4.6,-2.45);
+  \draw[-{Latex[length=2mm]}] (4.6,-3.1) -- node[above] {4. ACK} (0,-3.3);
+  \draw[fill=black!12] (9.05,-1.6) rectangle (9.35,-3.3);
+  \node[right] at (9.4,-2.45) {B mlčí};
+\end{tikzpicture}
+\caption{B neslyší žádost od A, ale slyší povolení od přístupového bodu, a proto počká. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Vylučuje CSMA/CA s RTS/CTS kolize úplně?}{\pojem{Ne, jen je omezuje} \zdrojo{W19}{ot.~19, s.~3--4}. Dvě stanice si můžou vylosovat stejné čekání nebo současně vyslat žádost RTS.
+
+I tak to pomáhá, protože žádost je \pojem{velmi krátká} \zdroj{W21}{156}. Kolize u ní je méně pravděpodobná a stojí jen zlomek času, který by zabral zničený datový rámec. Potom už je kanál zamluvený a data projdou.
+
+U krátkých dat se RTS/CTS nevyplatí, protože domluva by trvala skoro stejně dlouho jako samotná data \zdroj{W501}{}.}
+
+\otazka{Proč je Wi-Fi v praxi pomalejší, než slibuje krabice?}{Udávaná rychlost platí pro samotné bity ve vzduchu, ale velká část času padne na \pojem{režii přístupové metody} \dopl:
+\begin{itemize}
+  \item povinné mezery a náhodné čekání před každým rámcem;
+  \item potvrzování, případně RTS/CTS;
+  \item opakování po kolizích;
+  \item kanál se dělí mezi všechny připojené a v jednu chvíli vysílá jen jeden.
+\end{itemize}
+Roli hraje i vzdálenost a rušení od sousedních sítí na stejném kanálu.}
+
+\section{Spolehlivost sítí s tokenem}\label{sec:19-dopl4}
+
+\otazka{Co když se kruh přeruší? Jak se proti tomu síť chrání?}{V jednoduchém kruhu se token a data zastaví u poruchy a \pojem{stojí celá síť}. Pomáhá \pojem{druhý kruh} vedený opačným směrem. Takhle to měla síť FDDI s předáváním tokenu po optických vláknech \zdroj{W499}{}\zdrojo{W20}{POS 2}:
+\begin{itemize}
+  \item v běžném provozu se používá jen jeden kruh, druhý čeká jako záloha;
+  \item když se kabel přeruší, stanice na obou stranách poruchy oba kruhy spojí do jednoho delšího a síť běží dál.
+\end{itemize}
+Stejná myšlenka se používá i jinde: záložní cesta je připravená předem a zapojí se teprve při poruše \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,fill=white,minimum size=0.62cm,inner sep=1pt}]
+  \draw[akcent,very thick] (0,0) rectangle (4.4,2.2);
+  \draw[dashed,thick] (-0.18,-0.18) rectangle (4.58,2.38);
+  \foreach \x/\y/\n in {0/2.2/A,4.4/2.2/B,4.4/0/C,0/0/D} \node[n] at (\x,\y) {\n};
+  \node at (2.2,1.1) {běžný provoz};
+  \begin{scope}[xshift=7.8cm]
+  \draw[akcent,very thick] (4.4,2.0) -- (0.1,2.0) -- (0.1,0.2) -- (4.4,0.2);
+  \draw[akcent,very thick] (4.4,2.4) -- (-0.3,2.4) -- (-0.3,-0.2) -- (4.4,-0.2);
+  \node[n,minimum size=0.75cm] at (4.4,2.2) {B}; \node[n,minimum size=0.75cm] at (4.4,0) {C};
+  \node[n,minimum size=0.75cm] at (-0.1,2.2) {A}; \node[n,minimum size=0.75cm] at (-0.1,0) {D};
+  \draw[tonpozor,very thick] (4.2,0.9) -- (4.6,1.3) (4.2,1.3) -- (4.6,0.9);
+  \node[right] at (4.75,1.1) {přerušeno};
+  \node at (2.2,1.1) {po poruše};
+  \end{scope}
+\end{tikzpicture}
+\caption{FDDI. Vlevo pracuje hlavní kruh (plně) a záložní (čárkovaně) čeká. Vpravo B a C spojily oba kruhy do jednoho. \textcolor{citace}{\dopl}}
+\end{figure}

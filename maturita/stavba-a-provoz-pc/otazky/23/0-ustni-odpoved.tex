@@ -1,0 +1,87 @@
+% Ústní odpověď na celou otázku 23. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:23-ustni}
+
+\subsection*{Účel a princip VLAN}
+
+VLAN znamená \pojem{Virtual LAN}, česky virtuální lokální síť. Slouží k \pojem{logickému rozdělení sítě} nezávisle na tom, jak je síť fyzicky zapojená. Představuju si to tak, že jeden přepínač rozřežu na několik menších samostatných přepínačů. Žádné kabely přitom nepřepojuju, celé to udělám jen v nastavení.
+
+Aby bylo jasné, k čemu je to dobré, začnu u obyčejného přepínače. \pojem{Přepínač}, anglicky switch, spojuje počítače do jedné sítě a pracuje na druhé, tedy \pojem{linkové vrstvě} modelu ISO/OSI. Data tam chodí po blocích, kterým se říká \pojem{rámce}. Každý rámec má v hlavičce cílovou a zdrojovou \pojem{MAC adresu}, což je adresa síťové karty.
+
+Přepínač si vede \pojem{CAM tabulku}, kde má u každé MAC adresy napsané, na kterém portu je. Když přijde rámec, najde si v ní cílovou adresu a pošle ho jen na ten správný port. Pokud adresu nezná, pošle rámec na všechny porty kromě toho, ze kterého přišel.
+
+Na všechny porty jde vždycky také \pojem{broadcast}, to je rámec určený všem zařízením v síti. Počítač ho posílá třeba tehdy, když si říká o IP adresu. Skupině zařízení, ke kterým se broadcast dostane, se říká \pojem{broadcastová doména}. U obyčejného přepínače je to celá síť.
+
+A v tom je potíž. Čím větší síť, tím víc broadcastů, a každý z nich musí zpracovat všechny počítače. Navíc jsou v jedné síti pohromadě všichni, ve škole třeba učitelé i žáci, a to nechci kvůli bezpečnosti. Dřív se to řešilo tak, že každá oddělená síť měla na každém místě \pojem{vlastní přepínač}. Pro tři sítě tedy v každém patře tři přepínače, a to je velké plýtvání.
+
+S VLAN mi stačí jeden. Vytvořím na něm třeba VLAN 10 pro učitele, VLAN 20 pro žáky a VLAN 30 pro tiskárny a každý port zařadím do jedné z nich. Komunikovat spolu pak můžou \pojem{jen porty ve stejné VLAN}.
+
+Přepínač to zajistí jednoduše. V CAM tabulce má u každé adresy navíc \pojem{číslo VLAN} a cíl hledá jen mezi záznamy se stejným číslem. Broadcast od učitele pošle také jen do VLAN 10. Každá VLAN je tedy \pojem{samostatná broadcastová doména}.
+
+A protože je to samostatná síť, dostane obvykle i svoji \pojem{IP podsíť}, tedy vlastní rozsah IP adres. Učitelé mají třeba adresy začínající 192.168.10 a žáci 192.168.20, takže už podle adresy poznám, kam počítač patří.
+
+Důvodů, proč se VLAN používají, je několik. První je \pojem{méně broadcastů}, takže síť není zbytečně zatížená. Druhý je \pojem{vyšší bezpečnost}, protože žák se ze své VLAN nedostane přímo na počítač učitele, i když jsou oba ve stejném přepínači.
+
+Třetí je \pojem{jednodušší správa}. Když se z kabinetu stane učebna, správce jen změní nastavení portů a nemusí jít k přepínači nic přepojovat.
+
+Dál se tak odděluje \pojem{speciální provoz}, typicky IP telefony. Do jedné zásuvky přivedu VLAN pro telefon i VLAN pro počítač a telefon si to rozdělí. Hovory pak neruší běžný provoz. Do vlastní VLAN se dává také správa síťových zařízení, aby se k ní běžný uživatel vůbec nedostal. A nakonec se šetří hardware, protože jeden přepínač využiju pro víc sítí. Nevýhodou je jen o něco \pojem{vyšší cena} přepínačů, které VLAN umí.
+
+VLAN se označuje číslem \pojem{od 1 do 4094}. Zvláštní je \pojem{VLAN 1}. Ta je výchozí, na novém přepínači jsou v ní všechny porty, a nejde smazat.
+
+\subsection*{Způsoby zařazování do VLAN}
+
+Přepínač potřebuje u každého rámce vědět, do které VLAN patří. Počítač mu to neřekne, protože o žádných VLAN neví. Rozhodnout se dá \pojem{podle portu, podle MAC adresy, podle protokolu} nebo \pojem{podle autentizace}, tedy podle toho, kdo se přihlásil. Prvnímu způsobu se říká statický, protože se zařazení samo nemění, ostatní jsou dynamické.
+
+\pojem{Podle portu} je to nejjednodušší. Správce port ručně a napevno zařadí do určité VLAN a všechno, co tím portem přijde, do ní patří. Je to nejrychlejší a nejpoužívanější způsob, protože přepínač nemusí nic vyhodnocovat. Když do takového portu zapojím další obyčejný přepínač, budou v té VLAN všechna zařízení, která jsou za ním.
+
+Nevýhodu poznám při stěhování. Když počítač zapojím do jiného portu, ocitne se ve VLAN toho nového portu a správce musí nastavení upravit.
+
+Na přepínači Cisco nejdřív VLAN vytvořím příkazem \texttt{vlan 10} a příkazem \texttt{name} ji pojmenuju. Potom vyberu port, příkazem \texttt{switchport mode access} ho přepnu do režimu access a příkazem \texttt{switchport access vlan 10} ho zařadím. Tohle nastavení platí jen na tom jednom přepínači, na druhém ho musím udělat znovu.
+
+Výsledek zkontroluju příkazem \texttt{show vlan brief}, který vypíše všechny VLAN a jejich porty.
+
+\pojem{Podle MAC adresy} se zařazuje tak, že někde existuje tabulka a v ní je ke každé MAC adrese napsané číslo VLAN. Počítač pak můžu přepojit kamkoliv a vždycky skončí ve své VLAN. Tabulku ale musí někdo udržovat, přepínač v ní musí hledat a MAC adresu jde snadno zfalšovat. Dnes se tenhle způsob skoro nepoužívá.
+
+\pojem{Podle protokolu} se přepínač dívá, co rámec nese, a oddělí třeba provoz IP od starého protokolu AppleTalk. Protože dnes je skoro všechno IP, nemá to moc smysl a nepoužívá se to.
+
+Nejchytřejší je zařazení \pojem{podle autentizace}, protokolem \pojem{IEEE 802.1X}. Autentizace je ověření totožnosti. Zařízení se připojí, ale přepínač ho do sítě nepustí, dokud se nepřihlásí. Přihlašovací údaje předá \pojem{serveru RADIUS}, což je server, který uživatele ověřuje.
+
+Když je všechno v pořádku, server přístup povolí a může přepínači rovnou poslat i číslo VLAN. Když ne, port zůstane zavřený, nebo se zařízení dostane jen do \pojem{hostovské VLAN}, ze které může třeba jen na internet. Výhoda je, že vůbec nezáleží na místě. Učitel se přihlásí v kterékoliv učebně a je ve VLAN učitelů, žák na stejné zásuvce bude ve VLAN žáků.
+
+\subsection*{Access a trunk porty}
+
+Porty na přepínači jsou podle použití dvojí. \pojem{Access port}, česky přístupový, patří do \pojem{jediné VLAN} a připojuje se do něj koncové zařízení, třeba počítač nebo tiskárna. Chodí přes něj úplně obyčejné rámce. Číslo VLAN v nich napsané není, přepínač si ho pamatuje u portu.
+
+Dokud mám jeden přepínač, nic dalšího nepotřebuju. Teď ale mám VLAN 10, 20 a 30 ve dvou patrech a v každém patře je jeden přepínač. Když je propojím access porty, potřebuju \pojem{pro každou VLAN jeden kabel}, tady tři. Pro dvacet VLAN by to bylo dvacet kabelů a dvacet obsazených portů na každé straně.
+
+Proto existuje \pojem{trunk port}. Ten přenáší \pojem{víc VLAN po jedné lince}. Vede obvykle mezi dvěma přepínači nebo mezi přepínačem a směrovačem. VLAN se o rychlost té linky dělí, takže se na trunk hodí nejrychlejší porty, které přepínač má.
+
+Druhý přepínač ale musí poznat, do které VLAN rámec patří. Proto k němu první přepínač přidá značku, anglicky \pojem{tag}. Dělá se to podle standardu \pojem{IEEE 802.1Q}. Značka má \pojem{čtyři bajty} a vloží se do hlavičky rámce. Je v ní hlavně \pojem{číslo VLAN}. Protože se tím rámec změnil, musí přepínač přepočítat i kontrolní součet na jeho konci.
+
+Ukážu to na příkladu. Učitel v prvním patře posílá data kolegovi do druhého patra. Jeho počítač odešle obyčejný rámec. První přepínač podle portu ví, že patří do VLAN 10, v tabulce zjistí, že cíl je za trunkem, a \pojem{přidá značku} s číslem 10. Druhý přepínač si číslo přečte, najde cíl ve VLAN 10, \pojem{značku odstraní} a na access port pošle zase obyčejný rámec. Počítače o značce vůbec nevědí.
+
+Cisco mělo i vlastní řešení, \pojem{ISL}. To rámec nemění, ale celý ho zabalí do nového, takže ho zvětší víc než značka. Umí ho jen zařízení Cisco a dnes se už běžně nepoužívá. Standard 802.1Q naopak podporují všichni výrobci, takže můžu propojit i přepínače různých značek.
+
+Na trunku je jedna výjimka a tou je \pojem{native VLAN}. Její rámce se posílají bez značky. A když na trunk nějaký rámec bez značky přijde, zařadí se právě do ní. Ve výchozím stavu je to VLAN 1. Důležité je mít ji \pojem{na obou stranách stejnou}, jinak by rámec na druhém přepínači skončil v jiné VLAN. Z bezpečnostních důvodů se doporučuje výchozí VLAN 1 na trunku změnit na nějakou jinou, nepoužívanou.
+
+Trunk zapnu příkazem \texttt{switchport mode trunk}. Standardně přenáší všechny VLAN, ale příkazem \texttt{switchport trunk allowed vlan} je můžu omezit jen na ty \pojem{povolené}. Když jsou třeba ve druhém patře jen učitelé a tiskárny, povolím tam VLAN 10 a 30. Je to bezpečnější a linkou nejdou zbytečné broadcasty žáků.
+
+Porty Cisco jsou z výroby v režimu \pojem{dynamic}. Dva propojené přepínače se pak protokolem \pojem{DTP} samy domluví, jestli mezi nimi bude trunk. Režim \pojem{desirable} trunk aktivně nabízí, režim \pojem{auto} jen čeká, jestli ho nabídne druhá strana.
+
+Je to pohodlné, ale nebezpečné. Takový port se navenek tváří jako access. Útočník si k němu ale připojí vlastní přepínač, vyjedná si trunk a dostane se do všech VLAN. Každý port proto nastavím napevno na access, nebo na trunk, a nepoužívané porty na access.
+
+S trunkem souvisí i protokol \pojem{VTP}. Tím si přepínače Cisco předávají seznam VLAN, takže ho nemusím zadávat na každém zvlášť. Jeden přepínač je \pojem{server}, na něm se seznam mění, a ostatní jsou \pojem{klienti} a seznam přebírají. Třetí režim je \pojem{transparent}. Takový přepínač cizí seznam nepřebírá, jen ho pošle dál.
+
+Každá změna zvýší číslo revize a platí vždycky seznam s vyšším číslem. Na to je potřeba dát pozor. Když do sítě zapojím starší přepínač, který má náhodou vyšší revizi, může svým seznamem přepsat VLAN v celé síti.
+
+Zbývá otázka, co když spolu dvě VLAN mluvit mají, třeba když chce učitel tisknout na tiskárně ve VLAN 30. Jsou to různé sítě, takže mezi nimi musí být zařízení \pojem{třetí vrstvy}, které umí směrovat, tedy předávat data mezi sítěmi.
+
+Jedna možnost je směrovač připojený k přepínači jedním trunkem, tomu se říká \pojem{router on a stick}. Rámec k němu přijde se značkou 10 a vrátí se se značkou 30. Rychlejší je \pojem{L3 přepínač}, protože ten umí směrovat sám a dělá to hardwarově.
+
+Na tomhle místě se dá zároveň určit, kdo kam smí. Učitele tak pustím na tiskárnu, ale žáka k učitelským počítačům ne. Teprve tím má celé rozdělení sítě skutečný smysl.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech ISL, zařazování podle protokolu a VTP.\par
+\textbf{Zdroje k odpovědi.}
+Účel a princip: \zdroj{P25}{100, 152--154}, \zdroj{L16}{1}, \zdrojo{W19}{ot.~23, s.~2}, \zdroj{W21}{65--67}.
+Zařazování: \zdroj{P25}{153, 155--158}, \zdroj{L16}{1}, \zdrojo{W19}{ot.~23, s.~3}.
+Access a trunk: \zdroj{P25}{161--169}, \zdroj{W21}{66, 68--71}, \zdroj{W569}{}, \zdroj{W571}{}.
+Příklady ze školy a vysvětlení pojmů jsou doplněné.}

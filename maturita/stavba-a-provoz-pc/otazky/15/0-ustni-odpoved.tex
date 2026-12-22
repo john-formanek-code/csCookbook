@@ -1,0 +1,105 @@
+% Ústní odpověď na celou otázku 15. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:15-ustni}
+
+\subsection*{Serverový operační systém}
+
+Operační systém je \pojem{základní programové vybavení počítače}, které se po startu zavede do operační paměti. Zprostředkovává komunikaci mezi uživatelem a hardwarem.
+
+Serverový operační systém dělá totéž, ale je přizpůsobený tomu, aby \pojem{poskytoval síťové služby ostatním počítačům}. Obyčejný systém slouží hlavně člověku, který u počítače sedí. Serverový slouží lidem, kteří se k němu připojují po síti.
+
+Když tu definici rozeberu, jsou v ní tři věci. První je \pojem{služba}. To je program, který běží na pozadí, i když není nikdo přihlášený, a čeká na požadavky. Například sdílí soubory, tiskne nebo překládá jména počítačů na adresy.
+
+Druhá věc je vztah \pojem{klienta a serveru}. Klient o službu žádá, server ji poskytuje. Slovo server přitom znamená celý počítač, ale i jen program, takže na jednom počítači může běžet víc serverů najednou.
+
+Třetí je \pojem{síť}, bez ní by server neměl komu sloužit. Z toho plynou i další vlastnosti: serverový systém běží nepřetržitě, obslouží hodně uživatelů najednou, musí být bezpečný a dá se spravovat na dálku.
+
+\subsection*{Dělení serverových systémů}
+
+Serverové systémy můžu dělit podle několika hledisek. Nejjednodušší je \pojem{výrobce}. Microsoft má Windows Server. Druhou velkou skupinou jsou unixové systémy, dnes hlavně Linux. Dřív byl rozšířený ještě Novell NetWare.
+
+Podle využití počítače je server vyhrazený, nebo nevyhrazený. \pojem{Vyhrazený} jen poskytuje služby a často nemá ani monitor. \pojem{Nevyhrazený} může zároveň sloužit jako obyčejný počítač, na kterém někdo pracuje.
+
+Podle modelu sítě rozlišuju \pojem{klient-server} a \pojem{peer-to-peer}. V síti klient-server je aspoň jeden server a všechno se spravuje z jednoho místa. Ve Windows tomu odpovídá \pojem{doména}, tedy skupina počítačů a uživatelů se společnou správou. Nevýhodou je závislost na serveru. Když vypadne, služba nefunguje nikomu.
+
+V síti peer-to-peer jsou si počítače rovné a každý může být klientem i serverem. Ve Windows je to \pojem{pracovní skupina}. Hodí se asi do deseti až třiceti počítačů, protože na každém z nich musím účty a oprávnění nastavovat zvlášť.
+
+Dál můžu dělit podle \pojem{licence} na placené a open source, tedy s volně dostupným zdrojovým kódem, podle \pojem{prostředí} na grafické a textové a podle \pojem{role}, tedy na souborový, tiskový, webový nebo třeba databázový server.
+
+A nakonec může být server \pojem{fyzický}, nebo \pojem{virtuální}. Virtuální běží jako program na jiném počítači, takže na jednom silném stroji můžu mít několik oddělených serverů. Dnes je to běžné řešení.
+
+\subsection*{Hardware a instalace Windows Serveru}
+
+Požadavky na hardware záleží na tom, \pojem{co bude server dělat}. Server, který jen přihlašuje uživatele a překládá jména, toho moc nepotřebuje. Souborový server potřebuje hlavně velké a rychlé disky a rychlou síť.
+
+Nejnáročnější je \pojem{virtualizace}, protože tam musím sečíst paměť pro všechny virtuální počítače, které běží najednou. Pro čtyři servery po čtyřech gigabajtech počítám s šestnácti gigabajty a k tomu ještě s pamětí pro samotný fyzický počítač.
+
+U serveru jde taky o \pojem{spolehlivost}. Proto má paměti ECC, které umí opravit chybu, disky v poli RAID, kde data přežijí poruchu jednoho z nich, a dva zdroje. Když jedna součástka selže, server běží dál.
+
+Skoro každý server je připojený na záložní zdroj \pojem{UPS}. Velkou část dat totiž drží v operační paměti, a ta se bez napájení smaže. UPS ho při výpadku udrží několik desítek minut, takže se stihne správně ukončit.
+
+Před instalací vybírám \pojem{edici} a typ instalace. Edice Standard a Datacenter se liší hlavně tím, kolik virtuálních serverů na nich smím provozovat.
+
+Typ instalace je dvojí. \pojem{Server Core} nemá grafické prostředí a ovládá se příkazy nebo na dálku. Zabere méně místa a je bezpečnější, protože je v něm méně věcí, které se dají napadnout. \pojem{Desktop Experience} má normální plochu, takže se s ním líp začíná.
+
+Samotná instalace se podobá běžným Windows. Nabootuju z flash disku, vyberu edici, zvolím vlastní instalaci, vyberu oddíl a nakonec nastavím heslo správce. Potom doplním ovladače a server přejmenuju, třeba na DC a příjmení. A dám mu \pojem{pevnou IP adresu}, aby ho klienti našli pořád na stejném místě.
+
+Často se server instaluje do virtuálního počítače, třeba v programu Hyper-V, který je přímo součástí Windows Serveru. Má to výhodu, že si před větší změnou vytvořím \pojem{bod obnovy}, anglicky checkpoint. Když se něco pokazí, vrátím se k němu.
+
+Nově nainstalovaný server skoro žádné služby neposkytuje. Přidám mu je v programu Správce serveru jako \pojem{role}, což jsou hlavní úlohy serveru, například DNS nebo webový server. Přidávám jen ty, které opravdu potřebuju, protože každá další služba je i další místo, kudy se dá zaútočit.
+
+\subsection*{DNS, Active Directory a zásady skupiny}
+
+První důležitá role je \pojem{DNS}, Domain Name System. Překládá jména počítačů na IP adresy. Počítače totiž komunikují pomocí adres, ale lidé si lépe pamatují jména.
+
+Když do prohlížeče napíšu třeba www.seznam.cz, počítač se zeptá svého DNS serveru. Pokud ten odpověď nezná, postupuje \pojem{od konce jména}. Kořenový server mu poradí, kdo spravuje doménu cz, ten zase, kdo spravuje seznam.cz, a teprve tam dostane adresu. Odpověď si na nějakou dobu zapamatuje, takže příště odpoví hned.
+
+Záznamy jsou uložené v \pojem{zóně}. To je část jmen, kterou server spravuje, například všechna jména v doméně bilek.cz. \pojem{Dopředná} zóna překládá jméno na adresu, a to záznamem A. \pojem{Zpětná} dělá opak, z adresy zjistí jméno, a používá záznam PTR.
+
+Do \pojem{primární} zóny se zapisuje, \pojem{sekundární} je její kopie na jiném serveru, hlavně pro případ výpadku.
+
+Druhá role je \pojem{Active Directory}, zkráceně AD. Je to \pojem{adresářová služba}, tedy centrální databáze všeho, co v síti je: uživatelů, počítačů, skupin a tiskáren. Smysl je v tom, že uživatel má jeden účet a přihlásí se s ním na kterémkoli počítači.
+
+Server, na kterém tahle databáze běží, je \pojem{řadič domény}, anglicky domain controller. Když se přihlašuju, počítač heslo neověřuje sám, ale zeptá se řadiče. V doméně mají být aspoň dva řadiče. Databázi si mezi sebou kopírují, a když jeden selže, uživatelé se přihlásí přes druhý.
+
+Základem je \pojem{doména}, tedy počítače a uživatelé, kteří mají společnou databázi. Domény, které na sebe navazují jménem, tvoří \pojem{strom}, anglicky tree, třeba firma.cz a obchod.firma.cz. Jeden nebo víc stromů tvoří \pojem{les}, anglicky forest. Domény v jednom lese si navzájem důvěřují, takže uživatel z jedné může dostat přístup i do druhé.
+
+Uvnitř domény třídím objekty do \pojem{organizačních jednotek}, například na učitele a žáky. Jednotka je něco jiného než skupina. Na jednotku se připojují zásady, skupině se dávají oprávnění.
+
+AD se bez DNS neobejde. Klient totiž zná jen název domény, ale ne adresu řadiče, a proto se na něj zeptá DNS. Tyhle informace jsou v záznamech \pojem{SRV}, které říkají, na kterém počítači daná služba běží. Proto se obojí instaluje spolu.
+
+Ve Správci serveru přidám roli Active Directory Domain Services a potom zvolím \pojem{povýšit server na řadič domény}. Vyberu nový les, zadám jméno domény, nechám zaškrtnuté DNS a po restartu je ze serveru řadič.
+
+Dopřednou zónu vytvoří průvodce sám, zpětnou přidám ručně. Pak založím skupinu, třeba IT4B, a v ní uživatele. Skupina slouží k tomu, abych oprávnění dával jednou skupině, a ne každému zvlášť.
+
+Nakonec všechno \pojem{ověřím}. Příkazem \pojem{nslookup} se zeptám na jméno i na adresu, a tím zkontroluju obě zóny. Samotný řadič otestuje příkaz \pojem{dcdiag}. Nejlepší zkouška je ale připojit klienta a přihlásit se doménovým účtem.
+
+Počítače v doméně můžu hromadně nastavovat pomocí \pojem{zásad skupiny}. Jedna sada nastavení se jmenuje \pojem{GPO}, Group Policy Object, a připojím ji k doméně nebo k organizační jednotce. Jednu změnu tak udělám na serveru a projeví se na stovkách počítačů. Třeba všem žákům zakážu ovládací panely.
+
+Každé GPO má dvě části. \pojem{Nastavení počítače} se použije při startu a platí pro každého, kdo u něj sedí. \pojem{Nastavení uživatele} se použije při přihlášení a jde s uživatelem na kterýkoli počítač.
+
+Zásady se použijí v pořadí \pojem{místní, síťová lokalita, doména, organizační jednotka}. Když si odporují, platí ta poslední, tedy nejbližší k uživateli nebo počítači. Obecné pravidlo tak nastavím pro celou doménu a výjimku jen pro jednu jednotku. Když nechci čekat, až se změna projeví sama, spustím příkaz \pojem{gpupdate}. Co se opravdu použilo, ukáže \pojem{gpresult}.
+
+\subsection*{Připojení a odpojení počítače}
+
+Než počítač připojím, zkontroluju tři věci. Musí mít edici Windows \pojem{Pro} nebo vyšší, protože Home do domény připojit nejde. Musí mít spojení s řadičem. A hlavně musí mít jako \pojem{DNS server nastavenou adresu řadiče}, ne adresu od poskytovatele internetu. Ten o mojí doméně nic neví.
+
+Potom ve vlastnostech systému počítač pojmenuju, změním členství z pracovní skupiny na doménu a zadám její jméno, třeba bilek.cz. Windows chtějí \pojem{účet, který má právo počítač připojit}, obvykle správce domény. Počítač se restartuje a v AD má od té chvíle svůj účet. Ten přesunu do správné organizační jednotky, aby se na počítač použily zásady, které k ní patří.
+
+Teď se můžu přihlásit doménovým účtem. Napíšu doménu, zpětné lomítko a jméno.
+
+Nejčastější chyba je, že \pojem{doménu nelze kontaktovat}, a obvykle za to může špatně nastavené DNS. Příkazem ping tedy zjistím, jestli se na řadič vůbec dostanu, a příkazem nslookup, jestli se přeloží jméno domény. Když nslookup nic nevrátí, opravím adresu DNS serveru a zkusím to znovu.
+
+Odpojení je opačný postup. Členství změním z domény zpátky na pracovní skupinu, zadám účet s oprávněním a počítač restartuju.
+
+Předtím ale musím ověřit, že znám heslo k \pojem{místnímu účtu správce}. Doménové účty totiž na odpojeném počítači nefungují a bez místního účtu by se na něj nikdo nepřihlásil. Nakonec v AD smažu starý účet počítače, aby tam nezůstal zbytečně.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Když čas dochází, vynech Novell NetWare, edice, sekundární zónu a strom s lesem.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{P27}{úlohy 14, 36}, \zdroj{P25}{40, 54}, \zdrojo{W20}{OS 9}.
+Dělení: \zdroj{P25}{40--41, 54}, \zdrojo{P27}{úloha 30}, \zdrojo{W20}{OS 9}.
+Hardware a instalace: \zdroj{P25}{40}, \zdrojo{P27}{úloha 38}, \zdrojo{P26}{cvičení 11, 12}, \zdrojo{W20}{OS 9}, \zdroj{W375}{}, \zdroj{W377}{}.
+DNS: \zdroj{P25}{38}, \zdrojo{W19}{ot.~15, s.~1--3}, \zdroj{W382}{}.
+AD: \zdrojo{P26}{cvičení 13}, \zdrojo{W19}{ot.~15, s.~3--4}, \zdroj{W390}{}, \zdroj{W396}{}, \zdroj{W388}{}.
+GPO: \zdrojo{W19}{ot.~15, s.~4}, \zdroj{W403}{}.
+Připojení: \zdrojo{P26}{cvičení 13}, \zdroj{P25}{38, 54}, \zdroj{W408}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

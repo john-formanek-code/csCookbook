@@ -1,0 +1,39 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 9
+\section{Doplňující otázky zkoušejícího}\label{sec:09-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Proč v MS-DOS spadl kvůli jednomu programu celý počítač a ve Windows 11 ne?}{Kvůli \pojem{režimu procesoru}. DOS běžel v reálném režimu, kde může program přepsat jakoukoli paměť včetně systému.
+
+Windows 11 používají chráněný režim a stránkování. Program v okruhu 3 vidí jen svou paměť \zdroj{P06}{20}, a když sáhne jinam, procesor ho zastaví a systém ukončí jen jeho. Celý systém spadne, jen když je chyba v jádře nebo v ovladači \zdroj{W196}{}.}
+
+\otazka{Co všechno systém udělá, když dvakrát klikneš na ikonu programu?}{Zapojí se skoro všechny služby systému \dopl:
+\begin{enumerate}
+  \item \pojem{Vstup}: myš vyvolá přerušení, ovladač předá kliknutí prostředí.
+  \item \pojem{Soubory}: systém najde program na disku.
+  \item \pojem{Ochrana}: ověří, že ho uživatel smí spustit.
+  \item \pojem{Procesy}: vytvoří proces, přidělí mu číslo a hlavní vlákno.
+  \item \pojem{Paměť}: připraví adresní prostor. Stránky se načtou až výpadky, když jsou potřeba.
+  \item \pojem{Procesor}: plánovač vlákno zařadí a spustí.
+  \item \pojem{Výstup}: program požádá přes API o okno a to se vykreslí.
+\end{enumerate}}
+
+\otazka{Má počítač 8 GB RAM a 32bitové Windows 10. Co doporučíš?}{\pojem{Přeinstalovat na 64bitový systém}, pokud to procesor umí. Teď je využitá necelá polovina paměti, protože 32bitové Windows 10 končí na 4 GB \zdroj{W200}{}.
+
+Nejdřív zálohovat data a ověřit, že jsou k zařízením 64bitové ovladače, protože ty 32bitové v novém systému fungovat nebudou. Přechod aktualizací nejde, je nutná čistá instalace. Podpora Windows 10 už skončila \zdroj{W215}{}, takže je rozumné rovnou prověřit Windows 11 nebo Linux.}
+
+\otazka{Je ovladač totéž co služba?}{\pojem{Není.} Oba pracují na pozadí a spravuje je stejná část Windows, ale mají jiný úkol i práva:
+\begin{itemize}
+  \item \pojem{Ovladač} rozumí jednomu zařízení, většinou běží v jádře a jeho chyba může shodit celý systém.
+  \item \pojem{Služba} vykonává činnost pro uživatele nebo programy, běží v uživatelském režimu a při pádu ji systém může znovu spustit.
+\end{itemize}
+Tisk potřebuje obojí: služba řadí úlohy do fronty a ovladač je překládá tiskárně \dopl.}
+
+\otazka{Je antivirus aplikace, nebo služba?}{\pojem{Obojí.} Okno s nastavením je běžná aplikace. Samotná ochrana běží jako externí služba na pozadí \zdrojo{VP3}{odd.~2.2}\zdrojo{P27}{úloha 37}, aby hlídala už od startu, bez přihlášeného uživatele a i po zavření okna.}
+
+\otazka{Proč server často nemá grafické prostředí?}{Protože \pojem{ho nikdo nepoužívá}. Server obsluhuje počítače po síti a spravuje se na dálku příkazy. Bez grafiky zbude víc paměti pro služby, je méně aktualizací a restartů a méně míst, na která se dá zaútočit. Proto jde i Windows Server nainstalovat bez plného grafického prostředí \dopl.}
+
+\otazka{Je pravda, že víc jader vždy zrychlí každý program?}{\pojem{Není.} Program s jediným vláknem využije jen jedno jádro. Zrychlí se teprve tehdy, když práci rozdělí na vlákna, která na sebe nečekají. Dobře to jde u kódování videa, špatně u výpočtu, kde každý krok potřebuje výsledek předchozího \zdroj{L1}{36}.
+
+I tak má víc jader smysl: běží na nich různé programy a služby současně.}
+

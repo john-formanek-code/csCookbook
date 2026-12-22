@@ -1,0 +1,43 @@
+% Doplňující otázky zkoušejícího k otázce~15
+\section{Doplňující otázky zkoušejícího}\label{sec:15-zkousejici}
+
+\otazka{Je Linux na notebooku serverový operační systém?}{\pojem{Může být}, záleží na použití. Unixové systémy lze provozovat jako serverové i desktopové \zdroj{P25}{54}. Když na notebooku poběží webový server pro ostatní a zároveň na něm někdo pracuje, je to nevyhrazený server.}
+
+\otazka{Kdy je lepší pracovní skupina než doména?}{Když je počítačů \pojem{málo a nikdo je nespravuje}: domácnost, malá kancelář, dočasná síť. Vyučující uvádí hranici 10 až 30 počítačů \zdroj{P25}{40}.
+
+Doména znamená server, licence, zálohování a člověka, který tomu rozumí. Vyplatí se ve chvíli, kdy je práce s účty na jednotlivých počítačích dražší než tohle všechno \dopl.}
+
+\otazka{Jak spolu souvisí DHCP, DNS a Active Directory?}{Tvoří řetěz, který klient projde při každém startu:
+\begin{enumerate}
+  \item \pojem{DHCP} mu dá IP adresu a řekne, kdo je DNS server.
+  \item \pojem{DNS} mu řekne, kde je řadič domény.
+  \item \pojem{Active Directory} ověří počítač i uživatele a předá zásady.
+\end{enumerate}
+Když v DHCP nastavíš špatný DNS server, přestane fungovat přihlašování, i když řadič běží \dopl.}
+
+\otazka{Vypadne jediný řadič domény. Co přestane fungovat a co ne?}{Přestane:
+\begin{itemize}
+  \item přihlášení uživatelů, kteří na daném počítači ještě nebyli;
+  \item překlad jmen, pokud na řadiči běží i DNS, takže \pojem{nepůjde ani internet};
+  \item přístup k dalším službám v doméně a změny účtů.
+\end{itemize}
+Dál jde práce s místními soubory. Přihlásí se i ten, kdo už se na tom počítači někdy přihlásil, protože Windows si údaje pro ověření pamatují \zdroj{W414}{}. Proto funguje firemní notebook i doma.
+
+Řešením je \pojem{druhý řadič s DNS}, zapsaný u klientů jako alternativní server \dopl.}
+
+\otazka{Může být řadič domény na stejném serveru jako souborový server?}{\pojem{Technicky ano, ale nedoporučuje se.} Řadič má v sobě účty celé sítě, a každá další služba na něm je další cesta, kudy se na něj dá zaútočit. Restart kvůli jiné službě by navíc zastavil přihlašování.
+
+Lepší řešení: na fyzickém serveru jen Hyper-V a v něm \pojem{řadič jako samostatný virtuální počítač} \dopl.}
+
+\otazka{Vrátíš řadič domény k týden starému bodu obnovy. Co hrozí?}{Řadič \pojem{zapomene týden změn}: nové účty, hesla i připojené počítače. Klient, který se mezitím připojil, má uloženo, že do domény patří, ale řadič o něm neví. Přihlášení pak skončí chybou, že selhal vztah důvěry. Pomůže počítač z domény odpojit a znovu připojit.
+
+Při dvou řadičích by se navíc rozešly jejich databáze. Bod obnovy proto \pojem{nenahrazuje zálohu} \dopl.}
+
+\otazka{Nastavíš žákům zákaz ovládacích panelů, ale jednomu dál fungují. Co zkontroluješ?}{\begin{enumerate}
+  \item \texttt{gpresult /r}: je GPO mezi použitými?
+  \item Je \pojem{účet žáka} opravdu v OU, na kterou je GPO připojené? Členství ve skupině nestačí.
+  \item Je nastavení v části \pojem{uživatele}, ne počítače?
+  \item Nepřepisuje ho jiné GPO blíž k uživateli?
+  \item Přihlásil se znovu, nebo proběhl \texttt{gpupdate}?
+  \item Není přihlášený \pojem{místním} účtem? Na ten doménové zásady uživatele neplatí \dopl.
+\end{enumerate}}

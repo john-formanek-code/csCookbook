@@ -1,0 +1,20 @@
+% Rozdíly mezi zdroji k otázce 14
+% Celá tabulka patří na jednu stranu, jinak ji longtable u nadpisu rozdělí špatně.
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:14-rozpory}
+
+U zkoušky používej terminologii ze školních materiálů a rozdíl zmiň, jen když se na něj zkoušející zeptá. Vlastní definici virtualizace podklady od vyučujících neobsahují, proto je tady převzatá z poznámek W19.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Cvičení 1 v textu žádá NAT síť, obrázek má popisek „Vnitřní síť“ \zdrojo{P26}{cvičení 1} & Ve VirtualBoxu jsou to dva různé režimy. Vnitřní síť nemá přístup na internet, síť NAT ho má \zdroj{W340}{}. Obrázkem se nejspíš myslí, že adresy patří do soukromé sítě. Drž se textu: síť NAT. \\
+Cvičení 12 píše „bod obnovy (Check points)“ \zdrojo{P26}{cvičení 12} & České Hyper-V má na tlačítku \textbf{kontrolní bod}. Bod obnovy je ve Windows něco jiného, vrací jen nastavení systému, ne celý počítač \dopl. \\
+Při paravirtualizaci se musí upravit hostitelský systém \zdrojo{W20}{OS 6} & Upravuje se \textbf{hostovaný} systém, tedy ten uvnitř \zdrojo{W19}{ot.~14, s.~3}. Jde nejspíš o záměnu slov host a guest. \\
+Hyper-V a VirtualBox jsou zároveň u paravirtualizace i plné virtualizace \zdrojo{W20}{OS 6} & Základ je plná virtualizace. Paravirtualizované mají jen ovladače, takže obojí má svůj důvod \zdroj{W345}{}. \\
+\end{longtable}}

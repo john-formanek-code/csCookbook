@@ -1,0 +1,94 @@
+% CSMA/CD: naslouchání, detekce kolize, jam, backoff, nejkratší rámec, plný duplex
+\section{CSMA/CD}\label{sec:19-csma}
+
+\otazka{Co znamená zkratka CSMA/CD?}{Carrier Sense Multiple Access with Collision Detection, česky vícenásobný přístup s \pojem{nasloucháním nosné a detekcí kolizí} \zdroj{W21}{46}. Zkratka popisuje celou metodu:
+\begin{itemize}
+  \item \pojem{CS} (Carrier Sense): stanice před vysíláním poslouchá, zda na médiu není signál.
+  \item \pojem{MA} (Multiple Access): médium je sdílené a vysílat může začít kterákoli stanice, když je volno.
+  \item \pojem{CD} (Collision Detection): stanice pozná, že se její signál srazil s cizím, a zareaguje.
+\end{itemize}
+Je to metoda Ethernetu na sdíleném médiu, tedy na koaxiálním kabelu nebo v síti s hubem \zdroj{W21}{46--47}. Na rozdíl od metody ALOHA poslouchá před vysíláním i během něj.}
+
+\otazka{Popiš krok za krokem, jak stanice vysílá podle CSMA/CD.}{\pojem{Poslouchej, vysílej, poslouchej dál, při kolizi přestaň a zkus to později} \zdroj{W21}{46}\zdroj{L34}{68--70}:
+\begin{enumerate}
+  \item Stanice poslouchá. Když někdo vysílá, čeká, až skončí.
+  \item Když je volno, začne vysílat a zároveň dál sleduje médium.
+  \item Bez kolize rámec dovysílá a je hotovo.
+  \item Při kolizi přestane posílat data a vyšle signál \pojem{jam}.
+  \item Počká náhodnou dobu podle pravidla \pojem{backoff} a vrátí se na začátek.
+\end{enumerate}
+Když se to nepovede ani po mnoha pokusech, stanice to vzdá a ohlásí chybu.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  k/.style={draw,align=center,minimum height=0.75cm,minimum width=2.5cm,inner sep=3pt},
+  o/.style={k,rounded corners=9pt,fill=akcent!12},s/.style={-{Latex[length=1.8mm]}}]
+  \node[o] (a) at (0,0) {mám rámec};
+  \node[k] (b) at (3.6,0) {je médium volné?};
+  \node[k] (c) at (7.6,0) {vysílám\\a poslouchám};
+  \node[k] (d) at (11.4,0) {nastala kolize?};
+  \node[o] (e) at (11.4,1.6) {hotovo};
+  \node[k] (f) at (11.4,-1.7) {signál jam};
+  \node[k] (h) at (3.6,-1.7) {náhodné čekání\\(backoff)};
+  \draw[s] (a)--(b); \draw[s] (b)--node[above]{ano}(c); \draw[s] (c)--(d);
+  \draw[s] (d)--node[right]{ne}(e); \draw[s] (d)--node[right]{ano}(f); \draw[s] (f)--(h); \draw[s] (h)--(b);
+  \draw[s] (b.70) -- ++(0,0.55) -| node[pos=0.25,above]{ne, čekej} (b.110);
+\end{tikzpicture}
+\caption{Postup vysílání podle CSMA/CD. \textcolor{citace}{Zjednodušeno podle \zdroj{L34}{69}}}
+\end{figure}
+
+\otazka{Proč vznikne kolize, i když všechny stanice nejdřív poslouchají?}{Protože poslech říká jen to, že je volno \pojem{u mě a teď}. Existují dvě typické situace \zdrojo{W19}{ot.~19, s.~2}:
+\begin{itemize}
+  \item \pojem{Zpoždění signálu}: stanice A začne vysílat, ale signál ještě nedoběhl k B. Ta slyší ticho a začne také.
+  \item \pojem{Čekání na totéž}: A i B čekají, až dovysílá C. Jakmile skončí, spustí obě současně.
+\end{itemize}
+Čím delší je síť a čím víc stanic čeká, tím je kolize pravděpodobnější \dopl.}
+
+\otazka{Jak stanice kolizi pozná?}{\pojem{Porovnává}, zda signál na médiu odpovídá tomu, co sama vysílá \zdrojo{W19}{ot.~19, s.~3}. Když se k jejímu signálu přidá cizí, je na kabelu něco jiného, než poslala. V síti s hubem je to ještě jednodušší. Vysílá se jedním párem vodičů a přijímá druhým, takže stačí, že během vysílání něco přichází \zdroj{W494}{}.
+
+V tom je hlavní zlepšení proti metodě ALOHA. Stanice nečeká na chybějící potvrzení, kolizi zjistí \pojem{hned} a zbytek poškozeného rámce už zbytečně nevysílá \zdroj{L34}{68}.}
+
+\otazka{Co je signál jam a k čemu slouží?}{Krátký rušivý signál, který stanice vyšle po zjištění kolize, aby si jí \pojem{všimli všichni} \zdroj{W21}{46}.
+
+Kdyby prostě okamžitě zmlkla, překrytí by mohlo být tak krátké, že by ho druhá stanice nezaznamenala a myslela by si, že její rámec prošel. Jam kolizi prodlouží. Rámec je potom určitě poškozený a příjemce ho zahodí \zdroj{W494}{}.}
+
+\otazka{Co je backoff a proč se při něm rozsah losování zdvojnásobuje?}{Pravidlo pro čekání po kolizi. Stanice si \pojem{vylosuje, kolik krátkých časových úseků počká}, a s každou další kolizí losuje z dvojnásobného rozsahu: po první 0 až 1, po druhé 0 až 3, po třetí 0 až 7 \zdroj{W495}{}. Proto se mu říká exponenciální.
+
+Rozsah roste, protože stanice nevědí, \pojem{kolik se jich srazilo} \zdrojo{W19}{ot.~19, s.~3}:
+\begin{itemize}
+  \item Srazily se dvě: malý rozsah stačí a skoro se nečeká.
+  \item Srazilo se jich třicet: v malém rozsahu by se srazily znovu. Po několika kolizích je dost velký, aby se rozptýlily.
+\end{itemize}
+Velký rozsah hned od začátku by zbytečně zdržoval v běžném případě, kdy jsou stanice jen dvě \dopl.}
+
+\otazka{Proč nesmí být rámec v Ethernetu příliš krátký?}{Aby stanice \pojem{ještě vysílala}, když se k ní vrátí zpráva o kolizi \zdroj{W21}{58}\zdroj{L8}{27}. Kolizi totiž zjišťuje jen během vysílání.
+
+Nejhorší případ: signál od stanice A běží na druhý konec sítě. Těsně předtím, než tam dorazí, začne vysílat B. Signály se srazí a zpráva o tom musí doběhnout celou cestu zpátky. Kdyby A mezitím dovysílala, považovala by rámec za doručený a neopakovala by ho.
+
+Proto má rámec nejméně \pojem{64 bajtů} a kratší data se doplní výplní \zdroj{W21}{59--60}. V té době by se podle vyučujícího mělo zaručeně zjistit, jestli nenastala kolize \zdroj{P25}{101}. Ze stejného důvodu nesmí být příliš dlouhá ani síť, signál by se nestihl vrátit včas.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \node[draw,fill=akcent!12,minimum width=1.5cm] at (0,3.75) {stanice A};
+  \node[draw,fill=akcent!12,minimum width=1.5cm] at (6.5,3.75) {stanice B};
+  \draw[-{Latex[length=2mm]}] (0,3.45) -- (0,-0.6); \draw[-{Latex[length=2mm]}] (6.5,3.45) -- (6.5,-0.6);
+  \node[left] at (0,-0.5) {čas};
+  \draw[-{Latex[length=2mm]},akcent,thick] (0,3.1) -- node[above,sloped,pos=0.4] {signál od A} (6.5,1.6);
+  \draw[-{Latex[length=2mm]},thick] (6.5,1.85) -- node[below,sloped,pos=0.6] {signál od B} (0,0.35);
+  \node[right,align=left] at (6.65,2.05) {B slyší ticho, začne vysílat};
+  \node[right,align=left] at (6.65,1.5) {B zjistí kolizi};
+  \node[left] at (-0.1,3.1) {A začne vysílat};
+  \node[left] at (-0.1,0.35) {A zjistí kolizi};
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (-2.9,3.1) -- (-2.9,0.35) node[midway,left,align=right] {cesta tam\\a zpátky};
+\end{tikzpicture}
+\caption{A se o kolizi dozví až po cestě signálu tam a zpátky. Po celou tu dobu musí vysílat. \textcolor{citace}{Upraveno podle \zdroj{L34}{69}}}
+\end{figure}
+
+\otazka{Proč se switchem CSMA/CD není potřeba?}{Protože tam \pojem{není co sdílet}. Záleží na tom, jestli má každý směr vlastní cestu \zdroj{W21}{57}:
+\begin{itemize}
+  \item \pojem{Half duplex} (poloviční): oba směry sdílejí jedno médium, stanice se musí střídat a kolize můžou nastat. Tak pracoval koaxiální kabel a hub.
+  \item \pojem{Full duplex} (plný): každý směr má vlastní cestu, jako u telefonu. Signály se nemůžou potkat.
+\end{itemize}
+Switch vytváří dvoubodové spoje \zdroj{P25}{32} v plném duplexu. Vyučující to říká takto: „Pokud jsou na porty přepínače připojena koncová zařízení (typicky počítače) tak není nutné řešit kolize, protože z principu nenastávají“ \zdroj{P25}{100}.
+
+Když chtějí dva počítače poslat data stejnému cíli, switch si rámce uloží do paměti \zdroj{P25}{101} a pošle je po sobě.}

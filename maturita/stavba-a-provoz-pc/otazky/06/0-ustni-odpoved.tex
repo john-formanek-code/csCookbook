@@ -1,0 +1,113 @@
+% Ústní odpověď na celou otázku 6. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:06-ustni}
+
+\subsection*{Zobrazovací jednotky a míchání barev}
+
+\pojem{Zobrazovací jednotka} je výstupní zařízení, které převádí elektrický signál z počítače na viditelný obraz. Patří sem monitor, displej telefonu nebo dataprojektor. Připojuje se přes \pojem{grafickou kartu}, která zpracuje digitální data a převede je na signál pro monitor.
+
+Obraz se skládá z malých bodů, kterým se říká \pojem{pixely}. Každý pixel má tři části, takzvané \pojem{subpixely}: červený, zelený a modrý. Jsou tak malé, že je oko nevidí zvlášť, ale vnímá je dohromady jako jednu barvu.
+
+Tomuhle principu se říká \pojem{aditivní míchání barev}. Barevná světla se sčítají, takže každá přidaná složka obraz zesvětlí. Když svítí červená a zelená, vidím žlutou. Zelená a modrá dají azurovou, červená a modrá purpurovou. Všechny tři naplno dají \pojem{bílou}, a když nesvítí nic, je tam černá.
+
+Opakem je míchání \pojem{subtraktivní}, které používají tiskárny. Tam barvivo část světla pohltí, takže každá další barva výsledek ztmaví.
+
+\subsection*{Parametry}
+
+Když monitory porovnávám, sleduju několik parametrů. \pojem{Rozlišení} je počet pixelů na šířku krát počet na výšku, třeba 1920 krát 1080.
+
+\pojem{Obnovovací frekvence} říká, kolikrát za sekundu se obraz překreslí. Udává se v hertzích. Běžný monitor má 60 hertzů, herní víc, a pohyb je na něm díky tomu plynulejší.
+
+\pojem{Doba odezvy} je čas, za který pixel změní barvu. Udává se v milisekundách. Když je dlouhá, pixel se nestihne přebarvit, než přijde další snímek, a za pohybujícími se předměty zůstávají šmouhy.
+
+\pojem{Barevná hloubka} je počet bitů na jeden pixel. Určuje, kolik odstínů jde namíchat. Při běžných 24 bitech je to asi 16,7 milionu barev.
+
+Něco jiného je \pojem{gamut}. To je oblast barev, kterou zařízení vůbec dokáže zobrazit. Oko vidí víc barev než jakýkoli monitor a barvy mimo gamut se ukážou jen přibližně. Široký gamut potřebuje hlavně grafik.
+
+\pojem{Pozorovací úhel} udává, z jak velkého úhlu ještě vidím dobrý obraz. Přesněji je to úhel, při kterém má obraz kontrast ještě deset ku jedné, u některých výrobců pět ku jedné. Za touhle hranicí barvy blednou a můžou přejít až do negativu.
+
+A \pojem{kontrast} je poměr jasu bílé a černé. Čím tmavší je černá, tím je kontrast vyšší.
+
+\subsection*{Monitor CRT}
+
+Nejstarší technologie je \pojem{CRT}, monitor s vakuovou obrazovkou. Vzadu jsou tři \pojem{elektronová děla}, jedno pro každou základní barvu. Vysílají paprsky elektronů proti přední stěně, které se říká stínítko.
+
+Cestou paprsky prochází elektromagnetickým polem \pojem{vychylovacích cívek}. To je ohýbá tak, že postupně přejedou celou obrazovku, řádek po řádku odshora dolů.
+
+Na stínítku jsou naneseny \pojem{luminofory}. To jsou látky, které po dodání energie vyzařují světlo, tady červené, zelené nebo modré. Před nimi je ještě \pojem{maska}, kovová děrovaná fólie, která zajistí, že každý paprsek zasáhne jen luminofor své barvy.
+
+Jas bodu se řídí silou paprsku. Luminofor ale po chvíli zhasne, takže se obraz musí pořád dokola překreslovat. Proto CRT \pojem{bliká} a na delší práci potřebuje vyšší obnovovací frekvenci, podle prezentace aspoň 72 hertzů.
+
+CRT má vysoký kontrast, věrné barvy a rychlou odezvu. Paprsek ale potřebuje místo, aby se vychýlil až do rohů, takže je monitor hluboký a těžký. Má taky vysokou spotřebu, vyzařuje škodlivé záření a vadí mu magnetické pole. Proto ho nahradilo LCD.
+
+\subsection*{LCD}
+
+\pojem{LCD} je displej z \pojem{tekutých krystalů}. To jsou organické látky na přechodu mezi kapalinou a pevnou látkou. Tečou, ale jejich podlouhlé molekuly jsou pravidelně uspořádané. Samy nesvítí. Fungují jako závěrka, která světlo pustí, nebo zastaví, a světlo jim musí dodat \pojem{podsvícení} zezadu.
+
+K tomu je potřeba \pojem{polarizace}. Světlo kmitá všemi směry a polarizační filtr propustí jen to, které kmitá jedním směrem. Když za něj dám druhý filtr pootočený o 90 stupňů, neprojde už nic.
+
+A přesně takhle je LCD postavené. Vzadu je podsvícení, pak první filtr, průhledná elektroda, tekuté krystaly, druhá elektroda a druhý filtr, kolmý na první. Bez krystalů by byl obraz černý.
+
+Krystaly jsou ale v klidu stočené do šroubovice a světlo cestou \pojem{pootočí o 90 stupňů}. Tím ho srovnají s druhým filtrem, takže projde a bod svítí.
+
+Když na elektrody přivedu \pojem{napětí}, molekuly se narovnají podél elektrického pole, světlo už neotočí a druhý filtr ho zastaví. Bod je tmavý. Menším napětím dostanu všechny odstíny mezi tím.
+
+Barvu udělá \pojem{barevný filtr} v každém subpixelu. Každý subpixel má taky vlastní tranzistor \pojem{TFT}, který ho řídí. Takovému displeji se říká aktivní.
+
+Podsvícení dřív zajišťovaly tenké zářivky \pojem{CCFL}, dnes jsou to diody \pojem{LED}. Mají nižší spotřebu, delší životnost a svítí rovnoměrněji. LED monitor je tedy pořád LCD, jen s jiným podsvícením.
+
+Panely se liší tím, jak jsou v nich krystaly uspořádané. Panel se šroubovicí, který jsem teď popsal, je typ \pojem{TN}. Je levný a rychlý, ale má horší barvy a špatné pozorovací úhly, protože se molekuly naklánějí směrem k divákovi.
+
+U typu \pojem{MVA} stojí molekuly v klidu zhruba kolmo ke sklu a světlo neprojde. Má proto z LCD nejlepší černou a kontrast, ale delší odezvu. U \pojem{IPS} leží molekuly rovnoběžně se sklem a po zapnutí se otáčejí v téhle rovině. Z boku proto vypadají skoro stejně jako zepředu. IPS má nejlepší barvy i pozorovací úhly, jen černá je spíš tmavě šedá.
+
+LCD má dokonale ostrý obraz a nízkou spotřebu. Slabší je odezva, protože se krystaly musí fyzicky natočit, a kontrast, protože podsvícení svítí pořád a trocha světla projde i černým bodem. Navíc je ostrý jen ve svém \pojem{fyzickém rozlišení}. Jiné se musí přepočítat a obraz se rozmaže.
+
+\subsection*{Plazma, OLED a elektronický papír}
+
+\pojem{Plazmový displej}, zkratkou PDP, podsvícení nepotřebuje. Každý subpixel je malá komůrka s plynem. Napětí z plynu udělá \pojem{plazmu}, tedy směs iontů a volných elektronů, a ta vyzařuje neviditelné \pojem{ultrafialové záření}. To dopadne na scintilátor, což je látka, která se po dopadu záření rozsvítí červeně, zeleně nebo modře. Podobně funguje zářivka.
+
+Plazma má výbornou černou, rychlou odezvu a obraz je dobrý z každého úhlu. Má ale vysokou spotřebu, velké pixely, a když se dlouho zobrazuje stejný obrázek, \pojem{vypálí se}. Proto se k počítači nehodila, používala se na velké televize a dnes už se nevyrábí.
+
+\pojem{OLED} je displej z organických svítivých diod. Mezi průhlednou anodou a kovovou katodou jsou tenké vrstvy organické látky. Po přivedení napětí jdou z katody elektrony a z anody takzvané \pojem{díry}, tedy místa, kde elektron chybí. Ve vyzařovací vrstvě se spojí a přitom vznikne světlo.
+
+Hlavní rozdíl proti LCD je v tom, že \pojem{každý bod svítí sám}. Když má být černý, prostě se vypne, takže černá je dokonalá. Odezva je mnohem kratší, protože se nic nemusí natáčet, pozorovací úhel je skoro neomezený a displej může být tenký a ohebný. Nevýhodou je omezená životnost, hlavně u modré, citlivost na vodu a taky riziko vypálení.
+
+Zvláštní skupinou je \pojem{elektronický papír}, známý ze čteček knih. Vůbec nesvítí, jen odráží okolní světlo jako obyčejný papír. Uvnitř jsou drobné \pojem{mikrokapsle} s bílými a černými částicemi, které mají opačný náboj. Napětí přitáhne nahoru jedny, nebo druhé. Částice tam pak zůstanou, takže obraz drží i bez elektřiny. Na video je ale moc pomalý.
+
+\subsection*{Dataprojektory}
+
+\pojem{Dataprojektor} promítá obraz na velkou plochu, takže se hodí do učeben a na prezentace. Světelný výkon se udává v \pojem{ANSI lumenech}. Čím světlejší je místnost a čím větší plátno, tím víc jich potřebuju.
+
+\pojem{LCD projektor} má uvnitř tři malé LCD panely, jeden pro každou barvu. Bílé světlo z lampy rozdělí \pojem{dichroická zrcadla}, která jednu barvu propustí a ostatní odrazí. Každá barva projde svým panelem, ten upraví jas jednotlivých bodů, \pojem{optický hranol} všechny tři obrazy zase spojí a objektiv je promítne na plátno.
+
+Obraz je ostrý a jasný a všechny barvy jsou na plátně současně. Mezi pixely ale může být vidět mřížka, takzvaný \pojem{rastr}, a projektoru vadí prach.
+
+\pojem{DLP projektor} světlo nepropouští, ale odráží. Základem je čip \pojem{DMD} s mikroskopickými zrcátky, jedním pro každý pixel. Zrcátko se naklání na dvě strany. V jedné poloze pošle světlo do objektivu a bod svítí, v druhé do \pojem{pohlcovače} a bod je tmavý. Přitom se velmi rychle překlápí. Čím delší dobu míří do objektivu, tím je bod světlejší, a tak vznikají odstíny.
+
+Barvu dodává \pojem{rotující barevný kotouč} mezi lampou a čipem. Barvy se tedy promítají jedna po druhé a oko si je spojí. Když ale rychle pohnu očima, můžu na hranách zahlédnout barevné záblesky. To je \pojem{duhový efekt}. Odstraní ho dražší provedení se třemi čipy, jedním pro každou barvu, protože kotouč nepotřebuje.
+
+DLP má vyšší kontrast a menší rozměry, ale kvůli kotouči je hlučnější.
+
+\pojem{LCoS} je kombinace obojího. Tekuté krystaly jsou přímo na křemíkovém čipu se zrcadlovým povrchem. Světlo projde krystaly, odrazí se a projde jimi zpátky. Krystaly mu přitom mění polarizaci a \pojem{polarizační dělič} podle ní rozhodne, co půjde do objektivu. Výsledkem je vysoký kontrast i rozlišení, nevýhodou je cena.
+
+\pojem{CRT projektor} má tři samostatné obrazovky, červenou, zelenou a modrou, a obraz se složí až na plátně. Má výborné barvy, ale je velký, těžký a tři obrazy se musí přesně překrýt. Proto se dnes skoro nepoužívá, zůstal jen v sálech, kde je zabudovaný napevno.
+
+\subsection*{3D zobrazení}
+
+Hloubku vnímáme hlavně díky tomu, že \pojem{každé oko vidí předmět z trochu jiného místa}. Stačí se podívat na zdvižený prst střídavě levým a pravým okem a prst poskočí. Mozek z toho rozdílu pozná vzdálenost. Plochá obrazovka tedy musí každému oku ukázat jiný obraz a jednotlivé technologie se liší jen tím, jak ty dva obrazy oddělí.
+
+\pojem{Pasivní 3D} používá polarizaci. Dva projektory promítají na jedno plátno a každý má před objektivem jinak orientovaný polarizační filtr. Stejné filtry jsou v brýlích, takže každé oko vidí jen svůj obraz. Plátno musí mít speciální povrch, který polarizaci zachová. Brýle jsou levné a nepotřebují baterii.
+
+\pojem{Aktivní 3D} střídá obrazy v čase. Obrazovka ukáže snímek pro levé oko, pak pro pravé, a brýle s tekutými krystaly vždycky zatmí to druhé. Musí být s obrazovkou synchronizované a mají baterii. Každé oko dostane jen polovinu snímků, takže displej potřebuje dvojnásobnou obnovovací frekvenci, jinak by obraz blikal.
+
+Obrazy se dají oddělit i barvou, to jsou známé červeno-azurové brýle. A existují i displeje, které brýle nepotřebují, protože pošlou každému oku světlo z jiných sloupců pixelů. Princip je ale pořád stejný, každé oko musí dostat svůj obraz.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech barevnou hloubku, podsvícení CCFL, elektronický papír, CRT projektor a poslední odstavec o 3D.\par
+\textbf{Zdroje k odpovědi.}
+Zobrazovací jednotky a míchání barev: \zdroj{P18}{2--3, 11}, \zdroj{P20}{4}.
+Parametry: \zdroj{P24}{7}, \zdroj{P18}{4--5, 24, 28}, \zdroj{P13}{5--8}, \zdroj{L27}{75}.
+CRT: \zdroj{P18}{7--13}, \zdroj{P13}{7}, \zdroj{L27}{22, 31, 47}.
+LCD: \zdroj{P18}{16--28}, \zdroj{L27}{48--53, 88--112, 151, 170}.
+Plazma, OLED a elektronický papír: \zdroj{P18}{30--37, 39--44, 46--49}, \zdroj{L27}{164, 183}, \zdroj{W119}{}.
+Dataprojektory: \zdroj{P18}{53--71}, \zdroj{W115}{}, \zdroj{W118}{}.
+3D zobrazení: \zdroj{P18}{72--73}, \zdroj{L27}{187--191}, \zdroj{W126}{}, \zdroj{W127}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

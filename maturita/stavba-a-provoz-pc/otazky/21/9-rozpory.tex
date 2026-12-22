@@ -1,0 +1,17 @@
+% Rozpory mezi zdroji k otázce 21
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:21-rozpory}
+
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\ \midrule
+\endhead
+\bottomrule
+\endfoot
+Kabel Cat 6A má páry vždy stíněné \zdroj{P25}{20}. & Prodává se i nestíněný Cat 6A \zdroj{W540}{}. Stíněný je u nás běžnější \dopl. \\
+Cut-through nejde použít mezi různými rychlostmi \zdroj{P25}{101}. & Nejde to z pomalého portu na rychlý, protože by data nestíhala přicházet. Z rychlého na pomalý by to šlo \zdrojo{W19}{ot.~21, s.~6}. \\
+Když smyčky nehrozí, je lepší STP nepoužívat \zdroj{P25}{170}. & Výrobce Cisco doporučuje STP vypnout jen při jistotě, že v síti smyčky nejsou \zdroj{W536}{}. Rozhoduje tedy, jak pečlivě se kabely zapojují. \\
+\end{longtable}}

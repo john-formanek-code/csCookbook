@@ -1,0 +1,133 @@
+% Podotázka a: Definice OS a rozbor definice
+\section{Definice operačního systému a její rozbor}\label{sec:09-definice}
+
+\otazka{Co je operační systém?}{„Základní programové vybavení počítače, které je zavedeno do operační paměti (volatilní) po startu počítače. Zprostředkovává komunikaci mezi uživatelem a technickým vybavením počítače pomocí prostředí uživatele.“ \zdrojo{P27}{úloha 14}
+
+Vlastními slovy: je to program, který se po zapnutí nahraje do paměti a běží až do vypnutí. \pojem{Ovládá hardware} a dává uživateli i ostatním programům jednoduchý způsob, jak ho používat.}
+
+\otazka{Rozeber definici operačního systému po částech.}{Každá část odpovídá na jednu otázku:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{část definice} & \textbf{otázka} & \textbf{co znamená} \\
+\midrule
+základní programové vybavení & co to je & systémový software, bez kterého aplikace nemají na čem běžet \\
+zavedeno do operační paměti & kde běží & zkopíruje se z disku do RAM, protože jen odtud může procesor rychle číst instrukce \\
+volatilní & jaká je to paměť & po vypnutí se smaže, systém proto trvale leží na disku \\
+po startu počítače & kdy & zavádí se znovu při každém zapnutí \\
+zprostředkovává komunikaci & co dělá & překládá přání uživatele na povely pro hardware a výsledek vrací zpět \\
+prostředí uživatele & čím & textové, nebo grafické rozhraní \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Definice: \zdrojo{P27}{úloha 14}, rozbor \dopl.}
+
+\otazka{V testu jsou tři podobné definice operačního systému. Podle čeho poznáš, že jsou špatně?}{Jsou v nich \pojem{záměrné chyby} \zdrojo{P27}{úloha 14}:
+\begin{itemize}
+  \item \pojem{Nevolatilní operační paměť.} Operační paměť RAM je volatilní, bez napájení se smaže.
+  \item \pojem{Komunikace mezi technickým vybavením a externím zařízením.} Správně je mezi \emph{uživatelem} a technickým vybavením.
+  \item \pojem{Čeká na aktivaci}, například na vložení USB. Systém nečeká, pracuje od startu až do vypnutí \zdrojo{VP3}{odd.~2}.
+\end{itemize}}
+
+\otazka{Co znamená „základní programové vybavení“?}{\pojem{Systémový software}, tedy programy, které umožňují provoz počítače a běh ostatních programů. Software se dělí na dvě skupiny \zdrojo{VP3}{odd.~1}:
+\begin{itemize}
+  \item \pojem{systémový}: operační systémy, utility (pomocné programy pro správu) a překladače programovacích jazyků;
+  \item \pojem{aplikační}: řeší konkrétní úkol uživatele, například textový editor, tabulkový procesor, prohlížeč nebo hra.
+\end{itemize}
+Aplikaci můžeš odinstalovat a počítač funguje dál. Bez operačního systému nespustíš ani ji.}
+
+\otazka{Proč se systém nahrává do operační paměti a jak se tam dostane?}{Protože procesor vykonává instrukce z \pojem{operační paměti}. Disk je proti ní mnohem pomalejší. Disk systém \emph{trvale uchovává}, RAM ho nechává \emph{běžet}, a protože se po vypnutí smaže, musí se systém zavést při každém zapnutí znovu \dopl.
+
+Nahraje ho \pojem{zavaděč} (bootloader), malý program spuštěný po testu POST, jehož cílem je aktivovat jádro operačního systému \zdroj{P10}{16}:
+\begin{enumerate}
+  \item Firmware (BIOS nebo UEFI) připraví a otestuje hardware.
+  \item Najde a spustí zavaděč.
+  \item Zavaděč zkopíruje jádro z disku do RAM a předá mu řízení.
+  \item Jádro spustí ovladače, služby a přihlášení uživatele.
+\end{enumerate}
+Podrobně v otázce 10.}
+
+\otazka{Jaké jsou hlavní úkoly operačního systému?}{Čtyři \zdrojo{VP3}{odd.~2.1}:
+\begin{itemize}
+  \item zajišťuje \pojem{komunikaci uživatele s počítačem};
+  \item poskytuje vhodné \pojem{prostředí pro spouštění programů};
+  \item provádí \pojem{správu dat}, většinou na discích;
+  \item provádí \pojem{správu hardwarových zdrojů}: paměti, procesorového času a vstupně-výstupních zařízení.
+\end{itemize}
+Zdroj je všechno, čeho je omezené množství a o co programy soutěží. Bez rozhodčího by si dva programy přepisovaly paměť nebo by tiskly přes sebe na jeden papír. Pomůcka: uživatel, programy, data, hardware.}
+
+\otazka{Z čeho se operační systém skládá?}{Z \pojem{jádra} (kernel) a \pojem{pomocných systémových nástrojů} \zdrojo{VP3}{odd.~2}. Podrobněji jde o vrstvy:
+\begin{itemize}
+  \item \pojem{jádro}: řídí procesor, paměť a zařízení;
+  \item \pojem{ovladače}: překládají obecné povely na povely konkrétního zařízení;
+  \item \pojem{služby}: programy běžící na pozadí;
+  \item \pojem{rozhraní pro programy} (API);
+  \item \pojem{rozhraní pro uživatele}: okna, nebo příkazový řádek \dopl.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.72cm,font=\footnotesize\sffamily]
+  \draw[citace] (0,5) rectangle (9,5.8) node[midway,black] {uživatel};
+  \draw[citace] (0,4) rectangle (9,4.8) node[midway,black] {aplikace: prohlížeč, editor, hra};
+  \draw[akcent,thick,fill=akcent!7] (0,0.95) rectangle (9,3.8);
+  \draw[akcent] (0.15,3) rectangle (4.4,3.65) node[midway,black] {prostředí: okna, příkazy};
+  \draw[akcent] (4.6,3) rectangle (6.6,3.65) node[midway,black] {služby};
+  \draw[akcent] (6.8,3) rectangle (8.85,3.65) node[midway,black] {API};
+  \draw[akcent,fill=akcent!16] (0.15,2.05) rectangle (8.85,2.8) node[midway,black] {jádro: procesy, paměť, soubory, ochrana};
+  \draw[akcent] (0.15,1.1) rectangle (8.85,1.85) node[midway,black] {ovladače};
+  \draw[citace,fill=black!6] (0,0) rectangle (9,0.75) node[midway,black] {hardware: procesor, RAM, disk, klávesnice, obrazovka};
+  \draw[tonpozor,<->,thick] (9.4,0.3) -- (9.4,5.4);
+  \node[tonpozor,right,align=left] at (9.5,2.9) {povely dolů,\\výsledky nahoru};
+  \node[left,akcent,align=right] at (-0.15,2.4) {operační\\systém};
+\end{tikzpicture}
+\caption{Operační systém leží mezi aplikacemi a hardwarem. Aplikace se k zařízení dostane jen přes něj. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je jádro (kernel) a je to totéž co operační systém?}{\pojem{Není}, je to jen jeho nejdůležitější část. Jádro zůstává v paměti po celou dobu běhu, má přístup k veškerému hardwaru a rozděluje ho mezi programy.
+
+Celý systém k němu přidává nástroje, služby a prostředí pro uživatele. Dobře je to vidět u Linuxu: Linux je přesně řečeno jen jádro a teprve s knihovnami a nástroji projektu GNU tvoří operační systém \zdrojo{VP3}{odd.~2.3}.}
+
+\otazka{Co je API a proč ho programy potřebují?}{\pojem{Application Programming Interface}: soubor hotových funkcí, přes které program žádá operační systém o práci, například „otevři soubor“ nebo „nakresli okno“. Vytvořit pro procesy stabilní API patří mezi hlavní úkoly systému \zdrojo{VP3}{odd.~2}.
+
+Programátor díky tomu nemusí vědět, jaký disk v počítači je. Zavolá stejnou funkci a zbytek zařídí systém s ovladačem. Proto také program pro Windows nejde přímo spustit v Linuxu: volá funkce, které tam nejsou \dopl.}
+
+\otazka{Co se stane, když v textovém editoru klikneš na Uložit?}{Požadavek projde všemi vrstvami dolů a zpět \dopl:
+\begin{enumerate}
+  \item Editor zavolá funkci API pro zápis do souboru.
+  \item Jádro ověří, jestli uživatel smí do souboru zapisovat.
+  \item Správa souborů zjistí, do kterých míst na disku data patří.
+  \item Ovladač pošle povel konkrétnímu disku.
+  \item Disk ohlásí hotovo přerušením a editor dostane odpověď.
+\end{enumerate}
+Přesně to znamená, že systém \emph{zprostředkovává komunikaci}.}
+
+\otazka{Je BIOS operační systém?}{\pojem{Není.} BIOS je „Základní vstupně výstupní systém zabezpečující komunikaci na základní desce.“ \zdrojo{P27}{úloha 24}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{BIOS nebo UEFI} & \textbf{operační systém} \\
+\midrule
+kde je uložený & v čipu na desce, nevolatilní paměť & na disku, do RAM se zavádí \\
+kdy pracuje & hlavně při startu & od zavedení do vypnutí \\
+úkol & otestovat hardware a najít zavaděč & spravovat hardware, spouštět programy \\
+výměna & aktualizace od výrobce desky & instalace libovolného systému \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Služby BIOSu využívaly k ovládání zařízení starší systémy, například DOS \zdroj{P04}{27}. Moderní systémy je po startu téměř nepoužívají \zdroj{P04}{30}.}
+
+\otazka{Může počítač pracovat bez operačního systému?}{\pojem{Ano, ale musí mít jiný program}, který ovládá hardware sám. Tak pracují jednoduchá zařízení, třeba dálkový ovladač: běží v nich jediný program napsaný přesně pro daný čip.
+
+U osobního počítače by to znamenalo, že každá aplikace obsahuje vlastní ovladače disku, sítě i grafiky a nejde spustit dvě najednou. Operační systém tuhle práci udělá jednou pro všechny \dopl.}
+
+\otazka{Co je live operační systém a k čemu se hodí?}{Systém na bootovacím médiu, který se \pojem{spustí bez instalace na disk} \zdrojo{VP3}{odd.~2}. Zavádí se do operační paměti \zdrojo{P27}{úloha 19}, dnes většinou z USB flash disku.
+
+K čemu se hodí:
+\begin{itemize}
+  \item \pojem{výhody}: vyzkoušíš systém bez zásahu do disku, zachráníš data z počítače, který nestartuje, a upravíš oddíly disku, protože z něj systém zrovna neběží;
+  \item \pojem{nevýhody}: potřebuje víc paměti RAM, čtení z pomalého média snižuje výkon \zdrojo{VP3}{odd.~2} a změny po vypnutí zmizí, protože byly jen v RAM.
+\end{itemize}
+Příkladem je Ubuntu spuštěné z flash disku nebo GParted Live \dopl.}
+

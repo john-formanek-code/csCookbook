@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji k otázce 20
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:20-rozpory}
+
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+MAC adresa je fyzická adresa \zdroj{L12}{1}, výpis Windows \zdroj{P25}{17} & Patří na linkovou vrstvu. Vyučující říká linková, HW nebo MAC \zdroj{P25}{80}. \\
+vrstva obsluhuje vrstvu pod sebou \zdrojo{W20}{POS 3} & Je to obráceně: slouží vrstvě nad sebou \zdrojo{W19}{ot.~20, s.~1}. \\
+ARP je na síťové vrstvě \zdroj{L15}{1}\zdroj{L46}{} & Jiné zdroje ho řadí k linkové \zdroj{W510}{}. Pracuje s IP adresami, ale cestuje přímo v rámci, je tedy na rozhraní obou. \\
+pakety UDP dojdou ve stejném pořadí \zdroj{L8}{56} & UDP pořadí ani doručení nezaručuje \zdroj{W514}{}. \\
+SNMP používá 161/tcp a 162/tcp \zdroj{P25}{93} & Běžně se používá UDP se stejnými čísly portů \zdroj{L17}{1}\zdroj{W519}{}. \\
+\end{longtable}}

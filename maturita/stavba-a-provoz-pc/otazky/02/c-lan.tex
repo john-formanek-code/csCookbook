@@ -1,0 +1,58 @@
+% Podotázka c: LAN (RJ-45)
+\section{LAN}\label{sec:02-lan}
+
+\otazka{K čemu je konektor RJ-45 a jak vypadá?}{Připojuje počítač kabelem do \pojem{místní sítě (LAN)}, tedy k Ethernetu. Zástrčka je z průhledného plastu, má \pojem{8 kontaktů} v jedné řadě a západku, která ji drží v zásuvce \zdroj{P22}{19}.
+
+Zásuvka patří síťové kartě, dnes obvykle integrované na desce \zdroj{P08}{5}. Přenos je digitální a sériový. Barvy vodičů a krimpování jsou v otázce 21.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/rj45-a}\caption{zástrčka}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.52\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/rj45-b}\caption{zadní panel moderní desky}
+  \end{subfigure}
+  \caption{RJ-45. (b) Zásuvka je pod nápisem 2.5G, což je její rychlost v Gb/s. \textcolor{citace}{\zdroj{P22}{19}}}
+\end{figure}
+
+\otazka{Jakými rychlostmi se přes RJ-45 přenáší?}{Běžně \pojem{10, 100 a 1000 Mb/s} \zdroj{P08}{5}. Obě strany se po zapojení samy domluví na nejvyšší rychlosti, kterou obě umí.
+
+Když gigabitová karta ukazuje jen 100 Mb/s, bývá na vině kabel s přerušeným párem. Pro 100 Mb/s stačí dva páry vodičů \dopl, gigabit potřebuje všechny čtyři \zdroj{W46}{}.}
+
+\otazka{Jaký je rozdíl mezi RJ-45 a RJ-11?}{\pojem{RJ-45 je síťový a má 8 kontaktů, RJ-11 je telefonní} a užší \zdroj{L34}{75}.
+
+Chyták: telefonní zástrčka do síťové zásuvky zapadne, ale síť z ní nebude a může trvale ohnout krajní kontakty \zdroj{W45}{}.}
+
+\otazka{Jaký je rozdíl mezi přímým a kříženým kabelem?}{\pojem{Přímý má na obou koncích stejné zapojení, křížený na každém jiné} \zdroj{P25}{29--30}.
+\begin{itemize}
+  \item \pojem{Přímý} (straight-through): počítač do přepínače. Potřebné překřížení zajistí přepínač uvnitř \zdroj{P25}{100}.
+  \item \pojem{Křížený} (crossover): dva počítače přímo mezi sebou. Vysílač jednoho musí vést na přijímač druhého, s přímým kabelem by vedl vysílač na vysílač \zdroj{P25}{30}.
+\end{itemize}
+Křížené kabely se dnes skoro nepoužívají, protože překřížení zajistí jeden z počítačů automaticky \zdroj{P25}{30}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.8cm,font=\footnotesize\sffamily,>=Stealth]
+  \foreach \x/\l/\t in {0/{PC 1}/{křížený kabel: dva počítače}, 7.6/{PC}/{přímý kabel: počítač a přepínač}} {
+    \draw (\x,0) rectangle (\x+1.5,2);
+    \node at (\x+0.75,2.3) {\l};
+    \node at (\x+0.75,1.5) {vysílá};
+    \node at (\x+0.75,0.5) {přijímá};
+    \node at (\x+2.9,3.1) {\t};
+  }
+  \draw (4.3,0) rectangle (5.8,2);
+  \node at (5.05,2.3) {PC 2};
+  \node at (5.05,1.5) {vysílá};
+  \node at (5.05,0.5) {přijímá};
+  \draw[->,akcent,thick] (1.5,1.5) -- (4.3,0.5);
+  \draw[<-,thick] (1.5,0.5) -- (4.3,1.5);
+  \draw (11.9,0) rectangle (13.4,2);
+  \node at (12.65,2.3) {přepínač};
+  \node at (12.65,1.5) {přijímá};
+  \node at (12.65,0.5) {vysílá};
+  \draw[->,akcent,thick] (9.1,1.5) -- (11.9,1.5);
+  \draw[<-,thick] (9.1,0.5) -- (11.9,0.5);
+\end{tikzpicture}
+\caption{Vysílač musí vždy končit na přijímači. U dvou počítačů prohodí vodiče kabel, u přepínače je má prohozené samotná zásuvka. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Má RJ-45 i jiné použití než síť?}{\pojem{Ano, stejný tvar neznamená stejné rozhraní.} Přepínače a směrovače Cisco mají \pojem{konzolový port} s tvarem RJ-45, ale uvnitř je sériová linka. Připojí se kabelem, který má na druhém konci devítipinovou zásuvku \zdroj{P25}{30}, a slouží k prvnímu nastavení zařízení.}

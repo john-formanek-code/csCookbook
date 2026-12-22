@@ -1,0 +1,212 @@
+% Podotázka b: Druhy a vlastnosti FS, velikost obsazeného místa
+\section{Druhy a vlastnosti, velikost obsazeného místa}\label{sec:17-druhy}
+
+\otazka{Jaké souborové systémy používají jednotlivé operační systémy?}{Podle prezentace \zdroj{P10}{31}:
+\begin{itemize}
+  \item \pojem{MS Windows}: FAT12/16/32, NTFS, ISO 9660 (CD, DVD);
+  \item \pojem{Linux}: ext2/3/4, ReiserFS, JFS, XFS;
+  \item \pojem{Mac OS}: MFS, HFS, HFS+;
+  \item \pojem{Solaris}: UFS, ZFS.
+\end{itemize}
+Dnes k tomu patří ještě exFAT na flash discích a APFS, který na počítačích Apple nahradil HFS+ \zdroj{W467}{}. V praxi nejčastěji potkáš NTFS, ext4, FAT32 a exFAT \dopl.}
+
+\otazka{Srovnej hlavní souborové systémy.}{Rozhoduje, jestli umí \pojem{oprávnění a žurnál} a kdo je přečte. Limity jsou podle snímku vyučujícího \zdroj{P10}{39}, žurnál a oprávnění také \zdroj{P10}{37, 46--48}, řádek exFAT a údaje k HFS+ a ZFS jsou doplněné \zdroj{W446}{}\dopl.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllllL@{}}
+\toprule
+\textbf{systém} & \textbf{max. soubor} & \textbf{max. oddíl} & \textbf{žurnál} & \textbf{oprávnění} & \textbf{použití} \\
+\midrule
+FAT32 & \textbf{4~GB} & 2~TB & ne & ne & flash disky, oddíl pro UEFI \\
+exFAT & prakticky žádný & prakticky žádný & ne & ne & flash disky, karty \\
+NTFS & 16~TB & 16~EB & ano & ACL & Windows \\
+ext3 & 16~GB až 2~TB & 2 až 32~TB & ano & UGO & starší Linux \\
+ext4 & 16~TB & 1~EB & ano & UGO & dnešní Linux \\
+HFS+ & 8~EB & 8~EB & ano & UGO & starší Mac OS \\
+ZFS & 16~EB & 16~EB & ne & ACL & Solaris, servery \\
+\bottomrule
+\end{tabularx}
+\end{center}
+ACL je seznam oprávnění pro libovolné uživatele a skupiny, UGO práva pro vlastníka, skupinu a ostatní. ZFS žurnál nepotřebuje, protože změny zapíše na nové místo a stará data do té doby nechá být \dopl.
+
+Důležitý je hlavně řádek FAT32. Limit 4~GB na soubor je jediný, na který se běžně naráží. Ostatní čísla jsou tak velká, že o volbě nerozhodují.}
+
+\otazka{Co je FAT?}{\pojem{File Allocation Table}. Zkratka má dva významy: označuje tabulku s informacemi o obsazení disku i celý souborový systém, který ji používá. Vznikl pro DOS. Je jednoduchý, a proto ho podporuje mnoho operačních systémů \zdroj{P10}{42}.
+
+V tabulce nejsou informace o souborech, ale o obsazených a volných clusterech. Bez ní by nešlo zjistit, které clustery k sobě patří, proto jsou na disku \pojem{dvě kopie}. Poškozená se obnoví podle druhé \zdroj{L24}{111}.}
+
+\otazka{Jak systém ve FAT najde všechny části souboru?}{Jde po \pojem{řetězu odkazů}. V adresáři je u jména jen číslo prvního clusteru. Tabulka FAT pak u každého clusteru říká, že je \zdroj{L24}{116}:
+\begin{itemize}
+  \item volný;
+  \item vadný;
+  \item poslední cluster souboru (na obrázku EOC);
+  \item nebo uvádí \pojem{číslo následujícího clusteru} téhož souboru.
+\end{itemize}
+Příklad podle obrázku: soubor začíná v clusteru 4. Tam je napsáno 8, u osmičky 3, u trojky 6 a u šestky konec. Soubor tedy tvoří clustery 4, 8, 3 a 6.}
+
+\obr[0.62\textwidth]{17/fat-retezec}{Vlevo položka adresáře s číslem prvního clusteru, vpravo tabulka FAT. Modré šipky ukazují řetěz jednoho souboru, červené druhého.}{\zdroj{L24}{118}}
+
+\otazka{Jak se FAT vyvíjel? Co znamená číslo v názvu?}{Číslo udává, \pojem{kolika bity se číslují clustery} \zdroj{L24}{111}. Víc bitů znamená víc clusterů, a tedy větší disk. Každá verze odstranila omezení té předchozí \zdroj{P10}{43--44}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{verze} & \textbf{co přinesla} & \textbf{omezení} \\
+\midrule
+FAT & tabulka obsazení disku & disk 2~MB, bez podadresářů \\
+FAT12 & podadresáře & jen malé disky a diskety \zdroj{L24}{112} \\
+FAT16 & větší disky & oddíl 32~MB až 4~GB podle velikosti clusteru \\
+VFAT & dlouhá jména souborů & jinak jako FAT16 \\
+FAT32 & disk až 8~TB & soubor nejvýš 4~GB \\
+FAT+ & soubor až 256~GB & běžné systémy ho nepodporují \zdroj{W463}{} \\
+exFAT & velké soubory i disky & bez oprávnění a žurnálu \zdroj{W446}{} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Proč u FAT16 záleží na velikosti clusteru: clusterů smí být jen omezený počet, takže na větším oddílu musí být každý větší. Malé soubory pak plýtvají místem.}
+
+\otazka{Proč může mít soubor na FAT32 nejvýš 4~GB?}{Protože na velikost souboru je v jeho záznamu jen \pojem{32 bitů}. Největší číslo, které se do nich vejde, odpovídá 4~GB \zdroj{W463}{}. Nezáleží na tom, kolik je na disku volného místa.
+
+Proto se FAT32 nehodí například pro obraz DVD \zdroj{P10}{44} nebo delší film.}
+
+\otazka{Co je exFAT a proč vznikl?}{\pojem{Nástupce FAT32 bez limitu 4~GB na soubor}, určený pro flash disky a paměťové karty. Prezentace ho uvádí jako poslední z rodiny FAT \zdroj{P10}{44}.
+
+Zůstal jednoduchý, takže ho čtou a zapisují Windows, macOS i Linux. Cenou je, že nemá žurnál \zdrojo{W19}{ot.~17, s.~2} ani oprávnění \zdroj{W446}{}. Při vytažení flash disku během zápisu se proto může poškodit a každý, kdo ho má v ruce, přečte všechno \dopl.}
+
+\otazka{Co je NTFS a co umí navíc proti FAT32?}{\pojem{New Technology File System}, souborový systém, který Microsoft poprvé zavedl ve Windows NT. Byl navržený jako rozšiřitelný, aby ho šlo přizpůsobit novým požadavkům \zdroj{P10}{45}. Podporuje \zdroj{P10}{46}:
+\begin{itemize}
+  \item \pojem{žurnálování}: rychlá oprava po výpadku;
+  \item \pojem{access control list}: podrobná oprávnění pro uživatele a skupiny;
+  \item \pojem{kompresi} na úrovni souborového systému;
+  \item \pojem{šifrování} EFS (Encrypting File System) pro jednotlivé soubory;
+  \item \pojem{diskové kvóty};
+  \item dlouhá jména souborů;
+  \item \pojem{pevné a symbolické linky}, tedy odkazy na soubory.
+\end{itemize}}
+
+\otazka{Proč je pro instalaci Windows 11 doporučený právě NTFS?}{Protože systém potřebuje \pojem{funkce, které FAT32 nemá}. NTFS je správná odpověď i ve školním testu \zdrojo{P27}{úloha 13}. Jde hlavně o tyto věci \dopl:
+\begin{itemize}
+  \item oprávnění, aby běžný uživatel nemohl přepsat soubory Windows;
+  \item žurnál, aby po výpadku proudu zůstal oddíl v pořádku;
+  \item soubory větší než 4~GB.
+\end{itemize}
+Možnosti EXT3, EXT4 nebo HFS+ patří jiným operačním systémům a NFS je síťový souborový systém.}
+
+\otazka{Jaký je rozdíl mezi kompresí a šifrováním v NTFS?}{\pojem{Komprese šetří místo, šifrování EFS chrání obsah.} Obojí se zapíná ve vlastnostech souboru nebo složky a program, který soubor otevírá, o tom neví.
+\begin{itemize}
+  \item Komprese je bezztrátová, soubor se při čtení rozbalí a je úplně stejný \zdroj{W479}{}.
+  \item Zašifrovaný soubor otevře jen ten, kdo má klíč, i když oprávnění přístup povolují i jiným \zdroj{W454}{}.
+\end{itemize}}
+
+\otazka{Kde jsou uložená metadata? Co je MFT a co inode?}{V záznamu, který má \pojem{každý soubor svůj}:
+\begin{itemize}
+  \item NTFS má hlavní tabulku \pojem{MFT} (Master File Table). V ní je pro každý soubor záznam s velikostí, časy, oprávněními a informací, kde leží data \zdroj{W472}{}.
+  \item Ext má pro každý soubor \pojem{inode}, který slouží ke stejnému účelu. Systém pozná soubor podle čísla inode, ne podle jména \zdrojo{W19}{ot.~17, s.~3}.
+\end{itemize}
+Jméno v inode není, to je v adresáři vedle čísla inode. Proto je přejmenování i přesun v rámci oddílu okamžitý: přepíše se jen záznam v adresáři a na data se nesáhne \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, box/.style={draw=black!60, align=left, inner sep=5pt}]
+  \node[box] (dir) at (0,0) {\textbf{adresář}\\ plan.txt: inode 12\\ foto.jpg: inode 15};
+  \node[box] (ino) at (5.2,0) {\textbf{inode 12}\\ práva: rw-r-{}-r-{}-\\ vlastník, skupina\\ velikost, časy\\ adresy bloků};
+  \node[box] (b1) at (10,0.9) {blok 2062: data};
+  \node[box] (b2) at (10,0) {blok 2063: data};
+  \node[box] (b3) at (10,-0.9) {blok 2070: data};
+  \draw[-{Stealth}, akcent, thick] (dir) -- (ino);
+  \foreach \b in {b1,b2,b3} \draw[-{Stealth}, akcent, thick] (ino.east) -- (\b.west);
+\end{tikzpicture}
+\caption{Cesta k obsahu v ext: adresář přiřadí jménu číslo inode a inode ukáže na bloky s daty. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Čím se liší ext2, ext3 a ext4?}{Všechny jsou z Linuxu a ukládají práva UGO, tedy pro vlastníka, skupinu a ostatní.
+\begin{itemize}
+  \item \pojem{ext2}: umí adresáře a pevné i symbolické odkazy \zdroj{P10}{47}, žurnál nemá \zdrojo{W19}{ot.~17, s.~3}.
+  \item \pojem{ext3}: přidává \pojem{žurnálování} a indexy, díky kterým se rychle hledá i ve velkých adresářích. Přechod z ext2 je snadný \zdroj{P10}{48}.
+  \item \pojem{ext4}: zpětně kompatibilní, větší soubory i disky a vyšší rychlost \zdroj{P10}{48}.
+\end{itemize}
+Přechod z ext2 na ext3 je snadný proto, že zbytek struktury zůstává stejný. Jen se přidá žurnál, oddíl se nemusí formátovat \zdroj{W478}{}.}
+
+\otazka{Jaký je rozdíl mezi pevným a symbolickým odkazem?}{\begin{itemize}
+  \item \pojem{Pevný odkaz} (hard link) je další jméno téhož souboru. Obě jména jsou rovnocenná a data zmizí až po smazání posledního z nich. Funguje jen v rámci jednoho oddílu \zdroj{W476}{}.
+  \item \pojem{Symbolický odkaz} (symlink) je malý soubor, ve kterém je cesta k jinému souboru. Může vést i na jiný oddíl. Když cíl zmizí, odkaz přestane fungovat \dopl.
+\end{itemize}
+Podporují je NTFS \zdroj{P10}{46} i ext \zdroj{P10}{47}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, box/.style={draw=black!60, align=center, inner sep=5pt}]
+  \node[box] (a) at (0,0.6) {a.txt};
+  \node[box] (b) at (0,-0.6) {b.txt};
+  \node[box] (i) at (2.4,0) {inode 12};
+  \node[box] (d) at (4.6,0) {data};
+  \draw[-{Stealth}, akcent, thick] (a) -- (i); \draw[-{Stealth}, akcent, thick] (b) -- (i); \draw[-{Stealth}, akcent, thick] (i) -- (d);
+  \node at (2.3,1.5) {pevný odkaz};
+  \begin{scope}[xshift=7cm]
+  \node[box] (a) at (0,0.6) {a.txt};
+  \node[box] (b) at (0,-0.6) {b.txt};
+  \node[box] (i) at (2.6,0.6) {inode 12};
+  \node[box] (j) at (2.6,-0.6) {inode 31};
+  \node[box] (d) at (5.4,0.6) {data};
+  \node[box] (e) at (5.4,-0.6) {cesta: a.txt};
+  \draw[-{Stealth}, akcent, thick] (a) -- (i); \draw[-{Stealth}, akcent, thick] (b) -- (j); \draw[-{Stealth}, akcent, thick] (i) -- (d); \draw[-{Stealth}, akcent, thick] (j) -- (e);
+  \node at (2.6,1.5) {symbolický odkaz};
+  \end{scope}
+\end{tikzpicture}
+\caption{Pevný odkaz: dvě rovnocenná jména jednoho souboru. Symbolický odkaz: samostatný soubor, který obsahuje jen cestu. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Čím jsou zvláštní HFS+, ZFS a ISO 9660?}{\begin{itemize}
+  \item \pojem{HFS+} je souborový systém Applu, který nahradil starší HFS. Uživatel ho vidí pod názvem MacOS Extended \zdroj{P10}{49}. Dnes ho nahradil APFS \zdroj{W467}{}.
+  \item \pojem{ZFS} ze systému Solaris sám kontroluje a opravuje zapsaná data a umí kompresi, která zrychluje zápis \zdroj{P10}{50}. Zrychluje proto, že se na disk posílá méně dat.
+  \item \pojem{ISO 9660} je pro CD a DVD \zdroj{P10}{31}. Všechna data se zapíší najednou a pak se nemění, takže nepotřebuje žurnál ani správu volného místa \dopl.
+\end{itemize}}
+
+\otazka{Co je cluster a čím se liší od sektoru?}{\pojem{Sektor je jednotka disku, cluster je jednotka souborového systému.}
+\begin{itemize}
+  \item \pojem{Sektor} je základní blok dat, se kterým pracuje samotný disk, standardně 512~B \zdroj{L24}{108}.
+  \item \pojem{Cluster} je skupina po sobě jdoucích sektorů a nejmenší místo, které může soubor dostat \zdroj{L24}{104, 108}. Říká se mu i alokační jednotka nebo alokační blok \zdrojo{W19}{ot.~17, s.~2}.
+\end{itemize}
+Cluster 4~KB má tedy 8 sektorů po 512~B. V jednom clusteru nemůže být víc než jeden soubor \zdrojo{W20}{OS 8}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.35cm,y=1cm,font=\footnotesize\sffamily]
+  \fill[akcent!15] (0,0) rectangle (5,0.7);
+  \fill[black!12] (5,0) rectangle (8,0.7);
+  \foreach \x in {0.5,1,...,7.5} \draw[black!25] (\x,0) -- (\x,0.7);
+  \draw[akcent, thick] (0,0) rectangle (4,0.7);
+  \draw[akcent, thick] (4,0) rectangle (8,0.7);
+  \node at (2.5,0.35) {soubor 5~KB};
+  \node at (6.5,0.35) {nevyužito 3~KB};
+  \draw[{Stealth}-{Stealth}] (0,-0.25) -- node[below] {cluster 4~KB = 8 sektorů} (4,-0.25);
+  \draw[{Stealth}-{Stealth}] (4,-0.25) -- node[below] {cluster 4~KB} (8,-0.25);
+  \draw[{Stealth}-{Stealth}] (0,0.95) -- node[above] {velikost na disku 8~KB} (8,0.95);
+\end{tikzpicture}
+\caption{Soubor o velikosti 5~KB obsadí dva clustery po 4~KB. Zbytek druhého clusteru už jiný soubor nedostane. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč soubor zabírá na disku víc místa, než je jeho velikost?}{Protože se místo přiděluje po \pojem{celých clusterech}. Poslední cluster soubor obvykle nezaplní a zbytek už nikdo jiný nedostane.
+\begin{itemize}
+  \item \pojem{Velikost} je počet bajtů obsahu.
+  \item \pojem{Velikost na disku} je počet obsazených clusterů krát velikost clusteru.
+\end{itemize}
+Soubor 5~KB při clusteru 4~KB obsadí dva clustery, tedy 8~KB \zdroj{L24}{105}. Obě hodnoty ukazuje okno Vlastnosti ve Windows \dopl.
+
+Výjimka: opravdu malý soubor uloží NTFS rovnou do jeho záznamu v MFT \zdroj{W446}{}. Windows pak ukážou velikost na disku 0 bajtů \dopl.
+
+V průměru se u každého souboru ztratí \pojem{půl clusteru} \zdroj{W447}{}. U jednoho filmu to nevadí, u statisíců malých souborů ano.}
+
+\otazka{Proč nejsou clustery co nejmenší? Kdy zvolit malý a kdy velký?}{Protože by \pojem{tabulky byly obrovské}. O každém clusteru se vede záznam, a kdyby měl velikost jediného sektoru, bylo by jich na velkém disku několik miliard \zdroj{L24}{110}. Velikost clusteru je tedy kompromis mezi ztrátou místa a rychlostí správy.
+\begin{itemize}
+  \item \pojem{Malý} se hodí pro systémový disk a dokumenty, tedy pro hodně malých souborů. NTFS používá standardně 4~KB \zdroj{L1}{98}.
+  \item \pojem{Velký} se hodí pro video a jiné velké soubory. Mají pak méně kousků, a tedy méně záznamů a menší fragmentaci \dopl.
+\end{itemize}}
+
+\otazka{Co je fragmentace a k čemu je defragmentace?}{Fragmentace je stav, kdy jsou data uložená nesouvisle nebo se plýtvá místem \zdrojo{W19}{ot.~17, s.~2}:
+\begin{itemize}
+  \item \pojem{interní}: soubor dostal víc místa, než potřebuje. Je to nevyužitý konec posledního clusteru;
+  \item \pojem{externí}: volné místo je rozdrobené, takže se soubor uloží po kouscích na různých místech disku. Vzniká tím, že se soubory pořád mažou a zapisují.
+\end{itemize}
+\pojem{Defragmentace} přeskládá kousky tak, aby ležely za sebou. Pevnému disku pomůže, protože hlava nemusí přejíždět \zdroj{L24}{123--124}. U SSD se nedělá: hlavu nemá, takže na poloze dat nezáleží, a přesouvání by jen opotřebovalo buňky \dopl.}
+
+\otazka{Co se stane při smazání souboru?}{\pojem{Zmizí jen záznam, ne obsah.} Ve FAT se clustery označí jako volné a položka v adresáři jako neplatná. Dokud se obsah nepřepíše novými daty, na disku stále je \zdroj{L24}{122}, a proto ho umí obnovovací programy najít.
+
+Je to tak kvůli rychlosti: označit clustery jako volné je okamžité, přepisovat celý velký soubor by trvalo dlouho. Z toho plyne rada: po nechtěném smazání na disk nic nezapisovat \dopl.}

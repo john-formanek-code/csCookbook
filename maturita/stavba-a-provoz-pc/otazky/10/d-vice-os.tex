@@ -1,0 +1,130 @@
+% Podotázka d: Příprava PC a instalace více OS
+\section{Příprava PC a instalace více OS}\label{sec:10-vice}
+
+\otazka{Co je multiboot a dual boot a k čemu je?}{\pojem{Multiboot} znamená víc operačních systémů nainstalovaných na jednom počítači, z nichž se při startu jeden vybere. \pojem{Dual boot} je totéž se dvěma systémy \zdroj{W251}{}. Běží vždy jen jeden, má pro sebe celý hardware a přepnout se dá jedině restartem.
+
+Hodí se, když potřebné programy existují jen pro jeden systém, třeba hry ve Windows a serverové nástroje v Linuxu, nebo když staré zařízení funguje jen se staršími Windows \dopl. Podle vyučujícího je instalace více systémů jedním z důvodů, proč disk dělit \zdroj{P10}{3}.}
+
+\otazka{Kdy zvolit dual boot a kdy virtualizaci?}{\pojem{Dual boot pro výkon, virtualizaci pro pohodlí.} Virtuální stroj je systém spuštěný uvnitř jiného, například ve VirtualBoxu.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{dual boot} & \textbf{virtuální stroj} \\
+\midrule
+běží najednou & jen jeden systém & hostitel i hosté \\
+přepnutí & restart & přepnutí okna \\
+výkon & plný, přímý přístup k hardwaru & dělí se s hostitelem \\
+zásah do disku & nové oddíly a zavaděč & jen soubor s virtuálním diskem \\
+vhodné pro & hry, grafiku, práci s hardwarem & testování, výuku, servery \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Virtualizace je jednodušší, ale chce výkonnější hardware \zdrojo{W19}{ot.~10, s.~2}\dopl. Podrobně ji probírá otázka 14.}
+
+\otazka{Proč musí mít každý systém vlastní oddíl?}{\pojem{Aby si nepřepsaly soubory.} Dvoje Windows na jednom oddílu by sdílely složky Windows a Program Files a druhá instalace by první poškodila. Windows a Linux navíc potřebují jiný souborový systém, a ten může být na oddílu jen jeden \dopl.
+
+Oddíly se díky tomu dají také samostatně naformátovat: Linux jde smazat, aniž by se to dotklo Windows.}
+
+\otazka{Jak se počítač připraví na druhý systém?}{\begin{enumerate}
+  \item \pojem{Zálohovat} data a mít po ruce instalační médium prvního systému kvůli opravě zavaděče.
+  \item Zjistit \pojem{režim startu}. Ve Windows ho ukáže \texttt{msinfo32} v položce režim BIOS. Druhý systém se musí instalovat ve stejném.
+  \item Vypnout \pojem{Rychlé spuštění}, aby se nepoškodila data.
+  \item Je-li disk šifrovaný \pojem{BitLockerem}, uložit si obnovovací klíč. Po změně zavaděče si ho Windows můžou vyžádat.
+  \item \pojem{Zmenšit} oddíl prvního systému a nechat za ním nepřidělené místo \zdroj{W232}{}.
+  \item Připravit bootovatelný flash disk s druhým systémem.
+\end{enumerate}}
+
+\otazka{Jak uvolnit místo, když celý disk zabírají Windows?}{\pojem{Zmenšit oddíl C:} ve Správě disků: pravým tlačítkem na oddíl, Zmenšit svazek a zadat, o kolik. Data na něm zůstanou a za ním vznikne nepřidělené místo, které se nechá instalátoru druhého systému \zdroj{W242}{}.
+
+Windows někdy nabídnou menší zmenšení, než kolik je volného místa. Oddíl se zmenšuje od konce a některé systémové soubory, například stránkovací, nejde za běhu přesunout \zdroj{W242}{}. Pomůže GParted z live média, protože Windows při tom neběží \dopl.}
+
+\otazka{V jakém pořadí se systémy instalují a proč?}{Rozhoduje, že poslední instalátor nastaví svůj zavaděč. \pojem{Poslední proto musí být ten, který umí nabídnout i ostatní systémy.}
+\begin{itemize}
+  \item \pojem{Dvoje Windows: od starších k novějším} \zdrojo{W19}{ot.~10, s.~2}. Novější instalátor starší systém najde a přidá do nabídky. Starší zavaděč by novější Windows spustit neuměl \zdroj{W235}{}.
+  \item \pojem{Windows a Linux: nejdřív Windows, potom Linux.} Instalátor Windows s cizím systémem nepočítá a Linux nenabídne. Instalátor Linuxu, například Ubuntu, ostatní systémy hledá a přidá je do nabídky GRUBu \zdroj{W251}{}.
+\end{itemize}}
+
+\otazka{Co se stane, když nainstaluju Windows až po Linuxu?}{Naběhnou rovnou Windows a \pojem{nabídka GRUBu zmizí}. Linux ani jeho data smazané nejsou:
+\begin{itemize}
+  \item u \pojem{BIOSu} Windows přepsaly kód v MBR, takže GRUB je nutné znovu nainstalovat;
+  \item u \pojem{UEFI} je GRUB v ESP pořád, jen se Windows Boot Manager zařadil před něj. Stačí ve firmwaru změnit pořadí \zdroj{W232}{}\dopl.
+\end{itemize}}
+
+\otazka{Proč musí být oba systémy ve stejném režimu, UEFI, nebo BIOS?}{Protože \pojem{zavaděč jednoho režimu nespustí systém druhého}. Firmware se při startu přepne do jednoho režimu a zavaděč už ho změnit neumí.
+
+Windows navíc svážou režim s diskem: UEFI chtějí GPT, BIOS chce MBR. Na jednom disku tedy musí být oba systémy instalované stejně \zdroj{W232}{}. V nabídce F12 bývá flash disk dvakrát a volí se položka s označením UEFI \zdroj{W245}{}.}
+
+\otazka{Potřebuje každý systém vlastní oddíl ESP?}{\pojem{Ne, na disku má být jeden společný} \zdroj{W2}{}. Každý systém si v něm vytvoří vlastní složku a navzájem si nepřekážejí.
+
+Při ruční instalaci Linuxu se stávající ESP jen připojí a \pojem{nesmí se formátovat}. Zmizel by z něj zavaděč Windows \zdroj{W232}{}\dopl.}
+
+\otazka{Navrhni rozdělení disku 1 TB pro Windows a Linux.}{Na novém počítači je UEFI, takže \pojem{GPT}. Důležitější než přesná čísla je zdůvodnění \dopl:
+\begin{itemize}
+  \item jeden \pojem{společný ESP} se zavaděči obou systémů, stačí stovky MB;
+  \item \pojem{vlastní oddíl pro každý systém}: Windows na NTFS a větší kvůli programům a hrám, Linux na ext4 menší;
+  \item malý \pojem{swap} pro Linux;
+  \item zbytek \pojem{společná data}, aby přežila přeinstalaci kteréhokoli systému.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  o/.style={draw=akcent, thick, fill=akcent!10, align=center, minimum height=15mm, inner sep=2pt, outer sep=0pt, anchor=west}]
+  \node[o, minimum width=18mm] (a) at (0,0) {ESP\\FAT32\\300 MB};
+  \node[o, minimum width=36mm] (c) at (a.east) {Windows (C:)\\NTFS\\300 GB};
+  \node[o, minimum width=26mm] (e) at (c.east) {Linux (/)\\ext4\\100 GB};
+  \node[o, minimum width=16mm] (f) at (e.east) {swap\\8 GB};
+  \node[o, minimum width=40mm] (g) at (f.east) {společná data (D:)\\NTFS\\zbytek, asi 590 GB};
+\end{tikzpicture}
+\caption{Rozdělení disku GPT pro dva systémy. Velikosti jsou příklad a šířky nejsou v měřítku. Další malé oddíly si instalátor Windows vytvoří sám. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak vypadá dual boot na disku s MBR?}{Vejdou se jen čtyři záznamy, a proto se Linux dává do \pojem{rozšířeného oddílu}. Snímek z GPartedu \zdroj{P10}{57}:
+\begin{itemize}
+  \item \pojem{sda1}: primární a aktivní, zavaděč Windows (System Reserved);
+  \item \pojem{sda2}: primární, Windows na NTFS;
+  \item \pojem{sda3}: rozšířený, obal pro logické oddíly;
+  \item \pojem{sda5 a sda6}: logické, Linux na ext4 a swap.
+\end{itemize}
+Číslo sda4 chybí, protože čtvrté místo v tabulce je prázdné. Linux na logickém oddílu být může, GRUB načte jádro odkudkoli. Zavaděč Windows musí zůstat na \pojem{aktivním primárním} oddílu \zdroj{W247}{}, protože kód v MBR do rozšířeného nevidí.}
+
+\obr[0.6\textwidth]{10/gparted}{GParted s Windows a Linuxem na jednom disku. Oddíly sda5 a sda6 jsou uvnitř rozšířeného sda3, sda1 má příznak boot.}{\zdroj{P10}{57}}
+
+\otazka{K čemu je společný datový oddíl a jak ho naformátovat?}{Aby dokumenty byly \pojem{dostupné z obou systémů} a přežily přeinstalaci. Volí se \pojem{NTFS}: Windows ho používají a Linux do něj umí číst i zapisovat \dopl.
+\begin{itemize}
+  \item \pojem{ext4} ne: Windows ho bez dalšího programu nepřečtou \zdroj{W232}{}.
+  \item \pojem{FAT32} ne: soubor může mít nejvýš 4 GB \zdroj{P10}{44}.
+\end{itemize}}
+
+\otazka{Proč se u dual bootu vypíná Rychlé spuštění?}{Rychlé spuštění počítač \pojem{nevypne úplně}. Jádro Windows se uspí na disk a oddíly NTFS zůstanou rozpracované. Když do nich mezitím zapíše Linux a Windows se probudí, mají v paměti starý stav a \pojem{data se poškodí} \zdroj{W232}{}.
+
+Vypíná se v Možnostech napájení. Restart ho nepoužívá, týká se jen vypnutí \dopl.}
+
+\otazka{Jak se při startu vybírá operační systém a jak se změní výchozí?}{\pojem{V nabídce bootovacího manažera.} Šipkami se vybere systém a potvrdí klávesou Enter. Když nikdo nic nestiskne, po odpočtu se spustí výchozí \zdroj{P10}{17--19}.
+
+Výchozí systém i dobu čekání jde změnit. Ve Windows programem \texttt{msconfig}. V Linuxu v souboru \texttt{/etc/default/grub}, potom se musí spustit \texttt{update-grub}, jinak se změna do nabídky nepromítne \zdroj{W231}{}\zdroj{W254}{}\dopl.}
+
+\otazka{Který systém se spustí, když není žádný bootovací manažer?}{„Ten OS, který bude mít aktivní oddíl.“ \zdrojo{P27}{úloha 34} Kód v MBR se neptá a jde za příznakem \pojem{aktivní}. Nerozhoduje pořadí instalace ani písmeno jednotky.
+
+Příznak jde přepnout, například v GPartedu, a tak se dá mezi systémy volit i bez manažera. Dělat to při každém startu je ale nepraktické, proto se používají manažery \zdrojo{W19}{ot.~10, s.~2}. Když se označí oddíl bez zavaděče, \pojem{počítač nenaběhne} \zdroj{W255}{}. U UEFI se spustí první zavaděč v pořadí uloženém ve firmwaru \dopl.}
+
+\otazka{Jak nainstalovat Linux vedle Windows krok za krokem?}{\begin{enumerate}
+  \item Ve Windows \pojem{zálohovat}, vypnout Rychlé spuštění a \pojem{zmenšit C:}, aby vzniklo volné místo.
+  \item Vytvořit flash disk s Linuxem v Rufusu.
+  \item Při startu F12 a vybrat flash disk s označením \pojem{UEFI}, aby byly oba systémy ve stejném režimu.
+  \item V instalátoru zvolit instalaci \pojem{vedle Windows}, ne vymazání disku. Stávající ESP neformátovat.
+  \item Dokončit, restartovat a vyndat flash disk, jinak by se instalátor spustil znovu.
+  \item V nabídce GRUBu \pojem{vyzkoušet oba systémy} \zdroj{W232}{}\zdroj{W249}{}.
+\end{enumerate}}
+
+\otazka{Jak nainstalovat druhé Windows na stejný disk?}{Připraví se \pojem{druhý oddíl} a z média se zvolí instalace \emph{Custom}, protože upgrade by první systém nahradil. Vybere se nový oddíl, ne ten s prvními Windows.
+
+Ve školním cvičení se tak vedle Windows 10 instaloval Windows Server. ESP zůstal společný \zdrojo{P26}{cvičení 11}. Při startu se potom objeví nabídka Windows Boot Manageru. Spuštěný systém vidí svůj vlastní oddíl jako C: a ten druhý pod jiným písmenem \dopl.}
+
+\obr[0.6\textwidth]{10/instalator-oddily}{Instalace druhého systému. Typ System je oddíl ESP, oddíl 4 jsou Windows 10 a oddíl 5 je připravený pro server.}{\zdrojo{P26}{cvičení 11}}
+
+\otazka{Jak se opraví poškozený zavaděč?}{Data na disku zůstávají, chybí jen program, který systém spustí. Vždy se \pojem{nastartuje z jiného média}:
+\begin{itemize}
+  \item \pojem{Windows}: z instalačního média zvolit Opravit počítač a automatickou opravu spouštění. Když nepomůže, v příkazovém řádku na počítači s BIOSem \texttt{bootrec /fixmbr}, který zapíše nový kód do MBR a oddíly nechá \zdroj{W225}{}. U UEFI \texttt{bcdboot C:\textbackslash Windows}, který obnoví soubory v ESP \zdroj{W226}{}.
+  \item \pojem{Linux}: z live média příkazem \texttt{grub-install} \zdroj{W231}{} a potom \texttt{update-grub}, aby se znovu vytvořila nabídka \zdroj{W254}{}.
+\end{itemize}
+U UEFI se nejdřív vyplatí zkontrolovat ve firmwaru pořadí zavaděčů. Často je jen přeházené \dopl.}

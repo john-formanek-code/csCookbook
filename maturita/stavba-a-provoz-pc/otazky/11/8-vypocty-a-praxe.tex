@@ -1,0 +1,126 @@
+% Praktické úlohy k otázce 11, formou otázek. Skripty jsou vyzkoušené, net user jen nasucho.
+\section{Praktické úlohy}\label{sec:11-postupy}
+
+\otazka{Co postupně udělají příkazy pod odpovědí?}{Vytvoří složku, zkusí si v ní práci se souborem a \pojem{všechno po sobě uklidí} \dopl:
+\begin{enumerate}
+  \item \texttt{cd \%userprofile\%} přejde do složky uživatele, \texttt{md} v ní vytvoří složku Pokus a další \texttt{cd} do ní vstoupí.
+  \item \texttt{echo} s přesměrováním vytvoří soubor \texttt{dopis.txt} s jedním řádkem textu.
+  \item \texttt{copy} vytvoří druhý stejný soubor, \texttt{ren} ten původní přejmenuje.
+  \item \texttt{dir} proto ukáže \texttt{pozdrav.txt} a \texttt{zaloha.txt}, \texttt{type} vypíše \texttt{Ahoj}.
+  \item \texttt{cd ..} se vrátí o úroveň výš a \texttt{rd /s /q} smaže složku i s obsahem.
+\end{enumerate}
+Řádek \texttt{cd ..} je nutný: složku, ve které příkazový řádek zrovna je, Windows smazat nedovolí.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+cd %userprofile%
+md Pokus
+cd Pokus
+echo Ahoj > dopis.txt
+copy dopis.txt zaloha.txt
+ren dopis.txt pozdrav.txt
+dir
+type zaloha.txt
+cd ..
+rd /s /q Pokus
+\end{verbatim}
+\end{minipage}
+
+\otazka{Vytvoř ze složky virtuální disk a zase ho zruš.}{Příkazem \pojem{\texttt{subst}} \zdroj{P28}{1}:
+\begin{enumerate}
+  \item \texttt{md C:\textbackslash pokus} vytvoří složku.
+  \item \texttt{subst U: C:\textbackslash pokus} ji připojí jako disk U:.
+  \item \texttt{U:} a \texttt{md kocicka} vytvoří složku na novém disku. Příkaz \texttt{dir C:\textbackslash pokus} ukáže, že je skutečně ve složce.
+  \item \texttt{C:} a \texttt{subst U: /d} disk odpojí. Data ve složce zůstanou.
+\end{enumerate}
+Disk platí jen do odhlášení. Není to nový oddíl, jen \pojem{zkratka s písmenem}, takže volné místo je stejné jako na C: \dopl.}
+
+\otazka{Ulož do souboru příjmení a třídu všech, kdo se jmenují Michal.}{Řádky vybere \texttt{findstr}, sloupce cyklus \texttt{for /f} \zdrojo{VP3}{odd.~3.7}. Příkaz pod odpovědí se čte takto:
+\begin{itemize}
+  \item Příkaz v apostrofech se spustí a cyklus čte jeho výstup po řádcích.
+  \item \texttt{/b} hledá jen na začátku řádku, takže nenajde příjmení Michalik. Jméno Michala by ale našel také.
+  \item \texttt{>>} připojuje. S jedním znakem \texttt{>} by v souboru zůstal jen poslední nalezený.
+\end{itemize}}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+for /f "tokens=2,3" %%a in ('findstr /b "Michal" zaci.txt') do (
+    echo %%a %%b>> vyber.txt
+)
+\end{verbatim}
+\end{minipage}
+
+\otazka{Napiš skript, který zálohuje složku a ohlásí, jestli se záloha povedla.}{Zdroj a cíl dostane jako parametry: \texttt{zaloha.bat C:\textbackslash Data D:\textbackslash Zaloha}. Po částech:
+\begin{enumerate}
+  \item \texttt{if not exist} ověří, že zdrojová složka existuje. Když ne, skript to napíše a \texttt{exit /b 1} ho ukončí.
+  \item \texttt{robocopy /E} zkopíruje složku i s podsložkami. Při dalším spuštění přenese jen změněné soubory.
+  \item \texttt{\%errorlevel\%} od 8 výš znamená u příkazu \texttt{robocopy} chybu \zdrojo{W275}{robocopy, if}.
+\end{enumerate}
+Aby záloha chránila i před poruchou disku, musí být cíl na jiném disku (viz otázka 12). Každý den ji může sám spouštět Plánovač úloh \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+if not exist "%~1\" (
+    echo Slozka %~1 neexistuje.
+    exit /b 1
+)
+robocopy "%~1" "%~2" /E
+if %errorlevel% GEQ 8 (
+    echo Zaloha selhala.
+    exit /b 1
+)
+echo Zaloha je hotova.
+\end{verbatim}
+\end{minipage}
+
+\otazka{Vytvoř skriptem účty pro celou třídu ze souboru zaci.txt.}{Soubor má na prvním řádku nadpisy a na dalších sloupce Jméno, Příjmení, Třída oddělené tabulátorem \zdrojo{VP3}{odd.~3.7}. Skript leží vedle něj a spouští se \pojem{jako správce}, protože jinak účty vytvořit nejde \zdrojo{VP3}{odd.~3.8}:
+\begin{enumerate}
+  \item \texttt{cd /d \textquotedbl{}\%\textasciitilde dp0\textquotedbl{}} přejde do složky skriptu. Skript spuštěný jako správce totiž začíná ve složce System32 a soubor by nenašel.
+  \item Vytvoří se skupina Zaci.
+  \item Cyklus přeskočí nadpisy, jméno uloží do \texttt{\%\%a} a příjmení do \texttt{\%\%b}. Pro každý řádek založí účet podle příjmení a přidá ho do skupiny.
+  \item Poslední příkaz vypíše členy skupiny pro kontrolu.
+\end{enumerate}
+Všichni dostanou stejné počáteční heslo, takže si ho mají hned změnit. Dva žáci se stejným příjmením by se střetli, tam by se do názvu účtu přidalo i jméno \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+cd /d "%~dp0"
+net localgroup Zaci /add
+for /f "skip=1 tokens=1,2" %%a in (zaci.txt) do (
+    net user %%b Start-2026 /add /fullname:"%%a %%b"
+    net localgroup Zaci %%b /add
+)
+net localgroup Zaci
+\end{verbatim}
+\end{minipage}
+
+\otazka{Co vypíše skript pod odpovědí?}{Tři řádky: \pojem{10}, \pojem{3 2} a \pojem{ano}.
+\begin{enumerate}
+  \item Cyklus projde čísla 1, 2, 3, 4 a sečte je: 1 + 2 + 3 + 4 = 10.
+  \item 17/5 = 3 (celočíselně) a zbytek je 17 − 3 × 5 = 2.
+  \item 10 je větší než 9, platí tedy první větev a vypíše se ano \dopl.
+\end{enumerate}}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+@echo off
+set /a soucet=0
+for /l %%i in (1,1,4) do set /a soucet+=%%i
+echo %soucet%
+set /a x=17/5
+set /a y=17%%5
+echo %x% %y%
+if %soucet% GTR 9 (echo ano) else (echo ne)
+\end{verbatim}
+\end{minipage}
+
+\otazka{Uživatel je ve dvou skupinách s různými oprávněními. Co smí?}{Platí tři pravidla: \pojem{oprávnění se sčítají, oprávnění souboru je důležitější než složky a odepření má nejvyšší prioritu} \zdrojo{VP3}{NTFS}. Zadání podle obrázku: skupina B smí zapisovat do složky, skupina A má odepřený přístup k souboru 2, uživatel sám smí oba soubory číst.
+\begin{itemize}
+  \item \pojem{Soubor 1}: čtení, protože oprávnění souboru je nadřazené oprávnění složky.
+  \item \pojem{Soubor 2}: nic. Je členem skupiny A a odepření přebije i jeho vlastní právo číst.
+\end{itemize}
+Ve skutečných Windows by se u souboru 1 k čtení přičetl i zápis, pokud ho soubor zdědí ze složky \dopl. Podrobně otázka 17.}
+
+\obr[0.6\textwidth]{11/slucovani}{Zadání úlohy: uživatel 1 patří do skupiny A i B. Červený zákaz u souboru 2 pochází od skupiny A.}{\zdrojo{VP3}{NTFS}}

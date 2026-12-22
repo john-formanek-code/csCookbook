@@ -1,0 +1,84 @@
+% Podbod a: Vlastnosti OS, parametry HW, licence
+\section{Vlastnosti OS, parametry hardwaru a licence}\label{sec:11-licence}
+
+\otazka{Co je operační systém a co dělá Windows?}{„Základní programové vybavení počítače, které je zavedeno do operační paměti (volatilní) po startu počítače. Zprostředkovává komunikaci mezi uživatelem a technickým vybavením počítače pomocí prostředí uživatele.“ \zdrojo{P27}{úloha 14}
+
+Windows je operační systém od Microsoftu. Uživatel klikne na ikonu a systém za něj zařídí zbytek: načte program z disku, přidělí mu paměť a čas procesoru a výsledek pošle na monitor \dopl.}
+
+\otazka{Jaké vlastnosti má Windows jako operační systém?}{Windows je \pojem{víceúlohový, víceuživatelský a má grafické i textové prostředí}. Pojmy a jejich opaky \zdrojo{VP3}{odd.~2.1}:
+\begin{itemize}
+  \item \pojem{multitask} (víc programů najednou) proti monotask (jen jedna úloha, například MS-DOS);
+  \item \pojem{multithreading}: proces se dělí na vlákna a systém přiděluje čas procesoru jim;
+  \item \pojem{multiprocesing}: úlohy běží opravdu souběžně na více procesorech nebo jádrech;
+  \item \pojem{multiuser} (víc uživatelů s vlastním účtem) proti monouser;
+  \item rozhraní: \pojem{GUI} (grafické) a \pojem{CLI} (příkazový řádek).
+\end{itemize}}
+
+\otazka{Proč pád jednoho programu ve Windows neshodí ostatní?}{Protože Windows používá \pojem{preemptivní multitasking}: o tom, jak dlouho program poběží, rozhoduje jen operační systém a paměť jednotlivých programů je oddělená. Cenou je větší náročnost na hardware \zdrojo{VP3}{odd.~2.1}.
+
+Opakem je \pojem{kooperativní multitasking}, kde program musí procesor sám uvolnit. Když zamrzl, stál celý počítač. Tak fungovaly Windows 3.x \dopl.}
+
+\otazka{Jaký je rozdíl mezi minimálními, doporučenými a speciálními požadavky?}{Liší se tím, \pojem{co má na počítači fungovat} \zdrojo{VP3}{ZPV a požadavky na HW}:
+\begin{itemize}
+  \item \pojem{minimální}: systém jde nainstalovat;
+  \item \pojem{doporučené}: počítač stačí na kancelářskou práci;
+  \item \pojem{speciální}: určuje je konkrétní program, který bývá náročnější než systém, třeba hra nebo střih videa.
+\end{itemize}
+Při výběru počítače se proto začíná otázkou, jaké programy na něm poběží, ne tím, jaký bude mít systém.}
+
+\otazka{Které parametry počítače se před instalací OS posuzují?}{Procesor (CPU), operační paměť (RAM), velikost disku (HDD nebo SSD), grafika (GPU), zobrazovací jednotka a připojení k internetu \zdrojo{VP3}{ZPV a požadavky na HW}. U Windows 11 k nim přibyl typ firmwaru (UEFI) a bezpečnostní čip TPM \zdroj{W3}{}.}
+
+\otazka{Jaké jsou minimální požadavky Windows 11 a proč se na ně nedá spoléhat?}{64bitový procesor aspoň se 2 jádry, \pojem{4 GB RAM, 64 GB na disku, UEFI se Secure Boot a TPM 2.0} \zdroj{W3}{}. Proti Windows 10 je nové hlavně to, že 32bitová verze už neexistuje \zdroj{W284}{} a že UEFI se Secure Boot a čip TPM jsou povinné. Na řadu starších počítačů proto Windows 11 oficiálně nainstalovat nejde.
+
+Minimum znamená jen to, že se systém nainstaluje. Když se 4 GB paměti zaplní, začne systém její obsah odkládat na disk (swapování) a ten je mnohem pomalejší. Na kancelářskou práci se proto volí víc paměti a disk SSD \dopl.}
+
+\otazka{Proč Windows 11 vyžaduje Secure Boot a TPM 2.0?}{Kvůli \pojem{bezpečnosti už od zapnutí počítače}.
+\begin{itemize}
+  \item \pojem{Secure Boot} je funkce UEFI, která při startu spustí jen software s důvěryhodným podpisem \zdroj{W1}{}. Škodlivý zavaděč se tak nedostane ke slovu dřív než systém.
+  \item \pojem{TPM} (Trusted Platform Module) je bezpečný kryptografický čip. Uchovává šifrovací klíče mimo disk, takže je nejde přečíst ani po jeho vyndání z počítače. Používá ho šifrování disku BitLocker \zdroj{W263}{}.
+\end{itemize}
+Na desce bývá TPM jako čip, nebo je součástí procesoru (viz otázka 1).}
+
+\otazka{Jaký je rozdíl mezi x86 a x64 a proč na něm záleží?}{\pojem{x86 je 32bitový} systém, x64 64bitový \zdrojo{P27}{úloha 26}. Počet bitů určuje, kolik paměti umí systém očíslovat. Z 32 bitů vznikne 2\textsuperscript{32} různých adres, a to stačí nejvýš na 4 GB RAM. Větší paměť využije až 64bitový systém \dopl.
+
+Na 64bitovém procesoru jde spustit oba systémy, na 32bitovém jen ten 32bitový. Starší 32bitové programy fungují i na 64bitových Windows, jen se instalují do složky \texttt{C:\textbackslash Program Files (x86)} \dopl.}
+
+\otazka{Jaké požadavky mají na disk se systémem správci počítačů?}{\pojem{Oddělený systém a data, bezpečnost a rychlá obnova nebo záloha} \zdrojo{VP3}{ZPV a požadavky na HW, 1.1}. Když jsou data na jiném oddílu nebo disku, jde systém přeinstalovat nebo obnovit z obrazu a na data se nesáhne. Dělení disku patří do otázky 10, zálohování do otázky 12.}
+
+\otazka{Na jaký souborový systém se Windows 11 instaluje?}{Na \pojem{NTFS} \zdrojo{P27}{úloha 13}. Na rozdíl od FAT32 umí přístupová oprávnění k souborům a složkám, šifrování a soubory větší než 4 GB. Podrobnosti patří do otázky 17 \dopl.}
+
+\otazka{Proč se na nový počítač nedávají Windows 10?}{Protože jejich \pojem{podpora v říjnu 2025 skončila} a systém už běžně nedostává opravy zabezpečení \zdroj{W260}{}. Funguje dál, ale nově objevená chyba v něm zůstane otevřená a útočník ji může využít.
+
+Ve cvičeních se s Windows 10 pracuje ve virtuálních počítačích \zdrojo{P26}{cvičení 1, 12}. Tam to tolik nevadí, protože na nich nejsou důležitá data \dopl.}
+
+\otazka{Jaký je rozdíl mezi edicí Home a Pro?}{\pojem{Home nejde připojit do domény}, jde použít jen v síti peer-to-peer, kde jsou počítače rovnocenné. \pojem{Pro (Professional) umí obojí} \zdroj{P25}{54}. Firma, která má účty na serveru, proto potřebuje Pro.
+
+Pro má navíc šifrování disku BitLocker, zásady skupiny a dá se ovládat přes vzdálenou plochu \zdroj{W256}{}. V Home chybí i konzola \texttt{lusrmgr.msc} pro správu uživatelů \zdroj{W282}{}. Pro velké firmy a školy existují ještě edice Enterprise a Education.}
+
+\otazka{Co je softwarová licence?}{\pojem{Právo program používat za určených podmínek.} Software je autorské dílo a uživatel ho využívá na základě licence od autora \zdroj{L61}{}. Podmínky Windows to říkají přímo: software se licencuje, neprodává, a jedna licence dovoluje jednu instalaci na jednom zařízení \zdroj{W259}{}.}
+
+\otazka{Jaké jsou základní druhy softwarových licencí?}{Podle toho, jestli se platí a co se smí \zdroj{L61}{}:
+\begin{itemize}
+  \item \pojem{freeware}: plná verze zdarma, zdrojový kód ale dostupný není;
+  \item \pojem{shareware, demo, trial}: verze na vyzkoušení, omezená časem nebo funkcemi;
+  \item \pojem{komerční}: za používání se platí, sem patří Windows;
+  \item \pojem{open source}: zdrojový kód je veřejný a smí se upravovat, například licence GPL u Linuxu.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi licencí OEM, Retail a Volume?}{Liší se tím, \pojem{jak se prodává a jestli jde přenést}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{licence} & \textbf{jak se získá} & \textbf{přenos} \\
+\midrule
+OEM & s novým počítačem, z výroby aktivovaná \zdroj{W258}{} & zůstává s počítačem, převést ji lze jen spolu s ním \zdroj{W259}{} \\
+Retail & samostatně v obchodě, jeden klíč na jeden počítač \zdroj{W258}{} & na jiný počítač ano, z původního se systém musí odstranit \zdroj{W259}{} \\
+Volume & smlouva pro firmy a školy, jeden klíč pro víc počítačů \zdroj{W258}{} & řídí se smlouvou \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Rozdíl se pozná, když počítač doslouží: OEM končí s ním, Retail si majitel přenese na nový.}
+
+\otazka{Co je aktivace Windows a proč se může po výměně základní desky ztratit?}{\pojem{Spojení licence s hardwarem počítače.} Brání tomu, aby se jedna licence použila na víc zařízeních. Buď se zadá kód \pojem{Product Key}, nebo má počítač \pojem{digitální licenci} a systém si ji ověří přes internet sám \zdroj{W257}{}. S novou základní deskou je to pro systém jiný počítač, takže se musí aktivovat znovu.
+
+Aktivace není totéž co licence. Aktivace je technická kontrola, licence je právo. Ani úspěšná aktivace podle podmínek Microsoftu nepotvrzuje, že je licence správná \zdroj{W259}{}. Doklad o nákupu má proto smysl schovat.}

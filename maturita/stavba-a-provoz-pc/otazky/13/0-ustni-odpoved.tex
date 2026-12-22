@@ -1,0 +1,106 @@
+% Ústní odpověď na celou otázku 13. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:13-ustni}
+
+\subsection*{Vlastnosti systému, hardware a licence}
+
+Linux je operační systém. To je \pojem{základní programové vybavení}, které se po startu počítače zavede do operační paměti a zprostředkovává komunikaci mezi uživatelem a hardwarem.
+
+Přesně řečeno je Linux jen \pojem{jádro}, anglicky kernel. To je část systému, která přímo řídí procesor, paměť, disky a další zařízení. Programy na hardware samy nesahají, vždycky o to žádají jádro.
+
+Jádro napsal Linus Torvalds. Patří k němu ještě knihovny a nástroje, hlavně z projektu \pojem{GNU}, který založil Richard Stallman. Celému systému se proto říká GNU/Linux. Vychází z Unixu, ale nemá s ním společný kód.
+
+Linux je \pojem{víceúlohový}, takže v něm běží víc programů současně. Procesor jim přiděluje sám systém, proto jeden zaseknutý program nezastaví ostatní. Je také \pojem{víceuživatelský}, to znamená, že každý uživatel má svůj účet, svoje soubory a svoje práva.
+
+Dá se ovládat graficky, nejčastěji v prostředí \pojem{GNOME} nebo \pojem{KDE}, nebo jen textově. Běží na běžném počítači, na serveru, v routeru i v telefonu, protože na linuxovém jádře stojí i Android.
+
+Samotné jádro se běžně neinstaluje, vždycky instaluju \pojem{distribuci}. To je hotový celek, ve kterém je jádro, nástroje, správce balíčků pro instalaci programů a často i grafické prostředí. Pro běžný počítač se hodí třeba Ubuntu nebo Linux Mint, pro server Debian. Liší se hlavně účelem, vzhledem a tím, jak se do nich instalují programy.
+
+Nároky na \pojem{hardware} závisí na tom, co od systému chci. Rozlišuju požadavky \pojem{minimální}, kdy jde systém nainstalovat, a \pojem{doporučené}, kdy se s ním dá pohodlně pracovat. Sleduju hlavně procesor, paměť a velikost disku.
+
+Nejvíc rozhoduje grafické prostředí. Linuxu bez něj stačí půl gigabajtu paměti, Ubuntu s ním jich chce šest. Proto se Linux hodí i na starší počítače a na servery, kde grafické prostředí nikdo nepotřebuje.
+
+Pak je tu \pojem{licence}, tedy podmínky, za kterých smím program používat. Linux je \pojem{open source}, jeho zdrojový kód je veřejný. Jádro má licenci \pojem{GNU GPL}, která mi dovoluje program používat, zkoumat, upravovat a šířit dál.
+
+Má ale jednu podmínku. Když upravenou verzi předám někomu dalšímu, musím k ní dát i zdrojový kód a zachovat stejnou licenci. Tomu se říká \pojem{copyleft}. Díky němu nemůže firma svobodný program vzít, uzavřít ho a prodávat jako svůj. Opakem je proprietární systém, třeba Windows, kde kód veřejný není a upravovat ho nesmím.
+
+Svobodný ale neznamená automaticky zdarma. GPL dovoluje program i prodávat a firmy na Linuxu vydělávají hlavně tím, že k němu prodávají podporu.
+
+\subsection*{Instalace a příprava disku}
+
+Před instalací si \pojem{zálohuju data} a ověřím, že počítač splňuje požadavky. Pak si z webu distribuce stáhnu obraz ISO, což je soubor s celým instalačním médiem, a nahraju ho na flashku, třeba programem \pojem{Rufus}. V Setupu nastavím, aby se počítač spustil z flashky.
+
+Spousta distribucí se umí spustit i v režimu \pojem{live}. Systém pak běží z operační paměti a na disk nic nezapíše, takže si v klidu vyzkouším, jestli funguje třeba wifi.
+
+Nejvíc přemýšlení chce \pojem{rozdělení disku} na oddíly. S každým oddílem se pracuje, jako by to byl samostatný disk. Oddělím tak systém od dat, usnadním si zálohování a můžu mít vedle sebe i dva operační systémy.
+
+Linux oddíly označuje jinak než Windows, písmena C a D tady nejsou. První disk je \texttt{sda} a jeho první oddíl \texttt{sda1}. Na starším disku s tabulkou \pojem{MBR} můžou být jen čtyři primární oddíly. Další se vytvoří uvnitř rozšířeného a číslují se až od pětky, protože čísla jedna až čtyři jsou vyhrazená pro primární. Novější tabulka \pojem{GPT} tohle omezení nemá.
+
+Základem je \pojem{kořenový oddíl}, označený lomítkem. V něm je samotný systém. Druhý bývá \pojem{swap}, odkládací prostor. Když dochází operační paměť, jádro do něj odloží data, která se zrovna nepoužívají. Je to pomalejší než paměť, ale programy můžou běžet dál. Obvykle mu dávám tolik místa, kolik mám paměti.
+
+Vyplatí se oddělit i \pojem{home}, kde mají uživatelé svoje soubory. Když pak systém instaluju znovu, kořenový oddíl přepíšu a data zůstanou. Na počítači s UEFI musí být ještě malý oddíl \pojem{ESP}, ve kterém je zavaděč.
+
+Každý oddíl se naformátuje, tedy vytvoří se na něm \pojem{souborový systém}. To je způsob, jakým jsou na disku uspořádané soubory. V Linuxu se běžně používá \pojem{ext4}. Má žurnál, takže se po výpadku proudu rychle opraví, a ukládá ke každému souboru vlastníka a práva. Právě to FAT32 neumí, a proto na něj Linux nainstalovat nejde.
+
+Všechny oddíly se spojí do \pojem{jednoho stromu adresářů}, který začíná kořenem. Oddíl začnu používat tím, že ho připojím k nějakému adresáři, a tomu se říká \pojem{bod připojení}. Třeba oddíl s daty uživatelů se připojí do adresáře \texttt{/home}. Co se má připojit při startu, je zapsané v souboru \texttt{/etc/fstab}.
+
+Strom má pevná pravidla. V adresáři \texttt{/etc} je nastavení, v \texttt{/home} domovské adresáře uživatelů, v \texttt{/dev} zařízení a ve \texttt{/var} proměnlivá data, třeba záznamy o činnosti.
+
+Zbytek instalace je jednoduchý. Zvolím jazyk, klávesnici a časové pásmo a vytvořím uživatele s heslem. Nakonec se nainstaluje zavaděč \pojem{GRUB}, který po zapnutí počítače spustí jádro. Hned po instalaci systém aktualizuju.
+
+\subsection*{Uživatelé, skupiny a oprávnění}
+
+V Linuxu běží každý program pod nějakým uživatelem a každý soubor někomu patří. Uživatele systém pozná podle čísla \pojem{UID}. Nulu má \pojem{root}, správce, který smí všechno.
+
+Pod rootem se běžně nepracuje, protože jediný překlep může poškodit celý systém. Když potřebuju něco nastavit, napíšu před příkaz \pojem{sudo}. Zadám svoje heslo a s právy správce se provede jen tenhle jeden příkaz.
+
+Aby se práva nemusela nastavovat každému zvlášť, sdružují se uživatelé do \pojem{skupin}. Každý má jednu primární a může být i v dalších. Třeba do složky s testy smí jen skupina učitelů. Když přijde nový učitel, stačí ho přidat do skupiny.
+
+Uživatelé jsou zapsaní v souboru \texttt{/etc/passwd} a skupiny v \texttt{/etc/group}. Hesla jsou v souboru \texttt{/etc/shadow}, ke kterému má přístup jen správce. Neukládá se tam ale heslo, jen jeho \pojem{hash}, tedy otisk, ze kterého se heslo nedá zpětně přečíst.
+
+Nového uživatele vytvořím příkazem \texttt{useradd}. Přidám přepínač \texttt{-m}, aby se mu založil i domovský adresář, a příkazem \texttt{passwd} mu nastavím heslo. Do skupiny ho přidám příkazem \texttt{usermod} s přepínači \texttt{-aG}. Malé a tam nesmí chybět, bez něj by uživatel vypadl z ostatních skupin.
+
+A teď samotná \pojem{oprávnění}. Každý soubor je má pro tři kategorie: pro \pojem{vlastníka}, pro \pojem{skupinu} a pro \pojem{ostatní}. Práva jsou taky tři: \pojem{čtení} r, \pojem{zápis} w a \pojem{spuštění} x.
+
+U adresáře znamenají něco trochu jiného. Čtení dovolí vypsat jeho obsah, zápis v něm vytvářet a mazat soubory a x do něj vstoupit. Z toho plyne zajímavá věc. O smazání souboru nerozhodují práva toho souboru, ale práva adresáře, ve kterém leží.
+
+Práva si zobrazím příkazem \texttt{ls -l}. První znak řekne, o co jde, pomlčka je obyčejný soubor a d adresář. Potom je devět znaků, tři pro vlastníka, tři pro skupinu a tři pro ostatní. Kde je místo písmena pomlčka, tam to právo chybí.
+
+Zapisují se i \pojem{číslem}. Čtení je čtyři, zápis dva, spuštění jedna a v každé kategorii se to sečte. Třeba 754 znamená, že vlastník smí všechno, protože čtyři a dva a jedna je sedm. Skupina má pětku, smí tedy číst a spouštět, a ostatní se čtyřkou jen číst.
+
+Práva měním příkazem \pojem{chmod}. Buď číslem, tím nastavím všechna práva najednou, nebo písmeny. Třeba \texttt{u+x} přidá vlastníkovi spuštění a ostatní práva nechá, jak jsou. Vlastníka a skupinu měním příkazem \pojem{chown}. Vlastníka smí změnit jen root, jinak by mohl kdokoli podstrčit svůj soubor někomu jinému.
+
+Platí zásada dát jen tolik práv, kolik je potřeba. Na soukromý soubor stačí 600, na skript, který mají ostatní jen spouštět, 755. Práva 777 dovolí všechno všem, takže soubor může přepsat i napadený program.
+
+\subsection*{Příkazový řádek, soubory a skripty}
+
+S Linuxem se hodně pracuje v \pojem{příkazovém řádku}. Okno, do kterého píšu, je terminál, a program, který příkazy čte a provádí, je \pojem{shell}. Nejběžnější je \pojem{Bash}. Příkaz má jméno, přepínače, které upravují jeho chování, a argumenty, třeba jméno souboru. Záleží na velikosti písmen. Když nevím, jak se příkaz používá, otevřu si nápovědu příkazem \texttt{man}.
+
+Soubor určuju cestou. \pojem{Absolutní cesta} začíná od kořene, tedy lomítkem. \pojem{Relativní} začíná tam, kde právě jsem. Tečka znamená aktuální adresář, dvě tečky nadřazený a vlnka domovský.
+
+Kde jsem, zjistím příkazem \texttt{pwd}, do jiného adresáře přejdu příkazem \texttt{cd} a obsah vypíšu příkazem \texttt{ls}. Adresář vytvořím příkazem \texttt{mkdir}, prázdný soubor příkazem \texttt{touch}. Kopíruju příkazem \texttt{cp}, přesouvám a přejmenovávám \texttt{mv}, mažu \texttt{rm}. U mazání pozor, soubor nejde do koše. Obsah souboru ukáže \texttt{cat} a text v něm najde \texttt{grep}.
+
+Víc souborů najednou určím \pojem{zástupnými znaky}. Hvězdička nahradí víc povolených znaků, otazník jeden.
+
+Síla příkazového řádku je v tom, že se malé programy dají spojovat. \pojem{Roura}, svislá čára, pošle výstup jednoho příkazu na vstup druhého. \pojem{Přesměrování}, znak větší než, uloží výstup do souboru.
+
+Třeba vypíšu procesy, tedy běžící programy, příkazem \texttt{ps}, rourou je pošlu do příkazu \texttt{grep} a uvidím jen ten, který hledám. Podle jeho čísla ho pak ukončím příkazem \texttt{kill}.
+
+Programy instaluju hlavně z \pojem{repozitáře}, což je ověřené úložiště balíčků. V Debianu a Ubuntu k tomu slouží příkaz \texttt{apt}. Nejdřív příkazem \texttt{apt update} obnovím seznam balíčků a potom příkazem \texttt{apt install} program nainstaluju i se vším, co potřebuje.
+
+Příkazový řádek funguje i na dálku. Příkazem \pojem{ssh} se po síti přihlásím k jinému počítači a pracuju na něm stejně jako na svém. Takhle se spravuje většina serverů.
+
+Když nějaké příkazy opakuju, zapíšu je do \pojem{skriptu}. To je obyčejný textový soubor s příkazy. Na prvním řádku má křížek, vykřičník a cestu k Bashi, aby systém věděl, čím ho má spustit. Souboru přidám právo spuštění a spustím ho zápisem tečka, lomítko a jméno.
+
+Ve skriptu můžu použít \pojem{proměnné}, podmínku \pojem{if} a cyklus \pojem{for}. Proměnná si pamatuje hodnotu, podmínka se rozhoduje a cyklus něco opakuje, třeba pro každý soubor v adresáři.
+
+Příkladem je skript na zálohu. Jako parametr dostane jméno adresáře. Podmínkou ověří, že adresář existuje, a pak ho zabalí do archivu, který má v názvu dnešní datum. Stačí ho nechat spouštět každý den automaticky a nemusím na zálohu myslet.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech místa použití Linuxu, prodej podpory, výčet adresářů ve stromu a odstavec o repozitáři.\par
+\textbf{Zdroje k odpovědi.}
+Vlastnosti a distribuce: \zdrojo{P27}{úloha 14}, \zdrojo{VP3}{odd.~2.1 a 2.3}, \zdroj{L14}{1}, \zdrojo{W19}{ot.~13, s.~1}, \zdroj{L38}{}.
+Hardware: \zdrojo{VP3}{odd.~Požadavky na HW}, \zdroj{W313}{}, \zdroj{W316}{}.
+Licence: \zdrojo{VP3}{odd.~2.3}, \zdroj{W317}{}, \zdroj{W318}{}, \zdroj{W319}{}.
+Instalace: \zdroj{P10}{2--5, 16, 19, 26, 47--48}, \zdrojo{P27}{úlohy 8, 19, 43}, \zdroj{W314}{}, \zdroj{W315}{}.
+Uživatelé a práva: \zdroj{P25}{44}, \zdroj{P10}{47}, \zdroj{L14}{1}, \zdroj{L40}{}, \zdrojo{W19}{ot.~13, s.~3 a ot.~17, s.~4--5}, \zdroj{W321}{}, \zdroj{W322}{}.
+Příkazy a skripty: \zdrojo{P27}{úlohy 1, 3, 18, 21, 25, 28, 35, 39, 40}, \zdrojo{W19}{ot.~13, s.~1--3}, \zdrojo{W20}{OS 5}, \zdroj{L39}{}, \zdroj{L40}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

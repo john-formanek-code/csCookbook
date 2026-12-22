@@ -1,0 +1,112 @@
+% Podotázka d: testování PC
+\section{Testování PC}\label{sec:08-testovani}
+
+\otazka{K čemu slouží diagnostické programy?}{Ke zjištění nebo ověření \zdroj{P14}{2}:
+\begin{itemize}
+  \item \pojem{teploty} uvnitř PC a jednotlivých komponent;
+  \item počtu volných paměťových slotů a dalších informací o hardwaru;
+  \item \pojem{opotřebení disku} kvůli včasné záloze dat;
+  \item \pojem{stability} při přetaktování a zvyšování výkonu.
+\end{itemize}
+Šetří tedy rozebírání: volný slot zjistíš bez otevření skříně a blížící se poruchu disku dřív, než nastane.}
+
+\otazka{Jaký je rozdíl mezi diagnostikou, benchmarkem a zátěžovým testem?}{\begin{itemize}
+  \item \pojem{Diagnostika}: co v počítači je a v jakém je to stavu.
+  \item \pojem{Benchmark}: jak je to rychlé. Provede vždy stejnou úlohu a výsledek je číslo k porovnání.
+  \item \pojem{Zátěžový test}: zda to vydrží. Dlouho vytěžuje součástku a sleduje chyby a teplotu.
+\end{itemize}
+Většina diagnostických programů má benchmark vestavěný \zdroj{P14}{3}.}
+
+\otazka{K čemu je benchmark při přetaktování?}{Přetaktování je zvýšení frekvence nad hodnotu od výrobce. Benchmark ukáže \pojem{nárůst výkonu}, teplotu při zátěži, skutečnou výši taktu a \pojem{stabilitu} systému \zdroj{P14}{3}. Poznáš tedy, zda se přetaktování vyplatilo a zda ho počítač vydrží.}
+
+\otazka{Podle čeho se vybírá diagnostický program?}{Podle \pojem{ceny, licence a oblasti použití}. Každý se specializuje na určitý hardware a nehodí se na všechno \zdroj{P14}{4}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{program} & \textbf{na co je} & \textbf{v čem je silný} \\
+\midrule
+CPU-Z \zdroj{P14}{18--19} & procesor & frekvence, násobič, napětí, cache \\
+GPU-Z \zdroj{P14}{18, 21} & grafická karta & přesný model, takt, teplota, verze ovladače \\
+HWiNFO \zdroj{P14}{23--24} & celý počítač & senzory: teploty, napětí, otáčky \\
+AIDA64 \zdroj{P14}{6--7} & celý počítač & přehled hardwaru i systému, benchmarky, test stability \\
+SANDRA \zdroj{P14}{10--12} & celý počítač & nejvíc informací a benchmarků \\
+PC Wizard \zdroj{P14}{15} & celý počítač & malý, zdraví disku, test stability \\
+HD Tune \zdroj{P14}{27} & pevný disk & rychlost, S.M.A.R.T., chybné sektory \\
+AS SSD \zdroj{P14}{29} & SSD & malé náhodné bloky \\
+3DMark \zdroj{P14}{33} & grafická karta & skóre z herních scén \\
+\bottomrule
+\end{tabularx}
+\end{center}
+CPU-Z, GPU-Z a HWiNFO jsou zdarma a nemusí se instalovat \zdroj{P14}{18, 25}.}
+
+\otazka{Jaký je rozdíl mezi syntetickým a praktickým testem?}{\begin{itemize}
+  \item \pojem{Syntetický} test je uměle vytvořený a měří jednu vlastnost, třeba čtení malých bloků. Dobře ukáže, kde je součástka silná.
+  \item \pojem{Praktický} test provede skutečnou práci, například kopírování hry. Lépe odpovídá tomu, co uživatel pocítí.
+\end{itemize}
+AS SSD má oba druhy \zdroj{P14}{29--30}.}
+
+\otazka{Jak změřit výkon, aby výsledky šly porovnat?}{Pokaždé \pojem{stejné podmínky}: stejná verze programu a nastavení, zavřené ostatní programy, několik měření a průměr. Mezi dvěma měřeními se změní jen jedna věc, jinak nevíš, co výsledek ovlivnilo \dopl.}
+
+\otazka{Čím se liší AIDA64 a SANDRA?}{Oba programy ukážou celý počítač a mají vlastní benchmarky.
+\begin{itemize}
+  \item \pojem{AIDA64} je přehlednější. Popíše hardware, spuštěné programy, ovladače a služby, ukáže teploty a otáčky a otestuje disk, procesor, paměti i stabilitu \zdroj{P14}{6--7}.
+  \item \pojem{SANDRA} má nejvíc informací a benchmarky na všechno, i na síť, ale zabere víc místa a není tak přehledná \zdroj{P14}{10, 12}.
+\end{itemize}}
+
+\obr[0.52\textwidth]{08/aida64}{Benchmark v AIDA64: výsledek počítače se zařadí mezi jiné procesory, takže je hned vidět, jak si stojí.}{\zdroj{P14}{8}}
+
+\otazka{Co ukáže CPU-Z?}{Podrobnosti o \pojem{procesoru}: pracovní frekvenci, násobič, napětí jádra, TDP, cache, výrobní technologii a instrukce. K tomu základní informace o desce a pamětech \zdroj{P14}{19}.}
+
+\obr[0.4\textwidth]{08/cpuz}{Dole vlevo jsou živé hodnoty: 1200~MHz = násobič 6 × sběrnice 200~MHz. Jmenovitá frekvence 2,2~GHz je v řádku Specification.}{\zdroj{P14}{20}}
+
+\otazka{Proč CPU-Z ukazuje 1200~MHz u procesoru s 2,2~GHz? Je vadný?}{\pojem{Není, šetří energii.} V klidu procesor sníží násobič, na obrázku výše na 6. Pod zátěží ho zase zvedne: 11 × 200~MHz = 2,2~GHz.
+
+Ověříš to zátěžovým testem. Když frekvence zůstane nízko, omezuje ji teplota nebo napájení \dopl.}
+
+\otazka{Co ukáže GPU-Z?}{Vše o \pojem{grafické kartě}: model, verzi BIOSu a ovladačů, aktuální takt paměti a GPU, teplotu a napájecí napětí \zdroj{P14}{21}. Hodí se třeba k ověření, že bazarová karta je opravdu ten model, za který se vydává \dopl.}
+
+\obr[0.6\textwidth]{08/gpuz}{Záložka vlevo popisuje kartu, záložka Sensors vpravo ukazuje okamžitý takt a teplotu.}{\zdroj{P14}{22}}
+
+\otazka{V čem je silný HWiNFO?}{Ve \pojem{čtení senzorů}: teploty jader, desky, disků a GPU, jednotlivá napětí a otáčky ventilátorů. Vše umí zaznamenávat do souboru \zdroj{P14}{24}. Spojuje údaje, na které jinak potřebuješ CPU-Z i GPU-Z \zdroj{P14}{23}.}
+
+\obr[0.52\textwidth]{08/hwinfo}{Záznam v čase: v grafech je vidět, kdy teplota nebo zatížení vyskočily. Při hledání příčiny pádů je to cennější než jeden okamžitý údaj.}{\zdroj{P14}{26}}
+
+\otazka{Co se měří u procesoru a co u operační paměti?}{\begin{itemize}
+  \item \pojem{Procesor}: jak rychle spočítá danou úlohu. Jedno jádro ukazuje rychlost v běžných programech, všechna jádra výkon třeba při střihu videa \dopl. Vedle toho se sleduje teplota, protože přehřátý procesor zpomalí.
+  \item \pojem{Paměť}: propustnost, tedy kolik dat přenese za sekundu \zdroj{P14}{14}, a odezva.
+\end{itemize}}
+
+\obr[0.6\textwidth]{08/sandra}{Vlevo výpočetní výkon procesoru, vpravo propustnost RAM v programu SANDRA. Horní pruh je měřený počítač, pod ním jsou referenční sestavy.}{\zdroj{P14}{14}}
+
+\otazka{Co se měří u disku?}{\begin{itemize}
+  \item \pojem{Rychlost sekvenčního čtení a zápisu}: práce s velkými soubory.
+  \item \pojem{Rychlost u malých náhodných souborů}: 4~kB na různých místech disku, jako při startu systému.
+  \item \pojem{Přístupová doba}: za jak dlouho disk data najde \zdroj{P14}{27, 29}.
+\end{itemize}
+Sekvenční číslo láká v reklamě, ale svižnost počítače určují malé bloky a přístupová doba. Právě v nich je SSD mnohem lepší než pevný disk, protože nečeká na pohyb hlavy \dopl.}
+
+\otazka{Co umí HD Tune?}{Monitoruje \pojem{pevný disk}: změří přístupovou dobu, přenosovou rychlost a vytížení procesoru, zobrazí je v grafu, přečte S.M.A.R.T. a vyhledá chybné sektory \zdroj{P14}{27}.
+
+Rychlost na grafu postupně klesá. Disk se totiž otáčí stále stejně rychle a na vnějších stopách, kde čtení začíná, projde pod hlavou za otáčku víc dat \dopl. Princip disku viz otázka 3.}
+
+\obr[0.62\textwidth]{08/hdtune-a}{Vlevo klesá rychlost od začátku ke konci disku, body jsou přístupové doby. Vpravo test jiného disku, červené čtverečky značí poškozená místa.}{\zdroj{P14}{28}}
+
+\otazka{Co je S.M.A.R.T. a co uděláš, když hlásí problém?}{Funkce, kterou disk \pojem{sleduje sám sebe}, mají ji všechny dnešní disky \zdroj{P09}{33}. Účelem je poznat blížící se selhání a včas zachránit data. Sleduje třeba počet zapnutí, hodiny provozu, vadné sektory a teplotu \zdroj{L1}{102}.
+
+Nejdůležitější varování je rostoucí počet \pojem{vadných sektorů}. Správná reakce je nejdřív záloha, potom další testy a výměna disku. Náhlou poruchu elektroniky S.M.A.R.T. nepředpoví \dopl.}
+
+\otazka{Co měří AS SSD Benchmark?}{Je určený pro \pojem{SSD}. Hodnoty jsou průměrem mnoha měření: sekvenční čtení a zápis, náhodné čtení souborů 4~kB na jednom a na 64 vláknech a přístupová doba \zdroj{P14}{29}. Praktické testy kopírují velký soubor, hru a program \zdroj{P14}{30}.
+
+Na jednom vlákně je SSD s malými soubory pomalé, protože se čeká na vyřízení každého požadavku. Na 64 vláknech zrychlí, protože řadič požadavky rozdělí mezi více čipů, které pracují současně \dopl.}
+
+\obr[0.36\textwidth]{08/asssd}{Rychlý NVMe disk: velké soubory (Seq) čte přes 2300~MB/s, malé (4K) jen 31~MB/s, na 64 vláknech zase 1432~MB/s.}{\zdroj{P14}{31}}
+
+\otazka{Co je 3DMark a jak hodnotí?}{Podle vyučujícího nejpoužívanější program na testování výkonu \pojem{grafických karet}. Přehraje několik sekvencí jako ze hry, každá testuje určitou vlastnost karty a dostane body. Výsledkem je \pojem{celkové skóre} \zdroj{P14}{33}.
+
+Obsahuje víc testů pro různě výkonná zařízení, od telefonů po herní počítače \zdroj{P14}{53}. Porovnávat jde jen výsledky stejného testu.}
+
+\obr[0.46\textwidth]{08/3dmark-testy}{Úvodní obrazovka 3DMarku. Každý test je určený pro jinou třídu výkonu.}{\zdroj{P14}{56}}
+
+\otazka{Proč vycházely stále nové verze 3DMarku?}{S každou verzí rozhraní \pojem{DirectX} přišla i nová verze testu \zdroj{P14}{38}. DirectX je rozhraní Windows, přes které hry ovládají grafickou kartu. Starý test nové funkce karty nevyužije, takže by ji nezměřil celou.}
+
+\otazka{Jak benchmark pomůže najít úzké hrdlo?}{\pojem{Úzké hrdlo} je díl, který brzdí ostatní. 3DMark má test fyziky, který zatěžuje hlavně procesor, a společný test, který zatíží procesor i grafickou kartu \zdroj{P14}{55}. Když je grafické skóre vysoké a fyzikální nízké, brzdí procesor \dopl.}

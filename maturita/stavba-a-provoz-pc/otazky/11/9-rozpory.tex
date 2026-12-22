@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji k otázce 11
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:11-rozpory}
+U zkoušky používej terminologii vyučujícího. Tabulka ukazuje, kde se na ni může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Hvězdička je „povolený počet povolených znaků“ \zdrojo{P27}{úloha 3}, otazník „jeden povolený znak“ \zdrojo{P27}{úloha 40}. & Test hodnotí „libovolný počet libovolných znaků“ jako chybu \zdrojo{P27}{úloha 3}, důvod neuvádí. Nejspíš jde o to, že délka názvu i znaky v něm mají omezení \zdroj{W281}{}. Jinde se běžně říká právě libovolný počet znaků. U zkoušky uveď školní znění. \\
+A, S, R, H jsou „atributy oprávnění“ a A znamená zálohovaný \zdrojo{P27}{úloha 20}. & Atributy nejsou oprávnění NTFS, jsou to vlastnosti souboru. Zapnuté A znamená, že se soubor od poslední zálohy změnil a \emph{má} se zálohovat \zdrojo{W275}{attrib}. \\
+Interní příkazy jsou uložené v \texttt{command.com} \zdrojo{VP3}{CMD a Batch}. & Platilo pro MS-DOS a stará Windows. V dnešních Windows je obsahuje \texttt{cmd.exe} \zdroj{W277}{}. \\
+\texttt{copy con} se ukončí Ctrl + C a prázdný soubor vytvoří \texttt{copy null file.txt> null} \zdrojo{VP3}{odd.~3.6}. & Ctrl + C zápis zruší, správně je Ctrl + Z a Enter. Zařízení se jmenuje \texttt{nul} s jedním L; s \texttt{null} by příkaz hledal soubor toho jména. Funguje \texttt{type nul > file.txt} \dopl. \\
+\texttt{rmdir /Q} smaže složku bez ptaní \zdrojo{VP3}{odd.~3.5}. & \texttt{/q} funguje jen společně s \texttt{/s} \zdrojo{W275}{rmdir}. Neprázdnou složku smaže \texttt{rmdir /s /q}. \\
+UAC zakazuje zápis na systémový oddíl \zdrojo{VP3}{odd.~3.5}. & Zápis omezují oprávnění NTFS. UAC způsobí, že i správce pracuje s běžnými právy a o vyšší musí požádat \zdroj{W273}{}. Výsledek je pro uživatele stejný. \\
+\end{longtable}}

@@ -1,0 +1,146 @@
+% Podbod c: Skupiny, uživatelé, oprávnění, vytvoření uživatele
+\section{Uživatelé, skupiny a oprávnění}\label{sec:11-ucty}
+
+\otazka{Co je uživatelský účet a proč nestačí jeden pro všechny?}{Záznam v systému, podle kterého Windows pozná, \pojem{kdo se přihlásil a co smí}. Tvoří ho jméno, heslo, členství ve skupinách a cesta k profilu \zdroj{L37}{}.
+
+Vlastní účet má tři důvody: soukromí (každý vidí svoje soubory), vlastní nastavení (plocha, programy) a bezpečnost (každý má jen práva, která potřebuje, a je poznat, kdo co udělal) \dopl.}
+
+\otazka{Jaké typy účtů se rozlišují podle oprávnění?}{\pojem{Správce, standardní uživatel a host.} Právě tyto tři se zkoušejí i ve cvičení \zdrojo{P26}{cvičení 4, 6}:
+\begin{itemize}
+  \item \pojem{správce} (administrátor): mění nastavení, která ovlivní ostatní uživatele, instaluje programy \zdroj{L37}{} a spravuje účty;
+  \item \pojem{standardní uživatel}: pracuje s programy, mění jen svoje nastavení a svoje soubory;
+  \item \pojem{host}: krátkodobý přístup s omezenými právy pro někoho, kdo na počítači účet nemá \zdroj{W271}{}.
+\end{itemize}}
+
+\otazka{Které účty vzniknou při instalaci samy a proč jsou vypnuté?}{Důležité jsou dva a oba jsou \pojem{ve výchozím stavu zakázané} \zdroj{W271}{}:
+\begin{itemize}
+  \item \pojem{Administrator}: plná práva, nejde smazat, jen přejmenovat nebo zakázat. Instalace místo něj vytvoří jiný účet ve skupině Administrators.
+  \item \pojem{Guest}: host, prázdné heslo.
+\end{itemize}
+Důvodem je bezpečnost. Na každém počítači se jmenují stejně, takže útočník by u Administratora hádal už jen heslo a u hosta ani to ne \dopl.}
+
+\obr[0.78\textwidth]{11/lusrmgr}{Konzola Místní uživatelé a skupiny. Šipka dolů u ikony znamená zakázaný účet. Administrator ji nemá, protože ve cvičení byl povolený. DefaultAccount a WDAGUtilityAccount si spravuje systém sám.}{\zdroj{VP6}{}}
+
+\otazka{Proč nemá správce pracovat pod účtem správce pořád?}{Protože program běží \pojem{s právy toho, kdo ho spustil}. Virus spuštěný standardním uživatelem poškodí jeho soubory, virus spuštěný správcem celý počítač. Správce má mít dva účty: standardní na poštu a web, správcovský jen na správu. Tomu se říká zásada nejnižších oprávnění \dopl.}
+
+\otazka{Jaký je rozdíl mezi místním, doménovým a účtem Microsoft?}{Liší se tím, \pojem{kde je účet uložený a kde platí} \dopl:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{účet} & \textbf{kde je uložený} & \textbf{kde platí} \\
+\midrule
+místní & v tomto počítači & jen na něm \\
+Microsoft & na serverech Microsoftu, přihlašuje se e-mailem & na víc zařízeních, nastavení se přenáší \\
+doménový & na serveru firmy (Active Directory) & na všech počítačích v doméně \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Místní účty stačí doma a v malé \pojem{pracovní skupině}, kde jsou počítače rovnocenné a člověk potřebuje účet na každém, kam se chce přihlásit \zdroj{L37}{}. Při padesáti počítačích by se zakládal padesátkrát. Proto firma staví \pojem{doménu}, kde se účet založí jednou na serveru (viz otázka 15).}
+
+\otazka{Co je SID a proč nový účet se stejným jménem nemá přístup ke starým souborům?}{\pojem{SID} (Security Identifier) je jedinečný identifikátor účtu nebo skupiny. Windows podle něj uživatele rozlišuje a po smazání účtu už stejný SID nikdy znovu nepřidělí \zdroj{W272}{}.
+
+V oprávněních souboru je zapsaný SID, ne jméno. Nový účet \texttt{novak} má jiný SID, takže je pro systém cizí. Proto se účet člověka, který se může vrátit, raději zakáže, než smaže \dopl.}
+
+\otazka{Proč se práva přidělují skupinám, a ne jednotlivým uživatelům?}{Protože \pojem{změna se pak dělá na jednom místě}. Zápisky to doporučují jako pravidlo: práva nastavovat vždy skupinám \zdrojo{VP3}{NTFS}. Příklad: deset složek a třicet žáků by bez skupin znamenalo tři sta nastavení. Se skupinou \texttt{Zaci} je to deset nastavení a nový žák se jen přidá do skupiny.}
+
+\otazka{Jaké vestavěné skupiny znáš?}{Čtyři hlavní \zdrojo{W19}{ot.~11, s.~1}:
+\begin{itemize}
+  \item \pojem{Administrators}: plná správa počítače;
+  \item \pojem{Users}: běžní uživatelé, patří sem každý nový účet \dopl;
+  \item \pojem{Guests}: hosté, výchozím členem je účet Guest \zdroj{W272}{};
+  \item \pojem{Power Users}: dřív mezistupeň mezi uživatelem a správcem, dnes ve výchozím stavu prázdná \zdroj{W272}{}.
+\end{itemize}
+\pojem{Everyone} v seznamu skupin nenajdeš. Je to zvláštní identita, do které systém počítá každého \dopl.}
+
+\otazka{Jak vytvoříš uživatele v Nastavení?}{Přes stránku \pojem{Účty} \zdroj{W287}{}:
+\begin{enumerate}
+  \item Nastavení \(\rightarrow\) Účty \(\rightarrow\) Další uživatelé \(\rightarrow\) Přidat účet.
+  \item Zadat e-mail účtu Microsoft. Pro místní účet zvolit, že přihlašovací údaje nejsou k dispozici, a potom přidání uživatele bez účtu Microsoft.
+  \item Vyplnit jméno, heslo a kontrolní otázky.
+\end{enumerate}
+Nový účet je standardní. Na správce se změní tlačítkem Změnit typ účtu \dopl.}
+
+\otazka{Jak vytvoříš uživatele v konzoli lusrmgr.msc a co se tam dá nastavit navíc?}{Win + R, \texttt{lusrmgr.msc}, pravým tlačítkem na Uživatelé a \pojem{Nový uživatel}. Kromě jména a hesla nabízí volby, které Nastavení nemá \dopl:
+\begin{itemize}
+  \item při dalším přihlášení musí uživatel změnit heslo (správce pak heslo nezná);
+  \item uživatel nemůže měnit heslo;
+  \item heslo je platné stále;
+  \item účet je zakázán.
+\end{itemize}
+Do skupiny se přidá ve vlastnostech uživatele na kartě Je členem. V edici Home konzola není \zdroj{W282}{}, tam zbývá Nastavení nebo \texttt{net user}.}
+
+\otazka{Jak zakážeš nebo povolíš účet Administrator?}{V konzoli \texttt{lusrmgr.msc} \zdroj{VP6}{}:
+\begin{enumerate}
+  \item Win + R, napsat \texttt{lusrmgr.msc}, Enter.
+  \item Uživatelé, dvojklik na Administrator.
+  \item Povolení: zrušit zatržítko \pojem{Účet je zakázán}. Zakázání: zatrhnout ho. Potvrdit OK.
+\end{enumerate}
+Stejně poslouží \texttt{net user Administrator /active:yes} nebo \texttt{no} \zdrojo{W275}{net user}. Účet se před povolením má chránit silným heslem, jeho jméno totiž zná každý útočník \dopl.}
+
+\otazka{Jak spravuješ uživatele a skupiny v příkazovém řádku?}{Na uživatele je \pojem{net user} \zdrojo{VP3}{odd.~3.8}, na místní skupiny \pojem{net localgroup}. Obojí funguje jen v příkazovém řádku spuštěném \pojem{jako správce}, jinak ohlásí, že přístup byl odepřen \zdrojo{W275}{net user, net localgroup}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{příkaz} & \textbf{co udělá} \\
+\midrule
+\texttt{net user} & vypíše účty \\
+\texttt{net user novak * /add} & vytvoří účet, heslo se zadá skrytě \\
+\texttt{net user novak *} & změní heslo \\
+\texttt{net user novak /active:no} & účet zakáže \\
+\texttt{net user novak /delete} & účet smaže \\
+\texttt{net localgroup Zaci /add} & vytvoří skupinu \\
+\texttt{net localgroup Zaci novak /add} & přidá uživatele do skupiny, \texttt{/delete} ho odebere \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Heslo jde napsat i místo hvězdičky \zdrojo{W20}{OS 3}, pak ho ale vidí každý, kdo stojí u obrazovky. Změna členství se projeví až po novém přihlášení, protože seznam svých skupin dostane uživatel při přihlášení \dopl.}
+
+\obr[0.6\textwidth]{11/net-user}{Výpis příkazu \texttt{net user}: vedle vestavěných účtů jsou tu i ručně vytvořené.}{\zdrojo{VP3}{odd.~3.8}}
+
+\otazka{Co je uživatelský profil, kdy vznikne a co obsahuje?}{Složka \texttt{C:\textbackslash Users\textbackslash jméno} s \pojem{osobními daty a nastavením uživatele}. Vytvoří se až při prvním přihlášení, ne při založení účtu. Obsahuje složky uživatele a soubor \texttt{NTUSER.DAT}, ze kterého se načítá větev registrů HKCU \zdroj{W274}{}.
+
+Nejčastější složky jsou Plocha, Dokumenty, Stažené soubory, Obrázky a skrytá složka AppData.}
+
+\otazka{K čemu je složka AppData a proč do ní programy ukládají nastavení?}{Programy si sem ukládají \pojem{nastavení a data pro jednoho uživatele}. Do vlastní složky v \texttt{Program Files} zapisovat nesmějí, protože k tomu běžný uživatel nemá právo \zdrojo{VP3}{odd.~3.5}.
+
+Cestu k ní dává proměnná \texttt{\%appdata\%}, která vždy míří do složky právě přihlášeného uživatele \zdrojo{VP3}{odd.~3.5}. Program tak nemusí znát jeho jméno a každý uživatel má ve stejném programu vlastní nastavení.}
+
+\otazka{Kdy se hodí mazat profil uživatele po odhlášení?}{Na \pojem{sdílených počítačích}, kde se střídá mnoho lidí, třeba ve školní učebně. Nezůstanou tam cizí data ani přihlášení a nezaplní se disk. Ve cvičení se to nastavuje v programu pGina, který se stará o přihlašování podle účtů uložených v databázi \zdrojo{P26}{cvičení 6}. Uživatel ale musí mít data jinde, třeba na síťovém disku, jinak o ně přijde.}
+
+\otazka{Co je UAC a jak funguje?}{\pojem{User Account Control}, řízení uživatelských účtů. Hlídá, aby program nezískal práva správce bez vědomí uživatele. Existuje od Windows Vista \zdrojo{VP3}{odd.~3.5}.
+
+Správce dostane při přihlášení dva přístupové tokeny (doklady o právech): běžný a správcovský. Všechny programy startují s \pojem{běžným}. Když program potřebuje víc, systém se zeptá a teprve po souhlasu mu dá správcovský \zdroj{W273}{}.
+
+Správci stačí dotaz potvrdit, běžný uživatel musí zadat jméno a heslo správce \zdroj{W273}{}. Obrazovka přitom ztmavne, protože se dotaz zobrazí na zabezpečené ploše, na kterou ostatní programy nedosáhnou. Virus tak nemůže kliknout na Ano místo uživatele \dopl.}
+
+\begin{figure}[!htbp]\centering\footnotesize
+\begin{tikzpicture}[x=1cm,y=1cm,
+  b/.style={draw,align=center,minimum height=0.95cm,inner xsep=5pt},
+  d/.style={b,draw=akcent,thick},
+  s/.style={-latex,thick}]
+  \node[b] (p) at (0,0) {přihlášení\\správce};
+  \node[b] (t) at (3.1,0) {běžný token\\(práva uživatele)};
+  \node[d] (u) at (6.9,0) {dotaz UAC};
+  \node[b] (a) at (10.7,0) {správcovský token\\(plná práva)};
+  \node[b] (n) at (3.1,-1.8) {prohlížeč, Word,\\hry};
+  \node[b] (k) at (10.7,-1.8) {instalace, změna\\systému};
+  \draw[s] (p)--(t); \draw[s] (t)--(u);
+  \draw[s] (u)-- node[above] {Ano} (a);
+  \draw[s] (t)--(n); \draw[s] (a)--(k);
+  \node[b,dashed] (x) at (6.9,-1.8) {program\\se nespustí};
+  \draw[s] (u)-- node[right] {Ne} (x);
+\end{tikzpicture}
+\caption{I správce pracuje s běžným tokenem. Správcovský dostane jen program, který uživatel v dotazu UAC potvrdí. \textcolor{citace}{\zdroj{W273}{}}}
+\end{figure}
+
+\otazka{Co je oprávnění a jak nastavíš, aby skupina mohla složku jen číst?}{Oprávnění říká, \pojem{co smí určitý uživatel nebo skupina dělat s konkrétním souborem nebo složkou}. Záznamy jsou uložené přímo u souboru v seznamu ACL (access control list) \zdroj{L37}{}. Funguje to jen na NTFS, FAT ani FAT32 oprávnění neumí \zdrojo{VP3}{NTFS}.
+
+Postup: \pojem{Vlastnosti složky \(\rightarrow\) Zabezpečení \(\rightarrow\) Upravit \(\rightarrow\) Přidat}, napsat název skupiny a povolit Číst a spouštět. Oprávnění od nejsilnějšího \zdrojo{VP3}{NTFS}:
+\begin{itemize}
+  \item \pojem{Úplné řízení}: všechno včetně změny oprávnění a vlastnictví;
+  \item \pojem{Měnit}: číst, zapisovat a mazat;
+  \item \pojem{Číst a spouštět}, u složek i \pojem{Zobrazovat obsah složky};
+  \item \pojem{Číst};
+  \item \pojem{Zapisovat}: vytvářet a měnit soubory.
+\end{itemize}
+Podsložky a nové soubory oprávnění zdědí. Podrobnosti patří do otázky 17.}

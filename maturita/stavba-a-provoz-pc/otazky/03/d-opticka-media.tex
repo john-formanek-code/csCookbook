@@ -1,0 +1,196 @@
+% Podotázka d: Optická média CD, DVD, BD
+\section{Optická média CD, DVD, BD}\label{sec:03-optika}
+
+\otazka{Co je optické médium?}{\pojem{Plastový kotouč} o průměru 12 cm. Data jsou na \pojem{spirále}, která začíná uprostřed, a tvoří je prohlubně v tenké vrstvě \zdroj{P12}{2}. Čte se laserem a senzorem \zdroj{P12}{3}.
+
+CD, DVD i BD vypadají stejně a mají stejný princip. Liší se rozměry spirály: čím menší prohlubně a rozteče, tím víc dat se vejde \zdroj{P12}{4}.}
+
+\otazka{Jak se z optického média čte?}{\begin{enumerate}
+  \item Laser zaostří paprsek na spirálu.
+  \item Od rovného místa se světlo odrazí silně, od prohlubně slabě.
+  \item Senzor (fotodioda) odraz převede na elektrický signál.
+  \item Mechanika vyhodnotí \pojem{změny odrazu} jako jedničky a nuly \zdroj{P12}{3, 5}, \zdroj{L25}{6, 8}.
+\end{enumerate}
+Laser se disku nedotýká, takže se čtením neopotřebovává.}
+
+\obr[0.36\textwidth]{03/opt-princip}{Čtení CD: jednička je na hraně prohlubně, uvnitř prohlubně i na rovném místě jsou nuly.}{\zdroj{P12}{5}}
+
+\otazka{Co je pit a land? Znamená pit jedničku?}{\pojem{Pit} je prohlubeň, \pojem{land} rovné místo mezi nimi. Pit \pojem{neznamená jedničku}. Jednička je změna, tedy začátek nebo konec pitu, nula znamená, že se nic nemění \zdroj{L25}{6}, \zdroj{W65}{}.
+
+Délka pitu tedy říká, kolik nul následuje za sebou.}
+
+\otazka{Proč se od pitu odráží méně světla?}{Protože se světlo \pojem{samo zeslabí}. Paprsek odražený ode dna pitu urazí o kousek delší dráhu než paprsek z okolí. Hloubka je zvolená tak, že se obě vlny sejdou opačně a navzájem se vyruší (interference) \zdroj{W65}{}.
+
+Pit tedy není černý, světlo se odráží od stejného kovu. Snímek zjednodušeně uvádí, že pity světlo neodrážejí \zdroj{P12}{18}.}
+
+\otazka{Z čeho se skládá optická mechanika?}{\begin{itemize}
+  \item \pojem{Motor}, který disk otáčí.
+  \item \pojem{Čtecí hlava} na pojezdu: laser, čočka a fotodioda. Udržuje paprsek zaostřený a uprostřed spirály \zdroj{L25}{8}.
+  \item \pojem{Šuplík, elektronika a konektory} datového a napájecího kabelu \zdroj{P12}{7--8}.
+\end{itemize}
+Vypalovací mechanika má navíc silnější laser. Připojuje se přes SATA, dříve přes IDE, externí přes USB.}
+
+\obr[0.40\textwidth]{03/mechanika}{Optická mechanika zvenku a otevřená. Vlevo dole detail čtecí hlavy s čočkou.}{\zdroj{P12}{7}}
+
+\otazka{Čím se liší uspořádání dat na CD a na pevném disku?}{CD má \pojem{jedinou spirálu} od středu k okraji, pevný disk má soustředné stopy. Na CD proto nejde mluvit o stopách ani cylindrech, sektory jsou jen očíslované po sobě \zdroj{L25}{2}.
+
+Spirála je výhodná pro plynulé čtení hudby a filmu. Vyhledání konkrétního sektoru je pomalé, protože hlava ho nejdřív odhadne a pak dohledává.}
+
+\otazka{Jak dělíme optická média podle počtu zápisů?}{Na \pojem{lisovaná, zapisovatelná a přepisovatelná} \zdroj{P12}{9}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L L@{}}
+\toprule
+\textbf{značka} & \textbf{zápis} & \textbf{v čem jsou data} & \textbf{příklady} \\
+\midrule
+ROM & žádný & vylisované prohlubně & CD-ROM, DVD-ROM, BD-ROM \\
+R (Recordable) & jednou & barvivo změněné teplem & CD-R, DVD-R, DVD+R, BD-R \\
+RW (ReWritable) & asi 1000krát & slitina, která mění strukturu & CD-RW, DVD-RW, DVD+RW, BD-RE \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pozor na zkratku: u Blu-ray je přepisovatelný disk RE, ne RW. \zdroj{P12}{9--10}, \zdroj{L25}{26, 29, 51}}
+
+\otazka{Jak se vyrábí lisované CD?}{\begin{enumerate}
+  \item Vyrobí se kovová forma, \pojem{matrice}, s otiskem prohlubní.
+  \item Matricí se pity vylisují do polykarbonátu.
+  \item Povrch se pokoví \pojem{hliníkem}, aby odrážel světlo.
+  \item Přidá se ochranný lak a potisk \zdroj{L25}{23}.
+\end{enumerate}
+Matrice je drahá, ale jeden výlisek levný. Vyplatí se tedy pro velké série, pro pár kusů se vypaluje.}
+
+\otazka{Jak se zapisuje na médium R a proč jen jednou?}{Laser \pojem{zahřeje organické barvivo} a tím ho nevratně změní, podobně jako spálený papír. Místo pak odráží méně světla a mechanika ho čte jako pit. Skutečná prohlubeň nevzniká \zdroj{L25}{26}.
+
+Při čtení má laser mnohem menší výkon než při zápisu \zdroj{L25}{8, 25}, takže se čtením médium nesmaže. Další data jde přidat do volného místa, dokud se disk \pojem{neuzavře} (finalizace) \dopl.}
+
+\otazka{Jak se na médium RW zapisuje a jak se maže?}{Mění se \pojem{struktura slitiny}. Krystalická laser odráží, amorfní (neuspořádaná) ho pohlcuje \zdroj{P12}{11}.
+\begin{itemize}
+  \item \pojem{Zápis}: silný krátký impuls místo roztaví. Rychle vychladne, atomy se nestihnou uspořádat a zůstane \pojem{amorfní}. Čte se jako pit.
+  \item \pojem{Mazání}: laser místo zahřeje méně, pod bod tání, ale déle. Atomy se uspořádají a slitina se vrátí do \pojem{krystalického} stavu \zdroj{L25}{29}, \zdroj{P12}{12}.
+\end{itemize}
+Pomůcka: prudce a rychle = amorfní = zápis, mírně a pomalu = krystalická = mazání. Vyučující říká, že stálé záření vytvoří krystalickou strukturu a modulované amorfní \zdroj{P12}{11}.}
+
+\obr[0.34\textwidth]{03/rw-zapis}{Výkon laseru a teplota vrstvy. Vlevo zápis: přes bod tavení a rychlé ochlazení. Vpravo mazání: jen nad teplotu krystalizace.}{\zdroj{P12}{12}}
+
+\otazka{Kolikrát jde médium RW přepsat a proč ne donekonečna?}{Podle vyučujícího \pojem{okolo 1000krát} \zdroj{P12}{10}. Každé roztavení vrstvu trochu poškodí: vzniká v ní pnutí a mikroskopické trhlinky \zdroj{L25}{39}. Rozdíl mezi oběma stavy se zmenšuje, až ho mechanika nerozezná.}
+
+\otazka{Co určuje, kolik dat se na disk vejde?}{\pojem{Velikost světelného bodu}, který laser vytvoří. Menší bod přečte menší pity a hustší závity. Závisí na dvou věcech \zdroj{P12}{13}:
+\begin{itemize}
+  \item na \pojem{vlnové délce} světla: kratší znamená menší bod;
+  \item na \pojem{numerické apertuře} čočky: větší znamená menší bod.
+\end{itemize}
+Proto každá další generace zkrátila vlnovou délku a zvětšila aperturu.}
+
+\otazka{Co je vlnová délka?}{Vzdálenost „dvou nejbližších bodů, které kmitají ve fázi“ \zdroj{P12}{14}, tedy délka jedné vlny. Platí λ = v · T = v / f: vyšší frekvence znamená kratší vlnu \zdroj{P12}{15}.
+
+U viditelného světla určuje barvu. Nejdelší vlnu má červené, krátkou fialové. Proto se od infračerveného laseru u CD přešlo k modrofialovému u Blu-ray.}
+
+\otazka{Co je numerická apertura?}{Číslo, které říká, \pojem{z jak širokého kužele čočka světlo soustředí}. Počítá se NA = n · sin α, kde n je index lomu prostředí (u vzduchu asi 1) a α polovina vrcholového úhlu paprsků \zdroj{P12}{16}.
+
+Širší kužel se sbíhá do menšího bodu, ale čočka musí být blíž k datům. Vyučující aperturu uvádí jako maximální úhel, pod kterým ještě paprsek vstoupí do světlovodu.}
+
+\obr[0.50\textwidth]{03/na}{Čím větší úhel α, tím větší numerická apertura a tím blíž musí být čočka k disku.}{\zdroj{P12}{16}}
+
+\otazka{Srovnej CD, DVD a BD.}{\pojem{Kratší vlna a větší apertura} znamenají menší pity a větší kapacitu:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L L@{}}
+\toprule
+ & \textbf{CD} & \textbf{DVD} & \textbf{BD} \\
+\midrule
+laser & 780 nm, infračervený & 650 nm, červený & 405 nm, modrofialový \\
+numerická apertura & 0,45 & 0,6 & 0,85 \\
+rozteč závitů & 1,6 µm & 0,74 µm & 0,32 µm \\
+kapacita, 1 vrstva & 700 MB & 4,7 GB & 25 GB \\
+kapacita, 2 vrstvy & nepoužívá se & 8,5 GB & 50 GB \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{P12}{20--23, 31--34}, \zdroj{L25}{48} CD vzniklo pro hudbu, DVD hlavně pro filmy a BD pro filmy ve vysokém rozlišení.}
+
+\obr[0.50\textwidth]{03/cd-dvd-bd}{Hloubka datové vrstvy, velikost bodu laseru a pity. U BD je bod nejmenší a data nejblíž povrchu.}{\zdroj{P12}{34}}
+
+\otazka{Jakou rychlostí se disk otáčí? Co je CLV a CAV?}{\begin{itemize}
+  \item \pojem{CLV} (Constant Linear Velocity): stálá rychlost pod hlavou. Závit u okraje je delší, takže se tam disk točí pomaleji: u středu 550, u okraje 200 ot./min. Používá hudební CD \zdroj{P12}{19}.
+  \item \pojem{CAV} (Constant Angular Velocity): stálé otáčky. Čtení je na okraji rychlejší než u středu. Používají rychlé datové mechaniky \zdroj{L25}{12--13}.
+\end{itemize}
+Hudba potřebuje stálý tok dat. Datová mechanika by při skákání mezi soubory musela motor pořád zrychlovat a brzdit.
+
+Údaj jako 48× je násobek základní rychlosti CD \pojem{150 kB/s} \zdroj{P12}{19--20}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \s/\t/\a/\b/\c/\d in {0/CLV/1.6/0.6/1.0/1.0,6/CAV/1.1/1.1/0.5/1.35} {
+    \begin{scope}[xshift=\s cm]
+    \draw[-{Latex}] (0,0) -- (4.2,0);
+    \draw[-{Latex}] (0,0) -- (0,2);
+    \draw[akcent,thick] (0.1,\a) -- (3.9,\b);
+    \draw[black!60,thick,dashed] (0.1,\c) -- (3.9,\d);
+    \node at (2,2.1) {\t};
+    \node[anchor=west] at (0,-0.35) {střed};
+    \node[anchor=east] at (4.1,-0.35) {okraj};
+    \end{scope}
+  }
+  \draw[akcent,thick] (2.2,-1) -- (2.9,-1); \node[anchor=west] at (2.9,-1) {otáčky};
+  \draw[black!60,thick,dashed] (5.2,-1) -- (5.9,-1); \node[anchor=west] at (5.9,-1) {rychlost čtení};
+\end{tikzpicture}
+\caption{CLV drží stejnou rychlost čtení a mění otáčky, CAV naopak. Průběhy jsou zjednodušené. \zdroj{L25}{18--19}}
+\end{figure}
+
+\otazka{Proč poškrábané CD často jde přečíst?}{Díky \pojem{opravným kódům}. K datům se přidávají kontrolní součty a data se rozhází po disku, takže škrábanec poškodí z každého bloku jen kousek a ten se dopočítá \zdroj{L25}{4}.
+
+Horší je škrábanec \pojem{podél} spirály než napříč, protože zničí dlouhý souvislý úsek \zdroj{L25}{53}.}
+
+\otazka{Jaké varianty má DVD a co znamená DVD5 a DVD9?}{Číslo je \pojem{zaokrouhlená kapacita v GB} \zdroj{P12}{23}:
+\begin{itemize}
+  \item \pojem{DVD5}: jedna strana, jedna vrstva, 4,7 GB;
+  \item \pojem{DVD9}: jedna strana, dvě vrstvy, 8,5 GB;
+  \item DVD10, DVD14 a DVD18: dvoustranné, méně běžné.
+\end{itemize}
+Dvoustranný disk se musí v mechanice otočit a nemá místo na potisk.}
+
+\obr[0.62\textwidth]{03/cd-dvd-pity}{Pity CD (vlevo) a DVD (vpravo). DVD je má menší i blíž u sebe.}{\zdroj{P12}{22}}
+
+\otazka{Jak funguje dvouvrstvé médium (DL)?}{\pojem{Dual Layer}: bližší vrstva je \pojem{polopropustná}, vzdálenější odrazivá. Laser vybírá vrstvu \pojem{různým zaostřením} \zdroj{P12}{24--25}, disk se nemusí otáčet.
+
+Záznam začíná u středu na první vrstvě a u středu také končí, ale na druhé \zdroj{P12}{24}. Laser na okraji jen přeostří a vrací se zpět, takže film pokračuje skoro bez přerušení.
+
+Kapacita není přesně dvojnásobná. Čtení přes dvě vrstvy je náročnější, a proto se data zapisují o něco řidčeji \zdroj{W78}{}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{03/dvd-vrstvy}\caption{lisované \zdroj{P12}{25}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.44\textwidth}\centering
+    \includegraphics[width=\linewidth]{03/dvd-rez}\caption{zapisovatelné DVD+R \zdroj{P12}{25}}
+  \end{subfigure}
+  \caption{(a) Dvouvrstvé DVD má mezi prohlubněmi navíc polopropustnou vrstvu. (b) DVD+R 9: dva paprsky zaostřené na vrstvy L0 a L1.}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi DVD-R a DVD+R?}{Jsou to \pojem{dva konkurenční standardy se stejným použitím}. DVD-R(W) vytvořilo DVD Fórum. Licence byly drahé, proto vznikla DVD+RW Alliance s levnějším DVD+R(W) \zdroj{P12}{21}.
+
+Dříve mechanika uměla jen jeden typ, dnešní zvládají oba a značí se DVD±RW \zdroj{L25}{40, 42}.}
+
+\otazka{Čím je zvláštní DVD-RAM?}{Chová se \pojem{podobně jako pevný disk} \zdroj{P12}{26--27}:
+\begin{itemize}
+  \item zapisuje i do oddělených volných míst po smazaných datech;
+  \item snese mnohem víc přepisů;
+  \item umí současně nahrávat a přehrávat, takže se dá pořad sledovat od začátku, zatímco se ještě nahrává.
+\end{itemize}
+Nevýhodou je nízká kompatibilita a vyšší cena.}
+
+\otazka{Co je Blu-ray a proč má data tak blízko povrchu?}{\pojem{Blu-ray Disc (BD)} je optický disk třetí generace. Používá modrofialový laser a dvojici čoček, díky které dosahuje velké apertury \zdroj{P12}{33}.
+
+Taková čočka musí být \pojem{velmi blízko dat} a silný plast by široký kužel světla zkreslil. Proto je záznamová vrstva jen \pojem{0,1 mm} pod povrchem, u HD-DVD je to 0,6 mm \zdroj{P12}{34}. Nevýhodou je menší odolnost proti poškrábání \zdroj{L25}{48}, disky proto mají tvrdou ochrannou vrstvu.}
+
+\otazka{Co byl HD-DVD a proč zanikl?}{\pojem{Konkurent Blu-ray} se stejným laserem, ale s menší aperturou 0,65 \zdroj{P12}{32}. Bod laseru byl proto větší a kapacita menší: 15 GB na jedné vrstvě a 30 GB na dvou.
+
+Blu-ray měl větší kapacitu a přiklonila se k němu většina filmových studií \dopl.}
+
+\otazka{Jakou životnost mají optická média a co jim škodí?}{\pojem{Od několika let do více než sta let}, záleží na typu, kvalitě a uložení \zdroj{W69}{}. Déle vydrží lisovaná CD, protože prohlubeň v plastu se sama nezmění. U médií R stárne barvivo, u RW se slitina může časem sama vracet do krystalického stavu \dopl.
+
+Škodí \pojem{teplo, vlhkost, světlo, ohýbání a škrábance} \zdroj{L25}{53--55}. Disk proto patří do krabičky, svisle, do chladu a sucha. Otírá se od středu ven, aby škrábance nevedly podél spirály.}
+
+\otazka{Proč optická média ustupují?}{Protože je překonala \pojem{levná flash paměť a internet}. Flash disk pojme víc než DVD, je rychlejší, menší a jednoduše přepisovatelný. Filmy a programy se stahují \zdroj{L25}{51}.
+
+V nových počítačích mechanika obvykle chybí. Optika se drží u filmů na Blu-ray a pro archivaci, protože zapsaná data nejde přepsat.}

@@ -1,0 +1,82 @@
+% Podotázka c: Výhody, nevýhody, použití
+\section{Výhody, nevýhody a použití}\label{sec:14-vyhody}
+
+\otazka{Jaké jsou výhody virtualizace?}{\begin{itemize}
+  \item \pojem{Lepší využití hardwaru}: jeden výkonný server zastane práci několika málo vytížených. Ušetří se nákup a elektřina \zdroj{W341}{}.
+  \item \pojem{Více operačních systémů} současně na jednom počítači.
+  \item \pojem{Izolace}: virtuální počítače jsou oddělené od sebe i od hostitele.
+  \item \pojem{Nezávislost na hardwaru}: snadno se přenáší jinam.
+  \item \pojem{Snadné zálohování a návrat}: celý počítač se dá uložit a obnovit \zdrojo{W20}{OS 6}.
+  \item \pojem{Rychlé nasazení}: nový počítač vznikne klonováním, bez nové instalace \zdrojo{P26}{cvičení 1}.
+\end{itemize}}
+
+\otazka{Jaké jsou nevýhody virtualizace?}{\begin{itemize}
+  \item \pojem{Nižší výkon} než u systému přímo na hardwaru \zdrojo{W20}{OS 6}.
+  \item \pojem{Společné místo poruchy}: když spadne hostitel, stojí všechny virtuální počítače na něm. Proto má mít RAID, dva zdroje a UPS. Nebo se hostitelů spojí víc do clusteru: když jeden selže, jeho činnost převezmou ostatní \zdroj{P25}{40}.
+  \item \pojem{Nároky na hostitele}: hodně paměti, rychlé disky, víc jader.
+  \item \pojem{Nehodí se na všechno} \zdrojo{W20}{OS 6}: náročné hry a střih videa potřebují naplno grafickou kartu, jiné programy zase zvláštní hardware, třeba měřicí kartu \dopl.
+\end{itemize}}
+
+\otazka{Proč je virtuální počítač pomalejší než skutečný a kdy je to poznat?}{Záleží na tom, \pojem{co všechno musí jít přes hypervizor} \dopl:
+\begin{itemize}
+  \item \pojem{Výpočty} běží přímo na procesoru, takže ztráta je malá.
+  \item \pojem{Disk, síť a grafika} procházejí přes hypervizor, takže tady je ztráta větší. Pomůžou ovladače určené pro virtuální počítač.
+\end{itemize}
+Navíc se virtuální počítače o jeden hardware dělí. Když všechny naráz čtou z jednoho disku, čekají na sebe. Proto se hostiteli dává SSD.}
+
+\otazka{Co je konsolidace serverů?}{\pojem{Sloučení více fyzických serverů na jeden}, na kterém běží jako virtuální. Dává smysl, protože běžný server využívá jen zlomek výkonu a zbytek času čeká \zdroj{W341}{}.
+
+Neplést se sloučením služeb do jednoho systému. Při konsolidaci má každá služba dál vlastní operační systém, takže chyba jedné neshodí ostatní \dopl.}
+
+\otazka{Co znamená nezávislost na hardwaru?}{Hostovaný systém vidí \pojem{virtuální hardware, který je všude stejný}. Je mu jedno, jakou má hostitel desku nebo disk. Proto se dá spustit na jiném hostiteli bez nových ovladačů a bez přeinstalace \zdroj{W341}{}. U skutečného počítače by po přenesení disku do jiného stroje ovladače chyběly.
+
+Servery umí virtuální počítač přesunout i \pojem{za běhu}, tomu se říká živá migrace: zkopíruje se obsah paměti a počítač pokračuje na druhém hostiteli \zdroj{W347}{}. Hranice je jen jedna, architektura procesoru (x86, ARM) musí souhlasit.}
+
+\otazka{Co je snapshot (kontrolní bod)?}{\pojem{Uložený stav virtuálního počítače, ke kterému se dá vrátit.} VirtualBox mu říká snapshot, Hyper-V \pojem{kontrolní bod}, anglicky checkpoint \zdroj{W341}{}\zdroj{W349}{}. Ve cvičení se vytváří hned po instalaci a nastavení serveru \zdrojo{P26}{cvičení 12}.
+
+Typické použití: před instalací programu, aktualizací nebo jinou větší změnou. Pozor, návratem se \pojem{ztratí všechno}, co se na disk zapsalo po vytvoření snapshotu.}
+
+\otazka{Jak snapshot funguje uvnitř?}{Původní soubor disku se \pojem{zamkne pro zápis} a vytvoří se nový, rozdílový. Do něj se od té chvíle zapisují všechny změny. Při čtení se hledá nejdřív v rozdílovém souboru, a když tam data nejsou, vezmou se z původního \zdroj{W343}{}.
+\begin{itemize}
+  \item \pojem{Návrat} ke snapshotu: rozdílový soubor se zahodí. Proto je rychlý.
+  \item \pojem{Smazání} snapshotu: změny se musí sloučit do původního disku. Proto může trvat dlouho.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>={Stealth[length=2mm]},
+  v/.style={draw=black!55,minimum width=3.3cm,minimum height=1.05cm,align=center}]
+  \node[v,fill=black!12] (z) at (0,0) {původní disk\\jen pro čtení};
+  \node[v,fill=black!12] (a) at (4.7,0) {rozdíl po snapshotu 1\\jen pro čtení};
+  \node[v,draw=akcent,fill=akcent!14] (b) at (9.4,0) {rozdíl po snapshotu 2\\sem se zapisuje};
+  \draw[->] (b) -- (a); \draw[->] (a) -- (z);
+  \node at (4.7,-0.95) {data se hledají zprava doleva, dokud se nenajdou};
+\end{tikzpicture}
+\caption{Řetězec snapshotů. Bez původního disku jsou rozdílové soubory k ničemu. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Je snapshot záloha?}{\pojem{Není.} Rozdílový soubor obsahuje jen změny a bez původního disku se nedá použít \zdroj{W349}{}. Obvykle navíc leží na stejném disku hostitele, takže porucha zničí obojí.
+
+Záloha je \pojem{úplná a samostatná kopie na jiném zařízení} (viz otázka 12). U virtuálního počítače se dělá snadno: z hostitele se zkopírují celé jeho soubory, tedy systém, programy i nastavení najednou. Snapshot je jen na krátkodobý návrat zpět \dopl.}
+
+\otazka{Co je klon a jaké jsou druhy?}{\pojem{Kopie virtuálního počítače} \zdroj{W341}{}:
+\begin{itemize}
+  \item \pojem{Úplný klon} má vlastní kopii celého disku. Zabere víc místa, ale je samostatný.
+  \item \pojem{Propojený klon} má jen rozdílový soubor a čte z disku originálu. Vznikne hned a je malý, ale bez originálu nefunguje.
+\end{itemize}
+Ve cvičení se tak z hotového VM1 vyrobí VM2, aby se systém nemusel instalovat dvakrát \zdrojo{P26}{cvičení 1}.}
+
+\otazka{Na co si dát pozor po naklonování?}{Na věci, které musí být v síti \pojem{jedinečné}, protože klon je má stejné jako originál:
+\begin{itemize}
+  \item \pojem{název počítače}: je třeba ho změnit;
+  \item \pojem{pevná adresa IP}: jinak nastane konflikt a spojení nebude fungovat;
+  \item \pojem{adresa MAC}: virtuální síťová karta má vlastní, stejně jako skutečná. V jedné síti se nesmí opakovat \zdroj{P25}{80}. VirtualBox klonu standardně vygeneruje novou \zdroj{W341}{}.
+\end{itemize}}
+
+\otazka{K čemu se virtualizace používá?}{\begin{itemize}
+  \item \pojem{Firemní servery}: řadič domény, soubory a pošta odděleně na jednom stroji.
+  \item \pojem{Hosting a cloud}: poskytovatel má velké fyzické servery a zákazníkům pronajímá virtuální.
+  \item \pojem{Testování}: program se vyzkouší na různých systémech \zdroj{W341}{}.
+  \item \pojem{Staré programy}: starý systém běží ve virtuálním počítači, i když na něj už není hardware.
+  \item \pojem{Bezpečnost}: podezřelý soubor se otevře odděleně od skutečného systému \dopl.
+  \item \pojem{Výuka}: server i klient na jednom školním počítači \zdrojo{P26}{cvičení 12}.
+\end{itemize}}

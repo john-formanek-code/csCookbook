@@ -1,0 +1,27 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 19
+\section{Doplňující otázky zkoušejícího}\label{sec:19-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Čím každá další metoda zlepšila tu předchozí?}{Každý krok odstranil \pojem{jednu slabinu} \zdroj{L34}{65--69}:
+\begin{enumerate}
+  \item \pojem{Čistá ALOHA}: vysílá hned, rámec zničí i malé překrytí.
+  \item \pojem{Taktovaná ALOHA}: přidá sloty, rámce se už nepřekryjí jen částečně.
+  \item \pojem{CSMA}: přidá poslech, stanice neskočí do cizího vysílání.
+  \item \pojem{CSMA/CD}: přidá detekci, po kolizi se zbytečně nedovysílá celý rámec.
+  \item \pojem{Switch a plný duplex}: nikdo médium nesdílí a kolize zmizí úplně.
+\end{enumerate}
+Token jde jinou cestou. Kolize nezmírňuje, ale zabrání jim pevným pořadím.}
+
+\otazka{Vznikaly by kolize u CSMA/CD, kdyby se signál šířil nekonečně rychle?}{Skoro ne. Zmizela by hlavní příčina, tedy to, že \pojem{o cizím vysílání nevím hned} \dopl. Zůstal by jediný případ: dvě stanice začnou v úplně stejný okamžik, typicky když obě čekaly na konec třetí.
+
+Proto kolizí přibývá s délkou sítě a proto se její délka omezuje.}
+
+\otazka{Vyměníš hub za switch. Co se změní?}{Zmizí \pojem{společná kolizní doména} \zdroj{P25}{32}\zdroj{W21}{53}.
+\begin{itemize}
+  \item Každý počítač má vlastní spoj a může přejít na plný duplex.
+  \item Několik dvojic komunikuje současně, u hubu vždy jen jedna.
+  \item CSMA/CD se přestane používat, protože není s kým se srazit.
+  \item Cizí data už k ostatním běžně nechodí.
+\end{itemize}
+Kabely, karty ani adresy se měnit nemusí. S přístupovou metodou se pak setkáš hlavně u Wi-Fi, kde vzduch zůstal společný \dopl.}

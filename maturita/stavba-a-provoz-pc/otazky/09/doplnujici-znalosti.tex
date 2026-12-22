@@ -1,0 +1,175 @@
+% Otázka 9, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Jak je postavené jádro}\label{sec:09-dopl1}
+
+\otazka{Co všechno má běžet v jádře a co mimo něj?}{Podle odpovědi se rozlišují \pojem{typy jader}. Co běží v jádře, je rychlé, ale chyba v tom může shodit celý systém \zdroj{W709}{}.
+\begin{itemize}
+  \item \pojem{Monolitické jádro}: ovladače, soubory i síť jsou uvnitř a volají se přímo. Je rychlé, ale spolehlivé jen tak, jak je spolehlivý nejhorší ovladač. Příklad: Linux.
+  \item \pojem{Mikrojádro}: uvnitř je jen nejnutnější, tedy přidělování procesoru, paměť a předávání zpráv. Ovladače běží jako obyčejné procesy, takže spadlý ovladač stačí spustit znovu. Platí se za to neustálým předáváním zpráv.
+  \item \pojem{Hybridní jádro}: je rozčleněné podobně jako mikrojádro, ale většinu částí nechává kvůli rychlosti uvnitř. Příklad: Windows \zdroj{W710}{}.
+\end{itemize}
+Mikrojádro se proto hodí tam, kde je spolehlivost důležitější než výkon, například v autech \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.62cm,font=\footnotesize\sffamily,text height=1.6ex,text depth=0.5ex]
+  \node at (2.2,4.5) {monolitické jádro}; \node at (8.65,4.5) {mikrojádro};
+  \draw[akcent,fill=akcent!10] (0,2.7) rectangle (4.4,3.9) node[midway,black] {programy};
+  \draw[akcent,fill=akcent!45] (0,0) rectangle (4.4,2.1);
+  \node at (2.2,1.5) {ovladače, soubory, síť,}; \node at (2.2,0.65) {procesor, paměť, zprávy};
+  \foreach \i/\n in {0/programy,1/ovladače,2/soubory,3/síť} \draw[akcent,fill=akcent!10] (5.5+1.6*\i,2.7) rectangle (7+1.6*\i,3.9) node[midway,black] {\n};
+  \draw[akcent,fill=akcent!45] (5.5,0.9) rectangle (11.8,2.1) node[midway,black] {procesor, paměť, zprávy};
+  \draw[citace,dashed] (-0.3,2.4) -- (12,2.4);
+  \node[right] at (12,3.3) {uživatelský režim};
+  \node[right] at (12,1.5) {režim jádra};
+\end{tikzpicture}
+\caption{Pod čárou je to, co může shodit celý počítač. Mikrojádro má tuto část co nejmenší. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč si aktualizace systému tak často žádá restart?}{Protože \pojem{systém běží z kopie v paměti}. Nový soubor na disku sám nic nezmění, dokud se znovu nenačte. Obyčejný program stačí zavřít a otevřít. Jádro, ovladače a knihovny, které zrovna používá něco, co za běhu nejde zastavit, se ale vymění až při startu \zdroj{W711}{}.
+
+Z toho plyne důležitá věc: dokud nerestartuješ, opravená chyba v běžícím systému pořád je. Platí to i v Linuxu. Aktualizace tam sice proběhne bez přerušení práce, ale nové jádro se použije až po restartu \dopl.}
+
+\section{Kdo je na řadě a jak programy spolupracují}\label{sec:09-dopl2}
+
+\otazka{Proč nestačí pouštět procesy v pořadí, jak přišly?}{Protože \pojem{krátká úloha by čekala za dlouhou}, jako člověk s jedním rohlíkem za plným nákupním vozíkem. Říká se tomu konvojový efekt \zdrojo{L35}{Správa procesů}. Příklad: procesy P1, P2 a P3 přijdou současně a potřebují 5, 3 a 1 ms.
+\begin{itemize}
+  \item \pojem{V pořadí příchodu} čekají 0, 5 a 8, v průměru 4,3 ms.
+  \item \pojem{Od nejkratšího} čekají 4, 1 a 0, v průměru jen 1,7 ms. Systém ale dopředu neví, jak dlouho která úloha poběží.
+  \item \pojem{Při střídání po 2 ms} čekají 4, 5 a 4, tedy v průměru stejně jako v prvním případě.
+\end{itemize}
+Střídání tedy průměr nezlepší. Každý se ale brzy dostane na řadu, P3 už ve čtvrté milisekundě místo v osmé. U počítače, před kterým sedí člověk, je rychlá reakce důležitější než brzký konec \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.05cm,y=0.62cm,font=\footnotesize\sffamily]
+  \foreach \y/\n in {4/v pořadí příchodu,2/od nejkratšího,0/střídání po 2 ms} \node[left] at (-0.1,\y+0.35) {\n};
+  \foreach \a/\b/\n/\s in {0/5/P1/10,5/8/P2/26,8/9/P3/48} \draw[akcent,fill=akcent!\s] (\a,4) rectangle (\b,4.7) node[midway,black] {\n};
+  \foreach \a/\b/\n/\s in {0/1/P3/48,1/4/P2/26,4/9/P1/10} \draw[akcent,fill=akcent!\s] (\a,2) rectangle (\b,2.7) node[midway,black] {\n};
+  \foreach \a/\b/\n/\s in {0/2/P1/10,2/4/P2/26,4/5/P3/48,5/7/P1/10,7/8/P2/26,8/9/P1/10} \draw[akcent,fill=akcent!\s] (\a,0) rectangle (\b,0.7) node[midway,black] {\n};
+  \draw[citace,->] (0,-0.5) -- (9.5,-0.5) node[right,black] {ms};
+  \foreach \i in {0,...,9} \draw[citace] (\i,-0.4) -- (\i,-0.6) node[below,black] {\i};
+\end{tikzpicture}
+\caption{Tytéž tři procesy ve třech pořadích. Celková práce trvá vždy stejně, mění se jen to, kdo na koho čeká. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Může se stát, že se program s nízkou prioritou nikdy nedostane na řadu?}{\pojem{Bez ochrany ano}, říká se tomu hladovění. Kdyby systém vždy vybral nejvyšší prioritu a důležitých úloh pořád přibývalo, na ostatní by nikdy nedošlo.
+
+Systém proto priority za běhu \pojem{upravuje}. Program v popředí a program, který se právě dočkal stisku klávesy nebo dat z disku, dostane prioritu na chvíli vyšší. S každým spotřebovaným dílem času mu zase klesá \zdroj{W712}{}. Okno tak reaguje hned, i když na pozadí běží výpočet, a výpočet přitom nestojí. Jiné systémy naopak postupně přidávají prioritu těm, kdo dlouho čekají \dopl.}
+
+\otazka{Proč je přepnutí mezi vlákny jednoho programu levnější než mezi dvěma programy?}{Protože vlákna mají \pojem{společnou paměť}. V obou případech systém uloží stav jednoho vlákna a načte stav druhého. Mezi programy musí navíc vyměnit tabulky stránek a procesor může přijít o zapamatované překlady adres \zdroj{W713}{}. Ve vyrovnávací paměti cache jsou navíc data předchozího programu, takže ten nový chvíli běží pomaleji \dopl.
+
+Rychlost ale není všechno. Prohlížeč rozděluje stránky do samostatných procesů schválně, protože ochrana je pro něj cennější než pár ušetřených přepnutí \dopl.}
+
+\otazka{Dvě vlákna přičtou ke stejnému číslu jedničku. Proč se někdy přičte jen jedna?}{Protože přičtení \pojem{není jeden krok, ale tři}: načíst, zvětšit a uložit. Systém může vlákno přerušit i uprostřed \zdroj{W714}{}:
+\begin{enumerate}
+  \item Vlákno A načte 5 a systém ho přeruší.
+  \item Vlákno B načte také 5, zvětší ji a uloží 6.
+  \item Vlákno A pokračuje se svou pětkou a uloží 6. Správně mělo vyjít 7.
+\end{enumerate}
+Tomu se říká \pojem{souběh} (race condition). Je zrádný, protože většinou všechno vyjde správně a chyba se ukáže jen občas. Brání se mu \pojem{zámkem}: kdo s číslem pracuje, zamkne ho a ostatní počkají, až skončí \dopl.}
+
+\otazka{Jak se můžou dva programy navzájem zablokovat navždy?}{Tak, že \pojem{každý drží to, na co čeká ten druhý}. Vlákno A má otevřený soubor a chce tiskárnu. Vlákno B má tiskárnu a chce ten soubor \zdroj{L1}{37}. Žádné svůj zdroj neuvolní dřív, než dostane druhý, a tak nepokračuje ani jedno. Říká se tomu \pojem{deadlock}, česky uváznutí.
+
+Předchází se mu jednoduchým pravidlem: všichni žádají o zdroje \pojem{ve stejném pořadí}. Kdyby obě vlákna chtěla nejdřív soubor, druhé by prostě počkalo a potom pokračovalo. Když už uváznutí nastane, pomůže jeden z programů ukončit \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>=Stealth]
+  \node[draw=akcent,fill=akcent!10,minimum width=2cm,minimum height=0.75cm] (a) at (0,1.9) {vlákno A};
+  \node[draw=akcent,fill=akcent!10,minimum width=2cm,minimum height=0.75cm] (b) at (5.4,0) {vlákno B};
+  \node[draw=tonpozor,fill=akcent!30,minimum width=2cm,minimum height=0.75cm] (s) at (0,0) {soubor};
+  \node[draw=tonpozor,fill=akcent!30,minimum width=2cm,minimum height=0.75cm] (t) at (5.4,1.9) {tiskárna};
+  \draw[->,thick] (a) -- (s) node[midway,left] {drží};
+  \draw[->,thick,dashed] (a) -- (t) node[midway,above] {čeká na};
+  \draw[->,thick] (b) -- (t) node[midway,right] {drží};
+  \draw[->,thick,dashed] (b) -- (s) node[midway,below] {čeká na};
+\end{tikzpicture}
+\caption{Deadlock: každé vlákno drží jeden zdroj a čeká na ten, který má druhé. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Programy si nevidí do paměti. Jak si přesto předají data?}{\pojem{Přes operační systém}, který jim k tomu nabízí několik cest \zdroj{W715}{}:
+\begin{itemize}
+  \item \pojem{schránka}: co se předá, rozhoduje člověk příkazy Kopírovat a Vložit;
+  \item \pojem{roura}: výstup jednoho programu je rovnou vstupem druhého;
+  \item \pojem{sdílená paměť}: systém oběma zpřístupní stejný kus RAM. Je to nejrychlejší, protože se nic nekopíruje. Programy ale musí běžet na jednom počítači a hlídat si souběh;
+  \item \pojem{sockety}: fungují i mezi dvěma počítači, takže jimi mluví třeba prohlížeč s webovým serverem.
+\end{itemize}
+Ochrana paměti se tím neruší. Sdílí se jen to, na čem se oba programy dohodly \dopl.}
+
+\otazka{Služba hlásí odepřený přístup k souboru, který ty normálně otevřeš. Proč?}{Protože \pojem{běží pod jiným účtem než ty} a systém posuzuje práva toho účtu. Oprávnění k souboru proto přidej účtu služby, svoje kontrolovat nemusíš \dopl.
+
+Omezený účet má služba schválně. Webový server přijímá data od kohokoli z internetu, a když ho útočník ovládne, získá jen to, co smí jeho účet. Windows mají pro služby účty LocalService a NetworkService s malými právy. Účet LocalSystem smí na počítači skoro všechno \zdroj{W209}{}, proto patří jen součástem systému, které to opravdu potřebují. V Linuxu mívá každá služba vlastního uživatele \dopl.}
+
+\section{Systém podle zařízení}\label{sec:09-dopl3}
+
+\otazka{Je přehrávání videa úloha reálného času?}{\pojem{Ano, ale jen měkkého.} Snímek má být hotový včas, a když není, obraz se trhne. Nic horšího se nestane. Podle následků se rozlišuje \zdroj{W716}{}:
+\begin{itemize}
+  \item \pojem{tvrdý reálný čas}: zmeškaný termín znamená selhání, například u řízení motoru nebo kardiostimulátoru. Tady je potřeba systém RTOS;
+  \item \pojem{měkký reálný čas}: opožděný výsledek je jen méně užitečný, například u videa, hovoru nebo hry. To zvládne i běžný systém. Pomáhá si tím, že si kousek videa připraví dopředu \dopl.
+\end{itemize}
+Neptej se tedy, jak rychle to má být, ale \pojem{co se stane, když se to nestihne}.}
+
+\otazka{Proč se aplikace v telefonu po návratu někdy načítá znovu od začátku?}{Protože ji mezitím \pojem{ukončil sám systém}. Na počítači programy obvykle zavírá uživatel. Android je při nedostatku paměti ukončuje sám podle důležitosti: nejdřív ty, které uživatel nevidí, a tu na obrazovce až úplně nakonec \zdroj{W717}{}.
+
+Z toho plynou dvě věci \dopl:
+\begin{itemize}
+  \item Aplikace si musí rozdělanou práci ukládat průběžně, protože na konec se jí nikdo nezeptá.
+  \item Ručně zavírat všechny aplikace kvůli paměti nemá smysl. Systém si ji uvolní sám, až ji bude potřebovat, a zavřená aplikace se příště spouští déle.
+\end{itemize}}
+
+\section{Paměť pod povrchem}\label{sec:09-dopl4}
+
+\otazka{Stránka 1 je v rámci 2 a stránka 2 je odložená na disku. Kam vedou adresy 4100 a 9000?}{\pojem{Adresa 4100 vede na skutečnou adresu 8196, adresa 9000 způsobí výpadek stránky.} Adresa se vydělí velikostí stránky 4096. Podíl je číslo stránky, zbytek je offset, tedy místo uvnitř ní:
+\begin{itemize}
+  \item 4100 = 1 × 4096 + 4. Stránka 1 leží v rámci 2, takže skutečná adresa je 2 × 4096 + 4 = \textbf{8196}.
+  \item 9000 = 2 × 4096 + 808. Stránka 2 je na disku. Systém ji nejdřív načte do volného rámce a přístup se zopakuje \dopl.
+\end{itemize}
+Offset se při překladu nemění, vymění se jen číslo stránky za číslo rámce. Právě proto musí být stránka a rámec stejně velké.}
+
+\otazka{Každá adresa se překládá přes tabulky v paměti. Proč to počítač několikrát nezpomalí?}{Protože si procesor \pojem{poslední překlady pamatuje} v malé rychlé paměti, které se říká TLB \zdroj{W719}{}. Bez ní by před každým čtením dat musel nejdřív několikrát číst z tabulek stránek.
+
+Funguje to díky tomu, že programy obvykle pracují s daty, která leží blízko sebe. Jeden zapamatovaný překlad pak poslouží mnoha přístupům do stejné stránky. Když program skáče po paměti náhodně, překlad v TLB často chybí a stejný výpočet trvá déle \dopl.}
+
+\otazka{Otevřeš deset oken stejného programu. Zaberou desetkrát tolik paměti?}{\pojem{Nezaberou}, protože kód programu je v paměti jen jednou. Systém nastaví tabulky stránek všech procesů tak, aby u kódu ukazovaly na stejné rámce. Vlastní rámce má každý proces jen pro svá data. Stejně se sdílejí i knihovny, které používá víc programů \zdroj{W720}{}.
+
+Izolace procesů tím netrpí, protože sdílený kód nesmí nikdo měnit. Pozor ale při sčítání: když nástroj započítá sdílené stránky každému procesu, vyjde součet větší, než kolik je paměti opravdu obsazeno \dopl.}
+
+\otazka{Počítač nic nedělá, a přesto je RAM skoro plná. Je to chyba?}{\pojem{Není, systém si volnou RAM půjčil na cache.} Nechává v ní soubory, které nedávno četl z disku, aby pro ně nemusel znovu \zdroj{W719}{}. Proto se program podruhé otevře rychleji než poprvé. Jakmile paměť potřebuje jiný program, systém ji hned vrátí \zdroj{W721}{}.
+
+Nedívej se tedy na volnou paměť, ale na \pojem{dostupnou}. Do té se cache počítá, protože se dá kdykoli uvolnit. Paměť opravdu dochází, teprve když je malé tohle číslo \dopl. Jak to ověřit v Linuxu, viz otázka 13.}
+
+\otazka{Proč se počítač při nedostatku paměti zpomalí najednou, a ne postupně?}{Protože stačí, aby na disk musel \pojem{jeden přístup z tisíce}. SSD odpoví asi tisíckrát pomaleji než RAM. Jeden pomalý přístup proto trvá asi stejně dlouho jako všechny ostatní dohromady a počítač běží poloviční rychlostí. S pevným diskem by to bylo ještě mnohem horší \dopl.
+
+Dokud se do RAM vejdou stránky, se kterými programy právě pracují, nepoznáš nic. Jakmile se nevejdou, každá načtená vytlačí jinou, která bude vzápětí potřeba. Tomu se říká \pojem{thrashing} \zdroj{W720}{}. Ve Správci úloh ho poznáš tak, že paměť je plná, disk vytížený naplno a procesor se nudí. Rychlejší procesor by tedy nepomohl \dopl.}
+
+\section{Procesor a systém}\label{sec:09-dopl5}
+
+\otazka{Co má společného stisk klávesy, dělení nulou a výpadek stránky?}{Procesor je vyřídí \pojem{stejným způsobem}: přeruší program a skočí na obsluhu v jádře. Kam přesně, najde v tabulce, kde má každá událost číslo a adresu své obsluhy \zdroj{L1}{44}\zdroj{W725}{}. Tabulku vyplní systém při startu, a tím si zajistí, že každá událost skončí u něj.
+
+Liší se původem a tím, co následuje \dopl:
+\begin{itemize}
+  \item \pojem{klávesa}: přerušení přišlo zvenku, s běžícím programem nesouvisí, a ten potom normálně pokračuje;
+  \item \pojem{dělení nulou}: výjimka, instrukci nejde dokončit, takže systém program obvykle ukončí;
+  \item \pojem{výpadek stránky}: také výjimka, ale opravitelná. Systém stránku načte a instrukce se zopakuje.
+\end{itemize}}
+
+\otazka{Čtyři pětiny programu jdou rozdělit mezi jádra. Kolikrát ho zrychlí osm jader?}{\pojem{Jen asi třikrát, ne osmkrát.} Vezmi úlohu na 200 jednotek času. Rozdělit jde 160 jednotek, 40 musí proběhnout po sobě. Na osmi jádrech trvá 40 + 160 / 8 = 60 jednotek \zdroj{L1}{35}, takže poběží 200 / 60, tedy asi \textbf{3,3krát} rychleji.
+
+Ani s nekonečně mnoha jádry by nezmizelo těch 40 jednotek, takže víc než pětkrát se program nezrychlí nikdy. Tomu se říká \pojem{Amdahlův zákon} \zdroj{W723}{}. Proto u programu, který se špatně dělí, pomůže spíš menší počet rychlých jader než velký počet pomalých \dopl.}
+
+\section{Proč se systémy mění pomalu}\label{sec:09-dopl6}
+
+\otazka{Proč ve Windows nejde pojmenovat soubor con a proč disky začínají písmenem C?}{Obojí zůstalo kvůli \pojem{zpětné kompatibilitě}, tedy aby fungovaly i staré programy. \texttt{CON} byl v MS-DOS název konzole, tedy klávesnice a obrazovky, a jména zařízení jsou vyhrazená dodnes \zdroj{W281}{}. Písmena A a B patřila disketovým mechanikám, a na pevný disk tak zbylo až C \zdroj{W724}{}.
+
+Kompatibilita je zároveň výhra i zátěž \dopl:
+\begin{itemize}
+  \item firma nemusí s novou verzí systému kupovat všechny programy znovu;
+  \item systém s sebou nese staré části, které nejde odstranit, i když komplikují vývoj a můžou v nich být chyby.
+\end{itemize}}
+
+\otazka{Proč se nový operační systém prosadí jen těžko, i když je dobrý?}{Protože lidé si nevybírají systém, ale \pojem{programy, které na něm běží}. Vývojáři píšou pro systém, který má hodně uživatelů, a uživatelé jdou tam, kde jsou programy. Nový systém nemá ani jedno.
+
+Historie ukazuje, jak se z toho kruhu dá dostat \dopl:
+\begin{itemize}
+  \item \pojem{být kompatibilní}: Windows dlouho uměly spouštět programy pro MS-DOS;
+  \item \pojem{začít na novém druhu zařízení}: Android a iOS neporazily Windows na počítačích, ale obsadily dotykové telefony, kde Windows tak silné nebyly;
+  \item \pojem{být zdarma a volně upravitelný}: tak se Linux dostal na servery a do routerů.
+\end{itemize}}

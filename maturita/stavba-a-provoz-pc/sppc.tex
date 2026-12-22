@@ -4,32 +4,47 @@
 \documentclass[a4paper,11pt,oneside]{report}
 \usepackage{maturita}
 \graphicspath{{obrazky/}}
+% pomlčka ve výpisu kódu: bez toho zlom stránky uvnitř verbatim poškodí \label{sec:...-...} na téže straně
+\makeatletter\def\verbatim@nolig@list{\do\`\do\<\do\>\do\,\do\'}\makeatother
 \hypersetup{pdftitle={Stavba a provoz PC -- maturitní otázky}}
+
+% obsah jen podle otázek (25 řádků na jedné straně), oddíly jsou v záložkách PDF
+\setcounter{tocdepth}{0}
+\hypersetup{bookmarksdepth=1}
+\makeatletter\renewcommand{\@pnumwidth}{2.1em}\makeatother
+\titlecontents{chapter}[0em]{\addvspace{0.55em}\bfseries}{\thecontentslabel.\ }{}{\hfill\contentspage}
 
 \begin{document}
 
-% ---------------------------------------------------------------- titulní strana
-\begin{titlepage}
-  \centering
-  \vspace*{45mm}
-  {\sffamily\bfseries\Huge\color{akcent} Stavba a provoz PC\par}
-  \vspace{6mm}
-  {\sffamily\Large Maturitní otázky -- otázky a odpovědi\par}
-  \vspace{4mm}
-  {\color{akcent}\rule{0.5\textwidth}{0.7pt}\par}
-  \vspace{4mm}
-  {\sffamily\color{citace} Maturita 2027, obor Informační technologie\par}
-  \vfill
-  {\small\color{citace} Za odpovědí je zdroj, např.\ \zdroj{P04}{2} = prezentace Deska, BIOS, Setup, snímek 2.\\ Seznam zdrojů je na konci.\par}
-\end{titlepage}
-
-\pagenumbering{roman}
-\tableofcontents
-
-\cleardoublepage
-\pagenumbering{arabic}
+\uvod{Stavba a provoz PC}
+  {Ústní odpovědi a otázky k procvičení. Maturita 2027, obor Informační technologie.}
+  {Tři části: ústní odpověď, otázky podle zadání a materiálů vyučujících a pod čárou doplňující znalosti nad jejich rámec. Za odpovědí je zdroj ze seznamu na konci. Značka \dopl{} a věty bez zdroje nejsou tvrzení vyučujícího.}
 
 \include{otazky/01-zakladni-deska}
+\include{otazky/02-rozhrani-a-konektory}
+\include{otazky/03-ulozna-zarizeni}
+\include{otazky/04-rozsirujici-karty}
+\include{otazky/05-vstupni-zarizeni}
+\include{otazky/06-zobrazovaci-jednotky}
+\include{otazky/07-tiskarny}
+\include{otazky/08-napajeni-diagnostika-testovani}
+\include{otazky/09-operacni-system}
+\include{otazky/10-zavedeni-os}
+\include{otazky/11-windows}
+\include{otazky/12-zalohovani}
+\include{otazky/13-linux}
+\include{otazky/14-virtualizace}
+\include{otazky/15-windows-server}
+\include{otazky/16-bezpecnost-pc-a-os}
+\include{otazky/17-souborove-systemy}
+\include{otazky/18-pocitacova-sit}
+\include{otazky/19-pristupove-metody}
+\include{otazky/20-osi-a-tcpip}
+\include{otazky/21-sitove-prvky}
+\include{otazky/22-adresace}
+\include{otazky/23-vlan}
+\include{otazky/24-smerovani}
+\include{otazky/25-bezpecnost-siti}
 
 % ---------------------------------------------------------------- zdroje
 \chapter*{Zdroje}
@@ -38,19 +53,54 @@
 
 Přednost mají prezentace vyučujícího (P), potom vlastní poznámky (VP), potom materiály jiných škol (L). Zdroje W jsou doplnění z internetu tam, kde školní materiály nestačí.
 
+\subsubsection*{Oficiální zadání}
+\begin{seznamzdroju}
+  \polozkazdroje{Z1}{Témata maturitní zkoušky Stavba a provoz PC, jaro a podzim 2027.}{\cesta{maturita/zadani/2027_Stavba-a-provozPC.pdf}}
+\end{seznamzdroju}
+
 \subsubsection*{Školní prezentace, předmět Hardware}
 \begin{seznamzdroju}
+  \polozkazdroje{P02}{Vývoj počítačů. 74 snímků.}{\cesta{hw/teorie/HW-prezentace/02_Vyvoj.pdf}}
   \polozkazdroje{P03}{Počítačové skříně a zdroje. 43 snímků.}{\cesta{hw/teorie/HW-prezentace/03_Skrine_zdroje.pdf}}
   \polozkazdroje{P04}{Základní deska, BIOS, Setup. 41 snímků.}{\cesta{hw/teorie/HW-prezentace/04_Deska_BIOS_Setup.pdf}}
   \polozkazdroje{P05}{Sběrnice pro rozšiřující karty. 48 snímků.}{\cesta{hw/teorie/HW-prezentace/05_Sbernice.pdf}}
   \polozkazdroje{P06}{Procesory. 83 snímků.}{\cesta{hw/teorie/HW-prezentace/06_Procesory.pdf}}
   \polozkazdroje{P07}{Počítačová paměť. 53 snímků.}{\cesta{hw/teorie/HW-prezentace/07_Pameti.pdf}}
   \polozkazdroje{P08}{Zařízení integrovaná na základní desce + konektory a kabely. 37 snímků.}{\cesta{hw/teorie/HW-prezentace/08_Integrovana_zarizeni.pdf}}
+  \polozkazdroje{P09}{Úložná zařízení. 81 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/03a_Ulozna_zarizeni.pdf}}
+  \polozkazdroje{P10}{Dělení disku. 59 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/03d_Deleni_disku.pdf}}
+  \polozkazdroje{P11}{RAID. 28 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/03b_Raid.pdf}}
+  \polozkazdroje{P12}{Optická média. 36 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/03c_Opticka_media.pdf}}
+  \polozkazdroje{P13}{Grafické karty. 58 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/04a_Graficke_karty.pdf}}
+  \polozkazdroje{P14}{Benchmarky, diagnostické programy pro PC. 58 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/08c_Benchmarky.pdf}}
+  \polozkazdroje{P15}{Rozšiřující karty. 63 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/04b_Rozsirujici_karty.pdf}}
+  \polozkazdroje{P16}{Vstupní a polohovací zařízení. 53 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/05a_Vstupni_polohovaci.pdf}}
+  \polozkazdroje{P17}{KVM switche. 22 snímků.}{\cesta{hw/teorie/HW-prezentace/17_KVM_switche.pdf}}
+  \polozkazdroje{P18}{Zobrazovací zařízení. 74 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/06_Zobrazovaci_zarizeni.pdf}}
+  \polozkazdroje{P19}{Dotykové technologie. 26 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/05b_Dotykove_technologie.pdf}}
+  \polozkazdroje{P20}{Tiskárny. 63 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/07_Tiskarny.pdf}}
+  \polozkazdroje{P21}{Scannery. 58 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/05c_Scannery.pdf}}
+  \polozkazdroje{P22}{Rozhraní a konektory na PC. 28 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/02_Rozhrani_a_konektory_na_PC.pdf}}
+  \polozkazdroje{P23}{Záložní zdroje. 24 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/08b_ Zalozni_zdroje.pdf}}
+  \polozkazdroje{P24}{Otázky z předmětu Hardware (rozpis témat 1–8 od vyučujícího). 10 snímků.}{\cesta{hw/teorie/hw-temata-rozrazeno/HW_okruhy.pdf}}
+\end{seznamzdroju}
+
+\subsubsection*{Školní materiály k operačním systémům a sítím}
+\begin{seznamzdroju}
+  \polozkazdroje{P25}{Počítačové sítě, kurz v Moodle (export 43 lekcí). 170 stran.}{\cesta{pos/teorie/POS3-MOODLE.pdf}}
+  \polozkazdroje{P26}{Základní programové vybavení 4, zadání cvičení z Moodle (VirtualBox, Proxmox, Hyper-V, Windows Server, DNS a AD). Citováno podle čísla cvičení.}{\cesta{zpv/ZPV_4}}
+  \polozkazdroje{P27}{Operační systémy, školní test se 45 otázkami. Přepis snímků obrazovky, správné odpovědi podle hodnocení školy. Citováno podle čísla úlohy.}{\cesta{zpv/my-work/operacni_systemy_test.md}}
+  \polozkazdroje{P28}{ICT, 1. ročník, zadání cvičení: Command Line, virtuální disk.}{\cesta{freshman-year/03_ict/dokumenty/Command Line_virtualni_disk_cv.docx}}
 \end{seznamzdroju}
 
 \subsubsection*{Vlastní poznámky}
 \begin{seznamzdroju}
   \polozkazdroje{VP}{Otázky a odpovědi k prezentacím 01a--01e (deska, sběrnice, procesory, paměť, integrovaná zařízení). Citováno podle oddílu.}{\cesta{hw/my-work/HW-PART1-Q.odt}}
+  \polozkazdroje{VP3}{Základní programové vybavení 3, zápisky (operační systémy, NTFS, příkazový řádek, Batch, Linux). Citováno podle oddílu.}{\cesta{zpv/my-work/zpv-3.odt}}
+  \polozkazdroje{VP4}{Počítačové sítě, zápisky z hodin.}{\cesta{pos/my-work/Teorie.odt}}
+  \polozkazdroje{VP5}{Přenosová média, výhody a nevýhody. Citováno podle oddílu.}{\cesta{pos/my-work/prenosova_media_+-.odt}}
+  \polozkazdroje{VP6}{ZPV, odpovědi ze cvičení 9 (instalace Windows 10).}{\cesta{zpv/my-work/Cviceni_09a-hotove.odt}}
+  \polozkazdroje{VP7}{Počítačové sítě, krátké poznámky z učebny.}{\cesta{pos/my-work/POS.odt}}
 \end{seznamzdroju}
 
 \subsubsection*{Materiály jiných škol (složka loot)}
@@ -62,20 +112,821 @@ Přednost mají prezentace vyučujícího (P), potom vlastní poznámky (VP), po
   \polozkazdroje{L5}{Hardware -- základní deska, CPU.}{\cesta{loot/Sítě/site/hw/hardware_zakladni_deska_cpu.md}}
   \polozkazdroje{L6}{Hardware -- stavba PC, periferní zařízení.}{\cesta{loot/Sítě/site/hw/hardware_stavba_pc_periferni_zarizeni.md}}
   \polozkazdroje{L7}{Hardware -- HDD, SSD, M.2, operační paměť, přenositelná média.}{\cesta{loot/Sítě/site/hw/hardware_hdd_ssd_m2_operacni_pamet_prenositelna_media.md}}
+  \polozkazdroje{L8}{Karel Čermák: Počítačové sítě -- vyřešené otázky k maturitě. SPŠE, ročník 2023.}{\cesta{loot/Sítě/2 Sítě/1 PS - pdf ver4.pdf}}
+  \polozkazdroje{L9}{Zařízení pro ukládání dat. Výpisky.}{\cesta{loot/Hardware/HW3/24 Zařízení pro ukládání dat.pdf}}
+  \polozkazdroje{L10}{Grafické karty. Výpisky.}{\cesta{loot/Hardware/HW3/25 Grafické karty.pdf}}
+  \polozkazdroje{L11}{Výstupní zařízení PC. Výpisky.}{\cesta{loot/Hardware/HW3/26 Výstupní zařízení PC.pdf}}
+  \polozkazdroje{L12}{Vrstva síťového přístupu, Ethernet. Výpisky.}{\cesta{loot/Hardware/HW3/01 Vrstva síťového přístupu, Ethernet.pdf}}
+  \polozkazdroje{L13}{Aplikační vrstva TCP/IP. Výpisky.}{\cesta{loot/Hardware/HW3/02 Aplikační vrstva TCPIP.pdf}}
+  \polozkazdroje{L14}{Síťový operační systém Linux. Výpisky.}{\cesta{loot/Hardware/HW3/03 Síťový operační systém - Linux.pdf}}
+  \polozkazdroje{L15}{Referenční model ISO/OSI a síťové prvky. Výpisky.}{\cesta{loot/Hardware/HW3/04 Referenční model OSIISO a síťové prvky.pdf}}
+  \polozkazdroje{L16}{VLAN, návrh podnikové sítě. Výpisky.}{\cesta{loot/Hardware/HW3/05 VLAN, návrh podnikové sítě.pdf}}
+  \polozkazdroje{L17}{Protokoly TCP a UDP. Výpisky.}{\cesta{loot/Hardware/HW3/07 Protokol TCP, UDP.pdf}}
+  \polozkazdroje{L18}{Adresace v internetu, cesta datagramu sítí. Výpisky.}{\cesta{loot/Hardware/HW3/08 Adresace v internetu, cesta datagramu sítí.pdf}}
+  \polozkazdroje{L19}{Zabezpečení komunikace, ACL. Výpisky.}{\cesta{loot/Hardware/HW3/10 Zabezpečení komunikace, ACL.pdf}}
+  \polozkazdroje{L20}{Směrování, směrovací tabulky a protokoly. Výpisky.}{\cesta{loot/Hardware/HW3/11 Směrování, směrovací tabulky, směrovací protokoly.pdf}}
+  \polozkazdroje{L21}{Bezpečnost počítačových sítí. Výpisky.}{\cesta{loot/Hardware/HW3/12 Problematika bezpečnosti počítačových sítí.pdf}}
+  \polozkazdroje{L23}{JEL: Sběrnice, periferní zařízení. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW23 Sběrnice, periferní zařízení.pdf}}
+  \polozkazdroje{L24}{JEL: Disk, disková pole, SSD. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW24 Disk, disková pole, SSD.pdf}}
+  \polozkazdroje{L25}{JEL: Optický záznam dat. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW25 Optický záznam dat.pdf}}
+  \polozkazdroje{L26}{JEL: Grafické karty. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW26 Grafické karty.pdf}}
+  \polozkazdroje{L27}{JEL: Displeje. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW27 Displeje.pdf}}
+  \polozkazdroje{L28}{JEL: Snímače obrazu, fotografie. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW28 Snímače obrazu, fotografie.pdf}}
+  \polozkazdroje{L29}{JEL: Scannery, 3D sken. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW29 Scannery, 3Dscan.pdf}}
+  \polozkazdroje{L30}{JEL: Tisk. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW30 Tisk.pdf}}
+  \polozkazdroje{L31}{JEL: 3D tisk. Prezentace.}{\cesta{loot/Hardware/HW2/Materiály - JEL/HW31 3D tisk.pdf}}
+  \polozkazdroje{L33}{NOS: Počítačové sítě, výukové materiály.}{\cesta{loot/Sítě/2 Sítě/Materiály - NOS/Všechno - NOS.pdf}}
+  \polozkazdroje{L34}{PRI: Počítačové sítě, prezentace 3. a 4. ročníku.}{\cesta{loot/Sítě/2 Sítě/Materiály - PRI/Všechno - PRI.pdf}}
+  \polozkazdroje{L35}{Operační systémy -- teorie, funkce, typy.}{\cesta{loot/Sítě/site/zpv/teorie_funkce_typy_os.md}}
+  \polozkazdroje{L36}{Server a jeho služby.}{\cesta{loot/Sítě/site/zpv/server_sluzby.md}}
+  \polozkazdroje{L37}{MS Windows -- správa uživatelů, ACL, pracovní skupina.}{\cesta{loot/Sítě/site/zpv/ms_windows_sprava_uživatelu_acl_a_pracovni_skupina.md}}
+  \polozkazdroje{L38}{Linux -- historie, vývoj, distribuce, kernel.}{\cesta{loot/Sítě/site/zpv/linux_historie_vyvoj_distribuce_kernel.md}}
+  \polozkazdroje{L39}{Linux -- instalace, systémová konfigurace.}{\cesta{loot/Sítě/site/zpv/linux_instalace_sys_conf_roz.md}}
+  \polozkazdroje{L40}{Linux -- správa procesů, soubory a složky.}{\cesta{loot/Sítě/site/zpv/linux_sprava_proces_nastavovani_soubry_slozky.md}}
+  \polozkazdroje{L41}{Bezpečnost.}{\cesta{loot/Sítě/site/hw/bezpecnost.md}}
+  \polozkazdroje{L42}{Sítě -- základy.}{\cesta{loot/Sítě/site/site/site_zakl.md}}
+  \polozkazdroje{L43}{Sítě -- pasivní a aktivní prvky.}{\cesta{loot/Sítě/site/site/site_pas_ak_prv.md}}
+  \polozkazdroje{L44}{IPv4.}{\cesta{loot/Sítě/site/site/ipv_4.md}}
+  \polozkazdroje{L45}{Sítě -- standardy.}{\cesta{loot/Sítě/site/site/site_standart.md}}
+  \polozkazdroje{L46}{Sítě -- modely a architektura.}{\cesta{loot/Sítě/site/site/site_mode_archi.md}}
+  \polozkazdroje{L48}{DHCP.}{\cesta{loot/Sítě/site/site/dhcp.md}}
+  \polozkazdroje{L50}{Linux -- síťové příkazy a konfigurace.}{\cesta{loot/Sítě/site/site/linuxSite}}
+  \polozkazdroje{L51}{Grafické karty, zobrazovací jednotky, zvukový podsystém PC.}{\cesta{loot/Hardware/HW1/131._Graficke_karty_zobrazovaci_jednotky_zvukovy_podsystem_PC.pdf}}
+  \polozkazdroje{L52}{Komunikační rozhraní PC.}{\cesta{loot/Hardware/HW1/10._Komunikacni_rozhrani_PC.pdf}}
+  \polozkazdroje{L53}{Zobrazovací jednotky, druhy a vlastnosti.}{\cesta{loot/Hardware/HW1/131_Zobrazovaci_jednotky_druhy_vlastnosti.pdf}}
+  \polozkazdroje{L54}{Grafické rozhraní.}{\cesta{loot/Hardware/HW1/10_Graficke_rozhrani.pdf}}
+  \polozkazdroje{L56}{Digitální média -- záznam zvuku.}{\cesta{loot/DM/Zvuk/Záznam zvuku.md}}
+  \polozkazdroje{L58}{Digitální média -- formáty kódování audia.}{\cesta{loot/DM/Zvuk/Formát kódování audia.md}}
+  \polozkazdroje{L59}{Digitální média -- barevné modely.}{\cesta{loot/DM/Grafika/Barevný model.md}}
+  \polozkazdroje{L60}{Kybernetická bezpečnost, poznámky.}{\cesta{loot/KBS/PoznamkyKBS.md}}
+  \polozkazdroje{L61}{Druhy softwaru, typy dat, ztrátová a bezztrátová komprese.}{\cesta{loot/Sítě/site/zpv/druhy_softwaru_a_typy_dat_ztrátova_a_beztratova_komprese.md}}
 \end{seznamzdroju}
 
-\subsubsection*{Doplnění z internetu (ověřeno 5.\,12.\,2026)}
+\subsubsection*{Práce studentů a skripta z internetu}
+\begin{seznamzdroju}
+  \polozkazdroje{W19}{Ash258/SSPTAJI: vypracované ústní otázky HW, OPS a POS z maturity 2016 na téže škole (práce studentů). Citováno číslem otázky a stranou.}{\cesta{maturita/z-internetu/stazene/HW_OPS_POS/Ash258-SSPTAJI}}
+  \polozkazdroje{W20}{Přípravné poznámky studenta z roku 2025 k předmětům HW, OS a POS. Citováno předmětem a číslem tématu.}{\cesta{maturita/z-internetu/stazene/2025_pripravne_poznamky_studenta}}
+  \polozkazdroje{W21}{Šárka Vavrečková: Počítačová síť a internet, vysokoškolská skripta.}{\cesta{maturita/z-internetu/stazene/POS/vavreckova_pocitacova_sit_a_internet_skripta.pdf}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 1 (W1--W9 ověřeno 5.\,12.\,2026)}
 \begin{seznamzdroju}
   \polozkazdroje{W1}{Microsoft Learn: Secure boot.}{\url{https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot}}
-  \polozkazdroje{W2}{Microsoft Learn: Windows and GPT FAQ.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-and-gpt-faq}}
-  \polozkazdroje{W3}{Microsoft: Windows 11 Specs and System Requirements.}{\url{https://www.microsoft.com/en-us/windows/windows-11-specifications}}
   \polozkazdroje{W4}{Wikipedia (en): Socket AM5.}{\url{https://en.wikipedia.org/wiki/Socket_AM5}}
-  \polozkazdroje{W5}{Wikipedia (en): LGA 1851.}{\url{https://en.wikipedia.org/wiki/LGA_1851}}
   \polozkazdroje{W6}{Wikipedia (en): PCI Express.}{\url{https://en.wikipedia.org/wiki/PCI_Express}}
   \polozkazdroje{W7}{Wikipedia (en): UEFI.}{\url{https://en.wikipedia.org/wiki/UEFI}}
   \polozkazdroje{W8}{Intel: Intel XMP (Extreme Memory Profile) RAM Overclocking.}{\url{https://www.intel.com/content/www/us/en/gaming/extreme-memory-profile-xmp.html}}
   \polozkazdroje{W9}{Wikipedia (en): BIOS.}{\url{https://en.wikipedia.org/wiki/BIOS}}
+  \polozkazdroje{W16}{Wikipedia (en): Registered memory. Ověřeno 21.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Registered_memory}}
+  \polozkazdroje{W17}{Wikipedia (en): GUID Partition Table. Ověřeno 21.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/GUID_Partition_Table}}
+  \polozkazdroje{W219}{Wikipedia (en): Hyper-threading. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Hyper-threading}}
+  \polozkazdroje{W263}{Microsoft Learn: Trusted Platform Module Technology Overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/hardware-security/tpm/trusted-platform-module-overview}}
+  \polozkazdroje{W438}{Wikipedia (en): Trusted Platform Module. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Trusted_Platform_Module}}
+  \polozkazdroje{W623}{Wikipedia (en): Direct Media Interface. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Direct_Media_Interface}}
+  \polozkazdroje{W624}{PC Games Hardware: sdílení linek PCIe mezi SSD a grafickou kartou. Ověřeno 22.\,12.\,2026.}{\url{https://www.pcgameshardware.de/SSD-Hardware-255552/News/Grafikkarten-Mainboard-Lane-Anbindung-16x-8x-1556832/}}
+  \polozkazdroje{W625}{Wikipedia (en): Processor power dissipation. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Processor_power_dissipation}}
+  \polozkazdroje{W626}{Wikipedia (en): Overclocking. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Overclocking}}
+  \polozkazdroje{W627}{Wikipedia (en): 5 nm process. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/5_nm_process}}
+  \polozkazdroje{W628}{Wikipedia (en): Chiplet. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Chiplet}}
+  \polozkazdroje{W629}{Wikipedia (en): Branch predictor. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Branch_predictor}}
+  \polozkazdroje{W630}{Wikipedia (en): Transient execution CPU vulnerability. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Transient_execution_CPU_vulnerability}}
+  \polozkazdroje{W631}{Wikipedia (en): Out-of-order execution. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Out-of-order_execution}}
+  \polozkazdroje{W632}{Wikipedia (en): Modified Harvard architecture. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Modified_Harvard_architecture}}
+  \polozkazdroje{W633}{Apple Developer: About the Rosetta translation environment. Ověřeno 22.\,12.\,2026.}{\url{https://developer.apple.com/documentation/apple-silicon/about-the-rosetta-translation-environment}}
+  \polozkazdroje{W634}{Latency Numbers Every Programmer Should Know: přehled dob přístupu, autor čísel Jeff Dean. Ověřeno 22.\,12.\,2026.}{\url{https://gist.github.com/jboner/2841832}}
+  \polozkazdroje{W635}{Wikipedia (en): Locality of reference. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Locality_of_reference}}
+  \polozkazdroje{W636}{Wikipedia (en): CPU cache. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/CPU_cache}}
+  \polozkazdroje{W637}{Wikipedia (en): Dynamic random-access memory. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Dynamic_random-access_memory}}
+  \polozkazdroje{W638}{Wikipedia (en): Hamming code. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Hamming_code}}
+  \polozkazdroje{W639}{ASUS Support: How to use USB BIOS FlashBack. Ověřeno 22.\,12.\,2026.}{\url{https://www.asus.com/us/support/faq/1038568/}}
 \end{seznamzdroju}
 
+\subsubsection*{Doplnění z internetu, otázka 2}
+\begin{seznamzdroju}
+  \polozkazdroje{W23}{Wikipedia (en): USB4. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/USB4}}
+  \polozkazdroje{W24}{Wikipedia (en): USB-C. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/USB-C}}
+  \polozkazdroje{W25}{Wikipedia (en): USB hardware. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/USB_hardware}}
+  \polozkazdroje{W26}{USB-IF: USB Charger (USB Power Delivery). Ověřeno 22.\,12.\,2026.}{\url{https://www.usb.org/usb-charger-pd}}
+  \polozkazdroje{W27}{Wikipedia (en): USB 3.0. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/USB_3.0}}
+  \polozkazdroje{W28}{Wikipedia (en): Thunderbolt (interface). Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Thunderbolt_(interface)}}
+  \polozkazdroje{W29}{Wikipedia (en): IEEE 1394. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/IEEE_1394}}
+  \polozkazdroje{W30}{Wikipedia (en): SATA. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/SATA}}
+  \polozkazdroje{W31}{Wikipedia (en): Parallel ATA. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Parallel_ATA}}
+  \polozkazdroje{W32}{Wikipedia (en): Parallel SCSI. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Parallel_SCSI}}
+  \polozkazdroje{W33}{Wikipedia (en): Serial Attached SCSI. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Serial_Attached_SCSI}}
+  \polozkazdroje{W34}{Wikipedia (en): M.2. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/M.2}}
+  \polozkazdroje{W36}{Wikipedia (en): Digital Visual Interface. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Digital_Visual_Interface}}
+  \polozkazdroje{W37}{Wikipedia (en): HDMI. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/HDMI}}
+  \polozkazdroje{W38}{Wikipedia (en): DisplayPort. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/DisplayPort}}
+  \polozkazdroje{W39}{Wikipedia (en): S/PDIF. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/S/PDIF}}
+  \polozkazdroje{W40}{Wikipedia (en): Phone connector (audio). Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Phone_connector_(audio)}}
+  \polozkazdroje{W41}{Wikipedia (en): RCA connector. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/RCA_connector}}
+  \polozkazdroje{W42}{Wikipedia (en): RS-232. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/RS-232}}
+  \polozkazdroje{W44}{Wikipedia (en): PS/2 port. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/PS/2_port}}
+  \polozkazdroje{W45}{Wikipedia (en): Modular connector. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Modular_connector}}
+  \polozkazdroje{W46}{Wikipedia (en): Medium-dependent interface. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Medium-dependent_interface}}
+  \polozkazdroje{W47}{Wikipedia (en): Serial port. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Serial_port}}
+  \polozkazdroje{W48}{Wikipedia (en): NVM Express. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/NVM_Express}}
+  \polozkazdroje{W640}{Wikipedia (en): High-bandwidth Digital Content Protection. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/High-bandwidth_Digital_Content_Protection}}
+  \polozkazdroje{W641}{Wikipedia (en): Ground loop (electricity). Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Ground_loop_(electricity)}}
+  \polozkazdroje{W642}{Wikipedia (en): USB Attached SCSI. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/USB_Attached_SCSI}}
+  \polozkazdroje{W643}{Wikipedia (en): Advanced Host Controller Interface. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Advanced_Host_Controller_Interface}}
+  \polozkazdroje{W644}{Wikipedia (en): DisplayLink. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/DisplayLink}}
+  \polozkazdroje{W645}{Wikipedia (en): Extended Display Identification Data. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Extended_Display_Identification_Data}}
+  \polozkazdroje{W646}{Microsoft Learn: Kernel direct memory access (DMA) protection. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/hardware-security/kernel-dma-protection-for-thunderbolt}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 3}
+\begin{seznamzdroju}
+  \polozkazdroje{W53}{Wikipedia (en): Shingled magnetic recording. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Shingled_magnetic_recording}}
+  \polozkazdroje{W54}{Wikipedia (en): Heat-assisted magnetic recording. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Heat-assisted_magnetic_recording}}
+  \polozkazdroje{W55}{Wikipedia (en): Standard RAID levels. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Standard_RAID_levels}}
+  \polozkazdroje{W56}{Wikipedia (en): Nested RAID levels. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Nested_RAID_levels}}
+  \polozkazdroje{W58}{Wikipedia (en): Flash memory. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Flash_memory}}
+  \polozkazdroje{W59}{Wikipedia (en): Multi-level cell. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Multi-level_cell}}
+  \polozkazdroje{W60}{Wikipedia (en): Solid-state drive. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Solid-state_drive}}
+  \polozkazdroje{W61}{Wikipedia (en): Trim (computing). Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Trim_(computing)}}
+  \polozkazdroje{W63}{Wikipedia (en): Write amplification. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Write_amplification}}
+  \polozkazdroje{W64}{Wikipedia (en): SD card. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/SD_card}}
+  \polozkazdroje{W65}{Wikipedia (en): Compact disc. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Compact_disc}}
+  \polozkazdroje{W67}{Wikipedia (en): Blu-ray. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Blu-ray}}
+  \polozkazdroje{W69}{Canadian Conservation Institute: CCI Notes 19/1, Longevity of Recordable CDs, DVDs and Blu-rays. Ověřeno 22.\,12.\,2026.}{\url{https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/longevity-recordable-cds-dvds.html}}
+  \polozkazdroje{W70}{Wikipedia (en): Numerical aperture. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Numerical_aperture}}
+  \polozkazdroje{W78}{Ecma International: ECMA-267, 120 mm DVD Read-Only Disk, 3. vydání (PDF s. 18). Ověřeno 22.\,12.\,2026.}{\url{https://www.ecma-international.org/wp-content/uploads/ECMA-267_3rd_edition_april_2001.pdf}}
+  \polozkazdroje{W647}{Wikipedia (en): RAID, části Integrity a Weaknesses. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/RAID}}
+  \polozkazdroje{W648}{Wikipedia (en): Self-Monitoring, Analysis and Reporting Technology, spolehlivost předpovědi. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Self-Monitoring,_Analysis_and_Reporting_Technology}}
+  \polozkazdroje{W649}{Wikipedia (en): Bad sector, náhrada vadných sektorů. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Bad_sector}}
+  \polozkazdroje{W650}{Wikipedia (en): Eight-to-fourteen modulation, kódování na CD. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Eight-to-fourteen_modulation}}
+  \polozkazdroje{W651}{Wikipedia (en): MultiMediaCard, část o eMMC. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/MultiMediaCard}}
+  \polozkazdroje{W652}{Wikipedia (en): Optical disc drive, laser a optika. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Optical_disc_drive}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 4}
+\begin{seznamzdroju}
+  \polozkazdroje{W79}{Microsoft Learn: Graphics pipeline (Direct3D 11). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/direct3d11/overviews-direct3d-11-graphics-pipeline}}
+  \polozkazdroje{W84}{NVIDIA: GeForce RTX 4090, parametry. Ověřeno 22.\,12.\,2026.}{\url{https://www.nvidia.com/en-us/geforce/graphics-cards/40-series/rtx-4090/}}
+  \polozkazdroje{W87}{Microsoft Learn: Introduction to receive side scaling. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/network/introduction-to-receive-side-scaling}}
+  \polozkazdroje{W92}{Microsoft Learn: TCP/IP Task Offload Overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/network/task-offload}}
+  \polozkazdroje{W93}{Wikipedia (en): RAMDAC. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/RAMDAC}}
+  \polozkazdroje{W94}{Wikipedia (en): Nyquist--Shannon sampling theorem. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Nyquist–Shannon_sampling_theorem}}
+  \polozkazdroje{W95}{Wikipedia (en): Audio bit depth. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Audio_bit_depth}}
+  \polozkazdroje{W653}{Hugging Face: Optimizing LLMs for speed and memory. Ověřeno 22.\,12.\,2026.}{\url{https://huggingface.co/docs/transformers/main/en/llm_tutorial_optimization}}
+  \polozkazdroje{W654}{NVIDIA: NVDEC Video Decoder API Programming Guide. Ověřeno 22.\,12.\,2026.}{\url{https://docs.nvidia.com/video-technologies/video-codec-sdk/13.0/nvdec-video-decoder-api-prog-guide/index.html}}
+  \polozkazdroje{W655}{Wikipedia (en): Deep Learning Super Sampling. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Deep_Learning_Super_Sampling}}
+  \polozkazdroje{W656}{Khronos: Vulkan Guide, úvodní kapitola. Ověřeno 22.\,12.\,2026.}{\url{https://docs.vulkan.org/guide/latest/what_is_vulkan.html}}
+  \polozkazdroje{W657}{Wikipedia (en): Micro stuttering. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Micro_stuttering}}
+  \polozkazdroje{W658}{Wikipedia (en): Screen tearing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Screen_tearing}}
+  \polozkazdroje{W659}{Wikipedia (en): Variable refresh rate. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Variable_refresh_rate}}
+  \polozkazdroje{W660}{AMD: FreeSync Technology. Ověřeno 22.\,12.\,2026.}{\url{https://www.amd.com/en/products/graphics/technologies/freesync.html}}
+  \polozkazdroje{W661}{Microsoft Learn: Low Latency Audio. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/audio/low-latency-audio}}
+  \polozkazdroje{W662}{Wikipedia (en): Container format. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Container_format}}
+  \polozkazdroje{W663}{Wikipedia (en): Generation loss. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Generation_loss}}
+  \polozkazdroje{W664}{Wireshark Wiki: Ethernet capture setup. Ověřeno 22.\,12.\,2026.}{\url{https://wiki.wireshark.org/CaptureSetup/Ethernet}}
+  \polozkazdroje{W665}{Microsoft DirectX Blog: Announcing Microsoft DirectX Raytracing. Ověřeno 22.\,12.\,2026.}{\url{https://devblogs.microsoft.com/directx/announcing-microsoft-directx-raytracing/}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 5}
+\begin{seznamzdroju}
+  \polozkazdroje{W100}{QMK Firmware: How a Keyboard Matrix Works. Ověřeno 22.\,12.\,2026.}{\url{https://docs.qmk.fm/how_a_matrix_works}}
+  \polozkazdroje{W101}{QMK Firmware: Contact bounce / contact chatter (debounce). Ověřeno 22.\,12.\,2026.}{\url{https://docs.qmk.fm/feature_debounce_type}}
+  \polozkazdroje{W102}{Microsoft Learn: Keyboard Input Overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/inputdev/about-keyboard-input}}
+  \polozkazdroje{W103}{USB-IF: Device Class Definition for Human Interface Devices (HID) 1.11. Ověřeno 22.\,12.\,2026.}{\url{https://www.usb.org/sites/default/files/hid1_11.pdf}}
+  \polozkazdroje{W104}{Cherry: datové listy spínačů MX2A Red, Blue a Brown. Ověřeno 22.\,12.\,2026.}{\url{https://cdn.sparkfun.com/assets/a/9/b/6/2/MX2A_RED-Datasheet-EN_US.pdf}, \url{https://cdn.sparkfun.com/assets/f/4/4/1/4/MX2A_BLUE-Datasheet-EN_US.pdf}, \url{https://cdn.sparkfun.com/assets/6/b/7/9/b/MX2A_BROWN-Datasheet-EN_US.pdf}}
+  \polozkazdroje{W105}{Agilent: tisková zpráva o senzoru laserové myši Logitech MX1000, 1.\,9.\,2004. Ověřeno 22.\,12.\,2026.}{\url{https://www.investor.agilent.com/news-and-events/news/news-details/2004/Agilent-Technologies-Revolutionary-Sensor-Technology-Powers-Logitechs-New-Laser-Mouse/default.aspx}}
+  \polozkazdroje{W107}{Avago: ADNS-2620 Optical Mouse Sensor, datový list. Ověřeno 22.\,12.\,2026.}{\url{https://cdn.sparkfun.com/datasheets/Components/General\%20IC/ADNS2620.pdf}}
+  \polozkazdroje{W667}{Microsoft Learn, struktura MOUSEINPUT: relativní pohyb myši, rychlost a prahy zrychlení. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-mouseinput}}
+  \polozkazdroje{W668}{Intel, USB 3.0 Radio Frequency Interference Impact on 2.4 GHz Wireless Devices: rušení bezdrátové myši a obrana. Ověřeno 22.\,12.\,2026.}{\url{https://www.usb.org/sites/default/files/327216.pdf}}
+  \polozkazdroje{W669}{Wikipedia (EN), Pointing stick: měření síly tenzometry a samovolný pohyb kurzoru. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Pointing_stick}}
+  \polozkazdroje{W670}{VectorNav, Attitude \& Heading Reference System: spolupráce gyroskopu a akcelerometru. Ověřeno 22.\,12.\,2026.}{\url{https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-ahrs}}
+  \polozkazdroje{W671}{Wikipedia (EN), Graphics tablet: princip tabletu, pera, přítlak a náklon. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Graphics_tablet}}
+  \polozkazdroje{W672}{EIZO, A basic understanding of touch panels: povrchový a projektivní kapacitní displej. Ověřeno 22.\,12.\,2026.}{\url{https://www.eizo.com/library/basics/basic_understanding_of_touch_panel/}}
+  \polozkazdroje{W673}{Texas Instruments, Basics of Capacitive Sensing and Applications: vliv vzdálenosti, vody a šumu. Ověřeno 22.\,12.\,2026.}{\url{https://www.ti.com/lit/an/snoa927a/snoa927a.pdf}}
+  \polozkazdroje{W674}{Wikipedia (EN), Active pen: rozdíl mezi aktivním a pasivním perem. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Active_pen}}
+  \polozkazdroje{W675}{Wikipedia (EN), Rolling shutter: snímání po řádcích a zkreslení pohybu. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Rolling_shutter}}
+  \polozkazdroje{W676}{Wikipedia (EN), Moiré pattern: vznik vzoru při skenování tisku a filtr descreen. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Moir\%C3\%A9_pattern}}
+  \polozkazdroje{W677}{Tesseract, Overview of the new neural network system: rozpoznávání po celých řádcích. Ověřeno 22.\,12.\,2026.}{\url{https://tesseract-ocr.github.io/tessdoc/tess4/NeuralNetsInTesseract4.00.html}}
+  \polozkazdroje{W678}{OCRmyPDF, Introduction: doplnění textové vrstvy do naskenovaného PDF. Ověřeno 22.\,12.\,2026.}{\url{https://ocrmypdf.readthedocs.io/en/latest/introduction.html}}
+  \polozkazdroje{W679}{DENSO WAVE, QR Code: Error Correction Feature. Ověřeno 22.\,12.\,2026.}{\url{https://www.qrcode.com/en/about/error_correction.html}}
+  \polozkazdroje{W680}{Wikipedia (EN), Analog stick: potenciometr, Hallova sonda a drift. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Analog_stick}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 6}
+\begin{seznamzdroju}
+  \polozkazdroje{W115}{Wikipedia (en): Digital light processing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Digital_light_processing}}
+  \polozkazdroje{W116}{Wikipedia (en): Digital micromirror device. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Digital_micromirror_device}}
+  \polozkazdroje{W118}{Wikipedia (en): Liquid crystal on silicon. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Liquid_crystal_on_silicon}}
+  \polozkazdroje{W119}{Wikipedia (en): Plasma display. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Plasma_display}}
+  \polozkazdroje{W121}{Wikipedia (en): Quantum dot display. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Quantum_dot_display}}
+  \polozkazdroje{W122}{Wikipedia (en): Cathode-ray tube. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Cathode-ray_tube}}
+  \polozkazdroje{W124}{Wikipedia (en): Polarized 3D system. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Polarized_3D_system}}
+  \polozkazdroje{W125}{Wikipedia (en): Active shutter 3D system. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Active_shutter_3D_system}}
+  \polozkazdroje{W126}{Wikipedia (en): Anaglyph 3D. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Anaglyph_3D}}
+  \polozkazdroje{W127}{Wikipedia (en): Autostereoscopy. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Autostereoscopy}}
+  \polozkazdroje{W128}{Wikipedia (en): 3D television. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/3D_television}}
+  \polozkazdroje{W129}{Wikipedia (en): Lumen (unit). Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Lumen_(unit)}}
+  \polozkazdroje{W130}{Wikipedia (en): Pixel density. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Pixel_density}}
+  \polozkazdroje{W131}{Wikipedia (en): Stereoscopy. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Stereoscopy}}
+  \polozkazdroje{W132}{Epson: PowerLite L370EG, laserový projektor do učeben. Ověřeno 22.\,12.\,2026.}{\url{https://epson.com/p/V11HC44020}}
+  \polozkazdroje{W681}{ArgyllCMS, Calibration vs. Characterization: co dělá kalibrace a co profil. Ověřeno 22.\,12.\,2026.}{\url{https://www.argyllcms.com/doc/calvschar.html}}
+  \polozkazdroje{W682}{VESA, DisplayHDR: co musí displej umět, aby HDR mělo smysl. Ověřeno 22.\,12.\,2026.}{\url{https://displayhdr.org/}}
+  \polozkazdroje{W683}{Wikipedia (EN), Visual acuity: rozlišovací schopnost oka. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Visual_acuity}}
+  \polozkazdroje{W684}{RTINGS, Monitor Motion Tests, Response Time: odezva, overdrive a rozmazání pohybu. Ověřeno 22.\,12.\,2026.}{\url{https://www.rtings.com/monitor/tests/motion/motion-blur-and-response-time}}
+  \polozkazdroje{W685}{Blur Busters, Why Do Some OLEDs Have Motion Blur: rozmazání držením snímku. Ověřeno 22.\,12.\,2026.}{\url{https://blurbusters.com/faq/oled-motion-blur/}}
+  \polozkazdroje{W686}{Microsoft Support, Change the refresh rate on your monitor in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows}}
+  \polozkazdroje{W687}{RTINGS, Monitor Motion Tests, Image Flicker: stmívání podsvícení pomocí PWM. Ověřeno 22.\,12.\,2026.}{\url{https://www.rtings.com/monitor/tests/motion/image-flicker}}
+  \polozkazdroje{W688}{RTINGS, Longevity Burn-In Test: dočasná stopa a vypálení u OLED. Ověřeno 22.\,12.\,2026.}{\url{https://www.rtings.com/tv/tests/longevity-burn-in-test-updates-and-results}}
+  \polozkazdroje{W689}{Wikipedia (EN), MicroLED: vlastnosti a výroba. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/MicroLED}}
+  \polozkazdroje{W690}{Wikipedia (EN), Keystone effect: lichoběžníkové zkreslení a jeho korekce. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Keystone_effect}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 7}
+\begin{seznamzdroju}
+  \polozkazdroje{W133}{Graphic Design and Print Production Fundamentals (BCcampus): 6.4 Electrophotographic Process. Ověřeno 22.\,12.\,2026.}{\url{https://opentextbc.ca/graphicdesign/chapter/6-4-electrophotographic-process/}}
+  \polozkazdroje{W135}{Rochester Institute of Technology, DP3: Inkjet. Ověřeno 22.\,12.\,2026.}{\url{https://www.rit.edu/ipi/dp3/digital-printing-technologies/inkjet}}
+  \polozkazdroje{W136}{Bruce Barnett: PostScript Halftones. Ověřeno 22.\,12.\,2026.}{\url{https://grymoire.com/Postscript/Halftones.html}}
+  \polozkazdroje{W137}{Wikipedia (en): Halftone. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Halftone}}
+  \polozkazdroje{W138}{Wikipedia (en): Dye-sublimation printing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Dye-sublimation_printing}}
+  \polozkazdroje{W140}{Zebra: Difference between Direct Thermal and Thermal Transfer Printing. Ověřeno 22.\,12.\,2026.}{\url{https://www.zebra.com/us/en/resource-library/faq/printing/difference-between-direct-thermal-and-thermal-transfer-printing.html}}
+  \polozkazdroje{W142}{Formlabs: FDM vs. SLA vs. SLS, 3D Printing Technology Comparison. Ověřeno 22.\,12.\,2026.}{\url{https://formlabs.com/global/types-of-3d-printers-3d-printing-technology/}}
+  \polozkazdroje{W144}{Library of Congress: STL (STereoLithography) File Format Family. Ověřeno 22.\,12.\,2026.}{\url{https://www.loc.gov/preservation/digital/formats/fdd/fdd000504.shtml}}
+  \polozkazdroje{W146}{Prusa Knowledge Base: PETG. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/petg_2059}}
+  \polozkazdroje{W147}{Prusa Knowledge Base: ABS. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/abs_2058}}
+  \polozkazdroje{W148}{Prusa Knowledge Base: Layers and perimeters. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/layers-and-perimeters_1748}}
+  \polozkazdroje{W149}{Prusa Knowledge Base: Infill. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/infill_42}}
+  \polozkazdroje{W150}{Prusa Knowledge Base: First layer issues. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/first-layer-issues_1804}}
+  \polozkazdroje{W151}{Marlin Firmware: G-code G0--G1, G28, M104. Ověřeno 22.\,12.\,2026.}{\url{https://marlinfw.org/docs/gcode/G000-G001.html}}
+  \polozkazdroje{W152}{Microsoft Learn: End of servicing plan for third-party printer drivers on Windows. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/print/end-of-servicing-plan-for-third-party-printer-drivers-on-windows}}
+  \polozkazdroje{W153}{Microsoft Support: Fix print job stuck in queue errors in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-US/Windows/Hardware/Printer/fix-print-job-stuck-in-queue-errors-in-windows}}
+  \polozkazdroje{W154}{RFC 8010: Internet Printing Protocol/1.1, Encoding and Transport. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8010.txt}}
+  \polozkazdroje{W155}{Graphic Design and Print Production Fundamentals (BCcampus): 6.6 Page Description Languages. Ověřeno 22.\,12.\,2026.}{\url{https://opentextbc.ca/graphicdesign/chapter/6-6-page-description-languages-pdl/}}
+  \polozkazdroje{W156}{Graphic Design and Print Production Fundamentals (BCcampus): 6.2 Inkjet. Ověřeno 22.\,12.\,2026.}{\url{https://opentextbc.ca/graphicdesign/chapter/6-2-inkjet/}}
+  \polozkazdroje{W157}{Wikipedia (en): Laser printing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Laser_printing}}
+  \polozkazdroje{W158}{Wikipedia (en): Inkjet printing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Inkjet_printing}}
+  \polozkazdroje{W691}{Wikipedia, Color management: barevný profil zařízení, převod přes nezávislý prostor, barvy mimo gamut. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Color_management}}
+  \polozkazdroje{W692}{International Color Consortium, Profile: jak spolu souvisí profily vstupních, zobrazovacích a výstupních zařízení. Ověřeno 22.\,12.\,2026.}{\url{https://www.color.org/profile.xalter}}
+  \polozkazdroje{W693}{NIST, Risk Management for Replication Devices: bezpečnostní rizika tiskáren a multifunkčních zařízení. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/ir/2015/NIST.IR.8023.pdf}}
+  \polozkazdroje{W694}{Prusa Research, Modeling with 3D printing in mind: převisy, mosty, podpěry a otočení modelu. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135}}
+  \polozkazdroje{W695}{Prusa Research, Drying filament: co dělá vlhkost ve filamentu a jak ho skladovat. Ověřeno 22.\,12.\,2026.}{\url{https://help.prusa3d.com/article/drying-filament_332086}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 8}
+\begin{seznamzdroju}
+  \polozkazdroje{W161}{CLEAResult: 80 PLUS, PSU ratings explained. Ověřeno 22.\,12.\,2026.}{\url{https://www.clearesult.com/80plus/80plus-psu-ratings-explained}}
+  \polozkazdroje{W166}{ASUS: How to use buzzer to troubleshoot monitor display issues. Ověřeno 22.\,12.\,2026.}{\url{https://www.asus.com/support/faq/1029959/}}
+  \polozkazdroje{W169}{ASUS: Motherboard troubleshooting via Q-LED indicators. Ověřeno 22.\,12.\,2026.}{\url{https://www.asus.com/support/faq/1042678/}}
+  \polozkazdroje{W170}{ASUS: Troubleshooting, No Power/No Boot/No Display. Ověřeno 22.\,12.\,2026.}{\url{https://www.asus.com/support/faq/1042632/}}
+  \polozkazdroje{W171}{Intel: NUC 12 Extreme, BIOS Error Messages. Ověřeno 22.\,12.\,2026.}{\url{https://edc.intel.com/content/www/us/en/publications/specification-nuc12dcm-nuc12edb/error-messages/}}
+  \polozkazdroje{W172}{Microsoft: Error codes in Device Manager in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/topic/error-codes-in-device-manager-in-windows-524e9e89-4dee-8883-0afa-6bca0456324e}}
+  \polozkazdroje{W175}{Microsoft: Update drivers through Device Manager in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/update-drivers-through-device-manager-in-windows-ec62f46c-ff14-c91d-eead-d7126dc1f7b6}}
+  \polozkazdroje{W176}{Microsoft Learn: Driver Signing. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/install/driver-signing}}
+  \polozkazdroje{W177}{Microsoft: Windows Startup Settings (nouzový režim). Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/windows-startup-settings-1af6ec8c-4d4a-4b23-adb7-e76eef0b847f}}
+  \polozkazdroje{W179}{Microsoft: Troubleshooting Windows unexpected restarts and stop code errors. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/troubleshooting-windows-unexpected-restarts-and-stop-code-errors-60b01860-58f2-be66-7516-5c45a66ae3c6}}
+  \polozkazdroje{W181}{PassMark: MemTest86, Troubleshooting Memory Errors. Ověřeno 22.\,12.\,2026.}{\url{https://www.memtest86.com/troubleshooting.htm}}
+  \polozkazdroje{W188}{Microsoft Learn: What is a driver? Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/what-is-a-driver-}}
+  \polozkazdroje{W189}{Microsoft Learn: Driver Store. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/install/driver-store}}
+  \polozkazdroje{W192}{Microsoft: Windows Recovery Environment. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/windows-recovery-environment-0eb14733-6301-41cb-8d26-06a12b42770b}}
+  \polozkazdroje{W194}{Microsoft: System Restore. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/experience/backup-recovery/system-restore}}
+  \polozkazdroje{W696}{EOS/ESD Association, An Introduction to ESD: napětí při běžných činnostech, citlivost součástek, okamžité a skryté poškození. Ověřeno 22.\,12.\,2026.}{\url{https://www.esda.org/esd-overview/esd-fundamentals/part-1-an-introduction-to-esd/}}
+  \polozkazdroje{W697}{Wikipedia, Appliance classes: spotřebiče s ochranným vodičem a s dvojitou izolací. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Appliance_classes}}
+  \polozkazdroje{W698}{TDK, EMI application note, Y capacitors: odrušovací kondenzátory mezi sítí a kostrou a jejich unikající proud. Ověřeno 22.\,12.\,2026.}{\url{https://de.tdk-electronics.tdk.com/download/2287190/98201b967d8093a28484585afb216956/pdf-emiapplicationnote-y2.pdf}}
+  \polozkazdroje{W699}{APC by Schneider Electric, FA158812: proč UPS není vhodná pro laserovou tiskárnu. Ověřeno 22.\,12.\,2026.}{\url{https://www.se.com/uk/en/faqs/FA158812/}}
+  \polozkazdroje{W700}{APC by Schneider Electric, FA158939: zdroje s PFC a UPS s přibližnou sinusovkou. Ověřeno 22.\,12.\,2026.}{\url{https://www.se.com/sg/en/faqs/FA158939/}}
+  \polozkazdroje{W701}{Wccftech, DDR5 memory training: ladění paměti při startu a jeho délka. Ověřeno 22.\,12.\,2026.}{\url{https://wccftech.com/amd-introduces-new-ddr5-memory-training-method-with-agesa-1-3-0-1f-patch-a/}}
+  \polozkazdroje{W702}{Digit, Understanding PL1, PL2 and TDP: krátkodobý a trvalý limit příkonu procesoru v notebooku. Ověřeno 22.\,12.\,2026.}{\url{https://www.digit.in/features/laptops/is-your-laptop-bottlenecked-by-power-limits-understanding-pl1-pl2-and-tdp.html}}
+  \polozkazdroje{W703}{Wikipedia, Thermal paste: vyplnění vzduchových mezer a stárnutí pasty. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Thermal_paste}}
+  \polozkazdroje{W704}{Microsoft Learn, Timeout detection and recovery: obnovení grafické karty, která přestala odpovídat. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/display/timeout-detection-and-recovery}}
+  \polozkazdroje{W705}{Microsoft Learn, Choosing user mode or kernel mode: ovladače tiskáren v uživatelském režimu. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/print/choosing-user-mode-or-kernel-mode}}
+  \polozkazdroje{W706}{Microsoft Learn, Recommended driver block rules: seznam zakázaných podepsaných ovladačů. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules}}
+  \polozkazdroje{W707}{Microsoft Learn, How Windows selects a driver for a device: výběr nejlepší shody z úložiště ovladačů. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/install/how-windows-selects-a-driver-for-a-device}}
+  \polozkazdroje{W708}{The Linux Kernel documentation, Stable API nonsense: proč mají být ovladače součástí jádra. Ověřeno 22.\,12.\,2026.}{\url{https://www.kernel.org/doc/html/latest/process/stable-api-nonsense.html}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 9}
+\begin{seznamzdroju}
+  \polozkazdroje{W3}{Microsoft: Windows 11 Specs and System Requirements.}{\url{https://www.microsoft.com/en-us/windows/windows-11-specifications}}
+  \polozkazdroje{W196}{Microsoft Learn: User mode and kernel mode. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode}}
+  \polozkazdroje{W197}{Microsoft Learn: Virtual address spaces. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces}}
+  \polozkazdroje{W198}{Microsoft Learn: Multitasking. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/procthread/multitasking}}
+  \polozkazdroje{W200}{Microsoft Learn: Memory Limits for Windows and Windows Server Releases. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/memory/memory-limits-for-windows-releases}}
+  \polozkazdroje{W201}{Microsoft Learn: Set-Service (PowerShell). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/set-service}}
+  \polozkazdroje{W202}{Microsoft Learn: Running 32-bit Applications. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/winprog64/running-32-bit-applications}}
+  \polozkazdroje{W203}{Wikipedia (en): Microsoft Windows version history. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Microsoft_Windows_version_history}}
+  \polozkazdroje{W204}{Wikipedia (en): Protection ring. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Protection_ring}}
+  \polozkazdroje{W205}{Wikipedia (en): GM-NAA I/O. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/GM-NAA_I/O}}
+  \polozkazdroje{W206}{Wikipedia (en): Timeline of operating systems. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Timeline_of_operating_systems}}
+  \polozkazdroje{W208}{Dokumentace systemd: systemctl. Ověřeno 22.\,12.\,2026.}{\url{https://www.freedesktop.org/software/systemd/man/latest/systemctl.html}}
+  \polozkazdroje{W209}{Microsoft Learn: Service User Accounts. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/services/service-user-accounts}}
+  \polozkazdroje{W211}{Wikipedia (en): Graphical user interface. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Graphical_user_interface}}
+  \polozkazdroje{W214}{Wikipedia (en): Unix. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Unix}}
+  \polozkazdroje{W215}{Microsoft Lifecycle: Windows 10 Home and Pro. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro}}
+  \polozkazdroje{W216}{Wikipedia (en): Real-time operating system. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Real-time_operating_system}}
+  \polozkazdroje{W281}{Microsoft Learn: Naming Files, Paths, and Namespaces. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file}}
+  \polozkazdroje{W709}{Wikipedie (anglicky): Microkernel, srovnání mikrojádra a monolitického jádra. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Microkernel}}
+  \polozkazdroje{W710}{Wikipedie (anglicky): Hybrid kernel. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Hybrid_kernel}}
+  \polozkazdroje{W711}{Microsoft Learn: Why you may be prompted to restart your computer after you install an update. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-server/installing-updates-features-roles/why-prompted-restart-computer}}
+  \polozkazdroje{W712}{Microsoft Learn: Priority Boosts, dočasné zvyšování priority vláken. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/procthread/priority-boosts}}
+  \polozkazdroje{W713}{Wikipedie (anglicky): Context switch. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Context_switch}}
+  \polozkazdroje{W714}{Microsoft Learn: Managed threading best practices, souběh a deadlock. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/dotnet/standard/threading/managed-threading-best-practices}}
+  \polozkazdroje{W715}{Microsoft Learn: Interprocess Communications. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/ipc/interprocess-communications}}
+  \polozkazdroje{W716}{Wikipedie (anglicky): Real-time computing, tvrdý a měkký reálný čas. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Real-time_computing}}
+  \polozkazdroje{W717}{Android Developers: Processes and app lifecycle. Ověřeno 22.\,12.\,2026.}{\url{https://developer.android.com/guide/components/activities/process-lifecycle}}
+  \polozkazdroje{W719}{The Linux Kernel documentation: Memory Management Concepts overview (TLB, page cache). Ověřeno 22.\,12.\,2026.}{\url{https://www.kernel.org/doc/html/latest/admin-guide/mm/concepts.html}}
+  \polozkazdroje{W720}{Wikipedie (anglicky): Memory paging, sdílení stránek a thrashing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Memory_paging}}
+  \polozkazdroje{W721}{Linux ate my ram! Vysvětlení diskové cache v operační paměti. Ověřeno 22.\,12.\,2026.}{\url{https://www.linuxatemyram.com/}}
+  \polozkazdroje{W723}{Wikipedie (anglicky): Amdahl's law. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Amdahl's_law}}
+  \polozkazdroje{W724}{Wikipedie (anglicky): Drive letter assignment. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Drive_letter_assignment}}
+  \polozkazdroje{W725}{Wikipedie (anglicky): Interrupt descriptor table. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Interrupt_descriptor_table}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 10}
+\begin{seznamzdroju}
+  \polozkazdroje{W2}{Microsoft Learn: Windows and GPT FAQ.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-and-gpt-faq}}
+  \polozkazdroje{W225}{Microsoft Learn: Advanced troubleshooting for Windows startup issues. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/windows-boot-issues-troubleshooting}}
+  \polozkazdroje{W226}{Microsoft Learn: BCDBoot Command-Line Options. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/bcdboot-command-line-options-techref-di}}
+  \polozkazdroje{W227}{Microsoft Learn: UEFI/GPT-based hard drive partitions. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions}}
+  \polozkazdroje{W228}{Microsoft Learn: BIOS/MBR-based hard drive partitions. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-biosmbr-based-hard-drive-partitions}}
+  \polozkazdroje{W229}{Microsoft Learn: Windows Setup: Installing using the MBR or GPT partition style. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/windows-setup-installing-using-the-mbr-or-gpt-partition-style}}
+  \polozkazdroje{W231}{GNU GRUB Manual (instalace, zavádění, konfigurace, nouzový režim). Ověřeno 22.\,12.\,2026.}{\url{https://www.gnu.org/software/grub/manual/grub/grub.html}}
+  \polozkazdroje{W232}{ArchWiki: Dual boot with Windows. Ověřeno 22.\,12.\,2026.}{\url{https://wiki.archlinux.org/title/Dual_boot_with_Windows}}
+  \polozkazdroje{W235}{Wikipedia (en): NTLDR. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/NTLDR}}
+  \polozkazdroje{W236}{Wikipedia (en): Master boot record. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Master_boot_record}}
+  \polozkazdroje{W237}{Microsoft Learn: Configure and edit boot options in Windows for driver development. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/boot-options-in-windows}}
+  \polozkazdroje{W239}{Rufus: Create bootable USB drives the easy way. Ověřeno 22.\,12.\,2026.}{\url{https://rufus.ie/en/}}
+  \polozkazdroje{W240}{Pen Drive Linux: YUMI Multiboot USB Creator. Ověřeno 22.\,12.\,2026.}{\url{https://pendrivelinux.com/yumi-multiboot-usb-creator/}}
+  \polozkazdroje{W241}{Microsoft Support: Windows 10 support has ended on October 14, 2025. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-10-support-has-ended-on-october-14-2025}}
+  \polozkazdroje{W242}{Microsoft Learn: Shrink a basic volume. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/storage/disk-management/shrink-a-basic-volume}}
+  \polozkazdroje{W243}{systemd: bootup, System bootup process. Ověřeno 22.\,12.\,2026.}{\url{https://www.freedesktop.org/software/systemd/man/latest/bootup.html}}
+  \polozkazdroje{W244}{ArchWiki: System time. Ověřeno 22.\,12.\,2026.}{\url{https://wiki.archlinux.org/title/System_time}}
+  \polozkazdroje{W245}{Microsoft Learn: Boot to UEFI Mode or legacy BIOS mode. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/boot-to-uefi-mode-or-legacy-bios-mode}}
+  \polozkazdroje{W246}{Wikipedia (en): Bootloader. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Bootloader}}
+  \polozkazdroje{W247}{Microsoft Learn: Configure More than Four Partitions on a BIOS/MBR-Based Hard Disk. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-more-than-four-partitions-on-a-biosmbr-based-hard-disk}}
+  \polozkazdroje{W248}{Microsoft Learn: bcdedit. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/bcdedit}}
+  \polozkazdroje{W249}{Ubuntu: Install Ubuntu Desktop. Ověřeno 22.\,12.\,2026.}{\url{https://ubuntu.com/desktop/docs/en/latest/tutorial/install-ubuntu-desktop/}}
+  \polozkazdroje{W251}{Wikipedia (en): Multi-booting. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Multi-booting}}
+  \polozkazdroje{W252}{ArchWiki: GRUB. Ověřeno 22.\,12.\,2026.}{\url{https://wiki.archlinux.org/title/GRUB}}
+  \polozkazdroje{W254}{Debian: update-grub(8), manuálová stránka. Ověřeno 22.\,12.\,2026.}{\url{https://manpages.debian.org/bookworm/grub2-common/update-grub.8.en.html}}
+  \polozkazdroje{W255}{Microsoft Learn: active (DiskPart). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/active}}
+  \polozkazdroje{W726}{Wikipedie (anglicky): Reset vector, pevná adresa první instrukce. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Reset_vector}}
+  \polozkazdroje{W727}{Microsoft Learn: System Power States, spánek a hibernace. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/power/system-power-states}}
+  \polozkazdroje{W728}{Microsoft Learn: Distinguishing Fast Startup from Wake-from-Hibernation. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/distinguishing-fast-startup-from-wake-from-hibernation}}
+  \polozkazdroje{W729}{Microsoft Learn: Stop error 7B or Inaccessible\_Boot\_Device troubleshooting. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/stop-error-7b-or-inaccessible-boot-device-troubleshooting}}
+  \polozkazdroje{W730}{DNF Configuration Reference: volba installonly\_limit, počet ponechaných jader. Ověřeno 22.\,12.\,2026.}{\url{https://dnf.readthedocs.io/en/latest/conf_ref.html}}
+  \polozkazdroje{W731}{systemd: systemd-analyze, manuálová stránka. Ověřeno 22.\,12.\,2026.}{\url{https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html}}
+  \polozkazdroje{W732}{Microsoft Support: Configure startup applications in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/configure-startup-applications-in-windows-115a420a-0bff-4a6f-90e0-1934c844e473}}
+  \polozkazdroje{W733}{Microsoft Learn: Initialize new disks. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/storage/disk-management/initialize-new-disks}}
+  \polozkazdroje{W734}{Wikipedie (anglicky): System partition and boot partition. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/System_partition_and_boot_partition}}
+  \polozkazdroje{W735}{Microsoft Learn: Configure a PXE server to load Windows PE. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/deployment/configure-a-pxe-server-to-load-windows-pe}}
+  \polozkazdroje{W736}{Ubuntu Security Documentation: UEFI Secure Boot (shim, MOK, podpis modulů). Ověřeno 22.\,12.\,2026.}{\url{https://documentation.ubuntu.com/security/security-features/platform-protections/secure-boot/}}
+  \polozkazdroje{W737}{ArchWiki: chroot. Ověřeno 22.\,12.\,2026.}{\url{https://wiki.archlinux.org/title/Chroot}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 11}
+\begin{seznamzdroju}
+  \polozkazdroje{W256}{Microsoft: Compare Windows 11 Home vs Pro. Ověřeno 22.\,12.\,2026.}{\url{https://www.microsoft.com/en-us/windows/compare-windows-11-home-vs-pro-versions}}
+  \polozkazdroje{W257}{Microsoft Support: Activate Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/activation/activate-windows}}
+  \polozkazdroje{W258}{Microsoft Learn: Plan for volume activation. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/deployment/volume-activation/plan-for-volume-activation-client}}
+  \polozkazdroje{W259}{Microsoft: Licenční podmínky Windows 11 (odd. 2 a 4), duben 2024. Ověřeno 22.\,12.\,2026.}{\url{https://www.microsoft.com/content/dam/microsoft/usetm/documents/windows/11/oem-(pre-installed)/UseTerms_OEM_Windows_11_English.pdf}}
+  \polozkazdroje{W260}{Microsoft: Windows 10 Consumer Extended Security Updates. Ověřeno 22.\,12.\,2026.}{\url{https://www.microsoft.com/en-us/windows/extended-security-updates}}
+  \polozkazdroje{W261}{Microsoft Learn: Windows 11 release information. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information}}
+  \polozkazdroje{W264}{Microsoft Learn: Windows registry information for advanced users. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/windows-registry-advanced-users}}
+  \polozkazdroje{W265}{Microsoft Learn: Predefined Keys, Registry Hives. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-hives}}
+  \polozkazdroje{W267}{Microsoft Support: Use the System File Checker tool (DISM a SFC). Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/experience/backup-recovery/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files}}
+  \polozkazdroje{W268}{Microsoft Support: System configuration tools in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/experience/system-configuration-tools-in-windows}}
+  \polozkazdroje{W270}{Microsoft Support: Windows Update FAQ. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/windows-update-faq}}
+  \polozkazdroje{W271}{Microsoft Learn: Local Accounts. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/local-accounts}}
+  \polozkazdroje{W272}{Microsoft Learn: Security identifiers. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-identifiers}}
+  \polozkazdroje{W273}{Microsoft Learn: How User Account Control works. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/how-it-works}}
+  \polozkazdroje{W274}{Microsoft Learn: About User Profiles. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/shell/about-user-profiles}}
+  \polozkazdroje{W275}{Microsoft Learn: Windows Commands, referenční příručka příkazů. Citováno podle příkazu. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands}}
+  \polozkazdroje{W276}{Microsoft Learn: Using command redirection operators. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-xp/bb490982(v=technet.10)}}
+  \polozkazdroje{W277}{SS64: How-to: Internal commands (CMD). Ověřeno 22.\,12.\,2026.}{\url{https://ss64.com/nt/syntax-internal.html}}
+  \polozkazdroje{W278}{Microsoft Learn: What is PowerShell, About Execution Policies (5.1). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1}}
+  \polozkazdroje{W282}{Microsoft Q\&A: Local Users and Groups in Windows 11 Home. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/answers/questions/788739/how-to-enable-local-users-and-groups-in-windows-11}}
+  \polozkazdroje{W284}{Wikipedia (en): Windows 11. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Windows_11}}
+  \polozkazdroje{W287}{Microsoft Support: Manage user accounts in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/security/identity-signin/manage-user-accounts-in-windows}}
+  \polozkazdroje{W738}{Microsoft Learn: Key Management Services (KMS) activation planning. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/get-started/kms-activation-planning}}
+  \polozkazdroje{W739}{Microsoft Learn: Overview of Windows as a service (druhy aktualizací, postupné nasazení). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/deployment/update/waas-overview}}
+  \polozkazdroje{W740}{Microsoft Support: How to perform a clean boot in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/topic/how-to-perform-a-clean-boot-in-windows-da2f9573-6eec-00ad-2f8a-a97a1807f3dd}}
+  \polozkazdroje{W741}{Microsoft Learn: Troubleshoot an unexpected restart (událost 41). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/event-id-41-restart}}
+  \polozkazdroje{W742}{Microsoft Learn: Implementing Registry-based Policy. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/desktop/policy/implementing-registry-based-policy}}
+  \polozkazdroje{W743}{Wikipedia (en): Registry cleaner. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Registry_cleaner}}
+  \polozkazdroje{W744}{Microsoft Learn: Environment Variables. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/procthread/environment-variables}}
+  \polozkazdroje{W745}{Microsoft Learn: Porting Your Driver to 64-Bit Windows. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/porting-your-driver-to-64-bit-windows}}
+  \polozkazdroje{W746}{Microsoft Learn: Folder Redirection and Roaming User Profiles. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/storage/folder-redirection/folder-redirection-rup-overview}}
+  \polozkazdroje{W747}{Microsoft Learn: Mapped drives are not available from an elevated prompt. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/mapped-drives-not-available-from-elevated-command}}
+  \polozkazdroje{W748}{Microsoft Learn: What is Windows LAPS? Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview}}
+  \polozkazdroje{W749}{SS64: Delayed Expansion (CMD). Ověřeno 22.\,12.\,2026.}{\url{https://ss64.com/nt/delayedexpansion.html}}
+  \polozkazdroje{W750}{SS64: CALL (CMD). Ověřeno 22.\,12.\,2026.}{\url{https://ss64.com/nt/call.html}}
+  \polozkazdroje{W751}{Microsoft Learn: Compatibility aliases (PowerShell). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/powershell/scripting/samples/appendix-1---compatibility-aliases}}
+  \polozkazdroje{W752}{Microsoft Learn: About Scripts (PowerShell 5.1). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_scripts?view=powershell-5.1}}
+  \polozkazdroje{W753}{Microsoft Learn: Security Contexts for Tasks (Plánovač úloh). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/taskschd/security-contexts-for-running-tasks}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 12}
+\begin{seznamzdroju}
+  \polozkazdroje{W280}{Microsoft Learn: Deprecated features in the Windows client (WMIC). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features}}
+  \polozkazdroje{W288}{Microsoft Learn: Types of backup (Windows Server 2003). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784306(v=ws.10)}}
+  \polozkazdroje{W289}{Microsoft Support: Backup and restore with File History. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/experience/backup-recovery/backup-and-restore-with-file-history}}
+  \polozkazdroje{W290}{Microsoft Support: Back up and restore with Windows Backup. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/experience/backup-recovery/back-up-and-restore-with-windows-backup}}
+  \polozkazdroje{W292}{Microsoft Learn: robocopy. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy}}
+  \polozkazdroje{W293}{Microsoft Learn: attrib. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/attrib}}
+  \polozkazdroje{W294}{Microsoft Learn: Volume Shadow Copy Service (VSS). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/storage/file-server/volume-shadow-copy-service}}
+  \polozkazdroje{W295}{Clonezilla: About (vlastnosti a omezení). Ověřeno 22.\,12.\,2026.}{\url{https://clonezilla.org/}}
+  \polozkazdroje{W296}{Acronis: Acronis True Image Returns, tisková zpráva z 16.\,7.\,2024. Ověřeno 22.\,12.\,2026.}{\url{https://www.acronis.com/en-us/pr/2024/acronis-true-image-returns-reintroducing-acronis-trusted-home-and-office-cyber-protection-solution/}}
+  \polozkazdroje{W297}{Acronis True Image 2020: User Guide, 193 stran. Ověřeno 22.\,12.\,2026.}{\url{https://dl.acronis.com/u/pdf/ATI2020_userguide_en-US.pdf}}
+  \polozkazdroje{W298}{Veeam: What is the 3-2-1 Backup Rule? Ověřeno 22.\,12.\,2026.}{\url{https://www.veeam.com/blog/321-backup-rule.html}}
+  \polozkazdroje{W299}{Veeam Help Center: Synthetic Full Backup. Ověřeno 22.\,12.\,2026.}{\url{https://helpcenter.veeam.com/docs/backup/vsphere/synthetic_full_backup.html}}
+  \polozkazdroje{W302}{rsync(1), manuálová stránka. Ověřeno 22.\,12.\,2026.}{\url{https://download.samba.org/pub/rsync/rsync.1}}
+  \polozkazdroje{W303}{CISA: \#StopRansomware Guide. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisa.gov/stopransomware/ransomware-guide}}
+  \polozkazdroje{W304}{NIST CSRC Glossary: Recovery Point Objective (podle SP 800-34 Rev. 1). Ověřeno 22.\,12.\,2026.}{\url{https://csrc.nist.gov/glossary/term/recovery_point_objective}}
+  \polozkazdroje{W305}{NIST CSRC Glossary: Recovery Time Objective (podle SP 800-34 Rev. 1). Ověřeno 22.\,12.\,2026.}{\url{https://csrc.nist.gov/glossary/term/recovery_time_objective}}
+  \polozkazdroje{W307}{Wikipedia (en): Backup rotation scheme. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Backup_rotation_scheme}}
+  \polozkazdroje{W308}{Wikipedia (en): Backup. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Backup}}
+  \polozkazdroje{W309}{sfdisk(8), manuálová stránka Linuxu. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/sfdisk.8.html}}
+  \polozkazdroje{W311}{Wikipedia (en): Disk cloning. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Disk_cloning}}
+  \polozkazdroje{W754}{Wikipedia (en): Data deduplication, bloky, kontrolní součty a vztah k šifrování. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Data_deduplication}}
+  \polozkazdroje{W755}{Wikipedia (en): Replication (computing), rozdíl mezi replikou a zálohou. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Replication_(computing)}}
+  \polozkazdroje{W756}{GNU ddrescue: příručka, bezpečné použití a postup kopírování. Ověřeno 22.\,12.\,2026.}{\url{https://www.gnu.org/software/ddrescue/manual/ddrescue_manual.html}}
+  \polozkazdroje{W757}{Wikipedia (en): Incremental backup, bloková přírůstková záloha. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Incremental_backup}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 13}
+\begin{seznamzdroju}
+  \polozkazdroje{W313}{Debian GNU/Linux Installation Guide (amd64), 3.4: Meeting Minimum Hardware Requirements. Ověřeno 22.\,12.\,2026.}{\url{https://www.debian.org/releases/stable/amd64/ch03s04.en.html}}
+  \polozkazdroje{W314}{Debian GNU/Linux Installation Guide (amd64), příloha C: Partitioning for Debian. Ověřeno 22.\,12.\,2026.}{\url{https://www.debian.org/releases/stable/amd64/apc.en.html}}
+  \polozkazdroje{W315}{Debian GNU/Linux Installation Guide (amd64), 6.3: Using Individual Components. Ověřeno 22.\,12.\,2026.}{\url{https://www.debian.org/releases/stable/amd64/ch06s03.en.html}}
+  \polozkazdroje{W316}{Ubuntu: Download Ubuntu Desktop (System requirements). Ověřeno 22.\,12.\,2026.}{\url{https://ubuntu.com/download/desktop}}
+  \polozkazdroje{W317}{GNU: What is Free Software? Ověřeno 22.\,12.\,2026.}{\url{https://www.gnu.org/philosophy/free-sw.en.html}}
+  \polozkazdroje{W318}{GNU: Frequently Asked Questions about the GNU Licenses. Ověřeno 22.\,12.\,2026.}{\url{https://www.gnu.org/licenses/gpl-faq.en.html}}
+  \polozkazdroje{W319}{The Linux Kernel documentation: Linux kernel licensing rules. Ověřeno 22.\,12.\,2026.}{\url{https://docs.kernel.org/process/license-rules.html}}
+  \polozkazdroje{W320}{Linux manual page: fstab(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/fstab.5.html}}
+  \polozkazdroje{W321}{Linux manual page: useradd(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/useradd.8.html}}
+  \polozkazdroje{W322}{Linux manual page: usermod(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/usermod.8.html}}
+  \polozkazdroje{W323}{Linux manual page: login.defs(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/login.defs.5.html}}
+  \polozkazdroje{W324}{Linux manual page: passwd(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/passwd.5.html}}
+  \polozkazdroje{W326}{Linux manual page: inode(7). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man7/inode.7.html}}
+  \polozkazdroje{W327}{Linux manual page: umask(2). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man2/umask.2.html}}
+  \polozkazdroje{W328}{Linux manual page: execve(2). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man2/execve.2.html}}
+  \polozkazdroje{W329}{Linux manual page: path\_resolution(7). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man7/path_resolution.7.html}}
+  \polozkazdroje{W330}{Linux manual page: signal(7). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man7/signal.7.html}}
+  \polozkazdroje{W331}{GNU: Bash Reference Manual. Ověřeno 22.\,12.\,2026.}{\url{https://www.gnu.org/software/bash/manual/bash.html}}
+  \polozkazdroje{W333}{Linux manual page: hier(7). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man7/hier.7.html}}
+  \polozkazdroje{W335}{Linux manual page: userdel(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/userdel.8.html}}
+  \polozkazdroje{W758}{Debian: Security FAQ (opravy přenesené do stabilní verze). Ověřeno 22.\,12.\,2026.}{\url{https://www.debian.org/security/faq}}
+  \polozkazdroje{W759}{GNU: Various Licenses and Comments about Them. Ověřeno 22.\,12.\,2026.}{\url{https://www.gnu.org/licenses/license-list.html}}
+  \polozkazdroje{W760}{Microsoft Learn: What is Windows Subsystem for Linux. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/wsl/about}}
+  \polozkazdroje{W761}{Debian FAQ: Basics of the Debian package management system. Ověřeno 22.\,12.\,2026.}{\url{https://www.debian.org/doc/manuals/debian-faq/pkg-basics.en.html}}
+  \polozkazdroje{W762}{DNF5: Package Management Utility. Ověřeno 22.\,12.\,2026.}{\url{https://dnf5.readthedocs.io/en/latest/dnf5.8.html}}
+  \polozkazdroje{W763}{Debian: apt-secure(8), ověřování repozitářů. Ověřeno 22.\,12.\,2026.}{\url{https://manpages.debian.org/stable/apt/apt-secure.8.en.html}}
+  \polozkazdroje{W764}{Flatpak: Basic concepts. Ověřeno 22.\,12.\,2026.}{\url{https://docs.flatpak.org/en/latest/basic-concepts.html}}
+  \polozkazdroje{W765}{Linux man-pages: free(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/free.1.html}}
+  \polozkazdroje{W766}{Linux man-pages: proc(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/proc.5.html}}
+  \polozkazdroje{W767}{Linux man-pages: pipe(7). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man7/pipe.7.html}}
+  \polozkazdroje{W768}{Linux man-pages: uniq(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/uniq.1.html}}
+  \polozkazdroje{W769}{Linux man-pages: systemd(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/systemd.1.html}}
+  \polozkazdroje{W770}{Linux man-pages: journalctl(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/journalctl.1.html}}
+  \polozkazdroje{W771}{Linux man-pages: crontab(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/crontab.5.html}}
+  \polozkazdroje{W772}{Linux man-pages: anacron(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/anacron.8.html}}
+  \polozkazdroje{W773}{Linux man-pages: systemd.timer(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/systemd.timer.5.html}}
+  \polozkazdroje{W774}{Linux man-pages: ssh-copy-id(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/ssh-copy-id.1.html}}
+  \polozkazdroje{W775}{Linux man-pages: ssh(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/ssh.1.html}}
+  \polozkazdroje{W776}{Linux man-pages: tmux(1). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man1/tmux.1.html}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 14}
+\begin{seznamzdroju}
+  \polozkazdroje{W336}{Wikipedie (cs): Virtualizace. Ověřeno 22.\,12.\,2026.}{\url{https://cs.wikipedia.org/wiki/Virtualizace}}
+  \polozkazdroje{W337}{Wikipedia (en): Hypervisor. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Hypervisor}}
+  \polozkazdroje{W338}{Wikipedia (en): x86 virtualization. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/X86_virtualization}}
+  \polozkazdroje{W340}{Oracle VirtualBox 7.1, User Guide: Virtual Networking. Ověřeno 22.\,12.\,2026.}{\url{https://docs.oracle.com/en/virtualization/virtualbox/7.1/user/networkingdetails.html}}
+  \polozkazdroje{W341}{Oracle VM VirtualBox, User Manual, kap. 1: First Steps. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch01.html}}
+  \polozkazdroje{W342}{Oracle VM VirtualBox, User Manual, kap. 4: Guest Additions. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch04.html}}
+  \polozkazdroje{W343}{Oracle VM VirtualBox, User Manual, kap. 5: Virtual Storage. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch05.html}}
+  \polozkazdroje{W345}{Oracle VM VirtualBox, User Manual, kap. 10: Technical Background. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch10.html}}
+  \polozkazdroje{W346}{Oracle VM VirtualBox, User Manual, kap. 3: Configuring Virtual Machines. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch03.html}}
+  \polozkazdroje{W347}{Proxmox VE Administration Guide. Ověřeno 22.\,12.\,2026.}{\url{https://pve.proxmox.com/pve-docs/pve-admin-guide.html}}
+  \polozkazdroje{W348}{Microsoft Learn: Hyper-V virtualization in Windows Server and Windows. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview}}
+  \polozkazdroje{W349}{Microsoft Learn: Using checkpoints. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/checkpoints}}
+  \polozkazdroje{W350}{Microsoft Learn: Plan for Hyper-V networking in Windows Server. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/plan/plan-hyper-v-networking-in-windows-server}}
+  \polozkazdroje{W351}{Microsoft Learn: Should I create a generation 1 or 2 virtual machine in Hyper-V? Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/plan/should-i-create-a-generation-1-or-2-virtual-machine-in-hyper-v}}
+  \polozkazdroje{W352}{Microsoft Learn: System requirements for Hyper-V. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements}}
+  \polozkazdroje{W353}{Docker Docs: What is a container? Ověřeno 22.\,12.\,2026.}{\url{https://docs.docker.com/learn/content/what-is-a-container/}}
+  \polozkazdroje{W356}{Wikipedia (en): Wine. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Wine_(software)}}
+  \polozkazdroje{W360}{Wikipedia (en): Virtual machine escape. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Virtual_machine_escape}}
+  \polozkazdroje{W361}{Wikipedia (en): Desktop virtualization. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Desktop_virtualization}}
+  \polozkazdroje{W363}{Wikipedia (en): Storage virtualization. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Storage_virtualization}}
+  \polozkazdroje{W366}{Wikipedia (en): VirtualBox. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/VirtualBox}}
+  \polozkazdroje{W367}{Microsoft Learn: Install Hyper-V. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v}}
+  \polozkazdroje{W369}{Microsoft Learn: Hyper-V Architecture. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/architecture}}
+  \polozkazdroje{W370}{Oracle VM VirtualBox, User Manual, kap. 8: VBoxManage. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch08.html}}
+  \polozkazdroje{W371}{Oracle VM VirtualBox, User Manual, kap. 9: Advanced Topics. Ověřeno 22.\,12.\,2026.}{\url{https://www.virtualbox.org/manual/ch09.html}}
+  \polozkazdroje{W777}{NIST: The NIST Definition of Cloud Computing, definice cloudu a modelů IaaS, PaaS a SaaS. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf}}
+  \polozkazdroje{W778}{Microsoft Learn: Shared responsibility in the cloud, kdo za co v cloudu odpovídá. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility}}
+  \polozkazdroje{W779}{Oracle: The Java Virtual Machine Specification, kap. 1. Ověřeno 22.\,12.\,2026.}{\url{https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-1.html}}
+  \polozkazdroje{W780}{Microsoft Learn: Virtualization applications don't work together with Hyper-V. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/virtualization-apps-not-work-with-hyper-v}}
+  \polozkazdroje{W781}{Microsoft Learn: Hyper-V storage I/O performance, vliv snapshotů na výkon. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/performance-tuning/role/hyper-v-server/storage-io-performance}}
+  \polozkazdroje{W782}{MITRE ATT\&CK: Virtualization/Sandbox Evasion, jak škodlivé programy poznají virtuální počítač. Ověřeno 22.\,12.\,2026.}{\url{https://attack.mitre.org/techniques/T1497/}}
+  \polozkazdroje{W783}{Microsoft Learn: Windows 11 requirements, požadavky na virtuální počítač. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 15}
+\begin{seznamzdroju}
+  \polozkazdroje{W373}{Microsoft Learn: Hardware requirements for Windows Server. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/get-started/hardware-requirements}}
+  \polozkazdroje{W375}{Microsoft Learn: Locks and limits in Windows Server. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/get-started/locks-limits?pivots=windows-server-2022}}
+  \polozkazdroje{W376}{Microsoft Licensing: Windows Server (licence podle jader, CAL). Ověřeno 22.\,12.\,2026.}{\url{https://www.microsoft.com/en-us/licensing/product-licensing/windows-server}}
+  \polozkazdroje{W377}{Microsoft Learn: Server Core vs Server with Desktop Experience install options. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/get-started/install-options-server-core-desktop-experience}}
+  \polozkazdroje{W380}{Microsoft Learn: Install Windows Server from installation media. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/get-started/install-windows-server}}
+  \polozkazdroje{W381}{Microsoft Learn: Server Configuration tool (SConfig). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/server-core/server-core-sconfig}}
+  \polozkazdroje{W382}{Microsoft Learn: DNS zones in DNS Server on Windows Server. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/networking/dns/zone-types}}
+  \polozkazdroje{W383}{Microsoft Learn: Active Directory-integrated DNS zones. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/active-directory-integrated-dns-zones}}
+  \polozkazdroje{W384}{Microsoft Learn: Quickstart, Install and configure DNS Server. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/networking/dns/quickstart-install-configure-dns-server}}
+  \polozkazdroje{W386}{RFC 1035: Domain names, implementation and specification. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc1035.txt}}
+  \polozkazdroje{W387}{RFC 2782: A DNS RR for specifying the location of services (DNS SRV). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2782.txt}}
+  \polozkazdroje{W388}{Microsoft Learn: Verify that SRV DNS records have been created for a domain controller. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/verify-srv-dns-records-have-been-created}}
+  \polozkazdroje{W389}{Microsoft Learn: Active Directory Domain Services overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview}}
+  \polozkazdroje{W390}{Microsoft Learn: Understanding the Active Directory logical model. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/understanding-the-active-directory-logical-model}}
+  \polozkazdroje{W392}{Microsoft Learn: Active Directory FSMO roles in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/fsmo-roles}}
+  \polozkazdroje{W393}{Microsoft Learn: Kerberos authentication overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview}}
+  \polozkazdroje{W394}{RFC 4511: Lightweight Directory Access Protocol (LDAP). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4511.txt}}
+  \polozkazdroje{W395}{Microsoft Learn: Active Directory security groups. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups}}
+  \polozkazdroje{W396}{Microsoft Learn: Install Active Directory Domain Services. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-}}
+  \polozkazdroje{W398}{Microsoft Learn: Selecting the forest root domain. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/selecting-the-forest-root-domain}}
+  \polozkazdroje{W400}{Microsoft Learn: Virtualizing domain controllers with Hyper-V. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/virtualized-domain-controllers-hyper-v}}
+  \polozkazdroje{W401}{Microsoft Learn: dcdiag. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/dcdiag}}
+  \polozkazdroje{W402}{Microsoft Learn: Group Policy overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview}}
+  \polozkazdroje{W403}{Microsoft Learn: Group Policy processing. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing}}
+  \polozkazdroje{W404}{Microsoft Learn: gpupdate. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpupdate}}
+  \polozkazdroje{W405}{Microsoft Learn: gpresult. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult}}
+  \polozkazdroje{W408}{Microsoft Learn: Join a computer to a domain. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/join-computer-to-domain}}
+  \polozkazdroje{W410}{Microsoft Learn: Default workstation number a user can join to the domain. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-server/active-directory/default-workstation-numbers-join-domain}}
+  \polozkazdroje{W412}{Microsoft Learn: Recommendations for DNS client settings. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/best-practices-for-dns-client-settings}}
+  \polozkazdroje{W413}{Microsoft Learn: Maximum tolerance for computer clock synchronization. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/maximum-tolerance-for-computer-clock-synchronization}}
+  \polozkazdroje{W414}{Microsoft Learn: Number of previous logons to cache. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-number-of-previous-logons-to-cache-in-case-domain-controller-is-not-available}}
+  \polozkazdroje{W784}{Ubuntu Server docs: Provisioning a Samba Active Directory Domain Controller, řadič domény na Linuxu. Ověřeno 22.\,12.\,2026.}{\url{https://ubuntu.com/server/docs/how-to/samba/provision-samba-ad-controller/}}
+  \polozkazdroje{W785}{Thomas-Krenn Wiki: IPMI Basics, vzdálená správa serveru nezávislá na systému. Ověřeno 22.\,12.\,2026.}{\url{https://www.thomas-krenn.com/en/wiki/IPMI_Basics}}
+  \polozkazdroje{W786}{Microsoft Learn: Site functions, lokality v Active Directory. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/site-functions}}
+  \polozkazdroje{W787}{Microsoft Learn: Active Directory Recycle Bin, obnova smazaných objektů. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/active-directory-recycle-bin}}
+  \polozkazdroje{W788}{Microsoft Learn: Compare Active Directory to Microsoft Entra ID. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/entra/fundamentals/compare}}
+  \polozkazdroje{W789}{Microsoft Learn: Account Policies, zásady hesel platí pro celou doménu. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies}}
+  \polozkazdroje{W790}{Microsoft Learn: Fine-grained password policies, jiná pravidla hesel pro skupinu. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/adac/fine-grained-password-policies}}
+  \polozkazdroje{W791}{Microsoft Learn: Maximum machine account password age, heslo účtu počítače. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/domain-member-maximum-machine-account-password-age}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 16}
+\begin{seznamzdroju}
+  \polozkazdroje{W418}{NIST: Computer Security Resource Center, heslo information security. Ověřeno 22.\,12.\,2026.}{\url{https://csrc.nist.gov/glossary/term/information_security}}
+  \polozkazdroje{W419}{Zákon č.~264/2025 Sb., o kybernetické bezpečnosti, \S~2. Ověřeno 22.\,12.\,2026.}{\url{https://www.zakonyprolidi.cz/cs/2025-264}}
+  \polozkazdroje{W420}{Microsoft Learn: BitLocker device encryption. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/}}
+  \polozkazdroje{W421}{Microsoft Learn: Windows Firewall rules. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules}}
+  \polozkazdroje{W424}{Microsoft Learn: Passwords technical overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/security/kerberos/passwords-technical-overview}}
+  \polozkazdroje{W425}{Microsoft Learn: Windows logon scenarios. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/security/windows-authentication/windows-logon-scenarios}}
+  \polozkazdroje{W427}{NIST SP 800-63B-4: Authentication and Authenticator Management. Ověřeno 22.\,12.\,2026.}{\url{https://pages.nist.gov/800-63-4/sp800-63b.html}}
+  \polozkazdroje{W428}{Microsoft Support: KB5020282, Account lockout available for built-in local administrators. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/topic/kb5020282-account-lockout-available-for-built-in-local-administrators-bce45c4d-f28d-43ad-b6fe-70156cb2dc00}}
+  \polozkazdroje{W429}{pGina: User's Guide 3.1. Ověřeno 22.\,12.\,2026.}{\url{http://pgina.org/docs/v3.1/user.html}}
+  \polozkazdroje{W431}{pGina: Local Machine Plugin. Ověřeno 22.\,12.\,2026.}{\url{http://pgina.org/docs/v3.1/local_machine.html}}
+  \polozkazdroje{W432}{Oracle: MySQL 8.4 Reference Manual, Native Pluggable Authentication. Ověřeno 22.\,12.\,2026.}{\url{https://docs.oracle.com/cd/E17952_01/mysql-8.4-en/native-pluggable-authentication.html}}
+  \polozkazdroje{W433}{Chick3nman: měření programu Hashcat na kartě RTX 4090. Ověřeno 22.\,12.\,2026.}{\url{https://gist.github.com/Chick3nman/32e662a5bb63bc4f51b847bb422222fd}}
+  \polozkazdroje{W437}{Wikipedia (en): Linux malware. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Linux_malware}}
+  \polozkazdroje{W439}{Microsoft Learn: Windows Hello. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/identity-protection/hello-for-business/}}
+  \polozkazdroje{W440}{Debian: manuálová stránka crypt(5). Ověřeno 22.\,12.\,2026.}{\url{https://manpages.debian.org/testing/libcrypt-dev/crypt.5.en.html}}
+  \polozkazdroje{W444}{Microsoft Learn: BitLocker recovery overview. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/recovery-overview}}
+  \polozkazdroje{W718}{Android Open Source Project: Application Sandbox. Ověřeno 22.\,12.\,2026.}{\url{https://source.android.com/docs/security/app-sandbox}}
+  \polozkazdroje{W792}{CISA: Implementing Phishing-Resistant MFA, pořadí druhých faktorů podle odolnosti. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf}}
+  \polozkazdroje{W793}{RFC 6238: TOTP, jednorázový kód počítaný z času. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6238.txt}}
+  \polozkazdroje{W794}{Microsoft Learn: Support for passkeys in Windows. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/identity-protection/passkeys/}}
+  \polozkazdroje{W795}{NIST: The NIST Cybersecurity Framework (CSF) 2.0, rozdělení opatření podle funkce. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf}}
+  \polozkazdroje{W796}{NIST SP 800-88 Rev.\ 2: Guidelines for Media Sanitization, bezpečné vymazání médií. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf}}
+  \polozkazdroje{W797}{Microsoft Learn: Authenticode Digital Signatures. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-hardware/drivers/install/authenticode}}
+  \polozkazdroje{W798}{Microsoft Learn: Microsoft Defender SmartScreen. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/}}
+  \polozkazdroje{W799}{NIST, slovník CSRC: zero day attack. Ověřeno 22.\,12.\,2026.}{\url{https://csrc.nist.gov/glossary/term/zero_day_attack}}
+  \polozkazdroje{W800}{CISA: Using Caution with USB Drives. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisa.gov/news-events/news/using-caution-usb-drives}}
+  \polozkazdroje{W801}{Wikipedia (en): Password strength, entropie hesla. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Password_strength}}
+  \polozkazdroje{W802}{NIST, slovník CSRC: least privilege. Ověřeno 22.\,12.\,2026.}{\url{https://csrc.nist.gov/glossary/term/least_privilege}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 17}
+\begin{seznamzdroju}
+  \polozkazdroje{W191}{Microsoft Learn: chkdsk. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk}}
+  \polozkazdroje{W446}{Microsoft Learn: File System Functionality Comparison. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/fileio/filesystem-functionality-comparison}}
+  \polozkazdroje{W447}{Microsoft KB 140365: Default cluster size for NTFS, FAT, and exFAT (kopie v neoficiálním archivu KB). Ověřeno 22.\,12.\,2026.}{\url{https://mskb.pkisolutions.com/kb/140365}}
+  \polozkazdroje{W449}{Microsoft Learn: How permissions are handled when you copy and move files and folders. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/troubleshoot/windows-client/windows-security/permissions-on-copying-moving-files}}
+  \polozkazdroje{W450}{Microsoft Learn: Order of ACEs in a DACL. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/secauthz/order-of-aces-in-a-dacl}}
+  \polozkazdroje{W451}{Microsoft Learn: How DACLs Control Access to an Object. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/secauthz/how-dacls-control-access-to-an-object}}
+  \polozkazdroje{W452}{Microsoft Learn: icacls. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls}}
+  \polozkazdroje{W453}{Microsoft Learn: File and Folder Permissions. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc732880(v=ws.10)}}
+  \polozkazdroje{W454}{Microsoft Learn: Permissions for files and folders. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc787794(v=ws.10)}}
+  \polozkazdroje{W455}{Microsoft Learn: Share and NTFS Permissions on a File Server. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-R2-and-2008/cc754178(v=ws.10)}}
+  \polozkazdroje{W456}{Microsoft Learn: Share permissions. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc784499(v=ws.10)}}
+  \polozkazdroje{W459}{Linux manual page: ext4(5), volby pro ext2, ext3 a ext4. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/ext4.5.html}}
+  \polozkazdroje{W463}{Wikipedia (en): File Allocation Table. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/File_Allocation_Table}}
+  \polozkazdroje{W467}{Apple: File system formats available in Disk Utility on Mac. Ověřeno 22.\,12.\,2026.}{\url{https://support.apple.com/guide/disk-utility/file-system-formats-dsku19ed921c/mac}}
+  \polozkazdroje{W468}{Wikipedia (en): ZFS. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/ZFS}}
+  \polozkazdroje{W469}{Wikipedia (en): Journaling file system. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Journaling_file_system}}
+  \polozkazdroje{W470}{Linux manual page: acl(5). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man5/acl.5.html}}
+  \polozkazdroje{W472}{Microsoft Learn: Master File Table. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/fileio/master-file-table}}
+  \polozkazdroje{W476}{Microsoft Learn: Hard links and junctions. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/fileio/hard-links-and-junctions}}
+  \polozkazdroje{W477}{Linux manual page: e2fsck(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/e2fsck.8.html}}
+  \polozkazdroje{W478}{Linux manual page: tune2fs(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/tune2fs.8.html}}
+  \polozkazdroje{W479}{Microsoft Learn: File Compression and Decompression. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/fileio/file-compression-and-decompression}}
+  \polozkazdroje{W803}{The Linux Kernel documentation: Overview of the Linux Virtual File System. Ověřeno 22.\,12.\,2026.}{\url{https://www.kernel.org/doc/html/latest/filesystems/vfs.html}}
+  \polozkazdroje{W804}{Linux manual page: unlink(2), smazání jména souboru. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man2/unlink.2.html}}
+  \polozkazdroje{W805}{Microsoft Learn: Sparse Files. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/fileio/sparse-files}}
+  \polozkazdroje{W806}{Linux manual page: mke2fs(8), vytvoření ext2, ext3 a ext4. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/mke2fs.8.html}}
+  \polozkazdroje{W807}{Microsoft Support: Windows File Recovery, obnova smazaných souborů. Ověřeno 22.\,12.\,2026.}{\url{https://support.microsoft.com/en-us/windows/windows-file-recovery-61f5b28a-f5b8-3cc2-0f8e-a63cb4e1d4c4}}
+  \polozkazdroje{W808}{Microsoft Learn: Access Tokens. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens}}
+  \polozkazdroje{W809}{Microsoft Learn: Automatic Propagation of Inheritable ACEs. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/win32/secauthz/automatic-propagation-of-inheritable-aces}}
+  \polozkazdroje{W810}{Microsoft Learn: Deploy Folder Redirection, oprávnění ke společné složce. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/storage/folder-redirection/deploy-folder-redirection}}
+  \polozkazdroje{W811}{Microsoft Learn: Back up files and directories, právo zálohovat. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/back-up-files-and-directories}}
+  \polozkazdroje{W812}{Linux manual page: open(2), vlastník a práva nového souboru. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man2/open.2.html}}
+  \polozkazdroje{W813}{Linux manual page: fsync(2), zápis z paměti na disk. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man2/fsync.2.html}}
+  \polozkazdroje{W814}{Linux manual page: rename(2). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man2/rename.2.html}}
+  \polozkazdroje{W815}{Dokumentace Btrfs: Subvolumes, snapshoty. Ověřeno 22.\,12.\,2026.}{\url{https://btrfs.readthedocs.io/en/latest/Subvolumes.html}}
+  \polozkazdroje{W816}{Dokumentace Btrfs: Scrub, kontrola dat podle součtů. Ověřeno 22.\,12.\,2026.}{\url{https://btrfs.readthedocs.io/en/latest/Scrub.html}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 18}
+\begin{seznamzdroju}
+  \polozkazdroje{W485}{Microsoft Learn: ping. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping}}
+  \polozkazdroje{W486}{Microsoft Learn: ipconfig. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig}}
+  \polozkazdroje{W487}{RFC 4786: Operation of Anycast Services. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4786.txt}}
+  \polozkazdroje{W488}{NIST Computer Security Resource Center, slovník pojmů: extranet, intranet. Ověřeno 22.\,12.\,2026.}{\url{https://csrc.nist.gov/glossary/term/extranet}, \url{https://csrc.nist.gov/glossary/term/intranet}}
+  \polozkazdroje{W492}{Wikipedia (en): Token Ring. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Token_Ring}}
+  \polozkazdroje{W817}{RFC 6349: měření propustnosti TCP a nejvyšší dosažitelné rychlosti. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6349.txt}}
+  \polozkazdroje{W818}{RFC 3449: přípojky s rozdílnou rychlostí stahování a odesílání. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc3449.txt}}
+  \polozkazdroje{W819}{MDN: How browsers work, co předchází zobrazení stránky. Ověřeno 22.\,12.\,2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work}}
+  \polozkazdroje{W820}{Microsoft Learn: Implement Quality of Service in Microsoft Teams. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/microsoftteams/qos-in-teams}}
+  \polozkazdroje{W821}{Internet Society: Internet Exchange Points. Ověřeno 22.\,12.\,2026.}{\url{https://www.internetsociety.org/issues/ixps/}}
+  \polozkazdroje{W822}{IANA: Number Resources, přidělování adres IP. Ověřeno 22.\,12.\,2026.}{\url{https://www.iana.org/numbers}}
+  \polozkazdroje{W823}{Microsoft Learn: Hub-spoke network topology. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/azure/architecture/networking/architecture/hub-spoke}}
+  \polozkazdroje{W824}{BitTorrent: popis protokolu, BEP 3. Ověřeno 22.\,12.\,2026.}{\url{https://www.bittorrent.org/beps/bep_0003.html}}
+  \polozkazdroje{W825}{Microsoft Learn: What is a content delivery network. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/azure/cdn/cdn-overview}}
+  \polozkazdroje{W826}{Microsoft Learn: What is Azure Load Balancer. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-overview}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 19}
+\begin{seznamzdroju}
+  \polozkazdroje{W493}{Wikipedia (en): ALOHAnet. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/ALOHAnet}}
+  \polozkazdroje{W494}{Wikipedia (en): Carrier-sense multiple access with collision detection. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Carrier-sense_multiple_access_with_collision_detection}}
+  \polozkazdroje{W495}{IEEE 802.3: Interpretation 1-03/97, CSMA/CD backoff (cituje normu, čl. 4.2.3.2.5). Ověřeno 22.\,12.\,2026.}{\url{https://grouper.ieee.org/groups/802/3/interp/interp-1-0397.pdf}}
+  \polozkazdroje{W496}{IIT Kanpur, CS425 Computer Networks: Lecture 07, Token Ring. Ověřeno 22.\,12.\,2026.}{\url{https://www.cse.iitk.ac.in/users/dheeraj/cs425/lec07.html}}
+  \polozkazdroje{W497}{IIT Kanpur, CS425 Computer Networks: Lecture 08, Token Ring (údržba kruhu) a Token Bus. Ověřeno 22.\,12.\,2026.}{\url{https://www.cse.iitk.ac.in/users/dheeraj/cs425/lec08.html}}
+  \polozkazdroje{W498}{Wikipedia (en): Token bus network. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Token_bus_network}}
+  \polozkazdroje{W499}{Wikipedia (en): Fiber Distributed Data Interface. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Fiber_Distributed_Data_Interface}}
+  \polozkazdroje{W501}{Wikipedia (en): Carrier-sense multiple access with collision avoidance. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Carrier-sense_multiple_access_with_collision_avoidance}}
+  \polozkazdroje{W502}{Wikipedia (en): Hidden node problem. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Hidden_node_problem}}
+  \polozkazdroje{W506}{Wikipedia (en): Duplex mismatch. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Duplex_mismatch}}
+  \polozkazdroje{W507}{Wikipedia (en): Token passing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Token_passing}}
+  \polozkazdroje{W508}{Wikipedia (en): Distributed coordination function. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Distributed_coordination_function}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 20}
+\begin{seznamzdroju}
+  \polozkazdroje{W510}{RFC 1122: Requirements for Internet Hosts -- Communication Layers. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc1122}}
+  \polozkazdroje{W513}{RFC 9293: Transmission Control Protocol (TCP). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc9293}}
+  \polozkazdroje{W514}{RFC 768: User Datagram Protocol. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc768}}
+  \polozkazdroje{W516}{RFC 792: Internet Control Message Protocol. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc792}}
+  \polozkazdroje{W519}{RFC 3417: Transport Mappings for SNMP. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc3417}}
+  \polozkazdroje{W520}{RFC 9114: HTTP/3. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc9114}}
+  \polozkazdroje{W521}{RFC 8314: Use of TLS for Email Submission and Access. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8314}}
+  \polozkazdroje{W522}{RFC 959: File Transfer Protocol. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc959}}
+  \polozkazdroje{W524}{RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8446}}
+  \polozkazdroje{W528}{Wikipedia (en): Internet protocol suite. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Internet_protocol_suite}}
+  \polozkazdroje{W603}{RFC 9110: HTTP Semantics, oddíly 3.7 (prostředníci) a 9.3.6 (CONNECT). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc9110.txt}}
+  \polozkazdroje{W827}{RFC 2003: IP Encapsulation within IP. Celý paket IP jako data jiného paketu IP. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2003.txt}}
+  \polozkazdroje{W828}{Wikipedia (en): Tunneling protocol. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Tunneling_protocol}}
+  \polozkazdroje{W829}{RFC 8201: Path MTU Discovery for IP version 6. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8201.txt}}
+  \polozkazdroje{W830}{RFC 2923: TCP Problems with Path MTU Discovery. Ztrácení velkých paketů při blokovaném ICMP. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2923.txt}}
+  \polozkazdroje{W831}{Wikipedia (en): Hourglass model. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Hourglass_model}}
+  \polozkazdroje{W832}{RFC 5681: TCP Congestion Control. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc5681.txt}}
+  \polozkazdroje{W833}{Wikipedia (en): TCP congestion control. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/TCP_congestion_control}}
+  \polozkazdroje{W834}{RFC 6265: HTTP State Management Mechanism (cookies). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6265.txt}}
+  \polozkazdroje{W835}{RFC 9000: QUIC, A UDP-Based Multiplexed and Secure Transport. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc9000.txt}}
+  \polozkazdroje{W836}{Wikipedia (en): Protocol ossification. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Protocol_ossification}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 21}
+\begin{seznamzdroju}
+  \polozkazdroje{W97}{Wikipedia (en): 2.5GBASE-T and 5GBASE-T. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/2.5GBASE-T_and_5GBASE-T}}
+  \polozkazdroje{W529}{Wikipedia (en): Twisted pair. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Twisted_pair}}
+  \polozkazdroje{W530}{Lapp: technické tabulky, zkratky optických kabelů (německy). Ověřeno 22.\,12.\,2026.}{\url{https://contentmedia.lappcdn.com/e/lapp/fAXaCLUQIPWeDmr9c7Qx5Q~~}}
+  \polozkazdroje{W532}{The Fiber Optic Association: Guidelines On What Loss To Expect When Testing Fiber Optic Cables. Ověřeno 22.\,12.\,2026.}{\url{https://www.thefoa.org/tech/loss-est.htm}}
+  \polozkazdroje{W533}{The Fiber Optic Association: Premises Cabling Design. Ověřeno 22.\,12.\,2026.}{\url{https://thefoa.org/tech/ref/premises/design.html}}
+  \polozkazdroje{W534}{Wikipedia (en): Power over Ethernet. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Power_over_Ethernet}}
+  \polozkazdroje{W536}{Cisco: Catalyst 2960 Software Configuration Guide, Configuring STP. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_58_se/configuration/guide/2960scg/swstp.html}}
+  \polozkazdroje{W540}{Siemon: Category 6A UTP Cable, International, spec sheet. Ověřeno 22.\,12.\,2026.}{\url{https://files.siemon.com/en/specsheet/siemon-category-6a-utp-lsoh-international_spec-sheet.pdf}}
+  \polozkazdroje{W544}{Wikipedia (en): Polyvinyl chloride. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Polyvinyl_chloride}}
+  \polozkazdroje{W546}{Wikipedia (en): American wire gauge. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/American_wire_gauge}}
+  \polozkazdroje{W837}{Network Startup Resource Center: Spanning Tree Protection, cvičení k ochranám přepínače. Ověřeno 22.\,12.\,2026.}{\url{https://nsrc.org/workshops/2024/nsrc-utg-cndo/networking/cndo/en/labs/l2_protection.html}}
+  \polozkazdroje{W838}{IBM: EtherChannel, rozdělování provozu mezi spojené linky. Ověřeno 22.\,12.\,2026.}{\url{https://www.ibm.com/docs/en/ssw_aix_72/network/etherchannel_stndalgorithm.html}}
+  \polozkazdroje{W839}{Cisco Meraki: Multi-SSID Deployment Considerations. Ověřeno 22.\,12.\,2026.}{\url{https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Multi-SSID_Deployment_Considerations}}
+  \polozkazdroje{W840}{Cisco Meraki: Client roaming and connectivity decisions explained. Ověřeno 22.\,12.\,2026.}{\url{https://documentation.meraki.com/Wireless/Design_and_Configure/Architecture_and_Best_Practices/Client_roaming_and_connectivity_decisions_explained}}
+  \polozkazdroje{W841}{SmallNetBuilder: How To Fix Wi-Fi Roaming. Ověřeno 22.\,12.\,2026.}{\url{https://www.smallnetbuilder.com/basics/wireless-basics/how-to-fix-wi-fi-roaming/}}
+  \polozkazdroje{W842}{The Fiber Optic Association: Optical Time Domain Reflectometer. Ověřeno 22.\,12.\,2026.}{\url{https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html}}
+  \polozkazdroje{W843}{Electronics Notes: What is a Time Domain Reflectometer. Ověřeno 22.\,12.\,2026.}{\url{https://www.electronics-notes.com/articles/test-methods/time-domain-reflectometer-tdr/what-is-a-tdr.php}}
+  \polozkazdroje{W844}{The Fiber Optic Association: Measuring Power in dB and dBm. Ověřeno 22.\,12.\,2026.}{\url{https://www.thefoa.org/tech/ref/testing/test/dB.html}}
+  \polozkazdroje{W845}{NETGEAR: How do I fix problems caused by my router connected to an ISP gateway (dvojitý NAT). Ověřeno 22.\,12.\,2026.}{\url{https://kb.netgear.com/000033729/}}
+  \polozkazdroje{W846}{NETGEAR: What is the difference between 2.4 GHz, 5 GHz, and 6 GHz wireless frequencies. Ověřeno 22.\,12.\,2026.}{\url{https://kb.netgear.com/29396/What-is-the-difference-between-2-4-GHz-and-5GHz}}
+  \polozkazdroje{W847}{The Fiber Optic Association: Fiber Optic Transmitters and Receivers (Transceivers). Ověřeno 22.\,12.\,2026.}{\url{https://www.thefoa.org/tech/ref/appln/transceiver.html}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 22}
+\begin{seznamzdroju}
+  \polozkazdroje{W523}{RFC 2131: Dynamic Host Configuration Protocol. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2131}}
+  \polozkazdroje{W552}{RFC 5952: A Recommendation for IPv6 Address Text Representation. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc5952.txt}}
+  \polozkazdroje{W553}{RFC 4291: IP Version 6 Addressing Architecture. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4291.txt}}
+  \polozkazdroje{W554}{RFC 3986: Uniform Resource Identifier (URI), Generic Syntax. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc3986.txt}}
+  \polozkazdroje{W558}{RFC 4862: IPv6 Stateless Address Autoconfiguration. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4862.txt}}
+  \polozkazdroje{W560}{RFC 3417: Transport Mappings for the Simple Network Management Protocol. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc3417.txt}}
+  \polozkazdroje{W563}{RFC 8981: Temporary Address Extensions for Stateless Address Autoconfiguration in IPv6. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8981.txt}}
+  \polozkazdroje{W564}{RFC 1918: Address Allocation for Private Internets. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc1918.txt}}
+  \polozkazdroje{W848}{Android Open Source Project: MAC randomization behavior. Ověřeno 22.\,12.\,2026.}{\url{https://source.android.com/docs/core/connect/wifi-mac-randomization-behavior}}
+  \polozkazdroje{W849}{RFC 5227: IPv4 Address Conflict Detection. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc5227.txt}}
+  \polozkazdroje{W850}{OpenVPN: Numbering private subnets. Kolize rozsahů při připojení přes VPN. Ověřeno 22.\,12.\,2026.}{\url{https://openvpn.net/community-resources/numbering-private-subnets/}}
+  \polozkazdroje{W851}{RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space (rozsah pro CGNAT). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6598.txt}}
+  \polozkazdroje{W852}{RFC 6269: Issues with IP Address Sharing. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6269.txt}}
+  \polozkazdroje{W853}{RFC 5128: State of Peer-to-Peer Communication across Network Address Translators. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc5128.txt}}
+  \polozkazdroje{W854}{RFC 4861: Neighbor Discovery for IP version 6. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4861.txt}}
+  \polozkazdroje{W855}{RFC 4864: Local Network Protection for IPv6. Čím IPv6 nahrazuje vlastnosti připisované NAT. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4864.txt}}
+  \polozkazdroje{W856}{RFC 8305: Happy Eyeballs Version 2. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8305.txt}}
+  \polozkazdroje{W857}{RFC 6147: DNS64, DNS Extensions for Network Address Translation from IPv6 Clients to IPv4 Servers. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6147.txt}}
+  \polozkazdroje{W858}{Linux manual page: ip(7), adresy pro naslouchání. Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man7/ip.7.html}}
+  \polozkazdroje{W859}{Microsoft Learn: příkaz netstat. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat}}
+  \polozkazdroje{W860}{RFC 6066: Transport Layer Security (TLS) Extensions, oddíl Server Name Indication. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6066.txt}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 23}
+\begin{seznamzdroju}
+  \polozkazdroje{W569}{Cisco: Catalyst 2960 Software Configuration Guide 12.2(55)SE, Configuring VLANs. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_55_se/configuration/guide/scg_2960/swvlan.html}}
+  \polozkazdroje{W570}{Cisco: Catalyst 2960-S Command Reference 15.2(1)E, příkazy shutdown vlan a switchport. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/15-2_1_e/command/reference/cr_2960/cli3.html}}
+  \polozkazdroje{W571}{Cisco: Catalyst 2960-L VLAN Configuration Guide 15.2(7)E, Configuring VTP. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960l/software/15-2_7_e/configuration_guide/vlan/b_1527e_vlan_2960l_cg/m_vlan_vtp_cg.html}}
+  \polozkazdroje{W572}{Cisco: Catalyst 3750 Software Configuration Guide 12.2(55)SE, Configuring IP Unicast Routing. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3750/software/release/12-2_55_se/configuration/guide/scg3750/swiprout.html}}
+  \polozkazdroje{W574}{Cisco: Catalyst 2960 Software Configuration Guide 12.2(55)SE, Configuring IEEE 802.1x Port-Based Authentication. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst2960/software/release/12-2_55_se/configuration/guide/scg_2960/sw8021x.html}}
+  \polozkazdroje{W576}{Cisco: Campus Network for High Availability Design Guide (strany podle tištěného číslování). Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/td/docs/solutions/Enterprise/Campus/HA_campus_DG/hacampusdg.html}}
+  \polozkazdroje{W577}{Wikipedia (en): IEEE 802.1Q. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/IEEE_802.1Q}}
+  \polozkazdroje{W578}{RFC 7348: Virtual eXtensible Local Area Network (VXLAN). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc7348}}
+  \polozkazdroje{W861}{RFC 5517: Private VLANs, izolované porty v jedné VLAN. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc5517}}
+  \polozkazdroje{W862}{TP-Link Community: vysvětlení značek, PVID a nespravovaných přepínačů. Ověřeno 22.\,12.\,2026.}{\url{https://community.tp-link.com/en/home/forum/topic/667574}}
+  \polozkazdroje{W863}{Cisco Meraki: Verifying Voice and Data VLAN tags with LLDP phones. Ověřeno 22.\,12.\,2026.}{\url{https://documentation.meraki.com/Switching/MS_-_Switches/Design_and_Configure/Configuration_Guides/Port_and_VLAN_Configuration/Verifying_Voice_and_Data_VLAN_tags_with_LLDP_phones}}
+  \polozkazdroje{W864}{Juniper Networks: 802.1X and VoIP on Switches, hlasová VLAN. Ověřeno 22.\,12.\,2026.}{\url{https://www.juniper.net/documentation/us/en/software/junos/user-access/topics/topic-map/802-1x-and-voip-on-switches.html}}
+  \polozkazdroje{W865}{University of Tartu: Double-Tagging Attack, kurz o přepínačích. Ověřeno 22.\,12.\,2026.}{\url{https://courses.cs.ut.ee/all/MTAT.08.003/mat/2mrs/course/module3/3.3.1.2/3.3.1.2.html}}
+  \polozkazdroje{W866}{NETGEAR: What do I need to know about setting up VLANs. Ověřeno 22.\,12.\,2026.}{\url{https://kb.netgear.com/000048453/What-do-I-need-to-know-about-setting-up-VLANs?language=en_US}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 24}
+\begin{seznamzdroju}
+  \polozkazdroje{W581}{RFC 1812: Requirements for IP Version 4 Routers. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc1812.txt}}
+  \polozkazdroje{W582}{Cisco: What Is Administrative Distance? Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html}}
+  \polozkazdroje{W583}{Cisco: Configure Route Selection for Routers. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/8651-21.html}}
+  \polozkazdroje{W584}{RFC 2453: RIP Version 2. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2453.txt}}
+  \polozkazdroje{W585}{RFC 2328: OSPF Version 2. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2328.txt}}
+  \polozkazdroje{W586}{FRRouting: dokumentace OSPFv2 (časovače, referenční šířka pásma). Ověřeno 22.\,12.\,2026.}{\url{https://docs.frrouting.org/en/latest/ospfd.html}}
+  \polozkazdroje{W587}{RFC 7868: Cisco's Enhanced Interior Gateway Routing Protocol (EIGRP). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc7868.txt}}
+  \polozkazdroje{W588}{Cisco: Understand and Use the Enhanced Interior Gateway Routing Protocol. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/support/docs/ip/enhanced-interior-gateway-routing-protocol-eigrp/16406-eigrp-toc.html}}
+  \polozkazdroje{W589}{RFC 4271: A Border Gateway Protocol 4 (BGP-4). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4271.txt}}
+  \polozkazdroje{W590}{CIDR Report: velikost směrovací tabulky internetu, údaj z 21.\,12.\,2026. Ověřeno 22.\,12.\,2026.}{\url{https://www.cidr-report.org/as2.0/}}
+  \polozkazdroje{W591}{Cisco: Configure a Next Hop IP Address for Static Routes. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/support/docs/dial-access/floating-static-route/118263-technote-nexthop-00.html}}
+  \polozkazdroje{W595}{Linux manual page: ip-route(8). Ověřeno 22.\,12.\,2026.}{\url{https://man7.org/linux/man-pages/man8/ip-route.8.html}}
+  \polozkazdroje{W597}{Cisco: Review OSPF Frequently Asked Questions. Ověřeno 22.\,12.\,2026.}{\url{https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/9237-9.html}}
+  \polozkazdroje{W867}{RFC 2991: Multipath Issues in Unicast and Multicast Next-Hop Selection. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2991.txt}}
+  \polozkazdroje{W868}{A. Khanna, J. Zinky: The Revised ARPANET Routing Metric. Ověřeno 22.\,12.\,2026.}{\url{https://www.cs.princeton.edu/~jrex/teaching/spring2005/reading/khanna89.pdf}}
+  \polozkazdroje{W869}{RFC 9568: Virtual Router Redundancy Protocol (VRRP). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc9568.txt}}
+  \polozkazdroje{W870}{Cloudflare: Understanding how Facebook disappeared from the Internet. Ověřeno 22.\,12.\,2026.}{\url{https://blog.cloudflare.com/october-2021-facebook-outage/}}
+  \polozkazdroje{W871}{Wikipedia (en): BGP hijacking. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/BGP_hijacking}}
+  \polozkazdroje{W872}{Wikipedia (en): Internet exchange point. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Internet_exchange_point}}
+  \polozkazdroje{W873}{NIX.CZ: český peeringový uzel. Ověřeno 22.\,12.\,2026.}{\url{https://www.nix.cz/}}
+\end{seznamzdroju}
+
+\subsubsection*{Doplnění z internetu, otázka 25}
+\begin{seznamzdroju}
+  \polozkazdroje{W436}{Wikipedia (en): Antivirus software. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Antivirus_software}}
+  \polozkazdroje{W599}{NIST SP 800-41 Rev.\ 1: Guidelines on Firewalls and Firewall Policy. Citováno podle oddílu. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-41r1.pdf}}
+  \polozkazdroje{W600}{NIST SP 800-94: Guide to Intrusion Detection and Prevention Systems (IDPS). Citováno podle oddílu. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-94.pdf}}
+  \polozkazdroje{W601}{NIST SP 800-83 Rev.\ 1: Guide to Malware Incident Prevention and Handling. Citováno podle oddílu. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-83r1.pdf}}
+  \polozkazdroje{W602}{RFC 4987: TCP SYN Flooding Attacks and Common Mitigations. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4987.txt}}
+  \polozkazdroje{W604}{RFC 2827: Network Ingress Filtering. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc2827.txt}}
+  \polozkazdroje{W605}{RFC 4033: DNS Security Introduction and Requirements. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc4033.txt}}
+  \polozkazdroje{W606}{RFC 8996: Deprecating TLS 1.0 and TLS 1.1; RFC 7568: Deprecating Secure Sockets Layer Version 3.0. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8996.txt}, \url{https://www.rfc-editor.org/rfc/rfc7568.txt}}
+  \polozkazdroje{W607}{RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc8446.txt}}
+  \polozkazdroje{W608}{Microsoft Learn: Windows Firewall (výchozí chování a profily) a Windows Firewall rules (přednost pravidel). Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/}, \url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules}}
+  \polozkazdroje{W610}{Manning: Acing the CCNA Exam, Volume 1, kapitola 23, Standard access control lists (ukázka). Ověřeno 22.\,12.\,2026.}{\url{https://www.manning.com/preview/acing-the-ccna-exam-fundamentals-and-protocols/chapter-23}}
+  \polozkazdroje{W611}{Extreme Networks: SLX-OS Layer 3 Routing Configuration Guide, DHCPv4 Snooping. Ověřeno 22.\,12.\,2026.}{\url{https://documentation.extremenetworks.com/slxos/SW/20xx/20.4.3/l3config/GUID-C368E104-0D56-468B-87B3-B4EA0E09F5ED.shtml}}
+  \polozkazdroje{W613}{CERT/CC: VU\#723755, WiFi Protected Setup PIN brute force vulnerability. Ověřeno 22.\,12.\,2026.}{\url{https://www.kb.cert.org/vuls/id/723755}}
+  \polozkazdroje{W614}{Wikipedia (en): ARP spoofing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/ARP_spoofing}}
+  \polozkazdroje{W615}{Wikipedia (en): DNS spoofing. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/DNS_spoofing}}
+  \polozkazdroje{W616}{Wikipedia (en): Denial-of-service attack. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Denial-of-service_attack}}
+  \polozkazdroje{W617}{Wikipedia (en): Wi-Fi Protected Access. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Wi-Fi_Protected_Access}}
+  \polozkazdroje{W620}{OWASP: SQL Injection. Ověřeno 22.\,12.\,2026.}{\url{https://owasp.org/www-community/attacks/SQL_Injection}}
+  \polozkazdroje{W621}{Wikipedia (en): Evil twin (wireless networks). Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Evil_twin_(wireless_networks)}}
+  \polozkazdroje{W874}{Wikipedia (en): Diffie–Hellman key exchange, domluva společného klíče. Ověřeno 22.\,12.\,2026.}{\url{https://en.wikipedia.org/wiki/Diffie-Hellman_key_exchange}}
+  \polozkazdroje{W875}{Let's Encrypt: How It Works, ověření domény před vydáním certifikátu. Ověřeno 22.\,12.\,2026.}{\url{https://letsencrypt.org/how-it-works/}}
+  \polozkazdroje{W876}{Let's Encrypt: Chains of Trust, kořenové a mezilehlé certifikáty. Ověřeno 22.\,12.\,2026.}{\url{https://letsencrypt.org/certificates/}}
+  \polozkazdroje{W877}{RFC 7208: Sender Policy Framework (SPF). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc7208.txt}}
+  \polozkazdroje{W878}{RFC 6376: DomainKeys Identified Mail (DKIM) Signatures. Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc6376.txt}}
+  \polozkazdroje{W879}{NIST SP 800-207: Zero Trust Architecture. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf}}
+  \polozkazdroje{W880}{NIST SP 800-92: Guide to Computer Security Log Management. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf}}
+  \polozkazdroje{W881}{NIST SP 800-77 Rev.\ 1: Guide to IPsec VPNs, část o rozděleném tunelu. Ověřeno 22.\,12.\,2026.}{\url{https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-77r1.pdf}}
+  \polozkazdroje{W882}{Microsoft Learn: Overview of endpoint detection and response. Ověřeno 22.\,12.\,2026.}{\url{https://learn.microsoft.com/en-us/defender-endpoint/overview-endpoint-detection-response}}
+  \polozkazdroje{W883}{RFC 7489: Domain-based Message Authentication, Reporting, and Conformance (DMARC). Ověřeno 22.\,12.\,2026.}{\url{https://www.rfc-editor.org/rfc/rfc7489.txt}}
+\end{seznamzdroju}
 
 \end{document}

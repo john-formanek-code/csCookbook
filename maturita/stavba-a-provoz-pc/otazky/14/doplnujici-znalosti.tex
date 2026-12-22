@@ -1,0 +1,240 @@
+% Otázka 14, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Co dělá hypervizor uvnitř}\label{sec:14-dopl1}
+
+\otazka{Proč bylo tak těžké virtualizovat počítač bez podpory v procesoru?}{Protože \pojem{některé nebezpečné instrukce nešlo zachytit}. Hostovaný systém běžel s nižším oprávněním a hypervizor spoléhal na to, že procesor zakázanou instrukci odmítne a předá mu řízení. Jenže u některých to neudělal, jen je potichu vynechal nebo provedl jinak \zdroj{W338}{}. Systém si pak třeba myslel, že zakázal přerušení, a přitom se nestalo nic \dopl.
+
+Řešilo se to dvěma způsoby \zdroj{W338}{}:
+\begin{itemize}
+  \item \pojem{Binární překlad}: hypervizor kód hostovaného systému za běhu pročítá a takové instrukce přepisuje na bezpečné.
+  \item \pojem{Paravirtualizace}: systém se předem upraví tak, aby je vůbec nepoužíval.
+\end{itemize}
+Dnešní procesor předá hypervizoru každou operaci, kterou si hypervizor vyžádá. Přepisovat ani upravovat se proto nic nemusí a původní systém běží skoro plnou rychlostí \dopl.}
+
+\otazka{Proč se ve virtuálním počítači překládá adresa paměti dvakrát?}{Protože hostovaný systém věří, že má \pojem{celou paměť od nuly jen pro sebe}, ale ve skutečnosti dostal jen kus paměti hostitele \dopl:
+\begin{enumerate}
+  \item Hostovaný systém převede adresu programu na adresu ve své paměti. To dělá každý systém, i ten na skutečném počítači.
+  \item Hypervizor ji převede na místo, kde data opravdu leží.
+\end{enumerate}
+Druhý překlad zároveň zajišťuje \pojem{izolaci}. V tabulce hypervizoru cizí paměť prostě není, takže na ni virtuální počítač nemá jak ukázat.
+
+Dřív druhý překlad dělal hypervizor programem a zdržovalo to \zdroj{W338}{}. Dnes oba zvládne procesor sám. Tahle schopnost se jmenuje \pojem{SLAT} a Hyper-V bez ní vůbec neběží \zdroj{W352}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>={Stealth[length=2mm]},
+  v/.style={draw=black!55,minimum width=3.2cm,minimum height=1.05cm,align=center}]
+  \node[v] (a) at (0,0) {adresa\\v programu};
+  \node[v] (b) at (5.6,0) {adresa v paměti\\virtuálního počítače};
+  \node[v,draw=akcent,fill=akcent!14] (c) at (11.2,0) {skutečné místo\\v paměti hostitele};
+  \draw[->] (a) -- node[above=1mm] {1. překlad} node[below=1mm] {dělá systém} (b);
+  \draw[->,akcent,thick] (b) -- node[above=1mm] {2. překlad} node[below=1mm] {dělá hypervizor} (c);
+\end{tikzpicture}
+\caption{Dva překlady adresy. O druhém hostovaný systém neví a nemůže ho ovlivnit. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč můžeš virtuálním počítačům rozdat víc jader, než hostitel má, ale s pamětí je to nebezpečné?}{Protože \pojem{procesor se dá střídat, paměť ne}.
+\begin{itemize}
+  \item \pojem{Procesor}: čtyři virtuální počítače po čtyřech jádrech jsou na osmijádrovém hostiteli v pořádku, protože málokdy počítají všechny naráz \zdroj{W347}{}. Když se to stane, jen se zpomalí. Jeden virtuální počítač ale nemá mít víc jader než hostitel, protože by zdržoval sám sebe.
+  \item \pojem{Paměť}: data v ní leží pořád, i když počítač zrovna nic nedělá. Když dojde, hostitel odkládá na disk a všechno se zpomalí mnohonásobně, nebo některý virtuální počítač násilně ukončí \dopl.
+\end{itemize}
+Částečně pomáhá \pojem{ballooning}. Ovladač uvnitř hostovaného systému zabere nevyužitou paměť, jako by se tam nafoukl balónek, a hypervizor ji mezitím půjčí jinému \zdroj{W347}{}.
+
+Když se slíbí víc, než je k dispozici, říká se tomu anglicky \emph{overcommit}. Dělají to i levné hostingy, a proto pronajatý virtuální server bývá občas pomalý, i když v něm nic náročného neběží \dopl.}
+
+\otazka{Je KVM v Linuxu hypervizor typu 1, nebo typu 2?}{Obvykle se řadí k \pojem{typu 1}, ale \pojem{hranice není ostrá} \zdroj{W337}{}. KVM je součást jádra Linuxu. Když se zapne, stane se hypervizorem celé jádro, a to běží přímo na hardwaru.
+
+Vypadá ale jako typ 2, protože ten samý Linux dál normálně funguje a dají se v něm spouštět programy.
+
+Pomůže otázka, \pojem{co je mezi hypervizorem a hardwarem} \dopl. U KVM a Hyper-V nic, u VirtualBoxu celý hostitelský systém, který o hypervizoru nemusí nic vědět. Podle toho zařadíš i program, který neznáš.}
+
+\section{Kontejnery a jiné způsoby, jak spustit cizí program}\label{sec:14-dopl2}
+
+\otazka{Proč se kontejner neopravuje, ale zahodí a spustí znovu?}{Protože se dá kdykoli \pojem{vyrobit znovu ze stejné předlohy} a nic cenného v něm nezůstává. Rozlišuj tři věci \zdroj{W353}{}:
+\begin{itemize}
+  \item \pojem{Obraz} (image) je neměnná předloha: aplikace, její knihovny a nastavení.
+  \item \pojem{Kontejner} je spuštěný obraz. Co zapíše, jde do jeho vlastní tenké vrstvy, a ta se smaže s ním.
+  \item \pojem{Svazek} (volume) je úložiště mimo kontejner. Tam patří data, která mají přežít, třeba databáze.
+\end{itemize}
+Aktualizace proto znamená připravit nový obraz a spustit z něj nový kontejner nad stejnými daty. Když se nepovede, spustí se zase ten starý \dopl.
+
+Obraz navíc řeší známé \enquote{u mě to funguje}. Aplikace si veze své knihovny s sebou, takže u vývojáře i na serveru běží ve stejném prostředí \zdroj{W353}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>={Stealth[length=2mm]},
+  v/.style={draw=black!55,minimum width=3.5cm,minimum height=0.62cm,inner sep=2pt,align=center}]
+  \node[v,fill=black!12,minimum height=1.3cm] (o) at (0,0) {obraz\\jen pro čtení};
+  \foreach \y/\n in {0.85/1,-0.85/2} {
+    \node[v] (k\n) at (5.4,\y) {kontejner \n};
+    \node[v,draw=akcent,fill=akcent!14] at (5.4,\y-0.62) {vlastní vrstva, smaže se};}
+  \node[v,fill=black!12,minimum height=1.3cm] (s) at (11,0) {svazek s daty\\zůstane};
+  \draw[->] (o) -- (k1.west); \draw[->] (o) -- (k2.west);
+  \draw[<->] (k1.east) -- (s); \draw[<->] (k2.east) -- (s);
+\end{tikzpicture}
+\caption{Z jednoho obrazu běží víc kontejnerů. Data, která mají přežít, leží mimo ně. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak může Docker ve Windows spouštět linuxové kontejnery, když kontejner nemá vlastní jádro?}{Na pozadí si spustí \pojem{malý virtuální počítač s Linuxem} a kontejnery běží v něm \zdroj{W353}{}. Jádro, které potřebují, tedy půjčuje tenhle Linux, ne Windows.
+
+Z toho plyne pár věcí, na které v praxi narazíš \dopl:
+\begin{itemize}
+  \item v Setupu musí být zapnutá podpora virtualizace, jinak Docker nenaběhne;
+  \item ubere paměť jako každý virtuální počítač;
+  \item na linuxovém serveru tahle mezivrstva odpadá, proto se kontejnery provozují hlavně tam.
+\end{itemize}}
+
+\otazka{V čem se liší kontejner v Proxmoxu od kontejneru v Dockeru?}{V tom, \pojem{co všechno je uvnitř}. Oba sdílejí jádro hostitele, ale používají se jinak:
+\begin{itemize}
+  \item \pojem{Systémový kontejner} (Proxmox) se tváří jako celý malý server. Má uživatele, služby i vlastní adresu, přihlásíš se do něj a spravuješ ho ručně \zdroj{W347}{}. Ve cvičení v něm běží WordPress i s databází \zdrojo{P26}{cvičení 10}\dopl.
+  \item \pojem{Aplikační kontejner} (Docker) obsahuje jednu část aplikace. Web a databáze jsou dva kontejnery, každý se spouští a vyměňuje zvlášť \zdroj{W353}{}.
+\end{itemize}
+První nahrazuje malý virtuální počítač, druhý je způsob, jak zabalit a rozvézt program \dopl.}
+
+\otazka{Jak může Wine spouštět v Linuxu programy pro Windows, když nic neemuluje?}{Protože programy pro Windows i pro Linux používají na stejném počítači \pojem{stejné instrukce procesoru}, takže ty se překládat nemusí. Liší se jen to, jak program žádá systém o služby, třeba o otevření souboru. Wine tyhle žádosti přijme a splní je pomocí Linuxu \zdroj{W356}{}. Říká se tomu vrstva kompatibility.
+
+Porovnej tři cesty ke stejnému cíli \dopl:
+\begin{itemize}
+  \item \pojem{Virtuální počítač}: uvnitř běží skutečné Windows. Funguje skoro všechno, ale potřebuješ licenci a hodně paměti.
+  \item \pojem{Wine}: Windows nejsou potřeba a program je rychlý. Selže ale, když použije službu, kterou Wine neumí.
+  \item \pojem{Emulátor}: napodobí i procesor, takže zvládne cizí architekturu, ale pomalu.
+\end{itemize}}
+
+\otazka{Proč stejný program v Javě běží ve Windows i v Linuxu?}{Protože není přeložený pro skutečný procesor, ale pro \pojem{vymyšlený počítač}. Jmenuje se Java Virtual Machine (JVM), má vlastní instrukce a na konkrétním hardwaru ani systému nezávisí \zdroj{W779}{}. Každý systém má svou verzi JVM, která tyhle instrukce převádí na instrukce skutečného procesoru.
+
+Slovo virtuální tu znamená něco jiného než u VirtualBoxu. Virtuální počítač předstírá \pojem{celý hardware pro operační systém}, JVM jen \pojem{prostředí pro jeden program}. Přenositelnost něco stojí: na počítači musí být JVM a převod za běhu ubírá výkon \dopl.}
+
+\section{Provoz a bezpečnost virtuálních serverů}\label{sec:14-dopl3}
+
+\otazka{Jak se dá běžící virtuální počítač přesunout na jiný server, aniž by si toho uživatelé všimli?}{Říká se tomu \pojem{živá migrace}. Paměť se kopíruje za běhu a počítač se zastaví až na úplný konec \zdroj{W347}{}:
+\begin{enumerate}
+  \item Na cílovém serveru se připraví stejný, zatím zastavený virtuální počítač.
+  \item Zkopíruje se obsah paměti. Původní počítač mezitím pracuje, takže se část paměti změní.
+  \item Kopírují se jen změny, a to opakovaně, dokud jich nezbude málo.
+  \item Původní se na zlomek sekundy zastaví, přenese se zbytek a pokračuje ten nový.
+\end{enumerate}
+Díky tomu se dá server opravit nebo aktualizovat v pracovní době. Nejde to, když má virtuální počítač přidělenou skutečnou kartu, protože tu po síti nepošleš. Potíže jsou i mezi procesory různých výrobců: programu by se za běhu změnily instrukce, které má k dispozici.}
+
+\otazka{Server v clusteru náhle selže. Proč nepomůže živá migrace a co cluster udělá?}{Protože živá migrace kopíruje paměť \pojem{z běžícího serveru}, a ten už neběží. Cluster proto virtuální počítače \pojem{spustí znovu} na jiném serveru \zdroj{W347}{}. Říká se tomu \pojem{vysoká dostupnost}, zkratka HA. Krátký výpadek nastane a neuložená data se ztratí, ale nikdo nemusí nic dělat ručně.
+
+Funguje to jen tehdy, když jsou disky virtuálních počítačů na společném úložišti nebo se průběžně kopírují \dopl.
+
+Zajímavé je, že cluster nejdřív ověří, že je ten starý server \pojem{opravdu vypnutý} \zdroj{W347}{}. Mohl totiž jen ztratit síť a dál pracovat. Stejný virtuální počítač by pak běžel dvakrát, obě kopie by zapisovaly na jeden disk a data by zničily.}
+
+\otazka{Proč nestačí zkopírovat soubor disku, když virtuální počítač běží?}{Protože se soubor \pojem{během kopírování mění} a část dat je teprve v paměti. Záloha pak vypadá jako počítač po výpadku proudu: naběhne, ale databáze může být poškozená \dopl.
+
+Řešení se liší tím, co obětuješ \zdroj{W347}{}:
+\begin{itemize}
+  \item \pojem{Vypnout}, zkopírovat a zapnout. Nejspolehlivější, ale služba chvíli stojí.
+  \item \pojem{Zálohovat za běhu} s pomocí agenta. To je malý program uvnitř, který na chvíli zastaví zápisy a nechá uložit rozpracovaná data.
+\end{itemize}
+Totéž rozlišuje Hyper-V. \pojem{Standardní} kontrolní bod uloží i paměť, takže se vrátíš k rozdělaným programům. \pojem{Produkční} uloží jen disk, ale s dopsanými daty, a proto je výchozí \zdroj{W349}{}.}
+
+\otazka{Proč si nenechávat snapshoty měsíce?}{Protože \pojem{zpomalují a zabírají místo}. Od vytvoření snapshotu jdou všechny změny do dalšího souboru, který jen roste. Když je snapshotů v řadě víc, musí se při čtení hledat postupně ve všech, a proto se doporučuje řetězec držet krátký \zdroj{W781}{}.
+
+Další rizika v praxi \dopl:
+\begin{itemize}
+  \item místo na hostiteli dojde nečekaně a zastaví se všechny virtuální počítače, které na něm leží;
+  \item mazání starého snapshotu sloučí měsíce změn a trvá dlouho;
+  \item návrat o měsíc zpět stejně nikdo nechce, přišel by o všechna data od té doby.
+\end{itemize}
+Snapshot patří před změnu. Když se změna osvědčí, za pár dní ho smaž.}
+
+\otazka{Může se vir dostat z virtuálního počítače na hostitele?}{Výjimečně ano, \pojem{chybou v hypervizoru}. Říká se tomu únik z virtuálního počítače, anglicky \emph{VM escape} \zdroj{W360}{}. Chyby bývají v napodobených zařízeních, třeba v grafické kartě nebo ve sdílených složkách. Právě tam totiž hypervizor zpracovává data, která mu posílá hostovaný systém.
+
+Obrana z toho přímo plyne \dopl: hypervizor aktualizovat a nepotřebná virtuální zařízení odebrat.
+
+Opačný směr je horší. Kdo ovládne \pojem{hostitele}, má v ruce disky i paměť všech virtuálních počítačů na něm. Proto se na něj přihlašuje jen správce a nic dalšího se na něm nespouští \dopl.}
+
+\otazka{Podezřelý soubor ve virtuálním počítači nic neudělal. Je tedy neškodný?}{\pojem{Jisté to není.} Část škodlivých programů si nejdřív ověří, jestli neběží ve virtuálním počítači, a pokud ano, chová se nenápadně \zdroj{W782}{}. Antivirové firmy totiž viry zkoumají právě tam.
+
+Pozná se snadno: podle názvů virtuálních zařízení, nainstalovaných doplňků nebo začátku adresy MAC \dopl. Jiný program jen vyčkává a škodit začne až po delší době.
+
+Pro běžný systém to nevadí. Při plné virtualizaci to, že je virtuální, vědět nepotřebuje, ale nikdo mu to netají \dopl.}
+
+\section{Virtuální hardware v praxi}\label{sec:14-dopl4}
+
+\otazka{Proč se do virtuálního počítače instalují zvláštní ovladače disku a sítě?}{Protože napodobovat skutečnou kartu je \pojem{zbytečná práce}. Hypervizor musí programem předvádět chování obvodů, které nikde nejsou. Jednodušší je domluvit se přímo: zařízení se vymyslí tak, aby se dobře obsluhovalo programem \zdroj{W347}{}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLl@{}}
+\toprule
+\textbf{zařízení} & \textbf{co systém vidí} & \textbf{ovladač} & \textbf{rychlost} \\
+\midrule
+emulované & běžnou kartu, kterou zná & už ho má, funguje hned & nejnižší \\
+paravirtualizované (virtio) & zařízení vymyšlené pro virtualizaci & zvláštní, někdy se musí dodat & vysoká \\
+přímo přidělené & opravdovou kartu & od výrobce karty & téměř plná \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tím se vysvětluje častá závada: instalátor Windows v Proxmoxu \pojem{nevidí žádný disk}. Linux ovladače virtio obsahuje, Windows ne, a proto je při instalaci musíš přidat z dalšího ISO \dopl.}
+
+\otazka{Jak dostane virtuální počítač skutečnou grafickou kartu a co to stojí?}{\pojem{Přímým přidělením}, anglicky \emph{passthrough}. Hostitel se karty vzdá a dostane ji jediný virtuální počítač. Hodí se pro hry, střih videa nebo výpočty na grafické kartě.
+
+Potíž je v tom, že karta zapisuje do paměti sama, bez procesoru (DMA, viz otázka~2). Bez dohledu by mohla přepsat paměť cizího virtuálního počítače. Proto je potřeba další podpora v hardwaru, která adresy z karty převádí a hlídá \zdroj{W338}{}. V Setupu se zapíná zvlášť a jmenuje se \pojem{VT-d} nebo IOMMU. Neplést s VT-x, to je podpora pro procesor \dopl.
+
+Cena: kartu nemůže použít nikdo další a virtuální počítač se nedá za běhu přesunout jinam \zdroj{W347}{}. Ztrácí se tím dvě hlavní výhody virtualizace, sdílení a nezávislost na hardwaru.}
+
+\otazka{Ve virtuálním počítači jsi smazal velké soubory, ale dynamický disk na hostiteli se nezmenšil. Proč?}{Protože \pojem{hostitel o mazání neví}. Systém uvnitř jen označí místo za volné a obsah nechá ležet. Hypervizor soubory nevidí, vidí jen bloky, do kterých se někdy zapsalo, a ty si drží dál \dopl.
+
+Zmenšit se dá dvěma způsoby \zdroj{W370}{}:
+\begin{itemize}
+  \item Volné místo se uvnitř přepíše nulami, počítač se vypne a hostitel disk \pojem{zhutní}: bloky plné nul vynechá.
+  \item Disku se povolí \pojem{TRIM}, stejný příkaz jako u SSD (viz otázka~3). Systém pak sám oznamuje, co už nepotřebuje, a soubor se zmenšuje průběžně.
+\end{itemize}}
+
+\otazka{Instalace Windows 11 ve virtuálním počítači hlásí nesplněné požadavky, i když je hostitel splňuje. Co s tím?}{Instalátor vidí jen \pojem{virtuální hardware}, a tomu nejspíš chybí Secure Boot nebo čip TPM \zdroj{W783}{}. V nastavení virtuálního počítače proto zvol firmware UEFI, zapni Secure Boot a přidej virtuální TPM. Ten napodobuje program, takže nezáleží na tom, jaký čip má hostitel. Jen procesor si virtuální počítač půjčuje od hostitele, a ten proto vyhovovat musí \zdroj{W783}{}.
+
+V Hyper-V se to rozhoduje už při vytváření: \pojem{generace 2} má UEFI, generace 1 starý BIOS. Později se generace změnit nedá \zdroj{W351}{}, takže počítač musíš založit znovu.}
+
+\otazka{VirtualBox je najednou velmi pomalý nebo počítač vůbec nespustí. Čím to může být?}{Nejspíš ve Windows běží \pojem{ještě druhý hypervizor}, Hyper-V. Podporu v procesoru drží ten, kdo se spustil první, a to je Hyper-V, protože startuje s počítačem. VirtualBox se pak musí obejít bez ní nebo pracovat přes něj \zdroj{W780}{}\zdroj{W371}{}.
+
+Záludné je, že sis Hyper-V nemusel zapnout. Zapíná ho i ochrana Windows zvaná \pojem{Integrita paměti} \zdroj{W780}{} a potřebuje ho také Docker nebo Linux ve Windows (WSL) \dopl.
+
+Řešení: buď používat jen Hyper-V, nebo ho vypnout. Tím se ale vypne i ta ochrana, takže je to výměna bezpečnosti za rychlost.}
+
+\otazka{Jaký je rozdíl mezi uložením stavu, signálem k vypnutí a vypnutím virtuálního počítače?}{Každá volba dělá s pamětí něco jiného \zdroj{W341}{}:
+\begin{itemize}
+  \item \pojem{Uložit stav}: obsah paměti se zapíše na disk a příště se pokračuje, kde jsi skončil. Je to obdoba hibernace.
+  \item \pojem{Poslat signál k vypnutí}: jako stisknutí tlačítka na skříni. Systém se řádně ukončí.
+  \item \pojem{Vypnout}: jako vytažení ze zásuvky. Co bylo jen v paměti, je pryč.
+\end{itemize}
+Uložený stav se hodí na přestávku, ne před kopírováním nebo změnou nastavení. Systém v něm má rozdělanou práci a počítá se stejným hardwarem, takže před takovým zásahem ho řádně vypni \dopl.}
+
+\section{Virtualizace a cloud}\label{sec:14-dopl5}
+
+\otazka{Je cloud totéž co virtualizace?}{\pojem{Ne.} Virtualizace je technika, cloud je \pojem{služba}, která na ní stojí. Navíc má \zdroj{W777}{}:
+\begin{itemize}
+  \item \pojem{samoobsluhu}: server si zákazník vytvoří sám, bez telefonování správci;
+  \item \pojem{společné prostředky} pro mnoho zákazníků, kteří o sobě nevědí;
+  \item \pojem{pružnost}: výkon jde rychle přidat i ubrat;
+  \item \pojem{měření}: platí se podle spotřeby.
+\end{itemize}
+Školní Proxmox je proto virtualizace, ale cloud ne. Opačně to neplatí: bez virtualizace by cloud šel těžko. Cizí zákazníky na jednom stroji je potřeba oddělit a nový server musí vzniknout během chvilky jako soubor, ne dodávkou hardwaru \dopl.}
+
+\otazka{Co si v cloudu pronajímáš u IaaS, PaaS a SaaS?}{Liší se tím, \pojem{kde končí práce poskytovatele a začíná tvoje} \zdroj{W778}{}\zdroj{W777}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+ & \textbf{co dostaneš} & \textbf{o co se staráš} & \textbf{příklad} \\
+\midrule
+\textbf{IaaS} (infrastruktura) & virtuální počítač, disk, síť & systém, aktualizace, aplikace & pronajatý virtuální server \\
+\textbf{PaaS} (platforma) & připravené prostředí pro program & jen vlastní aplikace & nahraješ kód webu a on běží \\
+\textbf{SaaS} (software) & hotový program v prohlížeči & jen účty a svá data & e-mail, kancelář na webu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Čím víc přenecháš, tím méně máš práce, ale tím méně si můžeš nastavit \dopl.
+
+Častý omyl je, že se v cloudu nemusíš starat o bezpečnost. Za \pojem{data, účty a nastavení} odpovídáš ve všech třech případech ty \zdroj{W778}{}. Slabé heslo za tebe poskytovatel nevyřeší.}
+
+\otazka{Kdy se vyplatí cloud a kdy vlastní server?}{Cloud, když se \pojem{potřeba výkonu mění nebo ji předem neznáš}. Vlastní server musíš koupit podle nejvytíženějšího dne, a zbytek roku většina výkonu leží ladem. V cloudu výkon přidáš jen na tu dobu a pak ho zase vrátíš \zdroj{W777}{}. Příklad: e-shop před Vánoci.
+
+\pojem{Vlastní server} bývá výhodnější při stálé zátěži, která běží roky beze změny. Pronájem platíš pořád, za vlastní server po koupi už jen elektřinu a správu \dopl.
+
+Kromě ceny rozhoduje i tohle \dopl:
+\begin{itemize}
+  \item bez internetu se ke cloudu nedostaneš, zato odpadá starost o hardware, napájení a chlazení;
+  \item data leží u někoho cizího a přechod k jinému poskytovateli bývá pracný;
+  \item zálohovat musíš i v cloudu, omylem smazaný soubor zmizí i tam.
+\end{itemize}
+Často se obojí kombinuje: citlivá data ve firmě, veřejný web v cloudu.}

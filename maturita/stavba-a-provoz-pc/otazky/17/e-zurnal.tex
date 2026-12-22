@@ -1,0 +1,82 @@
+% Podotázka e: FS žurnálového typu, vlastnosti, princip
+\section{Žurnálovací souborové systémy}\label{sec:17-zurnal}
+
+\otazka{Proč nejde soubor zapsat jedním krokem?}{Protože se mění \pojem{několik různých míst na disku}. Zápis dat a metadat proto probíhá v několika krocích \zdroj{P10}{32}. Při uložení nového souboru je potřeba:
+\begin{enumerate}
+  \item označit volné clustery jako obsazené;
+  \item zapsat do nich data;
+  \item zapsat metadata a jméno do adresáře.
+\end{enumerate}
+Disk to neumí udělat všechno v jednom okamžiku. Když mezi kroky vypadne proud, část změn chybí. Jiné pořadí nepomůže, vznikne jen jiná chyba \dopl.}
+
+\otazka{Co je nekonzistentní stav souborového systému?}{Stav, kdy si \pojem{data a metadata neodpovídají}. Vznikne, když během zápisu dojde k havárii, například k výpadku proudu nebo k chybě hardwaru či softwaru \zdroj{P10}{32}.
+
+Příklady: cluster je označený jako obsazený, ale nepatří žádnému souboru, takže místo zmizelo. Nebo dva soubory ukazují na stejný cluster a navzájem si přepisují data \zdroj{L24}{121}.}
+
+\otazka{Co se dělá po havárii, když souborový systém žurnál nemá?}{Musí se \pojem{zkontrolovat celý souborový systém} a všechny vazby mezi daty a metadaty. Je to časově velmi náročné a může se při tom ztratit část zapsaných informací \zdroj{P10}{34}.
+
+Linux a Windows kontrolu spustí samy při startu, v DOSu se spouštěla ručně \zdroj{P10}{33}. Ve Windows ji dělá program \texttt{chkdsk}, v Linuxu \texttt{fsck} \dopl.}
+
+\otazka{Co je žurnálování?}{Technika, při které si souborový systém vede \pojem{chronologický záznam prováděných operací}. Podle něj se po výpadku nekonzistence opraví „návratem do předchozího zaznamenaného stavu za pomoci záznamů z žurnálu“ \zdroj{P10}{35}.
+
+Pomůcka: žurnál je jako lístek, na který si před prací napíšeš, co se chystáš přestavět. Když tě někdo vyruší, podle lístku poznáš, kde pokračovat, a nemusíš prohledávat celý byt.}
+
+\otazka{Jaké jsou čtyři kroky žurnálování?}{Zkráceně: \pojem{zapiš záměr, proveď, potvrď, zruš záznam}. Přesně podle prezentace \zdroj{P10}{36}:
+\begin{enumerate}
+  \item Do žurnálu je zapsáno, co a kde se bude měnit.
+  \item Je provedena vlastní série změn.
+  \item Do žurnálu je zapsáno, že operace byla úspěšně dokončena.
+  \item Záznam v žurnálu je zrušen.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, box/.style={draw=akcent, thick, align=center, minimum width=3.2cm, minimum height=1cm}]
+  \foreach \i/\t in {0/{1. záměr\\do žurnálu},1/{2. změny\\na disku},2/{3. potvrzení\\do žurnálu},3/{4. zrušení\\záznamu}}
+    \node[box] (k\i) at (\i*4,0) {\t};
+  \foreach \a/\b in {k0/k1,k1/k2,k2/k3} \draw[-{Stealth}, akcent, thick] (\a) -- (\b);
+  \node[align=center] at (0,-1.25) {výpadek zde:\\neúplný záznam\\se ignoruje};
+  \node[align=center] at (4,-1.25) {výpadek zde:\\operace se dokončí\\nebo vrátí};
+  \node[align=center] at (8,-1.25) {výpadek zde:\\operace se dokončí\\nebo vrátí};
+  \node[align=center] at (12,-1.25) {výpadek zde:\\vše je hotové,\\záznam se zruší};
+\end{tikzpicture}
+\caption{V každém okamžiku je po restartu jasné, co udělat. Bez žurnálu by výpadek při kroku 2 znamenal kontrolu celého disku. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co se stane, když vypadne proud uprostřed operace?}{Po restartu se podle žurnálu souborový systém uvede do konzistentního stavu jedním ze dvou způsobů \zdroj{P10}{37}:
+\begin{itemize}
+  \item \pojem{návratem zpět} do stavu před začátkem transakce;
+  \item \pojem{dokončením} přerušené operace.
+\end{itemize}
+\pojem{Transakce} je skupina změn, která platí celá, nebo vůbec. Polovičatý výsledek tak nikdy nezůstane.}
+
+\otazka{Proč je obnova ze žurnálu tak rychlá?}{Protože se \pojem{prochází jen žurnál, ne celý disk}. Je v něm přesně napsáno, na kterých místech se zrovna pracovalo, a ostatní místa zůstala beze změny.
+
+Doba obnovy proto nezávisí na velikosti disku, ale jen na počtu nedokončených operací \dopl.}
+
+\otazka{Proč se do žurnálu musí zapsat dřív než na disk?}{Protože \pojem{záznam musí existovat v okamžiku, kdy se něco pokazí}. Kdyby se nejdřív měnil disk a až potom psal žurnál, výpadek mezi tím by zanechal nedokončenou změnu, o které nikdo neví \dopl.}
+
+\otazka{Zapisuje se do žurnálu i obsah souborů?}{\pojem{Obvykle ne, jen metadata.} Tak to dělá NTFS \zdroj{W446}{} i ext3 ve výchozím nastavení \zdroj{W459}{}. Kdyby šel do žurnálu i obsah, zapisovaly by se všechny soubory dvakrát, jednou do žurnálu a jednou na své místo, a práce by se zpomalila. Ext3 to umí zapnout, je to nejbezpečnější, ale zpravidla nejpomalejší volba.
+
+Důsledek: po výpadku bude v pořádku \pojem{struktura} souborového systému, ale poslední změny v právě ukládaném souboru se ztratit mohou.}
+
+\otazka{Které souborové systémy žurnál mají a které ne?}{\begin{itemize}
+  \item \pojem{Mají}: NTFS, HFS+, ext3, ext4, XFS, ReiserFS \zdroj{P10}{37}.
+  \item \pojem{Nemají}: FAT12, FAT16, FAT32, exFAT \zdroj{W446}{} a ext2 \zdrojo{W19}{ot.~17, s.~3}.
+\end{itemize}
+Proto se flash disk s FAT32 nemá vytahovat během zápisu: žádný záznam, podle kterého by se opravil, na něm není.}
+
+\otazka{Jaké výhody a nevýhody žurnál má?}{\pojem{Výhody}: po výpadku rychlá oprava, konzistentní struktura a rychlejší start systému.
+
+\pojem{Nevýhody}:
+\begin{itemize}
+  \item zápis navíc, část informací se píše dvakrát;
+  \item žurnál zabírá místo na disku;
+  \item na flash discích znamenají zápisy navíc vyšší opotřebení \dopl.
+\end{itemize}
+Čtení žurnál nezpomaluje, protože při něm se nic nemění.}
+
+\otazka{Nahradí žurnál zálohu nebo UPS?}{\pojem{Ne.} Žurnál řeší jen to, aby struktura souborového systému po výpadku dávala smysl.
+\begin{itemize}
+  \item Smazaný nebo zašifrovaný soubor nevrátí a vadný disk nenahradí. To umí jen záloha (viz otázka~12).
+  \item Neuložený dokument v paměti nezachrání. Proti tomu pomáhá záložní zdroj UPS, který dá čas práci uložit \dopl.
+\end{itemize}}

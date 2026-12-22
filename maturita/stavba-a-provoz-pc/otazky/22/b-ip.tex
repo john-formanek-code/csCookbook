@@ -1,0 +1,290 @@
+% Podotázka b: IP adresy (IPv4, maska, třídy, vyhrazené adresy, podsítě, DHCP, ARP, NAT, IPv6)
+\section{IP adresy}\label{sec:22-ip}
+
+\otazka{Co je IP adresa a k čemu slouží?}{\pojem{Adresa síťového rozhraní na síťové vrstvě.} „Je důležitá pro rozlišení, zda jsou data určená pro zařízení v naší síti nebo v jiné.“ \zdroj{P25}{82}
+
+Zkratka IP je Internet Protocol, protokol pro komunikaci mezi sítěmi. Internet tu znamená inter-net, tedy mezi-síť, podobně jako mezi-národní \zdroj{P25}{98}. Díky IP adrese směrovače najdou cestu k cílové síti. Dnes se používají verze 4 a 6 \zdroj{P25}{82}.}
+
+\otazka{Jak dlouhá je adresa IPv4, jak se zapisuje a kolik jich je?}{\pojem{32 bitů, desítkově po osmi bitech, oddělovačem je tečka}, například 192.168.218.33 \zdroj{P25}{82}. Každé ze čtyř čísel je jeden bajt, a proto může mít hodnotu jen 0 až 255. Adresa 192.168.300.1 tedy neexistuje.
+
+Z 32 bitů vychází \(2^{32}\), \pojem{asi 4 miliardy adres} \zdroj{P25}{98}. To je méně než jedna na každého člověka na Zemi, a proto IPv4 přestala stačit.}
+
+\otazka{Co je NetID a co HostID?}{Dvě části IP adresy \zdroj{P25}{82}:
+\begin{itemize}
+  \item \pojem{NetID} určuje síť, všechna rozhraní ve stejné síti ho mají stejné;
+  \item \pojem{HostID} určuje konkrétní rozhraní, je to jeho pořadové číslo v síti.
+\end{itemize}
+Podobá se to telefonnímu číslu s předvolbou a číslem stanice \zdrojo{W19}{ot.~22, s.~1}. Směrovače se dívají jen na NetID, na HostID záleží až v cílové síti.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \draw[fill=akcent!12,draw=akcent] (0,0) rectangle (7.8,0.6);
+  \draw[draw=akcent] (7.8,0) rectangle (10.4,0.6);
+  \draw[fill=black!10,draw=black!50] (0,-0.9) rectangle (7.8,-0.3);
+  \draw[draw=black!50] (7.8,-0.9) rectangle (10.4,-0.3);
+  \node at (3.9,0.3) {\texttt{11000000.10101000.11011010}};
+  \node at (9.1,0.3) {\texttt{00100001}};
+  \node at (3.9,-0.6) {\texttt{11111111.11111111.11111111}};
+  \node at (9.1,-0.6) {\texttt{00000000}};
+  \node[right] at (10.5,0.3) {192.168.218.33};
+  \node[right] at (10.5,-0.6) {255.255.255.0 = /24};
+  \node[left] at (-0.1,0.3) {adresa}; \node[left] at (-0.1,-0.6) {maska};
+  \node[akcent] at (3.9,0.95) {NetID, 24 bitů: 192.168.218};
+  \node[akcent] at (9.1,0.95) {HostID, 8 bitů: 33};
+\end{tikzpicture}
+\caption{Jedničky v masce vymezují NetID, nuly HostID. Příklad vyučujícího. \textcolor{citace}{\zdroj{P25}{82}}}
+\end{figure}
+
+\otazka{K čemu je síťová maska?}{\pojem{Určuje, kolik bitů adresy patří do NetID.} Kde má maska jedničku, tam je NetID, kde nulu, tam HostID \zdroj{P25}{82}.
+
+Bez masky by z adresy 10.1.2.3 nešlo poznat, zda je síť 10, 10.1 nebo 10.1.2. Proto se při nastavování vždy zadává adresa i maska \zdroj{P25}{82}.}
+
+\otazka{Jak poznáš, že je maska neplatná?}{Platná maska má dvojkově \pojem{zleva souvislé jedničky a za nimi jen nuly} \zdroj{L8}{37}. NetID je totiž vždy začátek adresy, ne náhodně vybrané bity.
+
+Školní test se ptal na neplatné masky /33, 255.255.255.64 a 255.255.242.0 \zdrojo{W19}{testy POS, s.~8}. Číslo 64 je 01000000, takže jednička následuje až po nule, a u 242 = 11110010 je to stejné. A /33 nejde, protože adresa má jen 32 bitů.}
+
+\otazka{Co je prefixová neboli CIDR notace?}{\pojem{Zkrácený zápis masky}: lomítko a počet jedniček. Maska 255.255.255.0 má 24 jedniček, a proto se píše /24 \zdroj{P25}{85--86}. Celý zápis je například 192.168.245.10/26.
+
+CIDR je zkratka Classless Inter-Domain Routing, beztřídní směrování \zdroj{P25}{86}. Bez prefixu nebo masky by u adresy nebylo poznat, kde končí číslo sítě.}
+
+\otazka{Co je IP adresa sítě?}{\pojem{Úplně první adresa v síti}, má v HostID samé nuly. Označuje celou síť, například jedním záznamem ve směrovací tabulce \zdroj{P25}{82}.
+
+Zavedla se proto, že porovnávat různě dlouhá NetID by bylo složité. Adresa sítě má vždy 32 bitů \zdroj{P25}{82}. Pro 192.168.218.33/24 je to 192.168.218.0.}
+
+\otazka{Co je broadcastová adresa a jaké má dva druhy?}{Adresa \pojem{pro všechna rozhraní v síti}:
+\begin{itemize}
+  \item \pojem{directed broadcast}: poslední adresa sítě, v HostID má samé jedničky, například 192.168.218.255 pro síť 192.168.218.0/24 \zdroj{P25}{83--84};
+  \item \pojem{limited (global) broadcast}: vždy 255.255.255.255 \zdroj{P25}{87}. Použije ho počítač, který svou síť ještě nezná, třeba když hledá DHCP server \zdroj{L8}{42}.
+\end{itemize}
+Směrovače broadcast standardně nešíří dál \zdroj{P25}{100}, takže zůstane v jedné síti.}
+
+\otazka{Proč se od počtu adres odečítají dvě?}{Protože \pojem{první adresa patří síti a poslední je broadcast} a žádné rozhraní je dostat nemůže. Z 256 adres jich tedy zbude 254 \zdroj{P25}{84, 98--99}.}
+
+\otazka{Proč se u návrhu podsítě počítá ještě s jednou adresou navíc?}{Kvůli \pojem{rozhraní směrovače}. Pokud má síť komunikovat s jinými, potřebuje výchozí bránu a ta musí mít adresu z té samé sítě \zdroj{P25}{38, 88}. Pro 30 notebooků je proto potřeba 31 adres, a to už se do sítě /27 s 30 použitelnými adresami nevejde.}
+
+\otazka{Co je výchozí brána?}{\pojem{Adresa směrovače v místní síti}, přes který vede cesta do ostatních sítí. Směrovač má nejméně dvě rozhraní, každé s adresou ze své sítě \zdroj{P25}{38, 68}.
+
+V síti 192.168.218.0/24 je to například 192.168.218.1. Bez brány funguje komunikace jen uvnitř sítě. Proto se při pokusu ven objeví, že síť je nedosažitelná \zdroj{P25}{70}.}
+
+\otazka{Jak počítač pozná, jestli je příjemce v jeho síti?}{\pojem{Porovná adresy sítí.} Svou adresu i adresu příjemce logicky vynásobí svou maskou.
+\begin{itemize}
+  \item Výsledky jsou stejné: příjemce je v místní síti a data jdou přímo k němu.
+  \item Výsledky se liší: data jdou na výchozí bránu \zdroj{L8}{39--40}.
+\end{itemize}
+Masku příjemce počítač nezná, počítá jen se svou. Proto špatně nastavená maska způsobí, že část sítě vidí a část ne.}
+
+\otazka{Jaké jsou třídy IPv4 adres?}{Pět tříd podle \pojem{nejvýznamnějších bitů} adresy \zdroj{P25}{85}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llllL@{}}
+\toprule
+\textbf{třída} & \textbf{první bity} & \textbf{první číslo} & \textbf{maska} & \textbf{účel} \\
+\midrule
+A & 0 & 0--127 & 255.0.0.0 = /8 & unicast, málo obrovských sítí \\
+B & 10 & 128--191 & 255.255.0.0 = /16 & unicast, střední sítě \\
+C & 110 & 192--223 & 255.255.255.0 = /24 & unicast, mnoho malých sítí \\
+D & 1110 & 224--239 & -- & multicast \\
+E & 1111 & 240--255 & -- & vyhrazeno pro budoucí použití \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Hranice plynou z bitů: když první bajt začíná nulou, je nejvýš 01111111 = 127, a od 10000000 = 128 začíná třída B. Masku nebylo nutné zadávat, určila ji třída \zdroj{P25}{85}.
+
+Velikost sítě si spočítáš z masky. Třída B má na HostID 16 bitů, tedy \(2^{16} - 2\) = 65\,534 použitelných adres \zdrojo{W19}{testy POS, s.~8}.}
+
+\otazka{Proč se od tříd přešlo k beztřídnímu adresování?}{S rozvojem Internetu přestalo být \pojem{přidělování podle tříd rozumné} \zdroj{P25}{85}, protože se plýtvalo adresami. Firma se 300 počítači se nevešla do třídy C a ve třídě B jí zůstalo přes 65 tisíc adres nevyužitých \zdroj{L33}{28--29}.
+
+\pojem{Beztřídní (classless)} přidělování dovolilo mít hranici mezi NetID a HostID na kterémkoli bitu. Cenou je, že se maska musí vždy uvádět \zdroj{P25}{85}.
+
+Stopy po třídách zůstaly: Windows po zadání adresy samy doplní defaultní masku \zdroj{P25}{12} a privátní rozsahy se podle tříd popisují \zdroj{P25}{87}.}
+
+\otazka{Které adresy IPv4 mají zvláštní význam?}{Nejběžnější podle vyučujícího \zdroj{P25}{87}, vysvětlení doplněná \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{adresa} & \textbf{název} & \textbf{co znamená} \\
+\midrule
+0.0.0.0 & nedefinovaná & rozhraní zatím žádnou adresu nemá \\
+127.0.0.1 & local loopback & počítač sám \\
+10.x, 172.16.x až 172.31.x, 192.168.x & privátní & vnitřní sítě, na internetu neplatí \\
+169.254.x.x & link local (APIPA) & počítač si ji dal sám, protože jinou nezískal \\
+100.64.0.0/10 & CGNAT & sítě poskytovatelů, kteří překládají adresy za zákazníky \\
+224.0.0.0 až 239.255.255.255 & multicast & skupina příjemců, dřívější třída D \\
+255.255.255.255 & limited broadcast & všichni v místní síti \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jaké jsou privátní adresy IPv4?}{Adresy pro vnitřní sítě, které se \pojem{na internetu nesměrují}. Každá třída má svůj rozsah \zdroj{P25}{87}, prefixy celých rozsahů \zdroj{L18}{1}:
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{rozsah} & \textbf{třída} & \textbf{maska jedné sítě} & \textbf{celý rozsah} \\
+\midrule
+10.0.0.0 až 10.255.255.255 & A & 255.0.0.0 & 10.0.0.0/8 \\
+172.16.0.0 až 172.31.255.255 & B & 255.255.0.0 & 172.16.0.0/12 \\
+192.168.0.0 až 192.168.255.255 & C & 255.255.255.0 & 192.168.0.0/16 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Masky a prefixy se neshodují schválně: v druhém rozsahu je šestnáct sítí třídy B a ve třetím 256 sítí třídy C. Pozor na druhý rozsah, 172.32.0.1 už je veřejná adresa.}
+
+\otazka{Jaký je rozdíl mezi veřejnou a privátní adresou?}{\pojem{Veřejná je jedinečná v celém internetu} \zdrojo{W19}{testy POS, s.~8}, privátní jen ve své síti. Privátní může použít kdokoli bez žádosti, proto má tisíce domácností stejnou síť 192.168.1.0/24 a nic se nestane.
+
+Veřejnou adresu přidělí poskytovatel připojení. Počítač s privátní adresou se na internet dostane přes NAT, překlad adres.}
+
+\otazka{Co je loopback?}{\pojem{Adresa, kterou počítač oslovuje sám sebe}, 127.0.0.1 \zdroj{P25}{87}, se jménem \texttt{localhost}. V IPv6 je to \texttt{::1} \zdrojo{W19}{testy POS, s.~8}. Data neopustí počítač, nejdou ani na síťovou kartu.
+
+Používá se k testování: \texttt{ping 127.0.0.1} ověří, že v počítači funguje samotné TCP/IP. Programátor si tak může vyzkoušet i vlastní webový server bez sítě \dopl.}
+
+\otazka{Co je subnetting a proč se dělá?}{\pojem{Rozdělení sítě na menší podsítě} \zdroj{P25}{88}. Část bitů HostID se přidá k NetID, takže se maska posune doprava \zdroj{L34}{33}. Důvody \dopl:
+\begin{itemize}
+  \item adresy se rozdělí podle potřeby a neplýtvá se;
+  \item oddělí se skupiny zařízení a provoz mezi nimi jde kontrolovat na směrovači;
+  \item broadcast zůstane jen v podsíti a neruší ostatní.
+\end{itemize}}
+
+\otazka{Co udělá se sítí každý bit přidaný do masky?}{\pojem{Zdvojnásobí počet podsítí a na polovinu zmenší jejich velikost.} Ze sítě /24 vznikne \zdroj{P25}{88}\zdroj{L8}{49}:
+
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{prefix} & \textbf{maska} & \textbf{podsítí} & \textbf{adres} & \textbf{použitelných} \\
+\midrule
+/24 & 255.255.255.0 & 1 & 256 & 254 \\
+/25 & 255.255.255.128 & 2 & 128 & 126 \\
+/26 & 255.255.255.192 & 4 & 64 & 62 \\
+/27 & 255.255.255.224 & 8 & 32 & 30 \\
+/28 & 255.255.255.240 & 16 & 16 & 14 \\
+/29 & 255.255.255.248 & 32 & 8 & 6 \\
+/30 & 255.255.255.252 & 64 & 4 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůcka: poslední číslo masky a počet adres dají dohromady vždy 256, například 192 + 64.}
+
+\otazka{Co je supernetting a k čemu je?}{\pojem{Sloučení sousedních sítí do jedné větší}, opak subnettingu. Maska se zkrátí, tedy hranice se posune doleva \zdroj{P25}{90}, \zdroj{L34}{34}.
+
+Například 192.168.0.0/24 a 192.168.1.0/24 dají 192.168.0.0/23 s 512 adresami \zdroj{P25}{90}. Směrovači pak na obě stačí jeden záznam, takže tabulky jsou menší a směrování efektivnější \zdroj{L34}{34}.}
+
+\otazka{Kdy jde sítě sloučit?}{Dvě sítě se smějí lišit \pojem{jen v jednom bitu}, čtyři jen ve dvou \zdroj{P25}{90}. Musí to být poslední bity NetID, tedy právě ty, které kratší maska uvolní pro HostID \dopl.
+
+Proto nejdou sloučit 192.168.1.0/24 a 192.168.2.0/24, i když jsou hned vedle sebe: 01 a 10 se liší ve dvou bitech \zdroj{P25}{90}. Nejdou ani 192.168.1.0/24 a 192.168.3.0/24. Liší se sice v jednom bitu, ale není to ten poslední a mezi nimi leží jiná síť.
+
+Rychlá kontrola: první ze dvou sítí musí mít sudé číslo, první ze čtyř dělitelné čtyřmi \dopl.}
+
+\otazka{Kdy adresu přidělí DHCP a kdy ji nastavíš ručně?}{\pojem{DHCP server} přidělí adresu automaticky, stačí zařízení připojit \zdroj{P25}{3}. Dostane IP adresu, masku, výchozí bránu a adresu DNS serveru \zdroj{L8}{42}. Adresa je jen \pojem{propůjčená na omezenou dobu} a příště může být jiná \zdroj{L33}{25--26}. Hodí se pro stanice a mobily, protože na nich není co nastavovat.
+
+\pojem{Ručně} se adresa zadává, když v síti DHCP server není nebo když má mít zařízení určitou adresu \zdroj{P25}{3}. To platí hlavně pro servery, tiskárny a směrovače: ostatní je musí najít pořád na stejném místě.}
+
+\otazka{Jak probíhá přidělení adresy přes DHCP?}{Ve \pojem{čtyřech krocích} \zdroj{L48}{}:
+\begin{enumerate}
+  \item \pojem{Discover}: klient broadcastem hledá server, protože nezná jeho adresu ani nemá svou;
+  \item \pojem{Offer}: server nabídne adresu;
+  \item \pojem{Request}: klient o ni požádá;
+  \item \pojem{Acknowledge}: server ji potvrdí.
+\end{enumerate}
+Klienta přitom server pozná podle jeho MAC adresy, protože IP adresu ještě nemá \zdroj{L8}{48}.}
+
+\otazka{Počítač má adresu 169.254.162.175. Co se stalo?}{\pojem{Nepodařilo se získat správnou adresu.} Adresy 169.254.x.x s maskou 255.255.0.0 jsou link-local. Windows si ji přidělí samy funkcí APIPA, automatická privátní IP adresa. Možné příčiny \zdroj{P25}{17}:
+\begin{itemize}
+  \item DHCP server v síti není nebo neodpovídá;
+  \item DHCP server nemá volnou adresu;
+  \item ručně zadaná adresa už v síti je, nastal konflikt.
+\end{itemize}
+Počítače s takovou adresou spolu v místní síti komunikují, ale do internetu se nedostanou.}
+
+\obr[0.36\textwidth]{22/apipa}{Adresa APIPA v podrobnostech připojení. Protokol DHCP je povolený, ale adresa je automaticky nakonfigurovaná a brána chybí.}{\zdroj{P25}{18}}
+
+\otazka{Jaké údaje zadáš při ručním nastavení a na co se každý použije?}{\begin{itemize}
+  \item \pojem{IP adresa}: kdo jsem.
+  \item \pojem{Maska}: jak velká je moje síť.
+  \item \pojem{Výchozí brána}: kudy do jiných sítí. V síti bez připojení ven se nevyplní.
+  \item \pojem{DNS server}: kdo mi přeloží jména na adresy. Alternativní server je doporučený, ale není podmínkou \zdroj{P25}{12, 68}.
+\end{itemize}}
+
+\obr[0.38\textwidth]{22/ipv4-nastaveni}{Ruční nastavení ve Windows. Brána 192.168.218.1 musí ležet ve stejné síti jako adresa 192.168.218.49.}{\zdroj{P25}{68}}
+
+\otazka{Co je ARP a proč je potřeba?}{\pojem{Address Resolution Protocol} zjišťuje MAC adresu k známé IP adrese v místní síti \zdroj{L18}{1}. Aplikace zná jen IP adresu, ale rámec potřebuje cílovou MAC adresu. Postup \zdroj{L8}{42}:
+\begin{enumerate}
+  \item počítač pošle broadcast: kdo má IP adresu 192.168.1.20?
+  \item dotaz dostanou všichni v síti, ale odpoví jen její majitel, a to svou MAC adresou;
+  \item počítač si dvojici uloží do ARP tabulky a příště se neptá.
+\end{enumerate}
+Když je cíl \pojem{v jiné síti}, hledá se MAC adresa výchozí brány. ARP dotaz se za směrovač nedostane a není to ani potřeba, protože stačí rámec doručit směrovači.}
+
+\otazka{Co vyčteš z této ARP tabulky?}{Tabulka ukazuje \pojem{dvojice IP a MAC adresy ze stejné sítě} \zdroj{P25}{65}:
+\begin{itemize}
+  \item 192.168.0.1 v síti je a odpovídá i na ping;
+  \item 192.168.0.35 v síti je také, na ping sice neodpovídá, ale na ARP ano. Ping může blokovat firewall;
+  \item 192.168.1.1 má místo adresy \emph{incomplete}, takže takové zařízení v síti není.
+\end{itemize}
+Ve Windows tabulku vypíše \texttt{arp -a} \dopl.}
+
+\obr[0.75\textwidth]{22/arp-tabulka}{Výpis \texttt{arp -n} v Linuxu. HWaddress je MAC adresa, Iface rozhraní, přes které je zařízení dostupné.}{\zdroj{P25}{65}}
+
+\otazka{Co je NAT a jak pozná, kterému počítači patří odpověď?}{\pojem{Network Address Translation}, překlad síťových adres. Směrovač přepisuje IP adresy v procházejících paketech, nejčastěji aby se více počítačů dostalo na internet \pojem{pod jednou veřejnou adresou} \zdrojo{W19}{ot.~22, s.~5}. Šetří tím adresy IPv4.
+
+Odpovědi rozliší podle \pojem{čísla portu}. Každému spojení dá jiný port a dvojici si zapíše do tabulky, například \dopl:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{uvnitř sítě} & \textbf{na internetu} & \textbf{server} \\
+\midrule
+192.168.1.10:51000 & 203.0.113.5:40001 & 198.51.100.7:443 \\
+192.168.1.11:51000 & 203.0.113.5:40002 & 198.51.100.7:443 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Odpověď na port 40002 tedy směrovač pošle počítači 192.168.1.11. Nevýhoda je, že \pojem{počítač za NATem nejde z internetu přímo oslovit} \zdroj{L33}{30}. Pro příchozí spojení v tabulce není záznam, takže směrovač neví, komu ho dát.}
+
+\otazka{Proč vznikla IPv6?}{Hlavně kvůli \pojem{nedostatku adres IPv4}. Adresa IPv6 má 128 bitů, tedy \(2^{128}\) adres, což je obrovská rezerva \zdroj{P25}{96}. Není jich jen čtyřikrát víc, i když je adresa čtyřikrát delší: každý přidaný bit počet zdvojnásobí.
+
+Velký prostor navíc umožňuje \pojem{hierarchické uspořádání}, které zjednodušuje směrování \zdroj{P25}{96}. Souvislý blok adres dostane celý poskytovatel a ostatním směrovačům na něj stačí jeden záznam \dopl.}
+
+\otazka{Jak se zapisuje adresa IPv6?}{\pojem{Osm skupin po čtyřech šestnáctkových číslicích} oddělených dvojtečkami, písmena malá. Jedna skupina má 16 bitů \zdroj{P25}{96}.
+
+Příklad: \texttt{fedc:ba98:7654:3210:fedc:ba98:7654:3210}
+
+Kontrola délky: 8 × 16 = 128 bitů. Šestnáctkový zápis je kratší než desítkový, jedna číslice nahradí čtyři bity.}
+
+\otazka{Jak se adresa IPv6 zkracuje?}{Dvěma způsoby \zdroj{P25}{96}:
+\begin{enumerate}
+  \item V každé skupině jdou vynechat \pojem{počáteční nuly}, místo \texttt{0123} stačí \texttt{123} a místo \texttt{0000} stačí \texttt{0}.
+  \item Několik nulových skupin za sebou jde nahradit \pojem{dvěma dvojtečkami}.
+\end{enumerate}
+Nula \pojem{na konci} skupiny se vynechat nesmí, vyšlo by jiné číslo: \texttt{321} znamená \texttt{0321}, ne \texttt{3210}.
+
+Příklad: \texttt{0123:0000:0000:0000:fedc:ba98:7654:3210} \(\rightarrow\) \texttt{123:0:0:0:fedc:ba98:7654:3210} \(\rightarrow\) \texttt{123::fedc:ba98:7654:3210}.}
+
+\otazka{Proč smí být v adrese IPv6 dvojice dvojteček jen jednou?}{Protože by \pojem{nešlo poznat, kolik nulových skupin kam patří} \zdroj{W21}{91}. Když je \texttt{::} jen jedno, dopočítá se: skupin musí být celkem osm.
+
+Zápis \texttt{123::4567::} by mohl znamenat více různých adres, a proto je chybný \zdroj{P25}{96}.}
+
+\otazka{Co je kanonický tvar adresy IPv6?}{\pojem{Jednoznačný tvar, ve kterém se mají adresy vypisovat}. Jedna adresa jde totiž zkrátit více způsoby a špatně by se hledala a porovnávala. Zadat ji lze jakkoli. Pravidla \zdroj{P25}{96--97}:
+\begin{itemize}
+  \item číslice a až f se píší malými písmeny;
+  \item počáteční nuly se musí vynechat;
+  \item \texttt{::} nahradí nejdelší řadu nulových skupin.
+\end{itemize}
+Příklad vyučujícího je \texttt{123::4567:0:0:0} \zdroj{P25}{97}. Obě řady nul jsou stejně dlouhé, a v tom případě se zkrátí ta první zleva \zdroj{W552}{}.}
+
+\otazka{Jaké jsou hlavní rozdíly mezi IPv4 a IPv6?}{Délka adresy a všechno, co z ní plyne \zdroj{P25}{82, 87, 96}\zdroj{L8}{45--49}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{IPv4} & \textbf{IPv6} \\
+\midrule
+délka & 32 bitů & 128 bitů \\
+zápis & 4 desítková čísla, tečky & 8 šestnáctkových skupin, dvojtečky \\
+hranice sítě & maska nebo prefix & jen prefix, obvykle /64 \\
+broadcast & ano & ne, nahrazuje ho multicast \\
+NAT & běžně potřeba & není potřeba, veřejných adres je dost \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Verze \pojem{nejsou kompatibilní}: počítač jen s IPv4 se s počítačem jen s IPv6 přímo nedomluví \zdroj{L8}{39}. Proto se zatím provozují obě vedle sebe a zařízení má adresu od každé.}

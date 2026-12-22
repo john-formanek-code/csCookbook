@@ -1,0 +1,117 @@
+% praxe.sty -- doplněk stylu maturita.sty pro teoretickou přípravu na praktickou zkoušku
+% Přidává jen kód, postupy, příklady a schémata. Vzhled stránky, písma a barvy zůstávají z maturita.sty.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{praxe}[2026/12/22 Doplnek stylu pro praktickou zkousku]
+\RequirePackage{maturita}
+
+% ---------------------------------------------------------------- záhlaví
+\renewcommand{\chaptermark}[1]{\markboth{Téma \thechapter: #1}{}}
+
+% ---------------------------------------------------------------- rozsah tématu
+% \rozsah{oficiální znění}{body a varianty}{pro koho platí}{související ústní okruhy}
+\newcommand{\rozsah}[4]{%
+  \begin{description}[leftmargin=9.6em, labelwidth=9.2em, labelsep=0.4em, itemsep=0.25em, font=\normalfont\bfseries]
+    \item[Oficiální zadání] #1
+    \item[Body a varianty] #2
+    \item[Platí pro] #3
+    \item[Ústní okruhy] #4
+  \end{description}}
+
+% ---------------------------------------------------------------- kód
+\RequirePackage{fvextra}
+% Pomlčka je v češtině aktivní znak. fancyvrb ji uvnitř výpisu předefinuje, a když se tam zlomí strana,
+% zapíšou se do .aux poškozená návěští. Proto ji ze seznamu vynecháme a ve výpisu z ní uděláme obyčejný znak.
+\makeatletter\def\verbatim@nolig@list{\do\`\do\<\do\>\do\,\do\'}\makeatother
+% \kod[volby fancyvrb]{NN/soubor}  -> výpis souboru kod/NN/soubor; část: \kod[firstline=3,lastline=9,gobble=4]{…} (gobble = kolik mezer odsazení ubrat)
+% Dlouhý výpis se smí zlomit, ale prvních pět řádků drží pohromadě a u věty nad ním.
+\newsavebox{\kodhlava}
+\newcommand{\hlavakodu}{\begingroup\splittopskip=0pt \splitmaxdepth=\maxdimen \vbadness=10000 \vfuzz=\maxdimen
+  \setbox\kodhlava=\vsplit\kodbox to 5\baselineskip \setbox\kodhlava=\vbox{\unvbox\kodhlava}%
+  \nointerlineskip\box\kodhlava\nointerlineskip\unvbox\kodbox\endgroup}
+% Výpis kratší než zhruba třetina strany zůstane pohromadě, delší se smí zlomit.
+\newsavebox{\kodbox}
+\newcommand{\kod}[2][]{\par\begingroup\shorthandoff{-}\edef\kodsoubor{\detokenize{kod/#2}}%
+  \global\setbox\kodbox\vbox{\VerbatimInput[fontsize=\small, xleftmargin=1.1em, baselinestretch=1.02, breaklines=true,
+    breakanywhere=false, breakindentnchars=2, breaksymbolleft={}, tabsize=2, commandchars=none,
+    listparameters={\setlength{\topsep}{0pt}\setlength{\partopsep}{0pt}\setlength{\parskip}{0pt}}, #1]{\kodsoubor}}%
+  \endgroup\ifnum\lastnodetype=11 \ifdim\lastskip=0pt \nopagebreak\vskip0.4em\fi\fi % hned pod nadpisem otázky
+  \nopagebreak\vspace{0.3em}%
+  \ifdim\ht\kodbox<0.36\textheight\nointerlineskip\box\kodbox\else\hlavakodu\fi
+  \par\vskip0.45em\relax}
+% krátký kód v textu
+% (\detokenize zdvojuje znak #, proto se dvojice vrací zpět na jeden)
+\ExplSyntaxOn
+\str_new:N \l_praxe_kr_str
+\cs_generate_variant:Nn \str_replace_all:Nnn { Nee }
+\NewDocumentCommand \kr { m }
+  { \str_set:Nn \l_praxe_kr_str {#1}
+    \str_replace_all:Nee \l_praxe_kr_str { \c_hash_str \c_hash_str } { \c_hash_str }
+    \texttt { \str_use:N \l_praxe_kr_str } }
+\ExplSyntaxOff
+\pdfstringdefDisableCommands{\def\kr#1{\detokenize{#1}}}
+
+% ---------------------------------------------------------------- postup a příklad
+\makeatletter
+% místo pod nadpisem příkladu: zlomí stránku, jen když se začátek nevejde (jinak se strana zaplní)
+\newcommand{\misto}[1]{\par\if@nobreak\else\penalty0\relax
+  \ifdim\pagegoal<\maxdimen\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax\vfil\break\fi\fi\fi}
+% úvodní věta zůstane u seznamu nebo tabulky, mezi položkami se zlom nenabízí přednostně
+\@beginparpenalty=10000 \@itempenalty=0 \@endparpenalty=0
+% hned pod nadpisem oddílu se strana nezlomí, nadpis by zůstal sám dole
+\patchcmd{\otazka}{\needspace{4\baselineskip}}{\if@nobreak\nobreak\else\needspace{4\baselineskip}\fi}{}{\PackageWarning{praxe}{otazku se nepodarilo upravit}}
+% barva se zapne až uvnitř řádku, jinak by před nadpisem otázky vzniklo místo pro zlom
+\patchcmd{\otazka}{\color{akcent}\raggedright}{\raggedright\leavevmode\color{akcent}}{}{\PackageWarning{praxe}{barvu otazky se nepodarilo upravit}}
+% velký nadpis části začne novou stranu, jen když by se pod něj nic nevešlo
+\patchcmd{\cast}{\needspace{21\baselineskip}}{\misto{16\baselineskip}}{}{\PackageWarning{praxe}{nadpis casti se nepodarilo upravit}}
+% totéž u nadpisů oddílů
+\patchcmd{\section}{\needspace{10\baselineskip}}{\misto{10\baselineskip}}{}{\PackageWarning{praxe}{nadpis oddilu se nepodarilo upravit}}
+\makeatother
+% \postup{název}{kroky}  -> „Postup: název“ a pod ním číslované kroky
+\newcommand{\postup}[2]{\misto{7\baselineskip}\addvspace{1.2em}%
+  {\bfseries\large\raggedright\leavevmode\color{akcent}Postup: #1\par}\nopagebreak\vspace{-0.1em}#2\par}
+% \priklad{název}{zadání}{řešení}
+\newcommand{\priklad}[3]{\misto{8\baselineskip}\addvspace{1.3em}%
+  {\bfseries\large\raggedright\leavevmode\color{akcent}Příklad: #1\par}\nopagebreak\vspace{-0.1em}%
+  \textbf{Zadání.} #2\par\textbf{Řešení.} \ignorespaces#3\par}
+
+% ---------------------------------------------------------------- schémata
+\usetikzlibrary{shapes.geometric, shapes.misc, calc}
+% \begin{schema}{popisek}{zdroj} \begin{tikzpicture}[vd] … \end{tikzpicture} \end{schema}
+\newenvironment{schema}[2]{\def\schemapopis{#1}\def\schemazdroj{#2}\begin{figure}[H]\centering}
+  {\caption{\schemapopis\ \textcolor{citace}{\schemazdroj}}\end{figure}}
+\tikzset{
+  zaklad/.style={line width=0.5pt, >={Stealth[length=2mm]}, every node/.append style={font=\footnotesize}},
+  % vývojový diagram podle značek vyučujících: Z a K, proces, vstup/výstup, rozhodování s + a -, podprogram
+  vd/.style={zaklad, node distance=5mm and 14mm},
+  mezni/.style={draw, rounded rectangle, minimum width=18mm, minimum height=6mm, inner sep=2pt},
+  proces/.style={draw, rectangle, minimum width=28mm, minimum height=7mm, align=center, inner sep=3pt},
+  vstup/.style={draw, trapezium, trapezium left angle=68, trapezium right angle=112, trapezium stretches body,
+    minimum width=28mm, minimum height=7mm, align=center, inner sep=3pt},
+  podm/.style={draw, diamond, aspect=2.6, align=center, inner sep=1.5pt, minimum width=30mm},
+  podprogram/.style={proces, path picture={
+    \draw ($(path picture bounding box.north west)+(1.6mm,0)$) -- ($(path picture bounding box.south west)+(1.6mm,0)$);
+    \draw ($(path picture bounding box.north east)-(1.6mm,0)$) -- ($(path picture bounding box.south east)-(1.6mm,0)$);}},
+  spojka/.style={draw, circle, minimum size=5mm, inner sep=0pt},
+  tok/.style={->},
+  znak/.style={font=\footnotesize, inner sep=1.5pt},
+  % grafy a automaty
+  graf/.style={zaklad, node distance=14mm},
+  uzel/.style={draw, circle, minimum size=7mm, inner sep=0pt},
+  vybrany/.style={draw=akcent, text=akcent, line width=1pt},
+  automat/.style={zaklad, node distance=24mm, ->},
+  stav/.style={draw, circle, minimum size=12mm, inner sep=1pt, align=center},
+  konecny/.style={stav, double, double distance=1.2pt},
+}
+
+% ---------------------------------------------------------------- třetí část
+\renewcommand{\doplnujici}{\par\needspace{26\baselineskip}\vspace{2.2em}{\color{black!35}\hrule height 0.6pt}\vspace{0.4em}%
+  \cast{Doplňující znalosti – nad rámec školních materiálů}{Materiály vyučujících to neobsahují a zadání to přímo nežádá. Slouží k hlubšímu pochopení, k vyřešení úlohy to nutné není.}}
+
+
+% dlouhá cesta k souboru se smí zlomit za lomítkem, podtržítkem, spojovníkem a tečkou
+\ExplSyntaxOn
+\DeclareDocumentCommand{\cesta}{m}{\group_begin:\tl_set:Nx\l_tmpa_tl{\detokenize{#1}}
+  \regex_replace_all:nnN{[/_\-.]}{\0\c{allowbreak}}\l_tmpa_tl\texttt{\l_tmpa_tl}\group_end:}
+\ExplSyntaxOff
+
+\endinput

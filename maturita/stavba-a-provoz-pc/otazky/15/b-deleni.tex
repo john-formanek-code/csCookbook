@@ -1,0 +1,59 @@
+% Podotázka b: Dělení serverových OS dle různých kritérií
+\section{Dělení serverových OS}\label{sec:15-deleni}
+
+\otazka{Podle jakých hledisek se serverové systémy dělí?}{Podle výrobce, využití počítače, modelu sítě, prostředí, licence, role a umístění:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\textbf{hledisko} & \textbf{druhy} \\
+\midrule
+výrobce, původ \zdroj{P25}{54} & Microsoft Windows Server, unixové (Linux, BSD, Solaris), Novell NetWare \\
+využití počítače \zdroj{P25}{41} & vyhrazený, nevyhrazený \\
+model sítě \zdroj{P25}{40} & klient-server, peer-to-peer \\
+prostředí \zdrojo{P27}{úloha 30} & textové, grafické \\
+licence \dopl & placené, open source \\
+role \zdroj{P25}{40} & souborový, tiskový, databázový, poštovní, webový a další \\
+umístění \dopl & fyzický, virtuální \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Hlediska se nevylučují. Jeden server může být současně linuxový, vyhrazený, textový, webový a virtuální.}
+
+\otazka{Čím se liší systémy jednotlivých výrobců?}{\begin{itemize}
+  \item \pojem{Unixové} (Linux, BSD, Solaris): od začátku vyvíjené jako síťové s podporou TCP/IP. Stejný systém lze provozovat jako serverový i desktopový.
+  \item \pojem{Windows}: serverová řada (Windows Server 2022, 2019, 2016, 2012) je oddělená od desktopové.
+  \item \pojem{Novell NetWare}: původně čistě síťový serverový systém. Na serveru šlo jen spouštět a zastavovat služby a nastavovat parametry, běžně pracovat se na něm nedalo. Dnes se už moc nepoužívá \zdroj{P25}{54}.
+\end{itemize}
+Linux je na serverech oblíbený, protože se neplatí za licenci, nepotřebuje grafické prostředí a dobře se spravuje na dálku přes SSH, tedy šifrovaný příkazový řádek \dopl.}
+
+\otazka{Jaký je rozdíl mezi vyhrazeným a nevyhrazeným serverem?}{\pojem{Vyhrazený} (dedikovaný) je určen výhradně pro poskytování síťových služeb a často nemá monitor, klávesnici ani myš. \pojem{Nevyhrazený} (nededikovaný) může zároveň sloužit uživateli jako obyčejný počítač \zdroj{P25}{41}.
+
+Vyhrazený je výkonnější a bezpečnější, protože na něm nikdo neprohlíží web ani neinstaluje programy. Nevyhrazený je levnější a stačí třeba v malé kanceláři \dopl.
+
+Pozor na druhý význam. Při virtualizaci serverů znamená vyhrazený, že má zákazník \pojem{jeden fyzický počítač jen pro sebe} a nedělí se o něj s jinými virtuálními servery \zdroj{P25}{41}.}
+
+\otazka{Jaký je rozdíl mezi sítí klient-server a peer-to-peer?}{V síti klient-server jsou služby soustředěné na \pojem{serverech}, v peer-to-peer (rovný s rovným) může být každý počítač \pojem{zároveň klientem i serverem} \zdroj{P25}{40}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{klient-server} & \textbf{peer-to-peer} \\
+\midrule
+správa & centrální & na každém počítači zvlášť \\
+velikost & větší počet počítačů a uživatelů & do 10 až 30 počítačů \\
+ve Windows & doména & pracovní skupina (Workgroup) \\
+výhoda & data na jednom místě, zabezpečení & cena, jednoduchost \\
+nevýhoda & závislost na serveru, složitost & bezpečnost, data roztroušená \\
+\bottomrule
+\end{tabularx}
+\end{center}
+První tři řádky jsou podle \zdroj{P25}{40}, výhody a nevýhody podle \zdrojo{W20}{OS 9}.}
+
+\otazka{Proč se pracovní skupina nehodí pro sto počítačů?}{Protože nemá \pojem{společnou databázi účtů}. Kdo se chce přihlásit k počítači v pracovní skupině, musí mít účet přímo na něm \zdroj{L37}{}.
+
+Kdyby se sto lidí mělo přihlásit na kterémkoli ze sta počítačů, znamenalo by to \(100 \times 100 = 10\,000\) účtů. Změnu hesla by bylo nutné opakovat na každém stroji. V doméně je účtů jen sto a jsou na jednom místě.}
+
+\otazka{Jaký je rozdíl mezi fyzickým a virtuálním serverem?}{\pojem{Fyzický} běží přímo na hardwaru. \pojem{Virtuální} běží ve virtuálním počítači, který vytváří program zvaný hypervizor, například Hyper-V.
+
+Běžně se to kombinuje: na fyzický počítač se nainstaluje Windows Server s Hyper-V a síťové služby běží až ve virtuálních počítačích v něm. Služba tak \pojem{není závislá na konkrétním hardwaru} \zdrojo{W20}{OS 9}. Virtuální server je v podstatě sada souborů, takže se dá zkopírovat na jiný stroj. Podrobně v otázce~14.}

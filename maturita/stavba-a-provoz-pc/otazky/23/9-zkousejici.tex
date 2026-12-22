@@ -1,0 +1,15 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 23
+\section{Doplňující otázky zkoušejícího}\label{sec:23-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Dva počítače jsou na stejném přepínači, jeden ve VLAN 10 a druhý ve VLAN 20. Kudy jdou data mezi nimi?}{\pojem{Přes směrovač}, i když jsou kabely hned vedle sebe \zdroj{W21}{70}. Počítač pošle paket své výchozí bráně, po trunku dorazí se značkou 10 ke směrovači, ten ho přesměruje a stejným trunkem se vrátí se značkou 20. Teprve pak ho přepínač pošle na druhý port. Bez směrovače nebo L3 přepínače nedorazí vůbec.}
+
+\otazka{Co se stane, když omylem propojíš access port ve VLAN 10 na S1 s access portem ve VLAN 20 na S2?}{\pojem{Obě VLAN se spojí do jedné sítě.} Access port posílá rámce bez značky, takže S2 nepozná, že pocházejí z VLAN 10, a zařadí je do své VLAN 20. Oddělení přestane platit, i když je na obou přepínačích nastavení na pohled v pořádku \dopl. Značka na trunku právě takové záměně brání.}
+
+\otazka{Učitel si přenese notebook do jiné učebny. Co se musí udělat při statickém zařazení a co s 802.1X?}{\begin{itemize}
+  \item \pojem{Staticky podle portu}: ocitne se ve VLAN nové zásuvky, třeba mezi žáky. Správce musí port přenastavit.
+  \item \pojem{802.1X}: nic. Notebook se přihlásí a server RADIUS pošle přepínači VLAN učitelů, protože nezáleží na místě zapojení \zdroj{P25}{153}.
+\end{itemize}}
+
+\otazka{Přepínač má tři VLAN a trunkem je připojený k druhému se stejnými VLAN. Kolik je v síti broadcastových domén?}{\pojem{Tři.} Každá VLAN je jedna broadcastová doména \zdroj{L34}{142}, bez ohledu na to, na kolika přepínačích leží. Trunk domény nespojuje ani nerozděluje, jen každou z nich prodlouží na druhý přepínač. Rozhodující je počet VLAN, ne počet krabic.}

@@ -1,0 +1,231 @@
+% Otázka 20, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Vrstvy ve skutečném provozu}\label{sec:20-dopl1}
+
+\otazka{Jak uvidíš zapouzdření na vlastní oči a co z něj vyčteš?}{Programem \pojem{Wireshark}. Zachytí provoz na síťové kartě a každý rámec rozbalí vrstvu po vrstvě \dopl. Výpis pod odpovědí se čte shora, od vnějšího obalu dovnitř:
+\begin{itemize}
+  \item Ethernet: cíl je adresa MAC domácího směrovače, ne webu. Poznáš to z dalšího řádku, protože cílová IP leží v jiné síti.
+  \item IP: odkud a kam jde paket celou cestou.
+  \item TCP: cílový port 443 prozradí HTTPS, zdrojový si počítač zvolil sám.
+  \item TLS: tady čtení končí, stránka uvnitř je zašifrovaná.
+\end{itemize}
+Kdo odposlouchává HTTPS, tedy nevidí obsah, ale ví, kdo s kým mluví a kolik dat si posílá. Provoz zachytávej jen ve vlastní síti nebo se svolením správce.}
+
+{\small
+\begin{verbatim}
+Ethernet  zdroj 02:00:00:00:00:0a   cíl 02:00:00:00:00:01
+  IPv4    zdroj 192.168.0.10        cíl 203.0.113.80        TTL 64
+    TCP   zdrojový port 50012       cílový port 443
+      TLS   data aplikace (zašifrovaná)
+\end{verbatim}
+}
+
+\otazka{Může paket nést jako svá data jiný celý paket?}{\pojem{Ano, tak vzniká tunel.} Celý paket i se záhlavím se vloží do nového paketu. Vnější záhlaví má adresy začátku a konce tunelu, vnitřní si nechá původního odesílatele a příjemce \zdroj{W827}{}. Směrovače po cestě čtou jen to vnější. Na konci tunelu se obal sundá a původní paket pokračuje, jako by celou vzdálenost překonal jedním skokem.
+
+Použije se, když by paket sám neprošel:
+\begin{itemize}
+  \item dvě pobočky si posílají pakety s privátními adresami, které na internetu neplatí;
+  \item paket IPv6 musí přejít úsek, který umí jen IPv4 \zdroj{W828}{}.
+\end{itemize}
+Pěkně uspořádané vrstvy se tím poruší, protože síťová vrstva nese znovu síťovou. Tunel sám o sobě nešifruje, šifrování se musí přidat \zdroj{W21}{174}. Na tom stojí VPN, viz otázka 25.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[draw=akcent,fill=akcent!12] (0,0) rectangle (4.2,0.8) node[midway,align=center] {vnější IP: pobočka 1 → 2};
+  \draw[draw=black!50] (4.2,0) rectangle (8.8,0.8) node[midway,align=center] {vnitřní IP: 10.1.0.5 → 10.2.0.9};
+  \draw[draw=black!50] (8.8,0) rectangle (10.2,0.8) node[midway] {TCP};
+  \draw[draw=black!50] (10.2,0) rectangle (13,0.8) node[midway] {data aplikace};
+  \draw[|-|,akcent] (4.25,1.1) -- (13,1.1) node[midway,above] {původní paket, pro vnější jsou to jen data};
+\end{tikzpicture}
+\caption{Paket v tunelu mezi dvěma pobočkami. Internet se řídí jen vnějším záhlavím. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Je jedno, na které vrstvě se data zašifrují?}{\pojem{Není, liší se tím, co je skryto a na jakém úseku.} Šifrovat jde na kterékoli vrstvě a skryje se vždy vše, co na ni přišlo shora, i se záhlavími \zdroj{W21}{173}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+\textbf{vrstva} & \textbf{příklad} & \textbf{chráněný úsek} & \textbf{co je pořád vidět} \\
+\midrule
+linková & heslo Wi-Fi (WPA2) & jen vzduchem k přístupovému bodu & adresy MAC \\
+síťová & VPN přes IPsec & mezi konci tunelu & IP adresy konců tunelu \\
+nad transportní & TLS v HTTPS & mezi prohlížečem a serverem & IP adresy a porty \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Čím níž se šifruje, tím víc je schováno, ale tím kratší bývá chráněný úsek \dopl. Proto zaheslovaná Wi-Fi v kavárně nestačí. Za přístupovým bodem už tahle ochrana končí a data musí chránit HTTPS nebo VPN, viz otázka 25.}
+
+\otazka{Na které vrstvě je TLS?}{\pojem{Mezi transportní a aplikační.} Pod sebou potřebuje spolehlivý přenos, obvykle TCP, a nad ním může běžet HTTP, pošta nebo cokoli jiného \zdroj{W524}{}.
+
+Do modelů se vejde jen přibližně. V ISO/OSI se řadí k prezentační vrstvě, protože šifruje. Zároveň ale udržuje domluvené spojení, což je úkol relační. V TCP/IP patří do aplikační vrstvy, i když má v názvu slovo Transport \dopl.
+
+Zařazení tedy záleží na modelu. U zkoušky řekni, co TLS dělá a mezi čím leží, a pak teprve číslo vrstvy.}
+
+\section{Když se paket nevejde}\label{sec:20-dopl2}
+
+\otazka{Proč segment nese jen 1460 bajtů, když je MTU 1500?}{Protože do MTU se počítá \pojem{celý paket i se záhlavími}. Po odečtení záhlaví IP a TCP zbude na data:
+\[1500 - 20 - 20 = 1460\ \text{B}\]
+Tomuto číslu se říká MSS (Maximum Segment Size). Obě strany si ho sdělí při navázání spojení \zdroj{W513}{}, takže TCP data rozdělí předem a fragmentace obvykle není potřeba.
+
+Obvykle proto, že každá strana zná jen MTU vlastní sítě. Když je uprostřed cesty úsek s menším MTU, třeba tunel s dalším záhlavím, plný segment se tam nevejde. Co se stane potom, vysvětlují další dvě otázky.}
+
+\otazka{Směrovače v IPv6 pakety nefragmentují. Kdo to udělá místo nich?}{\pojem{Odesílatel.} Směrovač příliš velký paket zahodí a vrátí zprávu ICMPv6 o tom, jaká velikost by prošla. Odesílatel pak posílá menší pakety, dokud neprojdou celou cestou \zdroj{W829}{}. Tomu se říká zjišťování MTU cesty (path MTU discovery).
+
+Důvod je stejný jako u spolehlivosti: práci navíc mají koncové stanice, ne směrovač. Přes směrovač teče provoz tisíců počítačů a dělení každého paketu by ho brzdilo. Odesílatel se velikost naučí jednou a dál rovnou posílá pakety, které projdou \dopl.
+
+V IPv4 to funguje podobně. Odesílatel nastaví v záhlaví příznak, který dělení zakazuje, a směrovač mu pak také jen pošle zprávu ICMP \zdroj{W830}{}.}
+
+\otazka{Ping přes VPN funguje a přihlášení také, ale velké soubory se zaseknou. Proč?}{Nejspíš se \pojem{velké pakety ztrácejí a odesílatel se to nedozví}. Závada má jméno černá díra MTU \zdroj{W830}{}:
+\begin{enumerate}
+  \item Tunel přidá vlastní záhlaví, takže se do něj plný paket nevejde.
+  \item Směrovač ho zahodí a pošle odesílateli zprávu ICMP.
+  \item Firewall po cestě veškeré ICMP blokuje, zpráva nedojde.
+  \item Odesílatel čeká na potvrzení a posílá tentýž velký segment znovu a znovu.
+\end{enumerate}
+Ping a přihlášení používají malé pakety, a ty projdou.
+
+Ověříš to velkým pingem se zákazem dělení, ve Windows \texttt{ping -f -l 1472} a adresa cíle. Těch 1472 bajtů dá se záhlavími ICMP (8) a IP (20) přesně 1500. Když ping neprojde, číslo postupně zmenšuj. Náprava je povolit ve firewallu potřebné zprávy ICMP nebo zmenšit MTU tunelu \dopl. Zakázat celé ICMP tedy není bezpečnější nastavení, ale zdroj poruch.}
+
+\section{Modely a skutečnost}\label{sec:20-dopl3}
+
+\otazka{Proč učebnice často mluví o pěti vrstvách?}{Protože nejnižší vrstva TCP/IP v sobě spojuje \pojem{dvě dost rozdílné věci}: kabely a signály, a vedle toho rámce s adresami MAC. Pětivrstvý model ji proto rozdělí zpátky na fyzickou a linkovou a zbytek nechá jako v TCP/IP \zdroj{W528}{}.
+
+Hodí se to při výkladu zařízení. Hub jen opakuje signál, switch čte adresy MAC, a přesto by v čtyřvrstvém modelu byly na stejné vrstvě. Relační a prezentační vrstva se nevracejí, protože jejich úkoly si řeší aplikace.
+
+Počet vrstev tedy není vlastnost sítě. Je to volba, jak podrobně ji chceš popsat, a u zkoušky stačí říct, o kterém modelu mluvíš \dopl.}
+
+\otazka{Proč se nová Wi-Fi rozšíří během pár let, kdežto IPv6 nahrazuje IPv4 tak dlouho?}{Protože IP je \pojem{jediný protokol, který musí mít všichni společný}. Nad ním je spousta aplikací, pod ním spousta druhů sítí, ale uprostřed jen on. Říká se tomu model přesýpacích hodin \zdroj{W831}{}. Záleží na tom, kdo všechno musí změnu podporovat:
+\begin{itemize}
+  \item nová Wi-Fi: jen zařízení a přístupový bod v jedné místnosti;
+  \item nová aplikace: jen programy na obou koncích;
+  \item nové IP: oba konce i každý směrovač mezi nimi.
+\end{itemize}
+Úzké místo je zároveň důvod, proč internet vůbec funguje. Kdo se naučí IP, spojí se se všemi a nemusí řešit, jestli má druhá strana kabel, nebo mobilní síť.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[draw=akcent,fill=akcent!12] (-4,3.2) -- (4,3.2) -- (0.9,1.75) -- (0.9,1.25) -- (4,-0.2) -- (-4,-0.2) -- (-0.9,1.25) -- (-0.9,1.75) -- cycle;
+  \node at (0,2.9) {web, pošta, hry, hovory};
+  \node at (0,2.2) {TCP, UDP};
+  \node at (0,1.5) {\textbf{IP}};
+  \node at (0,0.8) {rámce};
+  \node at (0,0.1) {Ethernet, Wi-Fi, mobilní síť};
+  \node[right,align=left] at (4.4,2.55) {nové přibývá snadno,\\stačí oba konce};
+  \node[right,align=left] at (4.4,1.5) {musí umět všichni};
+  \node[right,align=left] at (4.4,0.3) {nové přibývá snadno,\\stačí jedna síť};
+\end{tikzpicture}
+\caption{Model přesýpacích hodin: nahoře i dole velký výběr, uprostřed jediný protokol. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\section{Jak TCP řídí rychlost a spojení}\label{sec:20-dopl4}
+
+\otazka{Čím se liší řízení toku od řízení zahlcení?}{Obojí odesílatele brzdí, ale \pojem{každé chrání někoho jiného}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{řízení toku} & \textbf{řízení zahlcení} \\
+\midrule
+chrání & příjemce, aby stíhal zpracovat data & síť mezi stanicemi, aby se nezahltily směrovače \\
+mez určí & příjemce, pošle ji jako velikost okna & odesílatel, musí ji odhadnout \\
+podle čeho & kolik má volného místa v paměti & podle ztracených paketů \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Odesílatel se drží menší z obou mezí \zdroj{W832}{}. Příklad: server i notebook jsou výkonné, ale linku večer sdílí celý dům. Okno příjemce je velké, a data přesto tečou pomalu, protože je drží řízení zahlcení. UDP nemá ani jedno, proto si rychlost musí hlídat aplikace sama \dopl.}
+
+\otazka{Proč stahování začne pomalu, zrychlí a pak jeho rychlost kolísá?}{Protože TCP \pojem{neví, kolik síť unese, a musí to zkoušet}. Volnou kapacitu mu nikdo neřekne \zdroj{W833}{}:
+\begin{enumerate}
+  \item Na začátku pošle jen několik segmentů a čeká na potvrzení.
+  \item Dokud potvrzení chodí, množství se za každou odezvu (cestu tam a zpět) zhruba zdvojnásobí. Říká se tomu slow start.
+  \item Od určité hranice už přidává jen po troškách.
+  \item Ztracený paket bere jako znamení přetížení, prudce zpomalí a zase opatrně přidává.
+\end{enumerate}
+Plynou z toho dvě věci. Krátké stahování skončí dřív, než se TCP rozjede, takže plnou rychlost linky neukáže. A na zarušené Wi-Fi TCP zpomaluje zbytečně, protože nepozná, že paket zničilo rušení, a ne přetížení.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[-{Latex[length=2mm]}] (0,0) -- (11,0) node[below left] {čas};
+  \draw[-{Latex[length=2mm]}] (0,0) -- (0,3.3) node[right] {množství dat na cestě};
+  \draw[dashed,black!50] (0,2.6) -- (10.6,2.6) node[right] {kolik síť unese};
+  \draw[akcent,thick] (0,0.12) .. controls (1.2,0.2) and (1.7,0.7) .. (2.0,1.6) -- (4.4,2.75) -- (4.4,1.38) -- (7.3,2.75) -- (7.3,1.38) -- (10.2,2.75);
+  \node[right] at (1.95,1.25) {slow start};
+  \node[right] at (4.45,1.2) {ztráta, zpomalení};
+  \node[right] at (7.35,1.2) {ztráta, zpomalení};
+\end{tikzpicture}
+\caption{Zjednodušený průběh jednoho spojení TCP. Přesný tvar závisí na použitém algoritmu. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč může být stahování ze vzdáleného serveru pomalé i na rychlé lince?}{Protože odesílatel smí mít na cestě \pojem{nejvýš jedno okno nepotvrzených dat} \zdroj{W513}{} a na potvrzení čeká celou odezvu. S oknem 65\,535 bajtů a odezvou 50 ms vyjde:
+\[\frac{65\,535\cdot 8}{0{,}05}\approx 10{,}5\ \text{Mb/s}\]
+Rychlejší linka nepomůže, odesílatel by jen déle čekal. Pomůže bližší server: s odezvou 10 ms to stejným výpočtem dá asi 52 Mb/s.
+
+Druhá cesta je větší okno. Na plných 100 Mb/s při odezvě 50 ms je potřeba mít na cestě:
+\[\frac{100\,000\,000\cdot 0{,}05}{8}=625\,000\ \text{B}\]
+Dnešní systémy proto umějí okno zvětšit nad původní hranici, čemuž se říká window scaling \dopl. Další důvody, proč naměříš méně, jsou v otázce 18.}
+
+\otazka{Proč se spojení TCP ukončuje čtyřmi zprávami, když na navázání stačí tři?}{Protože se \pojem{každý směr zavírá zvlášť}. Zpráva FIN neznamená „končíme“, ale „už nemám co poslat“, a přijímat se dál může \zdroj{W513}{}:
+\begin{enumerate}
+  \item klient pošle FIN;
+  \item server ho potvrdí (ACK), ale ještě může dokončit odesílání;
+  \item když je hotový, pošle vlastní FIN;
+  \item klient ho potvrdí \zdroj{W21}{107}.
+\end{enumerate}
+Při navázání server nemá co dokončovat, proto svůj SYN spojí s potvrzením do jedné zprávy. Když nemá co dokončovat ani na konci, může stejně spojit ACK a FIN, a pak stačí tři zprávy i tady \dopl.}
+
+\otazka{Jednou program ohlásí odmítnuté spojení, podruhé vypršení času. Co z toho poznáš?}{\pojem{Odmítnutí je odpověď, vypršení času je ticho.}
+\begin{itemize}
+  \item \pojem{Odmítnuto}: počítač na druhé straně běží a síť k němu funguje, jen na tomto portu nic neposlouchá. Místo SYN + ACK poslal zprávu RST \zdroj{W513}{}. Zkontroluj, jestli služba běží a jestli máš správný port.
+  \item \pojem{Vypršel čas}: nevrátilo se nic. Adresa je špatná, počítač vypnutý, nebo pakety cestou zahazuje firewall. Zkontroluj adresu, ping a pravidla firewallu.
+\end{itemize}
+Firewall může spojení i odmítnout, jisté to tedy není. Častěji ale mlčí, aby útočník nepoznal, že tam něco je \dopl. Na tom stojí i skenování portů, viz otázka 25.}
+
+\section{Web a pošta dnes}\label{sec:20-dopl5}
+
+\otazka{HTTP si mezi dotazy nic nepamatuje. Jak tedy e-shop ví, co máš v košíku?}{Díky \pojem{cookies}. Samo HTTP je bezstavové: server každý dotaz posoudí samostatně, jako by přišel poprvé \zdroj{W603}{}. Paměť se k němu přidává takhle \zdroj{W834}{}:
+\begin{enumerate}
+  \item Server si při prvním dotazu založí záznam a s odpovědí pošle cookie, třeba dlouhé náhodné číslo.
+  \item Prohlížeč ji uloží a přikládá ke každému dalšímu dotazu na tento web.
+  \item Server podle čísla najde správný košík nebo přihlášeného uživatele.
+\end{enumerate}
+Bezstavovost má výhodu: každý dotaz může vyřídit jiný z několika serverů, takže velký web rozloží zátěž.
+
+Cookie zároveň funguje jako propustka. Kdo ji ukradne, vystupuje jako přihlášený uživatel i bez hesla \dopl. I proto má celý web běžet přes HTTPS, ne jen přihlašovací stránka.}
+
+\otazka{Web vrátil 404, 403 nebo 500. Kdo má chybu opravit?}{Napoví \pojem{první číslice} stavového kódu \zdroj{W21}{118--119}\zdroj{W603}{}:
+\begin{itemize}
+  \item 2xx: v pořádku;
+  \item 3xx: stránka je jinde, prohlížeč tam obvykle přejde sám;
+  \item 4xx: problém je v dotazu. Stránka neexistuje (404) nebo k ní nemáš oprávnění (403), zkontroluj adresu a přihlášení;
+  \item 5xx: chybu udělal server a na svém počítači nic nespravíš, musí to opravit správce webu.
+\end{itemize}
+Při hledání závady je užitečný už to, že kód vůbec přišel. Znamená, že funguje síť, DNS i spojení TCP a problém leží až v aplikační vrstvě. Když nefunguje síť, žádný kód nedorazí a chybu hlásí sám prohlížeč \dopl.}
+
+\otazka{Proč má odesílání pošty tři různé porty?}{Protože \pojem{odeslání od uživatele a předání mezi servery jsou dvě různé úlohy} \zdroj{W521}{}. Vyučující uvádí porty 25, 465 a 587 společně jako odesílání \zdroj{P25}{92}, liší se takto:
+\begin{itemize}
+  \item 25: server předává zprávu serveru příjemce. Přihlášení tu být nemůže, protože poštu pro své schránky musí přijmout od kohokoli.
+  \item 587 a 465: poštovní program předává zprávu svému serveru a musí se přihlásit. Jinak by přes něj rozesílal spam kdokoli. Port 465 šifruje hned, na 587 spojení začne nešifrovaně a na šifrované se přepne.
+\end{itemize}
+Do poštovního programu proto patří 465 nebo 587. Port 25 poskytovatelé domácnostem často blokují, aby zavirované počítače nerozesílaly spam přímo \dopl.}
+
+\otazka{Dají se data poslat spolehlivě i přes UDP?}{\pojem{Ano, ale spolehlivost si musí zařídit aplikace.} UDP nic nehlídá, zároveň ale nikomu nebrání, aby si zprávy čísloval, čekal na potvrzení a ztracené poslal znovu. Každá aplikace si vybere, kolik toho potřebuje \dopl:
+\begin{itemize}
+  \item DNS: když odpověď nepřijde, zeptá se znovu, víc nepotřebuje;
+  \item hra: zopakuje důležitou událost, třeba zásah. Ztracenou polohu hráče neopakuje, protože už přišla novější;
+  \item QUIC, na kterém běží nejnovější web: řeší potvrzování, pořadí i zahlcení skoro jako TCP \zdroj{W835}{}.
+\end{itemize}
+TCP takovou volbu nedá. Opakuje všechno a drží pořadí, takže i nepotřebná ztracená data zdrží ta, která přišla po nich. Cenou za volnost je práce navíc pro programátora.}
+
+\otazka{Proč nejnovější verze webu opustila TCP?}{Kvůli \pojem{čekání na jediný ztracený paket}. Stránka se skládá z desítek souborů a předchozí verze HTTP je posílá současně jedním spojením TCP. TCP ale předává data jen ve správném pořadí. Když se ztratí kousek jednoho obrázku, čekají i ostatní soubory, které už dorazily \zdroj{W520}{}.
+
+HTTP/3 proto běží nad protokolem QUIC, který používá UDP \zdroj{W835}{}:
+\begin{itemize}
+  \item každý soubor má svůj proud, ztráta zdrží jen ten, kterého se týká;
+  \item navázání spojení a domluva šifrování proběhnou najednou, takže se stránka začne načítat dřív;
+  \item spojení přežije změnu adresy, například když telefon přejde z Wi-Fi na mobilní data.
+\end{itemize}
+Když síť UDP blokuje, prohlížeč se vrátí k TCP \zdroj{W520}{}. U zkoušky začni tím, že web používá TCP 80 a 443, a HTTP/3 přidej jako novinku.}
+
+\otazka{Proč si QUIC vzal na pomoc UDP a není to nový protokol vedle TCP?}{Protože \pojem{neznámý transportní protokol by internetem často neprošel}. Podle modelu čtou směrovače jen záhlaví IP. Jenže po cestě stojí i firewally a NAT, které se dívají také do transportní vrstvy, a co neznají, to zahodí \zdroj{W836}{}. NAT například potřebuje porty a v neznámém protokolu je nenajde.
+
+UDP znají všichni, proto poslouží jako obal \zdroj{W835}{}. Všechno ostatní si QUIC dělá uvnitř sám. Má to i druhou výhodu: je součástí prohlížeče, takže se zlepší s jeho aktualizací, kdežto TCP je součástí operačního systému \dopl.
+
+Je to druhá strana přesýpacích hodin \viz{sec:20-dopl3}. Kvůli zařízením uprostřed cesty dnes skoro nejde vyměnit ani TCP a UDP.}

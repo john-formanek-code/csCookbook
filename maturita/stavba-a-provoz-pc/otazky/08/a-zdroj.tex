@@ -1,0 +1,183 @@
+% Podotázka a: PC zdroj, AT vs. ATX, konektory a napětí
+\section{PC zdroj, AT vs.\ ATX, konektory a napětí}\label{sec:08-zdroj}
+
+\otazka{Co je počítačový zdroj?}{„Počítačový zdroj je měničem napětí, který mění střídavé napětí 230~V/50~Hz z rozvodné sítě na stejnosměrná napětí pro napájení komponent.“ \zdroj{P03}{26}
+
+\pojem{Střídavé napětí} (AC) pořád mění směr, \pojem{stejnosměrné} (DC) ne. Čipy, disky i ventilátory potřebují nízké stejnosměrné napětí, proto do zásuvky přímo nejdou. Kvalitní zdroj výrazně ovlivňuje stabilitu počítače \zdroj{P03}{26}.}
+
+\otazka{Jaká napětí jsou na zdroji a co se z nich napájí?}{Hlavní větve jsou \pojem{3,3~V, 5~V a 12~V} \zdroj{P03}{26}. Barvy vodičů jsou podle konektoru ATX \zdroj{P03}{33}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{větev} & \textbf{vodič} & \textbf{použití} \zdroj{L1}{170, 174--175} \\
+\midrule
++3,3~V & oranžový & obvody na desce \\
++5~V & červený & USB, elektronika disků \\
++12~V & žlutý & procesor, grafická karta, motory disků, ventilátory \\
+pomocných 5~V & fialový & hlídá zapnutí i při vypnutém počítači \\
+zem & černý & společný zpětný vodič \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Komponenty si napětí dále mění tak, jak potřebují \zdroj{P03}{26}.}
+
+\otazka{Proč jde do procesoru a grafické karty 12~V, a ne 3,3~V nebo 5~V?}{Protože při vyšším napětí stačí na stejný výkon \pojem{menší proud}: \(I = P / U\). Menší proud znamená tenčí vodiče a méně tepla v konektoru.
+
+Příklad: 120~W je při 12~V proud 10~A, při 5~V už 24~A. Deska nebo karta si 12~V sníží těsně u čipu \dopl.}
+
+\otazka{Jaký je rozdíl mezi klasickým a modulárním zdrojem?}{\begin{itemize}
+  \item \pojem{Klasický} zdroj má všechny kabely napevno \zdroj{P03}{27}.
+  \item \pojem{Modulární} má na zádech konektory a připojí se jen potřebné kabely \zdroj{P03}{28, 42}.
+\end{itemize}
+Výhodou modulárního je pořádek ve skříni a lepší proudění vzduchu \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/zdroj-atx}\caption{klasický \zdroj{P03}{32}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/zdroj-modularni}\caption{modulární \zdroj{P03}{42}}
+  \end{subfigure}
+  \caption{(a) Z klasického zdroje vede celý svazek kabelů. (b) Modulární má zvlášť konektory pro desku, periferie a pro procesor s grafickou kartou.}
+\end{figure}
+
+\otazka{Co se od zdroje čeká, když se spotřeba počítače pořád mění?}{\pojem{Dostatečný výkon a stálé napětí} při každém zatížení. Moderní komponenty mají šetřicí režimy, takže odběr v klidu a v plném výkonu se výrazně liší \zdroj{P03}{29}.
+
+Když je výkon malý, může počítač při velkém zatížení \pojem{přestat pracovat} \zdroj{P03}{29}. Typicky se vypne ve hře, zatímco při psaní textu funguje normálně. Kdyby kleslo napětí, procesor nebo paměť by začaly dělat chyby \dopl.}
+
+\otazka{Jak funguje spínaný zdroj a proč se nepoužívá obyčejný transformátor?}{Obyčejný transformátor na 50~Hz by byl \pojem{velký, těžký a neefektivní} \zdroj{L1}{171}. Čím vyšší je frekvence, tím menší transformátor stačí, a proto ji zdroj nejdřív zvýší. Postup \zdroj{L1}{171--172}:
+\begin{enumerate}
+  \item \pojem{Usměrňovač} udělá ze střídavého napětí stejnosměrné.
+  \item \pojem{Spínací tranzistory} ho velmi rychlým zapínáním a vypínáním rozsekají na pulzy. Odtud název.
+  \item \pojem{Transformátor} pulzy sníží na nízké napětí.
+  \item Napětí se \pojem{znovu usměrní a vyhladí}.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=6mm,
+  b/.style={draw=black!55, align=center, minimum height=11mm, inner xsep=4pt},
+  s/.style={-{Latex[length=2mm]}, black!70}]
+  \node[b] (c) {usměrňovač};
+  \node[b, draw=akcent, text=akcent, right=of c] (e) {spínací\\tranzistory};
+  \node[b, right=of e] (f) {transfor-\\mátor};
+  \node[b, right=of f] (g) {usměrnění\\a vyhlazení};
+  \node[left=5mm of c, align=center] (i) {230~V\\střídavé};
+  \node[right=5mm of g, align=left] (o) {3,3~V, 5~V, 12~V\\stejnosměrné};
+  \node[b, draw=akcent, text=akcent, below=8mm of f] (r) {řídicí obvod};
+  \draw[s] (i)--(c); \draw[s] (c)--(e); \draw[s] (e)--(f); \draw[s] (f)--(g); \draw[s] (g)--(o);
+  \draw[s] (g.south) |- node[pos=0.25, right] {měří výstup} (r.east);
+  \draw[s] (r.west) -| node[pos=0.75, left] {řídí spínání} (e.south);
+\end{tikzpicture}
+\caption{Spínaný zdroj. Řídicí obvod hlídá výstupní napětí a podle něj mění délku pulzů. \textcolor{citace}{Kresleno podle \zdroj{L1}{171--172}}}
+\end{figure}
+
+\otazka{Jak zdroj udrží napětí, když se změní zatížení?}{Pomocí \pojem{zpětné vazby}. Řídicí obvod sleduje výstupní napětí a podle něj řídí spínací tranzistory. Výstupní napětí totiž závisí na tom, jak dlouhé jsou pulzy \zdroj{L1}{172}.
+
+Když odběr vzroste a napětí začne klesat, pulzy se prodlouží. Když odběr klesne, zkrátí se.}
+
+\otazka{Jak se zapíná zdroj AT a jak zdroj ATX?}{\begin{itemize}
+  \item \pojem{AT}: vypínačem připojeným přímo do silové části. K tlačítku na přední straně skříně tedy vede síťové napětí a vypnutý zdroj nedodává nic.
+  \item \pojem{ATX}: elektronicky přes základní desku. I ve vypnutém stavu dodává pomocné napětí 5~V, pomocí kterého se celý zdroj zapíná \zdroj{P03}{34}.
+\end{itemize}
+U ATX dá tlačítko signál desce a deska spojí zelený vodič \pojem{PS-ON} se zemí. Tím se zdroj rozběhne \zdroj{L1}{174}.}
+
+\otazka{K čemu je pomocných 5~V, když je počítač vypnutý?}{Napájí malou část desky, která \pojem{čeká na povel k zapnutí}: od tlačítka, klávesnice, myši nebo po síti (Wake on LAN). Probuzení po síti musí podporovat i deska \zdroj{P04}{15}.
+
+Důsledek: \pojem{vypnutý počítač není bez napětí}. Před zásahem do skříně se musí odpojit napájecí kabel.}
+
+\otazka{Co je signál Power Good?}{Hlášení zdroje desce, že jsou \pojem{všechna napětí ustálená}. Dokud nepřijde, počítač se nespustí. Když zmizí za běhu, procesor se resetuje, aby nepracoval s nestabilním napětím \zdroj{L1}{174}. Na konektoru je na šedém vodiči \zdroj{P03}{33}.}
+
+\otazka{Jaké jsou rozdíly mezi zdrojem AT a ATX?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{AT} & \textbf{ATX} \\
+\midrule
+zapnutí \zdroj{P03}{34} & vypínač přímo v silové části & elektronicky přes desku \\
+ve vypnutém stavu \zdroj{P03}{34} & žádné napětí & pomocných 5~V \\
+bez desky \zdroj{P03}{34} & jde zapnout & běžně nejde \\
+napájení desky \zdroj{P03}{35--36} & dva konektory, 2×6~pin & jeden konektor, 20+4~pin \\
+vypnutí ze systému \zdrojo{W19}{ot.~8, s.~1} & ne & ano \\
+\bottomrule
+\end{tabularx}
+\end{center}
+ATX je tedy \pojem{pohodlnější a bezpečnější}: síťové napětí končí uvnitř zdroje a k tlačítku vede jen malé napětí \zdrojo{W19}{ot.~8, s.~1}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/zdroj-at}\caption{zdroj AT \zdroj{P03}{30}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/konektory-at}\caption{kabely AT \zdroj{P03}{31}}
+  \end{subfigure}
+  \caption{Zdroj AT poznáš podle kabelu k síťovému vypínači a dvou konektorů pro desku místo jednoho velkého.}
+\end{figure}
+
+\otazka{Čím se napájí základní deska AT a ATX?}{\begin{itemize}
+  \item \pojem{AT}: dva konektory po 6~pinech \zdroj{P03}{35}. Daly se prohodit, proto platí pomůcka: černé vodiče patří doprostřed k sobě \dopl.
+  \item \pojem{ATX}: jeden konektor 20+4~pin \zdroj{P03}{36}, jde do desky jen jedním směrem. Čtyři piny se dají odcvaknout kvůli starším deskám, které mají jen 20~pinů \dopl.
+\end{itemize}
+Kromě napájecích vodičů jsou v konektoru ATX tři řídicí: \pojem{zelený} zapíná zdroj, \pojem{šedý} hlásí, že je napětí v pořádku, a \pojem{fialový} dává pomocných 5~V \zdroj{P03}{33}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.52\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-at}\caption{AT 2×6~pin \zdroj{P03}{35}}
+  \end{subfigure}\hspace{1.5em}
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-atx}\caption{ATX 20+4~pin \zdroj{P03}{36}}
+  \end{subfigure}
+  \caption{(a) Černé vodiče obou konektorů jsou uprostřed vedle sebe. (b) Čtyřpinová část se dá oddělit, vpravo je zvlášť konektor pro procesor.}
+\end{figure}
+
+\obr[0.52\textwidth]{08/pinout-atx}{Konektor ATX. Piny se učit nemusíš, důležité jsou barvy větví a tři řídicí vodiče: PS-ON (zelený), PG (šedý) a +5VSB (fialový).}{\zdroj{P03}{33}}
+
+\otazka{Jakými konektory se napájí procesor a grafická karta?}{Oba potřebují hodně energie, proto mají \pojem{vlastní konektory s 12~V}:
+\begin{itemize}
+  \item \pojem{procesor}: 4~nebo 8~pinů u patice, osmipinový se často dělí na 4+4 \zdroj{P03}{40};
+  \item \pojem{grafická karta}: 6~nebo 8~pinů, osmipinový se dělí na 6+2 \zdroj{P03}{41}. Slabší kartě stačí energie ze slotu PCIe \dopl.
+\end{itemize}
+Zaměnit je nejde, mají zapojení napětí a země obráceně a brání tomu tvar pinů. Proto se konektor nikdy nezatlačuje silou \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-cpu}\caption{procesor \zdroj{P03}{40}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-gpu}\caption{grafická karta \zdroj{P03}{41}}
+  \end{subfigure}
+  \caption{(a) Vlevo nahoře 6~pin, dole 4~pin, 8~pin a 4+4~pin. (b) Nahoře 6~pin, dole 8~pin a 6+2~pin.}
+\end{figure}
+
+\otazka{Jaké konektory mají disky a další periferie?}{\begin{itemize}
+  \item \pojem{SATA}: dnešní disky a optické mechaniky \zdroj{P03}{38}. Je plochý s klíčem do L, takže nejde otočit.
+  \item \pojem{Molex}: čtyřpinový s 12~V a 5~V, pro starší disky a mechaniky \zdroj{P03}{31, 37}.
+  \item \pojem{Berg}: malý čtyřpinový pro disketovou mechaniku \zdroj{P03}{31, 39}.
+\end{itemize}
+SSD v M.2 žádný kabel nepotřebuje, napájí se ze slotu \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-molex}\caption{Molex \zdroj{P03}{37}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-sata}\caption{SATA \zdroj{P03}{38}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{08/kon-berg}\caption{Berg \zdroj{P03}{39}}
+  \end{subfigure}
+  \caption{Vždy vlevo zásuvka na zařízení, uprostřed kabel ze zdroje, vpravo zapojeno.}
+\end{figure}
+
+\otazka{Podle čeho se vybírá zdroj?}{\begin{itemize}
+  \item \pojem{Výkon}: součet spotřeby a rezerva. Rozhoduje hlavně výkon na větvi 12~V, ze které bere procesor a grafická karta. Může se přetížit, i když celkový součet stačí \zdroj{L1}{173--174}.
+  \item \pojem{Konektory}: dost pro desku, procesor, kartu a disky.
+  \item \pojem{Rozměr}: podle skříně a desky \zdroj{P04}{8}.
+  \item \pojem{Účinnost, ochrany} a hlučnost.
+\end{itemize}}
+
+\otazka{Co je účinnost zdroje a co říká certifikát 80 PLUS?}{\pojem{Účinnost} je poměr mezi výstupním výkonem a příkonem. Zbytek se mění v teplo. Když součástky berou 400~W a zdroj má účinnost 90~\%, odebírá ze zásuvky 444~W a 44~W topí.
+
+Certifikát \pojem{80 PLUS} potvrzuje účinnost aspoň 80~\%. Vyšší stupně, například Bronze a Gold, znamenají menší ztráty \zdroj{L5}{}, tedy i nižší účet za elektřinu a tišší ventilátor.}
+
+\otazka{Jaké ochrany má dobrý zdroj?}{Při zkratu, příliš velkém proudu, vysokém napětí nebo přehřátí se \pojem{sám vypne dřív}, než se něco zničí \zdrojo{W19}{ot.~8, s.~6--7}. Když se počítač po zapnutí hned vypne, může to být právě ochrana proti zkratu.}
+
+\otazka{Proč se zdroj nikdy neotevírá?}{Kondenzátor uvnitř je nabitý na \pojem{životu nebezpečné napětí} a náboj drží i po odpojení ze zásuvky. Vadný zdroj se proto celý vymění \dopl.}

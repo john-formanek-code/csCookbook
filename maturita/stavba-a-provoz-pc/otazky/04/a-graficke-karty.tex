@@ -1,0 +1,432 @@
+% Podotázka a: Grafické karty
+\section{Grafické karty}\label{sec:04-grafika}
+
+\otazka{Co je rozšiřující karta a proč jich dnes v počítači bývá málo?}{Deska s elektronikou, která se zasune do slotu základní desky a \pojem{přidá počítači funkci}, kterou nemá, nebo ji nahradí výkonnější.
+
+U starých desek AT se dokupovalo skoro všechno. Dnešní desky mají zvuk, síť i řadiče disků v sobě \zdroj{P08}{2}, takže karta má smysl, jen když vestavěné zařízení nestačí, chybí nebo se porouchalo.}
+
+\otazka{Co je grafická karta?}{„Grafická karta se stará o grafický výstup na monitor, TV obrazovku či jinou zobrazovací jednotku“ \zdroj{P13}{2}. Od procesoru dostane zadání, co se má nakreslit, spočítá z něj \pojem{barvu každého bodu obrazu} a hotový obraz pošle monitoru.
+
+Karta s \pojem{VIVO} (video-in a video-out) umí i opačný směr: přijme obraz z kamery nebo videopřehrávače \zdroj{P13}{2}.}
+
+\otazka{Jaký je rozdíl mezi IGP, APU a samostatnou grafickou kartou?}{Hlavně v tom, \pojem{kde GPU sedí a jakou používá paměť} \zdroj{P13}{3, 13}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+\textbf{typ} & \textbf{kde je} & \textbf{paměť a výkon} \\
+\midrule
+IGP (integrovaný grafický procesor) & na základní desce, býval v levných deskách & bere si operační paměť, výkon nejnižší \\
+APU (Accelerated Processing Unit) & v jednom čipu s procesorem & také operační paměť, stačí na běžnou práci a méně náročné hry \zdroj{P08}{4} \\
+dedikovaná & rozšiřující karta ve slotu & vlastní paměť, nejčastěji typu GDDR, výkon nejvyšší \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Do procesoru se grafika přestěhovala proto, že mezi CPU a GPU pak není pomalá sběrnice a klesne spotřeba i rozměry \zdroj{L26}{91}. Samostatné kartě vyučující říká také externí \zdroj{P13}{3}.}
+
+\otazka{Z jakých částí se grafická karta skládá?}{Základ jsou čtyři: \pojem{GPU, paměť, RAMDAC a výstupy} \zdroj{P13}{11}.
+\begin{itemize}
+  \item \pojem{GPU}: počítá obraz.
+  \item \pojem{Paměť}: drží textury, mezivýsledky a hotové snímky.
+  \item \pojem{RAMDAC}: převáděl obraz pro analogový monitor, dnešní karty ho nepotřebují.
+  \item \pojem{Výstupy}: konektory pro monitor.
+\end{itemize}
+K provozu patří ještě chladič, kontakty do slotu, u výkonných karet konektor napájení a \pojem{firmware}, tedy vlastní BIOS karty \zdrojo{W19}{ot.~4, s.~1--2}.}
+
+\obr[0.5\textwidth]{04/soucasti-gk}{Starší karta do slotu AGP. Pod ventilátorem je GPU, vpravo dva paměťové čipy, vlevo modrý výstup VGA, dole kontakty do slotu.}{\zdroj{P13}{11}}
+
+\otazka{Jak se obraz dostane z programu na monitor?}{Cesta vede \pojem{od procesoru přes slot do paměti karty, odtud do GPU a zpět, a nakonec na výstup}:
+\begin{enumerate}
+  \item Procesor připraví příkazy, tvary a textury v operační paměti.
+  \item Data se přes PCI Express přenesou do grafické paměti.
+  \item GPU spočítá snímek a uloží ho do části paměti, které se říká \pojem{framebuffer} \zdroj{L26}{84}.
+  \item Výstupní obvod snímek pravidelně čte a posílá ho do monitoru.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  b/.style={draw=tonpozor,minimum width=2.3cm,minimum height=0.95cm,align=center,inner sep=3pt},
+  g/.style={b,draw=akcent,thick,fill=akcent!10},
+  s/.style={-{Stealth[length=2mm]},thick}]
+  \node[b] (cpu) at (0,1.5) {procesor};
+  \node[b] (ram) at (0,0) {operační\\paměť};
+  \node[g] (vram) at (5.4,0) {VRAM\\(framebuffer)};
+  \node[g] (gpu) at (5.4,1.5) {GPU};
+  \node[g] (out) at (9.2,0) {výstup\\HDMI, DP};
+  \node[b] (mon) at (12.8,0) {monitor};
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]},thick] (cpu) -- (ram);
+  \draw[s] (cpu) -- node[above] {příkazy} (gpu);
+  \draw[s] (ram) -- node[below] {data přes PCIe} (vram);
+  \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]},thick] (vram) -- (gpu);
+  \draw[s] (vram) -- (out);
+  \draw[s] (out) -- (mon);
+  \draw[citace,dashed] (3.85,-0.85) rectangle (10.75,2.35);
+  \node[citace] at (9.35,2.05) {grafická karta};
+\end{tikzpicture}
+\caption{Cesta obrazu. Uvnitř čárkovaného rámečku je grafická karta: GPU s pamětí komunikuje mnohem rychleji než přes slot s operační pamětí. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je RAMDAC a proč ho dnešní karty nemají?}{\pojem{Převodník}, který z digitálních dat karty vytváří signál, „kterému rozumí zobrazovací zařízení“ \zdroj{P13}{14}. Pro starý monitor CRT to bylo napětí pro červenou, zelenou a modrou.
+
+Byl nutný pro analogový výstup VGA. Přes DVI, HDMI a DisplayPort jde obraz digitálně, převádět není co, a RAMDAC tím zastaral \zdroj{W93}{}.}
+
+\otazka{Jak u starých grafických standardů souviselo rozlišení, počet barev a paměť?}{\pojem{Víc bodů a víc barev znamená víc paměti.} Je to vidět na několika standardech ze snímku \zdroj{P13}{5}:
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{standard} & \textbf{rozlišení} & \textbf{barev} & \textbf{paměť} \\
+\midrule
+MDA & jen text 80 × 25 znaků & 2 & 4 KB \\
+CGA & 640 × 200 & 4 & 16 KB \\
+EGA & 640 × 350 & 16 & 256 KB \\
+VGA & 640 × 480 & 256 & 256 KB \\
+SVGA & 800 × 600 & 256 & 512 KB \\
+XGA & 1024 × 768 & 65\,536 & 2 MB \\
+\bottomrule
+\end{tabular}
+\end{center}
+MDA vystačila s nejmenší pamětí, protože si nepamatovala jednotlivé body, ale jen kódy znaků. Tabulka uvádí nejvyšší rozlišení a nejvyšší počet barev. U CGA a VGA nešly použít zároveň, protože by se takový obraz do paměti nevešel \dopl.}
+
+\otazka{Jaký je rozdíl mezi výrobcem grafického čipu a výrobcem karty?}{První navrhne \pojem{GPU}, druhý z něj postaví \pojem{celou kartu} s pamětí, chlazením a výstupy.
+\begin{itemize}
+  \item Čipy: nVidia, AMD (dříve ATI) a Intel \zdroj{P13}{19}.
+  \item Karty: například ASUS, MSI nebo GigaByte \zdroj{P13}{20}.
+\end{itemize}
+Karty dvou značek se stejným GPU se proto liší hlavně chlazením a hlučností, výkon mají skoro stejný \dopl.}
+
+\otazka{Co byl 3D akcelerátor a proč ho karty dostaly?}{Karta, která \pojem{počítala trojrozměrný obraz místo procesoru}. Bez akcelerace musí procesor spočítat každý bod a po jednom ho zapsat do paměti karty. S akcelerací pošle jediný příkaz a zbytek udělá karta \zdroj{L26}{28}.
+
+Slavný byl čip \pojem{Voodoo} firmy 3dfx. První verze uměly jen 3D, takže vedle nich musela být ještě běžná karta VGA. Později se obojí spojilo do jedné karty. Firmu nakonec koupila nVidia \zdroj{P13}{22}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/voodoo-propojeni}\caption{propojení dvou karet \zdroj{P13}{23}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/quake-vga-3dfx}\caption{hra bez akcelerace a s ní \zdroj{P13}{24}}
+  \end{subfigure}
+  \caption{(a) Černý kabel vede obraz z karty VGA do akcelerátoru Voodoo, bílý jde do monitoru. (b) Vlevo výpočet procesorem (320 × 200, 256 barev), vpravo 3dfx (640 × 480, 65\,536 barev) při stejných 30 snímcích za sekundu.}
+\end{figure}
+
+\otazka{Co je GPU?}{Graphics Processing Unit: „grafický procesor je výpočetní jádro grafické karty“ \zdroj{P13}{12}. Je to procesor \pojem{specializovaný na mnoho stejných výpočtů najednou}, takže je v nich výkonnější než CPU.
+
+Používá se i k jiným výpočtům než pro zobrazování. Protože při práci odebírá hodně energie a mění ji v teplo, vyžaduje intenzivní chlazení a výkonný zdroj \zdroj{P13}{12}.}
+
+\otazka{Jaký je rozdíl mezi GPU a CPU?}{CPU je stavěný na \pojem{rychlé vyřešení jedné složité úlohy}, GPU na \pojem{obrovské množství jednoduchých úloh současně} \zdroj{L10}{1--2}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{CPU} & \textbf{GPU} \\
+\midrule
+jádra & jednotky až desítky, výkonná & tisíce, jednoduchá \\
+frekvence & vyšší & nižší \\
+silná stránka & rozhodování, větvení, různé instrukce & stejná operace nad mnoha daty \\
+paměť & záleží na krátkém zpoždění & záleží na propustnosti \\
+typická práce & operační systém, logika hry & vykreslování, neuronové sítě \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůcka: CPU je několik profesorů, GPU tisíce žáků, z nichž každý spočítá jeden jednoduchý příklad.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[tonpozor] (0,0) rectangle (4.6,2.7);
+  \foreach \x/\y in {0.15/1.5,1.35/1.5,0.15/0.75,1.35/0.75}
+    \draw[akcent,thick,fill=akcent!12] (\x,\y) rectangle (\x+1.05,\y+0.6) node[midway,black] {jádro};
+  \draw[tonpozor,fill=black!6] (2.65,0.75) rectangle (4.45,2.1) node[midway] {řízení};
+  \draw[tonpozor,fill=black!6] (0.15,0.12) rectangle (4.45,0.6) node[midway] {cache};
+  \node at (2.3,2.4) {CPU};
+  \draw[tonpozor] (6.4,0) rectangle (11.0,2.7);
+  \foreach \i in {0,...,15} \foreach \j in {0,...,5}
+    \draw[akcent,fill=akcent!12] (6.6+\i*0.265,0.65+\j*0.24) rectangle (6.6+\i*0.265+0.2,0.65+\j*0.24+0.17);
+  \draw[tonpozor,fill=black!6] (6.55,0.12) rectangle (10.85,0.5) node[midway] {cache a řízení};
+  \node at (8.7,2.4) {GPU};
+\end{tikzpicture}
+\caption{CPU věnuje velkou část čipu řízení a cache, aby jedno vlákno běželo co nejrychleji. GPU většinu plochy zaplní jednoduchými výpočetními jádry. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč je GPU na grafiku rychlejší než CPU a kdy je to naopak?}{GPU vyhrává, když jde úlohu \pojem{rozdělit na mnoho nezávislých částí}. Barva jednoho pixelu většinou nezávisí na sousedním, takže se jich počítají tisíce současně. Jedno jádro GPU je pomalejší než jádro CPU, ale tisíce jader dohromady stihnou víc.
+
+CPU vyhrává, když úloha \pojem{rozdělit nejde}: další krok závisí na výsledku předchozího, program se často rozhoduje nebo je dat málo. GPU pak většinu jader nevyužije \zdroj{L26}{80}. Proto GPU procesor nenahradí. Procesor úlohu řídí a na GPU posílá jen tu část, která se vyplatí.}
+
+\otazka{Co je GPGPU a k čemu je compute shader?}{\pojem{GPGPU} (General-purpose computing on graphics processing units) jsou obecné výpočty na grafickém procesoru, tedy jiné než kreslení. \pojem{Compute shader} je program, kterým se takový výpočet na GPU spustí \zdroj{P13}{39}. Stojí mimo vykreslovací řetězec.
+
+Hodí se tam, kde se s mnoha daty dělá totéž a nezávisí na sobě: neuronové sítě, fyzikální simulace, kryptografické výpočty \zdroj{L26}{80}.}
+
+\otazka{Co je vertex a polygon?}{\begin{itemize}
+  \item \pojem{Vertex} (vrchol): bod v prostoru se souřadnicemi X, Y, Z.
+  \item \pojem{Polygon}: plocha mezi nejméně třemi vrcholy, nejčastěji trojúhelník. Ze sítě polygonů je složený povrch celého modelu \zdroj{L26}{53}.
+\end{itemize}
+Základem je trojúhelník, protože tři body leží vždycky v jedné rovině a výpočet je jednoduchý. Kulatý tvar je jen hodně malých trojúhelníků \dopl.}
+
+\otazka{Co je textura, texel a mapování textur?}{\pojem{Textura} je plochý obrázek, třeba fotka cihel, kterým se potáhne 3D povrch jako tapetou. \pojem{Texel} je její nejmenší bod: „Stejně jako obraz je tvořen polem pixelů, tak textura je tvořena polem texelů“ \zdroj{P13}{26}. Pixel je tedy bod na monitoru, texel bod v textuře.
+
+\pojem{Mapování textur} přiřadí texely k odpovídajícím pixelům výsledného obrazu. Dělá to grafická karta \zdroj{P13}{27}. Díky textuře vypadá zeď detailně, i když ji tvoří jen dva trojúhelníky.}
+
+\otazka{Co je shader?}{„Shader je počítačový program sloužící k řízení jednotlivých částí programovatelného grafického řetězce grafické karty (přesněji GPU)“ \zdroj{P13}{28}.
+
+Řečeno jednoduše: malý program, který běží \pojem{přímo v GPU} a spouští se pro každý vrchol nebo pixel zvlášť. Dřívější karty uměly jen efekty zabudované výrobcem. Se shadery si vzhled vody, kůže nebo stínů naprogramuje autor hry sám.
+
+Druhy se jmenují podle toho, s čím pracují: vertex, geometry a pixel shader a shadery pro teselaci \zdroj{P13}{29}.}
+
+\otazka{Jak funguje vykreslovací řetězec?}{Je to \pojem{pevné pořadí kroků, které z trojúhelníků udělají hotový obraz} \zdroj{W79}{}:
+\begin{enumerate}
+  \item \pojem{Vertex shader} přepočítá polohu každého vrcholu.
+  \item \pojem{Teselace} (nepovinná) rozdělí plochy na menší trojúhelníky.
+  \item \pojem{Geometry shader} (nepovinný) přidá nebo odebere vrcholy.
+  \item \pojem{Rasterizace} zjistí, které pixely trojúhelník zakrývá.
+  \item \pojem{Pixel shader} určí barvu každého pixelu.
+  \item \pojem{Výstupní jednotky} (ROP) zahodí zakryté pixely, smíchají průhledné a zapíšou snímek do paměti.
+\end{enumerate}
+Logika pořadí: nejdřív tvary v prostoru, pak jejich převod na body a nakonec barvy.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  p/.style={draw=akcent,thick,fill=akcent!12,minimum width=2.15cm,minimum height=1.05cm,align=center,inner sep=2pt},
+  f/.style={draw=tonpozor,fill=black!6,minimum width=2.15cm,minimum height=1.05cm,align=center,inner sep=2pt},
+  s/.style={-{Stealth[length=1.8mm]},thick}]
+  \node[p] (v) at (0,0) {vertex\\shader};
+  \node[p,dashed] (t) at (2.75,0) {teselace};
+  \node[p,dashed] (g) at (5.5,0) {geometry\\shader};
+  \node[f] (r) at (8.25,0) {rasterizace};
+  \node[p] (x) at (11,0) {pixel\\shader};
+  \node[f] (o) at (13.75,0) {ROP,\\zápis snímku};
+  \foreach \a/\b in {v/t,t/g,g/r,r/x,x/o} \draw[s] (\a) -- (\b);
+  \foreach \x in {0,2.75,5.5} {
+    \coordinate (A) at (\x-0.6,-2.1); \coordinate (B) at (\x+0.6,-2.1); \coordinate (C) at (\x,-1.1);
+    \draw[tonpozor] (A) -- (B) -- (C) -- cycle;
+    \foreach \q in {A,B,C} \fill[akcent] (\q) circle (1.6pt);
+  }
+  \draw[tonpozor] (2.45,-1.6) -- (3.05,-1.6) -- (2.75,-2.1) -- cycle;
+  \foreach \q in {(2.45,-1.6),(3.05,-1.6),(2.75,-2.1)} \fill[akcent] \q circle (1.6pt);
+  \draw[tonpozor] (5.8,-1.6) -- (6.3,-1.25) -- (6.1,-2.1);
+  \fill[akcent] (6.3,-1.25) circle (1.6pt);
+  \foreach \xx/\k in {7.65/r,10.4/x,13.15/o}
+    \foreach \j/\a/\b in {0/0/5,1/1/4,2/1/4,3/2/3,4/2/3} \foreach \i in {\a,...,\b} {
+      \if\k r\draw[tonpozor] (\xx+\i*0.2,-2.1+\j*0.2) rectangle ++(0.2,0.2);
+      \else\draw[white,fill=akcent!\the\numexpr25+\i*12\relax] (\xx+\i*0.2,-2.1+\j*0.2) rectangle ++(0.2,0.2);\fi
+    }
+  \draw[tonpozor] (12.85,-2.2) rectangle (14.65,-1.0);
+  \node at (2.75,-2.45) {vrcholy a trojúhelníky};
+  \node at (11,-2.45) {pixely};
+\end{tikzpicture}
+\caption{Modré kroky jsou programovatelné (shadery), šedé pevné obvody, čárkované nepovinné. \textcolor{citace}{Překresleno podle \zdroj{W79}{}}}
+\end{figure}
+
+\otazka{Co dělá vertex shader?}{Je to „program, který se provede na každém vrcholu (vertexu) vstupní geometrie scény“ \zdroj{P13}{33}. Nejčastěji vrchol \pojem{transformuje}, tedy posune, otočí a přepočítá z prostoru na obrazovku. Umí tak rozvlnit hladinu.
+
+Do programu vstoupí jeden vrchol a jeden zase vystoupí. Vyučující zdůrazňuje: \pojem{vrcholy nelze přidávat ani odebírat} \zdroj{P13}{33}. Kostra objektu tedy zůstává stejná.}
+
+\otazka{Čím se geometry shader liší od vertex shaderu?}{Může vrcholy \pojem{přidávat a odebírat}, takže mění počet polygonů \zdroj{P13}{35}. Vertex shader stávající vrcholy jen posouvá.
+
+Příklady: tráva na povrchu, ostny na modelu dinosaura nebo růst stromů v reálném čase. Dřív se to řešilo střídáním několika hotových modelů, což bylo náročné na výkon \zdroj{P13}{35, 42}.
+
+Pozor na pořadí. Podle vyučujícího pracuje ještě před vertex shaderem \zdroj{P13}{42}, podle popisu řetězce od Microsoftu až po něm \zdroj{W79}{}. Shodnou se na tom, že upravuje kostru objektu \pojem{před pixel shaderem}.}
+
+\otazka{Co je teselace a kdy se hodí?}{„Proces, pomocí kterého se obecný polygon převádí na nepravidelnou trojúhelníkovou síť“ \zdroj{P13}{36}. Prakticky: GPU \pojem{rozdělí hrubou plochu na mnoho malých trojúhelníků} a tím přidá detail.
+
+Výhoda: detail vznikne jen tam, kde je potřeba, třeba podle vzdálenosti od kamery \zdroj{P13}{37}. Do karty se navíc přenáší jen hrubý model, jemný si vytvoří sama.}
+
+\otazka{Co je rasterizace?}{\pojem{Převod tvarů na pixely.} Trojúhelník je zadaný souřadnicemi vrcholů, ale monitor umí rozsvítit jen body v mřížce. Rasterizace zjistí, které body trojúhelník zakrývá, a pro každý z nich spustí pixel shader \zdroj{W79}{}.
+
+Dělá ji pevný obvod, neprogramuje se. Je to hranice, za kterou už scéna není prostorová, ale jen 2D obraz \zdroj{P13}{34}.}
+
+\otazka{Co dělá pixel shader a proč bývá nejvytíženější?}{Určuje \pojem{konečnou barvu každého pixelu}: nanese texturu, započítá světlo, odrazy a další efekty \zdroj{P13}{34, 41}. Jiný název je fragment shader.
+
+Nejvytíženější je proto, že pixelů bývá mnohem víc než vrcholů. Při rozlišení Full HD jsou to přes dva miliony bodů v každém snímku a některé se počítají víckrát, když se objekty překrývají.}
+
+\otazka{Co dělají jednotky ROP a jak karta pozná, co je zakryté?}{ROP (Render Output Unit) jsou \pojem{poslední krok}: hotový obraz se uloží do grafické paměti a odtud jde na monitor \zdroj{P13}{30}. Přitom se rozhodne, které pixely jsou vidět, a smíchají se průhledné barvy \zdroj{W79}{}.
+
+K tomu slouží \pojem{Z-buffer}, paměť se vzdáleností každého pixelu od pozorovatele. Když je nový pixel dál než ten uložený, karta ho zahodí, protože je schovaný za jiným objektem \zdroj{L26}{66}.}
+
+\otazka{Jaký je rozdíl mezi neunifikovanými a unifikovanými shadery?}{Neunifikované mají v čipu \pojem{vyhrazenou část pro každý druh}, unifikované zvládnou \pojem{kterýkoli druh úlohy}.
+\begin{itemize}
+  \item \pojem{Neunifikované}: jedna část čipu jen pro vertex, druhá jen pro pixel shader. Když byla potřeba jen jedna, zbytek „nic nedělal“ \zdroj{P13}{32}.
+  \item \pojem{Unifikované}: umějí pixel, vertex i geometry a čip se rozdělí podle okamžité potřeby.
+\end{itemize}
+Nevýhoda unifikovaných: na pixelové úlohy nejsou tak efektivní jako specializovaná jednotka. Vyváží to ale možnost dynamicky měnit jejich využití \zdroj{P13}{43}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.52cm,y=0.52cm,font=\footnotesize\sffamily]
+  \foreach \j in {0,1} {
+    \foreach \i in {0,1,2} \draw[tonpozor,fill=white] (\i,\j) rectangle ++(0.85,0.85);
+    \foreach \i in {4,...,10} \draw[akcent,fill=akcent!45] (\i,\j) rectangle ++(0.85,0.85);
+  }
+  \draw[akcent,fill=akcent!12] (0,1) rectangle ++(0.85,0.85);
+  \node at (1.45,2.45) {jen vertex}; \node at (7.4,2.45) {jen pixel};
+  \node[align=center] at (5.4,-0.75) {neunifikované: část čipu stojí};
+  \begin{scope}[xshift=7.6cm]
+  \foreach \j in {0,1} \foreach \i in {0,...,9} \draw[akcent,fill=akcent!45] (\i,\j) rectangle ++(0.85,0.85);
+  \draw[akcent,fill=akcent!12] (0,1) rectangle ++(0.85,0.85);
+  \node at (4.9,2.45) {vertex i pixel}; \node[align=center] at (4.9,-0.75) {unifikované: pracuje všechno};
+  \end{scope}
+\end{tikzpicture}
+\caption{Scéna s málem vrcholů a mnoha pixely. Světlá políčka počítají vrcholy, tmavá pixely, bílá nemají práci. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{K čemu slouží DirectX a OpenGL?}{Jsou to rozhraní (API), díky kterým programátor \pojem{nemusí psát hru pro každou kartu zvlášť}. Rozhraní je sada předepsaných funkcí. Hra zadá, které trojúhelníky se mají nakreslit, a ovladač karty příkaz přeloží pro konkrétní GPU \zdroj{L26}{67}.
+
+Když karta některý efekt neumí, spočítá se pomaleji na procesoru, nebo se vynechá \zdroj{L26}{67}. U karty se proto uvádí, kterou verzi rozhraní podporuje: s novou verzí přicházejí nové možnosti, například geometry shader nebo teselace \zdroj{P13}{36, 42}.}
+
+\otazka{Jaký je rozdíl mezi DirectX a OpenGL?}{Hlavně v tom, \pojem{kdo rozhraní spravuje a kde funguje} \zdroj{L26}{67}. Princip je u obou stejný: hra zadá tvary, shadery a textury a karta z nich spočítá obraz.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{DirectX} & \textbf{OpenGL} \\
+\midrule
+kdo & Microsoft & společně víc firem, je to otevřený standard \\
+kde & Windows \zdroj{L10}{2} & různé platformy \\
+co řeší & celá sada pro hry: 3D grafika (část \pojem{Direct3D}), zvuk a další & jen grafika \\
+typicky & hry pro Windows & programy CAD, vědecké vizualizace, hry \zdrojo{W19}{ot.~4, s.~2} \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Vyjmenuj parametry grafické karty.}{Vyučující uvádí \pojem{rozlišení, obnovovací frekvenci, barevnou hloubku a velikost paměti} \zdroj{P13}{5--10}. K porovnání dnešních karet se přidává:
+\begin{itemize}
+  \item počet výpočetních jader a frekvence GPU;
+  \item typ paměti a šířka její sběrnice;
+  \item podporované technologie, například verze DirectX \zdrojo{W19}{ot.~4, s.~1};
+  \item výstupy, velikost karty a potřebné napájení \zdroj{P13}{56}.
+\end{itemize}
+Podle počtu jader a frekvence jde porovnat jen karty stejné generace, protože jádra různých čipů udělají za stejný čas různé množství práce. Skutečný výkon ukáže až \pojem{benchmark}, tedy stejný zátěžový test pro všechny karty \zdroj{L26}{89}.}
+
+\otazka{Co je rozlišení?}{\pojem{Počet bodů v ose X krát počet bodů v ose Y} \zdroj{P13}{5}. Víc bodů znamená jemnější obraz, ale i víc práce pro GPU a víc paměti.
+
+Rozlišení se třídí podle poměru stran \zdroj{P13}{6}. Příklady:
+\begin{itemize}
+  \item 4:3: 1024 × 768;
+  \item 5:4: 1280 × 1024;
+  \item 16:10: 1920 × 1200;
+  \item 16:9: Full HD 1920 × 1080, 4K 3840 × 2160.
+\end{itemize}
+4K má proti Full HD dvojnásobek bodů v obou osách, tedy \pojem{čtyřnásobek} celkem. Karta proto spočítá mnohem méně snímků za sekundu.}
+
+\otazka{Co je obnovovací frekvence a jaká má být?}{„Určuje, kolikrát za vteřinu je grafická karta schopna aktualizovat obraz“ \zdroj{P13}{7}. Udává se v hertzech (Hz).
+
+U obrazovek CRT se za ergonomické minimum považovalo 72 Hz, optimum bylo 75--85 Hz a nejlépe 100 Hz a víc \zdroj{P13}{7}. Při nižší frekvenci obraz viditelně blikal.
+
+Monitory LCD takto neblikají, protože bod svítí stále. Běžných 60 Hz u nich proto stačí. Vyšší hodnoty, například 144 Hz, dávají plynulejší pohyb \dopl.}
+
+\otazka{Jaký je rozdíl mezi FPS a obnovovací frekvencí?}{\pojem{FPS} (frames per second) je počet snímků, které karta za sekundu stihne \pojem{spočítat}. \pojem{Obnovovací frekvence} je, kolikrát za sekundu se obraz na monitoru \pojem{obnoví}.
+
+FPS kolísá podle náročnosti scény, hertze jsou nastavené. Když hra běží na 40 FPS a monitor na 60 Hz, některé snímky se ukážou dvakrát. Při 200 FPS se naopak většina snímků nevyužije \dopl.}
+
+\otazka{Co je barevná hloubka?}{„Maximální počet bitů určených pro záznam barvy“ \zdroj{P13}{8} jednoho pixelu. Počet barev je \pojem{dvě na tento počet}: 8 bitů dá \(2^8 = 256\) barev, 24 bitů \(2^{24}\), tedy asi 16,7 milionu.
+
+Vyšší hloubka znamená jemnější přechody bez viditelných pruhů, ale každý pixel zabere víc paměti.}
+
+\otazka{Proč se používá 32bitová barva, když 24 bitů stačí na všechny barvy?}{Protože zbylých osm bitů nese \pojem{alfa kanál, tedy průhlednost}. Na barvu samotnou zůstává 24 bitů, po osmi pro červenou, zelenou a modrou \zdroj{L51}{1}. Na snímku je i varianta, kde je osm bitů prostě nevyužitých \zdroj{P13}{9}.
+
+Čtyři bajty se navíc počítači lépe čtou než tři, protože jsou mocninou dvojky \dopl.}
+
+\obr[0.52\textwidth]{04/barevna-hloubka}{Nahoře 24 bitů: po osmi pro R, G a B. Uprostřed 32 bitů s nevyužitým bajtem, dole s alfa kanálem. Počet barev je ve všech případech stejný.}{\zdroj{P13}{9}}
+
+\otazka{Co všechno je v grafické paměti (VRAM) a co se stane, když nestačí?}{„Grafický čip tuto paměť využívá pro ukládání vytvořeného obrazu, mezivýsledků, doplňujících informací a textur“ \zdroj{P13}{10}. Nejvíc místa většinou zaberou \pojem{textury}. Hotový snímek má jen několik megabajtů \viz{sec:04-postupy}.
+
+Když se textury nevejdou, musí si je karta průběžně \pojem{přenášet z operační paměti přes PCI Express}, a to je mnohem pomalejší než vlastní paměť \zdroj{L26}{84}. Ve hře se to projeví trháním nebo rozmazanými povrchy. Pomůže snížit kvalitu textur nebo rozlišení.}
+
+\otazka{Čím se liší GDDR od běžné paměti DDR?}{GDDR (Graphics DDR) je upravená tak, aby \pojem{přenesla co nejvíc dat za sekundu}, i za cenu většího zpoždění. Grafice to nevadí, protože čte velké souvislé bloky.
+
+Má proto mnohem širší sběrnici a její čipy jsou připájené těsně kolem GPU. Nejdou tedy vyměnit ani rozšířit \dopl. Používají ji samostatné karty, integrovaná grafika si bere operační paměť počítače \zdroj{P13}{13}.}
+
+\otazka{Proč záleží na šířce paměťové sběrnice?}{Protože určuje, \pojem{kolik bitů se z paměti přenese najednou}. Dvakrát širší sběrnice přenese při stejné rychlosti paměti dvakrát víc dat, stejně jako po dvakrát širší silnici projede víc aut.
+
+GPU s tisíci jader často jen čeká na data. Karta s velkou kapacitou, ale úzkou sběrnicí proto může být pomalejší než karta s menší kapacitou a širší sběrnicí \dopl. Vyučující připomíná ještě \pojem{přístupovou dobu} paměti: čím menší, tím lepší \zdroj{P13}{10}.}
+
+\otazka{Proč výkonná karta potřebuje vlastní napájení a velké chlazení?}{Protože GPU „vyžadují intenzivní chlazení a výkonný elektrický zdroj“ \zdroj{P13}{12}. Skoro všechna elektřina se v čipu změní v teplo a to se musí odvést.
+\begin{itemize}
+  \item \pojem{Napájení}: slabší kartě stačí proud ze slotu, výkonná potřebuje ještě kabel přímo ze zdroje \zdroj{L26}{88}.
+  \item \pojem{Chlazení}: slabé karty mají jen kovový chladič (pasivní, tiché), běžné i ventilátory (aktivní), nejvýkonnější vodní chlazení \zdroj{L26}{87}.
+\end{itemize}
+Vyučující to ukazuje na kartě RTX 4090: zabere až 4 sloty, potřebuje zdroj aspoň 850 W a ideální je pro ni vodní chlazení \zdroj{P13}{56}.}
+
+\otazka{Jaké sloty se pro grafické karty používaly?}{Od nejstarších: \pojem{PC-BUS, ISA, EISA, VL-Bus, PCI, AGP, PCI-Express} \zdroj{P13}{4}. Každý další slot vznikl hlavně proto, že předchozí grafice nestačil:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+\textbf{slot} & \textbf{čím se lišil} & \textbf{propustnost} \\
+\midrule
+ISA, EISA & společná sběrnice pro všechny karty, ISA 16 bitů, EISA 32 bitů \zdroj{P05}{5, 7} & nejnižší \\
+VL-Bus & zrychlený slot hlavně pro grafiku, data šla rychlostí procesoru \zdroj{P05}{9--10} & asi 130 MB/s \\
+PCI & univerzální sběrnice, sdílí ji víc karet \zdroj{P05}{14} & 133 MB/s \\
+AGP & jen pro jednu grafickou kartu \zdroj{P05}{25--31} & až 2133 MB/s \\
+PCIe x16 & vlastní linky pro každý slot, sériový přenos \zdroj{P05}{33--46} & až desítky GB/s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Jak jednotlivé sběrnice fungují, je v otázce 1.}
+
+\otazka{Proč vznikl slot AGP a proč ho nahradil PCI Express?}{AGP dal grafice \pojem{vlastní rychlou cestu}, protože o sběrnici PCI se musela dělit s ostatními kartami a její propustnost nestačila \zdroj{P05}{25}.
+
+PCI Express převzal hlavní výhodu, tedy vyhrazený spoj, ale dal ho všem slotům. Je rychlejší, plně duplexní a stejný princip funguje pro grafiku i pro malé karty. Samostatný grafický slot tím ztratil smysl.}
+
+\otazka{Proč grafická karta používá právě slot x16?}{Protože má \pojem{šestnáct linek, nejvíc ze všech běžných slotů}, a tedy největší propustnost. Podle vyučujícího je x16 téměř výhradně pro grafické karty \zdroj{P05}{34}.
+
+Přenášejí se tudy textury, modely a příkazy. Zvuková nebo síťová karta tolik dat nemá, a proto jí stačí x1 nebo x4.}
+
+\otazka{Jaké výstupy mívá grafická karta?}{\begin{itemize}
+  \item \pojem{VGA}: analogový, pro staré monitory CRT \zdroj{P13}{15}.
+  \item \pojem{DVI}: digitální \zdroj{P13}{16}, některá provedení mají i analogové kontakty.
+  \item \pojem{HDMI}: digitální, pro zařízení s vysokým rozlišením \zdroj{P13}{17}, přenáší i zvuk \zdroj{L10}{1}.
+  \item \pojem{DisplayPort}: digitální, také se zvukem \zdroj{L10}{1}.
+\end{itemize}
+Starší karty měly i televizní výstupy, například S-Video \zdroj{P13}{18}. Podrobně jsou konektory v otázce 2.}
+
+\obr[0.36\textwidth]{04/vystupy-gk}{Karta s velkým chladičem. Na kovové záslepce vlevo jsou dva velké konektory DVI a vedle nich tři menší DisplayPort a jeden HDMI (nejníž).}{\zdroj{P13}{25}}
+
+\otazka{Co je SLI a CrossFire?}{Technologie, které \pojem{spojí 2--4 grafické karty}, aby společně počítaly jeden obraz. SLI je od nVidie, CrossFireX od AMD \zdroj{P13}{44}.
+
+Karty jsou propojené můstkem. Jedna je hlavní: sebere výsledky ostatních a pošle obraz do monitoru \zdrojo{W19}{ot.~4, s.~3}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/crossfire-mustek}\caption{CrossFireX \zdroj{P13}{46}}
+  \end{subfigure}\hspace{0.05\textwidth}
+  \begin{subfigure}[b]{0.37\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/sli-karty}\caption{SLI \zdroj{P13}{51}}
+  \end{subfigure}
+  \caption{(a) Oranžový ohebný můstek spojuje dvě karty uvnitř skříně. (b) Dvě karty nVidia s můstkem přes horní hrany.}
+\end{figure}
+
+\otazka{Jaké režimy mají SLI a CrossFireX?}{Liší se tím, \pojem{co přesně si karty rozdělí} \zdroj{P13}{48, 52}:
+\begin{itemize}
+  \item \pojem{AFR} (Alternate Frame Rendering): celé snímky, jedna karta sudé, druhá liché. Karty na sobě málo závisejí, ale snímky nemusí přicházet pravidelně a obraz pak cuká \dopl.
+  \item \pojem{SFR} (Split nebo Scissors Frame Rendering): jeden snímek rozříznutý vodorovně na dvě části. Těžké je rozdělit práci spravedlivě, protože obloha nahoře je jednodušší než zem dole \dopl.
+  \item \pojem{Supertiling}: snímek rozdělený na dlaždice jako šachovnice, jen CrossFireX.
+  \item \pojem{SLI Antialiasing}: karty se dělí o vyhlazování hran, takže stoupne kvalita, ne počet snímků \zdrojo{W19}{ot.~4, s.~3}.
+\end{itemize}}
+
+\obr[0.42\textwidth]{04/crossfire-mody}{Vlevo nahoře AFR (celé snímky střídavě), vpravo nahoře SFR (půlky snímku), dole Supertiling (dlaždice). Hlavní karta výsledek složí.}{\zdroj{P13}{49}}
+
+\otazka{Proč dvě karty nemají dvojnásobný výkon a proč se SLI a CrossFire přestaly používat?}{Část času stojí \pojem{rozdělování práce a skládání výsledku} a hra musí spojení karet podporovat \dopl.
+
+Nesčítá se ani paměť. Obě karty počítají stejnou scénu, takže každá potřebuje vlastní kopii textur \zdrojo{W19}{ot.~4, s.~2}. Dvě karty s 8 GB se proto chovají, jako by měly 8 GB, ne 16.
+
+Druhá karta přitom stála stejně jako první a zdvojnásobila spotřebu. Lepší se ukázalo koupit jednu výkonnější, a proto výrobci podporu ve hrách ukončili \dopl.}
+
+\otazka{Co je Hybrid SLI a Hybrid CrossFire?}{\pojem{Spolupráce integrované a samostatné grafiky} \zdroj{P13}{48}. Hodí se hlavně v noteboocích \zdroj{P13}{55}:
+\begin{itemize}
+  \item při napájení ze sítě počítají obě a výkon je vyšší;
+  \item při běhu na baterii se samostatná karta vypne a obraz kreslí jen úsporná integrovaná.
+\end{itemize}}
+
+\obr[0.4\textwidth]{04/hybrid-sli}{Nahoře režim výkonu: počítá integrovaná (mGPU) i samostatná grafika (dGPU). Dole úsporný režim: dGPU je vypnutá.}{\zdroj{P13}{55}}
+
+\otazka{Co je antialiasing?}{\pojem{Vyhlazování zubatých hran} \zdroj{P13}{52--53}. Šikmá čára se na mřížce pixelů rozpadne na schody. Antialiasing obarví pixely na hraně mezibarvou, takže schody z dálky splynou v hladkou čáru.
+
+Nejjednodušší způsob: v každém pixelu se spočítá několik bodů a jejich barvy se zprůměrují. Je to náročné, protože se počítá víc bodů, než kolik jich monitor ukáže. Při vyšším rozlišení je vyhlazování méně potřeba, protože jsou schody menší \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/aa-pismeno}\caption{písmo bez vyhlazení a s ním}
+  \end{subfigure}\hspace{0.05\textwidth}
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/aa-cary}\caption{čáry: vlevo vypnuto, vpravo zapnuto}
+  \end{subfigure}
+  \caption{Vyhlazené hrany mají místo ostrých schodů šedé přechodové pixely. \textcolor{citace}{\zdroj{P13}{53}}}
+\end{figure}

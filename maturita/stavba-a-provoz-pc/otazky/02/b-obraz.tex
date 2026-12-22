@@ -1,0 +1,119 @@
+% Podotázka b: Obraz (VGA, DVI, HDMI, DisplayPort)
+\section{Obraz}\label{sec:02-obraz}
+
+\otazka{Jaká jsou rozhraní pro obraz a čím se liší?}{\pojem{VGA, DVI, HDMI a DisplayPort} \zdroj{P22}{2}. Vývoj jde od analogového k digitálnímu a od samotného obrazu k obrazu se zvukem.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllLL@{}}
+\toprule
+ & \textbf{signál} & \textbf{zvuk} & \textbf{podle čeho ho poznáš} & \textbf{kde se používá} \\
+\midrule
+VGA & analogový & ne & modrý, 15 pinů ve 3 řadách, šroubky & staré monitory a projektory \\
+DVI & digitální, DVI-I i analogový & ne & velký, plochý kontakt na kraji, šroubky & starší LCD monitory \\
+HDMI & digitální & ano & malý, zúžený na obou stranách & televize, monitory, konzole \\
+DisplayPort & digitální & ano & jen jeden zkosený roh & počítače a monitory \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdroj{P22}{15--18}, \zdrojo{L54}{s.~13--20}.}
+
+\otazka{Co je VGA a jaké signály přenáší?}{\pojem{Video Graphics Array}, „analogový grafický výstup, používán starými monitory CRT a kompatibilními zařízeními“ \zdroj{P13}{15}.
+
+V konektoru vedou \zdrojo{L54}{s.~13--14}:
+\begin{itemize}
+  \item \pojem{tři barvy}: červená, zelená a modrá, každá jako napětí na vlastním vodiči. Čím vyšší napětí, tím jasnější barva;
+  \item \pojem{dvě synchronizace}: horizontální říká, kdy začíná nový řádek, vertikální nový snímek.
+\end{itemize}
+Zvuk VGA nepřenáší.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/vga-a}\caption{zásuvka na počítači}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/vga-b}\caption{zástrčka na kabelu}
+  \end{subfigure}
+  \caption{VGA: tři řady po pěti kontaktech, modrý plast, po stranách šroubky. \textcolor{citace}{\zdroj{P22}{15}}}
+\end{figure}
+
+\otazka{Proč je na LCD monitoru přes VGA horší obraz než přes DVI?}{Protože se obraz \pojem{dvakrát převádí}. Grafická karta ho převede z digitálního na analogový, LCD monitor zase zpátky. Oba převody a rušení na kabelu ubírají ostrost, a to tím víc, čím je rozlišení vyšší a kabel delší \dopl.
+
+U starého CRT tento problém nebyl, protože analogovým signálem přímo řídil elektronový paprsek.}
+
+\otazka{Co je DVI a proč vzniklo?}{\pojem{Digital Visual Interface}, „digitální grafický výstup, používaný řadou LCD panelů, projektory a dalšími zobrazovacími zařízeními“ \zdroj{P13}{16}.
+
+Vzniklo s příchodem LCD monitorů, které jsou digitální. Obraz do nich jde beze ztráty, bez převodu na analogový signál. Zvuk ve standardu není \zdroj{W36}{}.
+
+Pro velká rozlišení má varianta \pojem{dual link} dvojnásobek datových vodičů než \pojem{single link} \zdrojo{L54}{s.~15}. Když kabel k velkému monitoru piny uprostřed nemá, obraz půjde jen v nižším rozlišení.}
+
+\otazka{Jaký je rozdíl mezi DVI-D, DVI-A a DVI-I?}{Písmeno říká, \pojem{jaký signál konektor vede} \zdrojo{L54}{s.~16}:
+\begin{itemize}
+  \item \pojem{DVI-D} (digital): jen digitální;
+  \item \pojem{DVI-A} (analog): jen analogový, kvůli starým monitorům;
+  \item \pojem{DVI-I} (integrated): obojí.
+\end{itemize}
+Poznáš je podle plochého kontaktu na kraji. Když jsou kolem něj \pojem{čtyři piny}, je v konektoru analogový signál (A nebo I). Když je tam jen samotná čárka, je to DVI-D \zdroj{P22}{16}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/dvi-a}\caption{rozložení pinů variant}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/dvi-b}\caption{zásuvka DVI-I}
+  \end{subfigure}
+  \caption{DVI. (a) Single link má mezeru uprostřed, dual link ji má vyplněnou. Analogové varianty mají kolem ploché čárky čtyři piny. \textcolor{citace}{\zdroj{P22}{16}}}
+\end{figure}
+
+\otazka{Máš monitor s VGA a počítač s DVI. Stačí redukce?}{\pojem{Jen když je výstup DVI-I} nebo DVI-A. V nich analogový signál už je, redukce pouze propojí správné piny. Vyučující uvádí redukci z DVI obecně \zdroj{P13}{15}, platí to ale právě pro tyto dvě varianty \zdroj{W36}{}.
+
+Z \pojem{DVI-D} jednoduchá redukce nefunguje, protože nemá co přenést. Potřebuje aktivní převodník, tedy elektroniku, která z digitálního obrazu analogový vytvoří \zdroj{W36}{}. Totéž platí pro HDMI a DisplayPort.}
+
+\otazka{Co je HDMI a co přidalo proti DVI?}{\pojem{High Definition Multimedia Interface}, „rozhraní pro přenos nekomprimovaného obrazového a zvukového signálu v digitálním formátu“ \zdroj{P08}{15}.
+
+Navazuje na DVI: obraz posílá stejným způsobem, a proto mezi nimi stačí pasivní redukce \zdroj{W36}{}. Přidalo \pojem{zvuk} a menší konektor bez šroubků, takže televizi stačí jeden kabel.
+
+Verze se liší hlavně propustností, konektor zůstává. Od verze 1.4 podporuje i Ethernet, verze 2.1 má až 48 Gb/s \zdroj{P08}{15}. Výsledek určuje nejslabší článek: grafická karta, kabel, nebo monitor.}
+
+\otazka{Jaké typy konektorů HDMI existují?}{Pět, označených písmeny \zdroj{P08}{16}. Pro praxi stačí tři \pojem{velikosti}: \pojem{A} (běžný), \pojem{C} (mini) a \pojem{D} (micro). Jsou elektricky stejné, takže mezi nimi stačí redukce. Malé se dávají do fotoaparátů a tabletů, kam se běžný nevejde.
+
+Zbývající dva: B má víc pinů a v praxi se nepoužívá, E je do aut a má zámek proti uvolnění \zdrojo{L54}{s.~19}.}
+
+\obr[0.62\textwidth]{02/hdmi-a}{Typy HDMI: běžný A, mini C a micro D mají stejných 19 pinů, jen jinou velikost.}{\zdroj{P22}{17}}
+
+\otazka{Co je DisplayPort a v čem je jiný než HDMI?}{\pojem{Digitální rozhraní určené hlavně pro počítače a monitory.} Přenáší obraz i zvuk. Liší se tím, že data posílá v \pojem{paketech} \zdrojo{L54}{s.~20}, tedy v malých balíčcích jako síť.
+
+Každý paket nese údaj, ke kterému obrazu patří. Po jednom kabelu proto může jít \pojem{několik nezávislých obrazů} a monitory se zapojí za sebe do řetězu \zdroj{W38}{}. HDMI to neumí.
+
+Konektor má jeden zkosený roh a často západku. Takový kabel vytáhneš až po stisknutí tlačítka na zástrčce.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/dp-a}\caption{číslování pinů}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/dp-b}\caption{zástrčka}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/dp-c}\caption{Mini DisplayPort}
+  \end{subfigure}
+  \caption{DisplayPort: 20 kontaktů a jen jeden zkosený roh, podle toho ho odlišíš od HDMI. (c) Zmenšená verze, hlavně na starších počítačích Apple. \textcolor{citace}{\zdroj{P22}{18}}}
+\end{figure}
+
+\otazka{Připojíš počítač s DisplayPortem k monitoru HDMI? A naopak?}{\pojem{Z DisplayPortu do HDMI ano, opačně jednoduchým adaptérem ne} \zdrojo{L54}{s.~20}.
+
+Výstup DisplayPort obvykle umí vyslat přímo signál pro HDMI nebo DVI, adaptér jen upraví napětí \zdroj{W38}{}. Výstup HDMI ale pakety DisplayPortu vytvořit neumí, takže je nutný aktivní převodník.
+
+Pomůcka: rozhoduje \emph{zdroj}. Zařízení, které signál vysílá, ho musí umět vytvořit.}
+
+\otazka{HDMI, nebo DisplayPort? Podle čeho vybíráš?}{\pojem{HDMI k televizi, DisplayPort k počítačovému monitoru.} Obě rozhraní jsou digitální a přenáší obraz i zvuk.
+\begin{itemize}
+  \item \pojem{HDMI}: má ho každá televize, konzole a projektor.
+  \item \pojem{DisplayPort}: zapojí několik monitorů na jeden výstup a konektor jistí západka \zdroj{W38}{}.
+\end{itemize}
+Když má monitor i karta obojí, rozhodne verze: která cesta zvládne požadované rozlišení a obnovovací frekvenci.}
+
+\obr[0.5\textwidth]{02/hdmi-b}{Zleva USB-C, DisplayPort a HDMI. DisplayPort má zkosený jeden roh, HDMI je zúžené na obou stranách.}{\zdroj{P22}{17}}
+
+\otazka{Jde přenášet obraz přes USB-C?}{\pojem{Ano, ale ne každým portem.} Část vodičů v USB-C přestane nést USB a vede přímo signál DisplayPort \zdroj{W24}{}\zdrojo{L54}{s.~25}. Notebook pak jedním kabelem pošle obraz a zároveň se z monitoru nabíjí.
+
+Je to nepovinná funkce \zdroj{W24}{}. Port bez ní monitor nerozsvítí, i když kabel pasuje. Pozná se podle symbolu DisplayPort nebo blesku Thunderbolt u portu, případně podle dokumentace.}

@@ -1,0 +1,172 @@
+% Otázka 4, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Grafická karta jako výpočetní stroj}\label{sec:04-dopl1}
+
+\otazka{Proč neuronové sítě potřebují kartu s velkou pamětí?}{Protože celý model musí být \pojem{v paměti karty najednou}. Neuronová síť jsou miliardy čísel (parametrů) a při každém výpočtu se projdou všechna. Karta jich násobí tisíce současně, ale jen když je má u sebe.
+
+Odhad: jeden parametr zabere obvykle 2 bajty. Model se 7 miliardami parametrů tedy potřebuje asi 14 GB \zdroj{W653}{}. Karta s 8 GB ho nepojme, zbytek se musí tahat z operační paměti přes PCI Express a výpočet se mnohonásobně zpomalí.
+
+Pomáhá \pojem{kvantizace}: parametry se uloží méně přesně, třeba na 4 bity. Model se zmenší na čtvrtinu a zhorší se jen málo \zdroj{W653}{}. Pro umělou inteligenci proto bývá lepší pomalejší karta s větší pamětí než rychlá s malou \dopl.}
+
+\otazka{Proč program pro výpočty na kartě nVidia nejde spustit na kartě AMD?}{Protože je napsaný pro \pojem{CUDA}, rozhraní, které na kartách AMD nefunguje \zdroj{L26}{82}. Výpočet samotný by karta AMD zvládla, jen programu nerozumí.
+
+Existuje i \pojem{OpenCL}, otevřený standard pro různá zařízení, dokonce pro spolupráci CPU a GPU \zdroj{L26}{83}. Na CUDA ale stojí velká část hotových knihoven, hlavně pro umělou inteligenci, a přepisovat je se nevyplatí. Před koupí karty proto ověř, co podporuje tvůj program. Vysoký výkon na papíře nepomůže, když ho program neumí použít \dopl.}
+
+\otazka{Proč se 4K video na starším počítači seká, i když hry na něm běží?}{Protože video nerozbalují shadery, ale \pojem{zvláštní obvod v kartě}, a ten umí jen určité formáty \zdroj{W654}{}. Když formát nezná, musí video rozbalovat procesor. Ten nestíhá a snímky vypadávají. Typicky je karta starší než formát videa.
+
+Poznáš to ve Správci úloh: procesor je vytížený skoro naplno a dekódování videa u grafiky je na nule. Pomůže jiný formát, nižší rozlišení nebo novější karta \dopl.
+
+Stejně funguje i \pojem{nahrávání obrazovky}. Video komprimuje jiný samostatný obvod, takže hra při nahrávání skoro nezpomalí \dopl.}
+
+\section{Jak vzniká obraz v dnešních hrách}\label{sec:04-dopl2}
+
+\otazka{V čem je ray tracing věrnější než rasterizace a proč nenahradil všechno?}{Ray tracing počítá \pojem{cestu paprsků světla}: kam dopadnou, jak se odrazí a co potkají \zdroj{L10}{1}. Odrazy, stíny a lom tak vyjdou samy.
+
+Rasterizace jen promítne trojúhelníky na plochu monitoru. Informace o tom, co je mimo obraz nebo schované, se přitom ztratí a odrazy se musí odhadnout trikem \zdroj{W665}{}. Proto ve hře z kaluže někdy zmizí odraz věci, která zrovna není na obrazovce \dopl.
+
+Cena je výkon: paprsků jsou miliony a každý může narazit na cokoli ve scéně. Hry proto základ obrazu kreslí rasterizací a paprsky přidají jen na odrazy a stíny. Karty pro ně mají zvláštní jednotky, u nVidie \pojem{RT Cores} \zdroj{W84}{}.}
+
+\otazka{Jak může hra zrychlit a přitom vypadat skoro stejně ostře?}{Karta ji \pojem{vykreslí v menším rozlišení a zbytek dopočítá}. U nVidie se to jmenuje DLSS, u AMD FSR. Full HD má čtyřikrát méně pixelů než 4K, takže se ušetří většina práce shaderů.
+
+Chybějící detaily se vezmou z předchozích snímků podle toho, jak se scéna pohnula. U DLSS je skládá neuronová síť \zdroj{W655}{}. Nejhůř to vychází u tenkých drátů a rychlého pohybu, kde se objeví blikání a rozmazané stopy \dopl.
+
+Něco jiného je \pojem{generování snímků}. Karta mezi dva skutečné snímky vloží dopočítaný. Číslo FPS vzroste, ale hra na myš nereaguje rychleji, protože vložený snímek o novém pohybu hráče nic neví \dopl.}
+
+\otazka{Proč vznikl Vulkan, když OpenGL fungovalo?}{Aby program mohl kartu \pojem{řídit přímo}. U OpenGL řekne, co chce nakreslit, a zbytek za něj zařídí ovladač. Je to pohodlné, ale ovladač musí hádat a jeho práce zatěžuje hlavně jedno jádro procesoru \dopl.
+
+Vulkan přesune víc práce a odpovědnosti na program \zdroj{W656}{}. Ten může úkoly pro kartu chystat na více jádrech najednou. Kdo to zvládne, získá výkon, ale programování je mnohem těžší. Proto OpenGL úplně nezmizelo a pro jednodušší programy stačí.
+
+Vulkan s ním není zpětně kompatibilní \zdroj{L26}{68}. Stejnou cestou šel i DirectX 12 \dopl.}
+
+\section{Plynulý obraz: karta a monitor musí držet krok}\label{sec:04-dopl3}
+
+\otazka{Hra má průměrně 100 FPS, a přesto cuká. Proč?}{Protože průměr \pojem{schová jednotlivé pomalé snímky}. Plynulost závisí na tom, jak pravidelně snímky přicházejí \zdroj{W657}{}.
+
+Na jeden snímek má karta 1000 / FPS milisekund, při 100 FPS tedy 10 ms. Když 99 snímků trvá 8 ms a jeden 200 ms, průměr je pořád asi 100 FPS, ale hra na pětinu sekundy zamrzne.
+
+Testy proto uvádějí i \pojem{1\,\% low}, tedy FPS nejpomalejšího procenta snímků. Velký rozdíl proti průměru znamená cukání. Příčinou bývá plná VRAM, příprava shaderů za běhu nebo načítání dat z disku \zdroj{W657}{}.}
+
+\otazka{Proč karta kreslí do skryté paměti, a ne rovnou na obrazovku?}{Aby nebylo vidět \pojem{postupné dokreslování}. Snímek vzniká v zadním bufferu, a teprve když je hotový, prohodí se s předním, ze kterého čte monitor \zdroj{L26}{41}. Říká se tomu \pojem{double buffering}.
+
+Prohození je okamžité, protože se nic nekopíruje. Jen se změní, ze které části paměti se čte. Stojí to paměť na jeden snímek navíc a otázku, \emph{kdy} buffery prohodit. O tom je další otázka.}
+
+\otazka{Proč se obraz při rychlém pohybu trhá a co s tím udělá V-Sync?}{Karta prohodila buffery \pojem{uprostřed vykreslování na monitor}. Ten čte obraz shora dolů, takže nahoře je starý snímek a dole nový \zdroj{W658}{}. Při pohybu do strany na sebe hrany nenavazují.
+
+\pojem{V-Sync} kartu přinutí počkat, až monitor obraz dokončí. Trhání zmizí, ale něco to stojí:
+\begin{itemize}
+  \item FPS nepřekročí obnovovací frekvenci monitoru.
+  \item Když karta snímek těsně nestihne, ukáže se starý dvakrát a obraz cukne.
+  \item Hra reaguje na myš se zpožděním \zdroj{W658}{}. Proto V-Sync hráči rychlých her vypínají.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \s/\t in {0/snímek 1,4.4/snímek 2,8.8/na monitoru} {\draw (\s,0) rectangle (\s+3.6,2); \node at (\s+1.8,2.25) {\t};}
+  \draw[fill=akcent!40] (0.7,0) rectangle (1.2,2);
+  \draw[fill=akcent!40] (6.6,0) rectangle (7.1,2);
+  \draw[fill=akcent!40] (9.5,1.1) rectangle (10.0,2);
+  \draw[fill=akcent!40] (11.0,0) rectangle (11.5,1.1);
+  \draw[dashed,tonpozor,thick] (8.8,1.1) -- (12.4,1.1) node[right,align=left] {tady se buffery\\prohodily};
+\end{tikzpicture}
+\caption{Trhání obrazu: sloup jede doprava. Horní část monitoru ukazuje ještě snímek 1, dolní už snímek 2. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Čím se G-Sync a FreeSync liší od V-Sync?}{Obracejí, \pojem{kdo na koho čeká}. U V-Sync čeká karta na monitor. U G-Sync a FreeSync čeká monitor na kartu a obraz obnoví, až když je snímek hotový \zdroj{W659}{}. Zmizí tak trhání i cukání a obraz se skoro nezpožďuje.
+
+G-Sync je od nVidie, FreeSync od AMD, princip mají stejný. Umět to musí \pojem{karta i monitor} a platí to jen v rozsahu, který monitor zvládne, například 30 až 144 Hz \zdroj{W659}{}. Když hra běží rychleji, omez FPS nebo zapni i V-Sync \zdroj{W660}{}.
+
+Karta tím nezíská výkon. Jen se lépe ukážou snímky, které už spočítala \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,b/.style={draw,minimum height=0.55cm}]
+  \node[left] at (-0.2,2.6) {karta dokončí snímek};
+  \draw[citace] (0,2.35) -- (11,2.35);
+  \foreach \x/\n in {1.6/A,4.4/B,6.8/C,9.2/D} {\draw[-{Latex[length=2mm]}] (\x,2.95) node[above] {\n} -- (\x,2.35);}
+  \node[left] at (-0.2,1.45) {V-Sync};
+  \foreach \x/\y/\n/\c in {2/4/A/22,4/6/{znovu A}/22,6/8/B/8,8/10/C/22,10/11/D/8} {\draw[fill=akcent!\c] (\x,1.15) rectangle (\y,1.7) node[midway] {\n};}
+  \foreach \x in {0,2,4,6,8,10} {\draw[thick] (\x,1.0) -- (\x,1.85);}
+  \node[left] at (-0.2,0.35) {G-Sync, FreeSync};
+  \foreach \x/\y/\n/\c in {1.6/4.4/A/22,4.4/6.8/B/8,6.8/9.2/C/22,9.2/11/D/8} {\draw[fill=akcent!\c] (\x,0.05) rectangle (\y,0.6) node[midway] {\n}; \draw[thick] (\x,-0.1) -- (\x,0.75);}
+  \draw[-{Latex[length=2mm]}] (0,-0.45) -- (11,-0.45) node[below left] {čas};
+\end{tikzpicture}
+\caption{Svislá čára je obnovení monitoru. U V-Sync na ni snímek čeká, a proto se A ukáže dvakrát. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\section{Výběr grafické karty: proč nestačí jedno číslo}\label{sec:04-dopl4}
+
+\otazka{Může mít karta s poloviční šířkou sběrnice stejně rychlou paměť?}{\pojem{Ano, když má dvakrát rychlejší paměťové čipy.} Propustnost je šířka sběrnice × rychlost jednoho vodiče / 8 \dopl:
+\begin{itemize}
+  \item 128 bitů × 28 Gb/s / 8 = 448 GB/s;
+  \item 256 bitů × 14 Gb/s / 8 = 448 GB/s.
+\end{itemize}
+Novější karta s užší sběrnicí proto nemusí být horší než starší s širokou. Výrobce navíc ušetří čipy i vodiče na desce. Srovnávej až výslednou propustnost a ještě lépe testy v programech, které používáš.}
+
+\otazka{Proč je grafika v notebooku slabší než stejně pojmenovaná karta do stolního počítače?}{Protože dostane \pojem{méně elektřiny a hůř se chladí}. Karta si při zátěži sama zvyšuje frekvenci (boost) a kolik tepla umí chlazení odvést, udává TDP \zdroj{L26}{87}. V tenkém notebooku je tento strop mnohem níž, takže frekvence zůstane nižší. Někdy má pod stejným názvem i menší čip \dopl.
+
+Rozdíl může být velký i mezi dvěma notebooky se stejnou grafikou. Při výběru proto hledej, \pojem{kolik wattů} výrobce grafice dovolil, a test konkrétního modelu. Na baterii výkon klesne ještě víc, takže na hry zapoj nabíječku \dopl.}
+
+\otazka{Co se stane, když rychlou kartu zasuneš do krátkého nebo staršího slotu?}{Bude fungovat, ale \pojem{nejvýš rychlostí slotu}. Jestli to poznáš, záleží na tom, kolik dat přes slot opravdu teče \dopl:
+\begin{itemize}
+  \item \pojem{Síťová karta 10 Gb/s} potřebuje 1,25 GB/s. Slot x1 verze 3.0 přenese asi 1 GB/s \zdroj{P05}{41}, takže ji přibrzdí. Ve slotu x4 už ne.
+  \item \pojem{Grafická karta} má textury ve vlastní paměti a přes slot jdou hlavně příkazy. Zpomalení proto bývá malé, dokud paměť stačí.
+\end{itemize}
+Nejhůř dopadne karta s malou pamětí a málo linkami. Když se textury nevejdou, tahají se přes úzký slot a výkon ve starším slotu podstatně klesne \zdroj{L26}{88}.}
+
+\section{Zvuk: zpoždění, rozsah a formáty}\label{sec:04-dopl5}
+
+\otazka{Proč se při nahrávání slyšíš ve sluchátkách se zpožděním?}{Protože počítač zvuk zpracovává \pojem{po blocích} (bufferech), ne po jednotlivých vzorcích. Musí počkat, až se blok naplní, a teprve pak ho zpracuje a přehraje. Blok 256 vzorků při 48 kHz trvá 256 / 48\,000 = 5,3 ms. Cestou tam a zpět se bloků sečte víc a další čas přidá míchání zvuků ve Windows \zdroj{W661}{}.
+
+Velikost bloku je kompromis: malý má krátké zpoždění, ale když ho procesor nestihne připravit, zvuk zapraská. Velký je spolehlivý, ale opožděný \dopl.
+
+Pomáhá:
+\begin{itemize}
+  \item ovladač \pojem{ASIO}, který jde mimo zvukový systém Windows \zdroj{W661}{};
+  \item \pojem{přímý odposlech} v externí kartě: mikrofon jde do sluchátek rovnou, bez počítače \dopl.
+\end{itemize}}
+
+\otazka{Proč 24bitový převodník nevyužije všech 24 bitů?}{Protože nejtišší bity \pojem{přehluší šum elektroniky}. Počet bitů určuje dynamický rozsah, tedy rozdíl mezi nejhlasitějším a nejtišším zvukem, který záznam rozliší. Každý bit zdvojnásobí počet úrovní a přidá asi 6 dB. Vychází tak 96 dB pro 16 bitů a 144 dB pro 24 bitů, ale tak tichá analogová část převodníku není \zdroj{W95}{}.
+
+Poslední bity proto zaznamenají jen šum. Podobné je to s posluchačem: v běžné místnosti nejtišší zvuky zanikají v hluku okolí, takže k poslechu 16 bitů stačí. Víc bitů ocení ten, kdo zvuk nahrává a upravuje \dopl.}
+
+\otazka{Přehrávač ukáže obraz filmu, ale zvuk chybí. Čím to může být?}{Chybí mu \pojem{kodek pro zvuk}. Soubor MP4, MKV nebo AVI je jen obal (kontejner). Uvnitř je zvlášť obraz, zvuk a titulky, každé komprimované jiným způsobem. Obal řekne, čím je co zakódované, ale rozbalit to neumí \zdroj{W662}{}. To dělá kodek, program nebo obvod pro daný formát \zdroj{L58}{}.
+
+Přípona tedy o přehrání moc neříká. Dva soubory .mkv mohou mít uvnitř úplně jiné formáty a jeden půjde, druhý ne. Zkus přehrávač, který má vlastní kodeky, například VLC, nebo zvuk převeď \dopl.
+
+Výjimkou je MP3, které kontejner nemá \zdroj{L58}{}.}
+
+\otazka{Zlepší se zvuk, když MP3 převedeš do FLAC?}{\pojem{Ne, jen se zvětší soubor.} Co MP3 vyhodilo, je pryč. FLAC věrně uloží to, co zbylo, i s chybami.
+
+Horší je opačný zvyk: ztrátový soubor upravit a znovu ztrátově uložit. Při každém uložení se ztratí další část informace. Říká se tomu \pojem{generační ztráta} a platí to i pro obrázky JPEG a video \zdroj{W663}{}.
+
+Správný postup je nechat si originál ve WAV nebo FLAC, upravovat ten a do MP3 ho převést jednou, až nakonec \zdroj{W663}{}. Obyčejné kopírování souboru neškodí, kopie je bit po bitu stejná.}
+
+\otazka{Počítač nehraje. Jak zjistíš, kde je chyba?}{Začni tím, \pojem{kam systém zvuk posílá}. Po připojení monitoru přes HDMI ho často přepne do něj, a monitor třeba ani nemá reproduktory \dopl.
+\begin{enumerate}
+  \item Zvol správné výstupní zařízení a zkontroluj hlasitost, celkovou i v programu.
+  \item Sleduj \pojem{ukazatel úrovně} v nastavení zvuku. Když se hýbe, systém zvuk vyrábí a chyba je dál: špatná zásuvka, kabel, vypnuté reproduktory.
+  \item Když se nehýbe, hledej v počítači: ovladač ve Správci zařízení nebo zvuková karta vypnutá v Setupu.
+  \item Nakonec zkus jiná sluchátka a zvukovou kartu v USB.
+\end{enumerate}
+Krok 2 rozdělí problém na dvě poloviny. Stejně se postupuje u každé závady.}
+
+\section{Síťové a další karty v provozu}\label{sec:04-dopl6}
+
+\otazka{Proč síťová karta počítá kontrolní součty místo procesoru?}{Protože se \pojem{opakují u každého paketu} a na rychlé síti jich přijdou statisíce za sekundu. Procesor by tím ztratil spoustu času, karta na to má vlastní obvod. Převzetí takové práce se říká \pojem{offload}. Karta může převzít:
+\begin{itemize}
+  \item výpočet a ověření kontrolních součtů IP a TCP \zdroj{W92}{};
+  \item dělení: systém jí předá velký blok dat a ona ho rozdělí na pakety \zdroj{W92}{};
+  \item rozdělení příchozích spojení mezi více jader procesoru, aby všechno nezpracovávalo jedno (RSS) \zdroj{W87}{}.
+\end{itemize}
+Vedlejší účinek umí zmást: program Wireshark hlásí u odchozích paketů \pojem{chybný součet}. Závada to není, jen je zachytil dřív, než ho karta doplnila \dopl.}
+
+\otazka{Zapneš Wireshark, ale cizí komunikaci nevidíš. Proč?}{Protože ti ji \pojem{přepínač vůbec nepošle}. Karta běžně zahazuje rámce s cizí adresou MAC. \pojem{Promiskuitní režim} to vypne a karta systému předá všechno, co k ní dorazí \zdroj{L34}{28}. Jenže přepínač posílá rámec jen na port příjemce, takže k tobě dorazí jen tvoje data, broadcast a multicast \zdroj{W664}{}. S hubem by bylo vidět všechno.
+
+Správce, který hledá závadu, si proto na přepínači nastaví kopírování provozu na svůj port \zdroj{W664}{}. Na ochranu dat se ale na přepínač nespoléhej, útočník ho umí obelstít (viz otázka 25). Chrání až šifrování \dopl.}
+
+\otazka{Proč je redukce z M.2 do slotu PCI Express tak levná a kdy v ní disk nepojede?}{Protože \pojem{nic nepřevádí}. Disk NVMe komunikuje přímo po PCI Express, takže redukce jen propojí linky na jiný tvar konektoru. Disk v ní nepojede ve dvou případech \dopl:
+\begin{itemize}
+  \item Je to \pojem{M.2 typu SATA}. Ve slotu PCI Express žádný signál SATA není.
+  \item Redukce je \pojem{pro víc disků}, ale deska neumí rozdělit linky slotu. Potom najde jen první disk. Dražší redukce mají na dělení vlastní čip.
+\end{itemize}
+Na staré desce může být ještě jedna potíž: disk funguje, ale Setup z něj neumí spustit systém.}
+

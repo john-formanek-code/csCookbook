@@ -1,0 +1,92 @@
+% Podotázka b: plotter, druhy a využití
+\section{Plotter}\label{sec:07-plotter}
+
+\otazka{Co je plotter?}{\pojem{Souřadnicový zapisovač}, který kreslí tužkou nebo perem podle souřadnic x a y \zdroj{P20}{55}. Příkazy mu říkají, kdy má pero zvednout, kam se má přesunout a kdy ho má položit. Výsledkem je skutečná souvislá čára \dopl.
+
+Dnes se tak označují i velké inkoustové stroje a zařízení, která místo pera drží jiný nástroj.}
+
+\otazka{V čem se plotter liší od tiskárny?}{Tiskárna skládá obraz \pojem{z bodů po řádcích}, klasický plotter \pojem{táhne čáry}. Princip uvádí \zdroj{P20}{55}, srovnání je doplněné \dopl.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{tiskárna} & \textbf{klasický plotter} \\
+\midrule
+data & bitmapa, mřížka bodů & vektory, souřadnice čar \\
+pohyb & postupně celá plocha papíru & jen tam, kde je čára \\
+čára & při zvětšení má schody & hladká, široká jako hrot pera \\
+plné plochy, fotky & bez problému & musí se vyšrafovat, fotka nejde \\
+velikost & většinou A4, A3 & velké formáty \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Moderní inkoustový plotter je technicky tiskárna, takže umí obojí.}
+
+\otazka{Co je vektorová grafika a proč se k plotteru hodí?}{Obrázek uložený jako \pojem{geometrické tvary}, například úsečka z bodu [10; 20] do bodu [80; 20], ne jako mřížka pixelů. Dá se libovolně zvětšit a neztratí ostrost.
+
+Plotter takový zápis nemusí převádět na body, protože pohyb pera \emph{je} ta úsečka \dopl. Proto se dříve používal typicky pro CAD, tedy výkresy \zdroj{P20}{55}.}
+
+\otazka{Jak se plottery dělí?}{Dvěma způsoby:
+\begin{itemize}
+  \item podle \pojem{mechanismu pohybu}: deskové (stolní) a stojanové \zdroj{P20}{57--58};
+  \item podle \pojem{nástroje}: perové, tužkové, vyřezávací a inkoustové (tryskové) \zdroj{P20}{59}.
+\end{itemize}
+Obě dělení se kombinují, existuje například deskový vyřezávací plotter.}
+
+\otazka{Jaký je rozdíl mezi deskovým a stojanovým plotterem?}{\begin{itemize}
+  \item \pojem{Deskový}: papír leží na kreslicí ploše a hlava se nad ním pohybuje v obou směrech \zdroj{P20}{57}.
+  \item \pojem{Stojanový}: hlava jezdí jen v jednom směru, napříč papírem. Druhý směr zajistí otáčení válce s navinutým papírem \zdroj{P20}{58}.
+\end{itemize}
+Z toho plyne všechno ostatní \zdrojo{W19}{ot.~7, s.~6}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{deskový} & \textbf{stojanový} \\
+\midrule
+zastavěná plocha & velká & malá \\
+velikost výkresu & omezená deskou v obou směrech & omezená jen šířka, délka podle role \\
+slabina & zabírá místo & papír se musí vracet přesně na stejné místo \\
+materiál & i tuhý: karton, deska \dopl & jen ohebný: papír, fólie \dopl \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/plotter-deskovy}\caption{deskový \zdroj{P20}{57}}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/plotter-stojanovy}\caption{stojanový \zdroj{P20}{58}}
+  \end{subfigure}
+  \caption{(a) Materiál leží na desce, hlava s ramenem jezdí nad ním. (b) Papír z role projíždí pod hlavou a visí dolů.}
+\end{figure}
+
+\otazka{Jak funguje perový a tužkový plotter?}{Kreslí \pojem{perem}, které se zvedá a pokládá. Barvy se mění výměnou pera ze zásobníku \zdrojo{W19}{ot.~7, s.~6}.
+\begin{itemize}
+  \item Výhody: vynikající kvalita čar, nízká cena a provozní náklady.
+  \item Nevýhody: je pomalý, protože kreslí čáru po čáře, a neumí bitmapy.
+\end{itemize}
+\pojem{Tužkový} drží místo pera tuhu, jinak pracuje stejně. Oba dnes z velké části nahradil inkoustový \dopl.}
+
+\obr[0.4\textwidth]{07/plotter-xy4140}{Malý perový plotter: držák pera jezdí jen do stran, papír posouvá hřídel s gumovými válečky.}{\zdroj{P20}{56}}
+
+\otazka{Jak funguje vyřezávací plotter?}{Místo pera má \pojem{řezací nůž} \zdroj{P20}{59}. Řeže dvouvrstvou samolepicí fólii: horní barevnou vrstvu prořízne, spodní nosná zůstane celá \zdrojo{W19}{ot.~7, s.~7}.
+
+Po vyřezání se přebytečná fólie sloupne a zůstanou jen písmena nebo tvary, které se nalepí. Tak vznikají polepy aut, výloh a nápisy na trička \dopl.}
+
+\otazka{Jak funguje inkoustový (tryskový) plotter?}{Je to \pojem{zvětšená inkoustová tiskárna} pro velké formáty. Místo pera má tiskovou hlavu s tryskami \zdroj{P20}{55, 59}\zdrojo{W19}{ot.~7, s.~7}.
+\begin{itemize}
+  \item Výhody: kreslí vektory i bitmapy a je rychlejší než perový.
+  \item Nevýhody: dražší inkoust a o něco horší kvalita jemných čar než u perového.
+\end{itemize}
+Hodí se na plakáty a na výkresy, na kterých jsou i barevné plochy. Prodává se ze všech druhů nejvíc.}
+
+\otazka{K čemu se plottery používají?}{\begin{itemize}
+  \item \pojem{technické výkresy}, tedy strojírenství a stavebnictví;
+  \item \pojem{architektura} a vektorová grafika;
+  \item \pojem{reklama a polepy} \zdroj{P20}{60}.
+\end{itemize}
+Důvod je většinou stejný: výkres nebo nápis se na běžnou tiskárnu nevejde \zdrojo{W19}{ot.~7, s.~5}.}
+
+\otazka{Co má plotter společného s CNC strojem?}{\pojem{Stejný princip pohybu}: hlava jezdí po souřadnicích a záleží jen na tom, jaký drží nástroj. S laserem jde gravírovat do dřeva nebo plastu \zdroj{P20}{55}, s frézou obrábět. S tryskou na plast a osou z navíc vznikne 3D tiskárna \dopl.}

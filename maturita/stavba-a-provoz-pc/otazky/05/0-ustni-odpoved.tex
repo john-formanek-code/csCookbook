@@ -1,0 +1,110 @@
+% Ústní odpověď na celou otázku 5. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:05-ustni}
+
+\subsection*{Klávesnice: jak pozná stisk}
+
+Vstupní zařízení předávají počítači data a povely. Jsou opakem výstupních zařízení, jako je monitor nebo tiskárna, která naopak výsledky ukazují nám. Nejrozšířenější je \pojem{klávesnice}. Vychází z psacího stroje a slouží ke vkládání znaků a k ovládání počítače.
+
+Klávesy se dělí do skupin: \pojem{psací}, \pojem{funkční} F1 až F12, \pojem{navigační}, tedy hlavně šipky, \pojem{numerické} a \pojem{příkazové}, třeba Control nebo Escape.
+
+Pod každou klávesou je spínač. Kláves je přes sto, a kdyby měla každá vlastní vodič, bylo by jich zbytečně moc. Proto jsou spínače zapojené do \pojem{matice}, tedy do řádků a sloupců. V každém křížení je jedna klávesa. Třeba deset řádků a deset sloupců obslouží sto kláves, ale vodičů je jen dvacet.
+
+V klávesnici je malý \pojem{řadič}, který matici pořád dokola prochází. Pošle signál do jednoho sloupce a podívá se, ve kterém řádku se objevil. Tím ví, která klávesa je stisknutá, a hned pokračuje dalším sloupcem.
+
+Do počítače pak pošle \pojem{scan kód}, což je číslo klávesy, ne znak. Jeden kód se posílá při stisku a jiný při uvolnění. Díky tomu počítač ví, že třeba Shift pořád držím.
+
+Který znak to bude, určí až operační systém podle nastaveného rozložení. Proto můžu češtinu a angličtinu přepnout jen v systému a klávesnici měnit nemusím.
+
+Řadič musí vyřešit dva problémy. První je \pojem{zákmit}. Kontakt po stisku pár milisekund poskakuje, takže by se jeden stisk zapsal vícekrát. Místo jednoho písmena by se objevila třeba tři. Řadič proto počká, až se signál ustálí, a teprve potom stisk uzná. Říká se tomu debouncing.
+
+Druhý je \pojem{ghosting}. Když držím tři klávesy, které v matici tvoří rohy obdélníku, proud si najde cestu oklikou a řadič vidí i čtvrtou, kterou nikdo nedrží. Lepší klávesnice mají proto u každé klávesy diodu, která proud pustí jen jedním směrem.
+
+\subsection*{Klávesnice: spínače, rozložení a rozhraní}
+
+Samotný spínač může fungovat pěti způsoby. \pojem{Mechanický} má kovový kontakt a ocelovou pružinu. Dobře se na něm píše a hodně vydrží, ale je hlučný, složitý a drahý na výrobu. Barva spínače napovídá, jak se chová, třeba modrý cvaká a červený jde hladce.
+
+U \pojem{vodivé gumy} je na spodku gumového razníku uhlíkový terčík, který spojí dvě plošky na plošném spoji. Je to jednoduché a nekoroduje, ale má to nízkou životnost.
+
+\pojem{Membránová} klávesnice má dvě fólie s kontakty a mezi nimi izolační vrstvu s otvory. Stisk horní fólii prohne a kontakty se otvorem spojí. Takhle funguje většina levných klávesnic, protože jsou tiché a odolné proti nečistotám.
+
+Zbylé dva druhy se obejdou bez dotyku kontaktů. \pojem{Kapacitní} měří, jak se mění kapacita mezi dvěma ploškami, které se k sobě při stisku přiblíží. \pojem{Magnetická} má v klávese magnet a pod ní \pojem{Hallovu sondu}, což je čidlo magnetického pole. Vydrží až miliardu sepnutí a pozná i hloubku stisku, takže jde nastavit, kdy má klávesa sepnout.
+
+Rozložení vychází ze standardů psacích strojů. Nejčastější jsou \pojem{QWERTY} a \pojem{QWERTZ}, pojmenované podle prvních šesti písmen. Liší se hlavně prohozeným Y a Z. Ve Francii se používá AZERTY a pro pohodlnější psaní vznikl Dvorak.
+
+Připojení se vyvíjelo. První byl velký pětikolíkový konektor \pojem{DIN}, potom menší šestikolíkový \pojem{PS/2}, u klávesnice fialový. Dnes je to skoro vždycky \pojem{USB}.
+
+Se staršími USB klávesnicemi byl problém při startu, protože je BIOS neznal. Vyřešila to podpora přidaná přímo do BIOSu, takže se dá ovládat i Setup. Bezdrátová klávesnice má malý přijímač, který se zapojí do USB. Dřív používala infračervené světlo, dnes rádiový přenos. Ten nepotřebuje přímou viditelnost.
+
+\subsection*{Myši}
+
+\pojem{Myš} je základní polohovací zařízení. Kurzor na obrazovce kopíruje její pohyb a tlačítky vybírám, na co ukazuju. Rozšířila se až s grafickým prostředím, protože v něm se dá ukazovat na ikony a okna. V příkazovém řádku stačila klávesnice.
+
+Starší myš je \pojem{kuličková}, přesněji optomechanická. Pogumovaná kulička otáčí dvěma válečky, jeden snímá osu X a druhý osu Y. Na konci válečku je kotouč s otvory, přes který svítí dioda na optické čidlo. Počítají se záblesky, a tím se měří dráha.
+
+Čidla jsou u každého kotouče dvě a jsou trochu posunutá. Podle toho, které se rozsvítí dřív, myš pozná \pojem{směr}. Nevýhodou je, že se na kuličku a válečky nabaluje špína, kurzor začne skákat a myš se musí čistit.
+
+\pojem{Optická myš} nemá žádnou pohyblivou část na snímání. Dioda svítí na podložku a malý snímač ji fotí víc než tisíckrát za sekundu, aby se snímky překrývaly i při rychlém pohybu. Obvod v myši porovná dva snímky za sebou a podle toho, o kolik se posunuly drobné nerovnosti povrchu, spočítá směr i vzdálenost. Na skle ale skoro žádné nerovnosti nevidí, takže tam selhává.
+
+\pojem{Laserová myš} pracuje stejně, jen místo diody svítí laser. Ten ukáže jemnější detaily povrchu, takže myš funguje i na lesklém stole.
+
+Citlivost udává \pojem{DPI}, tedy počet bodů na jeden palec pohybu. Palec je asi dva a půl centimetru. Když má myš osm set DPI a posunu ji o palec, kurzor se posune o osm set pixelů. Vyšší DPI tedy znamená, že na stejnou vzdálenost stačí menší pohyb ruky. Neznamená to ale, že se s myší přesněji míří.
+
+Myš se připojovala přes \pojem{sériový port}, potom přes zelený \pojem{PS/2} a dnes přes USB nebo bezdrátově.
+
+\subsection*{Další polohovací zařízení}
+
+V notebooku myš nahrazuje \pojem{touchpad}. Je to ploška se sítí vodičů, která měří elektrickou kapacitu prstu, a kurzor se hýbe podle něj. Nereaguje proto na tužku ani na prst v rukavici a vadí mu i vlhkost. Klepnutí nahradí tlačítko a dvěma prsty se posouvá stránka.
+
+\pojem{Trackpoint} je malá gumová páčka uprostřed klávesnice. Čím víc ji zatlačím, tím rychleji kurzor jede. Myš tedy určuje polohu, trackpoint rychlost. Chce to zvyk, ale ruce při tom zůstávají na klávesách.
+
+\pojem{Trackball} je v podstatě obrácená kuličková myš. Kulička je nahoře a otáčím jí prsty, zařízení samo stojí na místě. Hodí se tam, kde není místo na pohyb myší, třeba v průmyslu nebo na informačním stánku, a taky pro grafiku.
+
+Pro hry existují zvláštní ovladače. \pojem{Joystick} je páka hlavně pro letecké simulátory. \pojem{Digitální} pozná jen směr, čtyři nebo osm. \pojem{Analogový} pozná i to, jak moc je páka vychýlená. \pojem{Volant} je pro závodní hry a mívá pedály a řadicí páku. \pojem{Gamepad} se drží v obou rukou, má tlačítka, malé analogové páčky a často i vibrace.
+
+\subsection*{Dotykové obrazovky}
+
+Dotyková obrazovka je \pojem{vstupní i výstupní} zařízení zároveň. Obraz ukazuje a dotyk přijímá. Výhodou je, že sahám přímo na to, co chci ovládat, a nemusím držet nic dalšího. Technologie jsou čtyři.
+
+\pojem{Rezistivní}, česky odporová, má nahoře pružnou membránu a pod ní pevnou vrstvu. Obě jsou vodivé a dělí je vzduchová mezera. Tlakem se spojí a podle napětí v tom místě se spočítá poloha. Reaguje na cokoli, i na tužku nebo rukavici. Propouští ale jen asi osmdesát procent světla a nehodí se na posouvání. Najdu ji třeba ve starších navigacích.
+
+\pojem{Kapacitní} využívá vodivosti lidského těla. Pod sklem je síť průhledných vodičů. Prst v místě dotyku změní kapacitu a řadič z toho zjistí polohu. Nemusím tlačit, displej je jasný a hodně vydrží, protože se na něm nic neprohýbá. Funguje ale jen s vodivým předmětem, takže ne v obyčejných rukavicích.
+
+Dnes ho má prakticky každý telefon a díky síti čidel zvládne i \pojem{multi-touch}, tedy víc dotyků najednou, třeba přiblížení dvěma prsty.
+
+\pojem{Infračervená} obrazovka má v rámu diody a proti nim čidla. Prst přeruší paprsky a jejich křížení dá souřadnice. Výhodou je, že takový rám jde nasadit na jakýkoli monitor.
+
+Poslední je \pojem{povrchová vlna}, zkratkou SAW. V rozích skla jsou vysílače a přijímače ultrazvuku. Vlna běží po povrchu a prst její část pohltí, takže se podle zeslabení zjistí, kde je. Obraz je velmi jasný a sklo odolné, ale vadí nečistoty.
+
+\subsection*{Skenery}
+
+\pojem{Skener} převádí předlohu, nejčastěji papír, na obrázek v počítači. Předlohu osvětlí, změří odražené světlo a \pojem{A/D převodník} z něj udělá čísla. Liší se hlavně snímačem.
+
+\pojem{CCD} je polovodičový čip citlivý na světlo. Ve skeneru lampa osvětlí papír a obraz jde přes zrcadla a objektiv na čip. Ten pracuje ve třech krocích. Při \pojem{přípravě} se vyprázdní, aby v něm nezůstal zbytek předchozího obrazu. Při \pojem{expozici} nastane \pojem{fotoefekt}: dopadající světlo uvolní v křemíku elektrony. Čím světlejší místo, tím víc se jich pod daným bodem nahromadí.
+
+Při \pojem{snímání} se náboje přečtou. Střídáním napětí na elektrodách se posouvají z jednoho bodu do vedlejšího, až dojdou k zesilovači na konci řady. Je to podobné, jako když si lidé v řadě podávají kbelíky s vodou.
+
+\pojem{CIS} má řadu čidel přímo u předlohy a svítí třemi barvami diod. Zrcadla ani lampu nepotřebuje, takže je malý, levný, nemusí se zahřívat a stačí mu pět voltů. CCD ale dává lepší kvalitu, hlavně v tmavých místech, a zvládne i nerovnou předlohu nebo film.
+
+Snímač může být \pojem{lineární}, tedy jeden řádek. Ten má čtečka čárových kódů, které jeden řádek stačí. Má ho i fax a skener, a tam druhý rozměr vznikne posouváním papíru nebo snímače. \pojem{Plošný} sejme celý obraz najednou a je ve fotoaparátech a kamerách.
+
+Samotný snímač barvy nevidí, měří jen jas. Barva se proto musí rozložit na červenou, zelenou a modrou. Skener CCD má tři řádky čidel a každý má filtr jedné z těchto barev. CIS filtry nemá, jen rychle střídá barvu svých diod a pokaždé změří jas.
+
+U plošných snímačů jsou dvě možnosti. Buď tři čipy, každý se svým filtrem, nebo jeden čip s \pojem{Bayerovou maskou}. To je mozaika červených, zelených a modrých filtrů. Zelených je dvakrát víc, protože na zelenou je oko nejcitlivější. Chybějící barvy se dopočítají ze sousedních bodů, tedy \pojem{interpolují}.
+
+Podle konstrukce máme skenery \pojem{ploché}, to je ten běžný do kanceláře, \pojem{ruční}, \pojem{filmové} a \pojem{bubnové}. Bubnový je nejkvalitnější, předloha se v něm otáčí na válci a používá se v profesionálních laboratořích.
+
+Kvalitu určuje \pojem{rozlišení} v bodech na palec a \pojem{barevná hloubka}, tedy počet bitů na jeden bod. Stránka A4 při třech stech bodech a čtyřiadvaceti bitech má asi 26 megabajtů, a proto se obrázky komprimují.
+
+\pojem{Ztrátová} komprese, třeba JPEG, vypustí méně důležité detaily, a ty už nejdou vrátit. Hodí se na fotky. \pojem{Bezeztrátová}, třeba PNG, zachová všechno, takže je lepší na text a kresby s ostrými hranami. Pro tisk se skeny ukládají do formátu \pojem{TIFF}. Starší BMP většinou nekomprimuje vůbec, takže má velké soubory.
+
+Naskenovaný text je ale pořád jen obrázek, takže v něm nejde nic hledat ani přepisovat. Aby šel upravovat, použiju \pojem{OCR}, optické rozpoznávání znaků. Program najde na stránce odstavce a řádky, porovná každý znak se vzory v paměti a u nejasných zkoumá jejich tvar, třeba oblouky a čáry. Nakonec může chyby opravit pomocí slovníku, ale výsledek je stejně dobré po něm zkontrolovat.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 až 13 minut. Když čas dochází, vynech skupiny kláves, AZERTY a Dvorak, volant a gamepad a u skenerů přirovnání s kbelíky.\par
+\textbf{Zdroje k odpovědi.}
+Klávesnice: \zdroj{P16}{2--25}, \zdroj{L23}{15--18}, \zdroj{W100}{}, \zdroj{W101}{}, \zdroj{W102}{}.
+Myši: \zdroj{P16}{26--37}, \zdroj{W105}{}, \zdroj{W107}{}.
+Další polohovací zařízení: \zdroj{P16}{38--50}.
+Dotykové obrazovky: \zdroj{P19}{2--18}, \zdroj{L27}{197--205}.
+Skenery: \zdroj{P21}{2--54}, \zdroj{L29}{1--5, 10}.
+Rozsah podle rozpisu vyučujícího: \zdroj{P24}{6}.
+Příklady a vysvětlení pojmů jsou doplněné.}

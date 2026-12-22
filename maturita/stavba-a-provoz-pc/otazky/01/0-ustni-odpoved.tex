@@ -1,0 +1,133 @@
+% Ústní odpověď na celou otázku 1. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:01-ustni}
+
+\subsection*{Základní deska}
+
+Základní deska, anglicky \pojem{mainboard} nebo \pojem{motherboard}, je základním hardwarem většiny počítačů. Má dva hlavní úkoly: \pojem{propojuje} jednotlivé součástky do fungujícího celku a rozvádí jim \pojem{napájení} ze zdroje.
+
+Když se na desku podívám, nejvýraznější je \pojem{patice}, do které se vkládá procesor. Ten vykonává programy. Vedle jsou podlouhlé \pojem{sloty DIMM} pro operační paměť, kde má procesor programy a data, se kterými zrovna pracuje. Pod paticí jsou sloty \pojem{PCI Express} pro rozšiřující karty, hlavně pro grafickou.
+
+Disky se připojují přes konektory \pojem{SATA}, nebo se SSD zasune přímo do slotu \pojem{M.2}. Dál tu najdu čip s BIOSem, knoflíkovou baterii a na zadní hraně panel s konektory, třeba USB, síť a zvuk. Napájení přichází velkým konektorem ze zdroje.
+
+Důležitou součástí desky je \pojem{čipová sada} neboli chipset. Zajišťuje komunikaci mezi procesorem, pamětí a ostatními zařízeními. U starších počítačů to byla dvojice čipů. \pojem{Severní můstek}, northbridge, obsluhoval to rychlé, tedy paměť a grafiku. \pojem{Jižní můstek}, southbridge, měl na starosti pomalejší věci, jako jsou disky, USB nebo zvuk.
+
+Později se \pojem{řadič paměti}, což je obvod, který paměť ovládá, přesunul přímo do procesoru. Data už nejdou přes prostředníka, takže je přístup do paměti rychlejší, a na dnešní desce zůstal jen jeden čip pro ostatní zařízení. Při výběru desky na něm záleží, určuje třeba, které procesory bude podporovat.
+
+Desky se liší také velikostí a uspořádáním, tedy formátem. Nejstarší je \pojem{AT}. Skoro všechno se do něj dokupovalo jako karty a počítač se zapínal mechanickým vypínačem.
+
+Nahradil ho \pojem{ATX}, který se používá dodnes. Má konektory přímo na desce a zdroj se zapíná elektronicky přes desku, takže počítač můžu zapnout třeba klávesnicí nebo na dálku po síti. \pojem{BTX} měl zlepšit chlazení, ale neujal se, protože přišly úspornější procesory. \pojem{ITX} je malá úsporná deska s jedním slotem, třeba pro počítač k televizi. Podle formátu desky vybírám i skříň a zdroj.
+
+\subsection*{Sběrnice}
+
+Součástky si na desce předávají data po sběrnicích. Sběrnice je \pojem{skupina signálových vodičů}, která přenáší data a řídicí povely mezi dvěma a více zařízeními. Přenos se řídí \pojem{protokolem}, tedy předem danými pravidly.
+
+Vodiče jsou trojího druhu: \pojem{adresové} určují, kam data patří, \pojem{datové} nesou samotná data a \pojem{řídicí} říkají, co se má udělat, například jestli se čte, nebo zapisuje.
+
+Rychlost sběrnice závisí na \pojem{šířce}, tedy kolik bitů přenese najednou, a na \pojem{frekvenci}, tedy kolikrát za sekundu to udělá. Když obojí vynásobím a vydělím osmi, abych z bitů dostal bajty, vyjde mi \pojem{propustnost}. Třeba u PCI je to 32 bitů krát 33 megahertzů, tedy \pojem{133 megabajtů za sekundu}.
+
+Sběrnice dělíme na \pojem{paralelní} a \pojem{sériové}. Paralelní posílá víc bitů současně, každý po svém vodiči. Sériová je posílá za sebou. Všechny starší sběrnice pro karty jsou paralelní.
+
+Chronologicky byla první \pojem{ISA}, široká 16 bitů. \pojem{EISA} ji rozšířila na 32 bitů a šly do ní dál zapojit i staré karty. \pojem{VESA Local Bus} zrychlila hlavně grafické karty, ale byla závislá na procesoru 486, takže s ním skončila.
+
+Po ní přišla \pojem{PCI}, která už na konkrétním procesoru nezávisí. Používala se pro síťové, zvukové i televizní karty a díky \pojem{Plug and Play} počítač novou kartu po zapnutí sám rozpozná a nastaví.
+
+Z PCI pak vznikla rychlejší \pojem{PCI-X} pro servery, a protože grafickým kartám rychlost PCI nestačila, dostaly vlastní slot \pojem{AGP}.
+
+Dnes se místo nich používá \pojem{PCI Express}, a ta už je sériová. Je rychlejší, i když posílá bity za sebou.
+
+U paralelní sběrnice totiž musí všechny bity dorazit ve stejnou chvíli a při vysoké frekvenci už to nejde uhlídat, protože se vodiče navzájem ruší a některé bity se opozdí. Sériový přenos tenhle problém nemá, takže může běžet na mnohem vyšší frekvenci.
+
+Základem PCI Express je \pojem{linka}, která má zvlášť vodiče pro vysílání a zvlášť pro příjem, takže přenáší oběma směry současně. Pro vyšší rychlost se použije víc linek a podle jejich počtu máme sloty \pojem{x1, x4, x8 a x16}. Do x16 patří grafická karta, do menších třeba síťová nebo zvuková karta, a čtyři linky používají rychlá SSD.
+
+Každá nová verze je zhruba dvakrát rychlejší a funguje i se staršími. Přesně řečeno AGP ani PCI Express nejsou sběrnice, ale \pojem{dvoubodové spoje}, protože je na každém připojené jen jedno zařízení.
+
+\subsection*{Zařízení integrovaná na desce}
+
+Některé karty kupovat nemusím, protože jsou \pojem{integrované}, tedy zabudované rovnou v desce. Je to hlavně grafická, zvuková a síťová karta.
+
+\pojem{Grafická karta} vytváří obraz pro monitor. Integrovaná není moc výkonná, ale na běžné aplikace a méně náročné hry stačí. Dnes už není na desce, ale přímo v procesoru, na desce zůstal jen konektor. Vlastní paměť nemá, bere si část operační paměti.
+
+\pojem{Zvuková karta} převádí digitální zvuk, tedy čísla, na analogový signál, tedy napětí, které rozezní reproduktory. Konektory poznám podle barev: zelený je pro sluchátka nebo reproduktory, růžový pro mikrofon a modrý je linkový vstup.
+
+\pojem{Síťová karta} připojuje počítač k ostatním počítačům v síti a umí ho na dálku i probudit.
+
+\pojem{Výhodou} je nižší cena, nižší spotřeba a volné sloty. \pojem{Nevýhodou} je menší výkon a to, že zařízení nejde vyměnit. Když se porouchá, vypnu ho a dám místo něj kartu.
+
+\subsection*{Procesor a patice}
+
+Procesor, zkratkou \pojem{CPU}, je složitý integrovaný obvod, který čte z paměti instrukce a podle nich vykonává program. Instrukce je jeden jednoduchý příkaz, třeba sečti dvě čísla.
+
+Procesor rozumí jen svému \pojem{strojovému kódu}. Procesory se stejným strojovým kódem tvoří jednu \pojem{architekturu}, v běžných počítačích je to x86, v mobilech ARM.
+
+Uvnitř procesoru je \pojem{řadič}, který řídí celou práci, tedy načte instrukci, zjistí, co znamená, a připraví pro ni data. Aritmeticko-logická jednotka, \pojem{ALU}, provádí výpočty s celými čísly a logické operace, jednotka \pojem{FPU} počítá s desetinnými čísly.
+
+Data, se kterými se právě počítá, jsou v \pojem{registrech}, což jsou malá a velmi rychlá úložiště přímo v procesoru. Třeba při sčítání řadič připraví obě čísla do registrů a ALU je sečte.
+
+Operační paměť je proti procesoru pomalá, proto má ještě \pojem{cache}. To je malá rychlá paměť, kde jsou často používaná data. Nejdřív se procesor podívá do ní, a teprve když tam data nejsou, sáhne do operační paměti.
+
+Výkon udává hlavně \pojem{frekvence}, \pojem{počet jader} a \pojem{velikost cache}. Frekvence je počet taktů, tedy pracovních kroků, za sekundu. Nejde ji zvyšovat donekonečna, protože s ní roste spotřeba a teplo, na to narazilo už Pentium 4.
+
+Proto se přidávají jádra. Každé jádro je v podstatě samostatný procesor, takže může běžet víc úloh současně. Nejnovější procesory navíc kombinují výkonná a úsporná jádra.
+
+Procesory dělíme podle \pojem{šířky slova}, tedy kolik bitů zpracují najednou, podle počtu jader, podle patice a podle vnitřní architektury. \pojem{CISC} má hodně instrukcí, i složitých, typicky x86. \pojem{RISC} má jen málo jednoduchých, typicky ARM, který má i nízkou spotřebu.
+
+\pojem{Patice} je konektor, kterým se procesor připojuje k základní desce. U typu \pojem{PGA} má procesor piny, tedy nožičky, a v patici jsou dírky, dlouho to používalo AMD. U typu \pojem{LGA} má procesor jen plošky a kontakty jsou v patici, to používá Intel a nově i AMD. Shodná patice ale nestačí, procesor musí podporovat i čipová sada a BIOS desky.
+
+\subsection*{Operační paměť}
+
+Operační paměť, \pojem{RAM}, uchovává programy a data, se kterými počítač zrovna pracuje. Disk by na to byl moc pomalý, proto se program při spuštění nejdřív zkopíruje z disku do RAM. Musí umožňovat \pojem{čtení i zápis} a je \pojem{volatilní}, to znamená, že se po odpojení napájení smaže.
+
+Paměti podle principu dělíme na statické a dynamické. Statická, \pojem{SRAM}, drží bit v klopném obvodu, který má dva stabilní stavy, jedničku a nulu. Je rychlá, ale na jeden bit potřebuje několik tranzistorů, takže je velká a drahá. Používá se proto na cache.
+
+Dynamická, \pojem{DRAM}, ukládá bit jako náboj na malém kondenzátoru. Je pomalejší, ale malá a levná, proto je z ní operační paměť. Kondenzátor se ale samovolně vybíjí, takže se náboj musí pravidelně obnovovat. Tomu se říká \pojem{refresh}.
+
+Paměť se vyrábí jako moduly, které se zasouvají do slotů. Dnes jsou to \pojem{DIMM} s šířkou 64 bitů, které nahradily starší 32bitové \pojem{SIMM}. V noteboocích je zmenšená verze \pojem{SO-DIMM}.
+
+Dnešní paměti jsou typu \pojem{DDR}, double data rate. Starší SDR přenášela data jednou za takt, DDR dvakrát, \pojem{na náběžné i sestupné hraně} hodinového signálu.
+
+Zatím poslední je \pojem{DDR5}. S každou generací roste rychlost a klesá napětí, a tím i spotřeba. Generace nejde zaměnit, proto má každá zářez na jiném místě.
+
+U paměti sleduju kapacitu, rychlost a \pojem{latenci CL}, tedy kolik taktů uplyne od požadavku, než paměť data vydá. Dva stejné moduly je dobré zapojit do \pojem{dvou kanálů}, protože pak procesor čte z obou najednou a propustnost je až dvojnásobná.
+
+V serverech se používají paměti \pojem{ECC}, které si ke každému slovu ukládají několik bitů navíc, a díky nim umí chybu v datech najít a opravit.
+
+\subsection*{BIOS a UEFI}
+
+Po zapnutí počítače je operační paměť prázdná a operační systém leží na disku. Něco ho tedy musí najít a spustit, od toho je \pojem{BIOS}, Basic Input-Output System. Je to \pojem{firmware}, tedy program uložený přímo v čipu na základní desce. Čip je \pojem{nevolatilní}, dnes typu flash, takže program zůstane i bez napájení a jde aktualizovat.
+
+Po zapnutí BIOS připraví hardware a spustí \pojem{POST}, Power On Self Test, který zkontroluje, jestli všechno funguje. Když najde chybu a ještě nejde obraz, ohlásí ji pípáním, takzvaným \pojem{beep kódem}. Nakonec se musí spustit \pojem{zavaděč}, což je malý program, který nahraje operační systém a předá mu řízení.
+
+BIOS to dělá přes \pojem{MBR}. To je první sektor disku, kde je kousek kódu a tabulka oddílů, tedy zápis o tom, jak je disk rozdělený. BIOS tento sektor načte a spustí. Kód z něj se podívá do tabulky, který oddíl je označený jako aktivní, a teprve z něj spustí zavaděč systému.
+
+Dnes BIOS nahradilo \pojem{UEFI}. Začátek je stejný, ale systém zavádí jinak. UEFI má vlastní zavaděč a zavaděče systémů hledá jako soubory ve zvláštním oddílu \pojem{ESP}, na disku s novější tabulkou \pojem{GPT}.
+
+Důvodů k zavedení bylo několik. MBR dovolí nejvýš \pojem{čtyři primární oddíly} a na větším disku využije jen první \pojem{2 terabajty}, protože na delší adresy v ní není místo. GPT tohle omezení nemá.
+
+UEFI také startuje rychleji, dá se ovládat myší a umí \pojem{Secure Boot}. Starší systémy, které UEFI neznají, potřebují režim \pojem{CSM}, který BIOS napodobuje.
+
+Secure Boot chrání start počítače. Výrobce svůj zavaděč \pojem{digitálně podepíše} a UEFI před spuštěním ověří, že podpis patří důvěryhodnému výrobci a že soubor nikdo nezměnil.
+
+Když podpis nesedí, zavaděč se nespustí. Neprojde tak škodlivý program, který by se spustil ještě před systémem a antivirus by ho nezachytil.
+
+\subsection*{Setup}
+
+\pojem{Setup} je program, ve kterém se BIOS nebo UEFI nastavuje. Dostanu se do něj při startu počítače, většinou klávesou \pojem{Delete} nebo \pojem{F2}. Nastavím tam třeba, z čeho se má počítač spouštět, datum a čas, rychlost pamětí, heslo nebo Secure Boot.
+
+Nastavení je dvojí. \pojem{Defaultní}, tedy výchozí, je od výrobce. Je uložené v nevolatilní paměti, takže se k němu můžu kdykoli vrátit.
+
+\pojem{Uživatelské} je to, co jsem změnil já. Tradičně se ukládalo do volatilní paměti, kterou udržovala baterie na desce, dnes i do flash paměti.
+
+Když se \pojem{baterie vybije}, počítač zapomene čas a může ztratit i moje nastavení, ale samotný BIOS zůstane, protože ten baterii nepotřebuje.
+
+Někdy uživatelské nastavení mažu schválně, třeba když počítač po špatném přetaktování nenaběhne. Použiju \pojem{propojku} na desce, nebo na chvíli vyndám baterii.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 13 až 14 minut. Když čas dochází, vynech formáty BTX a ITX, barvy zvukových konektorů a způsoby smazání nastavení.\par
+\textbf{Zdroje k odpovědi.}
+Deska: \zdroj{P04}{2--9, 14--24}, \zdroj{P03}{34--40}, \zdroj{P06}{64}, \zdroj{L1}{76}, \zdroj{L2}{1}.
+Sběrnice: \zdroj{P05}{2--17, 25--46}, \zdroj{L1}{70, 74}.
+Integrovaná zařízení: \zdroj{P08}{2--7}, \zdroj{L5}{}.
+Procesor: \zdroj{P06}{2--9, 50--51, 65--66, 71, 82}, \zdroj{L3}{1}, \zdroj{L4}{1}.
+Paměť: \zdroj{P07}{2--7, 15--18, 23--31, 43--47}, \zdroj{L1}{80}, \zdroj{L3}{1}.
+BIOS a UEFI: \zdroj{P04}{26--35}, \zdroj{P10}{7--16, 23}, \zdroj{W1}{}.
+Setup: \zdroj{P04}{36--40}, \zdroj{L2}{1}, \zdrojo{VP}{odd.~01a}.
+Příklady a vysvětlení pojmů jsou doplněné.}

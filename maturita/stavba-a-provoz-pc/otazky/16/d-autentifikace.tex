@@ -1,0 +1,183 @@
+% Podotázka d: OS a autentifikace
+\section{OS a autentifikace}\label{sec:16-autentifikace}
+
+\otazka{Proč operační systém ověřuje uživatele?}{Protože s počítačem pracuje \pojem{víc lidí a každý smí něco jiného}. Víceuživatelský systém má pro každého jméno a heslo a bez jejich správného zadání nikoho nepustí \zdrojo{VP3}{odd.~2.1}.
+
+Teprve když systém ví, kdo je přihlášený, může rozhodnout, co mu dovolí. Stará se o to systém ochran: „Ochrana je mechanismus, kterým OS řídí přístup k systémovým a uživatelským zdrojům“ \zdrojo{VP3}{odd.~2.2}.}
+
+\otazka{Co je autentifikace?}{\pojem{Ověření identity}: systém zjišťuje, jestli je uživatel, program nebo počítač skutečně tím, za koho se vydává \zdrojo{W19}{ot.~16, s.~1}. Nejjednodušší podoba je login a heslo.
+
+Škola píše autentifikace \zdrojo{P27}{úloha 44}, v knihách je častější autentizace. Obojí znamená totéž \dopl.}
+
+\otazka{Jaký je rozdíl mezi identifikací, autentifikací a autorizací?}{Jsou to tři kroky za sebou a každý \pojem{odpovídá na jinou otázku}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{krok} & \textbf{otázka} & \textbf{příklad} \\
+\midrule
+identifikace & Kdo říkáš, že jsi? & zadání loginu \\
+autentifikace & Dokážeš to? & heslo, otisk prstu, karta \\
+autorizace & Co smíš dělat? & číst soubor, instalovat program \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Autorizace následuje po autentifikaci \zdrojo{W19}{ot.~16, s.~1}, protože práva jde přidělit jen někomu, o kom systém ví, kdo je. Pomůcka: slovo autorizace má stejný základ jako autorita, tedy pravomoc něco udělat.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, b/.style={draw=akcent,thick,fill=akcent!8,minimum height=0.95cm,text width=2.6cm,align=center}, >={Latex[length=2mm]}]
+  \node[b] (i) {identifikace\\\textcolor{black!70}{login}};
+  \node[b,right=0.8cm of i] (a) {autentifikace\\\textcolor{black!70}{heslo sedí?}};
+  \node[b,right=0.8cm of a] (z) {autorizace\\\textcolor{black!70}{má právo?}};
+  \node[b,right=0.8cm of z] (o) {přístup\\k souboru};
+  \draw[->,thick] (i)--(a); \draw[->,thick] (a)--node[above]{ano}(z); \draw[->,thick] (z)--node[above]{ano}(o);
+  \node[below=0.6cm of a,text width=2.6cm,align=center] (n1) {ne: přihlášení odmítnuto};
+  \node[below=0.6cm of z,text width=2.6cm,align=center] (n2) {ne: přístup odepřen};
+  \draw[->] (a)--(n1); \draw[->] (z)--(n2);
+\end{tikzpicture}
+\caption{Autentifikace proběhne jednou při přihlášení, autorizace znovu při každém přístupu. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jaké jsou faktory autentifikace?}{Tři druhy důkazu \zdroj{W439}{}:
+\begin{itemize}
+  \item \pojem{něco znám}: heslo, PIN;
+  \item \pojem{něco mám}: telefon, čipová karta, USB klíč;
+  \item \pojem{něčím jsem}: otisk prstu, obličej.
+\end{itemize}
+Každý má jinou slabinu: heslo jde vyzradit, předmět ukrást a otisk prstu nejde změnit. Proto je silné je kombinovat.}
+
+\otazka{Co je vícefaktorové ověření a co jím není?}{Ověření \pojem{aspoň dvěma různými druhy faktorů} \zdroj{W427}{}. Příklady: platební karta (mám) a PIN (znám), heslo (znám) a kód z aplikace v telefonu (mám). Kód z telefonu se navíc stále mění, takže starý útočníkovi nepomůže \dopl.
+
+Dvě hesla, nebo heslo a kontrolní otázka dvoufaktorové nejsou, protože obojí je \pojem{něco znám}. Kdo zjistí jedno, často zjistí stejnou cestou i druhé. Dva různé faktory musí útočník získat dvěma různými způsoby \dopl. Přihlášení jen loginem a heslem je jednofaktorové \zdrojo{W19}{ot.~16, s.~1}.}
+
+\otazka{Co je hash a proč se jím ukládají hesla?}{\pojem{Otisk vypočítaný jednosměrnou funkcí}: z hesla ho jde spočítat snadno, zpátky ne \zdroj{W424}{}. Při přihlášení se ze zadaného hesla spočítá hash znovu a porovná se s uloženým. Systém tedy heslo ověří, aniž ho zná. Proto ho také správce nemůže zjistit, jen nastavit nové.
+
+Funguje to díky dvěma vlastnostem \dopl:
+\begin{itemize}
+  \item \pojem{stejný vstup dá vždy stejný hash}, jinak by nešlo porovnávat;
+  \item \pojem{malá změna vstupu změní celý hash}, takže se z něj nepozná, že heslo bylo skoro správně.
+\end{itemize}
+Kdyby systém ukládal hesla čitelně, získal by je všechna každý, kdo se dostane k databázi.}
+
+\otazka{Jaký je rozdíl mezi hashováním a šifrováním?}{\pojem{Zašifrovaná data jde s klíčem dešifrovat, hash zpátky převést nejde.} Hashování žádný klíč nemá.
+
+Podle toho se volí použití. Data na disku se šifrují, protože je majitel chce znovu přečíst. Heslo se hashuje, protože ho systém číst nepotřebuje, stačí mu ověřit shodu. Kdyby se hesla šifrovala, útočník by s jediným klíčem získal všechna \dopl.}
+
+\otazka{Co je salt a proč se používá?}{\pojem{Náhodná hodnota}, která se před výpočtem hashe přidá k heslu \zdroj{W424}{}. Pro každého uživatele je jiná a ukládá se vedle hashe, tajná být nemusí.
+
+Bez ní by dva lidé se stejným heslem měli stejný hash a z databáze by se to poznalo. Útočník by si také mohl hashe běžných hesel spočítat jednou dopředu a pak je jen porovnávat. Se saltem musí \pojem{každé heslo hádat zvlášť} \zdroj{W440}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, b/.style={draw=akcent,thick,fill=akcent!8,minimum height=0.7cm,align=center,inner xsep=6pt}, >={Latex[length=2mm]}]
+  \node[left] at (0,0) {Jana:}; \node[left] at (0,-1.1) {Petr:};
+  \foreach \y/\s/\h in {0/a7f3/496ae70a\dots, -1.1/19c2/b2afdfae\dots} {
+    \node[b,anchor=west] (p) at (0.2,\y) {heslo};
+    \node (plus) at (1.85,\y) {+};
+    \node[b,anchor=west] (s) at (2.2,\y) {salt \texttt{\s}};
+    \node[b,anchor=west,fill=black!5,draw=black!60] (f) at (5.0,\y) {výpočet hashe};
+    \node[b,anchor=west] (h) at (8.4,\y) {\texttt{\h}};
+    \draw[->,thick] (s)--(f); \draw[->,thick] (f)--(h);
+  }
+  \node[anchor=west,text width=3.2cm] at (11.4,-0.55) {stejné heslo,\\jiný uložený hash};
+\end{tikzpicture}
+\caption{Oba uživatelé mají heslo \texttt{heslo}, ale díky různému saltu to z databáze není poznat. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Kde má systém hesla uložená?}{\begin{itemize}
+  \item \pojem{Windows, lokální účet}: v databázi účtů SAM přímo v počítači \zdroj{W424}{}.
+  \item \pojem{Windows, doménový účet}: na serveru v Active Directory \zdroj{W424}{}.
+  \item \pojem{Linux}: v souboru \texttt{/etc/shadow}, zatímco seznam uživatelů je v \texttt{/etc/passwd} \zdroj{L40}{}.
+\end{itemize}
+Vždy jde o hashe, ne o hesla. V Linuxu jsou soubory dva z dobrého důvodu: seznam uživatelů potřebují číst všechny programy, ale k hashům se smí dostat jen správce root \dopl.}
+
+\otazka{Jak útočník získá heslo a co proti tomu pomáhá?}{Čtyřmi způsoby a každý má \pojem{jinou obranu} \zdroj{L41}{}\dopl:
+\begin{itemize}
+  \item \pojem{Brute force} (hrubou silou): zkouší všechny kombinace. Pomáhá délka hesla.
+  \item \pojem{Slovníkem}: zkouší běžná a už uniklá hesla. Pomáhá heslo, které není slovo ani jeho obměna, třeba \texttt{Praha2026} je slabé.
+  \item \pojem{Z jiné služby}: uniklý e-mail a heslo zkusí na dalších webech. Pomáhá mít všude jiné heslo.
+  \item \pojem{Phishingem nebo keyloggerem}: uživatel mu heslo sám napíše, nebo ho zapíše malware. Délka hesla tady nepomůže, pomáhá druhý faktor.
+\end{itemize}}
+
+\otazka{Jak pomáhá zamykání účtu a kdy nestačí?}{Po několika špatných heslech se účet \pojem{na čas zablokuje} \zdroj{W428}{}. Útočník tak na přihlašovací obrazovce vyzkouší jen pár hesel, ne miliony. Díky tomu stačí i čtyřmístný PIN platební karty: možností je 10\,000, ale pokusy jen tři \dopl.
+
+Nestačí, když útočník ukradne \pojem{databázi hashů}. Hesla pak zkouší na svém počítači, kde ho nic nebrzdí \zdroj{W427}{}. Tam rozhoduje jen délka hesla a to, jak pomalý je výpočet hashe. Proto se na hesla používají schválně pomalé funkce: při přihlášení to člověk nepozná, ale zkoušení miliard hesel se mnohonásobně prodlouží \dopl.}
+
+\otazka{Jaké heslo je silné?}{\pojem{Dlouhé, náhodné a použité jen jednou} \zdroj{W427}{}. Délka pomáhá nejvíc, protože každý další znak počet kombinací znásobí. Dobře se pamatuje heslo z několika náhodných slov \dopl.
+
+Různé druhy znaků samy nestačí: \texttt{Heslo123} má velké i malé písmeno a číslice, a přitom ho útočník zkusí mezi prvními \dopl.
+
+Pro každou službu má být heslo jiné, aby únik z jednoho webu neotevřel ostatní. Pamatuje si je \pojem{správce hesel} \zdroj{L41}{} a uživateli stačí jedno hlavní, které musí být opravdu silné \dopl.}
+
+\otazka{Jak funguje biometrie a jaké má výhody a nevýhody?}{Čtečka sejme znak těla, třeba otisk prstu, vytvoří jeho \pojem{digitální popis} a porovná ho s uloženým vzorem \zdroj{W425}{}. Shoda není nikdy úplná, protože prst leží pokaždé trochu jinak. Mírné nastavení pustí i cizího, přísné odmítne majitele \zdroj{W427}{}.
+\begin{itemize}
+  \item \pojem{Výhody}: je rychlá, nejde zapomenout a těžko se předá někomu jinému.
+  \item \pojem{Nevýhody}: není tajná, otisky zůstávají na předmětech, a hlavně uniklý otisk nejde vyměnit za nový \dopl.
+\end{itemize}
+Proto se kombinuje s dalším faktorem a vždy má existovat i jiná možnost přihlášení, třeba PIN \zdroj{W427}{}.}
+
+\otazka{Co se děje při přihlášení do Windows?}{\begin{enumerate}
+  \item Uživatel zadá jméno a heslo.
+  \item Systém je ověří: \pojem{lokální účet} v databázi v počítači, \pojem{doménový} na serveru \zdroj{W425}{}.
+  \item Vytvoří \pojem{přístupový token}, záznam o tom, kdo uživatel je a do kterých skupin patří \zdroj{W273}{}.
+  \item Token dostanou všechny programy, které uživatel spustí \zdrojo{W19}{ot.~16, s.~1}.
+\end{enumerate}
+Když pak program otevírá soubor, systém porovná token s oprávněními souboru. Uživatel se tedy ověří jednou, ale práva se kontrolují pořád. Změna skupiny se proto projeví až po novém přihlášení \dopl.}
+
+\otazka{Jaký je rozdíl mezi lokálním a doménovým účtem?}{V tom, \pojem{kde je účet uložený} \zdroj{W425}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}LL@{}}
+\toprule
+ & \textbf{lokální} & \textbf{doménový} \\
+\midrule
+uložený & v počítači & na serveru (Active Directory) \\
+platí & jen na tomto počítači & na všech počítačích v doméně \\
+správa & na každém PC zvlášť & z jednoho místa \\
+hodí se & domácnost, malá kancelář & škola, firma \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Na třiceti počítačích by se bez domény musel každý uživatel založit třicetkrát. Doménový uživatel se navíc přihlásí jednou a ke sdíleným složkám heslo znovu nezadává \dopl. Ve cvičení se v doméně vytvoří skupina a uživatel a přihlásí se z klienta s Windows 10 \zdrojo{P26}{cvičení 13}. Doména viz otázka~15.}
+
+\otazka{Jaké typy účtů se ve cvičení zkoušejí a co smí?}{\pojem{Správce, standardní uživatel a host} \zdrojo{P26}{cvičení 6}:
+\begin{itemize}
+  \item \pojem{správce}: mění celý systém, instaluje, spravuje účty;
+  \item \pojem{standardní uživatel}: používá programy a mění jen svoje věci \zdroj{L37}{};
+  \item \pojem{host}: dočasný přístup s nejmenšími právy \zdroj{W271}{}.
+\end{itemize}
+Práva se nastavují \pojem{skupinám}, ne jednotlivcům \zdrojo{VP3}{oprávnění pro sdílení}: nový člověk se do skupiny jen přidá, a když odejde, stačí ho odebrat.}
+
+\otazka{Co je pGina a k čemu ji ve cvičení používáš?}{Program, který \pojem{nahrazuje standardní přihlašování do Windows} a umožní ověřovat uživatele jinde než v lokálních účtech, například v databázi MySQL \zdroj{W429}{}.
+
+Ve cvičení běží databáze na VM1 a pGina na VM2 \zdrojo{P26}{cvičení 3}. Uživatel se založí jednou v databázi a přihlásí se na každém počítači, kde je pGina. Je to jednoduchá ukázka toho, proč se účty spravují centrálně.}
+
+\otazka{Jak přihlášení přes pGinu probíhá?}{Ve \pojem{třech krocích} \zdroj{W429}{}:
+\begin{enumerate}
+  \item \pojem{Authentication}: souhlasí jméno a heslo s databází?
+  \item \pojem{Authorization}: smí se uživatel na tomto počítači přihlásit?
+  \item \pojem{Gateway}: příprava účtu. Vytvoří se lokální účet a zařadí do skupin.
+\end{enumerate}
+Samotné přihlášení nakonec provede systém Windows. Ten databázi nezná, a proto v tu chvíli musí existovat lokální účet se stejným jménem a heslem.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, b/.style={draw=akcent,thick,fill=akcent!8,minimum height=0.95cm,align=center,inner xsep=7pt}, >={Latex[length=2mm]}]
+  \node[b] (u) at (0,0) {přihlašovací\\okno pGina};
+  \node[b] (p) at (3.9,0) {služba pGina\\modul MySQL};
+  \node[b] (l) at (7.9,0) {Local Machine\\vytvoří účet};
+  \node[b] (w) at (11.6,0) {Windows\\přihlásí};
+  \node[b] (d) at (3.9,-2.55) {MySQL (WAMP)\\uživatelé, skupiny};
+  \draw[->,thick] (u)--(p); \draw[->,thick] (p)--(l); \draw[->,thick] (l)--(w);
+  \draw[<->,thick] (p)--(d); \node[anchor=west] at (3.95,-1.27) {jméno a heslo, skupiny};
+  \draw[black!55,dashed] (-1.5,-0.8) rectangle (13.0,1.25); \node[anchor=north west,black!70] at (-1.45,1.22) {VM2 (Windows)};
+  \draw[black!55,dashed] (1.6,-3.35) rectangle (6.9,-1.75); \node[anchor=north west,black!70] at (6.95,-2.2) {VM1};
+\end{tikzpicture}
+\caption{Zapojení ze cvičení: uživatel existuje jen v databázi na VM1, na VM2 mu pGina účet vytvoří až při přihlášení. \textcolor{citace}{\zdrojo{P26}{cvičení 3--6}\zdroj{W431}{}}}
+\end{figure}
+
+\otazka{K čemu slouží v pGině modul Local Machine?}{Stará se o \pojem{lokální účty na počítači} \zdroj{W431}{}:
+\begin{itemize}
+  \item ověřenému uživateli vytvoří lokální účet, pokud chybí;
+  \item zařadí ho do lokálních skupin, tedy mu dá práva správce, uživatele nebo hosta;
+  \item po odhlášení umí smazat jeho profil, což se zkouší ve cvičení \zdrojo{P26}{cvičení 6}.
+\end{itemize}
+Mazání profilu se hodí v učebně: nikdo po sobě nenechá data a disk se nezaplní \dopl.}

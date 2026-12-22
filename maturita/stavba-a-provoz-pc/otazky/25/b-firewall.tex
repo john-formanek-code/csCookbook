@@ -1,0 +1,109 @@
+% Podotázka b: Firewall
+\section{Firewall}\label{sec:25-firewall}
+
+\otazka{Co je firewall a jak pracuje?}{Zařízení nebo program, který \pojem{řídí provoz mezi sítěmi s různou důvěryhodností} \zdroj{W21}{177}, nejčastěji mezi vnitřní sítí a internetem. Je to kontrolní bod: každý paket porovná s pravidly a pak ho propustí, nebo zahodí.
+
+Funguje jen na provoz, který přes něj opravdu prochází. Proto stojí na hranici sítě, nejméně mezi poskytovatelem internetu a hlavním přepínačem \zdrojo{W20}{POS 8}. Kdo si do sítě přinese vlastní modem, firewall obejde.}
+
+\otazka{Co obsahuje jedno pravidlo firewallu?}{\pojem{Podmínky a akci.} Podmínky se obvykle týkají těchto údajů \zdroj{W21}{178}:
+\begin{itemize}
+  \item zdrojová a cílová IP adresa nebo celá síť;
+  \item protokol, například TCP nebo UDP;
+  \item port, tedy služba.
+\end{itemize}
+Akce je povolit, nebo zakázat. Příklad: \emph{z internetu na server 192.168.50.10, TCP, port 443, povolit}.
+
+Pravidlo platí pro provoz dovnitř, nebo ven. Kontrolovat odchozí směr se také vyplatí: prozradí už napadený počítač, který se spojuje s útočníkem \zdroj{W21}{178}.}
+
+\otazka{Proč záleží na pořadí pravidel?}{Protože se seznam prochází od začátku a \pojem{platí první shoda}, dál se nehledá \zdrojo{W19}{ot.~25, s.~3}. Obecné pravidlo na začátku tak zastíní všechna přesnější pod ním.
+
+Zásada: \pojem{konkrétní pravidla nahoru, obecná dolů}. Nejdřív \emph{zakaž počítač 192.168.1.50}, potom \emph{povol síť 192.168.1.0/24}. V opačném pořadí by zákaz nikdy nezapůsobil.}
+
+\otazka{Co je výchozí zákaz a proč se používá?}{Poslední pravidlo, které \pojem{zakáže vše, co nebylo výslovně povoleno} \zdroj{W21}{179}.
+
+Důvod je v tom, co se stane při chybě. Když správce při výchozím zákazu na něco zapomene, služba nefunguje a hned se to pozná. Při výchozím povolení zůstane otevřená díra, o které nikdo neví \dopl.}
+
+\otazka{Jaké druhy firewallů znáš podle toho, co kontrolují?}{Liší se \pojem{vrstvou modelu ISO/OSI}, do které vidí \zdrojo{W19}{ot.~25, s.~5--6}\zdroj{L8}{75--76}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L L@{}}
+\toprule
+\textbf{druh} & \textbf{vrstva} & \textbf{podle čeho rozhoduje} & \textbf{výhoda a nevýhoda} \\
+\midrule
+paketový filtr & 3--4 & adresy, protokol, porty & rychlý, nezná souvislosti \\
+stavový & 3--4 & navíc tabulka navázaných spojení & bezpečnější, potřebuje paměť \\
+aplikační & 7 & obsah: adresa webu, příloha & nejpřesnější, náročný a pomalejší \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Čím výš firewall vidí, tím lépe rozhoduje, ale tím víc práce má s každým paketem.
+
+Firewall \pojem{nové generace} (NGFW) spojuje všechny tři a přidává systém IPS, který hledá známé útoky \zdrojo{W19}{ot.~25, s.~6}. Vznikl proto, že dnes jde skoro všechno přes port 443. Pravidlo „povol 443“ tak neřekne, jestli jde o web, nebo o něco škodlivého \dopl.}
+
+\otazka{Jak funguje paketový filtr a v čem je slabý?}{Posuzuje \pojem{každý paket samostatně} podle údajů v hlavičce, tedy adres a portů. Je jednoduchý a rychlý. Nepozná ale, jestli paket patří k existujícímu spojení, nebo je podvržený \zdroj{L8}{76}.
+
+Důsledek: aby se uživatelům vracely odpovědi z webu, musí mít zvláštní pravidlo i pro zpáteční směr. Tím se otevře cesta i paketům, které odpovědí nejsou \dopl.}
+
+\otazka{Jak funguje stavový firewall?}{Vede si \pojem{tabulku navázaných spojení}. První paket spojení projde pravidly. Když je povolený, zapíše se, kdo s kým a na jakých portech mluví, a další pakety už se jen porovnají s tabulkou \zdroj{L8}{75}.
+
+Příklad: počítač 192.168.1.100 otevře web. Firewall si spojení zapíše a odpověď toho webu pustí zpátky automaticky. Když se ozve jiný server, kterému nikdo zevnitř nic neposlal, v tabulce není a paket se zahodí.
+
+Výhody: \pojem{pravidlo stačí napsat pro směr, kterým se spojení navazuje}, a kontrola je rychlejší \zdrojo{W19}{ot.~25, s.~6}. Cenou je paměť na tabulku.}
+
+\otazka{Co je aplikační firewall neboli aplikační brána?}{Firewall na 7.~vrstvě, který \pojem{rozumí obsahu protokolu} a sítě od sebe úplně odděluje. Klient se spojí s bránou a ta za něj otevře druhé spojení k serveru. Server vidí jen adresu brány \zdrojo{W19}{ot.~25, s.~5}.
+
+Dokáže blokovat weby podle adresy \zdroj{L8}{75} nebo kontrolovat přílohy pošty. Cenou je výkon, zpoždění a to, že každý protokol potřebuje vlastní podporu \zdrojo{W19}{ot.~25, s.~5}. Funguje tedy na stejném principu jako proxy server.}
+
+\otazka{Jaký je rozdíl mezi síťovým a osobním firewallem?}{V tom, \pojem{kde stojí}. Síťový (hardwarový) je samostatné zařízení nebo součást směrovače. Osobní (Personal FireWall) je program přímo v počítači, například Windows Firewall.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}LL@{}}
+\toprule
+ & \textbf{osobní (program)} & \textbf{síťový (samostatné zařízení)} \\
+\midrule
+chrání & jeden počítač, i na cestách & celou síť \\
+pozná aplikaci & ano, vidí běžící programy \zdrojo{W20}{POS 8} & jednoduchý ne, vidí jen adresy a porty \\
+slabina & může ho vypnout uživatel nebo malware \dopl & nevidí provoz mezi počítači uvnitř sítě \dopl \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ideální je mít oba \zdrojo{W20}{POS 8}. Osobní firewall patří podle školního testu do softwarového zabezpečení \zdrojo{P27}{úloha 44}. Ten ve Windows standardně blokuje příchozí spojení, pro která neexistuje výjimka, a odchozí pouští \zdroj{W608}{}.}
+
+\otazka{Co je DMZ a proč nestačí dát veřejný server do vnitřní sítě?}{\pojem{Demilitarizovaná zóna} je oddělená síť mezi internetem a vnitřní sítí. Patří do ní servery, které musí být přístupné zvenčí: web, pošta, DNS \zdroj{W21}{178}. Databáze nebo soubory zaměstnanců do ní nepatří.
+
+Kdyby web stál ve vnitřní síti a někdo ho napadl, stál by útočník přímo mezi počítači zaměstnanců. Firewall na hranici už by jeho další krok neviděl. V DMZ musí každý pokus o spojení dovnitř znovu projít firewallem a ten ho zakáže \zdrojo{W599}{odd.~3.1}. DMZ tedy nechrání server, \pojem{chrání vnitřní síť před serverem}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  u/.style={draw=black!70, rounded corners=2pt, align=center, minimum width=3cm, minimum height=1.2cm}]
+  \node[u] (i) at (0,0) {internet};
+  \node[u, draw=akcent, thick] (f) at (5.8,0) {firewall};
+  \node[u] (l) at (11.4,0) {vnitřní síť\\počítače, databáze};
+  \node[u] (d) at (5.8,-2.7) {DMZ\\web, pošta, DNS};
+  \draw[-{Stealth}, akcent, thick] ([yshift=5pt]l.west) -- node[above, black] {povoleno} ([yshift=5pt]f.east);
+  \draw[-{Stealth}, akcent, thick] ([yshift=5pt]f.west) -- node[above, black] {povoleno} ([yshift=5pt]i.east);
+  \draw[-{Stealth}, akcent, thick] ([yshift=-5pt]i.east) -- node[below, black, align=center] {jen web, pošta\\a DNS do DMZ} ([yshift=-5pt]f.west);
+  \draw[-{Stealth}, akcent, thick] ([xshift=-6pt]f.south) -- ([xshift=-6pt]d.north);
+  \draw[-{Stealth}, citace, dashed, thick] ([xshift=6pt]d.north) -- ([xshift=6pt]f.south);
+  \node[anchor=west, align=left] at (6.25,-1.35) {nová spojení z DMZ\\do vnitřní sítě zakázána};
+\end{tikzpicture}
+\caption{Firewall se třemi rozhraními. Šipky ukazují, kdo smí spojení začít. Odpovědi se vracejí samy, protože je firewall stavový. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je ACL?}{\pojem{Access Control List} je seřazený seznam pravidel \texttt{permit} (povolit) a \texttt{deny} (zakázat). Na směrovači nebo přepínači funguje jako jednoduchý paketový filtr \zdrojo{W19}{ot.~25, s.~2--3}. Prochází se shora a platí první shoda.
+
+Standardní ACL filtruje jen podle zdrojové adresy, rozšířený i podle cíle, protokolu a portu \zdrojo{W19}{ot.~25, s.~3}.
+
+Na konci je neviditelné pravidlo, které zakáže všechno ostatní \zdrojo{W19}{ot.~25, s.~3}. Častá chyba: správce napíše jediný zákaz pro jeden počítač a \pojem{odřízne celou síť}. Na konec musí doplnit povolení pro ostatní \dopl.}
+
+\otazka{Je NAT ochrana sítě?}{Není to jeho účel: „NAT neochrání síť a není to jeho účel.“ \zdroj{L8}{77} \pojem{Překládá adresy}, aby se mnoho zařízení vešlo za jednu veřejnou.
+
+Vedlejší účinek ale má: z internetu nejde navázat spojení na vnitřní adresu, protože pro něj v tabulce překladu není záznam. Stejně dobře to udělá stavový firewall \zdrojo{W599}{odd.~3.2}. Před tím, co si uživatel sám otevře zevnitř, třeba stažením viru, NAT nechrání vůbec.}
+
+\otazka{Před čím firewall neochrání?}{\begin{itemize}
+  \item \pojem{Povolený provoz}: útok na web přijde po povoleném portu 443.
+  \item \pojem{Šifrovaný obsah}: dovnitř nevidí, pokud ho nedešifruje \zdrojo{W599}{odd.~2.3}.
+  \item \pojem{Útok zevnitř}: provoz mezi počítači ve stejné síti přes něj nejde.
+  \item \pojem{Chyba uživatele}: prozrazené heslo nebo virus z flash disku.
+\end{itemize}
+Proto za ním následuje IPS, antivir a poučený uživatel. S nadsázkou se říká, že nejlepší firewall jsou štípačky \zdrojo{W20}{POS 8}: úplně bezpečná je jen odpojená síť, a ta není k ničemu.}

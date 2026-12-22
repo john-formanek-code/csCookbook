@@ -1,0 +1,67 @@
+% Výpočty a praktické úlohy k otázce 3, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:03-postupy}
+
+\otazka{Jak dlouho v průměru čeká hlava na sektor u disku se 7200 ot./min?}{\textbf{4,17 ms}, tedy polovinu otáčky.
+\begin{enumerate}
+  \item Jedna otáčka trvá 60 s / 7200 = 0,00833 s = 8,33 ms.
+  \item Sektor může být hned pod hlavou, nebo se na něj čeká skoro celá otáčka. Průměr je polovina, tedy 4,17 ms.
+\end{enumerate}
+K tomu se přičte vystavení hlavy, dohromady tedy běžně asi 8,5 ms \zdroj{P09}{31}. Disk tak zvládne jen 1000 / 8,5 ≈ 118 náhodných čtení za sekundu. Proto je u malých souborů tak pomalý proti SSD.}
+
+\otazka{Proč Windows u disku 1 TB ukážou jen 931 GB?}{Výrobce počítá \pojem{po 1000}, Windows \pojem{po 1024}. Nic nechybí, jen se stejný počet bajtů dělí jiným číslem \zdroj{L24}{22--23}.
+\[
+\frac{1\,000\,000\,000\,000}{1024 \cdot 1024 \cdot 1024} = 931{,}3
+\]
+Rychlý přepočet: počet GB × 0,931. Disk 500 GB se tedy ukáže jako 466.}
+
+\otazka{Máš 4 disky po 4 TB. Jaká bude kapacita v RAID 0, 5, 6 a 10?}{
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{typ} & \textbf{výpočet} & \textbf{využitelná kapacita} \\
+\midrule
+RAID 0 & 4 × 4 & \textbf{16 TB} \\
+RAID 5 & (4 − 1) × 4 & \textbf{12 TB} \\
+RAID 6 & (4 − 2) × 4 & \textbf{8 TB} \\
+RAID 10 & 4 / 2 × 4 & \textbf{8 TB} \\
+\bottomrule
+\end{tabular}
+\end{center}
+RAID 1 ze dvou těchto disků by měl 4 TB. RAID 6 a RAID 10 vyšly stejně, ale RAID 6 vydrží výpadek kterýchkoli dvou disků, kdežto RAID 10 jen dvou z různých dvojic. RAID 10 je zase rychlejší při zápisu \zdroj{W55}{}\zdroj{W56}{}.}
+
+\otazka{Spočítej paritu pro data 1010, 0111 a 1100 a obnov ztracený druhý disk.}{Parita je XOR po sloupcích: \pojem{lichý počet jedniček dá 1, sudý 0} \zdroj{W55}{}.
+
+\begin{center}\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+ & \textbf{zápis} & \textbf{po výpadku} & \\
+\midrule
+disk 1 & 1010 & 1010 & \\
+disk 2 & 0111 & ? & ztracený \\
+disk 3 & 1100 & 1100 & \\
+parita & \textbf{0001} & 0001 & \\
+\midrule
+obnovený disk 2 & & \textbf{0111} & 1010 XOR 1100 XOR 0001 \\
+\bottomrule
+\end{tabular}
+\end{center}
+První sloupec při zápisu: 1, 0, 1 jsou dvě jedničky, tedy 0. Při obnově se udělá XOR všeho, co zbylo. Funguje to, protože stejná hodnota použitá v XOR dvakrát se vyruší.}
+
+\otazka{SSD má životnost 600 TBW. Jak dlouho vydrží při zápisu 30 GB denně?}{600 TB = 600\,000 GB. 600\,000 / 30 = 20\,000 dní, tedy \textbf{asi 55 let}.
+
+Domácí SSD proto obvykle zastará dřív, než se opotřebuje. Na serveru, kde se zapisují terabajty denně, je situace jiná \dopl.}
+
+\otazka{Jak do počítače přidáš M.2 SSD?}{\begin{enumerate}
+  \item V manuálu desky zjisti, jestli slot umí NVMe, nebo jen SATA, a jakou délku podporuje.
+  \item Počítač vypni, odpoj od sítě a vybij statickou elektřinu dotykem skříně.
+  \item Modul zasuň \pojem{šikmo}, výřez musí sedět na klíč, pak ho sklop a přišroubuj.
+  \item V Setupu zkontroluj, že ho deska vidí.
+  \item V systému ho \pojem{inicializuj jako GPT}, vytvoř oddíl a naformátuj \dopl.
+\end{enumerate}}
+
+\otazka{Pevný disk začal klepat a zpomalil. Co uděláš?}{\begin{enumerate}
+  \item \pojem{Hned zkopíruj důležitá data} jinam, od nejcennějších. Nic na disk nezapisuj.
+  \item Zkontroluj S.M.A.R.T., hlavně počet vadných sektorů.
+  \item Disk vyměň. Opravovat mechaniku se nevyplatí.
+\end{enumerate}
+Větší hlučnost je podle vyučujícího příznakem budoucích problémů \zdroj{P09}{34}. Jsou-li data cenná a nejsou zálohovaná, disk vypni a předej ho firmě na záchranu dat.}

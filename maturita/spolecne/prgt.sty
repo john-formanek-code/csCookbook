@@ -1,0 +1,9 @@
+% prgt.sty -- styl ústního předmětu Programovací technologie
+% Vzhled bere z maturita.sty, kód a schémata z praxe.sty. Vrací jen záhlaví a třetí část tak, jak je mají ústní předměty.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{prgt}[2026/12/22 Ustni zkouska z Programovacich technologii]
+\RequirePackage{praxe}
+\renewcommand{\chaptermark}[1]{\markboth{Otázka \thechapter: #1}{}}
+\renewcommand{\doplnujici}{\par\needspace{26\baselineskip}\vspace{2.2em}{\color{black!35}\hrule height 0.6pt}\vspace{0.4em}%
+  \cast{Doplňující znalosti – nad rámec školních materiálů}{Materiály vyučujících to neobsahují a zadání to přímo nežádá. Slouží k pochopení, do ústní odpovědi to nepatří.}}
+\endinput

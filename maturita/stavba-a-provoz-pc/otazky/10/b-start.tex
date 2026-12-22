@@ -1,0 +1,115 @@
+% Podotázka b: Činnosti po zapnutí PC až po zavedení OS
+\section{Od zapnutí počítače po zavedení OS}\label{sec:10-start}
+
+\otazka{Co všechno se stane od zapnutí počítače do přihlášení?}{\begin{enumerate}
+  \item \pojem{Napájení}: zdroj dá stabilní napětí a procesor začne vykonávat firmware z čipu na desce.
+  \item \pojem{Inicializace a POST}: firmware připraví a otestuje hardware.
+  \item \pojem{Boot sekvence}: hledá se médium se zavaděčem.
+  \item \pojem{Zavaděč}: firmware ho nahraje do paměti a předá mu řízení.
+  \item \pojem{Výběr systému}: bootovací manažer ukáže nabídku, pokud je systémů víc.
+  \item \pojem{Jádro}: zavaděč ho nahraje do paměti a spustí.
+  \item \pojem{Ovladače a služby}: jádro připraví zbytek systému.
+  \item \pojem{Přihlášení} uživatele \zdrojo{W19}{ot.~10, s.~1}\zdroj{W225}{}.
+\end{enumerate}
+Pořadí se nedá prohodit, protože každý krok potřebuje výsledek předchozího. Bez otestované paměti není kam nahrát zavaděč a bez zavaděče nikdo nespustí jádro.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=5mm,
+  k/.style={draw=black!70, thick, align=center, minimum height=10mm, inner xsep=4pt},
+  s/.style={-{Stealth}, thick, black!70}, h/.style={font=\footnotesize\sffamily\bfseries, anchor=east}]
+  \node[k] (b1) {BIOS\\POST};
+  \node[k, right=of b1] (b2) {MBR\\první sektor};
+  \node[k, right=of b2] (b3) {boot sektor\\aktivního oddílu};
+  \node[k, right=of b3, fill=akcent!10, draw=akcent] (b4) {bootovací\\manažer};
+  \node[k, right=of b4] (b5) {zavaděč\\systému};
+  \node[k, right=of b5] (b6) {jádro\\OS};
+  \foreach \a/\b in {b1/b2,b2/b3,b3/b4,b4/b5,b5/b6} \draw[s] (\a) -- (\b);
+  \node[k, below=9mm of b1] (u1) {UEFI\\POST};
+  \node[k, fill=akcent!10, draw=akcent] (u4) at (b4 |- u1) {manažer\\v oddílu ESP};
+  \node[k] (u5) at (b5 |- u1) {zavaděč\\systému};
+  \node[k] (u6) at (b6 |- u1) {jádro\\OS};
+  \draw[s] (u1) -- node[above]{oddíl ESP přečte samo} (u4);
+  \draw[s] (u4) -- (u5); \draw[s] (u5) -- (u6);
+\end{tikzpicture}
+\caption{Nahoře BIOS a MBR, dole UEFI a GPT. UEFI umí číst oddíl ESP, takže MBR a boot sektor vynechá. Barevně je místo, kde se vybírá systém. Základem je schéma vyučujícího. \textcolor{citace}{\zdroj{P04}{33}\dopl}}
+\end{figure}
+
+\otazka{Co je POST a co testuje?}{\pojem{Power On Self Test} \zdrojo{P27}{úloha 7}, „diagnostický program, který kontroluje hardware v zařízení a jejich součinnost“ \zdroj{P04}{34}.
+
+Ověřuje hlavně to, bez čeho nejde pokračovat: procesor, operační paměť, grafickou kartu a klávesnici. Bez funkční paměti by zavaděč nebylo kam nahrát \dopl. Hledání závad podrobně probírá otázka 8.}
+
+\otazka{Jak se pozná chyba při POST?}{Podle \pojem{beep kódu}. Je to „zvukové výstražné znamení vydávané reproduktorem počítače, oznamující určitou zprávu POST“ \zdroj{P04}{35}. Počet a délka pípnutí určují závadu a u každého výrobce znamenají něco jiného \zdrojo{W20}{OS 2}.
+
+Pípá se proto, že obraz v tu chvíli nemusí fungovat. Když už grafika běží, vypíše se chyba na obrazovku \dopl.}
+
+\otazka{Jak přesně probíhá start přes BIOS a MBR?}{\begin{enumerate}
+  \item BIOS načte do paměti \pojem{MBR}, první sektor disku, a předá mu řízení.
+  \item Kód v MBR projde tabulku oddílů a najde \pojem{aktivní oddíl}.
+  \item Načte jeho první sektor, \pojem{boot sektor}, a spustí ho.
+  \item Boot sektor už patří ke konkrétnímu systému a ví, jak najít pokračování zavaděče.
+  \item Zavaděč nahraje do paměti \pojem{jádro} a předá mu řízení \zdroj{L24}{97--98}\zdroj{W236}{}.
+\end{enumerate}
+Jde to po malých krocích, protože v MBR je na kód jen 440 bajtů \zdroj{P10}{9}. Tam se vejde nejvýš hledání dalšího sektoru, ne nabídka nebo čtení souborů. Je-li v MBR kód GRUBu, na aktivní oddíl se nedívá a načte rovnou zbytek GRUBu \zdroj{W231}{}.}
+
+\otazka{Jak přesně probíhá start přes UEFI a GPT?}{\begin{enumerate}
+  \item UEFI si z nevolatilní paměti na desce přečte \pojem{seznam zavaděčů} a jejich pořadí. Záznamy do něj přidávají instalátory systémů.
+  \item Na disku najde oddíl \pojem{ESP}, kterému na rozdíl od BIOSu rozumí.
+  \item Se zapnutým Secure Boot ověří \pojem{podpis} zavaděče.
+  \item Spustí zavaděč jako běžný soubor.
+  \item Zavaděč nahraje \pojem{jádro} a předá mu řízení \zdroj{P04}{32}\zdroj{W225}{}\zdroj{W226}{}.
+\end{enumerate}
+Aktivní oddíl ani kód v prvním sektoru UEFI nepotřebuje. Proto je start kratší a na disku může být zavaděčů víc vedle sebe.}
+
+\otazka{Co je MBR?}{\pojem{Master Boot Record}, česky „hlavní spouštěcí záznam“. Leží v prvním sektoru pevného disku, „tj. na jeho úplném začátku“ \zdroj{P10}{7}. Má 512 bajtů a obsahuje:
+\begin{itemize}
+  \item \pojem{zavaděč}, kterému BIOS při startu předává řízení;
+  \item \pojem{tabulku rozdělení disku} na oddíly;
+  \item \pojem{číselný identifikátor} disku \zdroj{P10}{8}.
+\end{itemize}
+Spojuje tedy dvě věci: jak startovat a jak je disk rozdělený. Poškození jednoho sektoru proto může znepřístupnit celý disk.}
+
+\obr[0.42\textwidth]{10/mbr-struktura}{Obsah MBR: kód zavaděče, čtyři záznamy o oddílech a na konci značka, podle které BIOS pozná platný MBR. Dohromady 512 bajtů.}{\zdroj{P10}{9}}
+
+\otazka{Co je aktivní oddíl?}{\pojem{Primární oddíl označený v tabulce MBR jako ten, ze kterého se má startovat.} Podle vyučujícího by tak měl být označen jeden z primárních oddílů \zdroj{P10}{23}. Aktivní smí být jen jeden \zdroj{L24}{98}, jinak by kód v MBR nevěděl, kam pokračovat.
+
+V Linuxu se mu říká příznak (flag) boot. Disk GPT aktivní oddíl nemá, jeho úlohu převzal ESP \dopl.}
+
+\otazka{Co je boot sektor a čím se liší od MBR?}{\pojem{MBR patří celému disku, boot sektor jednomu oddílu.} MBR je před všemi oddíly a není v žádném z nich. Boot sektor je první sektor uvnitř oddílu \zdroj{W236}{}.
+
+Kód v MBR je obecný. Kód v boot sektoru je závislý na konkrétním operačním systému, aby ho uměl zavést do paměti \zdroj{L24}{97}.}
+
+\otazka{Co je oddíl ESP?}{\pojem{EFI System Partition}, malý oddíl vyhrazený pro zavaděče UEFI \zdroj{P04}{32}. Každý systém v něm má svou složku, například Windows složku Microsoft a Ubuntu složku ubuntu, a v ní zavaděč jako obyčejný soubor.
+
+Má souborový systém FAT32 \zdroj{W227}{}. Je jednoduchý, takže ho firmware umí přečíst sám, ještě než běží jakýkoli operační systém \dopl.}
+
+\otazka{Jak probíhá start Windows?}{\begin{enumerate}
+  \item Firmware spustí \pojem{Windows Boot Manager}, bootovací manažer společný pro všechna Windows v počítači.
+  \item Ten si přečte databázi \pojem{BCD} (Boot Configuration Data): jaké systémy jsou v počítači, na kterých oddílech, který je výchozí a jak dlouho čekat. Když je systémů víc, ukáže nabídku \zdroj{W248}{}.
+  \item Spustí zavaděč \pojem{winload} vybraných Windows. Ten nahraje jádro a nejnutnější ovladače.
+  \item \pojem{Jádro} načte z registrů, tedy databáze nastavení, co má spustit, a připraví ostatní ovladače \zdroj{W225}{}.
+  \item Spustí se \pojem{služby} a objeví se přihlášení.
+\end{enumerate}
+Má-li počítač jen jeden systém, nabídka se neukáže a manažera si nevšimneš.}
+
+\obr[0.5\textwidth]{10/wbm}{Nabídka Windows Boot Manageru: Windows 7 a starší Windows XP na jednom počítači, dole odpočet do spuštění výchozího systému.}{\zdroj{P10}{17}}
+
+\otazka{Jak probíhá zavedení Linuxu?}{\begin{enumerate}
+  \item \pojem{GRUB} ukáže nabídku a najde na disku jádro \zdroj{W231}{}.
+  \item Nahraje do paměti \pojem{jádro} a s ním malý pomocný systém s nejnutnějšími ovladači (initramfs).
+  \item Jádro pomocí těchto ovladačů připojí skutečný \pojem{kořenový oddíl} \texttt{/}.
+  \item Spustí se první proces, který připraví zbylý hardware a \pojem{služby} \zdroj{W243}{}.
+  \item Objeví se přihlášení, textové nebo grafické.
+\end{enumerate}
+Pomocný systém řeší další slepici a vejce: ovladač disku může být uložený právě na tom disku, který se má teprve připojit \dopl.}
+
+\otazka{Co je GRUB a proč nahradil LILO?}{\pojem{Grand Unified Bootloader} \zdroj{P10}{19}, nejpoužívanější zavaděč a bootovací manažer v Linuxu \zdrojo{W19}{ot.~10, s.~2}.
+
+Starší LILO (Linux Loader) \zdroj{P10}{18} \pojem{nerozuměl souborovým systémům}. Pamatoval si jen polohu jádra na disku, a po každé výměně jádra se proto musel znovu zapsat. Na to se snadno zapomnělo a systém nenaběhl. GRUB souborovým systémům rozumí a najde jádro podle názvu souboru \zdroj{W231}{}\dopl.}
+
+\otazka{Jak může GRUB spustit Windows, když jejich jádro nahrát neumí?}{\pojem{Spustí jejich vlastní zavaděč} a předá mu řízení. Zbytek už udělá zavaděč Windows \zdroj{W231}{}.
+
+Stejně pracuje i kód v MBR, který spouští boot sektor aktivního oddílu. Díky tomu může jeden manažer obsluhovat i systémy, kterým sám nerozumí. Říká se tomu chainloading.}
+
+\otazka{Kde do zavádění vstupuje Secure Boot a co znamená pro druhý systém?}{\pojem{Těsně před spuštěním zavaděče.} UEFI ověří digitální podpis, a když nesedí, zavaděč nespustí \zdroj{W1}{}. Chrání to před škodlivým programem, který by naběhl dřív než systém i antivir.
+
+Stejně ale odmítne i Linux s nepodepsaným zavaděčem, přestože je nainstalovaný správně. Velké distribuce, třeba Ubuntu, podpis mají, u některých se Secure Boot musí vypnout \zdroj{W232}{}\dopl.}

@@ -1,0 +1,262 @@
+% Podotázka e: Univerzální rozhraní (RS-232, LPT, PS/2, USB, FireWire, Thunderbolt)
+\section{Univerzální rozhraní}\label{sec:02-univerzalni}
+
+\otazka{Která univerzální rozhraní jsou stará a která současná?}{\pojem{Stará: RS-232, LPT a PS/2. Současná: USB, FireWire a Thunderbolt} \zdroj{P24}{3}. Univerzální znamená, že neslouží jednomu druhu zařízení.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llllL@{}}
+\toprule
+ & \textbf{přenos} & \textbf{rychlost} & \textbf{konektor na PC} & \textbf{typické zařízení} \\
+\midrule
+RS-232 & sériový & 38,4 kb/s & 9 nebo 25 kolíků & myš, modem, dnes průmysl \\
+LPT & paralelní & 800 kb/s & 25 dutinek & tiskárna, scanner \\
+PS/2 & sériový & nízká & kulatý, 6 dutinek & klávesnice a myš \\
+USB & sériový & 1,5 Mb/s až 10 Gb/s & A nebo C & skoro všechno \\
+FireWire & sériový & 400 a 800 Mb/s & 4, 6 nebo 9 pinů & digitální kamera, disk \\
+Thunderbolt & sériový & 10 Gb/s a víc & Mini DP, dnes USB-C & dokovací stanice, rychlý disk \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Rychlosti: \zdroj{P08}{18, 23, 26, 32--33}, \zdroj{W28}{}. FireWire je v zadání mezi současnými, na nových počítačích už ale není \zdroj{W29}{}.}
+
+\otazka{Co je sériový port RS-232 a co je UART?}{\pojem{RS-232 je obousměrný, plně duplexní sériový dvoubodový spoj} \zdroj{P08}{18}. Připojovala se k němu kuličková myš nebo modem \zdroj{P08}{20}. Plně duplexní je proto, že má zvláštní vodič pro vysílání (TxD) a pro příjem (RxD).
+
+\pojem{UART} je „univerzální obvod, kolem kterého je vybudován asynchronní sériový port počítače“ \zdroj{P08}{18}. Pracuje jako převodník: od procesoru dostane celý bajt najednou, rozloží ho na bity a pošle je za sebou. Při příjmu z bitů bajt zase složí.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/rs232-f}\caption{signály devítipinového konektoru \zdroj{P08}{19}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/rs232-b}\caption{provedení s 25 kolíky \zdroj{P22}{21}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.20\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/rs232-c}\caption{sériová myš \zdroj{P22}{21}}
+  \end{subfigure}
+  \caption{RS-232. (a) Vlevo dutinky, vpravo kolíky; na počítači jsou vždy kolíky. K základnímu přenosu stačí TxD, RxD a GND.}
+\end{figure}
+
+\otazka{Jak přes RS-232 projde jeden znak?}{Jako \pojem{rámec} z těchto částí \zdroj{P08}{21}:
+\begin{enumerate}
+  \item \pojem{klid}: na lince je logická 1;
+  \item \pojem{start bit}: 0, oznámí začátek;
+  \item \pojem{5 až 8 datových bitů};
+  \item \pojem{paritní bit}, nepovinný: doplní počet jedniček na sudý, nebo lichý. Když příjemci počet nesouhlasí, ví o chybě, ale neopraví ji;
+  \item \pojem{stop bit}: 1, konec a návrat do klidu.
+\end{enumerate}
+Start bit je opakem klidu, takže příjemce vždy uvidí změnu a ví, že má začít číst.}
+
+\obr[0.66\textwidth]{02/rs232-prubeh}{Průběh přenosu jednoho bajtu. Logická 0 je kladné napětí a logická 1 záporné.}{\zdroj{P08}{21}}
+
+\otazka{Co znamená, že je RS-232 asynchronní?}{\pojem{Nevede se společný hodinový signál.} Obě strany musí mít předem nastavenou stejnou rychlost. Příjemce začne měřit čas od start bitu a další bity si odpočítá sám \zdroj{L1}{83}.
+
+Když rychlost nesouhlasí, čte bity ve špatný okamžik a na obrazovce jsou nesmyslné znaky \dopl. Synchronní je naopak PS/2, které má vlastní vodič CLOCK \zdroj{P22}{23}.}
+
+\otazka{Kde se RS-232 používá dnes?}{V \pojem{průmyslových strojích, síťových prvcích a měřicích přístrojích} \zdroj{W42}{}. Je jednoduché, funguje bez složitých ovladačů a stačí tři vodiče.
+
+Typický příklad je konzolový port přepínače Cisco, přes který se nastavuje, když ještě nemá IP adresu \zdroj{P25}{30}. Nový počítač už sériový port obvykle nemá, používá se převodník z USB \dopl.}
+
+\otazka{Co je LPT a jaké má režimy?}{\pojem{Paralelní port}, dvoubodový spoj, který posílá osm bitů najednou \zdroj{L1}{84}. Kabel tiskárny má na druhém konci širší konektor \pojem{Centronics} \zdroj{P08}{24}. Původně byl jen jednosměrný, později obousměrný \zdroj{P08}{23}, aby tiskárna mohla hlásit například chybějící papír.
+
+Režimy se vybírají podle zařízení \zdroj{P08}{22}:
+\begin{itemize}
+  \item \pojem{SPP} (Standard Parallel Port): běžné tiskárny;
+  \item \pojem{EPP} (Enhanced): pevné disky, CD-ROM, disky ZIP;
+  \item \pojem{ECP} (Extended Capability): scannery a výkonné tiskárny.
+\end{itemize}
+Kabel smí mít jen 2 až 5 m \zdroj{P08}{22}, protože paralelní vodiče se na delší trase navzájem ruší \dopl. LPT nahradilo USB a síť.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/lpt}\caption{port na počítači \zdroj{P22}{22}}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/lpt-kabel}\caption{kabel k tiskárně \zdroj{P08}{24}}
+  \end{subfigure}
+  \caption{LPT. (b) Do počítače jde konektor s 25 kolíky, do tiskárny širší Centronics.}
+\end{figure}
+
+\otazka{Co je handshaking a jak probíhá na LPT?}{„Potřásání rukou“: \pojem{obě strany si potvrzují každý krok}, aby se žádná data neztratila \zdroj{P08}{23}. Počítač je totiž rychlejší než tiskárna.
+\begin{enumerate}
+  \item Počítač dá 8 bitů na datové vodiče.
+  \item Signálem \pojem{Strobe} oznámí, že jsou platná.
+  \item Tiskárna zapne \pojem{Busy}: zpracovávám, čekej.
+  \item Po převzetí pošle \pojem{Ack} (potvrzení) a Busy vypne.
+  \item Počítač pošle další bajt.
+\end{enumerate}}
+
+\obr[0.52\textwidth]{02/lpt-handshake}{Handshaking na LPT. Signály s písmenem n na začátku jsou aktivní v nízké úrovni.}{\zdroj{P08}{23}}
+
+\otazka{Co je PS/2?}{Kulatý \pojem{šestikolíkový konektor} pro klávesnici a myš \zdroj{P22}{23}. Fialový je pro klávesnici, zelený pro myš \zdroj{L1}{84}.
+
+Přenos je \pojem{sériový a synchronní}. Používají se čtyři kolíky: DATA, CLOCK, +5 V a zem \zdroj{P22}{23}. Kabel tedy zařízení i napájí a hodinový signál říká, kdy je na vodiči DATA platný bit.
+
+Na některých noteboocích slouží zbylé dva kolíky druhému zařízení, takže na jeden port jde rozbočkou připojit klávesnici i myš.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.20\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/ps2-a}\caption{zásuvky na počítači}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.20\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/ps2-b}\caption{sdružený port}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/ps2-c}\caption{zapojení}
+  \end{subfigure}
+  \caption{PS/2. (b) Port napůl fialový a napůl zelený přijme klávesnici i myš. \textcolor{citace}{\zdroj{P22}{23}}}
+\end{figure}
+
+\otazka{Zapojíš klávesnici PS/2 do běžícího počítače a nic nedělá. Proč?}{PS/2 \pojem{není určené k připojení za provozu}. Počítač hledá klávesnici jen při startu, takže pomůže restart. Připojení za chodu může port i poškodit \zdroj{W44}{}.
+
+Druhá možnost: klávesnice je v zeleném portu pro myš. Tvar je stejný, ale porty nejsou zaměnitelné \zdroj{W44}{}.}
+
+\otazka{Proč vzniklo USB a co přineslo?}{\pojem{Universal Serial Bus} nahradilo \pojem{mnoho různých konektorů jedním} \zdroj{P08}{25}. Dříve měla klávesnice PS/2, myš RS-232 a tiskárna LPT, porty nestačily a po každém připojení byl nutný restart.
+
+USB přineslo:
+\begin{itemize}
+  \item \pojem{Plug and Play}: zařízení se samo rozpozná \zdroj{P08}{25};
+  \item \pojem{připojení za provozu};
+  \item \pojem{napájení po stejném kabelu};
+  \item \pojem{rozšíření rozbočovačem} až na 127 zařízení \zdroj{P08}{29}.
+\end{itemize}}
+
+\otazka{Kdo řídí komunikaci na USB?}{\pojem{Počítač.} „USB je sběrnice s jedním zařízením typu Master, tj. všechny aktivity vycházejí z PC“ \zdroj{P08}{29}. Zařízení nesmí začít vysílat samo, jen odpovídá na dotaz.
+
+Příklad: myš po pohybu neposílá data hned. Čeká, až se jí počítač zeptá, a to se děje pravidelně mnohokrát za sekundu \dopl.
+
+Důsledek: dva flash disky si přímo mezi sebou data nepředají, vždy je mezi nimi počítač.}
+
+\otazka{Jakou topologii má USB?}{\pojem{Víceúrovňovou hvězdu} \zdroj{P08}{30}. Na vrcholu je kořenový rozbočovač v počítači (root hub), pod ním další rozbočovače a zařízení. Hvězda proto, že každé zařízení má k rozbočovači vlastní kabel.}
+
+\obr[0.42\textwidth]{02/usb-topologie}{Topologie USB: huby větví síť do dalších vrstev, zařízení jsou vždy na konci větve.}{\zdroj{P08}{30}}
+
+\otazka{Proč jde na USB připojit právě 127 zařízení?}{Protože adresa zařízení má \pojem{7 bitů}: \(2^7 = 128\) možností, ale adresa 0 je vyhrazená pro nově připojené zařízení, které ještě vlastní nemá. Zbývá 127 \dopl.
+
+Počítají se i rozbočovače. V praxi dřív dojde napájení nebo propustnost.}
+
+\otazka{Co je USB hub a co přidá?}{\pojem{Rozbočovač}: z jednoho portu udělá několik. Podle prezentace jsou po připojení k dispozici \pojem{tři nové porty} \zdroj{P08}{29}: hub se čtyřmi porty jeden port počítače obsadí, takže čistý přírůstek jsou tři \dopl.
+\begin{itemize}
+  \item \pojem{Pasivní} hub bere napájení z počítače, takže se o proud jednoho portu dělí všechna zařízení. Externí disk na něm nemusí naběhnout.
+  \item \pojem{Aktivní} hub má vlastní zdroj \dopl.
+\end{itemize}
+O propustnost se dělí vždy.}
+
+\otazka{Jaké jsou verze USB a jejich rychlosti?}{Každá další je mnohonásobně rychlejší \zdroj{P08}{26}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{verze} & \textbf{rychlost} & \textbf{poznámka} \\
+\midrule
+USB 1.1 & 1,5 a 12 Mb/s & myš a klávesnice \\
+USB 2.0 & 480 Mb/s & stačí na flash disky a tiskárny \\
+USB 3.1 1. generace & 5 Gb/s & původně USB 3.0, přidané kontakty \\
+USB 3.1 2. generace & 10 Gb/s & stíhá i rychlé externí SSD \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Všechny verze jsou zpětně kompatibilní, spojení běží rychlostí pomalejší strany. Verze se zpětně přejmenovávaly, proto při nákupu hledej přímo rychlost.
+
+Nejnovější \pojem{USB4} vychází z Thunderboltu, je ještě několikrát rychlejší a používá jen konektor USB-C \zdroj{W23}{}.}
+
+\otazka{Proč má USB 3.0 víc kontaktů a jak je zajištěná kompatibilita?}{Ke čtyřem původním kontaktům \pojem{přibylo pět nových}, celkem jich je 9 \zdroj{P08}{26}. Staré zůstaly na stejném místě, nové jsou hlouběji.
+\begin{itemize}
+  \item \pojem{Původní}: +5 V, D+, D−, zem;
+  \item \pojem{Nové}: pár pro vysílání, pár pro příjem a zem \zdroj{W27}{}.
+\end{itemize}
+Oddělené páry umožňují plný duplex. Když zasuneš zařízení USB 2.0, dotkne se jen původních kontaktů a funguje rychlostí 480 Mb/s.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/usb-d}\caption{kontakty portů USB 3.0}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/usb-c}\caption{micro-B 3.0}
+  \end{subfigure}
+  \caption{(a) Pět nových kontaktů v zadní řadě, před nimi čtyři původní. (b) U micro-B se nové kontakty nevešly, proto má vedle sebe druhou část. \textcolor{citace}{\zdroj{P22}{24}}}
+\end{figure}
+
+\otazka{Jaké tvary konektorů USB existují?}{\pojem{Typ A, B, jejich zmenšené verze a typ C} \zdroj{P22}{24}:
+\begin{itemize}
+  \item \pojem{USB-A}: plochý obdélník, na počítači a v nabíječce;
+  \item \pojem{USB-B}: skoro čtvercový, tiskárny a scannery;
+  \item \pojem{mini a micro}: starší fotoaparáty, telefony a externí disky;
+  \item \pojem{USB-C}: oválný a oboustranný, dnes všude.
+\end{itemize}
+Dva různé konce, A a B, mají důvod: A míří k počítači, B k zařízení \zdrojo{L52}{s.~4}, takže kabel nejde zapojit špatně.
+
+Typ určuje \pojem{tvar}, verze \pojem{rychlost}. I USB-C proto může mít jen 480 Mb/s.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/usb-f}\caption{konektory na kabelech \zdroj{P22}{25}}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/usb-a}\caption{kontakty zásuvek \zdroj{P22}{24}}
+  \end{subfigure}
+  \caption{Typy USB. Zakryj popisky a u každého řekni, kde se používá.}
+\end{figure}
+
+\otazka{Čím je USB-C jiné než ostatní konektory USB?}{Má \pojem{24 kontaktů a je oboustranné} \zdroj{P08}{26}. Kontakty jsou souměrné, takže nezáleží na tom, kterou stranou se zasune.
+
+Kromě dat USB může vést i obraz, Thunderbolt a velký výkon pro nabíjení, podle vyučujícího až \pojem{100 W} \zdroj{P08}{26}. Proto nahrazuje všechny předchozí typy.}
+
+\otazka{Jak může USB-C dát 100 W a nezničit telefon?}{Obě strany se \pojem{nejdřív domluví}. Začíná se vždy na bezpečných 5 V, zdroj nabídne, co umí, a zařízení si vybere. Vyšší napětí přijde až po dohodě. Tomu se říká \pojem{Power Delivery} \zdroj{W26}{}.
+
+Obyčejný port USB 2.0 dá jen 2,5 W \zdroj{P08}{32}. To stačí na myš nebo flash disk, notebook by se tím nenabil.}
+
+\otazka{Co se stane po zasunutí zařízení do USB?}{Proběhne \pojem{rozpoznání a přidělení adresy} (enumerace) \zdrojo{L52}{s.~2}:
+\begin{enumerate}
+  \item Hub podle napětí na datových vodičích pozná, že se něco připojilo.
+  \item Počítač zařízení osloví na adrese 0 a přidělí mu vlastní.
+  \item Přečte si z něj výrobce, typ a potřebný proud.
+  \item Systém podle toho vybere ovladač a zařízení je připravené.
+\end{enumerate}
+Právě tohle je Plug and Play v praxi.}
+
+\otazka{Co je FireWire a proč vznikl?}{Sériové rozhraní firmy Apple, které mělo \pojem{nahradit paralelní SCSI} \zdroj{P08}{31}. Prosadil se u \pojem{digitálních videokamer}: tehdejší USB 1.1 bylo pomalé a nestíhalo přenášet video v reálném čase \zdroj{L1}{87}.
+
+Existuje ve verzi 400 a 800, číslo je rychlost v Mb/s \zdroj{P08}{32--33}. Po příchodu USB 3.0 výhodu v rychlosti ztratil. Navíc byl dražší \zdroj{L1}{87}, protože každé zařízení potřebovalo vlastní řídicí elektroniku.}
+
+\obr[0.56\textwidth]{02/fw-a}{Konektory FireWire: 4 piny (bez napájení, kamery), 6 pinů (FireWire 400) a 9 pinů (FireWire 800).}{\zdroj{P22}{26}}
+
+\otazka{V čem se FireWire liší od USB 2.0?}{Hlavně v tom, \pojem{kdo řídí přenos}. FireWire nepotřebuje počítač jako řadič, takže kamera může nahrávat rovnou na disk. U USB všechno řídí počítač.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{FireWire} & \textbf{USB 2.0} \\
+\midrule
+řízení & zařízení jsou si rovná & vše řídí počítač \\
+zapojení & strom bez hubů, zařízení jdou řetězit & víceúrovňová hvězda s huby \\
+počet zařízení & 63 & 127 \\
+rychlost & 400 a 800 Mb/s & 480 Mb/s \\
+délka kabelu & 4,5 m, s vyrovnávači až 72 m & do 5 m \\
+napájení & až 45 W & 2,5 W \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdroj{P08}{26--33}, délka kabelu USB \dopl.}
+
+\otazka{Co je Thunderbolt?}{Rozhraní vyvinuté \pojem{firmou Intel ve spolupráci s Apple} \zdroj{P22}{27}. V jednom kabelu spojuje \pojem{PCI Express} (data), \pojem{DisplayPort} (obraz) a napájení \zdroj{W28}{}.
+
+Je to vlastně PCI Express vyvedená ven z počítače. Jde tak připojit i zařízení, které by jinak bylo kartou uvnitř: externí grafika nebo rychlé SSD. Zařízení se navíc dají zapojit za sebe do řetězu \zdroj{W28}{}.
+
+Řadič musí obsahovat počítač i periferie \zdroj{P22}{27}, proto jsou zařízení dražší než s USB.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/tb-a}\caption{porty na počítači Apple}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.32\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/tb-b}\caption{princip}
+  \end{subfigure}
+  \caption{Thunderbolt. (a) Vlevo FireWire 800, vpravo Thunderbolt v konektoru Mini DisplayPort s bleskem. (b) Řadič spojí PCI Express a DisplayPort do jednoho kabelu a druhý je rozdělí. \textcolor{citace}{\zdroj{P22}{27}}}
+\end{figure}
+
+\otazka{Jak poznáš Thunderbolt od USB-C a od Mini DisplayPortu?}{Podle \pojem{symbolu blesku} u portu a na kabelu \zdroj{P22}{27}. Tvar je stejný: první verze používaly Mini DisplayPort, od třetí je to USB-C \zdroj{W28}{}.
+\begin{itemize}
+  \item Zařízení USB-C v portu Thunderbolt funguje.
+  \item Zařízení Thunderbolt v obyčejném portu USB-C obvykle ne, protože tam chybí řadič \dopl.
+\end{itemize}
+Pravidlo: port Thunderbolt umí víc, takže jednodušší zařízení zvládne. Opačně to neplatí.}

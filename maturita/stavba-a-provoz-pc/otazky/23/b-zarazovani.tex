@@ -1,0 +1,95 @@
+% Podotázka b: Způsoby zařazování do VLAN
+\section{Způsoby zařazování do VLAN}\label{sec:23-zarazovani}
+
+\otazka{Jakými způsoby se zařazuje do VLAN?}{Čtyřmi \zdroj{P25}{153}: \pojem{podle portu, podle MAC adresy, podle protokolu, podle autentizace}. První je statický, protože ho nastaví správce a sám se nemění. Ostatní jsou dynamické, protože rozhoduje až to, co se připojí \zdroj{L16}{1}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{podle čeho} & \textbf{o VLAN rozhodne} & \textbf{používá se?} \\
+\midrule
+portu & kam je zapojený kabel & ano, nejčastěji \\
+MAC adresy & která síťová karta posílá & ne \\
+protokolu & co rámec nese (IP, AppleTalk) & ne \\
+autentizace & kdo se přihlásil (802.1X) & ano, ve větších sítích \dopl \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůcka: \emph{kam, která karta, co, kdo}.}
+
+\otazka{Jak funguje zařazení podle portu a proč je nejpoužívanější?}{„Port switche je ručně a napevno zařazen (nakonfigurován) do určité VLAN.“ \zdroj{P25}{153} Veškerá komunikace, která tímto portem přijde, do ní patří. Říká se tomu i \emph{port based}.
+
+Je to \pojem{nejrychlejší, přehledné a jednoduše se spravuje}, protože přepínač nemusí nic vyhodnocovat \zdroj{P25}{153}. Číslo VLAN zná hned z toho, odkud rámec přišel.
+
+Slabina: zařazení patří portu, ne zařízení. Po přepojení počítače do jiné zásuvky musí správce port přenastavit a kdo se zapojí do cizí zásuvky, dostane se do její VLAN \dopl.}
+
+\otazka{Co se stane, když do access portu zapojíš další obyčejný přepínač?}{\pojem{Všechna zařízení za ním budou v jedné VLAN}, a to v té, do které patří port \zdroj{P25}{153}. První přepínač vidí jen to, že rámce přicházejí tímto portem. Hodí se to, když v kabinetu chybí zásuvky, ale nejde tak na jednom kabelu mít dvě různé VLAN.}
+
+\otazka{Co znamená, že definice zařazení je lokální?}{Platí \pojem{jen na tom přepínači, na kterém byla zadaná} \zdroj{P25}{153}. Port Fa0/1 ve VLAN 10 na prvním přepínači neříká nic o portu Fa0/1 na druhém, tam se musí nastavit znovu.}
+
+\otazka{Jakými příkazy se na přepínači Cisco zařadí port do VLAN?}{\begin{enumerate}
+  \item \texttt{configure terminal}: vstup do globálního konfiguračního režimu;
+  \item \texttt{vlan 100}: vytvoří VLAN;
+  \item \texttt{name Leva}: pojmenuje ji;
+  \item \texttt{exit}: návrat;
+  \item \texttt{interface fa0/1}: vybere port, více portů najednou vybere \texttt{interface range fa0/1-8};
+  \item \texttt{switchport mode access}: přepne ho do režimu access;
+  \item \texttt{switchport access vlan 100}: přiřadí VLAN \zdroj{P25}{156--158, 166}.
+\end{enumerate}
+Logika: \emph{vytvoř, pojmenuj, vyber port, přepni, přiřaď}.}
+
+\obr[0.42\textwidth]{23/konfigurace-access}{Celý postup v konzoli. Výzva se mění podle režimu: \texttt{config}, \texttt{config-vlan}, \texttt{config-if}.}{\zdroj{P25}{158}}
+
+\otazka{Proč je nutný příkaz \texttt{switchport mode access}, když se VLAN přiřazuje až dalším příkazem?}{Porty Cisco jsou z výroby v režimu \pojem{dynamic} \zdroj{P25}{155}, takže by se z portu mohl po dohodě s druhou stranou stát trunk. Příkaz \texttt{mode access} to zakáže a \texttt{access vlan} určí číslo. Každý tedy řeší něco jiného: první \emph{jaký} port to je, druhý \emph{do které VLAN} patří.}
+
+\otazka{Jak zkontroluješ, do které VLAN porty patří?}{Příkazem \pojem{\texttt{show vlan}} nebo stručnější podobou \texttt{show vlan brief} v privilegovaném režimu. U každé VLAN vypíše číslo, jméno, stav a seznam portů \zdroj{P25}{158}.
+
+Funkčnost se nakonec ověří příkazem \texttt{ping}: počítače ve stejné VLAN si odpoví, v různých ne \zdroj{P25}{160}.}
+
+\obr[0.6\textwidth]{23/show-vlan}{Výpis VLAN: port Fa0/1 je ve VLAN 100 se jménem Leva, všechny ostatní zůstaly ve výchozí VLAN 1.}{\zdroj{P25}{158}}
+
+\otazka{Proč seznam VLAN nenajdeš ve výpisu běžící konfigurace?}{Protože je uložený \pojem{zvlášť, v paměti flash}, v souboru \texttt{vlan.dat}. Běžící konfigurace (\texttt{show running-config}) ukáže jen to, který port kterou VLAN používá \zdroj{P25}{159}. Důsledek: když někdo smaže uloženou konfiguraci přepínače, VLAN na něm zůstanou \dopl.}
+
+\otazka{Jaký je rozdíl mezi \texttt{vlan 10} a \texttt{interface vlan 10}?}{\pojem{\texttt{vlan 10}} vytvoří samotnou VLAN, tedy oddělenou síť. \pojem{\texttt{interface vlan 10}} vytvoří virtuální rozhraní přepínače v této VLAN, kterému lze dát IP adresu.
+
+Na obyčejném přepínači slouží k jeho vzdálené správě, vyučující to ukazuje na rozhraní Vlan1 \zdroj{P25}{138}. Na L3 přepínači slouží jako výchozí brána pro počítače ve VLAN \zdroj{W21}{72}.}
+
+\otazka{Jak funguje zařazení podle MAC adresy?}{Port se zařadí podle \pojem{zdrojové MAC adresy}. Musí existovat tabulka, ve které je ke každé MAC adrese napsaná VLAN \zdroj{P25}{153}.
+\begin{itemize}
+  \item Výhoda: zařazení je dynamické. Po přepojení do jiného portu se zařízení samo ocitne ve správné VLAN.
+  \item Nevýhoda: tabulku je nutné udržovat a přepínač v ní musí hledat.
+\end{itemize}
+Podle vyučujícího se nepoužívá. Důvodem je mnoho práce a slabá ochrana: MAC adresu jde v systému snadno přepsat na cizí. Kdo potřebuje dynamické zařazení, použije raději přihlášení přes 802.1X \dopl.}
+
+\otazka{Jak funguje zařazení podle protokolu?}{Rozhoduje \pojem{protokol přenášeného paketu}, například se oddělí provoz IP od AppleTalku \zdroj{P25}{153}, což byl protokol starších počítačů Apple.
+
+Dávalo to smysl, když v jedné síti běželo více protokolů vedle sebe. Dnes se skoro všude používá IP, takže není co oddělovat, a proto se tato metoda nepoužívá \dopl.}
+
+\otazka{Jak funguje zařazení podle autentizace?}{Rozhoduje \pojem{kdo se přihlásil}. Klient se ověří protokolem IEEE 802.1X u \pojem{serveru RADIUS} a ten může přepínači předat i číslo VLAN \zdroj{P25}{153}. Připojení učitele vypadá takto \zdroj{W574}{}:
+\begin{enumerate}
+  \item Učitel zapojí notebook. Port je zavřený, projdou jen přihlašovací zprávy.
+  \item Přepínač si vyžádá přihlašovací údaje a předá je serveru RADIUS, který má seznam uživatelů.
+  \item Server údaje ověří a odpoví: přístup povolen, VLAN 10.
+  \item Přepínač port otevře a zařadí ho do VLAN 10.
+\end{enumerate}
+Přepínač je tedy jen vrátný, rozhoduje server.}
+
+\otazka{Co se stane, když se uživatel přes 802.1X neověří?}{Přepínač ho do sítě \pojem{buď nepustí, nebo ho zařadí do neautorizované VLAN}, takzvané hostovské \zdroj{P25}{153}. Z ní bývá přístup třeba jen na internet, takže návštěva se připojí, ale ke školním počítačům se nedostane \dopl.}
+
+\otazka{Proč vyučující říká, že je 802.1X velmi univerzální metoda?}{Protože \pojem{nezáleží na místě zapojení} a přiřazení uživatelů k VLAN je uložené mimo síťové prvky \zdroj{P25}{153}, na jednom serveru. Seznam se tak mění na jediném místě a platí pro všechny přepínače.
+
+802.1X je přitom především bezpečnostní metoda, která řídí přístup do sítě. Zařazování do VLAN je až její rozšíření \zdroj{P25}{153}.}
+
+\otazka{Porovnej statické a dynamické zařazení.}{U statického rozhoduje \pojem{místo}, u dynamického \pojem{zařízení nebo uživatel} \zdroj{P25}{153}, \zdrojo{W20}{POS 6}. Poslední řádek je doplněný \dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{statické} & \textbf{dynamické} \\
+\midrule
+rozhoduje & port & zařízení, protokol nebo uživatel \\
+nastavuje se & na každém přepínači & v tabulce nebo na serveru \\
+po přestěhování & správce upraví port & funguje samo \\
+náročnost & jednoduché a přehledné & složitější, u 802.1X je nutný server \\
+hodí se pro & pevné stolní počítače, tiskárny & notebooky a uživatele, kteří se přesouvají \\
+\bottomrule
+\end{tabularx}
+\end{center}}

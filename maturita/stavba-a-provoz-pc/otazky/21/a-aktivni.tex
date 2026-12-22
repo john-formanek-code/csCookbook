@@ -1,0 +1,250 @@
+% Podotázka: Aktivní prvky -- vrstva, účel, princip
+\section{Aktivní prvky -- vrstva, účel, princip}\label{sec:21-aktivni}
+
+\otazka{Co jsou síťové prvky a čím se liší aktivní od pasivního?}{„Síťové prvky jsou všechny součásti, z kterých se počítačová síť skládá“ \zdroj{P25}{32}. \pojem{Aktivní} „Mají napájení a nějakým způsobem upravují či zpracovávají přenášená data“ \zdroj{P25}{32}. Signál zesílí, převedou, nebo podle adresy rozhodnou, kam půjde dál.
+
+\pojem{Pasivní} data nemění a až na výjimky nemají napájení. Pomůcka: když v budově vypadne proud, aktivní prvky přestanou pracovat, pasivním se nic nestane \dopl.}
+
+\otazka{Co u aktivního prvku znamená, že pracuje na určité vrstvě?}{Vrstva říká, \pojem{podle čeho se prvek rozhoduje}. Na fyzické vrstvě zná jen signál, na linkové čte MAC adresy v rámci a na síťové IP adresy v paketu \zdroj{L8}{31--33}. Prvek vyšší vrstvy umí i všechno pod ní, takže směrovač rozumí také rámcům a signálu \dopl. Vrstvy rozebírá otázka 20.}
+
+\otazka{Které aktivní prvky patří na kterou vrstvu a jak jsou rychlé?}{Čím vyšší vrstva, tím víc práce s daty a \pojem{tím větší latence}, tedy zpoždění mezi příchodem a odesláním dat \zdroj{P25}{32--33}:
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{prvek} & \textbf{vrstva} & \textbf{rozhoduje podle} & \textbf{řešení} & \textbf{latence} \\\midrule
+repeater & L1 fyzická & ničeho & hardware & desítky ns \\
+hub & L1 fyzická & ničeho & hardware & desítky ns \\
+bridge & L2 linková & MAC adresy & software & stovky µs až jednotky ms \\
+switch & L2 linková & MAC adresy & hardware & desítky až stovky µs \\
+router & L3 síťová & IP adresy & software & stovky µs až desítky ms \\
+gateway & L4--L7 & obsahu dat & software & jednotky až stovky ms \\\bottomrule
+\end{tabular}\end{center}
+Sloupec „rozhoduje podle“ je doplněný \dopl. Důležité je hlavně pořadí. Bridge a switch dělají totéž, switch je ale rychlejší, protože je hardwarový.}
+
+\otazka{Proč je hardwarové řešení rychlejší než softwarové?}{Přepínač má \pojem{obvody ASIC}, vyrobené jen pro přepínání \zdroj{P25}{100}. Vyhledání adresy a přesun rámce mezi porty zvládnou samy a obslouží víc portů najednou \dopl.
+
+Softwarový prvek, například směrovač, je v podstatě počítač s programem \zdroj{P25}{32}. Data uloží do paměti a procesor nad nimi vykonává jednu instrukci za druhou, což trvá déle \dopl.}
+
+\otazka{K čemu slouží opakovač (repeater) a jak pracuje?}{„Účelem je přenést data na větší vzdálenost, než je maximální délka segmentu“ \zdroj{P25}{32}, u kroucené dvojlinky 100 metrů. Je to \pojem{zesilovač a tvarovač} na fyzické vrstvě: přijme zeslabený a zkreslený signál, obnoví jeho úroveň i tvar a pošle ho dál. Každá část trasy pak může mít plnou délku.
+
+Obsahu nerozumí, nezná adresy a nic nefiltruje. Poškozený rámec proto zesílí stejně jako správný a dál pustí i kolizi \zdroj{L34}{134}.}
+
+\otazka{K čemu sloužil rozbočovač (hub) a proč se už nepoužívá?}{Propojoval počítače \pojem{kroucenou dvojlinkou}. Signál, který přijde na jeden port, zesílí, vytvaruje a pošle na všechny ostatní porty \zdroj{P25}{32}. Je to vlastně opakovač s více porty a pracuje na fyzické vrstvě.
+
+Všichni tak sdílejí \pojem{jedno médium}. Vysílat smí v jednu chvíli jen jeden počítač a při větším provozu přibývá kolizí \zdroj{L8}{31}. Každý navíc dostává i cizí data, takže se dají odposlouchávat \dopl. Přepínač tyto potíže nemá.}
+
+\otazka{Co je kolize a co kolizní doména?}{\pojem{Kolize} nastane, když na sdíleném médiu vysílají dvě stanice najednou. Signály se smíchají, oba rámce jsou nečitelné a musí se vysílat znovu \zdroj{L45}{}. Přijímat mohou všichni zároveň, potíž je jen s vysíláním \zdrojo{VP4}{Dělení sítí}. Jak se kolize poznávají, vysvětluje otázka 19.
+
+\pojem{Kolizní doména} je část sítě, ve které může kolize nastat, protože zařízení v ní sdílejí jedno médium \zdroj{W21}{53}. Čím je menší, tím méně zařízení si překáží.}
+
+\otazka{Co je broadcastová doména?}{Část sítě, kam se dostane \pojem{broadcast}, tedy rámec určený pro všechna zařízení. Přepínač ho pošle na všechny porty, směrovač ho standardně dál nešíří \zdroj{P25}{100}. Hranicí broadcastové domény je proto směrovač.
+
+Čím větší doména, tím víc broadcastů musí každý počítač zpracovat, i když se ho netýkají \dopl. Jeden přepínač se dá na víc broadcastových domén rozdělit pomocí VLAN (viz otázka 23).}
+
+\otazka{Který prvek odděluje kolizní a který broadcastové domény?}{Fyzická vrstva neodděluje nic, \pojem{linková kolizní domény a síťová obojí} \zdroj{L34}{134, 137} \zdroj{L8}{32, 34}:
+\begin{center}\small\begin{tabular}{@{}lll@{}}\toprule
+\textbf{prvek} & \textbf{kolizní domény} & \textbf{broadcastové domény} \\\midrule
+repeater, hub & neodděluje, rozšiřuje & neodděluje \\
+bridge, switch & každý port vlastní & neodděluje \\
+router, L3 switch mezi sítěmi & každý port vlastní & každé rozhraní vlastní \\\bottomrule
+\end{tabular}\end{center}
+Důvod: hub jen kopíruje signál, přepínač rámec přijme a na jiný port ho vyšle znovu, takže se vysílání na různých portech nesrazí. Broadcast je pro všechny v síti, zastaví ho až hranice sítě \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  prv/.style={draw=akcent,thick,fill=akcent!12,minimum width=1.6cm,minimum height=0.6cm},
+  pc/.style={draw,minimum width=0.7cm,minimum height=0.5cm}]
+  \draw[tonpozor,dashed,rounded corners] (-1.9,-1.85) rectangle (1.9,0.55);
+  \node[prv] (h) at (0,0) {hub};
+  \foreach \x in {-1.3,0,1.3} \draw (h) -- (\x,-1.15) node[pc,below] {PC};
+  \node[tonpozor] at (0,-2.15) {1 kolizní doména};
+  \begin{scope}[xshift=6cm]
+  \node[prv] (s) at (0,0) {switch};
+  \foreach \x in {-1.6,0,1.6} {
+    \draw[tonpozor,dashed,rounded corners] (\x-0.6,-1.85) rectangle (\x+0.6,-0.55);
+    \draw (s) -- (\x,-1.15) node[pc,below] {PC};}
+  \node[tonpozor] at (0,-2.15) {3 kolizní domény};
+  \end{scope}
+  \draw[akcent,rounded corners] (-2.2,-2.5) rectangle (2.2,0.95);
+  \draw[akcent,rounded corners] (3.5,-2.5) rectangle (8.5,0.95);
+  \node[akcent] at (0,-2.8) {1 broadcastová doména};
+  \node[akcent] at (6,-2.8) {1 broadcastová doména};
+\end{tikzpicture}
+\caption{Hub drží všechny počítače v jedné kolizní doméně, přepínač dá každému portu vlastní. Broadcast projde oběma. \dopl}
+\end{figure}
+
+\otazka{K čemu sloužil most (bridge) a čím se liší od přepínače?}{Propojoval \pojem{dva koaxiální segmenty} a určoval, zda data na druhou stranu propustí \zdroj{P25}{32}. Rozhodoval se podle MAC adres, pracoval tedy na linkové vrstvě. Když byl odesílatel i příjemce na stejné straně, druhá strana o ničem nevěděla a mohla zároveň vysílat.
+
+Přepínač má stejný princip, je to \pojem{víceportový most} \zdroj{L8}{32}. Most byl malý počítač s programem a propojoval jen dva segmenty. Přepínač rozhoduje hardwarově, má mnoho portů a zvládá víc přenosů najednou \zdroj{P25}{32, 100}.}
+
+\otazka{K čemu slouží přepínač (switch)?}{Propojuje zařízení \pojem{uvnitř jedné sítě} dvoubodovými spoji, na kterých nevznikají kolize \zdroj{P25}{32}. Pracuje na linkové vrstvě a rámec pošle jen tam, kam patří. Vyučující ho označuje za nejběžnější aktivní prvek současnosti. Je v rozvaděči školy, ve firmě i uvnitř domácího routeru.}
+
+\otazka{Co je CAM tabulka a co v ní je?}{Tabulka, podle které přepínač ví, \pojem{za kterým portem je která MAC adresa} \zdroj{P25}{100}. V záznamu je MAC adresa, číslo portu, doba platnosti a u přepínačů s VLAN i číslo VLAN \zdroj{P25}{153--154}.
+
+CAM znamená Content Addressable Memory, paměť adresovaná obsahem. Běžné paměti se zadá místo a ona vrátí obsah. Paměti CAM se zadá obsah, tady MAC adresa, a ona rovnou vrátí místo, kde je zapsaný. Nemusí tabulku procházet řádek po řádku, proto je rychlá \zdroj{L34}{139}.}
+
+\otazka{Co udělá přepínač, když mu přijde rámec?}{Ze zdrojové adresy se \pojem{učí} a podle cílové rámec \pojem{posílá} \zdroj{P25}{100}:
+\begin{enumerate}
+\item Přečte zdrojovou MAC adresu a zapíše ji do tabulky i s portem, na který rámec přišel.
+\item V tabulce vyhledá cílovou MAC adresu.
+\item Když ji najde, pošle rámec jen na zapsaný port.
+\item Když ji nenajde, pošle rámec na všechny porty kromě příchozího.
+\end{enumerate}
+Stejně jako neznámou adresu rozešle i \pojem{broadcast}, který má cílovou adresu FF:FF:FF:FF:FF:FF. Rozeslání všem je pojistka: příjemce rámec dostane, i když o něm přepínač ještě neví, a ostatní ho zahodí \dopl.}
+
+\otazka{Proč se přepínač učí ze zdrojové, a ne z cílové adresy?}{Protože rámec dokazuje jen to, \pojem{odkud přišel}. Když na port 1 dorazí rámec s odesílatelem A, je jisté, že A je za portem 1 \zdroj{P25}{100}. O příjemci přepínač z rámce ví jen adresu, jeho port zjistí, až příjemce sám něco odešle \dopl.}
+
+\otazka{Jak se CAM tabulka naplní po zapnutí přepínače?}{Tabulka je prázdná a plní se \pojem{z prvních rámců} \dopl. Počítač A na portu 1 pošle rámec počítači B na portu 3:
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+\textbf{krok} & \textbf{rámec} & \textbf{přepínač zapíše} & \textbf{kam ho pošle} \\\midrule
+1 & A pro B & A je na portu 1 & B nezná, na porty 2, 3 a 4 \\
+2 & B pro A & B je na portu 3 & A zná, jen na port 1 \\
+3 & A pro B & obnoví čas u A & B zná, jen na port 3 \\\bottomrule
+\end{tabular}\end{center}
+Od třetího kroku už ostatní počítače nic z jejich komunikace nevidí.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,>={Stealth[length=2mm]},
+  pc/.style={draw,minimum width=0.9cm,minimum height=0.55cm}]
+  \foreach \xs/\nad in {0/{1. A posílá B, port B není známý},7.3/{2. B odpovídá A, port A už je zapsaný}} {
+    \begin{scope}[xshift=\xs cm]
+      \draw[akcent,thick,fill=akcent!12] (0,0) rectangle (5.6,0.8);
+      \foreach \i/\n in {1/A,2/C,3/B,4/D} {
+        \node at (1.4*\i-0.7,0.25) {port \i};
+        \node[pc] at (1.4*\i-0.7,-1.7) {\n};}
+      \node at (2.8,1.8) {\nad};
+    \end{scope}}
+  \node at (2.8,1.15) {CAM: A = 1};
+  \node at (10.1,1.15) {CAM: A = 1, B = 3};
+  \draw[->,thick,akcent] (0.7,-1.4) -- (0.7,0);
+  \foreach \x in {2.1,3.5,4.9} \draw[->,thick,tonpozor] (\x,0) -- (\x,-1.4);
+  \draw[->,thick,akcent] (10.8,-1.4) -- (10.8,0);
+  \draw[->,thick,tonpozor] (8.0,0) -- (8.0,-1.4);
+\end{tikzpicture}
+\caption{První rámec jde na všechny porty kromě příchozího, odpověď už jen na jeden. \dopl}
+\end{figure}
+
+\otazka{Proč záznamy v CAM tabulce po čase zmizí?}{Aby se tabulka \pojem{neplnila zastaralými záznamy}. Podle vyučujícího platí 1 až 10 minut, typicky 5 minut, a u některých přepínačů se doba dá nastavit \zdroj{P25}{100}. Každý další rámec ze stejné adresy čas obnoví, takže zmizí jen ten, kdo delší dobu nevysílal \dopl.
+
+Kdyby záznamy nestárly a někdo počítač přepojil do jiného portu, přepínač by rámce posílal na starý port, dokud by počítač sám nic neodeslal \dopl.}
+
+\otazka{Jaké výhody má přepínač proti hubu?}{Podle vyučujícího hlavně tyto \zdroj{P25}{100}:
+\begin{itemize}
+\item Nevznikají \pojem{kolize}, protože na portu je jen jedno zařízení.
+\item Zařízení může zároveň vysílat a přijímat, tedy full duplex.
+\item Více dvojic komunikuje současně.
+\item Data neslyší ostatní, výjimkou jsou broadcasty a první rámce, než se přepínač naučí adresy.
+\item Stačí přímý kabel, překřížení zajistí přepínač.
+\end{itemize}}
+
+\otazka{Co je poloviční a plný duplex a proč ho hub neumí?}{\pojem{Poloviční duplex} znamená, že zařízení buď vysílá, nebo přijímá, jako vysílačka. \pojem{Plný duplex} umí obojí najednou, jako telefon \dopl.
+
+Na hubu jsou všichni na jednom médiu, takže současné vysílání by byla kolize \zdroj{L8}{31}. U přepínače je na každém portu jen jedno zařízení. Nemá s kým soutěžit, proto může vysílat i přijímat zároveň \zdroj{P25}{100}.}
+
+\otazka{Čím se liší spravovaný a nespravovaný přepínač?}{\pojem{Nespravovaný} se jen zapojí a funguje, nic se na něm nenastavuje. \pojem{Spravovaný} má vlastní konfiguraci, takže umí VLAN, STP nebo vypnutí portu, a je dražší \zdroj{L34}{141--143}.
+
+Přepínač Cisco se poprvé nastavuje přes konzolový port \zdroj{P25}{102}, potom přes síť, nejlépe šifrovaně pomocí SSH \zdroj{P25}{143}. Víc přepínačů, které to podporují, se dá spojit do \pojem{stohu}. Chovají se pak jako jeden velký přepínač a spravují se z jednoho připojení \zdroj{P25}{137}.}
+
+\otazka{Jaké jsou způsoby přepínání rámců?}{Liší se tím, \pojem{kolik z rámce přepínač přečte, než ho začne odesílat} \zdroj{P25}{101}:
+\begin{center}\small\begin{tabular}{@{}lllll@{}}\toprule
+\textbf{způsob} & \textbf{začne odesílat} & \textbf{latence} & \textbf{co špatného šíří} & \textbf{různé rychlosti} \\\midrule
+cut-through & po cílové adrese & nejmenší & poškozené i kolizní & ne \\
+fragment free & po 64 bajtech & střední & jen poškozené & ne \\
+store and forward & po celém rámci & největší & nic & ano \\\bottomrule
+\end{tabular}\end{center}
+Čím déle přepínač čeká, tím víc chyb pozná, ale tím větší má latenci. Dříve existovaly i adaptivní přepínače, které mezi způsoby přecházely podle okamžitého provozu, hlavně podle počtu kolizí \zdroj{P25}{101}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,>={Stealth[length=2mm]}]
+  \foreach \a/\b/\t in {0/2.3/cílová MAC,2.3/4.8/zdrojová MAC,4.8/5.7/typ,5.7/10.8/data,10.8/12.4/kontrola}
+    \draw[akcent,thick,fill=akcent!12] (\a,0) rectangle (\b,0.7) node[midway,black] {\t};
+  \draw[->,thick,tonpozor] (2.3,-1.0) -- (2.3,-0.05);
+  \draw[->,thick,tonpozor] (7.4,-1.0) -- (7.4,-0.05);
+  \draw[->,thick,tonpozor] (12.4,-1.0) -- (12.4,-0.05);
+  \node[align=center] at (2.3,-1.45) {cut-through\\jen adresa};
+  \node[align=center] at (7.4,-1.45) {fragment free\\64 bajtů};
+  \node[align=center] at (12.0,-1.45) {store and forward\\celý rámec};
+\end{tikzpicture}
+\caption{Šipky ukazují, kdy přepínač začne rámec posílat dál. Kontrolní součet je až na konci, proto poškozený rámec pozná jen store and forward. Délky polí nejsou v měřítku. \dopl}
+\end{figure}
+
+\otazka{Jak pracuje metoda cut-through?}{Přečte \pojem{jen cílovou MAC adresu}, vyhledá ji v CAM tabulce a hned propojí oba porty. Proto je cílová adresa v hlavičce rámce jako první \zdroj{P25}{101}. Je to nejstarší způsob a má nejmenší latenci.
+
+Začátek rámce už odchází, zatímco jeho konec ještě přichází. Z toho plynou obě nevýhody \dopl: kontrolní součet na konci přepínač nestihne ověřit, takže šíří poškozené i kolizní rámce, a oba porty musí mít stejnou rychlost.}
+
+\otazka{Proč metoda fragment free čeká právě na 64 bajtů?}{Protože během nich \pojem{se zaručeně projeví kolize} \zdroj{P25}{101}. Ethernet má nejmenší délku rámce zvolenou tak, aby odesílatel ještě vysílal, když se k němu zpráva o kolizi vrátí (viz otázka 19). Co je kratší, je zbytek po kolizi a přepínač to dál nepustí \dopl. Rámec poškozený až za touto hranicí ale projde \zdroj{P25}{101}.}
+
+\otazka{Jak pracuje metoda store and forward?}{Celý rámec \pojem{uloží, zkontroluje a teprve pak} zahodí, nebo přepošle \zdroj{P25}{101}. Vadné rámce se proto nešíří. Protože je rámec celý v paměti, může ho přepínač odeslat jinou rychlostí, než jakou přišel. Cenou je největší latence.
+
+Podle vyučujícího tak pracují všechny dnešní přepínače, i ty nejlevnější \zdroj{P25}{101}. Čekání na rychlých linkách trvá tak krátce, že nevadí \dopl.}
+
+\otazka{Jak v síti z přepínačů vznikne smyčka a co způsobí?}{Vznikne, když mezi dvěma místy vedou \pojem{dvě cesty na linkové vrstvě}. Buď schválně kvůli záloze, nebo omylem, třeba když někdo zapojí oba konce kabelu do jednoho přepínače \dopl. Fyzický kruh v síti být smí, logický ne \zdroj{P25}{170}.
+
+Následuje \pojem{broadcast storm}. Broadcast se ve smyčce vrací a množí, až síť úplně zahltí. CAM tabulka se přitom neustále mění, protože rámce od stejného odesílatele přicházejí z různých portů a přepínač neví, kde kdo je \zdroj{P25}{170}.}
+
+\otazka{Proč se rámec ve smyčce nezastaví sám?}{Protože v hlavičce rámce \pojem{není žádný čítač průchodů}. Na síťové vrstvě ho má IP paket, jmenuje se TTL (time to live). Každý směrovač ho o jedničku sníží a při nule paket zahodí \zdroj{P25}{170}. Přepínač s TTL nepracuje, takže rámec obíhá, dokud někdo smyčku nepřeruší.}
+
+\otazka{Co je STP a jak smyčky odstraní?}{Spanning Tree Protocol, česky protokol \pojem{kostry grafu}. Přepínače se jím dohodnou, že některé cesty nebudou používat, a tím ze sítě zmizí všechny logické smyčky \zdroj{P25}{170}.
+
+Zbude \pojem{kostra}, tedy strom, který dosáhne do všech míst sítě, ale mezi každými dvěma vede jen jedna cesta. Kabely přitom zůstávají zapojené, nepoužívané čekají jako záloha.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  sw/.style={draw=akcent,thick,fill=akcent!12,minimum width=2.2cm,minimum height=0.7cm,align=center}]
+  \node[sw] (a) at (0,0) {přepínač A};
+  \node[sw] (b) at (-3,-1.9) {přepínač B};
+  \node[sw] (c) at (3,-1.9) {přepínač C};
+  \draw[very thick] (a) -- (b);
+  \draw[very thick] (a) -- (c);
+  \draw[thick,dashed,tonpozor] (b) -- node[above] {odstavený spoj} (c);
+\end{tikzpicture}
+\caption{Tři přepínače zapojené do kruhu. Když se spoj mezi B a C nepoužívá, smyčka zmizí a B s C se domluví přes A. Při poruše spoje A--C se odstavený spoj zase zapne. \dopl}
+\end{figure}
+
+\otazka{Co se stane, když vypadne spoj a síť používá STP?}{Zapne se \pojem{některá z dosud odstavených tras}, aby kostra zase dosahovala všude. Neděje se to ale okamžitě, je tam jisté zpoždění \zdroj{P25}{170}. Přepínače totiž musí nejdřív zjistit, že se síť změnila, a znovu se domluvit, aby při zapínání nevznikla nová smyčka \dopl. Dnes je podle vyučujícího nejběžnější varianta \pojem{RSTP}, Rapid STP \zdroj{P25}{170}. Jak název napovídá, změně se přizpůsobí rychleji.}
+
+\otazka{Má se STP vypnout, když v síti smyčky nejsou?}{Vyučující uvádí: „Pokud vznik smyček v síti nehrozí, je lepší STP nepoužívat.“ \zdroj{P25}{170} Přepínače si pak neposílají zbytečné zprávy a port začne pracovat hned po zapojení. Musí to ale být jisté, protože smyčku snadno vyrobí jeden špatně zapojený kabel \dopl.}
+
+\otazka{K čemu slouží směrovač (router)?}{„Slouží k propojování sítí.“ \zdroj{P25}{32} Typicky spojuje domácí nebo firemní síť s internetem. Pracuje na \pojem{síťové vrstvě} a podle směrovací tabulky určí, kterým rozhraním paket odejde. V každé síti, kterou propojuje, má jedno rozhraní s adresou z této sítě \zdroj{P25}{38}.
+
+V podstatě je to počítač s programem \zdroj{P25}{32}. Směrovat proto umí i běžné PC se dvěma síťovými kartami, když se na něm směrování zapne \dopl. Podrobně ho řeší otázka 24.}
+
+\otazka{Čím se liší hub, přepínač a směrovač?}{Hub \pojem{kopíruje signál všem}, přepínač spojuje \pojem{zařízení v jedné síti} a směrovač \pojem{sítě mezi sebou} \zdroj{P25}{32, 100}:
+\begin{center}\small\begin{tabular}{@{}llll@{}}\toprule
+ & \textbf{hub} & \textbf{přepínač} & \textbf{směrovač} \\\midrule
+vrstva & fyzická (L1) & linková (L2) & síťová (L3) \\
+rozhoduje podle & ničeho & cílové MAC adresy & cílové IP adresy \\
+tabulka & žádná & CAM, plní se sama & směrovací \\
+data pro jednoho & pošle všem & pošle jen jemu & pošle směrem k jeho síti \\
+neznámý cíl & pošle všem & pošle na všechny porty & zahodí \\
+broadcast & pošle všem & pošle na všechny porty & dál nepustí \\\bottomrule
+\end{tabular}\end{center}
+„Všem“ znamená vždy kromě portu, odkud data přišla. Neznámý cíl řeší přepínač a směrovač opačně: v jedné síti rozeslání všem příjemce najde, ale celý internet takto zaplavit nejde \dopl.}
+
+\otazka{Co směrovač udělá s příchozím rámcem?}{Rozbalí ho a vytvoří \pojem{nový rámec s jinými MAC adresami}. Zdrojová je jeho vlastní, cílová patří dalšímu prvku na cestě \zdrojo{W19}{ot.~21, s.~7}. IP adresy v paketu zůstávají, protože říkají, odkud a kam data jdou celou cestu. MAC adresy platí jen v jedné síti, proto se na každém úseku mění \dopl. Přepínač naopak nechá rámec beze změny.
+
+Když směrovač cestu k cíli nezná, paket \pojem{zahodí} \zdroj{P25}{100} a odesílateli pošle chybové hlášení \zdrojo{W19}{ot.~21, s.~7}.}
+
+\otazka{Co je L3 přepínač?}{Přepínač, který navíc umí \pojem{směrovat mezi sítěmi podle IP adres}. Dělá to hardwarově, proto má menší latenci než směrovač. Možnosti směrování má ale omezené \zdroj{P25}{164}. Hodí se uvnitř firmy nebo školy pro provoz mezi sítěmi VLAN (viz otázka 23), na připojení k internetu se používá směrovač \dopl.}
+
+\otazka{Co je brána (gateway) a je to totéž co výchozí brána?}{\pojem{Brána} sloužila k propojování sítí s různými protokoly. Pracovala na vrstvách L4 až L7, je softwarová a nebyla běžná ani dřív \zdroj{P25}{33}. Vyšší vrstvy potřebovala proto, že musela data z jednoho protokolu převést do druhého, a tedy jim rozumět \dopl.
+
+Totéž to není. \pojem{Výchozí brána} v nastavení počítače je IP adresa směrovače v místní síti \zdroj{P25}{38}. Počítač mu posílá všechno, co patří do jiných sítí.}
+
+\otazka{Co je internetová brána?}{\pojem{Připojuje síť k internetu a kontroluje provoz} \zdroj{P25}{33}. Vyskytuje se i pod názvem \pojem{proxy server}. Umí:
+\begin{itemize}
+\item omezit přístup, třeba podle času nebo uživatele,
+\item filtrovat obsah, například zkontrolovat viry,
+\item držet stažený obsah v mezipaměti (cache), takže ho příště vydá rychleji.
+\end{itemize}
+Aby to dokázala, musí rozumět obsahu dat, pracuje proto na transportní až aplikační vrstvě. Podrobně ji popisuje otázka 25.}
+
+\otazka{K čemu slouží přístupový bod (access point)?}{Připojuje \pojem{bezdrátová zařízení do kabelové sítě}. Převádí rámce mezi Ethernetem a Wi-Fi \zdroj{L15}{1}, pracuje tedy na linkové vrstvě.
+
+Na bezdrátové straně se chová podobně jako hub: vzduch je sdílené médium, takže v jednu chvíli vysílá jen jeden a rychlost se dělí mezi všechny připojené \dopl.}
+
+\otazka{Co všechno je v domácím „routeru“?}{Několik prvků v jedné krabičce: \pojem{směrovač} mezi domácí sítí a internetem, malý \pojem{přepínač}, \pojem{přístupový bod} a někdy i modem. Zásuvky LAN patří přepínači, zásuvka WAN směrovači \dopl.}
+
+\otazka{K čemu slouží modem?}{Podle vyučujícího „Modem je zařízení provádějící převod mezi analogovým a digitálním signálem“ \zdroj{P15}{57}. Název vznikl ze slov \pojem{modulátor a demodulátor}. Používal se tam, kde digitální data musí projít analogovou trasou, například telefonní linkou, koaxiálním kabelem nebo rádiem \zdroj{P15}{57}.
+
+Mění jen podobu signálu a obsahu dat nerozumí, pracuje tedy na \pojem{fyzické vrstvě} \dopl.}
+
+\otazka{K čemu slouží síťová karta?}{Podle vyučujícího „slouží ke vzájemné komunikaci počítačů v počítačové síti“ \zdroj{P15}{43}, jinak řečeno připojuje počítač k médiu. Z dat skládá rámce, doplní svou \pojem{MAC adresu} a převede je na signál, takže zasahuje do fyzické i linkové vrstvy \dopl. Dnes bývá integrovaná na základní desce \zdroj{P15}{43}. Kartu samotnou popisuje otázka 4.}

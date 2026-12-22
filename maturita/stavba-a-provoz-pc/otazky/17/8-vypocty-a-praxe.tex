@@ -1,0 +1,97 @@
+% Výpočty a praktické úlohy k otázce 17, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:17-postupy}
+
+Ve výpočtech je 1~KB = 1024~B, 1~MB = 1024~KB a tak dál, stejně jako v systému Windows.
+
+\otazka{Jak spočítáš velikost souboru na disku?}{\pojem{Velikost souboru / velikost clusteru, zaokrouhlit nahoru a vynásobit velikostí clusteru.}
+\begin{itemize}
+  \item 5~KB, cluster 4~KB: 5 / 4 = 1,25, tedy 2 clustery = \textbf{8~KB} \zdroj{L24}{105};
+  \item 5~KB, cluster 1~KB: 5 clusterů = \textbf{5~KB}, nic se neztratí \zdroj{L24}{106};
+  \item 10~B, cluster 4~KB: 1 cluster = \textbf{4~KB} \zdroj{L24}{107}.
+\end{itemize}
+Zaokrouhluje se vždy nahoru, i když přebývá jediný bajt, protože půlku clusteru dostat nejde.}
+
+\otazka{Kolik místa zabere 10\,000 souborů po 1~KB s clusterem 4~KB a kolik s clusterem 64~KB?}{Každý soubor obsadí právě jeden cluster, takže se násobí počet souborů a velikost clusteru:
+\begin{itemize}
+  \item cluster 4~KB: 10\,000 × 4~KB = 40\,000~KB, asi \textbf{39~MB};
+  \item cluster 64~KB: 10\,000 × 64~KB = 640\,000~KB, \textbf{625~MB}.
+\end{itemize}
+Skutečných dat je přitom jen necelých 10~MB. Je vidět, proč se velký cluster nehodí pro malé soubory. U jediného desetimegabajtového souboru by se v obou případech neztratilo skoro nic \dopl.}
+
+\otazka{Převeď práva na čísla a zpátky.}{Pro každou trojici se sečte r = 4, w = 2, x = 1:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{zápis} & \textbf{číslo} & \textbf{typické použití} \\
+\midrule
+\texttt{rw-r-{}-r-{}-} & 644 & běžný soubor \\
+\texttt{rwxr-xr-x} & 755 & program, adresář \\
+\texttt{rwxr-x-{}-{}-} & 750 & adresář pro skupinu \\
+\texttt{rw-{}-{}-{}-{}-{}-{}-} & 600 & soukromý soubor \\
+\texttt{rwxrw-r-{}-} & 764 & skript ze školního testu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: lichá číslice vždy znamená, že je povolené x \dopl.}
+
+\otazka{Který příkaz dovolí spustit skript jen vlastníkovi: 777, 764, 647, nebo 674?}{\textbf{chmod 764 skript.sh} \zdrojo{P27}{úloha 33}. Hledá se číslo, které má právo x (lichou číslici) jen na prvním místě:
+\begin{itemize}
+  \item 777: spustit můžou všichni;
+  \item 764: vlastník rwx, skupina rw-, ostatní r-{}-, \pojem{správně};
+  \item 647: vlastník jen rw-, spustí ostatní;
+  \item 674: spustí jen skupina.
+\end{itemize}
+Skupina tu ale může skript přepsat. V praxi je bezpečnější 744 nebo 700 \dopl.}
+
+\otazka{Urči efektivní oprávnění NTFS.}{Povolení se sčítají, odepření vyhrává:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{uživatel} & \textbf{jeho skupina} & \textbf{výsledek} \\
+\midrule
+Jana: Číst & Účetní: Zapisovat & Číst a Zapisovat \\
+Petr: Číst & Brigádníci: Odepřít Číst & nemá přístup \\
+Eva: nic & Vedení: Úplné řízení & Úplné řízení \\
+Karel: nic & v žádné uvedené není & nemá přístup \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidla: \zdrojo{VP3}{odd.~NTFS}, jména jsou smyšlená.}
+
+\otazka{Urči výsledné oprávnění ke sdílené složce.}{Ze sítě platí to přísnější, místně jen NTFS \zdroj{W455}{}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{sdílení} & \textbf{NTFS} & \textbf{ze sítě} & \textbf{místně} \\
+\midrule
+Číst & Měnit & Číst & Měnit \\
+Úplné řízení & Číst & Číst & Číst \\
+Změnit & Úplné řízení & Změnit & Úplné řízení \\
+Změnit & nic & nic & nic \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Vytvoř ve Windows složku, kam smí jen skupina Účetní.}{\begin{enumerate}
+  \item Vytvoř skupinu a přidej do ní uživatele.
+  \item Otevři Vlastnosti složky, kartu \pojem{Zabezpečení} a Upřesnit.
+  \item Vypni dědičnost, jinak by dál platila oprávnění nadřazené složky.
+  \item Odeber skupinu Users, ponech správce a systém.
+  \item Přidej skupinu Účetní s oprávněním \pojem{Měnit}.
+  \item Přihlas se jako účetní i jako někdo jiný a ověř, že to funguje.
+\end{enumerate}
+Skupina Users obsahuje všechny běžné uživatele, proto nestačí jen přidat Účetní \dopl.}
+
+\otazka{Připrav v Linuxu adresář, kam smí jen skupina ucetni.}{Adresář se předá skupině a ostatním se nenechá žádné právo:
+\begin{enumerate}
+  \item \texttt{mkdir /srv/ucetni} vytvoří adresář;
+  \item \texttt{chown root:ucetni /srv/ucetni} nastaví vlastníka a skupinu;
+  \item \texttt{chmod 770 /srv/ucetni} dovolí všechno vlastníkovi i skupině a ostatním nic.
+\end{enumerate}
+Protože ostatní nemají ani x, do adresáře nevstoupí a k souborům uvnitř se nedostanou, ať mají soubory jakákoli práva. Příkazy spouští správce root \dopl.}
+
+\otazka{Kde ve Windows zjistíš souborový systém oddílu a kde zvolíš velikost clusteru?}{Souborový systém ukazuje \pojem{Správa disků} \zdroj{P10}{53}.
+
+Cluster se volí při \pojem{formátování}: pravým tlačítkem na oddíl, Formátovat, položka Velikost alokační jednotky. Výchozí hodnota většinou vyhovuje. Později jde změnit jen novým formátováním, které obsah oddílu smaže, proto je nutné data nejdřív zálohovat \dopl.}
+
+\obr[0.82\textwidth]{17/sprava-disku}{Správa disků ve Windows: sloupec Systém souborů ukazuje u oddílů s písmenem NTFS.}{\zdroj{P10}{53}}

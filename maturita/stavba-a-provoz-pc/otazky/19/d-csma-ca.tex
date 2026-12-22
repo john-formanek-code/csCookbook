@@ -1,0 +1,8 @@
+% CSMA/CA není v zadání, jen krátké srovnání s CSMA/CD
+\section{Srovnání s Wi-Fi: CSMA/CA}\label{sec:19-ca}
+
+\otazka{Proč Wi-Fi nemůže použít CSMA/CD a co dělá místo toho?}{Protože při vysílání \pojem{nedokáže kolizi zjistit} \zdroj{L33}{38}. Zařízení na jednom kanálu buď vysílá, nebo přijímá \zdrojo{W19}{ot.~19, s.~3}. I kdyby poslouchalo, vlastní signál by u antény přehlušil všechny ostatní \dopl.
+
+Proto se kolizím snaží \pojem{předejít} metodou CSMA/CA, kde CA je Collision Avoidance. Náhodnou dobu čeká už před vysíláním, ne až po kolizi \zdroj{W501}{}, a příjemce každý rámec potvrdí \zdrojo{W19}{ot.~19, s.~4}. Když potvrzení nepřijde, pošle se rámec znovu, podobně jako u metody ALOHA.
+
+V zadání tahle metoda není. Hodí se jako srovnání, protože Wi-Fi je dnes hlavní místo, kde médium zůstalo sdílené.}

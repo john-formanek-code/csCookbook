@@ -1,0 +1,88 @@
+% Podotázka c: Proxy server
+\section{Proxy server}\label{sec:25-proxy}
+
+\otazka{Co je proxy server?}{\pojem{Prostředník mezi klientem a cílovým serverem.} Aplikace mu předá požadavek a on ho vyřídí za ni. Pracuje na 7.~(aplikační) vrstvě, protože řeší požadavky aplikací, a ne celého systému \zdroj{L8}{76}.
+
+Přirovnání: asistent, kterého pošleš do knihovny. Knihovna jedná s ním, tvoje jméno nezná. A on si může pamatovat, co už jednou přinesl.}
+
+\otazka{Jak projde požadavek přes proxy krok za krokem?}{\begin{enumerate}
+  \item Prohlížeč pošle proxy požadavek na stránku.
+  \item Proxy ověří pravidla: smí tento uživatel na tento web?
+  \item Podívá se do \pojem{cache} (vyrovnávací paměti), jestli stránku už nemá.
+  \item Když ne, otevře \pojem{vlastní spojení} k webu a stáhne ji.
+  \item Zkontroluje obsah, uloží si ho a předá prohlížeči.
+\end{enumerate}
+Vždy tedy existují dvě spojení: klient a proxy, proxy a server. Web vidí jen adresu proxy \zdrojo{W19}{ot.~25, s.~5}.}
+
+\otazka{K čemu se proxy používá?}{Vyučující ji řadí pod pojem \pojem{Internet Gateway}, zařízení pro připojení sítě k internetu, a uvádí tři funkce \zdroj{P25}{33}:
+\begin{itemize}
+  \item \pojem{omezení přístupu}: pravidla podle uživatele nebo času, škola tak zakáže sociální sítě;
+  \item \pojem{filtrace obsahu}: antivir prověří soubor dřív, než dorazí k uživateli;
+  \item \pojem{cache}: když stejný soubor chce celá třída, stáhne se z internetu jen jednou. Šetří to linku a zrychluje načtení.
+\end{itemize}
+K tomu ještě skrývá klienty, protože ven vystupuje jen její adresa \zdrojo{W19}{ot.~25, s.~5}, a může zaznamenávat, kdo kam přistupoval \dopl.}
+
+\otazka{Jaký je rozdíl mezi přímou a reverzní proxy?}{\pojem{Koho zastupuje.} Přímá stojí u klientů a zastupuje je směrem do internetu. Reverzní stojí před servery a pro návštěvníka vypadá jako cílový server \zdrojo{W603}{odd.~3.7}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{přímá} & \textbf{reverzní} \\
+\midrule
+kdo ji nastavuje & klient nebo správce jeho sítě & provozovatel webu \\
+koho skrývá & uživatele & skutečné servery \\
+hlavní účel & filtrování, záznam, cache & rozdělení zátěže, ochrana serverů \\
+příklad & proxy ve škole & jeden vstup k několika webovým serverům \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Reverzní proxy umožní provozovat více webů na jedné IP adrese: server vybere podle doménového jména \zdroj{L8}{76}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  u/.style={draw=black!70, rounded corners=2pt, align=center, minimum width=1.9cm, minimum height=0.6cm},
+  p/.style={u, draw=akcent, thick, minimum height=0.95cm}]
+  \node[u] (a) at (0,0.75) {klient}; \node[u] (b) at (0,-0.75) {klient};
+  \node[p] (p) at (2.75,0) {přímá\\proxy}; \node[u] (w) at (5.4,0) {web};
+  \draw[-{Stealth}] (a.east) -- (p.west); \draw[-{Stealth}] (b.east) -- (p.west); \draw[-{Stealth}] (p) -- (w);
+  \begin{scope}[xshift=8.3cm]
+  \node[u] (k) at (0,0) {klient}; \node[p] (r) at (2.75,0) {reverzní\\proxy};
+  \node[u] (s1) at (5.5,0.75) {server 1}; \node[u] (s2) at (5.5,-0.75) {server 2};
+  \draw[-{Stealth}] (k) -- (r); \draw[-{Stealth}] (r.east) -- (s1.west); \draw[-{Stealth}] (r.east) -- (s2.west);
+  \end{scope}
+  \draw[dashed, citace] (4.08,1.35) -- (4.08,-1.35) (9.68,1.35) -- (9.68,-1.35);
+  \node[citace] at (4.08,1.55) {internet}; \node[citace] at (9.68,1.55) {internet};
+\end{tikzpicture}
+\caption{Přímá proxy stojí na straně klientů, reverzní na straně serverů. Přerušovaná čára je místo, kde provoz prochází internetem. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je transparentní proxy?}{Proxy, o které klient \pojem{neví a nenastavuje ji}. Síť na ni provoz přesměruje sama \zdrojo{W603}{odd.~3.7}. U netransparentní se musí v prohlížeči nebo systému zadat její adresa a port.
+
+Výhoda: nejde ji obejít změnou nastavení v prohlížeči a není třeba nastavovat každé zařízení, což se hodí na Wi-Fi pro hosty \dopl.}
+
+\otazka{Jak se liší proxy od NAT?}{\pojem{NAT přepisuje adresy v paketu, proxy požadavek opravdu vyřídí.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{NAT} & \textbf{proxy} \\
+\midrule
+počet spojení & jedno, jen se změněnou adresou & dvě samostatná \\
+rozumí obsahu & ne & ano, umí filtrovat a ukládat \\
+pro které aplikace & téměř všechny, bez nastavení & jen podporované protokoly \\
+účel & sdílení jedné veřejné adresy & kontrola a zprostředkování \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Navenek vypadají podobně, protože u obou cílový server vidí jen jednu společnou adresu \zdroj{L8}{76}\zdrojo{W19}{ot.~25, s.~5}.}
+
+\otazka{Vidí proxy, co děláš na stránce s HTTPS?}{Běžně jen \pojem{jméno serveru, ne obsah}. Prohlížeč ji požádá o spojení s daným serverem a proxy pak zašifrovaná data slepě předává \zdrojo{W603}{odd.~9.3.6}. Nemá proto co filtrovat ani co uložit do cache.
+
+Firemní proxy může provoz i dešifrovat. Webu se vydává za klienta a klientovi za web, k čemuž potřebuje vlastní certifikát nainstalovaný ve firemních počítačích. Je to řízený man in the middle, proto o něm mají uživatelé vědět \dopl.}
+
+\otazka{Jaká jsou rizika a nevýhody proxy?}{Je to \pojem{jedno místo, přes které jde všechno} \dopl:
+\begin{itemize}
+  \item když vypadne, nejde web nikomu;
+  \item přidává zpoždění, protože je to počítač, který každý požadavek zpracovává programem;
+  \item kdo ji provozuje, vidí provoz uživatelů, a proto jsou neznámé „bezplatné proxy“ na internetu nebezpečné.
+\end{itemize}}

@@ -1,0 +1,18 @@
+% Kde si zdroje odporují a co říct u zkoušky
+\section{Kde se zdroje rozcházejí}\label{sec:01-rozpory}
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Zavaděč OS je v MBR a BIOS mu předá řízení \zdroj{P10}{8} & Zjednodušeno. BIOS načte MBR a teprve kód v MBR najde aktivní oddíl a spustí zavaděč, který je v něm \dopl. \\
+GPT nahrazuje MBR, „která neumožňuje použít disk větší než 2 TB“ \zdroj{P10}{13} & Větší disk s MBR použít jde, jen zůstane nevyužité místo nad 2 TB \dopl. \\
+GPT funguje jen s UEFI \zdroj{L1}{98} & Platí pro start Windows. Některé Linuxy startují z GPT i s BIOSem \zdroj{W17}{}. Vyučující říká jen opačný směr: UEFI vyžaduje GPT \zdroj{P04}{32}. \\
+Moduly ECC se označují jako RDIMM \zdroj{P07}{31} & Často jdou spolu, ale jsou to dvě různé vlastnosti: ECC opravuje chyby, registr RDIMM odlehčuje řadiči. Existují i ECC moduly bez registru \zdroj{W16}{}. \\
+Frekvence DDR v MHz \zdroj{P07}{43} & Jde o počet přenosů (MT/s). Hodinový signál má poloviční frekvenci, protože se přenáší na obou hranách. \\
+\end{longtable}}

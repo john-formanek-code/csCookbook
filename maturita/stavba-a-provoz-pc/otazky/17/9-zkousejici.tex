@@ -1,0 +1,65 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 17
+\section{Doplňující otázky zkoušejícího}\label{sec:17-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Porovnej oprávnění NTFS a EXT3.}{NTFS je \pojem{podrobnější}, EXT3 \pojem{jednodušší a přehlednější}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+& \textbf{NTFS} & \textbf{EXT3} \\
+\midrule
+komu & libovolný počet uživatelů a skupin & vlastník, skupina, ostatní \\
+co & šest základních oprávnění & r, w, x \\
+odepření & ano & není, právo jen chybí \\
+vyhodnocení & povolení se sčítají & platí jen první vhodná trojice \\
+dědění & ano, ze složky & běžně ne \\
+uložení & ACL v metadatech & inode \\
+nástroje & karta Zabezpečení & chmod, chown, chgrp \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdrojo{VP3}{odd.~NTFS}\zdrojo{W19}{ot.~17, s.~4--5}\zdroj{W329}{}. Kde tři třídy EXT3 nestačí, třeba když má mít přístup jeden člověk navíc, musí se kvůli němu založit nebo upravit skupina \dopl.}
+
+\otazka{Na prázdný flash disk 64~GB nejde zkopírovat film 6~GB. Proč?}{Disk je naformátovaný na \pojem{FAT32} a ten dovolí soubor nejvýš 4~GB \zdroj{P10}{44}. Volné místo s tím nesouvisí. Řešení: zálohovat obsah a naformátovat na exFAT, případně NTFS. Nebo soubor rozdělit na části.}
+
+\otazka{Jaký souborový systém zvolíš pro flash disk, který putuje mezi Windows, Macem a Linuxem?}{\pojem{exFAT.} Zapisovat na něj umí všechny tři systémy a nevadí mu velké soubory. NTFS umí macOS bez doplňku jen číst, ext Windows nepřečtou a FAT32 má limit 4~GB. FAT32 má smysl jen kvůli starším zařízením, například televizi nebo autorádiu \dopl.
+
+Cenou je, že na exFAT nejsou oprávnění ani žurnál, proto je nutné disk před vytažením bezpečně odebrat.}
+
+\otazka{Uživatel má v NTFS Měnit, ale po síti nemůže soubor uložit. Kde je chyba?}{Nejspíš v \pojem{oprávnění sdílení}, kde je v dnešních Windows ve výchozím stavu jen Číst pro skupinu Everyone \zdroj{W456}{}. Ze sítě platí přísnější z obou.
+
+Řešení: na kartě Sdílení nastavit Změnit. Kdyby uživatel seděl přímo u počítače, problém by neměl, protože tam se sdílení neuplatní.}
+
+\otazka{Soubor přesuneš ze složky Mzdy do sdílené složky a kolegové ho neotevřou. Proč?}{Přesun proběhl \pojem{v rámci jednoho oddílu, takže si soubor nechal původní oprávnění} ze složky Mzdy \zdrojo{VP3}{odd.~NTFS}. Kopie by naopak zdědila oprávnění sdílené složky.
+
+Náprava: soubor do složky zkopírovat místo přesunout, nebo mu zapnout dědění \dopl.}
+
+\otazka{Stejná složka zabírá na jednom disku 1~GB a na druhém 1,4~GB. Jak je to možné?}{Data jsou stejná, liší se \pojem{velikost clusteru}. Složka má hodně malých souborů a druhý disk větší clustery, takže se u každého souboru ztratí víc místa. Rozdíl může zvětšit i komprese na NTFS \dopl.}
+
+\otazka{Co všechno se ztratí, když složku z NTFS zkopíruješ na flash disk s FAT32?}{Vše, co FAT32 nemá kam uložit \zdroj{W446}{}:
+\begin{itemize}
+  \item vlastník a \pojem{oprávnění}, takže soubory přečte každý, kdo má flash disk v ruce;
+  \item komprese a šifrování EFS, soubor se uloží rozšifrovaný.
+\end{itemize}
+Soubory nad 4~GB se nezkopírují vůbec, obsah ostatních zůstane stejný.}
+
+\otazka{Ochrání oprávnění NTFS data na ukradeném disku?}{\pojem{Ne.} Oprávnění hlídá běžící operační systém. Když se disk připojí k jinému počítači, jeho správce převezme vlastnictví a data přečte \dopl.
+
+Pomůže jen \pojem{šifrování}, protože bez klíče jsou data nečitelná v každém počítači: EFS pro jednotlivé soubory \zdroj{P10}{46}, nebo BitLocker pro celý oddíl (viz otázka~16).}
+
+\otazka{Na počítači jsou Windows i Linux. Jaké souborové systémy použiješ?}{\begin{itemize}
+  \item Windows: \pojem{NTFS};
+  \item Linux: \pojem{ext4}. Na FAT32 nainstalovat nejde, chybí tam vlastník a práva rwx;
+  \item společná data: \pojem{NTFS} nebo exFAT, protože ext4 Windows bez doplňku nepřečtou \dopl;
+  \item oddíl se zavaděči pro UEFI: \pojem{FAT32} \zdroj{L24}{101}. Základní deska ho musí přečíst dřív, než běží jakýkoli systém, takže se hodí jednoduchost.
+\end{itemize}}
+
+\otazka{Vysvětli na jednom příkladu, k čemu jsou metadata, cluster, oprávnění a žurnál.}{Jana ukládá na NTFS zprávu o velikosti 5~KB. Zjednodušeně se stane toto \dopl:
+\begin{enumerate}
+  \item Windows podle \pojem{oprávnění} složky ověří, že smí zapisovat.
+  \item Do \pojem{žurnálu} se zapíše, co se bude měnit.
+  \item Obsadí se dva volné \pojem{clustery} po 4~KB a zapíšou se do nich data. Na disku tak zpráva zabere 8~KB.
+  \item Do \pojem{metadat} přibude záznam: jméno, velikost, vlastník, zděděná oprávnění a poloha clusterů.
+  \item V žurnálu se operace potvrdí.
+\end{enumerate}}

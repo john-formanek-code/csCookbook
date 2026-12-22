@@ -1,0 +1,66 @@
+% Podotázka e: Programy pro zálohování a jejich vlastnosti
+\section{Programy pro zálohování}\label{sec:12-programy}
+
+\otazka{Jaké programy pro zálohování znáš a čím se liší?}{Školní test k zálohování datových médií uvádí \pojem{True Image a Clonezillu} \zdrojo{P27}{úloha 9}, starší test CloneZillu, Acronis a Windows BackUp \zdrojo{W19}{OPS test, ot.~12}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLl@{}}
+\toprule
+\textbf{program} & \textbf{co zálohuje} & \textbf{druhy záloh} & \textbf{cena} \\
+\midrule
+Clonezilla & disk, oddíl & jen úplná & zdarma \\
+Acronis True Image & disk, oddíl, soubory & úplná, přírůstková, rozdílová & placený \\
+Historie souborů & dokumenty a další složky & verze změněných souborů & součást Windows \\
+robocopy & složky & kopie změněných souborů, zrcadlo & součást Windows \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Program na celé disky vrátí po havárii funkční počítač. Program na soubory zase rychle vrátí jeden dokument. Proto se oba typy kombinují \dopl.}
+
+\otazka{Co je Clonezilla a jaké má vlastnosti?}{Program zdarma pro \pojem{obrazy a klonování disků a oddílů} \zdroj{W295}{}.
+
+Výhody:
+\begin{itemize}
+  \item spouští se jako \pojem{live systém} z flash disku, takže funguje, i když systém v počítači nenaběhne;
+  \item ukládá jen obsazené místo a zvládne MBR i GPT, NTFS i ext4.
+\end{itemize}
+Omezení:
+\begin{itemize}
+  \item umí jen \pojem{úplnou} zálohu a nejde s ní zálohovat za běhu, zálohovaný oddíl se nesmí používat;
+  \item z obrazu neobnoví \pojem{jeden soubor};
+  \item obraz neobnoví na \pojem{menší} oddíl, než byl původní.
+\end{itemize}
+Hodí se tedy na občasný obraz celého systému, ne na denní zálohu dokumentů.}
+
+\otazka{Co je Acronis True Image a jaké má vlastnosti?}{\pojem{Placený zálohovací program pro Windows a macOS} \zdroj{W296}{}. Zálohuje celé disky, oddíly i jednotlivé soubory a umí úplnou, přírůstkovou i rozdílovou zálohu \zdrojo{W297}{s.~31--34}.
+\begin{itemize}
+  \item Běží přímo ve Windows. Ze \pojem{záchranného média} obnoví počítač, i když systém nenaběhne.
+  \item Standardně ukládá jen sektory s daty, na přání kopíruje sektor po sektoru \zdrojo{W297}{s.~31}.
+  \item Umí zálohovat podle plánu a ukládat do cloudu \zdroj{W296}{}.
+\end{itemize}
+Proti Clonezille je pohodlnější na pravidelné zálohování, protože běží sám a denně ukládá jen změny.}
+
+\otazka{Jak zálohovat nástroji, které jsou přímo ve Windows?}{\begin{itemize}
+  \item \pojem{Historie souborů} průběžně ukládá verze osobních souborů na externí disk nebo do sítě. Starší verze se vrátí pravým tlačítkem na složku a volbou \emph{Obnovit předchozí verze} \zdroj{W289}{}. Systém neobsahuje, po výměně disku se musí Windows znovu nainstalovat.
+  \item \pojem{Zálohování a obnovení} (Windows Backup, známé z Windows 7) umí soubory i obraz systému. Microsoft už ho nevyvíjí a na zálohu celého disku doporučuje program jiného výrobce \zdroj{W280}{}.
+  \item \pojem{Zálohování Windows} je novější aplikace, která ukládá složky a nastavení do cloudu OneDrive \zdroj{W290}{}. Složky se synchronizují, takže se přenese i smazání.
+\end{itemize}}
+
+\otazka{Je GParted program pro zálohování?}{\pojem{Není, je to program pro dělení disku} \zdrojo{P27}{úloha 27}\zdroj{P10}{57}. Vytváří, maže, zvětšuje a přesouvá oddíly.
+
+Se zálohováním souvisí dvakrát: před každou změnou oddílů je nutné data zálohovat a po obnově na větší disk se jím oddíl roztáhne \dopl. Zaměňují se i Rufus a YUMI, které vytvářejí bootovací flash disky \zdrojo{P27}{úloha 43}.}
+
+\obr[0.5\textwidth]{12/gparted}{GParted ukazuje struktury, které se dají zálohovat: disk \texttt{/dev/sda} a v něm oddíly se systémy NTFS, ext4 a swap.}{\zdroj{P10}{57}}
+
+\otazka{Proč se obraz systému dělá z live systému?}{Protože live systém běží \pojem{z operační paměti} \zdrojo{P27}{úloha 19} a disk v počítači nepoužívá. Soubory se tedy během kopírování nemění a obraz odpovídá jednomu okamžiku.
+
+Druhý důvod je obnova: když systém na disku nenaběhne, musí se počítač spustit odjinud. Programy, které pracují ve Windows, to řeší stínovou kopií a vlastním záchranným médiem \dopl.}
+
+\otazka{Podle čeho vybrat zálohovací program?}{Postupně podle těchto otázek \dopl:
+\begin{enumerate}
+  \item \pojem{Co zálohuje?} Soubory, obraz, nebo obojí.
+  \item \pojem{Jak se obnovuje?} Jde vytáhnout jeden soubor? Naběhne ze záchranného média?
+  \item \pojem{Běží sám?} Ruční zálohu člověk dřív nebo později zapomene.
+  \item \pojem{Jaké druhy umí?} Přírůstková a rozdílová šetří místo.
+  \item \pojem{Kam ukládá?} Externí disk, NAS, cloud.
+  \item \pojem{Chrání zálohu?} Šifrování, kontrola čitelnosti.
+\end{enumerate}}

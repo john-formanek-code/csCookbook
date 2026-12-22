@@ -1,0 +1,93 @@
+% Podotázka c: 3D tisk
+\section{3D tisk}\label{sec:07-3d}
+
+\otazka{Co je 3D tiskárna?}{„3D tiskárna je zařízení, které vyrábí reálný model z digitálního modelu vytvořeného pomocí některého z grafických programů“ \zdroj{P20}{61}.
+
+Model se rozloží na \pojem{vrstvy} silné přibližně 0,15 mm a tiskárna je postupně staví na sebe. Hotový výrobek jde dál brousit, vrtat, tmelit nebo barvit \zdroj{P20}{61}.}
+
+\otazka{Co znamená, že je 3D tisk aditivní výroba?}{Materiál se \pojem{postupně přidává}. Opakem je subtraktivní výroba, kde se z kusu ubírá, například broušení nebo soustružení \zdroj{L31}{2}.
+
+Z toho plyne málo odpadu a možnost vytvořit i dutiny, ke kterým by se nástroj nedostal \dopl. Nepleť si to s aditivním a subtraktivním mícháním barev, tam jde o přidávání a ubírání světla.}
+
+\otazka{Jaký je postup od nápadu k hotovému výtisku?}{\begin{enumerate}
+  \item \pojem{Model}: vytvoříš ho v programu CAD nebo stáhneš hotový.
+  \item \pojem{Export} do formátu STL. Ten popisuje povrch tělesa sítí trojúhelníků \zdroj{W144}{}.
+  \item \pojem{Slicer}: program, který model rozřeže na vrstvy a naplánuje dráhu hlavy. Přidá podpěry a místo plného vnitřku řídkou mřížku (infill), která ušetří materiál i čas.
+  \item \pojem{G-code}: výsledek sliceru, příkazy, kam má hlava jet a kolik materiálu vytlačit.
+  \item \pojem{Tisk} po vrstvách.
+  \item \pojem{Dokončení}: odstranit podpěry, případně brousit, tmelit a barvit.
+\end{enumerate}
+Princip uvádí \zdroj{P20}{61}, formát a slicer \zdroj{L1}{114}, ostatní je doplněné \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,>=Stealth,node distance=0.75cm,
+  k/.style={draw,thick,minimum height=1.05cm,minimum width=2.15cm,align=center}]
+  \node[k] (a) {model\\v CADu};
+  \node[k,right=1.35cm of a] (b) {slicer};
+  \node[k,right=1.55cm of b] (c) {3D tiskárna};
+  \node[k,right=1.55cm of c] (d) {hotový\\předmět};
+  \draw[->,thick,akcent] (a) -- node[above] {STL} (b);
+  \draw[->,thick,akcent] (b) -- node[above] {G-code} (c);
+  \draw[->,thick,akcent] (c) -- node[above] {výtisk} (d);
+  \node[below=0.12cm of a,align=center] {celý tvar};
+  \node[below=0.12cm of b,align=center] {vrstvy, výplň,\\podpěry};
+  \node[below=0.12cm of c,align=center] {vrstvu\\po vrstvě};
+  \node[below=0.12cm of d,align=center] {odstranit podpěry,\\začistit};
+\end{tikzpicture}
+\caption{Cesta od modelu k předmětu. Nad šipkami je to, co se mezi kroky předává. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak funguje FDM (FFF)?}{Plastová struna se \pojem{roztaví a tryska ji nanáší} na podložku \zdroj{L31}{10--11}\zdroj{L1}{114}. Je to nejběžnější technologie domácích a školních tiskáren \dopl.
+\begin{enumerate}
+  \item Podávací kolečko s motorem tlačí \pojem{filament}, tedy strunu, do hlavy.
+  \item Hlava ho roztaví a \pojem{tryska} z něj nanáší tenkou linku.
+  \item Hlava a podložka se vůči sobě pohybují v osách x a y a nakreslí jednu vrstvu.
+  \item Vzdálenost v ose z se zvětší o výšku vrstvy a tiskne se další.
+\end{enumerate}
+Plast na vzduchu rychle ztuhne a spojí se s vrstvou pod sebou. FFF je jen jiný název pro totéž \zdroj{L31}{11}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/fdm-schema}\caption{princip FDM}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{07/fdm-tiskarna}\caption{stolní 3D tiskárna}
+  \end{subfigure}
+  \caption{(a) Struna z cívky projde podávacími kolečky, topným blokem a tryskou na model. (b) Hlava jezdí po vodorovné tyči, podložka dopředu a dozadu. \textcolor{citace}{\zdroj{P20}{62}}}
+\end{figure}
+
+\otazka{Proč jsou u FDM potřeba podpěry?}{Protože roztavený plast \pojem{nejde nanášet do vzduchu} \zdroj{L31}{11}, spadl by. Převislá část proto dostane dočasnou konstrukci, která se po tisku odlomí. Některé tiskárny ji umějí vytisknout z materiálu, který se rozpustí ve vodě \zdroj{L31}{11}.
+
+Často pomůže model na podložce jen vhodně otočit. Písmeno T položené na záda podpěry nepotřebuje, postavené na nohu ano \dopl.}
+
+\otazka{Jak výška vrstvy ovlivní výtisk?}{Tenčí vrstva dá \pojem{hladší povrch, ale delší tisk}. Model vysoký 60 mm má při vrstvě 0,15 mm celkem 60 / 0,15 = \textbf{400} vrstev, při vrstvě 0,3 mm jen \textbf{200}. Hrubší tisk tedy trvá zhruba polovinu času, ale schody mezi vrstvami jsou víc vidět \dopl.}
+
+\otazka{Jaké další technologie 3D tisku existují?}{SLA, DLP a SLS \zdroj{L31}{4, 6--7}. Princip mají stejný jako FDM, tedy \pojem{vrstva po vrstvě}. Liší se materiálem a tím, čím vrstva ztuhne.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+ & \textbf{SLA} & \textbf{DLP} & \textbf{SLS} \\
+\midrule
+materiál & tekutá pryskyřice & tekutá pryskyřice & prášek, plast i kov \\
+jak ztuhne & osvítí ji UV laser bod po bodu & projektor nebo displej osvítí celou vrstvu najednou & laser prášek speče \\
+výhoda & velmi přesná & přesná a rychlejší než SLA & nepotřebuje podpěry, model drží okolní prášek \\
+\bottomrule
+\end{tabularx}
+\end{center}
+U FDM roztavený plast vychladne, u SLA a DLP ho vytvrdí světlo, u SLS prášek spojí teplo laseru.}
+
+\otazka{Jaké materiály se používají pro FDM a kdy který zvolit?}{\begin{itemize}
+  \item \pojem{PLA}: tiskne se nejsnáz, ale měkne už kolem 60 °C \zdroj{L31}{15}. Hodí se na makety a hračky, v létě v autě se zdeformuje.
+  \item \pojem{PETG}: houževnatější a snese víc tepla \zdroj{W146}{}, na praktické díly do domu a dílny.
+  \item \pojem{ABS}: pevný, odolný do 105 °C, jsou z něj kostky LEGO. Při tisku zapáchá \zdroj{L31}{14}.
+\end{itemize}
+ABS se při chladnutí hodně \pojem{smršťuje}, horní vrstvy táhnou okraje nahoru a roh modelu se odlepí. Proto potřebuje vyhřívanou podložku a uzavřenou tiskárnu \zdroj{W147}{}. Příklady použití jsou doplněné \dopl.}
+
+\otazka{K čemu se 3D tisk používá a kdy se nevyplatí?}{\begin{itemize}
+  \item \pojem{prototypy}, na kterých se vyzkouší tvar;
+  \item \pojem{náhradní díly};
+  \item součástky, které nejde vyrobit v jednom kuse jinak, a odlehčené duté díly;
+  \item stomatologie a ortopedie, kde je každý kus na míru;
+  \item umění, hračky a reklamní předměty \zdroj{L31}{3}.
+\end{itemize}
+Nevyplatí se u \pojem{velkých sérií}. Každý kus se tiskne hodiny a stý trvá stejně dlouho jako první. U lití do formy je drahá jen forma, další kusy už jsou hotové během chvilky \dopl.}

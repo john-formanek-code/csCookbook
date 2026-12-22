@@ -1,0 +1,38 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 4
+\section{Doplňující otázky zkoušejícího}\label{sec:04-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Co mají společného schodovité hrany v obraze a falešné tóny ve zvuku?}{Obojí je \pojem{aliasing}, tedy málo vzorků na rychlou změnu. U zvuku se vzorkuje v čase, u obrazu v prostoru: jeden pixel je jeden vzorek scény.
+
+Liší se obrana. U zvuku filtr před převodníkem odstraní příliš vysoké tóny. U obrazu antialiasing spočítá v pixelu víc bodů a zprůměruje je \zdroj{W94}{}.}
+
+\otazka{Čím se podobá barevná hloubka obrazu a počet bitů u zvuku?}{Obojí určuje, \pojem{kolik různých hodnot může mít jeden vzorek}: barva jednoho pixelu, nebo výchylka zvuku v jednom okamžiku. Počet je vždy dvě na počet bitů.
+
+Také chyba je stejná, zaokrouhlení. V obraze při malé hloubce vzniknou pruhy v plynulém přechodu, ve zvuku šum. Rozlišení obrazu pak odpovídá vzorkovací frekvenci: určuje, jak hustě se měří \dopl.}
+
+\otazka{Které karty obsahují převodník mezi digitálním a analogovým signálem?}{Tři druhy:
+\begin{itemize}
+  \item \pojem{RAMDAC} na grafické kartě: digitální obraz na analogový signál pro VGA \zdroj{P13}{14};
+  \item \pojem{zvuková karta}: D/A pro reproduktory a A/D pro mikrofon \zdroj{P15}{30};
+  \item \pojem{modem}: oba směry po telefonní lince \zdroj{P15}{57}.
+\end{itemize}
+RAMDAC a modem skoro zmizely, protože je celá cesta dnes digitální. Zvukový převodník zůstal: ucho digitální signál vnímat nedokáže.}
+
+\otazka{Proč se zvuk a síť přestěhovaly na základní desku, ale výkonná grafika zůstala na kartě?}{Zvuk a gigabitovou síť zvládne \pojem{malý levný čip bez chladiče}, takže samostatná karta by byla zbytečná.
+
+Výkonné GPU je opačný případ: má spotřebu stovek wattů, velký chladič, vlastní rychlou paměť a stárne rychleji než zbytek počítače. Na kartě se dá vyměnit samostatně. Slabší grafika se do procesoru přestěhovala také \dopl.}
+
+\otazka{Proč grafická karta potřebuje vlastní paměť, a zvuková ne?}{Rozhoduje \pojem{množství dat za sekundu}. Zvuk v kvalitě CD potřebuje jen zlomek megabajtu za sekundu, takže vzorky stačí průběžně brát z operační paměti. GPU čte textury a zapisuje pixely rychlostí stovek gigabajtů za sekundu a cesta přes slot by ho brzdila \dopl.}
+
+\otazka{Hra má nízké FPS. Jak poznáš, jestli brzdí procesor, nebo grafická karta?}{Rychlý test: \pojem{sniž rozlišení}. Tím ubyde práce hlavně pixel shaderům. Když FPS výrazně stoupne, brzdila grafika. Když se nezmění, brzdí procesor, protože počet objektů a logika hry zůstaly stejné.
+
+Potvrdí to vytížení: brzdí ta součást, která pracuje naplno, zatímco druhá na ni čeká \dopl.}
+
+\otazka{Jaké karty dáš do kancelářského, herního, studiového počítače a do serveru?}{\begin{itemize}
+  \item \pojem{Kancelář}: žádné. Grafika v procesoru, zvuk a síť na desce stačí.
+  \item \pojem{Herní}: výkonná grafická karta, ostatní integrované.
+  \item \pojem{Zvukové studio}: externí zvuková karta s 24 bity a mikrofonními vstupy.
+  \item \pojem{Server}: víceportová síťová karta a RAID řadič. Grafika jen nejjednodušší, protože se spravuje po síti.
+\end{itemize}
+Karta se tedy kupuje jen na to, co počítač dělá nejvíc \dopl.}

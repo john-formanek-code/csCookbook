@@ -1,0 +1,79 @@
+% Společné pojmy, na kterých stojí všechny podotázky
+\section{Společné pojmy a zadní panel}\label{sec:02-zaklady}
+
+\otazka{Co je rozhraní a co je konektor?}{\pojem{Rozhraní} (interface) umožňuje přenos informací mezi zařízeními \zdrojo{L52}{s.~1}. Určuje vodiče, signály, rychlost a pravidla přenosu. \pojem{Konektor} je jen jeho viditelná část: tvar a kontakty.
+
+Proč to rozlišovat:
+\begin{itemize}
+  \item jeden konektor může nést víc rozhraní: přes USB-C jde USB, obraz DisplayPort i Thunderbolt \zdroj{W24}{};
+  \item jedno rozhraní může mít víc konektorů: USB má typ A, B, mini, micro a C \zdroj{P22}{24}.
+\end{itemize}}
+
+\otazka{Která rozhraní jsou paralelní a která sériová?}{\pojem{Paralelní posílá několik bitů najednou}, každý po vlastním vodiči. \pojem{Sériové posílá bity za sebou.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{paralelní (starší)} & \textbf{sériové (novější)} \\
+\midrule
+disky & PATA (EIDE), SCSI & SATA, eSATA, mSATA, SAS, M.2 \\
+univerzální & LPT & RS-232, PS/2, USB, FireWire, Thunderbolt \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Chyták: RS-232 je sériové, a přesto staré a pomalé. Sériový přenos sám rychlost nezaručí, jen dovolí vysokou frekvenci \dopl.}
+
+\otazka{Proč je sériové rozhraní rychlejší, když posílá jen jeden bit?}{Protože může běžet na \pojem{mnohem vyšší frekvenci}. U paralelního musí všechny bity dorazit současně a při vysoké frekvenci to kvůli problémům se synchronizací nejde \zdroj{P05}{33}.
+
+Rychlá sériová rozhraní navíc posílají každý bit po dvojici vodičů a příjemce vyhodnocuje rozdíl jejich napětí. Rušení zasáhne oba vodiče stejně, takže se rozdíl nezmění \zdroj{L24}{73}. Kabel má méně vodičů, proto je tenčí a levnější. Porovnej široký plochý kabel PATA a úzký kabel SATA.}
+
+\otazka{Jaký je rozdíl mezi analogovým a digitálním přenosem?}{\pojem{Analogový signál se mění plynule}, digitální má jen stavy 0 a 1. Rušení proto analogový signál přímo zkreslí: obraz je rozmazaný, zvuk šumí. U digitálního se malé rušení neprojeví vůbec, protože 0 a 1 jdou pořád rozeznat. Velké rušení způsobí výpadek.
+\begin{itemize}
+  \item \pojem{Analogové}: VGA, DVI-A, jack, cinch se zvukem;
+  \item \pojem{Digitální}: DVI-D, HDMI, DisplayPort, S/PDIF, USB, RJ-45 a všechna dnešní rozhraní disků \dopl.
+\end{itemize}}
+
+\otazka{Co znamená poloduplexní a plně duplexní přenos?}{\pojem{Poloduplexní přenáší oběma směry, ale střídavě. Plně duplexní oběma současně.} Plný duplex potřebuje pro každý směr vlastní vodiče.
+\begin{itemize}
+  \item \pojem{Plný duplex}: RS-232 \zdroj{P08}{18}, USB 3.0;
+  \item \pojem{Poloviční duplex}: USB 2.0, má jen jeden pár datových vodičů \zdroj{W27}{};
+  \item \pojem{Jen jeden směr}: původní LPT \zdroj{P08}{23}.
+\end{itemize}}
+
+\otazka{Co je dvoubodový spoj a čím se liší od sběrnice?}{\pojem{Dvoubodový spoj propojuje právě dvě zařízení}, sběrnici sdílí víc zařízení.
+\begin{itemize}
+  \item Dvoubodové: RS-232 \zdroj{P08}{18}, LPT \zdroj{P08}{23}, SATA \zdroj{P09}{60}.
+  \item Sdílené: PATA (dva disky na kabelu), SCSI, USB a FireWire.
+\end{itemize}
+Na sdílené sběrnici musí mít každé zařízení adresu nebo jiné rozlišení, například master a slave u PATA nebo ID u SCSI. Zařízení se také dělí o rychlost. Dvoubodový spoj obojí řešit nemusí.}
+
+\otazka{Jaký je rozdíl mezi hot plug a Plug and Play?}{\pojem{Hot plug dovolí zařízení připojit za provozu. Plug and Play ho po připojení samo rozpozná a nastaví.} Jsou to dvě různé vlastnosti: karta PCI umí Plug and Play, ale zasouvá se do vypnutého počítače.
+\begin{itemize}
+  \item Za provozu: USB, FireWire \zdroj{W29}{}, SATA a eSATA, pokud to má řadič v Setupu povolené \zdroj{W30}{}.
+  \item Jen při vypnutém počítači: PATA a PS/2, u kterého může připojení za chodu poškodit port \zdroj{W44}{}.
+\end{itemize}}
+
+\otazka{Které konektory najdeš na zadním panelu a proč jsou právě tam?}{Panel (I/O panel) sdružuje \pojem{vývody zařízení integrovaných na desce}: grafiky, zvuku, sítě a řadičů periferií. Dříve je měly samostatné karty, desky ATX a ITX se je snaží integrovat \zdroj{P08}{2}.
+
+Postup při popisu: zleva pojmenuj konektor, řekni, k čemu je, a doplň, zda je analogový nebo digitální. Procvič si to na obrázcích, popisky zakryj.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/panel-b}\caption{starší deska \zdroj{P08}{12}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/panel-a}\caption{deska s RS-232 \zdroj{P08}{9}}
+  \end{subfigure}
+
+  \begin{subfigure}[b]{0.48\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/panel-c}\caption{novější deska s HDMI \zdroj{P08}{14}}
+  \end{subfigure}
+  \caption{(a) PS/2, LPT, koaxiální a optický S/PDIF, FireWire. (b) RS-232 s kolíky, nad modrým VGA je DVI. (c) LPT a RS-232 zmizely, přibylo HDMI a eSATA.}
+\end{figure}
+
+\otazka{Proč má RS-232 na počítači kolíky, ale LPT dutinky?}{Aby se nedaly \pojem{zaměnit}. Oba používají stejně velký 25pinový konektor, ale kabel tiskárny do sériového portu nezapadne \dopl.
+\begin{itemize}
+  \item RS-232: na počítači vždy kolíky, dutinky má kabel \zdroj{P08}{20};
+  \item LPT: na počítači 25 dutinek \zdroj{P22}{22};
+  \item PS/2: kolíky jsou na kabelu \zdroj{P22}{23}.
+\end{itemize}}

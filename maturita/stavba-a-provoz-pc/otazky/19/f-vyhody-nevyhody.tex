@@ -1,0 +1,58 @@
+% Výhody a nevýhody jednotlivých metod, srovnání a volba
+\section{Výhody a nevýhody jednotlivých metod}\label{sec:19-vyhody}
+
+\otazka{Jaké má ALOHA výhody a nevýhody?}{Je \pojem{nejjednodušší, ale kanál využije nejhůř} \zdroj{L34}{65}\zdroj{W493}{}.
+\begin{itemize}
+  \item \pojem{Výhody}: jednoduché a levné zařízení, žádná domluva mezi stanicemi, při malém provozu se nečeká, funguje i tam, kde se stanice navzájem neslyší.
+  \item \pojem{Nevýhody}: mnoho kolizí, protože nikdo neposlouchá, při větším provozu hrozí zahlcení, není zaručená doba doručení.
+\end{itemize}}
+
+\otazka{Jaké má CSMA/CD výhody a nevýhody?}{Je \pojem{jednoduchá, levná a při malé zátěži rychlá}, ale nic nezaručuje \zdrojo{W19}{ot.~19, s.~3}.
+\begin{itemize}
+  \item \pojem{Výhody}: žádný řídicí prvek, levné součásti, stanice se snadno přidá, vysílá se hned, jakmile je volno, a kolize zdrží jen krátce.
+  \item \pojem{Nevýhody}: s počtem stanic přibývá kolizí až po zahlcení. Nejde zaručit dobu doručení, takže se nehodí pro řízení v reálném čase. Odesílatel se nedozví, zda rámec došel. Délka sítě je omezená, protože se musí stihnout zjistit kolize.
+\end{itemize}
+Kolizím pomůže předejít switch, který síť rozdělí na menší kolizní domény.}
+
+\otazka{Jaké má token výhody a nevýhody?}{Nemá kolize a \pojem{zaručuje nejdelší čekání}, ale je složitější a dražší \zdroj{L34}{64}\zdrojo{W19}{ot.~19, s.~4--5}.
+\begin{itemize}
+  \item \pojem{Výhody}: žádné kolize, předvídatelné zpoždění, spravedlivé střídání. Při velké zátěži využije skoro celou kapacitu \zdroj{W507}{}.
+  \item \pojem{Nevýhody}: čeká se na token, i když nikdo jiný nevysílá. Je nutné hlídat jeho ztrátu a řešit připojení a odpojení stanic. V kruhu hrozí, že porucha jednoho místa zastaví celou síť.
+\end{itemize}}
+
+\otazka{Porovnej ALOHU, CSMA/CD a token.}{Rozhoduje, zda je důležitější \pojem{jednoduchost, nebo záruka}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}LLL@{}}
+\toprule
+ & \textbf{ALOHA} & \textbf{CSMA/CD} & \textbf{token} \\
+\midrule
+kdy smí vysílat & hned, kdykoli chce & když je na médiu ticho & když má token \\
+kolize & časté & občas & žádné \\
+jak pozná kolizi & nepřijde potvrzení & slyší cizí signál & není co poznávat \\
+nejdelší čekání & neznámé & neznámé & jde spočítat \\
+malá zátěž & nečeká se & skoro se nečeká & zbytečné čekání na token \\
+velká zátěž & zahltí se & přibývá kolizí & stanice se plynule střídají \\
+složitost & nejmenší & malá & velká, hlídá se token \\
+kde & rádiové sítě s malým provozem & starší Ethernet & Token Ring, Token Bus, FDDI \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tabulka shrnuje předchozí odpovědi a \zdrojo{W19}{ot.~19, s.~2--5}.}
+
+\otazka{Která metoda je lepší při malé a která při velké zátěži?}{Při malé \pojem{CSMA}, při velké \pojem{token} \zdroj{W507}{}.
+\begin{itemize}
+  \item Malá zátěž: médium je skoro vždy volné. CSMA začne hned, u tokenu se musí počkat, až oběhne.
+  \item Velká zátěž: u CSMA přibývá kolizí a opakování. U tokenu se stanice střídají jedna po druhé a mezi rámci se čeká jen na krátké předání.
+\end{itemize}
+Je to jako křižovatka: v noci je rychlejší bez semaforu, ve špičce se semaforem.}
+
+\otazka{Která metoda se hodí pro řízení strojů ve výrobě a proč?}{\pojem{Deterministická, tedy token} \zdrojo{W20}{POS 2}. Povel pro stroj musí dorazit do pevně daného času. Nestačí, že síť je většinou rychlá, rozhoduje nejhorší případ.
+
+U klasického CSMA/CD by se rámec mohl několikrát za sebou srazit a přijít pozdě \zdrojo{W19}{ot.~19, s.~3}. Proto vznikl pro továrny Token Bus \zdroj{W498}{}. Dnes se i ve výrobě používá Ethernet, ale se switchi v plném duplexu, takže kolize v něm nevznikají \dopl.}
+
+\otazka{Proč nakonec vyhrál Ethernet, když token kolize nemá?}{Protože byl \pojem{levnější a jednodušší} a svou hlavní nevýhodu odstranil \zdroj{W492}{}:
+\begin{enumerate}
+  \item Přešel z jednoho společného kabelu na hvězdu, kde porucha kabelu odpojí jen jednu stanici.
+  \item \pojem{Switch a plný duplex} zrušily kolize, takže záruka tokenu ztratila hlavní smysl.
+  \item Zůstala mu jednoduchost: nemusí hlídat token ani složení kruhu.
+\end{enumerate}}

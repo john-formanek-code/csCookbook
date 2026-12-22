@@ -1,0 +1,19 @@
+% Kde si zdroje odporují a co říct u zkoušky
+\Needspace*{14\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:17-rozpory}
+U zkoušky používej čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FAT32: oddíl 2~TB \zdroj{P10}{39}, jinde 8~TB \zdroj{P10}{44} & V praxi platí 2~TB, hodnota 8~TB je teoretická \zdroj{W463}{}. Na limitu 4~GB na soubor se snímky shodnou. \\
+Do žurnálu se zapisují všechny prováděné činnosti \zdroj{P10}{35} & NTFS a ve výchozím nastavení i ext3 tam zapisují jen změny metadat, ne obsah souborů \zdroj{W446}{}\zdroj{W459}{}. \\
+Uživatel 1 má k souboru 1 jen čtení \zdrojo{VP3}{odd.~NTFS} & Platí, když soubor nedědí ze složky. Jinak se přičte zděděný zápis skupiny B, protože oprávnění se sčítají \zdroj{W449}{}. \\
+Odepření má nejvyšší prioritu \zdrojo{VP3}{odd.~NTFS} & Existuje jedna výjimka: povolení nastavené přímo na souboru vyhraje nad odepřením zděděným ze složky \zdroj{W450}{}. \\
+Sdílení: výchozí je Úplné řízení pro Everyone \zdrojo{VP3}{odd.~NTFS} & Platilo ve starých Windows. Dnes má Everyone ve výchozím stavu jen Číst \zdroj{W456}{}. \\
+\end{longtable}}

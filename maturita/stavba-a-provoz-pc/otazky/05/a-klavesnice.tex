@@ -1,0 +1,235 @@
+% Podotázka a: Klávesnice
+\section{Klávesnice}\label{sec:05-klavesnice}
+
+\otazka{Co je vstupní zařízení a co je klávesnice?}{Vstupní zařízení \pojem{předává počítači data a povely}. Opakem je výstupní zařízení, které výsledky ukazuje člověku, například monitor \dopl.
+
+Klávesnice je určena „ke vkládání znaků a ovládání počítače“ \zdroj{P16}{2}. Je odvozená od klávesnice psacího stroje či dálnopisu a je pravděpodobně nejrozšířenějším vstupním zařízením. Stisk klávesy většinou odešle jeden znak \zdroj{P16}{3}.}
+
+\otazka{Do jakých skupin se klávesy dělí?}{Podle toho, k čemu slouží \zdroj{P16}{3}:
+\begin{itemize}
+  \item \pojem{psací (alfanumerické)}: písmena, číslice a znaménka;
+  \item \pojem{funkční}: F1 až F12, jejich význam určuje program;
+  \item \pojem{navigační}: šipky, Home, End, Page Up, Page Down;
+  \item \pojem{numerická klávesnice}: rychlé psaní čísel vpravo;
+  \item \pojem{příkazové}: Ctrl, Alt, Esc a podobné;
+  \item \pojem{kontrolky}: ukazují zapnutý Num Lock, Caps Lock a Scroll Lock.
+\end{itemize}}
+
+\obr[0.5\textwidth]{05/skupiny-klaves}{Skupiny kláves: žlutě psací, fialově funkční, zeleně navigační, modře numerické, červeně příkazové.}{\zdroj{P16}{3}}
+
+\otazka{Co všechno se stane od stisku klávesy po znak na obrazovce?}{\begin{enumerate}
+  \item Spínač pod klávesou spojí jeden řádek a jeden sloupec \pojem{matice}.
+  \item \pojem{Řadič} v klávesnici při procházení matice spojení najde \zdroj{W100}{}.
+  \item Počká, až odezní \pojem{zákmit} kontaktu \zdroj{W101}{}.
+  \item Klávesnice předá počítači číslo klávesy, u PS/2 \pojem{scan kód} \zdroj{L23}{18}.
+  \item Ovladač a zvolené \pojem{rozložení} z čísla udělají znak nebo povel a dostane ho aktivní okno \zdroj{W102}{}.
+\end{enumerate}}
+
+\otazka{Proč jsou klávesy zapojené do matice?}{Aby stačilo \pojem{málo vodičů}. Bez matice by musel ke každé klávese vést samostatný vodič z řadiče. V matici jsou vodiče uspořádané do řádků a sloupců a klávesa leží na jejich křížení \zdroj{W100}{}.
+
+Příklad: sto kláves v matici 10 × 10 potřebuje jen 10 + 10 = 20 vodičů místo sta.}
+
+\otazka{Jak řadič matici čte?}{\pojem{Prochází ji po sloupcích} (skenuje) \zdroj{W100}{}:
+\begin{enumerate}
+  \item přivede signál do jediného sloupce;
+  \item najednou přečte všechny řádky;
+  \item kde se signál objeví, tam je klávesa stisknutá;
+  \item pokračuje dalším sloupcem a po posledním začne znovu.
+\end{enumerate}
+Celý průchod trvá jen pár milisekund, takže se žádný stisk nevynechá \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.8cm,font=\footnotesize\sffamily]
+  \foreach \x/\n in {0/S1,1.5/S2,3/S3} {\draw[citace] (\x,0.6) -- (\x,-2.5); \node at (\x,0.9) {\n};}
+  \foreach \y/\n in {0/R1,-1/R2,-2/R3} {\draw[citace] (-0.7,\y) -- (3.6,\y); \node at (-1.05,\y) {\n};}
+  \foreach \x in {0,1.5,3} \foreach \y in {0,-1,-2} \fill[white,draw=citace] (\x,\y) circle (0.12);
+  \draw[akcent,very thick,-{Stealth}] (1.5,0.6) -- (1.5,-0.9);
+  \fill[akcent] (1.5,-1) circle (0.14); \node[anchor=north west] at (1.55,-1.02) {stisk};
+  \draw[akcent,very thick,-{Stealth}] (1.36,-1) -- (-0.7,-1);
+  \node[align=center] at (1.3,-3.2) {signál jde do S2, objeví se v R2};
+  \begin{scope}[xshift=7cm]
+  \foreach \x/\n in {0/S1,1.5/S2,3/S3} {\draw[citace] (\x,0.6) -- (\x,-2.5); \node at (\x,0.9) {\n};}
+  \foreach \y/\n in {0/R1,-1/R2,-2/R3} {\draw[citace] (-0.7,\y) -- (3.6,\y); \node at (-1.05,\y) {\n};}
+  \foreach \x in {0,1.5,3} \foreach \y in {0,-1,-2} \fill[white,draw=citace] (\x,\y) circle (0.12);
+  \draw[akcent,very thick] (1.5,0.6) -- (1.5,0) -- (0,0) -- (0,-1);
+  \draw[akcent,very thick,-{Stealth}] (0,-1) -- (-0.7,-1);
+  \foreach \x/\y in {0/0,1.5/0,0/-1} \fill[akcent] (\x,\y) circle (0.14);
+  \draw[tonpozor,thick,dashed,fill=white] (1.5,-1) circle (0.17); \node[anchor=north west] at (1.55,-1.02) {duch};
+  \node[align=center] at (1.3,-3.2) {tři stisky: R2 se ozve oklikou};
+  \end{scope}
+\end{tikzpicture}
+\caption{Vlevo běžné čtení matice. Vpravo ghosting: proud ze sloupce S2 projde přes tři stisknuté klávesy (plné body) do řádku R2, a řadič proto vidí i čtvrtou. \textcolor{citace}{Podle \zdroj{W100}{}}}
+\end{figure}
+
+\otazka{Co je ghosting a jak se mu brání?}{Řadič ohlásí \pojem{klávesu, kterou nikdo nedrží}. Stane se to, když jsou stisknuté tři klávesy ve třech rozích obdélníku matice. Proud projde přes ně oklikou a čtvrtý roh se tváří jako stisknutý \zdroj{W100}{}. Je to vada zapojení, ne spínače.
+
+Nejlepší obrana je \pojem{dioda u každé klávesy}. Pouští proud jen jedním směrem, takže oklika přes jiné klávesy neprojde \zdroj{W100}{}. Levnější klávesnice diody nemají. Řadič v nich nejasnou kombinaci pozná a další stisk raději neohlásí \dopl.}
+
+\otazka{Co je zákmit a jak se odstraní?}{Kontakt spínače se po stisku \pojem{několikrát rychle spojí a rozpojí}, než se ustálí. Řadič by to četl jako několik stisků a písmeno by se zapsalo vícekrát \zdroj{W101}{}.
+
+Ošetření se jmenuje \pojem{debouncing}. Řadič po první změně chvíli počká a stisk uzná, až když se signál několik milisekund nemění \zdroj{W101}{}. Čekání je tak krátké, že ho člověk nepozná.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.6cm,font=\footnotesize\sffamily]
+  \node[left] at (-0.1,0.5) {kontakt};
+  \draw[akcent,very thick] (0,0) -- (1.5,0) -- (1.5,1) -- (1.75,1) -- (1.75,0) -- (1.95,0) -- (1.95,1) -- (2.3,1) -- (2.3,0) -- (2.45,0) -- (2.45,1) -- (8,1);
+  \node[left] at (-0.1,-1.3) {po ošetření};
+  \draw[tonpozor,very thick] (0,-1.8) -- (4,-1.8) -- (4,-0.8) -- (8,-0.8);
+  \draw[citace,dashed] (1.5,1.5) -- (1.5,-2.1) (2.45,1.5) -- (2.45,-2.1) (4,1.5) -- (4,-2.1);
+  \node[citace] at (1.98,1.75) {zákmit};
+  \node[citace] at (3.25,1.75) {čekání};
+  \draw[citace,-{Stealth}] (0,-2.5) -- (8,-2.5) node[right] {čas};
+\end{tikzpicture}
+\caption{Jeden stisk vyrobí několik hran. Řadič počká, až se signál ustálí, a ohlásí jen jednu. \textcolor{citace}{Podle \zdroj{W101}{}}}
+\end{figure}
+
+\otazka{Co je scan kód a proč klávesnice neposílá rovnou znak?}{Scan kód je \pojem{číslo klávesy}, které klávesnice posílá počítači \zdroj{L23}{18}. Při jednom úhozu vzniknou dva kódy, první při stisku a druhý při uvolnění \zdroj{W102}{}. Díky tomu počítač pozná, že je třeba Ctrl pořád stisknutý, a funguje zkratka Ctrl + C.
+
+Znak se poslat nedá, protože \pojem{závisí na rozložení a na dalších držených klávesách} a to ví jen operační systém \zdroj{W102}{}. Stejná klávesa tak může dát Y, nebo Z. Výrobce nemusí pro každý jazyk vyrábět jinou elektroniku, stačí jiné popisky.}
+
+\otazka{Jaké typy spínačů klávesnice používají?}{Pět typů \zdroj{P16}{10--20}. Liší se tím, \pojem{co přesně se při stisku změní}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{typ} & \textbf{jak pozná stisk} & \textbf{hlavní vlastnost} \\
+\midrule
+mechanický & spojí se kovový kontakt, vrací ho pružina & hlučný, složitý, drahý \\
+vodivá guma & uhlíkový terčík spojí plošky na plošném spoji & jednoduchý, nekoroduje, nízká životnost \\
+membránový & prohnutá fólie se dotkne spodní fólie & dvě vrstvy kontaktů oddělené izolací \\
+kapacitní & změní se kapacita mezi ploškami & bez mechanického spínače \\
+magnetický & Hallova sonda zachytí přiblížení magnetu & velmi kvalitní, ale dražší \\
+\bottomrule
+\end{tabularx}
+\end{center}
+První tři potřebují dotyk kontaktů. Kapacitní a magnetický jsou bezkontaktní, proto se neopotřebují třením kontaktů a nemají zákmit \dopl.}
+
+\otazka{Jak funguje mechanický spínač a co znamená jeho barva?}{Každá klávesa má \pojem{vlastní elektromechanický spínač} s kovovým kontaktem a ocelovou pružinou, která ji vrací nahoru. Klávesnice jsou hlučné, složité a drahé na výrobu \zdroj{P16}{10}. Výhodou je dlouhá životnost a příjemné psaní \dopl.
+
+Spínače se liší silou nutnou ke stisku, průběhem chodu, hmatovou odezvou a výškou stisku \zdroj{P16}{11}. \pojem{Barva označuje typ} \zdroj{P16}{12}. Nejběžnější jsou \zdroj{W104}{}:
+\begin{itemize}
+  \item Red: hladký chod bez odezvy;
+  \item Brown: bod sepnutí je pod prstem cítit;
+  \item Blue: bod sepnutí je cítit a spínač cvakne.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.2\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/spinac-mech}\caption{řez spínačem \zdroj{P16}{10}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.27\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/spinac-rozebrany}\caption{rozebraný spínač \zdroj{P16}{11}}
+  \end{subfigure}
+  \caption{(a) Vlevo pružný kontakt, uprostřed pružina, která tlačí razník nahoru. (b) Tělo, razník, pružina a kontakty jednoho spínače.}
+\end{figure}
+
+\otazka{Jak funguje klávesnice s vodivou gumou?}{Uprostřed klávesy je razník s \pojem{uhlíkovým terčíkem}. Po stisku terčík spojí kontakty na plošném spoji nebo fólii \zdroj{P16}{13}. Guma se pak sama narovná a klávesu vrátí.
+
+Výhodou je jednoduchost a odolnost proti korozi, nevýhodou poměrně nízká životnost \zdroj{P16}{14}. Uhlík na rozdíl od kovu nerezaví, ale guma časem ztvrdne a terčík se obrousí \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.21\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/guma}\caption{terčíky \zdroj{P16}{13}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.23\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/guma-spoj}\caption{gumová vložka \zdroj{P16}{14}}
+  \end{subfigure}
+  \caption{(a) Tmavé kroužky v gumě jsou uhlíkové terčíky, pod nimi jsou kontakty. (b) Jedna vložka pro všechny klávesy.}
+\end{figure}
+
+\otazka{Jak funguje membránová klávesnice?}{Má \pojem{dvě vrstvy kontaktních plošek nad sebou} a mezi nimi izolační vrstvu s kruhovým otvorem \zdroj{P16}{15}. Stisknutá klávesa zatlačí na membránu, ta se prohne a otvorem propojí vrchní a spodní plošku \zdroj{P16}{16}.
+
+Izolační vrstva je tedy vlastně pojistka: dokud nikdo netlačí, drží plošky od sebe.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/membrana-rez}\caption{řez klávesou \zdroj{P16}{15}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/membrana-stisk}\caption{prohnutá membrána \zdroj{P16}{16}}
+  \end{subfigure}
+  \caption{(a) Horní a dolní elektrodu odděluje fólie s otvorem. (b) Tlak protlačí horní membránu otvorem až na kontakt.}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi taktilním a netaktilním membránovým spínačem?}{\pojem{Taktilní dá prstu najevo, že sepnul} \zdroj{P16}{17}. Má nad kontakty kovovou kupolku, která při stisku náhle povolí, a to je cítit jako cvaknutí. Netaktilní má jen vodivou plošku na fólii, takže stisk pod prstem poznat není. Takové panely proto často pípají \dopl.}
+
+\obr[0.42\textwidth]{05/membrana-typy}{Nahoře taktilní spínač s kovovou kupolkou, dole netaktilní s vodivou ploškou; vlevo v klidu, vpravo stisk.}{\zdroj{P16}{17}}
+
+\otazka{Jak funguje kapacitní klávesnice?}{Nemá žádný mechanický spínač. Pod klávesou jsou \pojem{dvě plošky, které tvoří kondenzátor}. Při stisku se přiblíží, změní se kapacitní odpor mezi nimi a obvod to vyhodnotí jako stisk \zdroj{P16}{18}.
+
+Kapacita je schopnost uchovat náboj a s menší vzdáleností plošek roste. Kapacitní odpor je odpor, který kondenzátor klade střídavému proudu, a s rostoucí kapacitou klesá \dopl. Proto je na obrázku oscilátor, který střídavý signál vyrábí.}
+
+\obr[0.33\textwidth]{05/kapacitni-klavesa}{Horní destička se s klávesou pohybuje, dolní je pevná. Změřená kapacita se porovná s referenční hodnotou.}{\zdroj{P16}{18}}
+
+\otazka{Jak funguje magnetická klávesnice?}{V klávese je \pojem{permanentní magnet} a pod ní \pojem{Hallova sonda}. Při stisku se magnet přiblíží, pole zesílí a sonda pošle elektrický signál \zdroj{P16}{19}.
+
+Hallova sonda je destička, kterou teče proud. Magnetické pole v ní vychýlí elektrony ke straně a mezi okraji vznikne napětí. Čím silnější pole, tím větší napětí \dopl.}
+
+\obr[0.3\textwidth]{05/hall}{Hallův jev: destičkou teče proud I, kolmo na ni působí magnetické pole B a na bocích vznikne napětí.}{\zdroj{P16}{19}}
+
+\otazka{Jaké výhody mají magnetické spínače a co znamená true analog?}{\begin{itemize}
+  \item \pojem{Životnost}: až miliarda sepnutí, protože nemají kovový kontakt, který by se opotřeboval \zdroj{P16}{20}.
+  \item \pojem{Výměna za chodu}: spínač se desky elektricky nedotýká, takže jde vyndat i za provozu \zdroj{P16}{20}.
+  \item \pojem{Nastavení}: citlivost jde zvolit pro každou klávesu zvlášť \zdroj{P16}{21}.
+\end{itemize}
+Nové typy se označují \pojem{true analog} \zdroj{P16}{20}. Klávesa nehlásí jen stisknuto a uvolněno, ale jak hluboko je stlačená, protože napětí Hallovy sondy se mění plynule. Ve hře se tak dá klávesou jemně přidávat plyn \dopl. Nevýhodou je vyšší cena \zdroj{P16}{19}.}
+
+\otazka{Jaká jsou nejčastější rozložení a čím se liší?}{\pojem{QWERTY a QWERTZ}, podle prvních šesti písmen. Kopírují standardy psacích strojů \zdroj{P16}{7}.
+
+Hlavní rozdíl je prohozené \pojem{Y a Z}. QWERTZ se používá hlavně v němčině a češtině, protože Z je v nich častější než Y, a proto má být po ruce \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/qwerty}\caption{QWERTY s českými znaky}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/qwertz}\caption{QWERTZ, německé}
+  \end{subfigure}
+  \caption{Porovnej písmena Y a Z. České QWERTY má navíc písmena s diakritikou v řadě číslic. \textcolor{citace}{\zdroj{P16}{7}}}
+\end{figure}
+
+\otazka{Jaká další rozložení existují?}{Alternativní a národní \zdroj{P16}{8}:
+\begin{itemize}
+  \item \pojem{Dvorak}: nejčastější anglická písmena jsou v prostřední řadě, aby se prsty méně pohybovaly. Nerozšířil se, protože lidé už uměli QWERTY \dopl.
+  \item \pojem{AZERTY}: používá se hlavně ve Francii.
+\end{itemize}
+Vyučující k rozložením řadí i \pojem{herní klávesnici} \zdroj{P16}{9}, přizpůsobenou hrám, ne psaní.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/dvorak}\caption{Dvorak}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.4\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/azerty}\caption{AZERTY}
+  \end{subfigure}
+  \caption{(a) V prostřední řadě jsou vlevo samohlásky A, O, E, U, I. (b) Proti QWERTY jsou prohozená A s Q a Z s W. \textcolor{citace}{\zdroj{P16}{8}}}
+\end{figure}
+
+\otazka{Jaká rozhraní klávesnice používaly a používají?}{V pořadí, jak přicházela \zdroj{P16}{22--25}:
+\begin{enumerate}
+  \item \pojem{DIN} (DIN5): velký pětikolíkový konektor nejstarších PC. Stejný se používal pro přenos zvuku.
+  \item \pojem{PS/2} (mini-DIN6): menší, šestikolíkový, pro klávesnici i myš. Tvar je stejný, proto se rozlišují barvou, klávesnice má fialový a myš zelený \zdroj{L23}{15}.
+  \item \pojem{USB}: dnes nejpoužívanější.
+  \item \pojem{Bezdrátové}: přijímač v USB, dříve i v PS/2.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.20\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/din5}\caption{zapojení DIN5}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/din5-foto}\caption{konektor DIN5}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.20\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/ps2}\caption{zapojení PS/2}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{05/ps2-foto}\caption{konektor PS/2}
+  \end{subfigure}
+  \caption{DIN má pět kolíků v půlkruhu, PS/2 je menší, má šest kolíků a plastový klíč uprostřed. Fialová barva patří klávesnici. \textcolor{citace}{\zdroj{P16}{22--23}}}
+\end{figure}
+
+\otazka{Proč dříve USB klávesnice nefungovala v Setupu a jak se to vyřešilo?}{Protože \pojem{ovladač USB se načítal až s operačním systémem}. Při startu běží jen BIOS a ten USB klávesnici neznal \dopl. Do BIOSu se proto přidala podpora USB Device Legacy Support \zdroj{P16}{24}. BIOS teď klávesnici obslouží sám, takže s ní jde ovládat i Setup.}
+
+\otazka{Jak funguje bezdrátová klávesnice a jaké má nevýhody?}{Skládá se z klávesnice a \pojem{jednotky, která se připojí k počítači} přes USB, dříve i PS/2. Spojení mezi nimi bylo dříve infračervené, dnes je rádiové, protože rádio nepotřebuje přímou viditelnost \zdroj{P16}{25}.
+
+Výhodou je volnost pohybu a méně kabelů. Nevýhody jsou \pojem{baterie}, možné \pojem{rušení} a to, že se rádiový přenos dá odposlechnout, a proto se šifruje \dopl.}

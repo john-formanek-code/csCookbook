@@ -1,0 +1,21 @@
+% Rozpory mezi zdroji k otázce 10
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:10-rozpory}
+
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Limit MBR je 2 TB (2.2 TiB) \zdroj{P10}{8} & Jednotky jsou prohozené. Správně je to 2 TiB, tedy asi 2,2 TB. U zkoušky říkej 2 TB. \\
+NTLDR na obrázku s Windows 7 \zdroj{P10}{17} & Obrázek ukazuje Windows Boot Manager. NTLDR končí u Windows XP \zdroj{W235}{}. Školní test mluví o Windows Loaderu \zdrojo{P27}{úloha 15}. \\
+UEFI vyžaduje GPT \zdroj{P04}{32} & Je to podmínka Windows. Samotné UEFI umí startovat i z disku MBR \zdroj{W2}{}. \\
+Boot sekvence je ve volatilní paměti zálohované baterií \zdrojo{P27}{úloha 2} & Platí pro klasický BIOS. Nastavení může být i ve flash \zdroj{P04}{37} a UEFI má seznam zavaděčů v nevolatilní paměti. V testu odpovídej podle vyučujícího. \\
+Zavaděč je v MBR, boot sektoru nebo na začátku diskety a CD \zdroj{P10}{16} & Popisuje start přes BIOS. U UEFI je zavaděč soubor v oddílu ESP \zdroj{P04}{32}. \\
+Logické disky F a G jsou označené jako Extended partitions \zdroj{P10}{25} & Rozšířený oddíl je jen obal a na disku je jeden \zdroj{P10}{23}. F a G jsou logické oddíly uvnitř něj. \\
+\end{longtable}}

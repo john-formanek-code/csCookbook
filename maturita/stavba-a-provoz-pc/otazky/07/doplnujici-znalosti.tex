@@ -1,0 +1,226 @@
+% Otázka 7, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Barvy mezi monitorem a papírem}\label{sec:07-dopl1}
+
+\otazka{Proč má tatáž fotka v jednom programu syté barvy a v jiném vybledlé?}{Protože programy stejná čísla RGB vyložily \pojem{v jiném barevném prostoru}. Zápis [0; 255; 0] říká jen \enquote{zelená naplno}. Jak sytá zelená to je, určuje až prostor:
+\begin{itemize}
+  \item \pojem{sRGB} je standard většiny monitorů a webu;
+  \item \pojem{Adobe RGB} má větší gamut, hlavně v zelených a azurových barvách \zdroj{L59}{}.
+\end{itemize}
+Ve větším prostoru stačí na stejnou barvu méně krajní čísla. Program, který prostor nesleduje, je přečte jako sRGB a ukáže barvu méně sytou. Na web a do běžného fotolabu se proto ukládá sRGB. Větší prostor má smysl, jen když s ním umí pracovat všechno od fotoaparátu po tiskárnu \dopl.}
+
+\otazka{K čemu je barevný profil (ICC) monitoru a tiskárny?}{Popisuje, \pojem{jaké barvy konkrétní zařízení opravdu umí a jak je zobrazí}. Bez něj může stejný obrázek na každém zařízení vypadat jinak \zdroj{W691}{}.
+
+Převod jde přes prostředníka. Z profilu monitoru se zjistí, jakou barvu skutečně vidíš. Ta se zapíše nezávisle na zařízení a z profilu tiskárny vyjde, kolik kterého inkoustu ji vytvoří na daném papíru. Každému zařízení tak stačí \pojem{jeden vlastní profil} \zdroj{W692}{}. Jinak by musel existovat zvláštní převod pro každou dvojici monitoru a tiskárny.
+
+Profil nepřidá barvy, které tiskárna neumí. Ty se nahradí nejbližší dostupnou \zdroj{W691}{}, takže zářivě zelená z monitoru zůstane na papíru matnější i se správným profilem.}
+
+\otazka{Proč jsou rastry jednotlivých barev vůči sobě natočené?}{Aby nebylo vidět \pojem{moaré}, tedy rušivé pruhy, které vzniknou překrytím dvou pravidelných mřížek. Při vhodném natočení body čtyř barev místo pruhů vytvoří drobné růžice, které oko nerozezná \zdroj{W137}{}. Nejhorší je malý rozdíl úhlů, při něm jsou pruhy nejširší.
+
+Stejný jev znáš z naskenovaného časopisu, kde se rastr na papíru potká s mřížkou skeneru (viz otázka 5) \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \x/\u/\t in {0/5/{o 5°: široké pruhy},6.5/45/{o 45°: jen jemný vzor}} {
+    \begin{scope}[xshift=\x cm]
+      \clip (0,0) rectangle (4.8,2.6);
+      \foreach \i in {0,...,60} {\draw[line width=1.1pt] (0.08*\i,-0.2) -- (0.08*\i,2.8);}
+      \begin{scope}[rotate around={\u:(2.4,1.3)}]
+        \foreach \i in {-20,...,80} {\draw[line width=1.1pt] (0.08*\i,-3) -- (0.08*\i,5.6);}
+      \end{scope}
+    \end{scope}
+    \node[below] at (\x+2.4,-0.05) {natočení \t};}
+\end{tikzpicture}
+\caption{Dvě stejné mřížky přes sebe. Pruhy vlevo v žádné z nich nejsou, vznikly až překrytím. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč inkoustová tiskárna rozhazuje body nepravidelně, a laserová je skládá do mřížky?}{Každá vytváří odstín způsobem, který jí jde lépe \dopl:
+\begin{itemize}
+  \item \pojem{Amplitudový rastr}: body jsou v pravidelné mřížce a mění se jejich \pojem{velikost}. Hodí se pro laser, protože shluk toneru drží na papíru spolehlivěji než osamocené zrnko.
+  \item \pojem{Frekvenční rastr}: body jsou stejně velké a mění se jejich \pojem{počet} na ploše \zdroj{W137}{}. Hodí se pro inkoust, protože tryska umí přesně umístit malou kapku.
+\end{itemize}
+Nepravidelné body navíc netvoří mřížku, takže nehrozí moaré \zdroj{W137}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \i in {0,...,21} {\foreach \j in {0,...,7} {\fill[akcent] (0.25*\i,0.25*\j) circle ({0.022+0.0052*\i});}}
+  \node[below] at (2.6,-0.2) {amplitudový: roste velikost bodů};
+  \begin{scope}[xshift=7cm]
+    \pgfmathsetseed{7}
+    \foreach \i in {0,...,52} {\foreach \j in {0,...,17} {
+      \pgfmathparse{rnd<(0.04+0.0125*\i) ? 1 : 0}\ifnum\pgfmathresult=1 \fill[akcent] ({0.1*\i+0.07*rnd},{0.1*\j+0.07*rnd}) circle (0.042);\fi}}
+    \node[below] at (2.6,-0.2) {frekvenční: roste počet bodů};
+  \end{scope}
+\end{tikzpicture}
+\caption{Stejný přechod od světlé k tmavé dvěma způsoby. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\section{Inkoust, toner a papír}\label{sec:07-dopl2}
+
+\otazka{Proč mívá inkoustová tiskárna černou pigmentovou, a barevné inkousty z barviva?}{Protože text a fotka potřebují něco jiného \zdroj{W135}{}:
+\begin{itemize}
+  \item \pojem{Pigment} jsou pevné částice, které se v inkoustu nerozpustí a zůstanou u povrchu papíru. Text je ostrý, sytě černý a lépe odolá vodě i světlu.
+  \item \pojem{Barvivo} je ve vodě rozpuštěné. Barvy jsou zářivé, ale vsákne se a voda ho znovu rozpustí.
+\end{itemize}
+Proto se na výtisku po polití rozpijí barevný nadpis, zatímco černý text zůstane čitelný. Dokument, který má vydržet, je lepší vytisknout pigmentem nebo tonerem \dopl.}
+
+\otazka{Proč stejná tiskárna tiskne na fotopapír o tolik lépe než na kancelářský?}{Protože o kvalitě rozhoduje i to, \pojem{kam se kapka vsákne}. Kancelářský papír jsou holá vlákna. Inkoust po nich vzlíná do stran i do hloubky, takže okraje jsou roztřepené, barvy matnější a mokrý papír se zvlní.
+
+Fotopapír má na povrchu \pojem{vrstvu, která inkoust rychle nasaje a udrží nahoře} \zdroj{W135}{}. Kapka zůstane malá, na svém místě a sytá.
+
+Proto se v ovladači nastavuje druh papíru. Tiskárna podle něj mění množství inkoustu, a při špatném nastavení je obyčejný papír promáčený nebo fotka bledá \dopl.}
+
+\otazka{Inkoustová tiskárna po prázdninách tiskne s bílými pruhy. Co se stalo a co s tím?}{V tryskách \pojem{zaschl inkoust} \zdroj{W158}{}. Ucpaná tryska vynechá pokaždé stejný řádek, a proto jsou to pruhy.
+\begin{enumerate}
+  \item Vytiskni \pojem{test trysek}. Přerušené čáry ukážou, která barva chybí.
+  \item Spusť \pojem{čištění hlavy} a test zopakuj. Tiskárna protlačí tryskami čerstvý inkoust, který zaschlý rozpustí. Spotřebuje ho přitom hodně, proto čištění nepouštěj pořád dokola.
+  \item Když to nepomůže, vyměň hlavu. Pokud je součástí cartridge, stačí nová náplň. Pokud je pevnou částí tiskárny, bývá oprava dražší než nová tiskárna \dopl.
+\end{enumerate}
+Příště tiskárnu vypínej \pojem{tlačítkem, ne vytažením ze zásuvky}. Hlava si před vypnutím zajede pod gumovou krytku, která brání vysychání \zdroj{W158}{}. Pomůže i vytisknout občas barevnou stránku.}
+
+\otazka{Proč se rozsypaný toner neuklízí běžným vysavačem ani teplou vodou?}{Kvůli jeho třem vlastnostem \zdroj{W157}{}:
+\begin{itemize}
+  \item je tak \pojem{jemný}, že projde filtrem vysavače zpátky do vzduchu;
+  \item snadno získá \pojem{elektrický náboj}. Výboj v hadici ho může zapálit;
+  \item je z \pojem{plastu, který teplem měkne}. Teplá voda ho přilepí stejně, jako ho v tiskárně zapeče fixace \dopl.
+\end{itemize}
+Setři ho hadříkem se studenou vodou. Z oblečení ho nejdřív vyklepej a pak vyper ve studené \dopl. Servis má speciální vysavač s vodivou hadicí a jemným filtrem.}
+
+\otazka{Proč účtenka časem přestane být čitelná, ale tepelně tištěný štítek na zboží vydrží?}{Protože jde o dva různé tisky. Účtenka vznikla \pojem{přímým termotiskem}: barva je v papíru samotném a ten reaguje na teplo i potom, třeba v rozpáleném autě.
+
+Štítek se tiskne \pojem{termotransferem}. Hlava zahřívá barvicí pásku a z ní se barva nataví na etiketu, která sama na teplo nereaguje \zdroj{W140}{}. Je to stejný princip jako u voskové tiskárny.
+
+Vybírá se podle toho, jak dlouho má výtisk vydržet. Na přepravní štítek na pár dní stačí levnější tisk bez pásky, na výrobní štítek patří termotransfer. Účtenku kvůli záruce raději vyfoť \dopl.}
+
+\otazka{Proč se má použitá fólie ze sublimační tiskárny zničit?}{Protože je na ní \pojem{negativ všeho, co se tisklo} \zdroj{W138}{}. Každý kus fólie se použije jen jednou a barvivo na něm chybí přesně tam, kde se přeneslo na obrázek. Z fólie po tisku průkazů tak jdou přečíst jména i fotografie. Je to stejné riziko jako neskartované papíry v koši.}
+
+\section{Od příkazu Tisk k papíru}\label{sec:07-dopl3}
+
+\otazka{Tiskárna místo dokumentu tiskne listy nesmyslných znaků. Proč?}{Nejspíš dostala data v \pojem{jazyce, kterému nerozumí}, a tiskne je jako obyčejný text. Zkontroluj, jestli je vybraný ovladač pro správný model \dopl.
+
+Počítač totiž často neposílá hotové body, ale \pojem{popis stránky}, například \enquote{tímto písmem napiš sem tento text}. Body si z něj spočítá až tiskárna. Takové jazyky jsou PostScript a PCL \zdroj{W155}{}. Popis je menší než hotová bitmapa a hodí se pro jakékoli rozlišení.
+
+Nejlevnější tiskárny popisu nerozumějí a body za ně počítá ovladač v počítači. Bez správného ovladače proto nevytisknou nic \dopl.}
+
+\otazka{Proč můžeš z telefonu tisknout bez instalace ovladače?}{Protože telefon i tiskárna používají \pojem{společný protokol IPP} \zdroj{W154}{}. Tiskárna přes něj sama oznámí, co umí, třeba barvu nebo oboustranný tisk, a přijme stránku ve formátu, který znají obě strany \dopl.
+
+Windows mají pro takové tiskárny \pojem{jeden vestavěný ovladač} a dávají mu přednost před ovladačem výrobce \zdroj{W152}{}. Je to stejná myšlenka jako u USB myši: když zařízení dodrží standard, stačí jeden obecný ovladač pro všechny. Ovladač výrobce má dál smysl u starší tiskárny nebo kvůli zvláštním funkcím.}
+
+\otazka{Tisk se zasekl na jedné úloze. Proč nestačí tiskárnu vypnout a zapnout?}{Protože úloha čeká i \pojem{v tiskové frontě na disku počítače} a ten ji tiskárně pošle znovu. Tiskárna je mnohem pomalejší než počítač. Systém proto úlohu nejdřív uloží a posílá ji postupně, takže program můžeš po kliknutí na Tisk hned zavřít.
+
+Ve Windows frontu spravuje služba zařazování tisku (Print Spooler). Když úloha nejde zrušit, postup je \zdroj{W153}{}:
+\begin{enumerate}
+  \item službu zastavit;
+  \item smazat soubory ve složce fronty, zmizí tím všechny čekající úlohy;
+  \item službu znovu spustit a vytisknout dokument znovu.
+\end{enumerate}}
+
+\otazka{Tiskárna netiskne. Jak rychle zjistíš, na které straně je chyba?}{Vytiskni \pojem{zkušební stránku přímo z tiskárny}, bez počítače. Tím se problém rozdělí na dvě poloviny \dopl:
+\begin{itemize}
+  \item \pojem{Nevyjede}: chyba je v tiskárně. Zkontroluj papír, barvu, zaseknutý list a hlášení na displeji.
+  \item \pojem{Vyjede}: tiskárna je v pořádku a hledáš mezi ní a programem. Zkontroluj kabel nebo síť, potom zda je vybraná správná tiskárna a není offline, pak frontu a nakonec ovladač.
+\end{itemize}
+U síťové tiskárny zkus tisknout i z jiného počítače. Když nejde nikomu, je chyba v síti nebo v tiskárně, ne v tvém počítači.}
+
+\otazka{Proč je síťová tiskárna bezpečnostní riziko?}{Protože je to \pojem{malý počítač v síti}, přes který procházejí důvěrné dokumenty, a málokdo se o něj stará \zdroj{W693}{}:
+\begin{itemize}
+  \item výchozí heslo správce si kdokoli najde na internetu. Hned po instalaci se mění;
+  \item úlohy mohou zůstat uložené na vnitřním disku. Před vyřazením nebo reklamací se musí smazat;
+  \item nešifrovaná data lze cestou po síti odposlechnout;
+  \item neaktualizovaný firmware má známé chyby jako každý jiný software.
+\end{itemize}
+Nejčastější únik je ale úplně obyčejný: vytištěný papír leží na tiskárně a vezme si ho někdo jiný \dopl. Ve firmách proto úloha čeká, až se člověk u tiskárny \pojem{přihlásí kartou nebo PINem} \zdroj{W693}{}.}
+
+\otazka{Kancelář tiskne 5000 stran měsíčně na levné domácí tiskárně. Co se stane?}{Tiskárna se \pojem{brzy opotřebuje}, protože překračuje dvě různé meze \zdroj{L30}{5}:
+\begin{itemize}
+  \item \pojem{zatížitelnost} je nejvyšší počet stran za měsíc, u levné domácí třeba 1500. Nad ní roste poruchovost;
+  \item \pojem{životnost} je počet stran za celou dobu, u průměrné domácí asi 30\,000. Kancelář ji vyčerpá za 30\,000 / 5000 = \textbf{6~měsíců}.
+\end{itemize}
+Servis počet stran přečte z počítadla v tiskárně a reklamaci může zamítnout. Kancelářská tiskárna je dražší, ale opotřebované díly se u ní dají vyměnit.}
+
+\otazka{V laserové tiskárně se zasekl papír. Jak ho vyndáš a proč zrovna takhle?}{\begin{enumerate}
+  \item \pojem{Vypni ji a chvíli počkej.} Fixační válce mají asi 200~°C \zdroj{L30}{36}.
+  \item Vyndej toner s válcem a \pojem{polož ho do stínu}. Válec je citlivý na světlo a jasné světlo by ho poškodilo.
+  \item Papír táhni pomalu oběma rukama \pojem{ve směru, kterým normálně jede}. Opačně by se mohl utrhnout nebo poškodit podávání.
+  \item Zkontroluj, že uvnitř nezůstal útržek. Zasekl by se o něj i další list \dopl.
+\end{enumerate}
+Když se papír zasekává pořád, bývá vlhký, zkroucený nebo ho je v zásobníku moc. Nebo jsou ohlazené podávací válečky a papír jim prokluzuje.}
+
+\section{Od tvaru k pohybu nástroje}\label{sec:07-dopl4}
+
+\otazka{Zákazník pošle logo jako fotku JPG. Proč ho vyřezávací plotter nevyřízne?}{Protože nůž potřebuje \pojem{čáru, po které má jet}, a fotka jsou jen barevné pixely. Že některé z nich dohromady tvoří okraj písmene, v souboru zapsané není.
+
+Pomůže \pojem{vektorizace}: program najde hranice mezi barvami a proloží jimi křivky. U loga se dvěma barvami to jde dobře. U fotky se barvy mění plynule, žádná jasná hranice tam není, a proto ji vyřezat nejde. Nejlepší je požádat o původní vektorový soubor, například SVG nebo PDF z grafického programu \dopl.}
+
+\otazka{Proč se mezi lidmi sdílí 3D model, a ne hotový G-code?}{Protože G-code nepopisuje tvar, ale \pojem{pohyby jedné konkrétní tiskárny}. Slicer do něj započítal velikost podložky, trysku, teploty i materiál. Na jiné tiskárně by hlava mohla narazit do kraje nebo by plast netekl správně. Model si každý rozřeže pro tu svou \dopl.
+
+Stejně pracuje plotter, také dostává jen seznam pohybů \dopl:
+\begin{itemize}
+  \item \pojem{plotter} (jazyk HP-GL): \texttt{PU} zvedni pero, \texttt{PD} polož pero, a k tomu souřadnice;
+  \item \pojem{3D tiskárna} (G-code): \texttt{G1 X50 Y20 E3} znamená jeď na bod [50; 20] a cestou vytlačuj plast \zdroj{W151}{}.
+\end{itemize}
+Liší se hlavně údajem \texttt{E}. Pero stačí položit, ale plast se musí dávkovat podle délky dráhy, jinak by ho bylo někde moc a jinde málo.}
+
+\section{Aby se 3D tisk povedl}\label{sec:07-dopl5}
+
+\otazka{Proč písmena Y a H vytiskneš nastojato bez podpěr, ale T ne?}{Protože nová vrstva nemusí ležet na předchozí celá, \pojem{stačí jí částečná opora} \zdroj{W694}{}:
+\begin{itemize}
+  \item \pojem{Y, šikmá stěna}: každá vrstva přečnívá jen o kousek. Přibližně do sklonu 45° má pod sebou dost plastu a nespadne.
+  \item \pojem{H, most}: příčka má oporu na obou koncích. Plast se mezi nimi natáhne jako struna a ztuhne, než se stihne prohnout. Funguje to jen na krátkou vzdálenost.
+  \item \pojem{T, vodorovné rameno}: má oporu jen na jedné straně a jeho konec by se tiskl do vzduchu. Potřebuje podpěru.
+\end{itemize}
+Povrch nad podpěrami je vždy horší a odlamování zabere čas. Proto se vyplatí model otočit nebo rozdělit na dva díly a slepit \zdroj{W694}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,d/.style={fill=akcent!25,draw=akcent}]
+  \foreach \x in {0,5,10} {\draw[thick] (\x-0.3,0) -- (\x+3.1,0);}
+  % Y
+  \draw[d] (1.2,0) -- (1.2,0.9) -- (0.1,2.0) -- (0.65,2.0) -- (1.4,1.25) -- (2.15,2.0) -- (2.7,2.0) -- (1.6,0.9) -- (1.6,0) -- cycle;
+  \node[below,align=center] at (1.4,-0.1) {Y: sklon 45°\\bez podpěr};
+  % H
+  \draw[d] (5.3,0) -- (5.3,2.0) -- (5.7,2.0) -- (5.7,1.25) -- (7.1,1.25) -- (7.1,2.0) -- (7.5,2.0) -- (7.5,0) -- (7.1,0) -- (7.1,0.85) -- (5.7,0.85) -- (5.7,0) -- cycle;
+  \node[below,align=center] at (6.4,-0.1) {H: krátký most\\bez podpěr};
+  % T
+  \foreach \x in {10.2,10.4,10.6,10.8,11.0,11.8,12.0,12.2,12.4,12.6} {\draw[black!55,dashed] (\x,0) -- (\x,1.6);}
+  \draw[d] (11.2,0) -- (11.2,1.6) -- (10.1,1.6) -- (10.1,2.0) -- (12.7,2.0) -- (12.7,1.6) -- (11.6,1.6) -- (11.6,0) -- cycle;
+  \node[below,align=center] at (11.4,-0.1) {T: volný konec\\podpěry nutné};
+\end{tikzpicture}
+\caption{Tři druhy převisů. Čárkovaně jsou podpěry, které se po tisku odlomí. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Vytištěný háček se pod zátěží zlomil. Jak ho vytisknout pevnější?}{Nejdřív ho \pojem{otoč}, aby síla netáhla vrstvy od sebe. V jedné vrstvě je plast souvislý, ale jednotlivé vrstvy se k sobě jen nataví, a tam výtisk z FDM praská nejsnáz \zdroj{W142}{}. Háček vytištěný naležato vydrží víc než nastojato.
+
+Potom přidej \pojem{stěny}. Při ohybu se nejvíc namáhá okraj, a proto pevnost zvyšují víc než hustší výplň \zdroj{W148}{}. Výplň hlavně podpírá horní vrstvy, obvykle na to stačí 10 až 15~\% \zdroj{W149}{}. Úplně plný model spotřebuje spoustu materiálu a času a pevnější je jen o málo.}
+
+\otazka{Proč je vytištěný válec hranatý, když byl v CADu kulatý?}{Protože ho \pojem{export do STL nahradil rovnými trojúhelníky} \zdroj{W144}{}. Když je jich málo, z kruhu je mnohoúhelník. Slicer ani tiskárna to nespraví, protože o původním oblouku už nevědí.
+
+Řešení je exportovat znovu a jemněji. Příliš jemná síť ale jen zvětší soubor. Jakmile je hrana menší, než co tiskárna dokáže nakreslit, rozdíl nebude vidět.
+
+STL také neříká, v jakých jednotkách čísla jsou. Model v palcích se proto může otevřít 25krát menší. Novější formát 3MF jednotky, barvy i materiály uloží \dopl.}
+
+\otazka{Výtisk z 3D tiskárny se nepovedl. Jak z vady poznáš příčinu?}{Každá vada ukazuje na jiný krok. \pojem{Nejčastěji zlobí první vrstva}, na které stojí všechno ostatní \zdroj{W150}{}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+\textbf{co vidíš} & \textbf{proč} & \textbf{co zkusit} \\
+\midrule
+první vrstva nedrží & mastná podložka nebo tryska moc vysoko & odmastit, tisknout blíž u podložky \\
+rohy se zvedají & plast se chladnutím smrští & teplejší podložka, zavřít tiskárnu před průvanem \\
+\enquote{špagety} ve vzduchu & model se uvolnil nebo chybí podpěra & zlepšit první vrstvu, přidat podpěry \\
+nitky mezi částmi & plast z trysky při přejezdu odkapává & nižší teplota, vysušit filament \\
+praskání a bublinky při tisku & vlhkost ve filamentu se vaří \zdroj{W695}{} & vysušit a skladovat uzavřený \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Kromě první vrstvy a vlhkosti je tabulka doplněná \dopl.}
+
+\otazka{Proč se výtisk z pryskyřice po tisku ještě myje a osvětluje?}{Protože z tiskárny vyjde \pojem{mokrý a jen částečně ztvrdlý} \zdroj{W142}{}.
+\begin{enumerate}
+  \item \pojem{Mytí} odstraní zbytky tekuté pryskyřice. Kdyby zůstaly, ztvrdly by a zalily jemné detaily.
+  \item \pojem{Dosvícení} UV světlem dokončí spojování materiálu a výtisk získá konečnou pevnost.
+\end{enumerate}
+Vrstvy se díky tomu chemicky spojí, takže díl je stejně pevný ve všech směrech. U FDM jsou jen natavené na sebe. Tekutá pryskyřice dráždí kůži, proto se s ní pracuje v rukavicích \dopl.}
+
+\otazka{Proč DLP vytiskne deset figurek za stejnou dobu jako jednu, a SLA ne?}{Protože DLP osvítí \pojem{celou vrstvu najednou}, ať je na ní cokoli \zdroj{L31}{6}. Doba tisku tak závisí jen na počtu vrstev, tedy na výšce. SLA a FDM vrstvu kreslí postupně, takže deset figurek trvá skoro desetkrát déle.
+
+Z toho plyne i praktická rada: na DLP se vyplatí zaplnit celou podložku. Vysoký úzký model se vytiskne rychleji položený, jen je potřeba myslet na pevnost a podpěry \dopl.}

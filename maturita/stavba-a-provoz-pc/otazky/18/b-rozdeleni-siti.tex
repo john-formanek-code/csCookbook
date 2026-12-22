@@ -1,0 +1,312 @@
+% Podotázka b: Rozdělení sítí
+\section{Rozdělení sítí}\label{sec:18-rozdeleni}
+
+\otazka{Podle jakých hledisek se sítě dělí?}{Jedna síť patří do všech dělení zároveň, pokaždé se na ni jen díváme z jiné strany:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}L@{}}
+\toprule
+\textbf{hledisko} & \textbf{druhy} \\
+\midrule
+rozsah \zdroj{P25}{19} & PAN, LAN, MAN, WAN, GAN \\
+topologie \zdrojo{W19}{ot.~18, s.~3--5} & sběrnice, kruh, hvězda, strom, mesh \\
+vztah počítačů \zdroj{P25}{40} & klient-server, peer-to-peer \\
+přenosové médium \zdrojo{VP4}{Dělení sítí} & kabelové (metalické, optické), bezdrátové (rádio, světlo) \\
+vlastník \zdrojo{VP4}{Dělení sítí} & vlastní síť, síť pronajatá od poskytovatele \\
+přístup k médiu \zdrojo{W19}{ot.~18, s.~5} & ALOHA, CSMA/CD, token (viz otázka~19) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůžou jednoduché otázky: jak je velká, jak je propojená, kdo v ní co dělá, čím vedou data, komu patří a kdo smí zrovna vysílat.}
+
+\otazka{Jak se sítě dělí podle rozsahu?}{Rozsah je \pojem{největší vzdálenost mezi body sítě} \zdrojo{VP4}{Dělení sítí}. Vyučující uvádí pět druhů \zdroj{P25}{19}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.34\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}L@{}}
+\toprule
+\textbf{zkratka} & \textbf{název} & \textbf{přibližný rozsah} & \textbf{příklad} \\
+\midrule
+PAN & Personal Area Network, osobní síť & několik metrů & Bluetooth \\
+LAN & Local Area Network, místní síť & budova, areál & Ethernet, Wi-Fi \\
+MAN & Metropolitan Area Network, městská síť & město & propojení úřadů \\
+WAN & Wide Area Network, síť velkého rozsahu & stát, kontinent & síť operátora \\
+GAN & Global Area Network, globální síť & celý svět & Internet \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Rozsahy a příklady: \zdrojo{W19}{ot.~18, s.~1--2}\zdroj{W21}{11--12}. Všechny zkratky končí na AN, tedy Area Network, mění se jen první slovo.}
+
+\obr[0.62\textwidth]{18/deleni-rozsah}{Dělení podle rozsahu od vyučujícího. Zleva doprava roste rozsah, svislá poloha zhruba odpovídá stáří: čím níž, tím mladší druh sítě.}{\zdroj{P25}{19}\zdrojo{VP4}{Dělení sítí}}
+
+\otazka{Co je PAN a čím je zvláštní?}{\pojem{Osobní síť v dosahu jednoho člověka}: telefon propojený s dalším zařízením, třeba s jiným telefonem nebo tiskárnou \zdrojo{VP4}{Dělení sítí}. Dnes to bývají hlavně sluchátka a hodinky přes Bluetooth \zdroj{W21}{11}.
+
+Zařízení jsou napájená z baterie. Proto je tu důležitější \pojem{malá spotřeba} než vysoká rychlost nebo dosah \zdrojo{VP4}{Dělení sítí}.}
+
+\otazka{Co je LAN a čím se vyznačuje?}{\pojem{Síť místního rozsahu}: byt, škola, firma.
+\begin{itemize}
+  \item malá vzdálenost, a proto vysoká rychlost a malé zpoždění;
+  \item obvykle jeden majitel, který si ji sám postaví a spravuje;
+  \item technologie Ethernet a Wi-Fi \zdroj{W21}{11}.
+\end{itemize}
+Kde přesně končí? „Není dogmaticky řečeno kdy je a kdy už není.“ \zdrojo{VP4}{Dělení sítí} Rozhoduje spíš to, že je celá pod jednou správou a data nejdou přes síť poskytovatele.}
+
+\otazka{Čím se liší MAN, WAN a GAN?}{\pojem{Rozsahem}: město, stát až kontinent, celý svět.
+\begin{itemize}
+  \item \pojem{MAN}: velikostí mezi LAN a WAN. Tvoří ji hlavně propojené sítě LAN \zdrojo{VP4}{Dělení sítí}, například úřady, školy a nemocnice jednoho města.
+  \item \pojem{WAN}: spojuje menší sítě mezi městy, státy a kontinenty \zdroj{W21}{12}.
+  \item \pojem{GAN}: je to vlastně WAN, jen se tím naznačuje, že je opravdu velká \zdrojo{VP4}{Dělení sítí}. Příkladem je Internet.
+\end{itemize}}
+
+\otazka{Proč si firma spojení mezi městy pronajímá?}{Protože \pojem{vlastní kabel mezi městy by byl drahý a těžko proveditelný} \dopl.
+
+Příklad z hodiny: elektrikář má firmu v Brodě a síť si tam postaví sám. Když otevře pobočku v Jihlavě, vlastní kabel mezi městy nepoloží, a tak si spojení \pojem{pronajme u poskytovatele} \zdrojo{VP4}{Dělení sítí}. Poskytovatel přenosovou cestu zřídí jednou a pronajímá ji mnoha zákazníkům.
+
+Vlastní rozsáhlé sítě mívají ministerstva nebo dráhy \zdrojo{VP4}{Dělení sítí}. Potřebují spojit mnoho míst po celé zemi a mít síť pod vlastní kontrolou.}
+
+\otazka{Jaký je rozdíl mezi LAN a WAN?}{Hlavní rozdíl je \pojem{vzdálenost a z ní plynoucí vlastnictví} \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{LAN} & \textbf{WAN} \\
+\midrule
+rozsah & budova, areál & město až kontinent \\
+kdo ji vlastní & majitel budovy nebo firmy & poskytovatel, firma si ji pronajímá \\
+zpoždění & malé & větší, data jdou daleko a přes víc routerů \\
+hlavní prvek & switch & router \\
+topologie & hvězda, strom & částečný mesh \zdroj{W21}{16} \\
+cena za provoz & jen elektřina a správa & pravidelný poplatek \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Seřaď sítě podle rozsahu a podle stáří.}{\begin{itemize}
+  \item \pojem{Rozsah} od nejmenší: PAN \(\rightarrow\) LAN \(\rightarrow\) MAN \(\rightarrow\) WAN \(\rightarrow\) GAN.
+  \item \pojem{Stáří} od nejmladší: PAN \(\rightarrow\) MAN \(\rightarrow\) LAN \(\rightarrow\) WAN \(\rightarrow\) GAN \zdrojo{VP4}{Dělení sítí}.
+\end{itemize}
+Prohodí se jen LAN a MAN. Logika: nejdřív bylo potřeba propojit pár drahých počítačů na dálku, místní sítě přišly až s levnějšími počítači v kancelářích, potom se začaly propojovat LAN ve městě a osobní sítě čekaly na mobilní zařízení \dopl.}
+
+\otazka{Co je topologie a jaký je rozdíl mezi fyzickou a logickou?}{Topologie je \pojem{uspořádání uzlů a spojů}. Nezáleží v ní na délce cest ani na rychlosti \zdroj{W21}{14}.
+\begin{itemize}
+  \item \pojem{Fyzická}: jak jsou uzly propojené, tedy kudy vedou kabely.
+  \item \pojem{Logická}: jak uzly spolu komunikují, tedy komu se data opravdu dostanou \zdroj{W21}{14}.
+\end{itemize}
+Fyzickou uvidíš v rozvaděči, logickou z kabelů nepoznáš, a proto se obě můžou lišit. Základní topologie jsou sběrnice, kruh a hvězda, složené strom a mesh \zdrojo{W19}{ot.~18, s.~3--5}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={circle,draw,fill=white,minimum size=4.2mm,inner sep=0pt},
+  s/.style={draw=akcent,thick,fill=akcent!15,minimum size=4.6mm,inner sep=0pt}]
+  % sběrnice
+  \begin{scope}
+    \draw[thick] (-1.7,0) -- (1.7,0); \draw[line width=2.5pt] (-1.7,-0.16) -- (-1.7,0.16) (1.7,-0.16) -- (1.7,0.16);
+    \foreach \x/\y in {-1.2/0.75,-0.1/0.75,1/0.75,-0.65/-0.75,0.5/-0.75} {\draw (\x,0) -- (\x,\y); \node[k] at (\x,\y) {};}
+    \node at (0,-1.55) {sběrnice (bus)};
+  \end{scope}
+  % kruh
+  \begin{scope}[xshift=5cm]
+    \draw[thick] (0,0) circle (0.95);
+    \foreach \u in {90,162,234,306,18} \node[k] at (\u:0.95) {};
+    \draw[-{Stealth[length=2mm]},akcent,thick] (0:0.55) arc (0:-270:0.55);
+    \node at (0,-1.55) {kruh (ring)};
+  \end{scope}
+  % hvězda
+  \begin{scope}[xshift=10cm]
+    \foreach \u in {90,162,234,306,18} {\draw (0,0) -- (\u:1); \node[k] at (\u:1) {};}
+    \node[s] at (0,0) {};
+    \node at (0,-1.55) {hvězda (star)};
+  \end{scope}
+  % strom
+  \begin{scope}[yshift=-3.6cm]
+    \foreach \x in {-1.15,0,1.15} {\draw (0,0.95) -- (\x,0.05); \foreach \d in {-0.32,0.32} {\draw (\x,0.05) -- (\x+\d,-0.8); \node[k] at (\x+\d,-0.8) {};} \node[s] at (\x,0.05) {};}
+    \node[s] at (0,0.95) {};
+    \node at (0,-1.55) {strom (tree)};
+  \end{scope}
+  % mesh částečný
+  \begin{scope}[xshift=5cm,yshift=-3.6cm]
+    \coordinate (A) at (90:1); \coordinate (B) at (162:1); \coordinate (C) at (234:1); \coordinate (D) at (306:1); \coordinate (E) at (18:1);
+    \draw (A) -- (B) -- (C) -- (D) -- (E) -- (A) (B) -- (D) (A) -- (D);
+    \foreach \n in {A,B,C,D,E} \node[k] at (\n) {};
+    \node at (0,-1.55) {částečný mesh};
+  \end{scope}
+  % mesh úplný
+  \begin{scope}[xshift=10cm,yshift=-3.6cm]
+    \coordinate (A) at (90:1); \coordinate (B) at (162:1); \coordinate (C) at (234:1); \coordinate (D) at (306:1); \coordinate (E) at (18:1);
+    \draw (A) -- (B) -- (C) -- (D) -- (E) -- (A) -- (C) -- (E) -- (B) -- (D) -- (A);
+    \foreach \n in {A,B,C,D,E} \node[k] at (\n) {};
+    \node at (0,-1.55) {úplný mesh (full mesh)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Kroužky jsou koncová zařízení (u meshe routery), modré čtverce switche, konce sběrnice terminátory. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak funguje sběrnicová topologie?}{\pojem{Všechna zařízení jsou na jednom společném kabelu} a signál od jednoho dojde ke všem. Každé si vezme jen to, co je pro něj \zdroj{W21}{14}. Používal ji starý Ethernet na koaxiálním kabelu \zdroj{P25}{32}.
+
+Na obou koncích kabelu musí být \pojem{terminátor}. Pohltí signál, aby se neodrazil zpátky a nerušil další vysílání \zdroj{W21}{14}. Proto přerušený kabel vyřadí celou síť, a ne jen její část: na místě přerušení terminátor chybí a signál se odráží.
+\begin{itemize}
+  \item \pojem{Výhody}: málo kabelu, žádný aktivní prvek, levná; vypnutý počítač ostatním nevadí.
+  \item \pojem{Nevýhody}: vysílá vždy jen jeden, porucha kabelu nebo terminátoru zastaví všechny, závada se těžko hledá \zdrojo{W19}{ot.~18, s.~3}\zdroj{L42}{}.
+\end{itemize}}
+
+\otazka{Jak funguje kruhová topologie?}{\pojem{Každý uzel je spojený se dvěma sousedy} a data obíhají jedním směrem. Uzel signál přijme, zesílí a pošle dál. Vysílat smí jen ten, kdo má \pojem{token}, tedy právo vysílat, které obíhá od uzlu k uzlu \zdrojo{W19}{ot.~18, s.~4}.
+\begin{itemize}
+  \item \pojem{Výhody}: žádné kolize, dá se spočítat nejdelší čekání.
+  \item \pojem{Nevýhody}: data jdou přes všechny uzly, výpadek jednoho přeruší celý kruh, nové zařízení se nedá připojit bez přerušení \zdroj{L8}{4}.
+\end{itemize}
+Síť FDDI měla proto dva kruhy, druhý jako zálohu \zdrojo{W20}{POS 2}.}
+
+\otazka{Jak funguje hvězdicová topologie?}{\pojem{Každé zařízení má vlastní kabel k centrálnímu prvku}, dříve k hubu, dnes ke switchi. Je to základ dnešních místních sítí \zdroj{W21}{15}.
+\begin{itemize}
+  \item \pojem{Výhody}: přerušený kabel vyřadí jen jednu stanici, závada se snadno najde, síť se snadno rozšíří, se switchem komunikuje víc dvojic současně.
+  \item \pojem{Nevýhody}: výpadek centrálního prvku zastaví celou síť, je potřeba víc kabelů a aktivní prvek \zdroj{L8}{3}\zdrojo{W19}{ot.~18, s.~4}.
+\end{itemize}}
+
+\otazka{Co je stromová topologie?}{\pojem{Několik hvězd spojených do úrovní}: na hlavní switch se připojí switche v patrech a na ně počítače \zdroj{L33}{2}. Podle zápisků z hodiny je dnes nejpoužívanější \zdrojo{VP4}{Dělení sítí}.
+\begin{itemize}
+  \item \pojem{Výhody}: snadno se rozšiřuje a spravuje, výpadek nižšího prvku neohrozí zbytek.
+  \item \pojem{Nevýhody}: selhání prvku odpojí všechno pod ním a mnoho switchů za sebou zvyšuje zpoždění \zdroj{L8}{3}\zdrojo{W20}{POS 1}.
+\end{itemize}
+Spojení mezi hlavními switchi a budovami se říká \pojem{páteř} sítě. Musí být nejrychlejší, protože se v ní sčítá provoz všech, a proto se dělá z optiky.}
+
+\otazka{Co je mesh a jaký je rozdíl mezi úplným a částečným?}{Topologie s \pojem{víc cestami mezi uzly}, takže síť obejde výpadek jinudy \zdroj{W21}{16}.
+\begin{itemize}
+  \item \pojem{Úplný} (full mesh): každý uzel je spojený s každým. Je nejodolnější, ale počet spojů roste velmi rychle: 5 uzlů potřebuje 10 spojů, 20 uzlů už 190 \dopl.
+  \item \pojem{Částečný}: víc cest mají jen některé uzly. Tak je propojený Internet \zdroj{L8}{6}.
+\end{itemize}
+Kromě kabelů to stojí i složitější řízení. Když vede k cíli víc cest, musí síť nějakou vybrat a zabránit tomu, aby data kroužila dokola \zdroj{L8}{6}.}
+
+\otazka{Porovnej základní topologie.}{Rozhoduje, \pojem{co se stane při poruše a kolik to stojí} \zdrojo{W19}{ot.~18, s.~3--5}\zdroj{L8}{3--6}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLll@{}}
+\toprule
+\textbf{topologie} & \textbf{přeruší se jeden kabel} & \textbf{nejslabší místo} & \textbf{kabelu} & \textbf{kolize} \\
+\midrule
+sběrnice & stojí celá síť & společný kabel & nejméně & ano \\
+kruh & stojí celá síť & každý uzel & málo & ne \\
+hvězda & stojí jedna stanice & centrální prvek & hodně & jen s hubem \\
+strom & odpadne jedna větev & hlavní switch & hodně & jen s hubem \\
+mesh & nic, najde se jiná cesta & žádné & nejvíc & ne \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{U kterých sítí se fyzická a logická topologie shoduje a u kterých ne?}{\pojem{Shoduje se u FDDI, neshoduje u sítí Token Bus a Token Ring.} Tyhle tři sítě se na to probíraly v hodině \zdrojo{VP4}{Dělení sítí}, řešení je podle \zdrojo{W19}{testy POS, s.~5} a \zdroj{W492}{}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LLL@{}}
+\toprule
+\textbf{síť} & \textbf{fyzicky} & \textbf{logicky} \\
+\midrule
+Ethernet na koaxiálním kabelu & sběrnice & sběrnice \\
+Ethernet s hubem & hvězda & sběrnice \\
+Ethernet se switchem & hvězda & dvoubodové spoje \zdroj{P25}{32} \\
+FDDI & kruh & kruh \\
+Token Ring & hvězda & kruh \\
+Token Bus & sběrnice & kruh \\
+\bottomrule
+\end{tabularx}
+\end{center}
+U sítě Token Bus visí počítače na sběrnici, ale právo vysílat si předávají v pevném pořadí dokola. U sítě Token Ring vedou kabely do společného prvku uprostřed a kruh vzniká až uvnitř něj. Některé učební texty ho uvádějí i fyzicky jako kruh \viz{sec:18-rozpory}.}
+
+\otazka{Proč je hub fyzicky hvězda, ale logicky sběrnice?}{Protože \pojem{záleží na tom, komu data dojdou}. Kabely vedou od hubu paprsčitě, takže zvenku je to hvězda. Hub ale každý signál rozešle na všechny ostatní porty \zdroj{P25}{32}. Slyší ho všichni, vysílat smí jen jeden a vznikají kolize, a to jsou vlastnosti sběrnice.
+
+Hub je vlastně sběrnice smrštěná do krabičky. Když ho vyměníš za switch, kabely zůstanou, ale logická topologie se změní na dvoubodové spoje: data dostane jen ten, komu patří.}
+
+\otazka{Jaké dva typy sítí rozlišujeme podle vztahu počítačů?}{\pojem{Klient-server a peer-to-peer} \zdroj{P25}{40}.
+\begin{itemize}
+  \item \pojem{Klient-server}: jeden nebo víc serverů poskytuje služby a klienti o ně žádají. Hodí se pro větší sítě, protože umožňuje \pojem{centrální správu}: účty a oprávnění jsou na jednom místě. Typicky servery s Windows a klienti připojení do domény.
+  \item \pojem{Peer-to-peer} (P2P), „rovný s rovným, já pán ty pán“ \zdroj{P25}{40}: každý počítač může být zároveň klientem i serverem. Hodí se pro menší sítě, do 10 až 30 počítačů. Typicky Windows v pracovní skupině (Workgroup). Oprávnění se nastavují na každé stanici, která něco sdílí.
+\end{itemize}
+Klient a server jsou tu role, ne druhy počítačů. V síti P2P je ten, kdo sdílí tiskárnu, zrovna server, a když si od souseda otevře soubor, je klient.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={draw,rounded corners=1.5pt,minimum height=5.5mm,minimum width=13mm,inner sep=2pt},
+  s/.style={draw=akcent,thick,fill=akcent!15,minimum height=6.5mm,minimum width=15mm,inner sep=2pt}]
+  \begin{scope}
+    \node[s] (S) at (0,1.4) {server};
+    \foreach \i/\x in {1/-2.4,2/-0.8,3/0.8,4/2.4} {\node[k] (K\i) at (\x,-0.5) {klient}; \draw[{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}] (K\i.north) -- (S);}
+    \node at (0,-1.35) {klient-server: vše přes server};
+  \end{scope}
+  \begin{scope}[xshift=7.8cm]
+    \node[k] (A) at (-1.4,1.3) {počítač}; \node[k] (B) at (1.4,1.3) {počítač}; \node[k] (C) at (-1.4,-0.4) {počítač}; \node[k] (D) at (1.4,-0.4) {počítač};
+    \foreach \u/\v in {A/B,A/C,A/D,B/C,B/D,C/D} \draw[{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}] (\u) -- (\v);
+    \node at (0,-1.35) {peer-to-peer: každý s každým};
+  \end{scope}
+\end{tikzpicture}
+\caption{Šipky ukazují, kdo s kým komunikuje, ne kabely. Ty můžou v obou případech tvořit hvězdu. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Porovnej klient-server a peer-to-peer.}{Rozdíl je v tom, \pojem{kde se síť spravuje} \zdroj{P25}{40}\zdroj{L42}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{klient-server} & \textbf{peer-to-peer} \\
+\midrule
+role & pevně dané & každý může být obojí \\
+správa & na jednom místě & na každém počítači zvlášť \\
+velikost & desítky až tisíce uživatelů & do 10 až 30 počítačů \\
+Windows & doména & pracovní skupina \\
+edice Home & do domény nejde připojit & stačí \zdroj{P25}{54} \\
+náklady & server, licence, správce & žádné navíc \\
+výpadek & serveru zasáhne všechny & jednoho počítače jen jeho data \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Proč se peer-to-peer nehodí pro velkou síť?}{Protože \pojem{práce se správou roste s počtem počítačů i uživatelů}. Na každé stanici, která něco sdílí, je nutné nastavit oprávnění pro ostatní \zdroj{P25}{40}.
+
+Příklad: pět počítačů a pět uživatelů znamená až 25 účtů, na každém počítači pět. U třiceti počítačů a třiceti uživatelů je to až 900 \dopl. V doméně má každý jeden účet na serveru a ten platí všude.}
+
+\otazka{Jak se sítě dělí podle přenosového média?}{\begin{itemize}
+  \item \pojem{Kabelové}:
+  \begin{itemize}
+    \item metalické: koaxiální kabel, kroucená dvojlinka (UTP nestíněná, STP stíněná);
+    \item optické: single-mode a multi-mode vlákno, skleněné nebo plastové.
+  \end{itemize}
+  \item \pojem{Bezdrátové}:
+  \begin{itemize}
+    \item rádiové: Wi-Fi, Bluetooth, mobilní sítě, družice;
+    \item světelné: laserové spoje, infračervené.
+  \end{itemize}
+\end{itemize}
+Dělení podle \zdrojo{VP4}{Dělení sítí}. Kabely a jejich značení jsou v otázce~21.}
+
+\otazka{Porovnej metalický kabel, optiku a bezdrát.}{Volba závisí na \pojem{vzdálenosti, rychlosti, rušení a ceně} \zdrojo{VP5}{odd.~1, 2}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth}LLL@{}}
+\toprule
+ & \textbf{kroucená dvojlinka} & \textbf{optické vlákno} & \textbf{rádio (Wi-Fi)} \\
+\midrule
+signál & elektrický & světelný & elektromagnetické vlny \\
+dosah & 100 m & stovky metrů až desítky km & desítky metrů v budově \dopl \\
+výhody & levná, snadná montáž, umí i napájet (PoE) & rychlá, neruší ji elektromagnetické pole & bez kabelů, pohyb po budově \\
+nevýhody & krátký dosah, rušení & drahé převodníky, křehká, složitější spojování & sdílené médium, rušení, kolísá rychlost \\
+použití & přípojky počítačů & páteř, spoje mezi budovami & mobilní zařízení \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jaký je rozdíl mezi rádiovým a světelným bezdrátovým spojem?}{\pojem{Rádio projde zdí, světlo potřebuje přímou viditelnost} \zdrojo{VP4}{Dělení sítí}.
+\begin{itemize}
+  \item \pojem{Rádio}: pokryje celé okolí a připojí víc zařízení, ale signál zachytí kdokoli v dosahu. Pasivní odposlech se nedá zjistit.
+  \item \pojem{Světlo}: úzký paprsek spojí jen dva body, asi na stovky metrů. Vadí mu mlha, slunce i pohyb konstrukce, zato se hůř odposlouchává a nepotřebuje licenci na kmitočet \zdrojo{VP5}{odd.~2.2.1}.
+\end{itemize}
+Světlo se hodí na spoj přes ulici, kde nejde kopat.}
+
+\otazka{Co je licencované pásmo a co generální licence?}{Rozdíl je v tom, \pojem{kdo smí na kmitočtu vysílat} \zdrojo{VP4}{Dělení sítí}:
+\begin{itemize}
+  \item \pojem{Licencované pásmo}: kmitočet je přidělený jednomu provozovateli, například mobilní síti. Nikdo jiný tam nesmí rušit, ale platí se za něj.
+  \item \pojem{Generální licence}: vysílat smí každý, kdo dodrží podmínky, hlavně výkon. Patří sem Wi-Fi a Bluetooth.
+\end{itemize}
+Proto domácí Wi-Fi ruší sousedé a mobilní síť ne \zdrojo{VP5}{odd.~2.1}.}
+
+\otazka{Jaký je rozdíl mezi družicemi GEO a LEO?}{Hlavně ve \pojem{výšce, a tedy ve zpoždění} \zdrojo{VP4}{Dělení sítí}.
+\begin{itemize}
+  \item \pojem{GEO}, geostacionární: obíhá tak vysoko, že stojí stále nad jedním místem. Stačí pevně namířená anténa, ale signál má dlouhou cestu, a tak je latence vysoká \zdrojo{VP5}{odd.~3.1}.
+  \item \pojem{LEO}, nízká oběžná dráha, například Starlink: latence je mnohem menší, ale družice se nad námi pohybují. Musí jich být hodně a anténa mezi nimi přepíná \zdrojo{VP5}{odd.~3.2}.
+\end{itemize}
+Přes GEO se dobře vysílá televize, ale hovor nebo hra kvůli zpoždění vázne.}

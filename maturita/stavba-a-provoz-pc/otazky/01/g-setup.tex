@@ -1,17 +1,31 @@
-% 1.7 Setup
+% Podotázka g: Setup
 \section{Setup}\label{sec:01-setup}
 
-\otazka{Co je Setup?}{„SETUP: v nejstarším počítačům se dodávaly speciální programy, které umožňovaly měnit jejich nastavení.“ Později se tzv.\ Setup stal součástí BIOSu \zdroj{P04}{36}. Je to konfigurační prostředí BIOSu nebo UEFI pro změnu nastavení hardware a firmware \zdrojo{VP}{odd.~01a}.}
+\otazka{Co je Setup a jak se do něj dostaneš?}{\pojem{Prostředí, kde se mění nastavení BIOSu nebo UEFI} \zdrojo{VP}{odd.~01a}. V nejstarších počítačích to byl samostatně dodávaný program, později se stal součástí BIOSu.
 
-\otazka{Jak se do Setupu dostaneš?}{Stiskem specifické klávesy při startu počítače (klávesa F2, Delete apod.) \zdroj{P04}{36}. Klávesa závisí na výrobci počítače nebo desky \zdrojo{VP}{odd.~01a}.}
+Vyvolá se \pojem{klávesou při startu počítače}, například F2 nebo Delete \zdroj{P04}{36}. Která to je, záleží na výrobci.}
 
-\otazka{Co se v Setupu nastavuje?}{Pořadí zařízení pro start (boot priority), ventilátory, přetaktování \zdroj{L2}{1}; frekvence FSB a násobič procesoru \zdroj{L1}{77}; profil pamětí XMP \zdroj{W8}{}; datum a čas, informace o procesoru a pamětech \zdroj{P04}{40}; Secure Boot a CSM; zapnutí a vypnutí integrovaných zařízení, hesla.}
+\otazka{Jaký je rozdíl mezi BIOSem, POSTem a Setupem?}{\begin{itemize}
+  \item \pojem{BIOS} je celý firmware \zdroj{P04}{26}.
+  \item \pojem{POST} je jeho diagnostická část, při startu proběhne sama \zdroj{P04}{34}.
+  \item \pojem{Setup} je jeho konfigurační část, vyvolá ji uživatel klávesou \zdroj{P04}{36}.
+\end{itemize}}
 
-\obr[0.55\textwidth]{01/setup-obrazovka}{Setup (Aptio): záložky Main, Advanced, Boot, Save \& Exit; vlevo datum, čas, paměť, procesor; vpravo dole klávesy, F3 Optimized Defaults = výchozí nastavení, F4 Save \& Exit = uložit.}{\zdroj{P04}{40}}
+\otazka{Co se v Setupu nastavuje?}{\begin{itemize}
+  \item \pojem{Start}: z čeho a v jakém pořadí se má počítač spouštět \zdroj{L2}{1}, Secure Boot a CSM.
+  \item \pojem{Výkon}: frekvence procesoru a pamětí, ventilátory \zdroj{L2}{1}.
+  \item \pojem{Zařízení a ochrana}: vypnutí integrovaných zařízení, hesla.
+  \item \pojem{Základní údaje}: datum a čas, informace o procesoru a pamětech \zdroj{P04}{40}.
+\end{itemize}
+Nastavení platí pro hardware ještě před startem, tedy pro všechny nainstalované systémy.}
 
-\otazka{Co je defaultní nastavení?}{Výchozí nastavení od výrobce. Ukládá se do nevolatilní BIOS paměti a dá se k němu pomocí specifického postupu vrátit \zdroj{P04}{36}.}
+\obr[0.55\textwidth]{01/setup-obrazovka}{Setup: záložky Main, Advanced, Boot, Save \& Exit; vlevo datum, čas, paměť, procesor; vpravo dole klávesy, F3 Optimized Defaults = výchozí nastavení, F4 Save \& Exit = uložit.}{\zdroj{P04}{40}}
 
-\otazka{Co je uživatelské nastavení a kde se ukládá?}{Nastavení, které změnil uživatel. Ukládalo se do volatilní paměti (kdysi zálohováno akumulátorem NiCd 3,6 V, později knoflíkovou lithiovou baterií 3 V), dnes také do pamětí typu EEPROM nebo flash \zdroj{P04}{37}. Zálohovaná SRAM: akumulátor udržuje obsah SRAM i po odpojení napájení; v PC se používá pro zápis parametrů BIOSu \zdroj{L1}{20}.}
+\otazka{Jaký je rozdíl mezi defaultním a uživatelským nastavením?}{\begin{itemize}
+  \item \pojem{Defaultní} (výchozí) je od výrobce. Je uložené v nevolatilní paměti BIOSu a dá se k němu vrátit \zdroj{P04}{36}.
+  \item \pojem{Uživatelské} je to, co změnil uživatel. Ukládalo se do volatilní paměti, kterou musí zálohovat baterie, dnes také do EEPROM nebo flash \zdroj{P04}{37}.
+\end{itemize}
+Oddělené jsou proto, aby vždy existovala záloha, se kterou počítač nastartuje. Uživatelské nastavení jde po chybné změně smazat, výchozí zůstane.}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.34\textwidth}\centering
@@ -20,11 +34,16 @@
   \begin{subfigure}[b]{0.38\textwidth}\centering
     \includegraphics[width=\linewidth]{01/setup-zalohovani-b}\caption{lithiová baterie}
   \end{subfigure}
-  \caption{(a) Stará deska: modrý válcový akumulátor připájený na desce. (b) Novější deska: knoflíková baterie v držáku. \textcolor{citace}{\zdroj{P04}{38}}}
+  \caption{(a) Stará deska: modrý válcový akumulátor připájený na desce. (b) Novější deska: knoflíková baterie v držáku. \textcolor{citace}{\zdroj{P04}{37--38}}}
 \end{figure}
 
-\otazka{Napájí baterie na desce BIOS?}{Ne. Firmware je v nevolatilní paměti a baterii nepotřebuje. Baterie zálohuje uživatelské nastavení a hodiny (datum a čas) \zdrojo{VP}{odd.~01a}.}
+\otazka{Co se stane, když se baterie na desce vybije?}{Ztratí se \pojem{uživatelské nastavení a čas}. Samotný BIOS zůstane v pořádku, protože je v nevolatilní paměti a baterii nepotřebuje. Počítač běží s výchozím nastavením \zdrojo{VP}{odd.~01a}.
 
-\otazka{Co se stane, když se baterie vybije?}{Ztratí se uživatelská nastavení a čas; firmware zůstane v pořádku a počítač běží s výchozím nastavením \zdrojo{VP}{odd.~01a}.}
+Typický příznak je špatný čas po každém odpojení ze zásuvky. Dokud je zdroj zapojený, hodiny drží jeho pomocné napětí. Řešením je baterii vyměnit \dopl.}
 
-\otazka{Jak vrátíš výchozí nastavení?}{V Setupu volbou pro výchozí hodnoty (na obrázku F3 Optimized Defaults) \zdroj{P04}{40}; propojkou CMOS jumper na desce \zdroj{L2}{1}; vyjmutím baterie na několik minut. Jumper nebo baterie se použijí, když se do Setupu nedá dostat (zapomenuté heslo, špatné přetaktování).}
+\otazka{Jak vrátíš výchozí nastavení?}{\begin{itemize}
+  \item \pojem{V Setupu} volbou výchozích hodnot \zdroj{P04}{40}.
+  \item \pojem{Propojkou} na desce (CMOS jumper) \zdroj{L2}{1}.
+  \item \pojem{Vyjmutím baterie} na několik minut.
+\end{itemize}
+Druhá a třetí možnost jsou pro případ, kdy se do Setupu nedá dostat, třeba kvůli zapomenutému heslu nebo špatnému přetaktování. Počítač se předtím musí odpojit ze zásuvky, jinak nastavení udrží pomocné napětí ze zdroje. Když je nastavení uložené i ve flash, vyjmutí baterie stačit nemusí \dopl.}

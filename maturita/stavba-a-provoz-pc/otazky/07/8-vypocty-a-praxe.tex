@@ -1,0 +1,56 @@
+% Výpočty a praktické úlohy k otázce 7
+\section{Výpočty a praktické úlohy}\label{sec:07-vypocty}
+
+\otazka{Kolik paměti zabere jedna strana A4 při 600 DPI?}{Černobíle asi \pojem{4,35 MB}, barevně asi 17,4 MB. Proto laserová tiskárna, která musí mít v paměti celou stránku \zdroj{P20}{48}, potřebuje paměti dost. A4 má 210 × 297 mm a palec 25,4 mm \dopl.
+\begin{enumerate}
+  \item Bodů na šířku: 210 / 25,4 · 600 = 4961.
+  \item Bodů na výšku: 297 / 25,4 · 600 = 7016.
+  \item Celkem: 4961 · 7016 ≈ 34,8 milionu bodů.
+  \item Černobíle stačí 1 bit na bod: 34,8 / 8 ≈ 4,35 MB.
+  \item CMYK má čtyři takové vrstvy: 4 · 4,35 ≈ 17,4 MB.
+\end{enumerate}
+Při 1200 DPI je bodů čtyřikrát tolik, protože se zdvojnásobí šířka i výška.}
+
+\otazka{Kolik stojí jedna strana, když toner za 1800 Kč vydrží 3000 stran?}{Barva na stranu stojí 1800 / 3000 = \pojem{0,60 Kč}. Platí to pro pokrytí 5~\%, tedy běžný text \zdroj{P20}{12}.
+
+Obrázek s pokrytím 20~\% spotřebuje barvy čtyřikrát víc. Toner pak vydrží jen 3000 / 4 = 750 stran a strana stojí 1800 / 750 = \textbf{2,40 Kč}. Papír a údržba se připočítávají zvlášť. Ceny jsou jen příklad \dopl.}
+
+\otazka{Od kolika stran se vyplatí dražší laserová tiskárna?}{V tomto příkladu asi od \pojem{1667 stran} \dopl. Inkoustová stojí 1500 Kč a strana 2,50 Kč, laserová stojí 4500 Kč a strana 0,70 Kč.
+\begin{enumerate}
+  \item Rozdíl v ceně tiskáren: 4500 − 1500 = 3000 Kč.
+  \item Úspora na jedné straně: 2,50 − 0,70 = 1,80 Kč.
+  \item Bod zvratu: 3000 / 1,80 ≈ 1667 stran.
+\end{enumerate}
+Kdo tiskne sto stran měsíčně, má rozdíl zpátky asi za rok a půl. Kdo tiskne deset, čekal by skoro čtrnáct let.}
+
+\otazka{Vyber tiskárnu pro domácnost, účtárnu, fotografa, pokladnu a sklad s průpisy.}{Rozhoduje, co a jak často se tiskne. Vlastnosti jsou podle \zdroj{P20}{27, 38, 43, 47}, výběr je doplněný \dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{kdo} & \textbf{tiskárna} & \textbf{důvod} \\
+\midrule
+domácnost & inkoustová, multifunkční & levná, umí barvu i fotky \\
+účtárna & laserová síťová & rychlá, levná strana, ostrý text \\
+fotograf & sublimační nebo inkoustová s více barvami & plynulé odstíny \\
+pokladna & tepelná & malá, tichá, mění se jen papír \\
+sklad s průpisy & jehličková & úder propíše text i na kopie \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Když domácnost tiskne jen párkrát za rok, je lepší laserová, protože toner nevyschne.}
+
+\otazka{Co poznáš z vad na výtisku z laserové tiskárny?}{\pojem{Který krok selhal.} Tabulka je odvozená z postupu tisku \dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LL@{}}
+\toprule
+\textbf{vada} & \textbf{pravděpodobná příčina} \\
+\midrule
+celá stránka je bledá & vyvolání: dochází toner \\
+toner jde setřít prstem & fixace: válce dost nehřejí \\
+skvrna se opakuje ve stejné vzdálenosti & poškozený válec, vzdálenost odpovídá jeho obvodu \\
+slabý otisk předchozí stránky & čištění: na válci zůstal toner nebo náboj \\
+celá stránka je černá & nabití: válec nemá náboj, toner se chytí všude \\
+barvy mají posunuté okraje & přenos: vrstvy se nesešly přesně na sobě \\
+\bottomrule
+\end{tabularx}
+\end{center}}

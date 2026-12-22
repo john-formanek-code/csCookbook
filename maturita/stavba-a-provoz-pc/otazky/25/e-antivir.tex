@@ -1,0 +1,50 @@
+% Podotázka e: Antivir
+\section{Antivir}\label{sec:25-antivir}
+
+\otazka{Co je antivir a co hledá?}{Program, který hledá, blokuje a odstraňuje \pojem{malware}. To je společný název pro škodlivý software, virus je jen jeden z druhů \zdrojo{W19}{ot.~16, s.~2--4}:
+\begin{itemize}
+  \item \pojem{virus} se vkládá do jiného souboru a šíří se, když ho někdo spustí;
+  \item \pojem{červ} je samostatný program a šíří se po síti sám;
+  \item \pojem{trojský kůň} se vydává za užitečný program a uživatel si ho nainstaluje sám;
+  \item \pojem{ransomware} zašifruje data a chce výkupné \zdroj{L41}{}.
+\end{itemize}
+Pro síť je nejhorší červ, protože nepotřebuje uživatele. Brání se mu firewall, aktualizace a segmentace \dopl. Další druhy viz otázka~16.}
+
+\otazka{Jaké tři metody antivir používá podle školního testu?}{\begin{enumerate}
+  \item „Porovnávání souborů s databází známých signatur virů.“
+  \item „Heuristická analýza podezřelého chování programů.“
+  \item „Kontrola integrity souborů a změn v systému.“ \zdrojo{P27}{úloha 31}
+\end{enumerate}
+Pomůcka: \pojem{jak vypadá, co dělá, co se změnilo}. Chybné možnosti v testu jsou testování výkonu, defragmentace a zálohování. Ty s hledáním virů nesouvisejí.}
+
+\otazka{Jak funguje detekce podle signatur?}{Antivir hledá v souboru \pojem{signaturu}, charakteristickou část kódu, podle které se virus pozná, něco jako otisk prstu.
+
+Je rychlá, přesná a dokáže virus pojmenovat. Najde ale jen \pojem{známý virus}. Nový v databázi není, dokud ho výrobce nezíská a nerozešle aktualizaci. Proto se databáze musí stále aktualizovat. Slabinu využívají i viry, které při šíření mění vlastní kód, takže nemají stálý vzorek \zdrojo{W19}{ot.~16, s.~3}.}
+
+\otazka{Co je heuristická analýza a sandbox?}{Posouzení programu \pojem{podle chování}, bez znalosti konkrétního viru. Podezřelé je třeba to, že se program kopíruje, přepisuje soubory nebo se skrývá \zdrojo{W19}{ot.~16, s.~5}.
+
+Antivir může neznámý program nejdřív spustit v odděleném prostředí, takzvaném \pojem{sandboxu}. Je to malý virtuální stroj, ve kterém sleduje, co by program udělal, a skutečný systém neohrozí \zdrojo{W19}{ot.~16, s.~5}.
+
+Výhoda: najde i nový virus. Nevýhoda: je pomalejší a častěji označí neškodný program. Malware navíc může chvíli počkat a škodit až po kontrole \dopl.}
+
+\otazka{Jak funguje kontrola integrity a co neumí?}{Antivir si z čistého souboru spočítá \pojem{otisk} (hash) a uloží ho. Později otisk spočítá znovu. Když se liší, soubor někdo změnil.
+
+Hodí se pro systémové soubory, které se samy měnit nemají. U dokumentů smysl nemá, ty se mění pořád. Pozná také jen, \pojem{že změna nastala}, ne kdo ji udělal: stejně zareaguje na virus i na aktualizaci Windows \dopl.}
+
+\otazka{Jaký je rozdíl mezi rezidentní ochranou a kontrolou na vyžádání?}{\pojem{Rezidentní} běží stále \zdrojo{VP3}{závěr, antivir} a prověří každý soubor při stažení, otevření nebo spuštění. \pojem{Na vyžádání} se spouští ručně nebo podle plánu a projde celý disk \zdrojo{W601}{odd.~3.4.1}.
+
+Potřebné jsou obě. Rezidentní zastaví virus dřív, než se spustí. Úplná kontrola najde soubor, který na disku ležel už dřív, kdy ho databáze ještě neznala \dopl.
+
+Rezidentní antivir má být v počítači \pojem{jen jeden}, dva by se navzájem rušily \zdrojo{W20}{OS 7}. Oba totiž chtějí zachytit každý otevíraný soubor.}
+
+\otazka{Co je karanténa a proč se soubor rovnou nesmaže?}{\pojem{Izolované úložiště}, odkud soubor nejde spustit. Čeká tam na další rozhodnutí \zdrojo{W601}{odd.~3.4.1}.
+
+Důvodem je možný \pojem{falešný poplach}: antivir označí za virus neškodný soubor, třeba i takový, který potřebuje systém. Z karantény ho jde obnovit, smazaný ne. Smazat se má, až když je jisté, že soubor není potřeba \dopl.}
+
+\otazka{Kde všude může antivir běžet?}{Nejen na počítači, \pojem{také na bráně}: na poštovním serveru, proxy nebo firewallu. Vyučující uvádí antivirovou kontrolu jako jednu z funkcí Internet Gateway \zdroj{P25}{33}. Virus se tak zastaví dřív, než dorazí k uživateli.
+
+Do šifrovaného provozu ale brána nevidí a virus přinesený na flash disku přes ni vůbec nejde. Proto se doporučuje mít oba \zdrojo{W601}{odd.~3.4.1}.}
+
+\otazka{Proč antivir sám nestačí?}{Žádný \pojem{nezachytí všechno} \zdroj{W436}{}. Nový malware ještě není v databázi a uživatel může varování odkliknout.
+
+Zbytek musí zajistit ostatní vrstvy: aktualizace, práce bez práv správce, firewall, opatrnost a hlavně \pojem{záloha}. Ta jediná vrátí data i po ransomwaru, pokud není k počítači trvale připojená \dopl. O zálohování viz otázka~12.}

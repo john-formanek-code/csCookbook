@@ -1,0 +1,52 @@
+% Podotázka c: Statické a dynamické směrování
+\section{Statické a dynamické směrování}\label{sec:24-staticke}
+
+\otazka{Co je statické směrování?}{Cesty do směrovací tabulky \pojem{vkládá ručně správce} \zdrojo{W19}{ot.~24, s.~1}, \zdroj{W21}{147}. Směrovač pak posílá pakety podle pevně dané tabulky a s nikým se o cestách nedomlouvá.}
+
+\otazka{Jaké má statické směrování výhody a nevýhody?}{\pojem{Výhody}:
+\begin{itemize}
+  \item jednoduché, směrovač nic nepočítá a linky nezatěžují žádné zprávy navíc;
+  \item předvídatelné a bezpečné, provoz jde vždy určeným směrem \zdroj{L34}{173} a nikdo nemůže podvrhnout falešnou cestu.
+\end{itemize}
+\pojem{Nevýhody}:
+\begin{itemize}
+  \item na výpadek samo nereaguje. Vzdálenější směrovač o něm ani neví a posílá pakety dál do ztracena, dokud cestu někdo neopraví;
+  \item ve větší síti je to mnoho záznamů na mnoha směrovačích a i drobná změna dá velkou práci \zdrojo{W19}{ot.~24, s.~1}.
+\end{itemize}}
+
+\otazka{Co je dynamické směrování?}{Směrovací tabulku plní a aktualizuje \pojem{směrovací protokol}. Směrovač na začátku zná jen svoje připojené sítě a ze zpráv od ostatních si postupně vytvoří představu o celé síti \zdrojo{W19}{ot.~24, s.~1}.}
+
+\otazka{Jaké má dynamické směrování výhody a nevýhody?}{\pojem{Výhody}:
+\begin{itemize}
+  \item po výpadku nebo přidání sítě se tabulky samy opraví;
+  \item z více cest samo vybere nejlepší;
+  \item při růstu sítě nepřibývá tolik ruční práce.
+\end{itemize}
+\pojem{Nevýhody}:
+\begin{itemize}
+  \item zatěžuje procesor a paměť směrovače a posílá po linkách zprávy navíc;
+  \item chvíli trvá, než se všechny směrovače o změně dozvědí;
+  \item směrovače si navzájem věří, takže útočník může poslat falešnou cestu, pokud si neověřují, s kým mluví \zdroj{L34}{174}.
+\end{itemize}}
+
+\otazka{Kdy zvolíš statické směrování a kdy dynamické?}{Rozhoduje, \pojem{jestli je z čeho vybírat}:
+\begin{itemize}
+  \item \pojem{Statické}: malá síť \zdrojo{W19}{ot.~24, s.~1} nebo místo, odkud vede jediná cesta. Třeba domácnost nebo pobočka připojená jednou linkou. Protokol by tu nic nezlepšil, náhradní cesta neexistuje.
+  \item \pojem{Dynamické}: větší síť, kde vede k cíli víc cest nebo se často mění \zdrojo{W19}{ot.~24, s.~1}.
+\end{itemize}
+V praxi se obojí kombinuje \zdroj{W21}{147}. Uvnitř firmy běží směrovací protokol a do internetu vede jedna statická výchozí cesta \dopl.}
+
+\otazka{Co musíš zadat, když zapisuješ statickou cestu?}{Tři údaje: \pojem{cílovou síť, její masku a další skok}, tedy adresu sousedního směrovače. Cesta do sítě 192.168.3.0/24 přes souseda 10.0.12.2:
+\begin{itemize}
+  \item směrovač Cisco: \texttt{ip route 192.168.3.0 255.255.255.0 10.0.12.2} \zdroj{L34}{173};
+  \item Linux: \texttt{ip route add 192.168.3.0/24 via 10.0.12.2} \zdroj{W595}{}.
+\end{itemize}
+Výchozí cesta se zapisuje stejně, jen místo sítě a masky jsou samé nuly, v Linuxu slovo default:
+\begin{itemize}
+  \item směrovač Cisco: \texttt{ip route 0.0.0.0 0.0.0.0 10.0.12.2};
+  \item Linux: \texttt{ip route add default via 192.168.218.1} \zdroj{P25}{77}, starším způsobem \texttt{route add default gw 192.168.218.1} \zdroj{P25}{71}.
+\end{itemize}}
+
+\otazka{Proč musí být statické cesty nastavené oběma směry?}{Protože \pojem{odpověď je samostatný paket} s prohozenými adresami a cestu si hledá znovu od začátku. Když vzdálený směrovač naši síť nezná, žádost dorazí, ale odpověď zahodí.
+
+Navenek to vypadá, jako by nefungovala cesta tam. Při hledání závady se proto vždy zkontroluje i tabulka na druhé straně. Ze stejného důvodu může jít odpověď i úplně jinou cestou než žádost, každý směrovač hledí jen na cílovou adresu \zdrojo{W19}{ot.~24, s.~1}, \dopl.}

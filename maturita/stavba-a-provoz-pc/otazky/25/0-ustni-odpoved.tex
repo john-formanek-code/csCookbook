@@ -1,0 +1,99 @@
+% Ústní odpověď na celou otázku 25. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:25-ustni}
+
+\subsection*{Útoky na počítačové sítě a obrana proti nim}
+
+Bezpečnost sítě znamená tři věci. K datům se dostane jen ten, kdo smí, to je \pojem{důvěrnost}. Data cestou nikdo nezmění, to je \pojem{integrita}. A služba funguje, když ji potřebuju, to je \pojem{dostupnost}. Každý útok míří aspoň na jednu z nich. Útočník chce většinou buď získat data, nebo vyřadit službu z provozu.
+
+Útok obvykle začíná průzkumem, typicky \pojem{skenováním portů}. Port je číslo, pod kterým na počítači naslouchá jedna služba, například web na portu 443. Útočník zkouší porty jeden po druhém a hledá otevřený. Obranou je vypnout služby, které nepotřebuju, a ostatní porty zavřít firewallem.
+
+\pojem{Sniffing} neboli odposlech znamená, že někdo zachytává cizí data cestou sítí. Když nejsou šifrovaná, rovnou si v nich přečte třeba heslo. Dobrý příklad je protokol \pojem{Telnet} pro vzdálenou správu zařízení, který posílá i přihlašovací údaje jako obyčejný text. Proto ho nahradil protokol \pojem{SSH}, který šifruje celou komunikaci.
+
+Obranou proti odposlechu je tedy \pojem{šifrování}. Na webu ho zajišťuje protokol \pojem{TLS}, poznám ho podle adresy začínající https. Zároveň ověří, že mluvím se správným serverem, a to podle \pojem{certifikátu}. To je elektronicky podepsané potvrzení, komu patří šifrovací klíč serveru.
+
+Když se potřebuju bezpečně dostat z domova do firemní sítě, použiju \pojem{VPN}, virtuální privátní síť. Vytvoří přes internet šifrovaný tunel, takže počítač pracuje, jako kdyby stál přímo ve firmě.
+
+Další skupina útoků je \pojem{spoofing}, tedy podvržení identity. V místní síti je typický \pojem{ARP spoofing}. Protokol ARP zjišťuje, jaká adresa MAC patří k dané IP adrese, a odpovědi nijak neověřuje. Útočník proto tvrdí, že adresa výchozí brány patří jemu. Počítač mu uvěří a data do internetu posílá přes něj.
+
+Útočníkovi, který takhle sedí uprostřed mezi dvěma stranami, se říká \pojem{man in the middle}. Může komunikaci číst i měnit. Brání se tomu šifrováním s ověřením druhé strany a na přepínači kontrolou zpráv ARP.
+
+Podobně funguje \pojem{DNS spoofing}. DNS překládá jméno webu na IP adresu. Když útočník odpověď podvrhne, napíšu správnou adresu banky, ale otevře se jeho stránka. Upozorní mě na to certifikát, protože ten falešný web pro jméno banky nemá. Proto se varování prohlížeče nemá odklikávat.
+
+Útok na dostupnost se jmenuje \pojem{DoS}, denial of service, česky odepření služby. Útočník server zahltí, takže na skutečné uživatele nezbude kapacita. Když útočí tisíce počítačů najednou, je to \pojem{DDoS}. Bývají to napadené počítače ovládané na dálku, kterým se říká \pojem{botnet}.
+
+Konkrétní příklad je \pojem{SYN flood}. Spojení TCP se navazuje třemi zprávami: klient pošle SYN, server odpoví SYN-ACK a klient potvrdí ACK. Útočník posílá jen tu první. Server si pro každou drží rozpracované spojení, až mu dojde místo. Obranou je, že si server nic neukládá, dokud klient spojení nepotvrdí. Velké útoky se filtrují už u poskytovatele internetu.
+
+Útočník může jít i po \pojem{heslech}. Buď zkouší všechny kombinace, čemuž se říká brute force, nebo jen častá hesla ze slovníku. Pomáhá dlouhé heslo, jiné pro každou službu, zablokování po několika pokusech a druhý faktor, třeba potvrzení v mobilu.
+
+Často je ale jednodušší oklamat člověka. \pojem{Phishing} je podvodný e-mail nebo stránka, která se vydává třeba za banku a chce ze mě vylákat heslo. Prozradí se tím, že spěchá, vyhrožuje a odkaz vede na jinou adresu. Nečekanou přílohu neotevírám, ani když přišla od kolegy.
+
+Zvlášť se musí chránit \pojem{Wi-Fi}, protože její signál zachytí každý v dosahu. Starý WEP je prolomený, dnes se používá \pojem{WPA2} nebo novější \pojem{WPA3}, který lépe odolává hádání hesla.
+
+Síť se také vyplatí rozdělit na menší oddělené části, čemuž se říká \pojem{segmentace}. Dělá se to pomocí \pojem{VLAN}, tedy virtuálních sítí na jednom přepínači. Když pak útočník ovládne počítač v síti pro hosty, nedostane se hned k účetnictví.
+
+Přepínač umí pohlídat i to, kdo se do zásuvky připojí. \pojem{Port security} pustí na port jen povolené adresy MAC. Přísnější možnost je, že síť po každém zařízení chce přihlášení a teprve potom mu port otevře. K základům patří i zamčený rozvaděč a vypnuté nepoužívané zásuvky.
+
+\subsection*{Firewall}
+
+Hlavní ochranou na hranici sítě je \pojem{firewall}. Řídí provoz mezi sítěmi s různou důvěryhodností, nejčastěji mezi vnitřní sítí a internetem. U každého paketu projde seznam pravidel a podle nich ho buď pustí, nebo zahodí.
+
+Pravidlo říká, odkud a kam paket jde, jaký používá protokol a port a co se s ním má stát. Například: z internetu na náš webový server povol TCP port 443. Pravidla se procházejí \pojem{shora dolů} a platí první, které sedí. Když na začátek napíšu povol všechno, na další pravidla už nikdy nedojde. Proto patří konkrétní nahoru a obecná dolů.
+
+Na konci bývá \pojem{výchozí zákaz}: co není výslovně povolené, neprojde. Je to bezpečnější než opačný přístup. Když na něco zapomenu, nefunguje služba a hned na to přijdu, zatímco zapomenuté díry by si nikdo nevšiml. Takovému seznamu pravidel na směrovači se říká \pojem{ACL}, access control list.
+
+Firewally se liší tím, co všechno vidí. Nejjednodušší je \pojem{paketový filtr}. Posuzuje každý paket samostatně podle adres a portů. Je rychlý, ale nepozná, jestli paket patří k nějakému spojení.
+
+To umí \pojem{stavový firewall}, který si vede tabulku navázaných spojení. Když otevřu webovou stránku, zapíše si to a odpověď serveru pustí zpátky automaticky. Paket, o který si nikdo zevnitř neřekl, zahodí.
+
+\pojem{Aplikační firewall} rozumí i obsahu komunikace. Dokáže zakázat konkrétní web nebo typ přílohy, ale potřebuje vyšší výkon. Dnešní firewally nové generace všechny tyhle způsoby spojují.
+
+Podle umístění je firewall \pojem{síťový}, tedy samostatné zařízení nebo součást směrovače, a ten chrání celou síť. Nebo je \pojem{osobní}, to je program přímo v počítači, například ten ve Windows. Standardně blokuje příchozí spojení, pro která neexistuje výjimka, a odchozí pouští. Na rozdíl od síťového pozná, který program chce komunikovat, a chrání mě i před počítačem ze stejné sítě. Ideální je mít oba.
+
+Když má firma vlastní web, musí na něj pustit lidi z internetu. Server proto patří do \pojem{demilitarizované zóny}, DMZ. To je oddělená část mezi internetem a vnitřní sítí. Z internetu se dostanu jen do DMZ a z ní firewall nové spojení dovnitř nepustí. Když někdo web napadne, k počítačům zaměstnanců se hned nedostane.
+
+S firewallem se často plete \pojem{NAT}, překlad privátních adres na veřejnou. Vnitřní adresy sice skryje, ale vznikl kvůli šetření adresami, ne jako ochrana.
+
+\subsection*{Proxy server}
+
+\pojem{Proxy server} je prostředník mezi klientem a serverem. Můj prohlížeč nepošle požadavek rovnou na web, ale předá ho proxy. Ta otevře vlastní spojení k webu, stáhne odpověď a vrátí mi ji. Vznikají tedy \pojem{dvě samostatná spojení} a cílový server vidí jen adresu proxy.
+
+Pracuje na aplikační vrstvě, takže rozumí webovým adresám. Ve firmě nebo ve škole proto slouží k omezení přístupu a k \pojem{filtrování obsahu} a může kontrolovat stahované soubory antivirem. Má také \pojem{cache}, vyrovnávací paměť: co už jednou stáhla, podá dalšímu uživateli rovnou, a tím šetří linku.
+
+Tohle je \pojem{přímá} proxy, která zastupuje klienty. \pojem{Reverzní} proxy stojí na druhé straně a zastupuje servery. Návštěvník si myslí, že mluví přímo s webem, ale požadavek přijme proxy a předá ho některému z několika serverů. Tím je skryje a rozdělí mezi ně zátěž.
+
+Od NATu se liší tím, že NAT jen přepisuje adresy a porty v hlavičce, kdežto proxy požadavek opravdu přečte a pošle vlastní. Díky tomu může rozhodovat podle obsahu, ale je pomalejší a musí každému protokolu rozumět.
+
+\subsection*{IDS a IPS systém}
+
+Firewall pustí všechno, co mu pravidla dovolí. Když ale útok přijde na povolený port, třeba na web, obyčejný firewall ho nepozná. Od toho jsou systémy, které hledají známky útoku přímo v provozu.
+
+\pojem{IDS}, intrusion detection system, je systém pro odhalení průniku. Sleduje provoz, a když najde něco podezřelého, zapíše to a upozorní správce. \pojem{IPS}, intrusion prevention system, umí totéž, ale útok navíc sám zastaví, například zahodí paket nebo přeruší spojení.
+
+Z toho plyne zapojení. IDS stojí \pojem{mimo cestu}. Přepínač mu posílá kopii provozu, takže síť nezdržuje, ale útočný paket mezitím dorazí k cíli. IPS je \pojem{přímo v cestě}, všechno přes něj musí projít. Proto dokáže útok zastavit, ale když se porouchá nebo splete, pocítí to celá síť. Přirovnal bych to ke kameře a k hlídači u dveří.
+
+Útok se pozná dvěma hlavními způsoby. Buď podle \pojem{signatur}, tedy vzorků známých útoků. To je přesné, ale nový útok v databázi chybí. Nebo podle \pojem{anomálií}: systém se naučí, jak vypadá běžný provoz, a hlásí odchylky. Když třeba počítač z účtárny v noci odesílá desítky gigabajtů, je to podezřelé. Tak se dá zachytit i neznámý útok.
+
+Cenou jsou \pojem{falešné poplachy}, kdy systém označí za útok normální provoz. U IDS to stojí čas správce, u IPS to zablokuje skutečného uživatele. Proto se IPS nejdřív nechává jen hlásit a pravidla se ladí.
+
+\subsection*{Antivir}
+
+Poslední ochrana je přímo v počítači. \pojem{Antivir} chrání před \pojem{malwarem}, což je společný název pro škodlivý software. Patří sem \pojem{virus}, který se připojí k jinému souboru, \pojem{červ}, který se šíří po síti sám, \pojem{trojský kůň}, který se tváří jako užitečný program, nebo \pojem{ransomware}, který zašifruje data a chce výkupné.
+
+Používá tři metody. První je porovnávání souborů s databází \pojem{signatur}, což jsou charakteristické části kódu známých virů, něco jako otisky prstů. Je rychlá a spolehlivá, ale najde jen to, co už v databázi je. Proto se databáze musí stále aktualizovat.
+
+Druhá je \pojem{heuristická analýza}. Antivir sleduje podezřelé chování, například program, který začne hromadně přepisovat dokumenty. Neznámý program může nejdřív spustit v odděleném prostředí, takzvaném \pojem{sandboxu}, a podívat se, co dělá. Tak najde i nový virus, ale častěji se splete.
+
+Třetí je \pojem{kontrola integrity}. Antivir si uloží hash, tedy otisk důležitých souborů, a později zjišťuje, jestli se nezměnily.
+
+Soubory hlídá \pojem{rezidentní ochrana}, která běží pořád a prověří každý soubor při otevření nebo stažení. Kromě toho můžu spustit kontrolu celého disku. Podezřelý soubor antivir přesune do \pojem{karantény}, kde se nedá spustit, a když to byl omyl, můžu ho obnovit.
+
+Antivir ale nezachytí všechno. Bezpečnost proto stojí na \pojem{vrstvách}: firewall omezí, co se do sítě dostane, IPS hledá útoky v povoleném provozu a antivir chrání samotný počítač. K tomu patří aktualizace, zálohy a opatrný uživatel. Když jedna vrstva selže, zachytí útok další.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 až 13 minut. Když čas dochází, vynech SYN flood, port security, reverzní proxy a sandbox.\par
+\textbf{Zdroje k odpovědi.}
+Útoky a obrana: \zdroj{P25}{92, 138, 143, 152--153}, \zdrojo{P27}{úloha 5}, \zdroj{L8}{64--65, 77--80}, \zdroj{L19}{1}, \zdroj{L21}{1--2}, \zdrojo{W19}{ot.~25, s.~1--2}, \zdroj{W21}{170--174}, \zdroj{W602}{}, \zdroj{W614}{}, \zdroj{W615}{}.
+Firewall: \zdrojo{P27}{úloha 44}, \zdroj{L8}{75--77}, \zdrojo{W19}{ot.~25, s.~2--6}, \zdroj{W21}{177--179}, \zdroj{W599}{}, \zdroj{W608}{}.
+Proxy: \zdroj{P25}{33}, \zdroj{L8}{76}, \zdrojo{W19}{ot.~25, s.~5}, \zdroj{W603}{}.
+IDS a IPS: \zdroj{L8}{78--79}, \zdrojo{W19}{ot.~25, s.~4--5}, \zdroj{W21}{181}, \zdroj{W600}{}.
+Antivir: \zdrojo{P27}{úloha 31}, \zdrojo{W19}{ot.~16, s.~2--5}, \zdrojo{VP3}{závěr, antivir}, \zdroj{L41}{}, \zdroj{W601}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

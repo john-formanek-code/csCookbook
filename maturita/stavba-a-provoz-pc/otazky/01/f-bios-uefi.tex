@@ -1,17 +1,20 @@
-% 1.6 BIOS vs. (U)EFI
+% Podotázka f: BIOS vs. (U)EFI
 \section{BIOS vs.\ (U)EFI}\label{sec:01-bios}
 
-\otazka{Co je BIOS?}{„BIOS (zkratka z Basic Input-Output System) implementuje základní vstupně-výstupní funkce pro počítače IBM PC kompatibilní a představuje vlastně firmware pro osobní počítače.“ \zdroj{P04}{26}}
+\otazka{Co je BIOS a k čemu slouží?}{\pojem{Basic Input-Output System}, firmware osobního počítače \zdroj{P04}{26}. \pojem{Firmware} je program uložený přímo v zařízení, tady v čipu na základní desce.
 
-\otazka{K čemu se BIOS používá?}{Zejména při startu počítače pro inicializaci a následnou komunikaci připojených hardwarových zařízení, aby mohl být zaveden operační systém, kterému je pak předáno další řízení počítače. Starší OS (klony DOSu) využívaly BIOS pro většinu vstupně-výstupních operací (disk, disketa, klávesnice, monitor, tiskárna) \zdroj{P04}{27}.}
+Používá se hlavně \pojem{při startu}: připraví připojený hardware, aby mohl být zaveden operační systém, a tomu pak předá řízení počítače \zdroj{P04}{27}.}
 
-\otazka{Kde je BIOS uložen?}{Na základní desce v nevolatilní (stálé) paměti typu ROM (v minulosti EEPROM, dnes flash ROM) s možností aktualizace (update) \zdroj{P04}{30}.}
+\otazka{Kde je BIOS uložen a proč právě tam?}{\pojem{V nevolatilní paměti typu ROM} na základní desce, v minulosti EEPROM, dnes flash ROM. Obsah proto jde aktualizovat (update) \zdroj{P04}{30}.
 
-\otazka{Jaké jsou typy pamětí ROM?}{ROM: data uložena trvale, nevolatilní, jen ke čtení; ukládá je výrobce \zdroj{P07}{8}.
+Nevolatilní být musí: po zapnutí je RAM prázdná a disk se bez programu číst nedá. První instrukce proto musí ležet v paměti, která obsah udrží i bez napájení.}
+
+\otazka{Jaké jsou typy pamětí ROM?}{Liší se tím, \pojem{jak se zapisují a mažou}:
 \begin{itemize}
-  \item PROM: programována „přepalováním“ propojek elektrickým impulsem \zdroj{P07}{9}, jen jednou (OTP) \zdroj{L3}{1};
-  \item EPROM: programována elektricky, mazána UV světlem \zdroj{P07}{9};
-  \item EEPROM (Flash ROM): programována i mazána elektricky \zdroj{P07}{9}; flash je dělená v buňkách, nemusí se přepisovat celá \zdroj{L3}{1}.
+  \item \pojem{ROM}: data uloží výrobce, trvale a jen ke čtení \zdroj{P07}{8};
+  \item \pojem{PROM}: zapíše se elektrickým „přepalováním“ propojek, proto jen jednou;
+  \item \pojem{EPROM}: zapisuje se elektricky, maže UV světlem;
+  \item \pojem{EEPROM (Flash ROM)}: zapisuje i maže se elektricky \zdroj{P07}{9}, takže se čip nemusí vyndávat z desky.
 \end{itemize}}
 
 \begin{figure}[!htbp]\centering
@@ -24,39 +27,90 @@
   \begin{subfigure}[b]{0.28\textwidth}\centering
     \includegraphics[width=\linewidth]{01/bios-cip}\caption{čip BIOS \zdroj{P04}{39}}
   \end{subfigure}
-  \caption{(a, b) EPROM má okénko, kterým se UV světlem maže obsah. (c) Čip PhoenixBIOS v patici, na desce nápis Flash: BIOS lze aktualizovat.}
+  \caption{(a, b) EPROM má okénko, kterým se UV světlem maže obsah. (c) Čip BIOSu v patici, na desce nápis Flash: BIOS lze aktualizovat.}
 \end{figure}
 
-\otazka{Jak se měnila role BIOSu?}{Roku 1986 přišel 32bitový Intel 80386, OS za ním zaostaly; programy ovládaly hardware samy nebo přes DOS extendery a role BIOSu ustupovala \zdroj{P04}{28}. Nové úkoly přineslo ACPI (Advanced Configuration and Power Interface): detekce a konfigurace HW, řízení spotřeby, výměna zařízení za běhu, řízení teploty \zdroj{P04}{29}. V moderních OS nejsou služby BIOSu používány, nebo jen na start a detekci zařízení \zdroj{P04}{30}.}
+\otazka{Jak se měnila role BIOSu?}{Starší systémy, například DOS, přes něj dělaly většinu vstupů a výstupů: čtení z disku, klávesnici, výstup na monitor \zdroj{P04}{27}. Pokročilé programy pak začaly ovládat hardware samy a role BIOSu ustoupila \zdroj{P04}{28}.
 
-\otazka{Co je POST a beep kód?}{Power On Self Test (POST) je diagnostický program, který kontroluje hardware v zařízení a jejich součinnost \zdroj{P04}{34}. Beep kód je zvukové výstražné znamení vydávané reproduktorem počítače, oznamující určitou zprávu POST \zdroj{P04}{35}; použije se, když ještě nejde nic zobrazit na monitoru.}
+Dnešní systémy ho používají hlavně na start a detekci zařízení \zdroj{P04}{30}. Přibyly mu úkoly z \pojem{ACPI}: řízení spotřeby a teploty a výměna zařízení za běhu \zdroj{P04}{29}. V praxi je to třeba režim spánku nebo regulace ventilátorů \dopl.}
 
-\otazka{Jak probíhá start počítače?}{Zapnutí \(\rightarrow\) firmware \(\rightarrow\) inicializace hardware \(\rightarrow\) POST \(\rightarrow\) výběr bootovacího zařízení/zavaděče \(\rightarrow\) spuštění operačního systému \zdrojo{VP}{odd.~01a}.}
+\otazka{Co je POST a beep kód?}{\begin{itemize}
+  \item \pojem{POST} (Power On Self Test) je diagnostický program, který po zapnutí kontroluje hardware \zdroj{P04}{34}.
+  \item \pojem{Beep kód} je zvukové znamení z reproduktoru počítače, které oznamuje určitou zprávu POST \zdroj{P04}{35}.
+\end{itemize}
+Pípá se proto, že v tu chvíli ještě nemusí fungovat obraz. Když tedy počítač pípá a na monitoru nic není, chyba je nejspíš v paměti nebo grafické kartě. Přesný význam se hledá v manuálu desky.}
 
-\otazka{Co je MBR?}{Master Boot Record: prvních 512 bajtů na disku. Obsahuje informace o oddílech disku (až 4) a zavaděč OS, krátký kód, který je při startu načten BIOSem. BIOS načte zavaděč z aktivní partition (může být jen jedna) \zdroj{L1}{98}. MBR neumožňuje použít disk větší než 2 TB \zdroj{L1}{98}.}
+\otazka{Jak probíhá start počítače s BIOSem?}{\begin{enumerate}
+  \item BIOS připraví hardware a proběhne \pojem{POST}.
+  \item Podle nastaveného pořadí vybere disk a načte z něj \pojem{MBR}, úplně první sektor disku.
+  \item Kód v MBR se podívá do tabulky oddílů a najde oddíl označený jako \pojem{aktivní}.
+  \item Z něj spustí \pojem{zavaděč} (bootloader) a ten nahraje jádro operačního systému \zdroj{P10}{8, 16, 23}\dopl.
+\end{enumerate}
+Vyučující to říká zkráceně: zavaděč je uložený v MBR a BIOS mu předá řízení \zdroj{P10}{8}. V MBR se ale celý nevejde, je tam jen jeho první část, která najde zbytek.}
 
-\otazka{Co je UEFI?}{Unified Extensible Firmware Interface, nástupce BIOSu. Používá se od Windows 8, umožňuje Secure Boot; pro spuštění starších OS je nutná emulace BIOSu -- CSM (Compatibility Support Module) \zdroj{P04}{31}. Má grafické rozhraní (GUI), pokročilejší funkce (Secure Boot, kontrola malware), zavádí i disky větší než 2,2 TB \zdroj{L2}{1}; ovládá se i myší \zdroj{L1}{98}. EFI není zpětně kompatibilní s BIOSem \zdroj{P04}{30}.}
+\otazka{Co je MBR a jaké má omezení?}{\pojem{Master Boot Record}: první sektor disku, 512 bajtů. Je v něm kód zavaděče a tabulka oddílů \zdroj{P10}{7--8}. Omezení jsou dvě:
+\begin{itemize}
+  \item \pojem{Nejvýš 4 oddíly}, protože tabulka má jen čtyři záznamy \zdroj{P10}{10}.
+  \item \pojem{Nejvýš 2 TB}, protože adresa má 32 bitů a jeden sektor 512 bajtů \zdroj{P10}{8}.
+\end{itemize}
+Vyučující uvádí, že „MBR dokáže adresovat maximálně 2 TB disky“ \zdroj{P10}{7}. Větší disk ale připojit a používat jde, jen se nevyužije \pojem{místo nad 2 TB} \dopl.}
 
-\otazka{Čím se liší start s UEFI?}{Po spuštění PC probíhá vše stejně (načtení z ROM, kontrola HW, zavedení firmware základních ovladačů). Boot je odlišný: UEFI má vlastní zavaděč, v něm jsou uloženy zavaděče všech OS; omezení -- vyžaduje GPT. Tomuto zavaděči je vyhrazen vlastní oddíl ESP (EFI System Partition). UEFI startuje rychleji, je odolnější proti chybám \zdroj{P04}{32}.}
+\otazka{Co je GPT?}{\pojem{GUID Partition Table}, novější tabulka oddílů, která nahrazuje MBR. Používá 64bitové adresy, takže využije i mnohem větší disky \zdroj{P10}{13}. Nerozlišuje primární a rozšířené oddíly a jejich počet je prakticky neomezený, ve Windows je standardem 128 \zdroj{P10}{14}.}
+
+\otazka{Co je UEFI?}{\pojem{Unified Extensible Firmware Interface}, nástupce BIOSu. Používá se od Windows 8 a umožňuje Secure Boot \zdroj{P04}{31}. Má grafické rozhraní \zdroj{L2}{1}, které se ovládá i myší \zdroj{L1}{98}.}
+
+\otazka{Čím se liší start s UEFI?}{Začátek je stejný: načtení z ROM, kontrola hardwaru a základní ovladače. \pojem{Odlišný je až boot.} UEFI má vlastní zavaděč a pro něj na disku vyhrazený oddíl \pojem{ESP}, kde jsou i zavaděče všech operačních systémů. Vyžaduje proto GPT \zdroj{P04}{32}.
+
+Zavaděče leží v ESP jako obyčejné soubory. Krok s MBR a aktivním oddílem odpadá a víc systémů si zavaděč navzájem nepřepíše.}
 
 \obr[0.55\textwidth]{01/bios-vs-uefi}{BIOS: BIOS \(\rightarrow\) MBR \(\rightarrow\) zavaděč \(\rightarrow\) jádro \(\rightarrow\) OS. UEFI: UEFI \(\rightarrow\) EFI zavaděč \(\rightarrow\) jádro \(\rightarrow\) OS; krok MBR odpadá.}{\zdroj{P04}{33}}
 
-\otazka{Co je GPT?}{GUID Partition Table, nahrazuje starší tabulku MBR, která neumožňuje použít disk větší než 2 TB; funguje jen s UEFI \zdroj{L1}{98}. Windows na GPT podporují až 128 oddílů \zdroj{W2}{}.}
+\otazka{Jaké jsou rozdíly mezi BIOS a UEFI?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{BIOS} & \textbf{UEFI} \\
+\midrule
+zavádění \zdroj{P04}{32} & přes MBR & vlastním zavaděčem z oddílu ESP \\
+disky \zdroj{P10}{7--14} & MBR: nejvýš 4 oddíly a 2 TB & GPT: větší disky a více oddílů \\
+bezpečnost \zdroj{P04}{31} & start nic nechrání & Secure Boot \\
+start \zdroj{P04}{32} & pomalejší & rychlejší a odolnější proti chybám \\
+ovládání \zdroj{L1}{98} & textové, jen klávesnice & grafické, i myš \\
+starší OS \zdroj{P04}{31} & fungují přímo & jen přes CSM \\
+\bottomrule
+\end{tabularx}
+\end{center}}
 
-\otazka{Jaké jsou rozdíly mezi BIOS a UEFI?}{BIOS -- UEFI:
+\otazka{Proč se UEFI zavedlo?}{BIOS vznikl v době prvních osobních počítačů a \pojem{přestal stačit}:
 \begin{itemize}
-  \item rozhraní: BIOS textové, jen klávesnice -- UEFI grafické, i myš \zdroj{L2}{1}\zdroj{L1}{98};
-  \item zavádění: BIOS z MBR -- UEFI vlastním zavaděčem z oddílu ESP \zdroj{P04}{32};
-  \item disky: MBR max.\ 4 oddíly a 2 TB -- GPT větší disky a více oddílů \zdroj{L1}{98};
-  \item rychlost: UEFI startuje rychleji a je odolnější proti chybám \zdroj{P04}{32};
-  \item bezpečnost: UEFI má Secure Boot \zdroj{P04}{31};
-  \item kompatibilita: starší OS na UEFI jen přes CSM \zdroj{P04}{31}.
+  \item \pojem{velké disky a víc oddílů}: GPT místo MBR \zdroj{P10}{13};
+  \item \pojem{bezpečnost}: Secure Boot \zdroj{P04}{31}, BIOS spustí jakýkoli zavaděč;
+  \item \pojem{rychlejší a spolehlivější start}, vlastní zavaděč pro více systémů \zdroj{P04}{32}.
 \end{itemize}}
 
-\otazka{Proč se UEFI zavedlo?}{Velké disky (GPT místo MBR, přes 2 TB) \zdroj{L1}{98}; rychlejší a spolehlivější start \zdroj{P04}{32}; bezpečnost: Secure Boot, kontrola malware \zdroj{L2}{1}; vlastní zavaděč pro více OS \zdroj{P04}{32}; grafické ovládání; BIOS byl zastaralý (vznikl pro 16bitový procesor 8086 \zdroj{P06}{15}) a moderní OS jeho služby nepoužívají \zdroj{P04}{30}.}
+\otazka{Co je CSM a kdy ho potřebuješ?}{\pojem{Compatibility Support Module}: emulace BIOSu v UEFI, nutná pro spuštění starších operačních systémů \zdroj{P04}{31}. UEFI totiž s BIOSem zpětně kompatibilní není \zdroj{P04}{30}.
 
-\otazka{Co je CSM?}{Compatibility Support Module: emulace BIOSu v UEFI, nutná pro spuštění starších OS \zdroj{P04}{31}.}
+Pozor na vypnutí CSM u systému, který byl nainstalovaný v režimu BIOS na disk s MBR. Nenaběhne, protože na disku chybí oddíl ESP. CSM se musí zase zapnout, nebo se disk převede na GPT.}
 
-\otazka{Co je Secure Boot?}{Bezpečnostní funkce UEFI kontrolující důvěryhodnost bootovacího softwaru. Cílem je zabránit spuštění nedůvěryhodného nebo změněného kódu ještě před zavedením operačního systému \zdrojo{VP}{odd.~01a}. Umožňuje spouštět jen „certifikované“ (oficiálně podepsané) ovladače; pro Windows 8 (64 bit) a novější \zdroj{L1}{99}.}
+\otazka{Co je Secure Boot a jak funguje?}{Funkce UEFI, která \pojem{kontroluje důvěryhodnost bootovacího softwaru} \zdrojo{VP}{odd.~01a}. Výrobce svůj zavaděč \pojem{digitálně podepíše} a firmware před spuštěním podpis ověří. Je-li platný, předá zavaděči řízení, jinak ho nespustí \zdroj{W1}{}.
 
-\otazka{Jak Secure Boot funguje?}{Při startu firmware kontroluje podpis každé části bootovacího softwaru (ovladače firmwaru, aplikace EFI, operační systém). Jsou-li podpisy platné, počítač nastartuje a firmware předá řízení OS \zdroj{W1}{}. Chrání před malwarem, který by se spustil před systémem a antivirem. Nepodepsaný systém se nespustí, Secure Boot se pak musí vypnout v Setupu. Windows 11 vyžadují UEFI se Secure Boot a TPM 2.0 \zdroj{W3}{}.}
+Podpis se vytváří soukromým klíčem, který má jen výrobce, a ověřuje se veřejným klíčem uloženým ve firmwaru. Kdo zavaděč upraví, nový platný podpis nevyrobí \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=9mm,
+  k/.style={draw=akcent, thick, fill=akcent!10, align=center, minimum height=9mm, inner xsep=5pt},
+  s/.style={-{Stealth}, thick, akcent}]
+  \node[k] (fw) {firmware\\UEFI};
+  \node[k, right=16mm of fw] (bl) {zavaděč\\OS};
+  \node[k, right=16mm of bl] (ker) {jádro\\OS};
+  \node[k, right=16mm of ker] (drv) {ovladače\\jádra};
+  \draw[s] (fw) -- node[above]{ověří} node[below]{podpis} (bl);
+  \draw[s] (bl) -- node[above]{ověří} node[below]{podpis} (ker);
+  \draw[s] (ker) -- node[above]{ověří} node[below]{podpis} (drv);
+  \node[below=6mm of bl, align=center, tonpozor] {neplatný podpis\\= nespustí se};
+\end{tikzpicture}
+\caption{Každý článek ověří následující dřív, než mu předá řízení. Samotný Secure Boot končí u zavaděče, další články hlídá operační systém. \zdroj{W1}{}\dopl}
+\end{figure}
+
+\otazka{Před čím Secure Boot chrání a před čím ne?}{\pojem{Chrání} před škodlivým programem, který by se spustil ještě před operačním systémem. Antivirus by ho nezachytil, protože v té chvíli ještě neběží.
+
+\pojem{Nechrání} před viry spuštěnými až v běžícím systému a nešifruje data na disku \dopl.}

@@ -1,0 +1,105 @@
+% Podotázka c: princip 3D zobrazení
+\section{3D zobrazení}\label{sec:06-3d}
+
+\otazka{Jak člověk vnímá hloubku?}{Hlavně díky tomu, že \pojem{každé oko vidí předmět z trochu jiného místa} \zdroj{L27}{187}. Mozek dva mírně odlišné obrazy spojí a z rozdílu odhadne vzdálenost. Blízký předmět se mezi očima posune hodně, vzdálený skoro vůbec.
+
+Vyzkoušej si to: podívej se na zdvižený prst střídavě levým a pravým okem. Prst proti pozadí poskočí.}
+
+\otazka{Jaký je společný princip všech 3D displejů a čím se liší?}{Každému oku musí ukázat \pojem{jiný obraz}, i když je plocha jen jedna \zdroj{L27}{188}. Potřebují tedy záznam pořízený nebo vypočítaný ze dvou míst. Liší se jen tím, jak oba obrazy \pojem{oddělí}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{technologie} & \textbf{čím se obrazy oddělí} & \textbf{co je potřeba} \\
+\midrule
+pasivní & polarizací světla & brýle s polarizačními filtry \\
+aktivní & časem, obrazy se rychle střídají & brýle, které střídavě zakrývají jedno oko \\
+anaglyf & barvou, jeden obraz je červený a druhý azurový & brýle s barevnými fóliemi, barvy jsou zkreslené \\
+bez brýlí & směrem, clona nebo čočky před displejem pošlou každému oku jiné sloupce pixelů & dívat se ze správného místa \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Vyučující probírá pasivní projekci \zdroj{P18}{72}, ostatní způsoby doplňuje \zdroj{L27}{191}\zdroj{W126}{}\zdroj{W127}{}.}
+
+\otazka{Jak funguje pasivní 3D projekce?}{\begin{enumerate}
+  \item Dva projektory promítají \pojem{dva obrazy na jednu plochu}, jeden pro levé a druhý pro pravé oko.
+  \item Před každým projektorem je \pojem{polarizační filtr}, každý orientovaný opačně.
+  \item Projekční plocha světlo odrazí a \pojem{zachová jeho polarizaci}.
+  \item Brýle mají stejné dva filtry jako projektory. Každé sklo propustí jen svůj obraz \zdroj{P18}{72--73}.
+\end{enumerate}
+Je to tentýž jev jako u LCD: filtr propustí stejně orientované světlo a kolmo orientované zastaví. Proto se musí hlava držet rovně. Při naklonění už filtry v brýlích nesedí a každé oko zahlédne i druhý obraz \zdroj{L27}{189}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  kr/.style={draw=tonpozor,minimum width=1.7cm,minimum height=0.7cm,align=center}]
+  \node[kr] (p1) at (0,1.2) {projektor L};
+  \node[kr] (p2) at (0,-1.2) {projektor P};
+  \foreach \y/\v in {1.2/0, -1.2/1} {
+    \draw[akcent,thick,fill=akcent!10] (1.7,\y-0.45) rectangle (2.4,\y+0.45);
+    \ifnum\v=0
+      \foreach \i in {-0.3,-0.1,0.1,0.3} \draw[akcent] (1.75,\y+\i) -- (2.35,\y+\i);
+    \else
+      \foreach \i in {1.85,2.0,2.15,2.3} \draw[akcent] (\i,\y-0.4) -- (\i,\y+0.4);
+    \fi
+  }
+  \node[above] at (2.05,1.7) {filtr};
+  \draw[tonpozor,line width=2pt] (4.6,-1.3) -- (4.6,1.3);
+  \node[above] at (4.6,1.35) {plátno};
+  \draw[-{Stealth},citace,thick] (p1.east) -- (4.5,0.15);
+  \draw[-{Stealth},citace,thick] (p2.east) -- (4.5,-0.15);
+  \draw[akcent,thick,fill=akcent!10] (7.0,0.15) rectangle (7.7,0.95);
+  \draw[akcent,thick,fill=akcent!10] (7.0,-0.95) rectangle (7.7,-0.15);
+  \foreach \i in {0.3,0.47,0.64,0.81} \draw[akcent] (7.05,\i) -- (7.65,\i);
+  \foreach \i in {7.15,7.3,7.45,7.6} \draw[akcent] (\i,-0.9) -- (\i,-0.2);
+  \node[above] at (7.35,1.0) {brýle};
+  \draw[-{Stealth},citace,thick] (4.7,0.15) -- (6.95,0.55);
+  \draw[-{Stealth},citace,thick] (4.7,-0.15) -- (6.95,-0.55);
+  \node[right] at (7.8,0.55) {levé oko};
+  \node[right] at (7.8,-0.55) {pravé oko};
+\end{tikzpicture}
+\caption{Pasivní 3D: na plátně jsou oba obrazy přes sebe, oddělí je až filtry v brýlích. Čáry ve filtrech naznačují směr polarizace. \textcolor{citace}{\zdroj{P18}{73}}}
+\end{figure}
+
+\otazka{Proč nestačí pro pasivní 3D obyčejné bílé plátno?}{Protože \pojem{matný povrch polarizaci zruší}. Světlo se na něm rozptýlí a kmitá zase všemi směry, takže brýle už oba obrazy neoddělí a oko vidí dvojitě. Projekční plocha proto musí mít speciální povrch, který polarizaci zachová \zdroj{P18}{72--73}. V praxi je kovový, odráží světlo podobně jako zrcadlo \zdroj{W124}{}.}
+
+\otazka{Jak funguje aktivní 3D?}{\begin{enumerate}
+  \item Displej \pojem{střídavě} ukazuje snímek pro levé a pro pravé oko.
+  \item Brýle mají místo skel závěrky z tekutých krystalů, které se umějí napětím zatmít.
+  \item Při snímku pro levé oko se zatmí pravé sklo a naopak.
+  \item Aby se trefily do správného snímku, dostávají brýle od displeje \pojem{synchronizační signál} \zdroj{L27}{191}.
+\end{enumerate}
+Obrazy se střídají tak rychle, že je mozek vnímá současně. Každé oko ale dostane jen \pojem{polovinu snímků}. Displej proto musí mít dvojnásobnou obnovovací frekvenci: při 120 Hz zbude na každé oko 60 obrazů za sekundu, při 60 Hz by to bylo jen 30 a obraz by blikal \zdroj{W125}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \node[left] at (-0.2,2.4) {displej ukazuje obraz pro};
+  \node[left] at (-0.2,1.4) {levé sklo brýlí};
+  \node[left] at (-0.2,0.4) {pravé sklo brýlí};
+  \foreach \x/\o/\l/\p in {0/{levé oko}/white/black!75, 1.9/{pravé oko}/black!75/white, 3.8/{levé oko}/white/black!75, 5.7/{pravé oko}/black!75/white} {
+    \draw[akcent,thick,fill=akcent!10] (\x,2.05) rectangle (\x+1.7,2.75);
+    \node at (\x+0.85,2.4) {\o};
+    \draw[tonpozor,fill=\l] (\x,1.05) rectangle (\x+1.7,1.75);
+    \draw[tonpozor,fill=\p] (\x,0.05) rectangle (\x+1.7,0.75);
+  }
+  \draw[-{Stealth},citace] (0,-0.25) -- (7.7,-0.25) node[right,black] {čas};
+\end{tikzpicture}
+\caption{Aktivní 3D: bílé sklo světlo propouští, tmavé ho zastaví. Každé oko tak vidí jen každý druhý snímek. \textcolor{citace}{\zdroj{L27}{191}}}
+\end{figure}
+
+\otazka{Srovnej aktivní a pasivní 3D.}{Aktivní dělí obrazy časem, pasivní polarizací, a z toho plyne zbytek \zdroj{L27}{189--195}\zdroj{W124}{}\zdroj{W125}{}\dopl.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{aktivní} & \textbf{pasivní} \\
+\midrule
+brýle & s elektronikou a baterií, dražší, těžší & jen filtry, levné, lehké \\
+blikání & může být, obrazy se střídají & není, oba obrazy svítí současně \\
+jas & nižší, sklo je půl času zatmavené & nižší, filtr část světla pohltí \\
+plocha & běžný displej s vysokou frekvencí & plátno, které zachová polarizaci \\
+hodí se & domů, pro pár diváků & do kina, pro hodně diváků \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Je 3D hra na běžném monitoru 3D zobrazení?}{\pojem{Není.} Počítač sice počítá s trojrozměrným modelem, ale výsledkem je jeden plochý obraz stejný pro obě oči. Hloubku naznačuje jen perspektiva, stíny a zakrývání předmětů \dopl.
+
+Ani 3D displej s brýlemi není úplně trojrozměrný. Vytvoří dojem hloubky, předmět ale nejde obejít a podívat se na něj z boku \zdroj{L27}{187}.}

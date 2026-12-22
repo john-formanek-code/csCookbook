@@ -1,0 +1,160 @@
+% Výpočty a praktické úlohy k otázce 24, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:24-postupy}
+
+\otazka{Směrovač má tuto tabulku. Kudy pošle pakety pro 10.20.30.40, 10.20.99.1, 10.99.1.1, 192.168.1.77 a 8.8.8.8?}{\begin{center}\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{řádek} & \textbf{cílová síť} & \textbf{další skok} \\
+\midrule
+1 & 0.0.0.0/0 & 10.0.12.2 \\
+2 & 10.0.0.0/8 & 10.0.13.2 \\
+3 & 10.20.0.0/16 & 10.0.14.2 \\
+4 & 10.20.30.0/24 & 10.0.15.2 \\
+5 & 192.168.1.0/24 & přímo připojená \\
+\bottomrule
+\end{tabular}
+\end{center}
+Najdi všechny řádky, kterým adresa vyhovuje, a vezmi ten s \pojem{nejdelší maskou}. U masky /8 se musí shodovat první číslo adresy, u /16 první dvě, u /24 první tři a u /0 nic:
+\begin{itemize}
+  \item 10.20.30.40 vyhovuje řádkům 1, 2, 3, 4 \(\rightarrow\) \textbf{řádek 4};
+  \item 10.20.99.1 vyhovuje 1, 2, 3 \(\rightarrow\) \textbf{řádek 3};
+  \item 10.99.1.1 vyhovuje 1, 2 \(\rightarrow\) \textbf{řádek 2};
+  \item 192.168.1.77 vyhovuje 1, 5 \(\rightarrow\) \textbf{řádek 5}, pošle se přímo cíli;
+  \item 8.8.8.8 vyhovuje jen řádku 1 \(\rightarrow\) \textbf{výchozí cesta}.
+\end{itemize}
+Na pořadí řádků v tabulce nezáleží \dopl.}
+
+\otazka{Tři směrovače jsou zapojené v řadě podle obrázku. Sestav statické cesty tak, aby se domluvily všechny tři místní sítě.}{Každý směrovač potřebuje cestu ke \pojem{každé síti, kterou nemá přímo u sebe}. Postup, který funguje pro jakékoli zapojení:
+\begin{enumerate}
+  \item Vypiš sítě, které se mají domluvit. Tady 192.168.1.0, 192.168.2.0 a 192.168.3.0.
+  \item U každého směrovače vyškrtni ty, které má přímo u sebe. O těch už ví.
+  \item Pro každou zbylou najdi v obrázku souseda, přes kterého se k ní jde.
+  \item Jako další skok zapiš adresu toho souseda \pojem{ve společné síti}, nikdy adresu vzdáleného směrovače. R1 tedy pro síť za R3 uvede adresu R2.
+  \item Zkontroluj oba směry: cesta tam i zpátky.
+\end{enumerate}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{směrovač} & \textbf{má u sebe} & \textbf{doplnit cestu do} & \textbf{další skok} \\
+\midrule
+R1 & 192.168.1.0/24 & 192.168.2.0/24 & 10.0.12.2 \\
+ & & 192.168.3.0/24 & 10.0.12.2 \\
+R2 & 192.168.2.0/24 & 192.168.1.0/24 & 10.0.12.1 \\
+ & & 192.168.3.0/24 & 10.0.23.2 \\
+R3 & 192.168.3.0/24 & 192.168.1.0/24 & 10.0.23.1 \\
+ & & 192.168.2.0/24 & 10.0.23.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pod obrázkem je totéž zapsané příkazy pro směrovače Cisco \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \tikzset{smer/.style={draw=akcent,thick,fill=akcent!12,circle,minimum size=1.05cm,inner sep=1pt},
+           lan/.style={draw=citace,align=center,inner sep=4pt}}
+  \node[smer] (r1) at (0,0) {R1};
+  \node[smer] (r2) at (6,0) {R2};
+  \node[smer] (r3) at (12,0) {R3};
+  \node[lan] (l1) at (0,-1.7) {192.168.1.0/24};
+  \node[lan] (l2) at (6,-1.7) {192.168.2.0/24};
+  \node[lan] (l3) at (12,-1.7) {192.168.3.0/24};
+  \draw[thick] (r1) -- node[above] {10.0.12.0/30} node[pos=0.02,below right] {.1} node[pos=0.98,below left] {.2} (r2);
+  \draw[thick] (r2) -- node[above] {10.0.23.0/30} node[pos=0.02,below right] {.1} node[pos=0.98,below left] {.2} (r3);
+  \foreach \i in {1,2,3} \draw[thick] (r\i) -- node[right] {.1} (l\i);
+\end{tikzpicture}
+\caption{Tři směrovače v řadě. Číslo s tečkou je konec adresy rozhraní, například R2 má ke směrovači R1 adresu 10.0.12.2. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\begin{verbatim}
+R1(config)# ip route 192.168.2.0 255.255.255.0 10.0.12.2
+R1(config)# ip route 192.168.3.0 255.255.255.0 10.0.12.2
+
+R2(config)# ip route 192.168.1.0 255.255.255.0 10.0.12.1
+R2(config)# ip route 192.168.3.0 255.255.255.0 10.0.23.2
+
+R3(config)# ip route 192.168.1.0 255.255.255.0 10.0.23.1
+R3(config)# ip route 192.168.2.0 255.255.255.0 10.0.23.1
+\end{verbatim}
+
+\otazka{Jde totéž zapsat kratšeji?}{\pojem{Ano, výchozí cestou} na krajních směrovačích. R1 a R3 mají jen jednoho souseda, takže cokoli neznámého stejně patří jemu:
+\begin{itemize}
+  \item R1: \texttt{ip route 0.0.0.0 0.0.0.0 10.0.12.2}
+  \item R3: \texttt{ip route 0.0.0.0 0.0.0.0 10.0.23.1}
+\end{itemize}
+R2 si ponechá obě přesné cesty, protože má sousedy dva a musí mezi nimi rozlišovat. Místo šesti řádků stačí čtyři \dopl.}
+
+\otazka{Jak přečteš směrovací tabulku ve Windows (příkaz route print)?}{Každý řádek zleva doprava \zdroj{L34}{155}:
+\begin{enumerate}
+  \item \pojem{Cíl v síti a maska}: které sítě se řádek týká.
+  \item \pojem{Brána}: když je tam adresa, paket se předá tomuto směrovači. Když je tam „Propojené“, síť je přímo připojená a paket jde rovnou k cíli.
+  \item \pojem{Rozhraní}: adresa vlastní síťové karty, kterou paket odejde.
+  \item \pojem{Metrika}: rozhoduje jen mezi řádky se stejnou sítí i maskou, menší vyhrává.
+\end{enumerate}
+Na obrázku jsou důležité první dva řádky. První (0.0.0.0, brána 10.0.0.138) je výchozí cesta. Druhý (10.0.0.0 s maskou 255.255.255.0, Propojené) je vlastní síť počítače, který má adresu 10.0.0.139. Další řádky si systém přidal sám pro vlastní adresy a místní provoz.}
+
+\obr[\textwidth]{24/route-print}{Směrovací tabulka Windows. Jen první řádek má v bráně adresu směrovače, ostatní sítě jsou připojené přímo.}{\zdroj{L34}{155}}
+
+\otazka{Ve výpisu má výchozí cesta metriku 20 a vlastní síť 276. Půjde paket pro 10.0.0.5 přes bránu?}{\pojem{Nepůjde.} Adrese 10.0.0.5 vyhovují oba řádky, ale nejdřív rozhoduje délka masky. Řádek 10.0.0.0 s maskou /24 je přesnější než výchozí cesta s maskou /0, takže se paket pošle přímo.
+
+Metrika by rozhodovala, jen kdyby byly dva řádky se stejnou sítí i maskou, třeba výchozí cesta přes kabel a druhá přes Wi-Fi \dopl.}
+
+\otazka{Přečti stejným postupem výpis příkazu ip route v Linuxu na směrovači R1 z úlohy se třemi směrovači.}{Hledej slovo \texttt{via} \zdroj{W595}{}:
+\begin{itemize}
+  \item \pojem{Bez via}: síť je přímo připojená. Tady 10.0.12.0/30 a 192.168.1.0/24. Zbytek řádku říká, že ho systém přidal sám a jakou má v té síti adresu.
+  \item \pojem{S via}: paket se předá dalšímu směrovači, tady 10.0.12.2. Jsou to dvě statické cesty z úlohy.
+  \item Za slovem \texttt{dev} je název rozhraní, kterým paket odejde.
+\end{itemize}
+Řádek \texttt{default}, tedy výchozí cesta, chybí. Paket pro 8.8.8.8 by proto R1 zahodil.}
+
+\begin{verbatim}
+10.0.12.0/30 dev r12 proto kernel scope link src 10.0.12.1
+192.168.1.0/24 dev lan proto kernel scope link src 192.168.1.1
+192.168.2.0/24 via 10.0.12.2 dev r12
+192.168.3.0/24 via 10.0.12.2 dev r12
+\end{verbatim}
+
+\otazka{Směrovač R1 dostane od souseda R2 jeho tabulku protokolem typu distance vector. Jak si upraví svoji?}{Ke každé vzdálenosti \pojem{přičte jeden skok}, protože k R2 je to o jeden směrovač dál, a převezme síť, která je nová nebo vyjde lépe:
+
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{síť} & \textbf{R1 má} & \textbf{R2 oznamuje} & \textbf{po přičtení} & \textbf{výsledek} \\
+\midrule
+192.168.2.0 & 1 přes R2 & 0 & 1 & beze změny \\
+192.168.3.0 & nezná & 1 & 2 & přidá: 2 přes R2 \\
+192.168.5.0 & 3 přes R4 & 1 & 2 & změní na 2 přes R2 \\
+192.168.6.0 & 1 přes R4 & 2 & 3 & nechá si cestu přes R4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nula znamená, že síť je přímo připojená. Upravenou tabulku pak R1 pošle svým sousedům \zdroj{W21}{148}, \dopl.}
+
+\otazka{Mezi R1 a R2 vede přímá linka 10 Mb/s a oklika přes R3 dvěma linkami 100 Mb/s. Kudy půjde provoz s RIP a kudy s OSPF?}{\pojem{RIP přímo, OSPF oklikou.}
+\begin{itemize}
+  \item RIP počítá skoky: přímo 1, oklikou 2. Vybere pomalou linku.
+  \item OSPF sčítá ceny linek: přímo 10, oklikou 1 + 1 = 2. Vybere rychlou okliku.
+\end{itemize}
+Je to jako cesta autem: RIP počítá křižovatky, OSPF minuty \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \tikzset{smer/.style={draw=tonpozor,thick,circle,minimum size=0.95cm,inner sep=1pt,fill=white}}
+  \node[smer] (r1) at (0,0) {R1};
+  \node[smer] (r2) at (7,0) {R2};
+  \node[smer] (r3) at (3.5,1.7) {R3};
+  \draw[thick,citace] (r1) -- node[below] {10 Mb/s, cena 10 (vybere RIP)} (r2);
+  \draw[very thick,akcent] (r1) -- node[above left] {100 Mb/s, cena 1} (r3);
+  \draw[very thick,akcent] (r3) -- node[above right] {100 Mb/s, cena 1 (vybere OSPF)} (r2);
+\end{tikzpicture}
+\caption{Méně skoků neznamená rychlejší cestu. Ceny linek jsou zadané, rychlejší linka má menší. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Počítač se nedostane na internet. Jak najdeš, kde je chyba?}{Od sebe směrem ven, vždy jeden krok \zdroj{P25}{68--76}:
+\begin{enumerate}
+  \item \texttt{ipconfig} nebo \texttt{ip a}: má počítač správnou adresu, masku a výchozí bránu?
+  \item \texttt{ping} na výchozí bránu: funguje kabel a vlastní síť?
+  \item \texttt{ping 8.8.8.8}: když brána odpovídá a tohle ne, chybí v počítači výchozí brána, nebo má problém směrovač či poskytovatel.
+  \item \texttt{ping www.seznam.cz}: když adresa funguje a jméno ne, chyba je v DNS, ne ve směrování.
+\end{enumerate}
+Když chyba leží až za bránou, pomůže \texttt{tracert 8.8.8.8} (v Linuxu \texttt{traceroute}). Vypíše směrovače na cestě, takže je vidět, za kterým z nich se cesta ztrácí \dopl.}

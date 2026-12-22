@@ -1,0 +1,100 @@
+% Podotázka e: Připojení / odpojení PC do / z domény
+\section{Připojení a odpojení počítače z domény}\label{sec:15-domena}
+
+\otazka{Co znamená, že je počítač v doméně?}{Že \pojem{důvěřuje řadiči domény}: přihlášení uživatelů neověřuje sám, ale ptá se řadiče, a přijímá od něj zásady skupiny.
+
+V Active Directory má počítač \pojem{vlastní účet}, podobně jako uživatel. Řadič podle něj pozná, že počítač do domény opravdu patří \dopl.}
+
+\otazka{Jaké podmínky musí počítač splnit před připojením?}{\begin{itemize}
+  \item \pojem{Edice} Windows Professional nebo vyšší. Home nejde do domény připojit \zdroj{P25}{54}.
+  \item \pojem{Spojení} s řadičem, tedy správná IP adresa a maska.
+  \item \pojem{DNS server} nastavený na adresu řadiče, jinak počítač doménu nenajde.
+  \item \pojem{Čas} přibližně stejný jako na řadiči. Lístky pro přihlášení mají omezenou platnost, takže s velkým rozdílem řadič přihlášení odmítne \zdroj{W413}{}.
+  \item \pojem{Účet}, který má právo počítač připojit \zdroj{W408}{}.
+\end{itemize}
+V praxi se nejčastěji zapomene na DNS.}
+
+\otazka{Jak nastavíš síťovou kartu klienta?}{Ve školní síti pro počítač číslo 5 takto \zdrojo{P26}{cvičení 8, 12}\zdroj{P25}{38}:
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{položka} & \textbf{hodnota} \\
+\midrule
+IP adresa & 192.168.218.205 (200\,+\,číslo počítače) \\
+maska podsítě & 255.255.255.0 \\
+výchozí brána & 192.168.218.1 \\
+upřednostňovaný server DNS & \textbf{192.168.218.105} (řadič, 100\,+\,číslo počítače) \\
+alternativní server DNS & prázdný, nebo druhý řadič \\
+\bottomrule
+\end{tabular}
+\end{center}
+Správné nastavení síťové karty je první bod zadání pro klienta \zdrojo{P26}{cvičení 13}, protože na něm všechno ostatní závisí.}
+
+\otazka{Proč nestačí dát řadič jako první DNS a 8.8.8.8 jako druhý?}{Protože alternativní server se použije, když první \pojem{neodpoví včas}. Pak se klient zeptá na bilek.cz veřejného serveru, ten školní doménu nezná a klient řadič nenajde \zdroj{W412}{}.
+
+Závada je zákeřná tím, že se objevuje jen občas. Alternativní má být druhý řadič téže domény. O dotazy na internet se postará předávání dotazů na řadiči.}
+
+\obr[0.36\textwidth]{15/ip-nastaveni}{Nastavení pro běžný přístup na internet. Do domény by se s ním počítač nepřipojil: na prvním místě musí být adresa řadiče a 8.8.8.8 tu být nemá.}{\zdroj{P25}{38}}
+
+\otazka{Jak připojíš počítač do domény?}{\begin{enumerate}
+  \item Nastavit \pojem{DNS} na adresu řadiče a ověřit \texttt{ping} a \texttt{nslookup bilek.cz}.
+  \item Otevřít vlastnosti systému (\texttt{sysdm.cpl}), záložka Název počítače, \pojem{Změnit}.
+  \item Zadat název, například W10-bilek.
+  \item V části Je členem přepnout na \pojem{Doména} a napsat \texttt{bilek.cz}.
+  \item Zadat \pojem{účet správce domény}, třeba \texttt{BILEK\textbackslash Administrator}.
+  \item Potvrdit uvítání do domény a \pojem{restartovat}.
+  \item Přihlásit se přes Jiný uživatel jako \texttt{BILEK\textbackslash novak}.
+\end{enumerate}
+Restart je nutný, protože počítač začne řadiče poslouchat už při startu, ještě před přihlášením uživatele \zdroj{W408}{}\dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  b/.style={draw=black!60,rounded corners=2pt,align=center,inner sep=5pt,minimum height=1.1cm},
+  s/.style={-{Stealth[length=2mm]},akcent,thick}]
+  \node[b] (k) at (0,0) {klient W10-bilek\\192.168.218.205\\DNS: 192.168.218.105};
+  \node[b,fill=black!6] (d) at (10.2,0) {řadič DC-bilek\\192.168.218.105\\DNS a Active Directory};
+  \draw[s] ([yshift=5mm]k.east) -- node[above,black] {1. Kde je řadič domény bilek.cz? (DNS)} ([yshift=5mm]d.west);
+  \draw[s] (d.west) -- node[above,black] {2. dc-bilek.bilek.cz} (k.east);
+  \draw[s] ([yshift=-5mm]k.east) -- node[above,black] {3. ověření správce, vytvoření účtu počítače} ([yshift=-5mm]d.west);
+\end{tikzpicture}
+\caption{Co se děje při připojení do domény. Když selže první krok, objeví se chyba, že doménu nelze kontaktovat. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Kdo smí počítač do domény připojit a kdo odpojit?}{\pojem{Připojit} může správce domény nebo uživatel, kterému to správce povolí. \pojem{Odpojit} může i místní správce počítače \zdrojo{W20}{OS 9}. Ve výchozím nastavení smí každý doménový uživatel připojit až deset počítačů \zdroj{W410}{}, správci to ale obvykle zakazují \dopl.
+
+Připojení totiž mění databázi na řadiči, kdežto odpojit se počítač dokáže sám. Jeho účet pak ale v Active Directory zůstane a někdo ho musí smazat \dopl.}
+
+\otazka{Co se v Active Directory po připojení objeví?}{\pojem{Účet počítače} ve složce Computers a v DNS záznam A s jeho adresou.
+
+Na složku Computers \pojem{nejde připojit GPO}. Účet se má proto přesunout do správné organizační jednotky, jinak na počítač platí jen zásady celé domény \dopl.}
+
+\otazka{Jak ověříš, že se připojení povedlo?}{Hlavní zkouška je \pojem{přihlásit se na uživatele z domény}, to chce i zadání \zdrojo{P26}{cvičení 13}. Navíc \dopl:
+\begin{itemize}
+  \item vlastnosti systému ukážou doménu místo pracovní skupiny;
+  \item \texttt{whoami} po přihlášení vypíše \texttt{bilek\textbackslash novak};
+  \item na řadiči je počítač vidět v konzoli Uživatelé a počítače.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi místním a doménovým přihlášením?}{\pojem{Místní} účet ověřuje sám počítač a platí jen na něm. \pojem{Doménový} ověřuje řadič a platí na všech počítačích domény.
+
+I počítač v doméně má dál místní účty. Vybírá se podle zápisu: \texttt{BILEK\textbackslash novak} nebo \texttt{novak@bilek.cz} je doménový, \texttt{.\textbackslash admin} místní, tečka znamená tento počítač. Stejné jméno v obou databázích jsou dva různé účty s různými hesly \dopl.}
+
+\otazka{Jak počítač z domény odpojíš?}{\begin{enumerate}
+  \item Ověřit, že \pojem{funguje místní účet správce} a znáš jeho heslo. Po odpojení se počítač řadiče už neptá, doménové účty na něm přestanou fungovat a bez místního účtu by se nikdo nepřihlásil.
+  \item Zálohovat data uživatelů. Na disku sice zůstanou, ale doménový uživatel se k nim už nepřihlásí.
+  \item Ve vlastnostech systému zvolit Změnit a přepnout na \pojem{Pracovní skupina}, například WORKGROUP.
+  \item Zadat účet s oprávněním a \pojem{restartovat}.
+  \item Přihlásit se místním účtem a vrátit nastavení DNS na původní hodnotu.
+  \item V AD \pojem{smazat účet počítače}, aby tam nezůstal zbytečně.
+\end{enumerate}
+Postup je doplněný \dopl, změna členství podle \zdroj{W408}{}.}
+
+\otazka{Jde centrální přihlašování zařídit i bez Active Directory?}{\pojem{Ano}, školní cvičení to ukazují s programem \pojem{pGina} \zdrojo{P26}{cvičení 3--6}:
+\begin{itemize}
+  \item Na VM1 běží WampServer s databází MySQL. V ní jsou uživatelé, skupiny a jejich členství.
+  \item Na VM2 je pGina, která při přihlášení do Windows uživatele neověří místně, ale \pojem{dotazem do databáze na VM1}.
+  \item Podle skupiny dostane uživatel na VM2 práva správce, standardního uživatele nebo hosta.
+  \item Po odhlášení může pGina profil smazat, což se hodí v učebně.
+\end{itemize}
+Princip je stejný jako u domény: účty na jednom místě. Chybí ale zásady skupiny a jednotné přihlášení ke složkám a tiskárnám \dopl.}

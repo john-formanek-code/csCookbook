@@ -1,0 +1,63 @@
+% Podotázka d: URI, URL, URN
+\section{URI}\label{sec:22-uri}
+
+\otazka{Co je URI a na jaké vrstvě se používá?}{\pojem{Jednotný identifikátor zdroje}, Uniform Resource Identifier \zdroj{P25}{94}. Je to textový řetězec s předepsanou stavbou, který určuje konkrétní zdroj \zdrojo{W19}{ot.~22, s.~6}. Zdroj nemusí být jen webová stránka, může to být soubor, e-mailová schránka nebo kniha.
+
+Používá se na \pojem{aplikační vrstvě} \dopl. Rozumí mu aplikace, například prohlížeč a webový server. Směrovače a přepínače s ním nepracují, ty vidí jen IP a MAC adresy. Zapisuje se textem, protože ho používají lidé.}
+
+\otazka{Jakou má URI obecnou stavbu?}{\pojem{\texttt{schéma:hierarchická část?dotaz\#fragment}} \zdroj{P25}{94}
+\begin{itemize}
+  \item Povinné je schéma, dvojtečka a hierarchická část.
+  \item Dotaz za otazníkem a fragment za křížkem jsou nepovinné.
+\end{itemize}
+Standard určuje jen základní syntaxi. Co přesně hierarchická část znamená, záleží na schématu \zdroj{P25}{94}.}
+
+\otazka{Co znamenají jednotlivé části adresy na obrázku?}{\begin{itemize}
+  \item \pojem{schéma}: jak se zdrojem pracovat, zde protokol HTTPS;
+  \item \pojem{autorita}: server a případně port, začíná dvěma lomítky. Port se obvykle vynechá, protože ho určuje schéma: \texttt{http} má 80, \texttt{https} 443 \zdroj{P25}{92};
+  \item \pojem{cesta}: kde na serveru zdroj je;
+  \item \pojem{dotaz}: upřesňující údaje ve tvaru název=hodnota, spojené znakem \&;
+  \item \pojem{fragment}: místo uvnitř zdroje, například nadpis \zdrojo{W19}{ot.~22, s.~6--7}.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,
+  d/.style={anchor=base west,inner sep=0pt,font=\small\ttfamily},
+  p/.style={akcent,below,font=\footnotesize\sffamily}]
+  \node[d] (a) at (0,0) {https};
+  \node[d] (b) at (a.base east) {://};
+  \node[d] (c) at (b.base east) {www.example.com:443};
+  \node[d] (e) at (c.base east) {/skola/rozvrh};
+  \node[d] (f) at (e.base east) {?trida=4a\&den=po};
+  \node[d] (g) at (f.base east) {\#odpoledne};
+  \foreach \n/\t in {a/schéma,c/{autorita: server a port},e/cesta,f/dotaz,g/fragment}{
+    \draw[akcent] ([yshift=-3pt,xshift=1pt]\n.base west) ++(0,-0.08) -- ++(0,-0.1) -| ([yshift=-3pt,xshift=-1pt]\n.base east);
+    \path ([yshift=-3pt]\n.base west) ++(0,-0.2) coordinate (l);
+    \path ([yshift=-3pt]\n.base east) ++(0,-0.2) coordinate (r);
+    \path (l) -- (r) node[midway,p] {\t};
+  }
+\end{tikzpicture}
+\caption{Části URL. Port 443 by se u schématu https psát nemusel, je výchozí. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je URL?}{Uniform Resource Locator, \pojem{jednotná adresa zdroje}. „URL definuje protokol, kterým je možné ke zdroji přistupovat, adresu serveru a umístění zdroje na serveru“ \zdroj{P25}{94}.
+
+Příklad vyučujícího: \texttt{http://tools.ietf.org/html/rfc1918.html}. Protokol je HTTP, server tools.ietf.org a umístění /html/rfc1918.html.
+
+Samotné \texttt{www.example.com} je jen doménové jméno, chybí mu schéma. Prohlížeč si ho doplní sám \dopl.}
+
+\otazka{Co je URN a k čemu je, když neříká, kde zdroj najít?}{Uniform Resource Name, \pojem{jednotné jméno zdroje}. „Identifikuje zdroj, neřeší jeho umístění tj. kde se nalézá.“ \zdroj{P25}{95} Příkladem je kniha podle čísla ISBN: \texttt{urn:isbn:9788072037223} \zdroj{P25}{95}.
+
+Výhoda je, že \pojem{jméno zůstane platné, i když se zdroj přestěhuje}. URL přestane fungovat, jakmile se změní server nebo cesta. ISBN naproti tomu označuje pořád tutéž knihu, ať stojí v kterékoli knihovně \dopl.}
+
+\otazka{Jaký je vztah mezi URI, URL a URN?}{\pojem{URI je společný název, URL a URN jsou jeho dva druhy}: „URI = URL + URN“ \zdroj{P25}{94}. URL říká, kde zdroj je a jak se k němu dostat, URN jen jak se jmenuje.
+
+Každé URL je tedy URI, ale ne každé URI je URL. V běžné řeči se pro webovou adresu říká URL.}
+
+\otazka{Jaká schémata URI znáš a co schéma určuje?}{\begin{itemize}
+  \item \texttt{http}, \texttt{https}: webové stránky;
+  \item \texttt{ftp}: přenos souborů, \texttt{file}: soubor v počítači \zdrojo{W19}{ot.~22, s.~6};
+  \item \texttt{mailto:jmeno@example.com}: e-mailová adresa \zdroj{W554}{};
+  \item \texttt{urn}: jméno bez umístění \zdroj{P25}{95}.
+\end{itemize}
+Schéma říká, \pojem{jak se má zbytek adresy číst} \zdroj{P25}{94}. Často je to název protokolu, ale ne vždy: \texttt{mailto} ani \texttt{urn} žádný protokol neoznačují. Podle schématu také systém pozná, který program má odkaz otevřít \dopl.}

@@ -1,0 +1,60 @@
+% Výpočty a praktické úlohy k otázce 4, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:04-postupy}
+
+\otazka{Kolik paměti zabere jeden snímek ve Full HD?}{\pojem{Šířka × výška × bajty na pixel} \zdroj{L51}{1}.
+\begin{itemize}
+  \item počet pixelů: 1920 × 1080 = 2\,073\,600;
+  \item 24 bitů, tedy 3 bajty: 2\,073\,600 × 3 = \textbf{6,2 MB};
+  \item 32 bitů, tedy 4 bajty: 2\,073\,600 × 4 = \textbf{8,3 MB}.
+\end{itemize}
+Rozlišení 4K má čtyřikrát víc pixelů, takže i čtyřikrát větší snímek, asi 33 MB. Na samotný obraz tedy stačí desítky megabajtů. Gigabajty VRAM spotřebují hlavně textury.}
+
+\otazka{Jaký datový tok má zvuk v kvalitě CD a kolik místa zabere minuta?}{\pojem{Vzorkovací frekvence × počet bitů × počet kanálů:} 44\,100 × 16 × 2 = 1\,411\,200 bit/s, tedy \textbf{1411 kbit/s} \zdroj{L51}{8}.
+
+V bajtech: 1\,411\,200 / 8 = 176\,400 B/s. Minuta zabere 176\,400 × 60 = \textbf{10,6 MB}.
+
+Ze vzorce je vidět, co soubor zvětšuje: dvojnásobná vzorkovací frekvence nebo dvojnásobný počet bitů znamená dvojnásobek dat, mono místo sterea polovinu.}
+
+\otazka{Kolikrát menší je MP3 s 128 kbit/s než WAV? Počítej čtyřminutovou skladbu.}{\textbf{Asi jedenáctkrát}, vyučující uvádí přibližně desetinu \zdroj{P15}{36}.
+\begin{itemize}
+  \item WAV: 1\,411\,200 × 240 / 8 = \textbf{42,3 MB};
+  \item MP3: 128\,000 × 240 / 8 = \textbf{3,84 MB};
+  \item poměr: 1411 / 128 = \textbf{11}.
+\end{itemize}}
+
+\otazka{Jakou nejvyšší frekvenci zachytí vzorkování 48 kHz? A jakou frekvenci potřebuješ pro tón 15 kHz?}{Platí \pojem{vzorkovací frekvence větší než dvojnásobek nejvyšší frekvence} \zdroj{L51}{8}.
+\begin{itemize}
+  \item 48 / 2 = \textbf{24 kHz}, o něco níž je bezpečná hranice;
+  \item 2 × 15 = 30, takže \textbf{více než 30 kHz}. Z běžných hodnot vyhoví 44,1 kHz, 22,05 kHz nestačí.
+\end{itemize}}
+
+\otazka{Podle čeho vybereš grafickou kartu do konkrétního počítače?}{\begin{enumerate}
+  \item \pojem{Účel}: kancelář vystačí s integrovanou grafikou, hry a 3D práce potřebují samostatnou.
+  \item \pojem{Rozlišení monitoru}: pro 4K výkonnější GPU a víc VRAM než pro Full HD.
+  \item \pojem{Zdroj}: dostatečný výkon a správné konektory.
+  \item \pojem{Skříň}: délka karty a počet slotů, které chladič zabere.
+  \item \pojem{Slot}: volný PCIe x16 v desce.
+  \item \pojem{Výstupy}: stejné, jaké má monitor.
+  \item \pojem{Procesor}: slabý procesor by výkonnou kartu nestíhal zásobovat.
+\end{enumerate}
+Výkon nakonec porovnej podle nezávislých testů, ne podle názvu nebo velikosti paměti \dopl.}
+
+\otazka{Jak nainstaluješ rozšiřující kartu?}{\begin{enumerate}
+  \item Vypni počítač, vypni zdroj a odpoj napájecí kabel.
+  \item Vybij statickou elektřinu dotykem kovové části skříně, nejlépe použij náramek.
+  \item Odšroubuj záslepku u zvoleného slotu a uvolni pojistku slotu.
+  \item Zasuň kartu rovně, dokud pojistka nezacvakne, a přišroubuj ji ke skříni.
+  \item U výkonné grafiky připoj napájení ze zdroje.
+  \item Zapoj monitor \pojem{do karty, ne do základní desky}.
+  \item Zapni počítač, nainstaluj ovladač od výrobce a kartu otestuj \dopl.
+\end{enumerate}}
+
+\otazka{Po výměně grafické karty není na monitoru obraz. Jak postupuješ?}{Od nejjednoduššího ke složitějšímu:
+\begin{enumerate}
+  \item Je monitor zapnutý, má správně zvolený vstup a funkční kabel?
+  \item Vede kabel z karty, a ne z konektoru na základní desce?
+  \item Je připojené přídavné napájení?
+  \item Je karta zasunutá až na doraz? Vyndej ji a zasuň znovu.
+  \item Funguje obraz s původní kartou nebo z integrované grafiky? Pak je chyba v nové kartě nebo ve slabém zdroji.
+\end{enumerate}
+Vždy měň jen jednu věc, jinak se příčina nepozná \dopl.}

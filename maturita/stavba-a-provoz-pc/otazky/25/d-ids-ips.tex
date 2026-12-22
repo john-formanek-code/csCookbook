@@ -1,0 +1,85 @@
+% Podotázka d: IDS a IPS systém
+\section{IDS a IPS systém}\label{sec:25-ids}
+
+\otazka{Co je IDS?}{\pojem{Intrusion Detection System}, systém pro odhalení průniku. Je to „obranný systém, který monitoruje síťový provoz a snaží se odhalit podezřelé aktivity“ \zdroj{L8}{78}.
+
+Při nálezu vydá varování, zapíše událost do záznamu (logu) a upozorní správce \zdrojo{W19}{ot.~25, s.~4}. Zachytí i přípravu útoku, například skenování portů \zdroj{L8}{78}.}
+
+\otazka{Co je IPS a v čem se liší od IDS?}{\pojem{Intrusion Prevention System}, systém pro prevenci průniku. Je to rozšířené IDS: útok nejen najde, ale i \pojem{zastaví}. Zahodí škodlivé pakety, ukončí spojení nebo zablokuje podezřelou adresu \zdroj{L8}{79}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{IDS} & \textbf{IPS} \\
+\midrule
+zapojení & mimo cestu, dostává kopii & přímo v cestě \\
+reakce & upozorní a zapíše & navíc zablokuje \\
+zpoždění provozu & žádné & malé, každý paket musí projít \\
+při poruše & síť běží dál, jen bez dohledu & může zastavit provoz \\
+při omylu & zbytečné hlášení & zablokovaný uživatel \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Přirovnání: IDS je kamera, IPS je hlídač u dveří \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  u/.style={draw=black!70, rounded corners=2pt, align=center, minimum width=1.9cm, minimum height=0.8cm}]
+  \node[u] (i) at (0,0) {internet}; \node[u] (f) at (2.9,0) {firewall};
+  \node[u] (s) at (5.8,0) {přepínač}; \node[u] (l) at (8.7,0) {vnitřní síť};
+  \node[u, draw=akcent, thick] (d) at (5.8,-1.7) {IDS};
+  \draw[{Stealth}-{Stealth}] (i) -- (f); \draw[{Stealth}-{Stealth}] (f) -- (s); \draw[{Stealth}-{Stealth}] (s) -- (l);
+  \draw[-{Stealth}, dashed, thick, akcent] (s) -- node[right, black] {kopie provozu} (d);
+  \begin{scope}[yshift=-3.3cm]
+  \node[u] (i2) at (0,0) {internet}; \node[u] (f2) at (2.9,0) {firewall};
+  \node[u, draw=akcent, thick] (p) at (5.8,0) {IPS}; \node[u] (s2) at (8.7,0) {přepínač}; \node[u] (l2) at (11.6,0) {vnitřní síť};
+  \draw[{Stealth}-{Stealth}] (i2) -- (f2); \draw[{Stealth}-{Stealth}] (f2) -- (p); \draw[{Stealth}-{Stealth}] (p) -- (s2); \draw[{Stealth}-{Stealth}] (s2) -- (l2);
+  \end{scope}
+\end{tikzpicture}
+\caption{Nahoře IDS mimo cestu: dostává jen kopii, provoz na něm nezávisí. Dole IPS v cestě: všechno musí projít přes něj, a proto může paket zahodit. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč se IDS zapojuje mimo cestu, když by v cestě mohl i blokovat?}{Protože je pak \pojem{pro útočníka neviditelný a síť nezdržuje} \zdroj{W21}{181}. Kopii provozu mu posílá přepínač z k tomu nastaveného portu. Když se IDS porouchá, síť běží dál. Hodí se tam, kde by omyl byl dražší než útok, například v nemocnici \dopl.
+
+Sám provoz zastavit neumí. Může ale poslat příkaz firewallu, který adresu útočníka zablokuje \zdrojo{W20}{POS 8}. První pakety už mezitím k cíli dorazily.}
+
+\otazka{Jakými metodami se útok pozná?}{Podle \pojem{signatur}, tedy vzorků známých útoků, nebo podle \pojem{anomálií}, tedy odchylek od běžného provozu \zdrojo{W19}{ot.~25, s.~5}\zdrojo{W600}{odd.~2.3}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{signatury} & \textbf{anomálie} \\
+\midrule
+co potřebují & aktuální databázi & čas, aby se naučily běžný provoz \\
+nový útok & nenajdou & mohou najít \\
+falešné poplachy & málo & hodně \\
+hlášení & přesný název útoku & jen „něco je jinak“ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Příklad anomálie: počítač z účtárny v noci odesílá desítky gigabajtů. Obě metody se doplňují, proto se používají společně. Je to stejná myšlenka jako u antiviru, který má databázi signatur a heuristiku \dopl.}
+
+\otazka{Co je falešný poplach a co přehlédnutý útok?}{\pojem{Falešný poplach}: systém označí za útok běžný provoz. \pojem{Přehlédnutý útok}: skutečný útok nepozná.
+
+Obojí najednou odstranit nejde. Citlivější nastavení najde víc útoků, ale přidá i omyly \zdrojo{W600}{odd.~2.2}. Běžných událostí je navíc mnohonásobně víc než útoků, takže i malá chybovost znamená spoustu hlášení. Správce je pak přestane číst a to pravé přehlédne.
+
+Proto se systém ladí podle konkrétní sítě a IPS se nejdřív nechává jen hlásit. Blokovat začne, až když se neplete \dopl.}
+
+\otazka{Jaký je rozdíl mezi síťovým a hostitelským IDS?}{\pojem{Síťový} (NIDS) sleduje provoz celé sítě nebo její části. \pojem{Hostitelský} (HIDS) běží jako program na jednom počítači \zdrojo{W600}{odd.~2.4, 4.3}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{síťový} & \textbf{hostitelský} \\
+\midrule
+co vidí & pakety mezi zařízeními & soubory, procesy a záznamy jednoho počítače \\
+šifrovaný provoz & nevidí dovnitř & vidí data po rozšifrování \\
+nasazení & jeden na celou síť & na každý chráněný server zvlášť \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Stejně se dělí i IPS.}
+
+\otazka{Čím se IPS liší od firewallu?}{\pojem{Firewall rozhoduje podle toho, kdo s kým smí mluvit, IPS podle toho, co si říkají.} Firewall má pravidla „povol port 443 na server“, IPS databázi útoků a model běžného provozu.
+
+Firewall proto obvykle stojí před IPS. Zahodí většinu nežádoucího provozu levně podle adres a IPS pak podrobně zkoumá jen to, co prošlo \dopl. Firewall nové generace má obě funkce v jednom zařízení \zdrojo{W19}{ot.~25, s.~6}.}

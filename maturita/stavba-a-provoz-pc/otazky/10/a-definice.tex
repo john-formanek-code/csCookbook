@@ -1,0 +1,109 @@
+% Podotázka a: Definice zavedení OS, BIOS, SETUP
+\section{Definice zavedení OS, BIOS, Setup}\label{sec:10-definice}
+
+\otazka{Co je zavedení operačního systému (bootování)?}{\pojem{Načtení jádra operačního systému z disku do operační paměti a jeho spuštění.} Studentské vypracování z téže školy ho definuje jako „Proces zavedení jádra operačního systému při zapnutí nebo restartování počítače.“ \zdrojo{W19}{ot.~10, s.~1}
+
+Opakuje se při každém zapnutí, protože operační paměť je \pojem{volatilní}: po vypnutí se její obsah ztratí. Na disku systém zůstává, ale procesor vykonává instrukce z operační paměti, ne z disku. Zavádění končí ve chvíli, kdy řízení převezme operační systém \dopl.}
+
+\otazka{Co je operační systém?}{„Základní programové vybavení počítače, které je zavedeno do operační paměti (volatilní) po startu počítače. Zprostředkovává komunikaci mezi uživatelem a technickým vybavením počítače pomocí prostředí uživatele.“ \zdrojo{P27}{úloha 14}
+
+Skládá se z \pojem{jádra} (kernel) a pomocných systémových nástrojů a zůstává v činnosti až do vypnutí počítače \zdrojo{VP3}{odd.~2}. Zavedení je v definici obsažené: dokud systém není v operační paměti, počítač ho má jen uložený, ne spuštěný.}
+
+\otazka{Proč systém nemůže zavést sám sebe?}{Aby se načetl z disku, \pojem{musel by už běžet}. Je to stejný problém jako slepice a vejce.
+
+Řešením je řetěz stále větších programů. První, firmware, leží v čipu na desce a je dostupný hned. Umí najít a spustit malý zavaděč a ten umí spustit velký operační systém. Každý článek má jediný úkol: připravit a spustit další \dopl.}
+
+\otazka{Co je BIOS a jakou úlohu má při zavádění systému?}{„Základní vstupně výstupní systém zabezpečující komunikaci na základní desce.“ \zdrojo{P27}{úloha 24} Je to \pojem{firmware} osobního počítače \zdroj{P04}{26}, tedy program uložený přímo v zařízení.
+
+Při startu \pojem{připraví hardware a předá řízení operačnímu systému}. Připravit znamená uvést zařízení do výchozího stavu, aby se s nimi dalo komunikovat \zdroj{P04}{27}. Moderní systém potom služby BIOSu skoro nepoužívá, má vlastní ovladače. Starý DOS naopak přes BIOS četl z disku a klávesnice i za běhu \zdroj{P04}{27, 30}.}
+
+\otazka{V jaké paměti je BIOS a proč zrovna v ní?}{V \pojem{nevolatilní}, která uchová informaci i bez napájení \zdrojo{P27}{úloha 29}. Dnes je to flash ROM s možností aktualizace \zdroj{P04}{30}.
+
+Musí to tak být. Po zapnutí je operační paměť prázdná a disk ještě nikdo neumí přečíst, takže první program musí být uložený v čipu, který se sám nesmaže \dopl.}
+
+\otazka{Co má se zaváděním společného UEFI?}{\pojem{Je to nástupce BIOSu} se stejným úkolem, ale s jiným způsobem bootu. Načtení firmwaru z ROM, kontrola hardwaru a základní ovladače proběhnou stejně. Potom UEFI použije vlastní zavaděč a hledá zavaděče systémů ve vyhrazeném oddílu ESP na disku s GPT. Startuje rychleji a je odolnější proti chybám \zdroj{P04}{32}.
+
+V řeči se i firmwaru UEFI často říká BIOS. Podrobně obojí rozebírá otázka 1.}
+
+\otazka{Co je Setup a kde je uložen?}{„Aplikace, kterou je možné nastavovat parametry základní desky. Je uložen v nevolatilní paměti.“ \zdrojo{P27}{úloha 10}
+
+Je součástí BIOSu a vyvolá se klávesou při startu, například F2 nebo Delete \zdroj{P04}{36}. Setup tedy není celý BIOS, ale jen jeho část pro uživatele.}
+
+\otazka{Je Setup ve volatilní, nebo v nevolatilní paměti?}{Záleží na tom, o čem se mluví:
+\begin{itemize}
+  \item \pojem{program Setup} je v nevolatilní paměti spolu s BIOSem \zdrojo{P27}{úloha 10};
+  \item \pojem{výchozí nastavení} je také v nevolatilní paměti \zdroj{P04}{36};
+  \item \pojem{uživatelské nastavení} se ukládalo do volatilní paměti zálohované baterií, dnes také do EEPROM nebo flash \zdroj{P04}{37}.
+\end{itemize}
+Program nesmí zmizet nikdy, nastavení se smazat dá. Díky tomu jde počítač vrátit do výchozího stavu, i když ho špatné nastavení rozbije.}
+
+\otazka{Co je boot sekvence a kde je uložena?}{„Je to pořadí v jakém se prohledávají datová média pro nalezení zavaděče OS a je uložena ve volatilní paměti zálohované baterií.“ \zdrojo{P27}{úloha 2}
+
+Nastavuje se v Setupu. Médiem může být disk, flash disk, CD nebo DVD, ale i síť, odkud se systém hromadně instaluje třeba v učebnách. Počítač zkouší jedno po druhém a \pojem{zastaví se u prvního}, na kterém zavaděč najde. Když neuspěje nikde, ohlásí, že chybí zaváděcí zařízení \dopl.}
+
+\otazka{Čím se liší boot sekvence, nabídka po stisku F12 a bootovací manažer?}{Tím, \pojem{co se v nich vybírá}. První dvě vybírají médium, až třetí operační systém. Školní test má právě tyhle záměny mezi falešnými odpověďmi \zdrojo{P27}{úlohy 2 a 22}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{co vybírá} & \textbf{kde je a jak dlouho platí} \\
+\midrule
+boot sekvence & pořadí médií & v Setupu, platí stále \\
+nabídka F12 & jedno médium & ve firmwaru, platí jen pro tento start \\
+bootovací manažer & operační systém & program na disku, ptá se při každém startu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+U počítačů s UEFI se to trochu stírá, protože v seznamu firmwaru může být i konkrétní zavaděč, třeba Windows Boot Manager \zdroj{W226}{}.}
+
+\otazka{Která nastavení v Setupu ovlivňují zavádění systému?}{Hlavně tři:
+\begin{itemize}
+  \item \pojem{Boot sekvence}: odkud se systém hledá \zdrojo{P27}{úloha 2}.
+  \item \pojem{Režim UEFI, nebo CSM}: jakým způsobem se zavádí. CSM je emulace BIOSu pro starší systémy \zdroj{P04}{31}.
+  \item \pojem{Secure Boot}: jestli se pustí jen podepsaný zavaděč \zdroj{P04}{31}.
+\end{itemize}}
+
+\otazka{Co je zavaděč (bootloader) a kde je uložen?}{„Zavaděč je označení pro počítačový program, který je při bootování spuštěn po provedení POST testů BIOSu“ \zdroj{P10}{16}. Jeho cílem je \pojem{aktivace jádra operačního systému}. Musí tedy vědět, kde na disku jádro leží, nahrát ho do operační paměti a předat mu řízení.
+
+Podle vyučujícího je v MBR (první sektor disku), v boot sektoru některého oddílu nebo v prvním sektoru diskety, CD či DVD \zdroj{P10}{16}. To platí pro start přes BIOS. U UEFI je to \pojem{soubor v oddílu ESP} \zdroj{P04}{32}.}
+
+\otazka{Co je bootovací manažer?}{„Aplikace umožňující si vybrat OS, který nabootuje“ \zdrojo{P27}{úloha 22}. Zobrazí \pojem{nabídku systémů}, chvíli čeká na volbu, a když nikdo nic nezvolí, spustí výchozí. Potřeba je hlavně tam, kde je na počítači víc systémů.}
+
+\otazka{Jaký je rozdíl mezi zavaděčem a bootovacím manažerem?}{\pojem{Manažer vybírá, zavaděč zavádí.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{bootovací manažer} & \textbf{zavaděč} \\
+\midrule
+otázka & který systém? & jak ho dostat do paměti? \\
+úkol & ukáže nabídku a spustí zvolený zavaděč & načte jádro a předá mu řízení \\
+komu patří & společný pro víc systémů & jednomu konkrétnímu systému \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ve Windows jsou to dva samostatné programy \zdroj{W237}{}. Linuxový GRUB zvládá obojí, proto se mu říká zavaděč i manažer \zdroj{W246}{}. Ani škola mezi nimi ostře nerozlišuje.}
+
+\otazka{Jaké zavaděče a bootovací manažery znáš?}{Školní test uznává \pojem{Windows Loader, LILO, XOSL a GRUB} \zdrojo{P27}{úloha 15}. V prezentaci jsou tyto:
+\begin{itemize}
+  \item \pojem{NTLDR} (NT OS Loader): starší Windows, naposledy XP \zdroj{P10}{17}\zdroj{W235}{}. Od Windows Vista ho nahradil Windows Boot Manager.
+  \item \pojem{LILO} (Linux Loader) a \pojem{GRUB} (Grand Unified Bootloader): Linux \zdroj{P10}{18--19}.
+  \item \pojem{xOSL, GAG a Acronis OS Selector}: samostatné manažery pro víc systémů \zdroj{P10}{20--22}.
+\end{itemize}
+Dnes se v praxi potkáš hlavně s Windows Boot Managerem a GRUBem.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{10/lilo}\caption{LILO \zdroj{P10}{18}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{10/grub}\caption{GRUB \zdroj{P10}{19}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{10/xosl}\caption{xOSL \zdroj{P10}{20}}
+  \end{subfigure}
+  \caption{Vypadají různě, ale dělají totéž: ukážou seznam systémů a jeden spustí. LILO při tom odpočítává čas do spuštění výchozího systému.}
+\end{figure}
+
+\otazka{Co je live operační systém a čím se liší jeho zavedení?}{Systém na bootovatelném médiu, který se dá spustit \pojem{bez instalace na pevný disk} \zdrojo{VP3}{odd.~2}. Zavádí se do operační paměti \zdrojo{P27}{úloha 19}.
+
+Začátek je stejný jako u nainstalovaného systému: firmware, zavaděč, jádro. Liší se to, \pojem{odkud se berou soubory a kam se ukládají změny}. Live systém čte z flash disku a změny drží v operační paměti, takže po vypnutí zmizí. Hodí se na záchranu dat, dělení disku nebo opravu zavaděče, protože disk počítače při tom není používaný \dopl.}

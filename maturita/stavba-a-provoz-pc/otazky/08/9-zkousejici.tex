@@ -1,0 +1,29 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 8
+\section{Doplňující otázky zkoušejícího}\label{sec:08-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Co mají společného Power Good, POST a nouzový režim?}{Všechny \pojem{nepustí problém dál}:
+\begin{itemize}
+  \item Power Good nepustí procesor, dokud není napětí v pořádku \zdroj{L1}{174};
+  \item POST nepustí zavádění systému, dokud nefunguje hardware \zdroj{P04}{34};
+  \item nouzový režim vynechá ovladače, které nejsou nutné \zdroj{W177}{}.
+\end{itemize}
+Kontroluje se tedy postupně elektřina, hardware a software.}
+
+\otazka{Proč server mívá dva zdroje a ještě UPS?}{Každý řeší \pojem{jinou poruchu}. Druhý zdroj pomůže, když shoří zdroj, protože převezme zátěž. UPS pomůže, když vypadne síť \dopl. Obojí patří k \pojem{technickému zabezpečení} \zdrojo{P27}{úloha 38}.}
+
+\otazka{Nahradí UPS zálohování dat?}{\pojem{Ne.} UPS chrání před výpadkem napájení, ale ne před vadným diskem, smazáním nebo ransomwarem. Zálohování naopak nezabrání výpadku. Potřebuješ obojí, podrobněji viz otázka 12 \dopl.}
+
+\otazka{Benchmark ukázal o třetinu méně bodů než loni. Kde hledáš příčinu?}{Nejdřív zkontroluješ, zda jsou \pojem{podmínky stejné}: verze testu, rozlišení, napájení notebooku, programy na pozadí. Potom:
+\begin{itemize}
+  \item \pojem{teplota}: zaprášený chladič, takže procesor nebo karta snižuje takt;
+  \item \pojem{ovladač}: změna verze grafického ovladače, zkusit návrat;
+  \item \pojem{paměť}: po zásahu do počítače zůstal jen jeden modul místo dvou kanálů \dopl.
+\end{itemize}}
+
+\otazka{Jakou UPS zvolíš do kanceláře a jakou do nemocnice?}{\begin{itemize}
+  \item \pojem{Kancelář}: off-line nebo line-interactive. Počítače krátkou prodlevu zvládnou \zdroj{P23}{11} a rozhoduje cena. Line-interactive se vyplatí, když v síti kolísá napětí.
+  \item \pojem{Nemocnice}: on-line, protože má nulovou prodlevu a čistý výstup \zdroj{P23}{17}. K ní motorgenerátor pro dlouhé výpadky \zdroj{P23}{22}.
+\end{itemize}
+Rozhoduje tedy, \pojem{co způsobí i krátký výpadek}, ne jen cena UPS.}

@@ -1,0 +1,166 @@
+% Podotázka b: Instalace OS Linux, FS příprava na instalaci
+\section{Instalace Linuxu a příprava souborového systému}\label{sec:13-instalace}
+
+\otazka{Jak probíhá instalace Linuxu od začátku do konce?}{\begin{enumerate}
+  \item \pojem{Příprava}: záloha dat, výběr distribuce, kontrola hardwaru, plán oddílů.
+  \item \pojem{Médium}: stáhnout obraz ISO, ověřit ho a zapsat na flashku.
+  \item \pojem{Start}: v Setupu zvolit spuštění z flashky.
+  \item \pojem{Základní volby}: jazyk, klávesnice, síť, časové pásmo.
+  \item \pojem{Účty}: heslo správce a běžný uživatel.
+  \item \pojem{Rozdělení disku} a naformátování oddílů.
+  \item \pojem{Kopírování} systému a výběr programů, například jen server bez plochy.
+  \item \pojem{Zavaděč} GRUB, restart a aktualizace.
+\end{enumerate}
+Pořadí kroků se podle distribuce trochu liší \zdroj{L14}{1}, tady odpovídá instalátoru Debianu \zdroj{W315}{}.}
+
+\otazka{Co si připravíš před instalací?}{\begin{itemize}
+  \item \pojem{Zálohu dat} na jiný disk, protože dělení disku může data smazat.
+  \item \pojem{Promyšlené rozdělení disku}. To má podle vyučujícího předcházet instalaci každého operačního systému \zdroj{P10}{2}.
+  \item \pojem{Ověření hardwaru}: architektura, paměť, místo na disku.
+  \item \pojem{Obraz ISO} ze stránek distribuce a jeho kontrolní součet. Podle součtu poznáš, že se soubor stáhl celý a nikdo ho nezměnil \dopl.
+\end{itemize}}
+
+\otazka{Jak vytvoříš instalační flashku?}{Programem, který z obrazu ISO udělá \pojem{bootovací médium}. Škola uvádí \pojem{Rufus} a \pojem{YUMI} \zdrojo{P27}{úloha 43}. Rufus zapíše jeden systém, YUMI umí dát na jednu flashku víc systémů a při startu nabídne výběr \dopl.
+
+Pouhé zkopírování souboru ISO na flashku nestačí. Počítač by na ní nenašel zavaděč.}
+
+\otazka{Co je live systém a k čemu se hodí?}{Systém, který se spustí z média bez instalace a \pojem{zavede se do operační paměti} \zdrojo{P27}{úloha 19}. Na pevný disk se nic neukládá, takže po restartu bez média naběhne původní systém. Cenou jsou větší nároky na paměť \zdrojo{VP3}{odd.~2}.
+
+Použití: vyzkoušet distribuci a podporu hardwaru, zachránit data z počítače, který nenabíhá, nebo změnit velikost oddílů. Jen jako live jsou dělané třeba Clonezilla a GParted, Ubuntu a Mint umí obojí \zdrojo{W20}{OS 5}.}
+
+\otazka{Co je diskový oddíl a proč disk dělit?}{Oddíl (partition) „slouží k rozdělení fyzického disku na oddíly (fyzické nebo logické), se kterými je možné nezávisle manipulovat“ \zdroj{P10}{4}. Každý oddíl se chová jako samostatný disk a může mít jiný souborový systém.
+
+Důvody \zdroj{P10}{3}:
+\begin{itemize}
+  \item instalace více operačních systémů;
+  \item více souborových systémů;
+  \item přehlednost;
+  \item bezpečnost a rychlost;
+  \item snazší zálohování.
+\end{itemize}}
+
+\obr[0.36\textwidth]{13/oddily-kolac}{Disk s Windows a Linuxem: Linux má kořenový oddíl / a malý oddíl swap.}{\zdroj{P10}{5}}
+
+\otazka{Jaký je pro Linux rozdíl mezi tabulkou MBR a GPT?}{Tabulka oddílů říká, kde který oddíl začíná a končí.
+\begin{itemize}
+  \item \pojem{MBR}: nejvýš 4 primární oddíly a disk do 2 TB \zdroj{P10}{7, 10}. Víc oddílů jde vytvořit jen uvnitř jednoho rozšířeného \zdroj{P10}{23}.
+  \item \pojem{GPT}: rozšířené a logické oddíly nepotřebuje, oddílů může být prakticky neomezeně \zdroj{P10}{14}.
+\end{itemize}
+Na novém počítači s UEFI se volí GPT, instalátor Debianu ji tam použije automaticky \zdroj{W314}{}. Podrobně v otázce 10.}
+
+\otazka{Jak Linux pojmenovává disky a oddíly?}{Každé zařízení je \pojem{soubor v adresáři /dev}. Písmeno určuje disk, číslo oddíl \zdroj{W314}{}:
+\begin{itemize}
+  \item \texttt{/dev/sda} je první disk, \texttt{/dev/sdb} druhý. Takto se značí disky SATA i flashky.
+  \item \texttt{/dev/sda1} je první oddíl prvního disku.
+\end{itemize}
+Písmena jednotek jako ve Windows tu nejsou. Uživatel vidí jen adresář, do kterého je oddíl připojený.}
+
+\otazka{Jak se označuje první logický oddíl a proč?}{\pojem{sda5} \zdrojo{P27}{úloha 8}. Čísla 1 až 4 jsou vyhrazená pro primární oddíly tabulky MBR, i když jich je na disku míň. Logické oddíly proto začínají vždy od pětky \zdroj{W314}{}.
+
+Příklad na snímku: \texttt{sda1} a \texttt{sda2} jsou oddíly Windows, \texttt{sda3} je rozšířený, uvnitř něj je \texttt{sda5} s Linuxem a \texttt{sda6} se swapem. Číslo 4 zůstalo volné.}
+
+\obr[0.5\textwidth]{13/gparted}{GParted: rozšířený oddíl sda3 obsahuje logické sda5 (ext4) a sda6 (linux-swap).}{\zdroj{P10}{57}}
+
+\otazka{Které oddíly pro Linux vytvoříš?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{oddíl} & \textbf{souborový systém} & \textbf{k čemu je} \\
+\midrule
+\texttt{/} & ext4 & systém a programy, povinný \\
+swap & swap & odkládací prostor pro paměť \\
+ESP & FAT32 & zavaděč, povinný při startu přes UEFI \\
+\texttt{/home} & ext4 & data a nastavení uživatelů \\
+\texttt{/var}, \texttt{/tmp} & ext4 & záznamy a dočasné soubory, hlavně na serveru \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pro osobní počítač stačí podle Debianu \texttt{/} a swap, pro systém s více uživateli se doporučuje oddělit \texttt{/var}, \texttt{/tmp} a \texttt{/home} \zdroj{W314}{}. Oddíl ESP vyžaduje instalátor při startu v režimu UEFI \zdroj{W315}{}.}
+
+\otazka{Proč dát /home na samostatný oddíl?}{Protože jde \pojem{přeinstalovat systém bez ztráty dat}. Naformátuje se jen kořenový oddíl a \texttt{/home} se znovu připojí.
+
+Druhý důvod: když uživatelé zaplní svůj oddíl, systém má pořád místo a běží dál. Nevýhodou je pevná hranice. Když ti dojde místo na jednom oddílu, volné místo na druhém nepomůže \dopl.}
+
+\otazka{Co je swap, k čemu slouží a jak má být velký?}{\pojem{Odkládací prostor na disku}, který rozšiřuje operační paměť. Když paměť dochází, jádro do něj přesune její právě nepoužívané části. Říká se tomu swapování \zdrojo{VP3}{odd.~2.2}.
+
+Když program odložená data potřebuje, procesor vyvolá výjimku Page Fault (chyba stránky) a operační systém data dohledá \zdrojo{P27}{úloha 4}. Disk je mnohem pomalejší než RAM, takže swap zachrání běžící programy, ale paměť plně nenahradí.
+
+Orientačně má být \pojem{stejně velký jako operační paměť} \zdroj{W314}{}. Je to praktické i proto, že se do něj při uspání na disk (hibernaci) uloží celý obsah paměti \dopl.}
+
+\otazka{Co je oddíl ESP?}{\pojem{EFI System Partition}: malý oddíl naformátovaný jako FAT32, ze kterého UEFI spouští zavaděč \zdroj{W315}{}. FAT32 je tam proto, že ho firmware umí přečíst sám, ještě než běží jakýkoli systém. Oddílu ext4 by nerozuměl.
+
+Když je na počítači i Windows, oba systémy sdílejí jeden ESP a každý v něm má svůj zavaděč \dopl.}
+
+\otazka{Jaký souborový systém zvolíš pro Linux a proč ne FAT32 nebo NTFS?}{\pojem{ext4}, doporučuje ho i Debian \zdroj{W314}{}. Souborový systém je „označení pro způsob organizace dat ve formě souborů (a většinou i adresářů) tak, aby k nim bylo možné snadno přistupovat“ \zdroj{P10}{26}. Proč ext4:
+\begin{itemize}
+  \item ukládá ke každému souboru práva vlastníka, skupiny a ostatních \zdroj{P10}{47};
+  \item má žurnál, tedy záznam rozpracovaných změn, takže se po výpadku rychle opraví \zdroj{P10}{34, 37};
+  \item zvládá větší soubory i disky než ext3 a je rychlejší \zdroj{P10}{48}.
+\end{itemize}
+Na \pojem{FAT32} systém nainstalovat nejde, protože vlastníky a práva vůbec neukládá. NTFS má jiný model oprávnění než Linux. Data z obou ale Linux číst i zapisovat umí, proto se FAT32 hodí na flashku, kterou nosíš mezi Windows a Linuxem \dopl.}
+
+\otazka{Jakými nástroji disk rozdělíš a naformátuješ?}{\begin{itemize}
+  \item \pojem{GParted}: grafický program \zdroj{P10}{57}, škola ho uvádí jako aplikaci třetí strany pro dělení médií \zdrojo{P27}{úloha 27}.
+  \item \pojem{cfdisk} a \texttt{fdisk}: dělení disku v textovém režimu.
+  \item \pojem{mkfs} a \pojem{mkswap}: vytvoří na oddílu souborový systém, nebo swap \zdroj{P10}{52}. Příklad: \texttt{sudo mkfs.ext4 /dev/sdb1} \dopl.
+\end{itemize}
+Rozdělit disk a naformátovat oddíl jsou dva různé kroky. První určí hranice, druhý vytvoří uvnitř prázdný souborový systém. Formátování smaže přístup k datům, proto si označení oddílu nejdřív ověř příkazem \texttt{lsblk}.}
+
+\otazka{Co je připojení a bod připojení?}{\pojem{Připojení} (mount) zpřístupní obsah oddílu v určitém adresáři. Ten adresář je \pojem{bod připojení} (mount point) \zdroj{W329}{}. Příklad: oddíl \texttt{/dev/sda3} se připojí do \texttt{/home}. Soubor \texttt{/home/jana/ukol.txt} pak leží na třetím oddílu, i když podle cesty to není poznat.
+
+Stejně se připojuje i flashka: \texttt{sudo mount /dev/sdb1 /mnt} ji zpřístupní v adresáři \texttt{/mnt} a \texttt{sudo umount /mnt} ji odpojí \zdrojo{W20}{OS 5}. Před vytažením se odpojit musí, protože systém zapisuje na disk se zpožděním a teprve při odpojení dopíše všechno, co drží v paměti. V grafickém prostředí se flashka připojí sama \dopl.}
+
+\otazka{K čemu je soubor /etc/fstab?}{Je v něm \pojem{seznam oddílů, které se připojí při startu}. Na každém řádku jsou důležitá první tři pole: co se připojí, kam a jaký je tam souborový systém \zdroj{W320}{}. Zbytek jsou volby připojení a dvě čísla pro zálohování a kontrolu disku, ty stačí nechat, jak je nastavil instalátor. Chyba v tomto souboru může zabránit startu systému \dopl.
+
+Oddíl se místo názvu \texttt{/dev/sda1} zapisuje jedinečným číslem \pojem{UUID}. Název totiž závisí na pořadí disků a může se změnit, když do počítače přidáš další \zdroj{W320}{}. UUID je uložené v samotném oddílu, takže se nezmění. V ukázce jsou čísla zkrácená.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+# co             kam         souborový systém   volby
+UUID=A40D-85E7   /boot/efi   vfat               umask=0077   0   1
+UUID=3e6be9de    /           ext4               defaults     0   1
+UUID=91af04c2    /home       ext4               defaults     0   2
+UUID=c07d5b18    none        swap               sw           0   0
+\end{verbatim}
+\end{minipage}
+
+\otazka{Jak je v Linuxu uspořádaný strom adresářů?}{Je jen \pojem{jeden strom a začíná kořenem /}. Všechno je pod ním, i když to leží na různých discích nebo na síti. Windows má naopak pro každý oddíl vlastní strom, \texttt{C:}, \texttt{D:} a další. Adresáře mají pevný účel, takže správce v každé distribuci ví, kde co hledat \zdroj{L14}{1}\zdroj{W333}{}:
+\begin{itemize}
+  \item \texttt{/etc}: nastavení systému a služeb v textových souborech;
+  \item \texttt{/home}: domovské adresáře uživatelů;
+  \item \texttt{/dev}: zařízení (devices), například disky;
+  \item \texttt{/var}: proměnlivá data, hlavně záznamy (logy);
+  \item \texttt{/usr}: programy, \texttt{/bin} základní příkazy;
+  \item \texttt{/boot}: jádro a zavaděč;
+  \item \texttt{/tmp}: dočasné soubory;
+  \item \texttt{/mnt} a \texttt{/media}: body připojení, třeba pro flashku.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\ttfamily,
+  u/.style={draw=black!55,minimum width=1.35cm,minimum height=0.55cm,inner sep=2pt},
+  p/.style={font=\footnotesize\sffamily,align=center,text=black!75}]
+  \node[u,draw=akcent,thick] (r) at (5.4,0) {/};
+  \foreach \x/\n/\t in {0/boot/{jádro,\\zavaděč},1.8/etc/{nastavení},3.6/dev/{zařízení},5.4/home/{uživatelé},7.2/root/{správce},9.0/usr/{programy},10.8/var/{záznamy,\\data}}
+    {\node[u] (\n) at (\x,-1.2) {\n}; \draw[black!55] (r.south) -- ++(0,-0.3) -| (\n.north);}
+  \node[u] (jana) at (4.5,-2.95) {jana}; \node[u] (petr) at (6.3,-2.95) {petr};
+  \draw[black!55] (home.south) -- ++(0,-0.4) -| (jana.north); \draw[black!55] (home.south) -- ++(0,-0.4) -| (petr.north);
+  \foreach \x/\t in {0/{jádro,\\zavaděč},1.8/nastavení,3.6/zařízení,9.0/programy,10.8/{záznamy,\\data}}
+    \node[p,anchor=north] at (\x,-1.55) {\t};
+  \node[p,anchor=north] at (7.35,-1.55) {domov\\správce};
+\end{tikzpicture}
+\caption{Část stromu adresářů. Domovský adresář uživatelky jana má cestu /home/jana. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi / a /root?}{\texttt{/} je \pojem{kořen celého stromu}, anglicky také root. \texttt{/root} je \pojem{domovský adresář správce}, který se jmenuje root \zdroj{L14}{1}. Stejné slovo tak označuje tři různé věci: kořenový adresář, uživatele a jeho domov.
+
+Domov správce není v \texttt{/home} proto, aby se mohl přihlásit, i když se oddíl s daty uživatelů nepřipojí \dopl.}
+
+\otazka{Co je GRUB?}{\pojem{Grand Unified Bootloader}, zavaděč většiny distribucí \zdroj{P10}{19}. Zavaděč se při startu spustí po testu POST a jeho cílem je „aktivace jádra operačního systému“ \zdroj{P10}{16}.
+
+GRUB navíc ukáže nabídku, ve které vybereš jiný systém nebo starší verzi jádra, takže funguje i jako bootovací manažer. Instalátor ho uloží na oddíl ESP, u BIOSu do MBR \zdroj{W315}{}. Starším zavaděčem pro Linux byl LILO \zdroj{P10}{18}.}
+
+\obr[0.5\textwidth]{13/grub}{Nabídka GRUBu: tři položky Ubuntu (běžný start, záchranný režim, test paměti) a pod nimi Windows.}{\zdroj{P10}{19}}
+
+\otazka{Co uděláš hned po instalaci?}{Prvním krokem mají být \pojem{aktualizace} \zdroj{L14}{1}, protože obraz ISO je starší než poslední opravy. V Debianu a Ubuntu: \texttt{sudo apt update} a \texttt{sudo apt upgrade}.
+
+Potom nastavit síť, další uživatele, vzdálené přihlášení a zálohování. Ve škole je tohle zadání cvičení 9: doinstalovat virtuální stroj s Linuxem, vytvořit uživatele a předvést, že se k němu jde přihlásit z jiného počítače \zdrojo{P26}{cvičení 9}.}

@@ -1,0 +1,109 @@
+% Podotázka e: Způsob zápisu adres, vrstva, účel
+\section{Způsob zápisu adres, vrstva, účel}\label{sec:22-zapis}
+
+\otazka{Jaká adresa patří do které vrstvy, jak se zapisuje a k čemu je?}{Zdroje: \zdroj{P25}{80--82, 92, 94, 96}, URI na aplikační vrstvě \dopl.
+
+\begin{center}\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{2.4cm}lLL@{}}
+\toprule
+\textbf{adresa} & \textbf{vrstva} & \textbf{délka} & \textbf{způsob zápisu} & \textbf{účel} \\
+\midrule
+MAC & 2 linková & 48 bitů & šestnáctkově po bajtech, 50:E5:33:47:C8:B4 & doručit rámec rozhraní ve stejné síti \\
+IPv4 & 3 síťová & 32 bitů & desítkově po bajtech s tečkami, 192.168.218.33/24 & najít síť a rozhraní v ní \\
+IPv6 & 3 síťová & 128 bitů & šestnáctkově po 16 bitech, \texttt{123::4567:0:0:0} & totéž, s dostatkem adres \\
+port & 4 transportní & 16 bitů & desítkově, 443/tcp & vybrat aplikaci nebo službu \\
+URI & 7 aplikační & proměnná & text, schéma:hierarchická část & určit konkrétní zdroj \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Kdo jednotlivé adresy určuje a kdo podle nich rozhoduje?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{adresa} & \textbf{kdo ji určí} & \textbf{kdo podle ní rozhoduje} \\
+\midrule
+MAC & výrobce karty, u virtuálních rozhraní systém nebo správce \zdroj{P25}{81} & přepínač \zdroj{P25}{100} \\
+IP & správce ručně nebo DHCP server \zdroj{P25}{3} & směrovač \zdroj{P25}{98} \\
+port & na serveru je daný službou, na klientovi ho vybere systém \zdroj{P25}{92} & operační systém cílového zařízení, předá data programu \\
+URI & autor nebo správce zdroje \dopl & aplikace, třeba prohlížeč a webový server \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Výjimkou je směrovač s NAT, který čte a mění i porty \zdrojo{W19}{ot.~22, s.~5}.}
+
+\otazka{V jakém pořadí jsou adresy zabalené v jednom rámci?}{Od vnějšku \pojem{MAC, IP, port} a uvnitř data aplikace. Každá vyšší vrstva je totiž zabalená jako data do nižší. Tomu se říká zapouzdření \dopl.
+
+Přepínač rozbalí jen první obal, směrovač dva a teprve cílový počítač všechno. Podrobně otázka 20.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[draw=akcent,fill=akcent!14] (0,0) rectangle (14.6,1.7);
+  \draw[draw=akcent,fill=akcent!7] (3.1,0.12) rectangle (13.3,1.58);
+  \draw[draw=akcent,fill=white] (6.4,0.24) rectangle (13.18,1.46);
+  \draw[draw=black!50,fill=black!6] (9.4,0.36) rectangle (13.06,1.34);
+  \node[align=center] at (1.55,0.85) {MAC příjemce\\MAC odesílatele};
+  \node[align=center] at (4.75,0.85) {IP odesílatele\\IP příjemce};
+  \node[align=center] at (7.9,0.85) {port zdrojový\\port cílový};
+  \node[align=center] at (11.23,0.85) {data aplikace,\\např. cesta z URL};
+  \node at (13.95,0.85) {FCS};
+  \node[akcent,above] at (1.55,1.7) {rámec (vrstva 2)};
+  \node[akcent,above] at (4.75,1.7) {paket (vrstva 3)};
+  \node[akcent,above] at (7.9,1.7) {segment (vrstva 4)};
+  \node[akcent,above] at (11.23,1.7) {data (vrstva 7)};
+\end{tikzpicture}
+\caption{Adresy v rámci. Segment je uvnitř paketu a paket uvnitř rámce. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Která adresa se při cestě přes směrovač mění a která zůstává?}{\pojem{MAC adresy se mění na každém úseku, IP adresy zůstávají} od odesílatele až k příjemci \zdroj{L8}{40}. Porty zůstávají také. Výjimkou je NAT, ten mění IP adresu a obvykle i port \zdrojo{W19}{ot.~22, s.~5}.
+
+Směrovač starý rámec rozbalí, podle cílové IP adresy vybere další cestu a paket zabalí do nového rámce.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  zar/.style={draw=akcent,rounded corners=2pt,minimum height=1.1cm,align=center,inner sep=4pt}]
+  \node[zar] (a) at (0,0) {počítač A\\192.168.1.10\\MAC AA};
+  \node[zar] (r) at (7.1,0) {směrovač\\192.168.1.1 $|$ 10.0.0.1\\MAC R1 $|$ MAC R2};
+  \node[zar] (b) at (14.2,0) {počítač B\\10.0.0.20\\MAC BB};
+  \draw[-{Stealth},thick] (a) -- (r);
+  \draw[-{Stealth},thick] (r) -- (b);
+  \node[align=left,below] at (3.1,-0.95) {MAC: AA \(\rightarrow\) R1\\IP: 192.168.1.10 \(\rightarrow\) 10.0.0.20};
+  \node[align=left,below] at (11.1,-0.95) {MAC: R2 \(\rightarrow\) BB\\IP: 192.168.1.10 \(\rightarrow\) 10.0.0.20};
+\end{tikzpicture}
+\caption{Paket z jedné sítě do druhé bez NAT. MAC adresy jsou pro přehlednost zkrácené. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{V čem se liší MAC adresa a IP adresa?}{\pojem{MAC říká, kdo to je, IP říká, kde je.} Srovnání: \zdroj{P25}{80--82}, \zdroj{L8}{38}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{MAC adresa} & \textbf{IP adresa} \\
+\midrule
+vrstva & linková & síťová \\
+platí & v jedné síti & i mezi sítěmi \\
+původ & od výrobce & z nastavení nebo DHCP \\
+po přenesení do jiné sítě & zůstane & změní se \\
+stavba & výrobce a pořadové číslo & síť a rozhraní \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Proč se MAC a IPv6 píšou šestnáctkově, ale IPv4 a porty desítkově?}{Šestnáctkový zápis je \pojem{kratší a jde snadno převést na bity}: jedna číslice jsou přesně 4 bity. Adresa IPv6 by desítkově po bajtech měla 16 čísel \dopl.
+
+IPv4 se píše desítkově, protože čtyři čísla se dobře pamatují. Cenou je, že u ní hranici sítě uvnitř bajtu není vidět a musí se počítat.}
+
+\otazka{Co na co převádějí DNS, ARP a NAT?}{\begin{itemize}
+  \item \pojem{DNS}: doménové jméno na IP adresu \zdroj{P25}{38}.
+  \item \pojem{ARP}: IP adresu na MAC adresu \zdroj{L8}{42}.
+  \item \pojem{NAT}: jednu IP adresu na jinou, typicky privátní na veřejnou \zdrojo{W19}{ot.~22, s.~5}.
+\end{itemize}
+Často se s nimi plete \pojem{DHCP}. To ale nic nepřevádí, jen zařízení IP adresu přidělí \zdroj{P25}{3}.}
+
+\otazka{Jak na pohled poznáš druh adresy?}{\begin{itemize}
+  \item čtyři desítková čísla s tečkami jsou \pojem{IPv4};
+  \item šest šestnáctkových dvojic nebo tři čtveřice jsou \pojem{MAC};
+  \item až osm šestnáctkových skupin s dvojtečkami, často i s \texttt{::} uvnitř, je \pojem{IPv6};
+  \item číslo za dvojtečkou po IP adrese nebo jménu je \pojem{port};
+  \item slovo a dvojtečka na začátku znamenají \pojem{URI} \dopl.
+\end{itemize}
+Číslo za lomítkem u IP adresy je prefix, ne port.}

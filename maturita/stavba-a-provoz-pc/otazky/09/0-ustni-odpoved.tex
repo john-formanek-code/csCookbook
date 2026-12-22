@@ -1,0 +1,105 @@
+% Ústní odpověď na celou otázku 9. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:09-ustni}
+
+\subsection*{Definice operačního systému}
+
+Operační systém je \pojem{základní programové vybavení počítače}, které se po startu počítače zavede do operační paměti. Zprostředkovává \pojem{komunikaci mezi uživatelem a technickým vybavením} pomocí prostředí uživatele.
+
+Rozeberu to po částech. Základní programové vybavení neboli \pojem{systémový software} jsou programy nutné pro provoz počítače. Opakem je aplikační software, třeba textový editor nebo hra. Ten řeší konkrétní úkol uživatele a bez operačního systému se nespustí.
+
+Systém je trvale uložený na disku, ale procesor vykonává programy z \pojem{operační paměti}, protože je mnohem rychlejší. Ta je \pojem{volatilní}, to znamená, že se po vypnutí smaže. Proto se systém musí při každém zapnutí zavést znovu. Stará se o to malý program, kterému se říká \pojem{zavaděč}.
+
+Zprostředkování komunikace vysvětlím na příkladu. Když v editoru kliknu na Uložit, editor neovládá disk sám. Požádá systém a ten ověří, jestli na to mám právo, najde na disku volné místo a pošle povel zařízení. Program tedy vůbec nemusí vědět, jaký disk v počítači je.
+
+\pojem{Prostředí uživatele} je to, co na obrazovce vidím a čím systém ovládám, tedy buď okna a myš, nebo příkazový řádek.
+
+Hlavní úkoly systému jsou čtyři: zajistit \pojem{komunikaci s uživatelem}, dát \pojem{programům prostředí}, ve kterém poběží, spravovat \pojem{data} na disku a rozdělovat \pojem{hardware}, hlavně čas procesoru a paměť. Kdyby to nikdo nerozděloval, programy by si navzájem přepisovaly data.
+
+Nejdůležitější částí systému je \pojem{jádro}, anglicky kernel. Je v paměti po celou dobu a řídí hardware. K němu patří ještě pomocné nástroje a prostředí pro uživatele. Programy žádají systém o práci přes \pojem{API}, což je soubor hotových funkcí, například otevři soubor.
+
+Operační systém není totéž co BIOS. \pojem{BIOS} je firmware v čipu na základní desce, při startu otestuje hardware a najde zavaděč. Operační systém pak řízení převezme a pracuje až do vypnutí.
+
+Zvláštní případ je \pojem{live systém}. Ten se spustí třeba z flash disku rovnou do operační paměti, bez instalace. Hodí se na vyzkoušení nebo na záchranu dat z počítače, který nenaběhne. Nevýhodou je, že po vypnutí všechny změny zmizí.
+
+\subsection*{Služby operačního systému}
+
+Slovem služby se myslí dvě věci. První je to, co všechno systém obstarává.
+
+Začnu \pojem{správou procesů}. Proces je program, který právě běží. Systém procesy vytváří, ukončuje a vybírá, který z nich teď dostane procesor. Když proces čeká, třeba na data z disku, systém pustí zatím jiný, aby procesor nestál.
+
+Druhá je \pojem{správa paměti}. Systém ví, která část paměti komu patří, a hlídá, aby si programy nesahaly do cizí. Když paměť dochází, odloží nepoužívané části na disk. Tomu se říká \pojem{swapování}. Počítač se tím ale zpomalí, protože disk je mnohem pomalejší než paměť.
+
+\pojem{Správa souborů} vytváří a maže soubory a adresáře. \pojem{Správa vstupů a výstupů} ovládá zařízení pomocí \pojem{ovladačů}. Ovladač je program, který překládá obecný povel, třeba vytiskni stránku, do řeči konkrétní tiskárny.
+
+K tomu patří přístup do \pojem{sítě}, \pojem{systém ochran}, který si ověří, kdo jsem, a hlídá, co smím, a \pojem{interpret příkazů}. To je program, který čte a provádí příkazy, například příkazový řádek ve Windows.
+
+Druhý význam je služba jako \pojem{proces na pozadí}. Nemá okno, spouští se třeba při startu systému a běží, i když nikdo není přihlášený. Příkladem je tisková fronta nebo antivirová ochrana.
+
+Taková služba může být ve třech stavech: \pojem{spuštěná, zastavená a pozastavená}. Pozastavená zůstává v paměti, jen nepřijímá novou práci.
+
+Kromě toho má každá služba nastavený typ spuštění, tedy automaticky, ručně, nebo zakázáno. Nepotřebné služby je dobré vypnout, protože zabírají paměť a můžou být vstupem pro útočníka.
+
+Podle původu jsou služby \pojem{interní}, které jsou součástí systému, a \pojem{externí}, které přidala nainstalovaná aplikace. Tisková fronta je tedy interní a antivirus externí.
+
+\subsection*{Dělení operačních systémů}
+
+Systémy se dají dělit podle mnoha kritérií. Podle \pojem{prostředí pro uživatele} jsou textové a grafické. V textovém se píšou příkazy, příkladem je MS-DOS. V grafickém se myší ovládají okna a ikony, jako ve Windows. Správci ale textový režim používají pořád, protože příkazy jde uložit do skriptu a spustit hromadně.
+
+Podle \pojem{počtu úloh} jsou jednoúlohové, kde běží vždycky jen jeden program a stačí jim slabší hardware, a víceúlohové. Tomu druhému se říká \pojem{multitasking}. Na jednom jádru procesoru programy ve skutečnosti neběží zároveň, jen se střídají tak rychle, že to tak vypadá.
+
+Záleží na tom, kdo o střídání rozhoduje. U \pojem{kooperativního} multitaskingu program pracuje, dokud procesor sám neuvolní. Když se zasekne, stojí celý počítač.
+
+U \pojem{preemptivního} multitaskingu rozhoduje systém. Každému programu přidělí krátký úsek času a potom mu procesor odebere. Zaseknutý program tak ostatní nezastaví. Programy jsou navíc v paměti oddělené, takže pád jednoho neohrozí ostatní. Cenou jsou vyšší nároky na hardware. Takhle fungují všechny dnešní systémy pro počítače.
+
+Dál známe zpracování \pojem{threadové}, kde se proces dělí na vlákna. V editoru třeba jedno vlákno čte klávesy a druhé kontroluje pravopis. Vlákna jednoho procesu mají společnou paměť, zatímco procesy mají každý svou. A nakonec \pojem{víceprocesorové}, kde úlohy běží opravdu současně na více procesorech nebo jádrech.
+
+Podle \pojem{počtu uživatelů} jsou systémy jednouživatelské a víceuživatelské. Víceuživatelský systém má pro každého jméno a heslo a chrání jeho data před ostatními. Jednouživatelský byl MS-DOS, víceuživatelský je Linux i dnešní Windows.
+
+Podle \pojem{cílového zařízení} máme systémy pro osobní počítače, servery, mobily nebo průmyslové automaty. V průmyslu se používá systém reálného času, zkratkou \pojem{RTOS}. Zaručuje, že odpoví do předem dané doby. To potřebuje třeba výrobní linka, protože pozdní povel je tam stejná chyba jako špatný.
+
+Podle \pojem{šířky} jsou 32bitové, které se značí x86, a 64bitové, značené x64. A podle výrobce nebo rodiny je to MS-DOS, Windows, Linux, Unix a Mac OS.
+
+Jeden systém patří do všech těchto dělení najednou. Třeba Windows 11 jsou grafické, víceúlohové s preemptivním multitaskingem, víceuživatelské a 64bitové.
+
+\subsection*{Vlastnosti podle procesoru}
+
+Co systém umí, závisí na tom, co mu dovolí procesor. Nejstarší procesory rodiny x86 pracovaly jen v \pojem{reálném režimu}. Program v něm používá přímo skutečné adresy paměti a nic mu nebrání přepsat i samotný systém. Proto v MS-DOS mohl jeden špatný program shodit celý počítač.
+
+Od procesoru 80286 existuje \pojem{chráněný režim}. Program se v něm nedostane mimo svůj vymezený prostor a hlídá to přímo procesor. Bez toho by multitasking nebyl bezpečný.
+
+K tomu patří čtyři \pojem{úrovně oprávnění}. V nulté běží jádro, které smí všechno, ve třetí běžné aplikace. Dnešní systémy používají jen tyhle dvě. Když aplikace něco potřebuje, třeba číst z disku, musí požádat jádro.
+
+Rozdíl je vidět na chybách. Když spadne aplikace, systém ukončí jen ji. Chyba v jádře nebo v ovladači ale shodí celý systém a ve Windows se ukáže modrá obrazovka.
+
+Procesor 80386 přidal \pojem{stránkování}. Paměť se rozdělí na stejně velké stránky a tabulka stránek určuje, kde která leží. Program tak nemusí být v paměti vcelku, jeho stránky můžou být rozházené, kde je zrovna místo.
+
+Díky tomu máme \pojem{virtuální paměť}. Každý program má svůj vlastní adresní prostor a nepoužívané stránky můžou být odložené na disku. Když program takovou stránku potřebuje, procesor vyvolá výjimku \pojem{page fault}, tedy výpadek stránky. Systém ji načte z disku a program pokračuje, jako by se nic nestalo.
+
+Záleží i na \pojem{počtu bitů}. Každé místo v paměti musí mít svou adresu a z třiceti dvou bitů se jich dá složit jen tolik, že 32bitový systém využije nejvýš \pojem{4 gigabajty}. Proto se přešlo na 64 bitů. Na 64bitovém procesoru může běžet 32bitový systém, obráceně to nejde.
+
+Preemptivní multitasking by zase nešel bez \pojem{přerušení}. To je signál, který procesor donutí odložit práci a věnovat se něčemu jinému, třeba stisknuté klávese. Časovač v počítači posílá přerušení pravidelně, takže se systém dostane k řízení i tehdy, když se nějaký program zacyklí.
+
+Dnešní procesory mají víc \pojem{jader}, takže úlohy běží skutečně současně. A díky technologii \pojem{Hyper-Threading} vidí systém jedno fyzické jádro jako dvě logická a může mu posílat víc úloh.
+
+\subsection*{Historie}
+
+Na historii je hezky vidět, že každý krok řešil problém toho předchozího. První počítače žádný systém neměly a programy pouštěla obsluha ručně. Drahý počítač mezi nimi stál, a proto v padesátých letech vzniklo \pojem{dávkové zpracování}: systém sám spouštěl jednu úlohu za druhou.
+
+Uživatel ale na výsledek čekal hodiny a do programu nemohl zasáhnout. To vyřešilo v šedesátých letech \pojem{sdílení času}. Procesor se střídal mezi uživateli, takže s jedním počítačem pracovalo víc lidí najednou. Z té doby je \pojem{Unix}, z jehož myšlenek vychází Linux i dnešní macOS.
+
+Potom počítače zlevnily a dostaly se k jednotlivcům. Pro osobní počítač IBM vydal Microsoft v roce 1981 \pojem{MS-DOS}. Byl textový a jednoúlohový, protože počítač měl málo paměti a jediného uživatele.
+
+Příkazy se ale musely znát zpaměti. Proto se prosadilo \pojem{grafické rozhraní}, na počítačích Apple od roku 1984. O rok později vyšly první \pojem{Windows}, ty však byly dlouho jen nadstavbou nad DOSem, takže pořád nebyly stabilní.
+
+Pro firmy proto přišla v roce 1993 řada \pojem{Windows NT} s novým jádrem, oddělenými programy a právy k souborům. Do domácností se stejné jádro dostalo v roce 2001 ve \pojem{Windows XP} a stojí na něm i dnešní Windows 11.
+
+Vedle toho zveřejnil v roce 1991 Linus Torvalds jádro \pojem{Linux}. Je zdarma a má otevřený zdrojový kód, takže si ho každý může upravit. Dnes běží hlavně na serverech a na stejném jádru stojí i \pojem{Android}. Mobilní systémy jsou zatím poslední etapa: přinesly ovládání dotykem a každou aplikaci přísně oddělují od ostatních.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Když čas dochází, vynech live systém, typy spuštění služeb a dělení podle zařízení a historii zkrať na MS-DOS, Windows NT, Windows XP a Linux.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{P27}{úlohy 14, 19, 24}, \zdrojo{VP3}{odd.~1 a~2}, \zdroj{P10}{16}.
+Služby: \zdrojo{VP3}{odd.~2.2}, \zdrojo{P27}{úlohy 36, 37}, \zdroj{W201}{}.
+Dělení: \zdrojo{P27}{úlohy 6, 26, 30}, \zdrojo{VP3}{odd.~2.1 a~2.3}, \zdroj{W216}{}.
+Procesor: \zdroj{P06}{17--23}, \zdrojo{P27}{úlohy 4, 17}, \zdroj{L1}{6--9, 44}, \zdroj{W204}{}.
+Historie: \zdrojo{VP3}{odd.~2.3}, \zdroj{P02}{8, 65--73}, \zdroj{W203}{}, \zdroj{W206}{}, \zdroj{W214}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

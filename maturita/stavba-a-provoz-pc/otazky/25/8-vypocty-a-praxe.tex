@@ -1,0 +1,114 @@
+% Praktické úlohy k otázce 25, formou otázek
+\section{Praktické úlohy}\label{sec:25-postupy}
+
+\otazka{Přečti tabulku pravidel. Který provoz projde a které pravidlo o tom rozhodne?}{Vnitřní síť je 192.168.1.0/24, webový server v DMZ má adresu 192.168.50.10. Firewall je stavový.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L l l@{}}
+\toprule
+ & \textbf{zdroj} & \textbf{cíl} & \textbf{port} & \textbf{akce} \\
+\midrule
+1 & kdokoli & 192.168.50.10 & TCP 443 & povolit \\
+2 & 192.168.1.20 & 192.168.50.10 & TCP 22 & povolit \\
+3 & 192.168.1.0/24 & 192.168.50.0/24 & vše & zakázat \\
+4 & 192.168.1.0/24 & kdokoli & TCP 80, 443 & povolit \\
+5 & 192.168.1.0/24 & kdokoli & UDP 53 & povolit \\
+6 & kdokoli & kdokoli & vše & zakázat \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\pojem{Pro každý případ se jde shora a skončí se u první shody:}
+\begin{itemize}
+  \item z internetu na web, port 443: pravidlo 1, \textbf{projde};
+  \item z internetu na web, port 22: pravidlo 6, \textbf{neprojde};
+  \item 192.168.1.20 na server přes SSH: pravidlo 2, \textbf{projde}, je to správce;
+  \item 192.168.1.35 na server přes SSH: pravidlo 3, \textbf{neprojde};
+  \item 192.168.1.35 na cizí web, port 443: pravidlo 4, \textbf{projde};
+  \item napadený server na 192.168.1.35: pravidlo 6, \textbf{neprojde}. \dopl
+\end{itemize}}
+
+\otazka{Počítač 192.168.1.50 nemá mít přístup na internet, ale pořád ho má. Kde je chyba?}{V \pojem{pořadí pravidel}. Pravidlo 1 povolí celou síť a na pravidlo 2 nikdy nedojde:
+
+\begin{center}\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+ & \textbf{zdroj} & \textbf{cíl} & \textbf{akce} \\
+\midrule
+1 & 192.168.1.0/24 & kdokoli & povolit \\
+2 & 192.168.1.50 & kdokoli & zakázat \\
+3 & kdokoli & kdokoli & zakázat \\
+\bottomrule
+\end{tabular}
+\end{center}
+Oprava: \textbf{prohodit pravidla 1 a 2}, protože konkrétní patří nad obecné.
+
+Jak takovou chybu hledat: vezmi jeden konkrétní paket a projdi s ním tabulku shora \dopl.}
+
+\otazka{Sestav pravidla pro firmu s webem v DMZ, zaměstnanci a Wi-Fi pro hosty.}{Postup: \pojem{vypiš, co je potřeba povolit, a zbytek zakaž}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l l l L@{}}
+\toprule
+ & \textbf{zdroj} & \textbf{cíl} & \textbf{port} & \textbf{akce a důvod} \\
+\midrule
+1 & kdokoli & web v DMZ & TCP 80, 443 & povolit: web je veřejný \\
+2 & počítač správce & web v DMZ & TCP 22 & povolit: správa serveru \\
+3 & hosté & vnitřní síť a DMZ & vše & zakázat: hosté nesmí dovnitř \\
+4 & zaměstnanci, hosté & kdokoli & TCP 80, 443 & povolit: prohlížení webu \\
+5 & zaměstnanci, hosté & kdokoli & UDP 53 & povolit: dotazy na DNS \\
+6 & kdokoli & kdokoli & vše & zakázat a zapsat do logu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pravidlo 3 musí být nad pravidlem 4, jinak by se hosté dostali na webová rozhraní tiskáren a serverů. Pro DMZ směrem dovnitř žádné povolení není, a tak ho zastaví pravidlo 6 \dopl.}
+
+\otazka{Jak nastavíš přepínač Cisco, aby se spravoval jen přes SSH?}{\begin{enumerate}
+  \item Pojmenovat přepínač, nastavit IP adresu a doménu.
+  \item \pojem{Vygenerovat šifrovací klíč}, doporučuje se aspoň 2048 bitů. Tím se SSH zapne.
+  \item Zapnout ověřování uživatelů (\texttt{aaa new-model}), vytvořit účet a heslo pro \texttt{enable}.
+  \item Na vzdálených konzolách \pojem{povolit jen SSH}, tím se zakáže Telnet \zdroj{P25}{143--146}.
+\end{enumerate}
+Místo jména a hesla se doporučuje přihlašování certifikátem \zdroj{P25}{145}.}
+
+\begin{verbatim}
+hostname SW1
+interface vlan1
+ ip address 192.168.0.82 255.255.255.0
+ no shutdown
+exit
+ip domain-name firma.example
+crypto key generate
+aaa new-model
+username spravce secret <heslo>
+enable secret <jine-heslo>
+line vty 0 15
+ transport input ssh
+\end{verbatim}
+
+\otazka{Které opatření vybereš k danému útoku?}{Vždy to, které \pojem{odstraňuje příčinu}, ne jen následek \zdroj{L8}{77--78}\zdroj{W21}{171--172}\zdroj{W602}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{útok} & \textbf{co zneužívá} & \textbf{hlavní opatření} \\
+\midrule
+odposlech & nešifrovaná data & TLS, SSH, VPN \\
+ARP spoofing & ARP neověřuje odpovědi & kontrola zpráv ARP na přepínači \\
+falešný server DHCP & počítač věří první odpovědi & odpovědi DHCP pustit jen z portu pravého serveru \\
+zaplavení tabulky CAM & její omezenou velikost & port security \\
+SYN flood & omezené místo pro spojení & neukládat nepotvrzená spojení \\
+DDoS & omezenou linku a výkon & filtrování u poskytovatele \\
+skenování portů & zbytečné služby & vypnout je, výchozí zákaz \\
+hádání hesla & krátké heslo, neomezené pokusy & délka, zablokování, druhý faktor \\
+phishing & důvěru člověka & školení, druhý faktor \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Počítač ve firemní síti je zavirovaný. Co udělá správce sítě?}{\begin{enumerate}
+  \item \pojem{Odpojí ho od sítě} \zdrojo{VP3}{závěr, antivir}, kabel i Wi-Fi.
+  \item \pojem{Zjistí rozsah}: v záznamech firewallu, IDS a antiviru hledá další napadené počítače \zdroj{W303}{}.
+  \item Počítač vyčistí ze systému na externím médiu, nebo ho přeinstaluje \zdrojo{VP3}{závěr, antivir} a data \pojem{obnoví ze zálohy}.
+  \item Změní hesla, která se na něm používala, a zavře cestu, kudy se malware dostal dovnitř. Jinak se nákaza vrátí \dopl.
+\end{enumerate}
+Bez odpojení nemá čištění smysl, červ by se vrátil ze sousedního počítače. Postup pro samotný počítač viz otázka~16.}

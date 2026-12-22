@@ -1,0 +1,153 @@
+% Podotázka c: Dělení OS dle různých kritérií
+\section{Dělení operačních systémů}\label{sec:09-deleni}
+
+\otazka{Podle jakých kritérií se operační systémy dělí?}{Kritérií je mnoho a jeden systém patří do každého dělení zároveň \zdrojo{VP3}{odd.~2.1 a~2.3}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{kritérium} & \textbf{druhy} \\
+\midrule
+prostředí pro uživatele & textové, grafické \\
+počet současných úloh & jednoúlohové (monotask), víceúlohové (multitask) \\
+zpracování procesů & kooperativní, preemptivní, threadové, víceprocesorové \\
+počet uživatelů & jednouživatelské (monouser), víceuživatelské (multiuser) \\
+cílové zařízení & osobní počítač, server, tablet a telefon, průmyslový automat a další \\
+šířka & 32bitové, 64bitové \\
+výrobce nebo rodina & MS-DOS, Windows, Linux, UNIX, Mac OS \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jak se systémy dělí podle prostředí pro uživatele?}{Na \pojem{textové a grafické} \zdrojo{P27}{úloha 30}. Prostředí je to, pomocí čeho uživatel s počítačem komunikuje:
+\begin{itemize}
+  \item \pojem{Textové}: uživatel píše příkazy a odpověď dostává jako text. Myš v příkazovém řádku nemá co ovládat. Příklad: MS-DOS.
+  \item \pojem{Grafické} (GUI, Graphical User Interface): objekty jsou ikony, okna a nabídky a ovládají se hlavně myší. Příklad: Windows \zdrojo{VP3}{odd.~2.3}.
+\end{itemize}
+Dnešní systémy umí obojí. Jde o to, které prostředí je hlavní.}
+
+\otazka{Jaké jsou výhody a nevýhody textového a grafického prostředí?}{Každé je lepší na něco jiného:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{textové} & \textbf{grafické} \\
+\midrule
+učení & příkazy se musí znát zpaměti a psát bez chyby & názorné, stačí se rozhlédnout \\
+nároky na hardware & malé & vyšší, potřebuje grafiku a paměť \\
+opakovaná práce & jeden skript zpracuje tisíc souborů & klikání po jednom \\
+pro koho & správci & běžní uživatelé \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Základ: \zdrojo{VP3}{odd.~2.3}, srovnání \dopl.
+
+Správci proto textový režim používají dál, pro konfiguraci a hromadné úpravy \zdrojo{VP3}{odd.~2.3}. Příkaz se uloží do skriptu a spustí se na sto počítačích přesně stejně.}
+
+\otazka{Jaký je rozdíl mezi jednoúlohovým a víceúlohovým systémem?}{V tom, \pojem{kolik úloh může být spuštěno najednou} \zdrojo{VP3}{odd.~2.1}:
+\begin{itemize}
+  \item \pojem{Monotask}: jen jedna. Má malé nároky na hardware, ale další program spustíš až po ukončení prvního. Příklad: MS-DOS.
+  \item \pojem{Multitask}: několik současně. Systém je složitější a náročnější, nároky rostou s počtem úloh. Příklad: Windows, Linux.
+\end{itemize}}
+
+\otazka{Jak může na jednom jádru běžet víc programů současně?}{\pojem{Ve skutečnosti se velmi rychle střídají.} V každém okamžiku běží na jednom jádru jen jeden program, ale vymění se mnohokrát za sekundu a člověk to vnímá jako souběh.
+
+Je to jako kuchař, který vaří tři jídla na jedné plotně a stále mezi nimi přechází. Skutečně současný běh umožní až víc jader \dopl.}
+
+\otazka{Jaké jsou druhy zpracování procesů?}{Čtyři \zdrojo{P27}{úloha 6}:
+\begin{itemize}
+  \item \pojem{kooperativní}: program se procesoru vzdá sám;
+  \item \pojem{preemptivní}: procesor mu odebere systém;
+  \item \pojem{threadové}: proces se dělí na vlákna, která se plánují zvlášť;
+  \item \pojem{víceprocesorové}: úlohy běží opravdu současně na více procesorech nebo jádrech.
+\end{itemize}
+První dva se vylučují, protože určují, \emph{kdo rozhoduje}. Další dva je doplňují: dnešní Windows i Linux jsou preemptivní, threadové i víceprocesorové zároveň.}
+
+\otazka{Jak funguje kooperativní multitasking?}{Procesor má vždy jedna aplikace a \pojem{pracuje, dokud ho sama neuvolní} pro další. Programy tedy musí spolupracovat, odtud název \zdrojo{VP3}{odd.~2.1}.
+\begin{itemize}
+  \item \pojem{Výhoda}: menší hardwarová náročnost.
+  \item \pojem{Nevýhoda}: pád jedné aplikace může vážně narušit ostatní i celý systém. Když se program zacyklí a procesor nevrátí, stojí všechno.
+\end{itemize}
+Příklad: Windows 3.1 \dopl.}
+
+\otazka{Jak funguje preemptivní multitasking?}{O tom, jak dlouho program poběží, \pojem{rozhoduje jen operační systém}. Každý dostane krátký úsek času, a když vyprší, systém ho přeruší a pustí dalšího \zdrojo{VP3}{odd.~2.1}\zdroj{W198}{}.
+
+Programy jsou v paměti přísně oddělené, takže pád jednoho nemůže ovlivnit ostatní. Cenou je větší náročnost na hardware: procesor musí mít časovač a ochranu paměti \viz{sec:09-procesor}. Příklad: dnešní Windows, Linux a macOS \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.55cm,y=0.62cm,font=\footnotesize\sffamily]
+  \node[left] at (0,3.35) {kooperativní};
+  \foreach \a/\b/\n/\s in {0/3/A/10,3/5/B/28} \draw[akcent,fill=akcent!\s] (\a,3) rectangle (\b,3.7) node[midway,black] {\n};
+  \draw[akcent,fill=akcent!10] (5,3) rectangle (18,3.7) node[midway,black] {A se zacyklil a procesor nevrátí, B a C už nepoběží};
+  \node[left] at (0,1.35) {preemptivní};
+  \foreach \i/\n/\s in {0/A/10,1/B/28,2/C/50,3/A/10,4/B/28,5/C/50,6/A/10,7/B/28,8/C/50}
+    \draw[akcent,fill=akcent!\s] (\i*2,1) rectangle (\i*2+2,1.7) node[midway,black] {\n};
+  \foreach \i in {1,...,8} \draw[tonpozor,-{Stealth[length=4pt]}] (\i*2,0.35) -- (\i*2,0.95);
+  \node[tonpozor] at (9,0) {časovač: systém pokaždé převezme řízení, i když se A zacyklil};
+  \draw[citace,->] (0,-0.6) -- (18.4,-0.6) node[right,black] {čas};
+\end{tikzpicture}
+\caption{Stejná chyba programu A: u kooperativního systému zastaví všechno, u preemptivního jen spotřebuje svůj díl času. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je vlákno (thread) a čím se liší od procesu?}{\pojem{Vlákno je samostatně běžící část procesu.} Aplikace mívá hlavní řídicí vlákno, ze kterého se dělí další, a systém přiděluje procesorový čas jednotlivým vláknům podle priorit \zdrojo{VP3}{odd.~2.1}. V textovém editoru třeba jedno vlákno čte klávesy a druhé kontroluje pravopis, takže kontrola nezdržuje psaní.
+
+Hlavní rozdíl je v \pojem{paměti} \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{proces} & \textbf{vlákno} \\
+\midrule
+paměť & vlastní, chráněná před ostatními & společná s ostatními vlákny procesu \\
+komunikace & přes systém, pomalejší & přímo přes společnou paměť \\
+pád & zasáhne jen tento proces & ukončí celý proces \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Prohlížeče proto dávají karty do zvláštních procesů: spadlá stránka nevezme s sebou ostatní.}
+
+\otazka{Co je víceprocesorové zpracování?}{Úlohy běží \pojem{skutečně současně}, protože počítač má několik procesorů \zdrojo{VP3}{odd.~2.1}. Stejně se chovají i jádra jednoho procesoru, každé je pro systém další místo, kde může běžet vlákno.
+
+Nestačí k tomu hardware. Systém musí umět vlákna mezi jádra rozdělovat. MS-DOS by z osmi jader využil jediné \dopl.}
+
+\otazka{Jaký je rozdíl mezi jednouživatelským a víceuživatelským systémem?}{\pojem{V tom, jestli systém uživatele rozlišuje a chrání jejich data} \zdrojo{VP3}{odd.~2.1}:
+\begin{itemize}
+  \item \pojem{Monouser}: počítá s jediným uživatelem, proto nemá téměř žádnou ochranu proti neoprávněnému přístupu. Příklad: MS-DOS.
+  \item \pojem{Multiuser}: každý má jméno a heslo, může data sdílet i chránit a programy lze používat současně. Seznam uživatelů spravuje administrátor. Příklad: Linux, Windows.
+\end{itemize}
+Neplést s víceúlohovým systémem: ten říká, kolik běží \emph{programů}, ne kolik uživatelů systém rozlišuje. Víceuživatelský systém bývá i víceúlohový, naopak to platit nemusí \dopl.}
+
+\otazka{Jak se systémy dělí podle cílového zařízení?}{\pojem{Podle toho, na čem jsou nainstalované} \zdrojo{VP3}{odd.~2.3}:
+\begin{itemize}
+  \item osobní počítač, stolní i notebook;
+  \item server: poštovní, doménový, datové centrum;
+  \item tablet a mobilní telefon: Android, iOS;
+  \item televize, satelitní přijímač a další domácí spotřebiče;
+  \item výrobní stroje a průmyslové automaty PLC: systémy reálného času (RTOS);
+  \item speciální zařízení, například s Raspberry Pi.
+\end{itemize}}
+
+\otazka{Co je systém reálného času (RTOS)?}{\pojem{Real-Time Operating System}: systém, který zaručí odpověď \pojem{do předem daného času}. Nejde hlavně o rychlost, ale o jistotu. Pozdní odpověď je stejná chyba jako špatná \zdroj{W216}{}. Používá se ve výrobních strojích a průmyslových automatech PLC \zdrojo{VP3}{odd.~2.3}.
+
+Windows by se tam nehodily. Dělí čas podle priorit a snaží se být rychlé, ale nic neslibují: zrovna můžou zapisovat na disk nebo spouštět aktualizaci. Kdyby takto řídily airbag, mohl by se otevřít pozdě. Systém reálného času je malý a jednoduchý, aby šlo nejdelší dobu odezvy předem určit \dopl.}
+
+\otazka{Čím se liší serverový systém od desktopového?}{Tím, \pojem{pro koho pracuje}. Desktopový obsluhuje člověka u počítače, serverový ostatní počítače v síti, například jako řadič domény, souborový nebo databázový server \zdroj{P25}{54}.
+
+Jádro mívají společné. Server upřednostňuje služby na pozadí a musí běžet bez přestávky, desktop upřednostňuje program, se kterým člověk zrovna pracuje \dopl.}
+
+\otazka{Co je síťový operační systém?}{„Síťový operační systém (Network Operation System, NOS) je operační systém, který používá počítačovou síť pro sdílení dat a technických prostředků, což umožňuje spolupráci počítačů v síti.“ \zdroj{P25}{54}
+
+Dnes to splňují prakticky všechny systémy. Dřív to samozřejmé nebylo: unixové systémy byly od začátku vyvíjené jako síťové \zdroj{P25}{54}, kdežto MS-DOS síť sám neuměl \dopl.}
+
+\otazka{Co znamená označení x86 a x64? Který systém je 32bitový?}{\pojem{32bitový je x86}, 64bitový je x64 \zdrojo{P27}{úloha 26}. Číslo 64 znamená bity, ale 86 ne, a to je častý chyták.
+
+Označení x86 pochází od procesorů 8086, 80286 a 80386. U stažených programů se jím myslí 32bitová verze. Co počet bitů mění, vysvětluje oddíl \enquote{\nameref{sec:09-procesor}}.}
+
+\otazka{Jaké rodiny systémů existují podle výrobce?}{Pět, které se na škole uvádějí \zdrojo{VP3}{odd.~2.3}:
+\begin{itemize}
+  \item \pojem{MS-DOS} (Microsoft): textový a jednoúlohový, dnes už historie.
+  \item \pojem{Windows} (Microsoft): na osobních počítačích nejrozšířenější. Kód patří firmě a uživatel si kupuje jen právo systém používat \dopl.
+  \item \pojem{UNIX}: víceúlohový a víceuživatelský, vzor pro další systémy.
+  \item \pojem{Linux}: vychází z Unixu, ale má vlastní kód. Je zdarma a open source, zdrojový kód tedy smí každý upravovat a šířit. Vydává se v různých \pojem{distribucích}, například Ubuntu nebo Debian.
+  \item \pojem{Mac OS}, dnes macOS (Apple): určený výhradně pro počítače Apple. Z něj vychází i systém pro iPhone.
+\end{itemize}}

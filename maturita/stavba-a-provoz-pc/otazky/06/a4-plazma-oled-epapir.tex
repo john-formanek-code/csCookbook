@@ -1,0 +1,131 @@
+% Podotázka a, 4. část: plazma, OLED, elektronický papír
+\section{Plazma, OLED a elektronický papír}\label{sec:06-oled}
+
+\otazka{Co je plazma?}{\pojem{Skupenství složené z iontů a elementárních částic}, hlavně volných elektronů. Není to plyn, kapalina ani pevná látka, a proto se jí říká čtvrté skupenství \zdroj{P18}{30}. Vznikne, když se plynu dodá tolik energie, že se z atomů uvolní elektrony, třeba v blesku nebo v zářivce \dopl.}
+
+\otazka{Jak svítí jeden bod plazmového displeje (PDP)?}{V panelu PDP (Plasma Display Panel) tvoří pixel tři subpixely. Každý je \pojem{oddělená buňka} \zdroj{P18}{31}.
+\begin{enumerate}
+  \item V buňce je plyn. Napětí na elektrodách v něm zapálí výboj a vznikne \pojem{plazma} \zdroj{L53}{6}.
+  \item Plazma vyzařuje neviditelné \pojem{ultrafialové záření}.
+  \item To dopadne na \pojem{scintilátor}, tedy látku, která se po dopadu záření rozsvítí \zdroj{P18}{31}.
+  \item V každé ze tří buněk je jiná směs, a proto jedna svítí červeně, druhá zeleně a třetí modře \zdroj{P18}{32}.
+\end{enumerate}
+Je to tedy miniaturní zářivka. Na dalším snímku se stejná vrstva jmenuje luminofor \zdroj{P18}{33}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=0.78\linewidth]{06/pdp-bunka}\caption{jedna buňka \zdroj{P18}{33}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.52\textwidth}\centering
+    \includegraphics[width=0.8\linewidth]{06/pdp-schema}\caption{celá obrazovka \zdroj{P18}{34}}
+  \end{subfigure}
+  \caption{(a) Výboj svítí UV na žlutě zakreslený luminofor. (b) Tři sousední buňky R, G, B tvoří pixel.}
+\end{figure}
+
+\otazka{Jak plazma nastaví jas, když buňka umí jen svítit, nebo nesvítit?}{\pojem{Délkou svícení.} Výboj má po zapálení vždy stejný jas, takže se rychle zapíná a vypíná a oko vnímá průměr. Svítí-li bod polovinu času, vidíme poloviční jas. Tomu se říká \pojem{pulzně šířková modulace}, PWM \zdroj{L27}{141--143}\zdroj{W119}{}.
+
+Prezentace uvádí zkratku PCM \zdroj{P18}{35}, viz oddíl \enquote{\nameref{sec:06-rozpory}}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.75cm,font=\footnotesize\sffamily]
+  \foreach \y/\w/\n in {2.8/1.0/{jas 50 \%}, 1.4/0.2/{jas 10 \%}} {
+    \node[left] at (-0.1,\y+0.35) {\n};
+    \foreach \x in {0,2,4,6}
+      \draw[akcent,thick,fill=akcent!15] (\x,\y) -- (\x,\y+0.8) -- (\x+\w,\y+0.8) -- (\x+\w,\y);
+    \draw[tonpozor] (0,\y) -- (8,\y);
+  }
+  \draw[-{Stealth},citace] (0,0.8) -- (8.4,0.8) node[right,black] {čas};
+\end{tikzpicture}
+\caption{Pulzně šířková modulace: výška pulzu je stejná, mění se jen doba, po kterou bod svítí. Stejně řídí odstíny i zrcátka DLP. \textcolor{citace}{\zdroj{L27}{142}}}
+\end{figure}
+
+\otazka{Jaké má plazma výhody a nevýhody a proč se nehodí k počítači?}{\begin{itemize}
+  \item \pojem{Výhody}: výborný jas a kontrast, protože černé body nesvítí; vysoký kontrast z libovolného úhlu; rychlá odezva; kvalitní barvy \zdroj{P18}{36}.
+  \item \pojem{Nevýhody}: vypalování statického obrazu, lesklé krycí sklo, vyšší spotřeba, velký obrazový bod \zdroj{P18}{37}.
+\end{itemize}
+K počítači se nehodí hned ze dvou důvodů. Buňku s výbojem nejde dost zmenšit, takže malý monitor s jemným obrazem nevznikne. A na ploše jsou stále stejné prvky, například hlavní panel, které se vypálí.
+
+Používala se proto na velké televize. Dnes se už nevyrábí \zdroj{W119}{}, nahradily ji LCD a OLED.}
+
+\otazka{Co je vypalování obrazu?}{Trvalá stopa po obrázku, který byl na displeji \pojem{dlouho beze změny}, například po logu televize. Více používané body se opotřebují rychleji, svítí slaběji a stopa je vidět i v jiném obrazu. Hrozí u plazmy, OLED i CRT, tedy tam, kde svítí samotný bod \dopl. U LCD se opotřebovává podsvícení, a to celé stejně.
+
+Proti vypálení pomáhá spořič obrazovky, vypínání monitoru a nižší jas.}
+
+\otazka{Co je OLED?}{Organic Light-Emitting Diode, „typ displeje využívající technologii organických elektroluminiscenčních diod“ \zdroj{P18}{39}. \pojem{Elektroluminiscence} znamená, že látka svítí přímo průchodem proudu, takže displej nepotřebuje podsvícení ani plyn. Každý subpixel je jedna malá dioda.
+
+Používá se v telefonech a televizorech \zdroj{P18}{39}, dnes i v monitorech \dopl.}
+
+\otazka{Z jakých vrstev se OLED skládá a jak v nich vznikne světlo?}{Mezi kovovou \pojem{katodou} a průhlednou \pojem{anodou} je několik vrstev organické látky. Uprostřed je \pojem{vyzařovací vrstva}. Od katody k ní vede vrstva přenášející elektrony, od anody vrstvy vypuzující a přenášející díry \zdroj{P18}{40}.
+\begin{enumerate}
+  \item Napětí vyvolá od katody \pojem{záporné náboje} (elektrony) a od anody \pojem{kladné náboje} (díry). Díra je místo, kde elektron chybí.
+  \item Oba druhy se ve vyzařovací vrstvě setkají a spojí \zdroj{P18}{41}.
+  \item Elektron tím ztratí energii a ta se vyzáří jako světlo \zdroj{L53}{8}.
+\end{enumerate}
+Vrstvy jsou navržené tak, aby se nábojů střetlo co nejvíc, jinak by světlo bylo slabé \zdroj{P18}{41}. Anoda musí být průhledná, protože světlo vychází přes ni.}
+
+\obr[0.42\textwidth]{06/oled}{Elektrony jdou shora z katody, díry zdola z anody. Setkají se v barevné vyzařovací vrstvě a světlo vychází dolů skleněnou deskou.}{\zdroj{P18}{42}}
+
+\otazka{Jaký je rozdíl mezi PMOLED a AMOLED?}{\begin{itemize}
+  \item \pojem{PMOLED} má pasivní matici: body se řídí postupně po řádcích. Stačí na malé displeje, například textový řádek přehrávače \zdroj{L53}{8}.
+  \item \pojem{AMOLED} má aktivní matici: každý bod má vlastní tranzistory. Je složitější a dražší, ale má kratší odezvu, nižší spotřebu a vyšší zobrazovací frekvenci \zdroj{P18}{40}.
+\end{itemize}
+Je to stejné dělení jako u LCD. Telefony mají AMOLED.}
+
+\otazka{Jaké má OLED výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: dokonalá černá, protože neaktivní bod neodebírá proud a nesvítí; odezva v desítkách mikrosekund, mnohem kratší než u LCD; rovnoměrný obraz; prakticky neomezené pozorovací úhly; nízká hmotnost a pružný podklad \zdroj{P18}{43}.
+  \item \pojem{Nevýhody}: omezená životnost buněk, zejména modrých; poškození vodou, protože jde o organickou látku; slabší obraz venku na slunci \zdroj{P18}{44}; vypalování při dlouhém statickém obrazu \zdroj{L27}{164}.
+\end{itemize}
+Většina výhod plyne z toho, že \pojem{každý bod svítí sám}. Odpadá podsvícení i natáčení krystalů, takže displej může být tenký, rychlý a ohebný.}
+
+\otazka{Srovnej LCD a OLED.}{Skoro všechny rozdíly plynou z toho, odkud se bere světlo \zdroj{P18}{16, 28, 43--44}\zdroj{L27}{151, 164}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{LCD} & \textbf{OLED} \\
+\midrule
+zdroj světla & společné podsvícení & každý bod sám \\
+tmavý bod vznikne & pohlcením světla & vypnutím \\
+černá & tmavě šedá & dokonalá \\
+odezva & delší, krystal se musí natočit & řádově kratší \\
+pozorovací úhel & omezený & prakticky neomezený \\
+vypálení & téměř nehrozí & hrozí \\
+tloušťka & větší, má podsvícení & tenký, může být ohebný \\
+cena & nižší & vyšší \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Co je elektronický papír a kde se používá?}{Je to „plochá zobrazovací jednotka, která odráží světlo jako normální papír“. Obraz drží \pojem{trvale bez spotřeby elektřiny}, dá se změnit a displej bývá ohebný \zdroj{P18}{46}.
+
+Prosadil se ve čtečkách knih: má nízkou spotřebu a dá se číst na přímém slunci \zdroj{P18}{46}. Je to opak displejů, které svítí. Čím víc světla kolem, tím je čitelnější.}
+
+\otazka{Jak funguje e-ink a proč drží obraz i bez napájení?}{Displej má vrstvu milionů \pojem{mikrokapslí}. V každé jsou \pojem{opačně nabité} bílé a černé částice a elektrické pole je přesouvá dopředu nebo dozadu. Vidět je barva, která je právě nahoře \zdroj{P18}{47}.
+
+Na snímku jsou černé částice kladné a bílé záporné \zdroj{P18}{49}. Záporná horní elektroda tedy přitáhne černé a bod je tmavý. Otočením napětí se vymění. Podstatné je, že mají obě barvy opačný náboj, ne která má který.
+
+Částice po přesunutí \pojem{zůstanou na místě}, takže energie je potřeba jen na překreslení \zdroj{L27}{178, 183}. Čtečka odebírá proud hlavně při otočení stránky.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \s/\u/\d/\t in {0/{$-$}/{$+$}/{bod je černý}, 4.6/{$+$}/{$-$}/{bod je bílý}} {
+    \begin{scope}[xshift=\s cm]
+      \draw[tonpozor,thick] (-1.2,1.1) -- (1.2,1.1) node[right] {\u};
+      \draw[tonpozor,thick] (-1.2,-1.1) -- (1.2,-1.1) node[right] {\d};
+      \draw[citace] (0,0) circle (1);
+      \node at (0,-1.5) {\t};
+    \end{scope}
+  }
+  \foreach \x/\y in {-0.45/0.62,-0.15/0.7,0.15/0.7,0.45/0.62,-0.3/0.42,0/0.45,0.3/0.42} {
+    \fill[black!75] (\x,\y) circle (0.12);
+    \draw[tonpozor,fill=white] (\x,-\y) circle (0.12);
+    \draw[tonpozor,fill=white] (4.6+\x,\y) circle (0.12);
+    \fill[black!75] (4.6+\x,-\y) circle (0.12);
+  }
+  \node[citace] at (2.3,1.6) {pozorovatel se dívá shora};
+\end{tikzpicture}
+\caption{Mikrokapsle e-ink: kladné černé a záporné bílé částice táhne opačně nabitá elektroda. \textcolor{citace}{\zdroj{P18}{49}}}
+\end{figure}
+
+\otazka{Proč se e-ink nepoužívá jako běžný monitor?}{Je \pojem{pomalý}. Částice se musí při každé změně přesunout celou kapslí, takže na video ani na pohyb myši nestačí. Bývá černobílý a ve tmě bez přisvětlení není vidět \zdroj{L27}{179}.
+
+Barevný e-ink přidá před kapsle barevné filtry \zdroj{P18}{47, 50}. Ty ale část odraženého světla pohltí, takže je obraz tmavší a barvy jsou bledé \dopl.}

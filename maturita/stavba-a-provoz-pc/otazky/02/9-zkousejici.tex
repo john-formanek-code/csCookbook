@@ -1,0 +1,47 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 2
+\section{Doplňující otázky zkoušejícího}\label{sec:02-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Jakými směry se vývoj rozhraní ubírá?}{\pojem{Třemi}:
+\begin{itemize}
+  \item od paralelního k sériovému: PATA \(\rightarrow\) SATA, SCSI \(\rightarrow\) SAS, LPT \(\rightarrow\) USB;
+  \item od analogového k digitálnímu: VGA \(\rightarrow\) DVI \(\rightarrow\) HDMI a DisplayPort;
+  \item od jednoúčelového k univerzálnímu: PS/2, RS-232 a LPT \(\rightarrow\) USB \(\rightarrow\) USB-C.
+\end{itemize}
+Stejný přechod na sériový přenos udělaly i sběrnice, z PCI na PCI Express (viz otázka 1) \dopl.}
+
+\otazka{Které dvojice konektorů vypadají stejně, ale nejsou zaměnitelné?}{\pojem{Shodný tvar nezaručuje shodné rozhraní}:
+\begin{itemize}
+  \item M.2 SATA a M.2 NVMe;
+  \item mSATA a PCI Express Mini Card \zdroj{P09}{73};
+  \item USB-C s Thunderboltem a bez něj;
+  \item Mini DisplayPort a Thunderbolt 1 a 2;
+  \item PS/2 pro klávesnici a pro myš;
+  \item cinch s analogovým zvukem, videem a S/PDIF;
+  \item RJ-45 síťový a konzolový.
+\end{itemize}
+Vždy proto ověř popisek u portu nebo dokumentaci.}
+
+\otazka{Která rozhraní nesou v jednom kabelu data i napájení?}{\pojem{USB, FireWire, Thunderbolt, eSATAp a PS/2.} SATA, eSATA a PATA potřebují napájení zvlášť.
+
+U vnějších zařízení je to velká výhoda, odpadne další adaptér do zásuvky. To je i jeden z důvodů, proč USB vytlačilo eSATA \zdroj{P08}{10, 32}\zdroj{L1}{87}.}
+
+\otazka{Vyplatí se dát pevný disk na rychlejší rozhraní?}{\pojem{Skoro ne.} Pevný disk čte kolem 150 až 250 MB/s \dopl, takže nevyužije ani SATA 2.0 s 300 MB/s. Brzdí ho mechanika, ne kabel.
+
+U SSD je to naopak: SATA 3.0 ho omezí na 600 MB/s, a proto má smysl NVMe. Rychlost určuje vždy nejpomalejší část celé cesty.}
+
+\otazka{Jak připojíš externí disk k notebooku? Porovnej možnosti.}{Dnes přes \pojem{USB 3.x nebo USB-C}: je na každém počítači, disk napájí a 5 až 10 Gb/s stačí i pro SSD.
+\begin{itemize}
+  \item \pojem{Thunderbolt}: několikanásobně rychlejší, pro střih videa, ale dražší.
+  \item \pojem{eSATA}: v době USB 2.0 rychlejší, bez napájení, dnes zanikla \zdroj{L1}{87}.
+  \item \pojem{USB 2.0}: funguje, ale 60 MB/s je málo na velké soubory.
+\end{itemize}}
+
+\otazka{Jaké konektory bude mít počítač, který dnes sestavíš?}{\begin{itemize}
+  \item \pojem{Uvnitř}: M.2 s klíčem M a porty SATA pro další disky.
+  \item \pojem{Obraz}: HDMI a DisplayPort na grafické kartě.
+  \item \pojem{Síť a zvuk}: RJ-45, jacky, případně optický S/PDIF.
+  \item \pojem{Periferie}: USB-A a USB-C.
+\end{itemize}
+Nenajdeš PATA, disketový konektor, LPT ani FireWire. PS/2 ještě některé desky mají \dopl.}

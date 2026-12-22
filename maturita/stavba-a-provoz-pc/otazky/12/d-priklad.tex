@@ -1,0 +1,86 @@
+% Podotázka d: Rozbor zálohování na příkladu
+\section{Rozbor zálohování na příkladu}\label{sec:12-priklad}
+
+Všechny otázky v tomto oddílu vycházejí ze stejného zadání: 100 GB dat, každý den přibude 5 GB nových souborů, úplná záloha v neděli večer, potom každý večer další záloha. Komprese se nepočítá.
+
+\otazka{Kolik místa zabere týden zálohování u jednotlivých druhů?}{\pojem{Úplná 700 GB, rozdílová 205 GB, přírůstková 130 GB.} Pro jednoduchost se u denní úplné počítá stále se 100 GB.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+\textbf{GB} & \textbf{Ne} & \textbf{Po} & \textbf{Út} & \textbf{St} & \textbf{Čt} & \textbf{Pá} & \textbf{So} & \textbf{celkem} \\
+\midrule
+úplná každý den & 100 & 100 & 100 & 100 & 100 & 100 & 100 & \textbf{700} \\
+úplná + přírůstková & 100 & 5 & 5 & 5 & 5 & 5 & 5 & \textbf{130} \\
+úplná + rozdílová & 100 & 5 & 10 & 15 & 20 & 25 & 30 & \textbf{205} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přírůstková má každý den jen to, co přibylo od včerejška. Rozdílová ukládá v úterý znovu i pondělní soubory, ve středu pondělní a úterní, a proto den ode dne roste \dopl.}
+
+\otazka{Ve čtvrtek ráno selže disk. Které zálohy jsou nutné k obnově?}{Poslední záloha je ze \pojem{středy večer}, obnoví se tedy stav ze středy.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{druh} & \textbf{potřebné zálohy} & \textbf{počet} \\
+\midrule
+úplná každý den & St & 1 \\
+úplná + přírůstková & Ne, Po, Út, St & 4 \\
+úplná + rozdílová & Ne, St & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledkem jsou vždy tatáž data. Liší se \pojem{počet záloh}, které musí být čitelné a po ruce. Ve všech případech se ztratí práce ze čtvrtečního rána.
+
+Kdyby disk selhal až v pátek, přírůstková by jich potřebovala pět (přibude Čt), rozdílová pořád dvě (Ne, Čt) \dopl.}
+
+\otazka{V jakém pořadí se obnovuje a proč?}{\pojem{Od nejstarší po nejnovější}: nejdřív úplná, pak přírůstky podle data. Novější verze souboru tak přepíše starší.
+
+V opačném pořadí by úplná záloha z neděle přepsala soubory změněné v pondělí až ve středu a obnova by skončila starými verzemi \dopl.}
+
+\otazka{Úterní záloha je poškozená. Na jaký stav se dostaneš?}{\begin{itemize}
+  \item \pojem{Úplná každý den}: stav ze středy, úterý není potřeba.
+  \item \pojem{Rozdílová}: stav ze středy. Středeční záloha obsahuje všechny změny od neděle, i ty úterní.
+  \item \pojem{Přírůstková}: spolehlivě jen stav z \pojem{pondělí}. Úterní změny nikde jinde nejsou.
+\end{itemize}
+Nejhorší je poškozená \pojem{nedělní úplná}: potom je k ničemu celý týden u obou druhů. Proto se uchovává i úplná z minulého týdne \dopl.}
+
+\otazka{Soubor vznikl v pondělí, ve středu dopoledne ho někdo smazal a přišlo se na to v pátek. Kde ho najdeš?}{V zálohách z \pojem{pondělí a úterý}, protože ve středu večer už neexistoval.
+\begin{itemize}
+  \item \pojem{Přírůstková}: jen v pondělní. V úterý se nezměnil, tak se neuložil.
+  \item \pojem{Rozdílová}: v pondělní i úterní.
+  \item \pojem{Zrcadlová}: nikde. Ve středu večer se smazal i z kopie.
+\end{itemize}
+Proto je důležité mít víc verzí, a ne jen poslední stav \dopl.}
+
+\otazka{Místo nových souborů se každý den mění tatáž pětigigabajtová databáze. Co se změní?}{Rozdílová záloha \pojem{přestane růst}. Od neděle se změnil pořád jen jeden soubor, takže má každý den 5 GB. Týden zabere 100 + 6 × 5 = \textbf{130 GB}, stejně jako přírůstková.
+
+K obnově ale stačí dvě zálohy místo čtyř. V tomhle případě je rozdílová jednoznačně lepší. Její velikost tedy nezávisí na počtu změn, ale na tom, \emph{kolik různých dat} se od úplné změnilo \dopl.}
+
+\otazka{Proč se úplná záloha pravidelně opakuje, když stačí ukládat změny?}{Aby se začalo znovu od čistého základu:
+\begin{itemize}
+  \item u \pojem{rozdílové} změny pořád rostou. V příkladu by po 20 dnech měla 100 GB, tedy stejně jako úplná, a nic by se neušetřilo;
+  \item u \pojem{přírůstkové} se prodlužuje řetěz. Po měsíci by obnova potřebovala přes třicet záloh a stačila by jedna vadná.
+\end{itemize}
+Proto se úplná obvykle dělá jednou týdně \dopl.}
+
+\otazka{Ukaž na třech souborech, co se děje s atributem Archive.}{V neděli proběhne úplná záloha a všechny soubory mají A \pojem{vypnuté}. V pondělí se změní soubor X, v úterý Y, soubor Z se nemění.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{přírůstková} & \textbf{rozdílová} \\
+\midrule
+Po, změnil se X & uloží X, A u X vypne & uloží X, A u X zůstane \\
+Út, změnil se Y & uloží jen Y, A u Y vypne & uloží X i Y, A u obou zůstane \\
+St, nic se nezměnilo & neuloží nic & uloží znovu X i Y \\
+Ne, nová úplná & uloží X, Y, Z a A vypne & uloží X, Y, Z a A vypne \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Z tabulky je vidět, proč rozdílová roste: atribut u X nikdo nevypnul \zdroj{W288}{}.}
+
+\otazka{Který druh zvolíš a proč?}{Rozhoduje, co je \pojem{úzké místo} \zdroj{W288}{}:
+\begin{itemize}
+  \item \pojem{málo místa nebo málo času na zálohu} (server s velkými daty, zálohování přes internet): úplná s přírůstkovou. Je nejúspornější, ale obnova je zdlouhavější;
+  \item \pojem{rychlá a jistá obnova} (malá firma, jeden správce): úplná s rozdílovou. Zálohuje se déle, ale obnovuje se snáz;
+  \item \pojem{málo dat} (jeden projekt): klidně úplná každý den, je nejjednodušší \dopl.
+\end{itemize}}

@@ -1,0 +1,147 @@
+% Podotázka a, druhá část: RAID (rozpis vyučujícího P24 s. 4 ho řadí pod pevné disky)
+\section{RAID}\label{sec:03-raid}
+
+\otazka{Co je RAID?}{\pojem{Redundant Array of Inexpensive / Independent Disks}, vícenásobné pole levných, resp.\ nezávislých disků. Je to „metoda zabezpečení dat při selhání pevného disku“: data se ukládají na více disků, a když některý selže, jsou zachráněna \zdroj{P11}{2}.
+
+Počítač přitom celé pole vidí jako jeden disk. Redundance znamená nadbytečnost: ukládá se něco navíc, aby šlo ztrátu nahradit.}
+
+\otazka{Kde se RAID používá?}{Hlavně \pojem{v serverech}, tedy tam, kde jsou cenná data \zdroj{P11}{4} a kde nejde čekat, než se po poruše obnoví záloha. Dalším typickým místem je síťové úložiště NAS \zdroj{P11}{26}.
+
+Podle školního testu patří RAID 1, 5 a 6 mezi prostředky technické bezpečnosti, RAID 0 ne \zdrojo{P27}{úloha 38}. Nic totiž nechrání.}
+
+\otazka{Nahrazuje RAID zálohování?}{\pojem{Ne, v žádném případě} \zdroj{P11}{4}. Chrání jen před fyzickým selháním disku. Smazání, přepsání nebo zašifrování souboru virem se okamžitě provede na všech discích. Krádež, požár nebo blesk zničí celé pole \zdroj{L24}{93}.
+
+Záloha je starší kopie uložená jinde, ke které se dá vrátit (viz otázka 12). RAID řeší, jak pracovat dál, když selže disk. Záloha řeší, jak získat data zpět.}
+
+\otazka{Co je RAID 0?}{Spojení disků \pojem{bez ochrany dat}. Neukládá žádné redundantní informace, takže to vlastně není skutečný RAID. Při poruše jednoho disku dochází ke ztrátě dat \zdroj{P11}{5}.
+
+Realizuje se dvěma způsoby: \pojem{zřetězením} (linear), nebo \pojem{prokládáním} (striping).}
+
+\otazka{Jaký je rozdíl mezi zřetězením a prokládáním?}{Zřetězení disky \pojem{plní jeden po druhém}, prokládání ukládá data \pojem{střídavě na všechny} \zdroj{P11}{6--7}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{zřetězení (linear)} & \textbf{prokládání (striping)} \\
+\midrule
+ukládání & nejdřív se zaplní 1. disk, pak 2. & cyklicky po stejně velkých částech \\
+rychlost & jako jeden disk & vyšší čtení i zápis \\
+porucha disku & nepřijde se o všechna data & ztratí se vše \\
+rozšíření & kdykoli přidáním disku & není jednoduché \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zřetězení se říká také JBOD \zdroj{L24}{81}. Když se řekne jen RAID 0, myslí se obvykle prokládání \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.5cm,font=\footnotesize\sffamily]
+  \foreach \d/\p in {0/{1,2,3,4},1/{5,6,7,8}} {
+    \foreach \c [count=\i from 0] in \p
+      \draw[fill=akcent!12] (\d*1.7,-\i-1) rectangle (\d*1.7+1.4,-\i) node[midway] {A\c};
+    \node at (\d*1.7+0.7,-4.6) {disk \the\numexpr\d+1};
+  }
+  \node at (1.55,0.6) {zřetězení};
+  \begin{scope}[xshift=5.6cm]
+  \foreach \d/\p in {0/{1,3,5,7},1/{2,4,6,8}} {
+    \foreach \c [count=\i from 0] in \p
+      \draw[fill=akcent!12] (\d*1.7,-\i-1) rectangle (\d*1.7+1.4,-\i) node[midway] {A\c};
+    \node at (\d*1.7+0.7,-4.6) {disk \the\numexpr\d+1};
+  }
+  \node at (1.55,0.6) {prokládání};
+  \end{scope}
+\end{tikzpicture}
+\caption{Osm částí jednoho souboru na dvou discích. Při prokládání se části A1 a A2 čtou současně. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč je RAID 0 rychlý a proč nebezpečný?}{Oboje má stejnou příčinu: \pojem{soubor je rozdělený na všechny disky}. Části se čtou a zapisují současně, proto je rychlý. Když ale jeden disk selže, chybí z každého většího souboru kus a nedá se dopočítat \zdroj{L24}{82}.
+
+S počtem disků navíc roste pravděpodobnost, že některý z nich selže. Hodí se na dočasná data, která jde snadno vytvořit znovu.}
+
+\otazka{Co je RAID 1?}{\pojem{Zrcadlení (mirroring).} Druhý disk obsahuje tatáž data, takže při poruše jednoho se čte z kopie a o nic se nepřijde. Je to nejjednodušší a efektivní ochrana \zdroj{P11}{9}.
+
+Čtení může být rychlejší, protože každý disk může číst jinou část dat. Zápis může být pomalejší, totéž se zapisuje dvakrát. Cenou je kapacita: ze dvou disků po 4 TB jsou využitelné jen 4 TB.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.22\textwidth}\centering
+    \includegraphics[width=\linewidth]{03/raid0}\caption{RAID 0 \zdroj{P11}{5}}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.22\textwidth}\centering
+    \includegraphics[width=\linewidth]{03/raid1}\caption{RAID 1 \zdroj{P11}{9}}
+  \end{subfigure}
+  \caption{(a) Každý disk má jinou část dat. (b) Oba disky mají totéž.}
+\end{figure}
+
+\otazka{Co je parita?}{\pojem{Kontrolní informace vypočtená z dat}, ze které jde chybějící část dopočítat. Používá se logická operace XOR: výsledek je 1, když je mezi bity lichý počet jedniček \zdroj{W55}{}.
+
+Příklad se dvěma datovými disky: 1 a 0 dá paritu 1. Když se ztratí první bit, spočítá se 0 XOR 1 = 1. Celý postup je v oddílu výpočtů \viz{sec:03-postupy}.}
+
+\otazka{Jak funguje RAID 5?}{Data se \pojem{prokládají} mezi disky a ke každé řadě částí se uloží jedna \pojem{parita}. Potřebuje nejméně 3 disky (2+1) a vydrží výpadek jednoho z nich, datového i paritního \zdroj{P11}{10}.
+
+Čtení je rychlé, protože blok dat je rozložený na více disků. Zápis je pomalejší kvůli \pojem{výpočtu a uložení parity} \zdroj{P11}{11}: při změně dat se musí změnit i ona.
+
+Paritě padne kapacita jednoho disku, takže ze tří disků jsou využitelné dva, z pěti čtyři.}
+
+\obr[0.52\textwidth]{03/raid5}{RAID 5 na čtyřech discích. Písmeno značí řadu, Ap až Dp jsou parity. V každé řadě je parita na jiném disku.}{\zdroj{P11}{12}}
+
+\otazka{Proč se parita v RAID 5 střídá mezi disky?}{Aby se \pojem{jeden disk nepřetěžoval}. Při každém zápisu se mění i parita, a kdyby byla pořád na stejném disku, zapisovalo by se na něj při každé změně kdekoli v poli \zdroj{L24}{86, 91}. Brzdil by ostatní a dřív by se opotřeboval.}
+
+\otazka{Co je RAID 6?}{Obdoba RAID 5 se \pojem{dvěma paritami}, každá je vypočtená jiným způsobem. Vydrží \pojem{výpadek 2 disků}, ale zápis je ještě pomalejší. I tady jsou parity uloženy střídavě na všech discích \zdroj{P11}{13}.
+
+Různé být musí: když chybějí dva disky, hledají se dvě neznámé a k tomu jsou potřeba dvě různé rovnice. Dvě stejné parity by byly jen kopie jedné informace. Potřebuje nejméně 4 disky a parity zaberou kapacitu dvou \zdroj{W55}{}.}
+
+\obr[0.56\textwidth]{03/raid6}{RAID 6 na pěti discích. V každé řadě jsou dvě různé parity, například Ap a Aq.}{\zdroj{P11}{14}}
+
+\otazka{Co je RAID 10?}{Kombinace \pojem{zrcadlení a prokládání} (RAID 1+0). Disky tvoří zrcadlené dvojice a data se mezi dvojicemi prokládají. Zrcadlení zvyšuje bezpečnost, prokládání rychlost. Je dražší, ale nabízí vysoký výkon i zabezpečení \zdroj{P11}{22}.
+
+Potřebuje nejméně 4 disky a využije polovinu kapacity \zdroj{L24}{84}. Vydrží výpadek jednoho disku v každé dvojici.}
+
+\obr[0.50\textwidth]{03/raid10}{RAID 10: disky 1 a 2 jsou zrcadlo, disky 3 a 4 také. Části A1 a A2 jsou na různých dvojicích, proto se čtou současně.}{\zdroj{P11}{24}}
+
+\otazka{Co je RAID 50?}{\pojem{Prokládání přes několik polí RAID 5.} Nejméně 6 disků, dvě trojice. V každém podpoli smí selhat jeden disk \zdroj{P11}{25}, \zdroj{W56}{}. Je rychlejší než jedno velké pole RAID 5.}
+
+\obr[0.40\textwidth]{03/raid50}{RAID 50: dvě pole RAID 5 po třech discích, mezi kterými se data prokládají.}{\zdroj{P11}{25}}
+
+\otazka{Jaký je rozdíl mezi softwarovým a hardwarovým RAID?}{V tom, \pojem{kdo pole obsluhuje} \zdroj{P11}{15}:
+\begin{itemize}
+  \item \pojem{Softwarový}: operační systém. Je nejlevnější, ale pomalejší, protože zatěžuje procesor.
+  \item \pojem{Hardwarový}: samostatný řadič. Procesor šetří, ale něco stojí.
+\end{itemize}
+Pozor při koupi: některé levné řadiče jsou ve skutečnosti řízené softwarově, takže výhodu nemají.}
+
+\otazka{Co je degradovaný stav?}{Stav pole \pojem{po selhání jednoho disku}: všechna data jsou dál k dispozici, ale výkon je nižší \zdroj{P11}{16}. Chybějící data se totiž musí při každém čtení dopočítávat.
+
+V RAID 5 už pole nemá žádnou rezervu. Druhý výpadek znamená ztrátu dat, proto se s výměnou disku nečeká.}
+
+\otazka{Jak se pole po poruše opraví?}{\begin{enumerate}
+  \item Technik \pojem{vymění} vadný disk za nový.
+  \item Začne \pojem{rekonstrukce}: údaje se dopočítají a zapíšou na nový disk.
+  \item Po dokončení je pole \pojem{synchronizované} a funguje jako dříve \zdroj{P11}{16}.
+\end{enumerate}
+Rekonstrukce velkého disku trvá mnoho hodin a ostatní disky se při ní musí celé přečíst. Když v RAID 5 selže další, data jsou pryč. Proto se u velkých disků volí RAID 6, který druhý výpadek přežije \zdroj{P11}{13}.
+
+Servery umožňují vyměnit disk za chodu (hot-swap) a mívají připravený náhradní disk (hot spare), na který se pole začne opravovat samo \dopl.}
+
+\obr[0.40\textwidth]{03/raid-server}{Diskové pole serveru. Každý disk je ve vlastním rámečku se zámkem a kontrolkou, takže se dá vytáhnout zepředu za chodu.}{\zdroj{P11}{17}}
+
+\otazka{Porovnej nejpoužívanější typy RAID.}{Rozhoduje, kolik disků smí selhat a kolik kapacity to stojí. Počet disků je \(n\), kapacita jednoho \(C\).
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l r l r L@{}}
+\toprule
+\textbf{typ} & \textbf{min.} & \textbf{kapacita} & \textbf{výpadek} & \textbf{čím se vyznačuje} \\
+\midrule
+RAID 0 & 2 & \(n \cdot C\) & 0 & rychlost bez ochrany \\
+RAID 1 & 2 & \(C\) & 1 & jednoduchá kopie \\
+RAID 5 & 3 & \((n-1) \cdot C\) & 1 & dobře využitá kapacita, pomalejší zápis \\
+RAID 6 & 4 & \((n-2) \cdot C\) & 2 & bezpečnější, nejpomalejší zápis \\
+RAID 10 & 4 & \(n/2 \cdot C\) & 1 z dvojice & rychlý i bezpečný, drahý \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{P11}{5--14, 22}, \zdroj{W55}{} RAID 1 je zde pro dva disky.}
+
+\otazka{Co je NAS a proč se v něm RAID používá?}{\pojem{Network Attached Storage}, úložiště připojené k síti \zdroj{P11}{26}. Je to malý počítač s jedním nebo více disky, který sdílí soubory všem zařízením v síti.
+
+Běží nepřetržitě a leží na něm data celé domácnosti nebo firmy. Se dvěma disky v RAID 1 porucha jednoho nic nezastaví.}
+
+\obr[0.20\textwidth]{03/nas}{NAS se dvěma šachtami na disky, vhodný pro RAID 1.}{\zdroj{P11}{27}}

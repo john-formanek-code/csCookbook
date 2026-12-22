@@ -1,0 +1,103 @@
+% Ústní odpověď na celou otázku 20. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:20-ustni}
+
+\subsection*{Proč se síť dělí do vrstev}
+
+Aby se dva počítače v síti domluvily, musí dodržovat stejná pravidla. Takovému souboru pravidel pro komunikaci se říká \pojem{protokol}. Určuje, jak zpráva vypadá, v jakém pořadí se posílá a co se udělá při chybě.
+
+Při komunikaci se ale řeší spousta věcí najednou: jak poslat po kabelu jedničku a nulu, komu data patří, kudy mají jít, co se stane, když se ztratí, a co vlastně znamenají. Jeden protokol na všechno by byl obrovský a nešel by rozumně měnit.
+
+Proto se práce rozdělí do \pojem{vrstev}. Každá vrstva řeší jen svoji část, \pojem{využívá služby} vrstvy pod sebou a nabízí svoje služby vrstvě nad sebou. Výhoda je, že jednu vrstvu můžu vyměnit a ostatních se to nedotkne. Třeba když přejdu z kabelu na Wi-Fi, webový prohlížeč o tom vůbec neví. A když něco nefunguje, můžu závadu hledat postupně, vrstvu po vrstvě.
+
+Každý výrobce měl původně vlastní řešení a zařízení různých firem se spolu nedomluvila. Proto vznikl referenční model \pojem{ISO/OSI}. OSI znamená propojení otevřených systémů, tedy takových, které se domluví bez ohledu na výrobce, a ISO je mezinárodní organizace, která model vydala. Referenční znamená, že je to \pojem{vzor}. Říká, co má která vrstva dělat, ale ne přesně jak.
+
+\subsection*{Sedm vrstev a jejich jednotky}
+
+Model má sedm vrstev a začnu od nejnižší. \pojem{Fyzická vrstva} přenáší jednotlivé \pojem{bity}. Signálem může být napětí v kabelu, světlo v optickém vlákně nebo rádiová vlna. Vrstva určuje, co je jednička a co nula, a taky kabely a konektory. Obsahu dat vůbec nerozumí a nejsou na ní žádné adresy. Pracuje tu opakovač, který zesílí signál, a rozbočovač neboli hub.
+
+Druhá je \pojem{linková}. Skládá bity do bloků, kterým se říká \pojem{rámce}. Rámec má hlavičku s \pojem{MAC adresou} příjemce a odesílatele, potom data a nakonec patičku s kontrolním součtem. Podle něj se pozná, jestli se rámec cestou nepoškodil.
+
+MAC adresa patří síťovému rozhraní, třeba síťové kartě. Linková vrstva taky řeší, kdo smí zrovna vysílat, aby se signály nesrazily. Doručuje ale jenom \pojem{uvnitř jedné sítě}. Pracuje na ní přepínač, anglicky switch, který podle MAC adresy pozná, kam má rámec poslat.
+
+Třetí je \pojem{síťová} vrstva a ta dopraví data \pojem{mezi různými sítěmi}. Její jednotkou je \pojem{paket} a používá \pojem{IP adresy}. Z MAC adresy totiž nepoznám, ve které síti cíl je, kdežto z IP adresy ano. Hlavní úkol je \pojem{směrování}, tedy výběr cesty přes další sítě. To dělá směrovač neboli router.
+
+Když počítač zjistí, že cíl není v jeho síti, pošle paket na \pojem{výchozí bránu}. To je adresa směrovače, přes který se jde ven, a ten už se postará o další cestu.
+
+Čtvrtá je \pojem{transportní}. Až sem se data doručovala počítači, ale na něm běží víc programů. Transportní vrstva je rozliší podle \pojem{čísla portu}, takže se stránka dostane do prohlížeče a zpráva do pošty. Velká data rozdělí na menší kousky, kterým se říká \pojem{segmenty}, a když je to potřeba, hlídá, aby došly všechny a ve správném pořadí.
+
+Pátá, \pojem{relační} vrstva navazuje, udržuje a ukončuje relaci, tedy celý rozhovor mezi dvěma aplikacemi, například od přihlášení po odhlášení.
+
+Šestá, \pojem{prezentační}, se stará o to, aby data na obou stranách znamenala totéž. Patří sem kódování znaků, díky kterému se písmeno s háčkem zobrazí správně i jinde, a taky komprese a šifrování.
+
+A sedmá, \pojem{aplikační} vrstva, je nejblíž uživateli. Nejsou to samotné programy, ale protokoly, kterými se programy po síti domlouvají, třeba HTTP pro web. U těchto tří horních vrstev se jednotce říká prostě \pojem{data}.
+
+Dohromady tedy spodní tři vrstvy řeší přenos, horní tři aplikaci a transportní je mezi nimi jako \pojem{přizpůsobovací}. Vyrovnává rozdíl mezi tím, co síť umí, a tím, co aplikace potřebuje.
+
+\subsection*{Zapouzdření a cesta webového požadavku}
+
+Jak vrstvy spolupracují, ukážu na otevření webové stránky. Prohlížeč vytvoří požadavek protokolem HTTP. Transportní vrstva k němu přidá hlavičku s čísly portů a vznikne segment. Síťová vrstva bere segment jako obyčejná data a přidá hlavičku s IP adresami, takže vznikne paket. Linková přidá hlavičku s MAC adresami a patičku, vznikne rámec, a fyzická ho odešle jako bity.
+
+Tomuhle balení se říká \pojem{zapouzdření}. Je to jako dopis, který dám do obálky a obálku do balíku. U příjemce to jde obráceně: každá vrstva sundá svoji hlavičku a zbytek předá nahoru. V hlavičce je i údaj, co je uvnitř, takže ví, kterému protokolu má obsah dát. Jednotce, kterou si vrstva takhle vytvoří, se obecně říká \pojem{PDU}, Protocol Data Unit.
+
+Data tedy skutečně putují \pojem{svisle}, u odesílatele dolů a u příjemce nahoru. Logicky si ale povídají \pojem{protější vrstvy}. Co zapíše transportní vrstva u mě, tomu rozumí zase jenom transportní vrstva na serveru.
+
+Cestou projde rámec přepínačem a ten se podívá jen na MAC adresu. Směrovač pracuje až do třetí vrstvy. Rámec rozbalí, podle cílové IP adresy vybere cestu a paket zabalí do \pojem{nového rámce}. MAC adresy se proto na každém úseku mění, kdežto IP adresy zůstávají stejné až do cíle, pokud cestou není překlad adres.
+
+\subsection*{Srovnání modelů ISO/OSI a TCP/IP}
+
+Model ISO/OSI se v praxi jako celek neprosadil a Internet běží na modelu \pojem{TCP/IP}. Ten vznikl pro síť, která měla fungovat, i kdyby její část vypadla. Proto nemá žádné centrum, a když jedna cesta přestane fungovat, pakety jdou jinudy.
+
+TCP/IP má jen \pojem{čtyři vrstvy}. Nejnižší je vrstva \pojem{síťového rozhraní} a odpovídá fyzické a linkové vrstvě. TCP/IP ji podrobně neurčuje, takže může běžet nad kabelem, optikou i Wi-Fi.
+
+Nad ní je vrstva \pojem{síťová}, která odpovídá třetí vrstvě, a \pojem{transportní}, která odpovídá čtvrté. Nejvyšší \pojem{aplikační} v sobě spojuje relační, prezentační a aplikační vrstvu. Co mají v ISO/OSI na starosti samostatné vrstvy, to si v TCP/IP řeší aplikace sama. Třeba webový prohlížeč si se serverem dohodne kódování textu i šifrování.
+
+Hlavní rozdíl je v tom, jak modely vznikly. U ISO/OSI se nejdřív napsal model a až potom se řešilo, jestli jde uskutečnit, takže je \pojem{teoretický} a dost složitý. U TCP/IP nejdřív fungovaly \pojem{protokoly} a model je jen popisuje.
+
+Liší se i v tom, kde řeší \pojem{spolehlivost}. ISO/OSI v podstatě na každé vrstvě, TCP/IP až na transportní, tedy v koncových počítačích. Směrovače po cestě tak nemusí nic potvrzovat a jsou rychlejší. A spolehlivost se použije jen tam, kde ji aplikace opravdu potřebuje.
+
+Dnes se používá obojí. Názvy a čísla vrstev bereme z ISO/OSI, proto se mluví třeba o přepínači druhé vrstvy, ale skutečná komunikace běží podle TCP/IP.
+
+\subsection*{Protokoly nižších vrstev}
+
+TCP/IP je zároveň \pojem{rodina protokolů}, které spolupracují. Projdu je zase odspodu.
+
+Na vrstvě síťového rozhraní je v kabelové síti \pojem{Ethernet}. Určuje podobu rámce a jeho přenos. Do jednoho rámce se vejde nejvýš 1500 bajtů dat a téhle hranici se říká \pojem{MTU}. Kvůli ní se větší data musí rozdělit.
+
+Na síťové vrstvě je hlavní \pojem{IP}, Internet Protocol. Dává zařízením adresy a dopravuje pakety mezi sítěmi. Je \pojem{nespojovaný a nespolehlivý}, takže paket prostě odešle a nezaručuje, že dojde. Je to schválně, protože o spolehlivost se postará až TCP nad ním. Aby paket nebloudil sítí donekonečna, má v hlavičce číslo \pojem{TTL}. Každý směrovač ho sníží o jedničku a při nule paket zahodí.
+
+Protokolu IP pomáhá \pojem{ARP}. Počítač totiž zná IP adresu souseda, ale do rámce potřebuje jeho MAC adresu. Zeptá se tedy všech v síti, kdo má tuhle IP adresu, a ten pravý odpoví svojí MAC adresou. Odpověď si počítač na chvíli zapamatuje, aby se nemusel ptát znovu.
+
+\pojem{ICMP} zase přenáší hlášení o chybách a testovací zprávy. Třeba když směrovač nezná cestu k cíli, paket zahodí a pošle odesílateli zprávu, že cíl je nedostupný. Používá ho příkaz \pojem{ping}, kterým ověřím, jestli zařízení odpovídá.
+
+\subsection*{TCP a UDP}
+
+Na transportní vrstvě jsou dva hlavní protokoly a aplikace si mezi nimi vybírá. \pojem{TCP} je \pojem{spojovaný a spolehlivý}. Před přenosem naváže spojení třemi zprávami, tomu se říká \pojem{třícestné navázání}. Klient pošle SYN, tedy chci se spojit. Server odpoví SYN a ACK, tedy souhlasím a potvrzuji. A klient potvrdí svým ACK. Obě strany pak vědí, že se navzájem slyší.
+
+Potom TCP všechna data čísluje a příjemce je \pojem{potvrzuje}. Když potvrzení nepřijde, odesílatel je \pojem{pošle znovu}. Nečeká ale po každém segmentu. Příjemce mu hlásí velikost \pojem{okna}, tedy kolik dat zvládne přijmout najednou. Rychlejší odesílatel ho tak nezahltí.
+
+\pojem{UDP} nic z toho nedělá. Nenavazuje spojení, nepotvrzuje a neopakuje, zato nezdržuje. Hodí se tam, kde je opožděný paket horší než ztracený, třeba u hovoru nebo online hry. Naopak soubor nebo webovou stránku potřebuju celou, a tam patří TCP.
+
+Oba používají \pojem{porty}. Běžné služby mají na serveru známé porty, aby je klient našel. Klient si pro sebe vezme dočasné vysoké číslo a server na něj pošle odpověď. Proto můžu mít otevřených víc stránek najednou a nepopletou se.
+
+\subsection*{Aplikační protokoly}
+
+Na aplikační vrstvě je protokolů nejvíc. Když se připojím do sítě, \pojem{DHCP} mi automaticky přidělí IP adresu, masku, bránu a DNS server, takže nic nenastavuju ručně. \pojem{DNS} pak převádí doménová jména na IP adresy, protože lidé si pamatují jména, ale síť potřebuje čísla. Oba běží hlavně přes UDP, protože jde o krátký dotaz a krátkou odpověď.
+
+Webové stránky přenáší \pojem{HTTP} na portu 80. Funguje jako dotaz a odpověď: prohlížeč požádá o stránku a server ji pošle. Zabezpečené \pojem{HTTPS} má port 443 a komunikaci šifruje protokolem TLS, který zároveň ověří, že mluvím se správným serverem.
+
+Poštu odesílá \pojem{SMTP}, a to z počítače na server i mezi servery navzájem. Pro čtení je \pojem{POP3}, který zprávy stáhne do počítače, nebo \pojem{IMAP}, který je nechává na serveru, takže vidím totéž v mobilu i v notebooku.
+
+Soubory přenáší \pojem{FTP}. Na vzdálený počítač se připojím přes \pojem{SSH} na portu 22. To nahradilo starý \pojem{Telnet}, který posílá všechno včetně hesla \pojem{nešifrovaně}.
+
+Když to složím dohromady, při otevření stránky mi DNS najde adresu serveru, ARP zjistí MAC adresu brány, TCP naváže spojení, TLS ho zašifruje a teprve potom HTTP požádá o stránku. Každý protokol udělá svoji část a právě o tom vrstvy jsou.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech PDU, důvod vzniku TCP/IP, FTP s Telnetem a závěrečné shrnutí.\par
+\textbf{Zdroje k odpovědi.}
+Proč vrstvy: \zdroj{P25}{98}, \zdrojo{W19}{ot.~20, s.~1}.
+Sedm vrstev: \zdroj{P25}{32, 80, 82, 92, 98}, \zdrojo{W19}{ot.~20, s.~1--4}, \zdroj{L8}{9--10}.
+Zapouzdření: \zdroj{L8}{10--11}, \zdroj{L15}{1}, \zdroj{W21}{29--31}.
+Srovnání: \zdrojo{W19}{ot.~20, s.~4--6}, \zdroj{L8}{9}, \zdroj{W21}{33--35}.
+Nižší protokoly: \zdroj{P25}{80, 98, 170}, \zdrojo{VP4}{MTU}, \zdroj{L8}{42, 59}, \zdrojo{W19}{ot.~20, s.~7}.
+TCP a UDP: \zdroj{P25}{92}, \zdroj{L17}{1}, \zdroj{L8}{56, 58--59}.
+Aplikační protokoly: \zdroj{P25}{38, 92--93, 138, 143}, \zdrojo{W19}{ot.~20, s.~7--8}, \zdroj{L13}{1}, \zdroj{W524}{}.
+Příklady a přirovnání jsou doplněné.}

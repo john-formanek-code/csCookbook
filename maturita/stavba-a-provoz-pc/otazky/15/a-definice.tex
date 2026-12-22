@@ -1,0 +1,74 @@
+% Podotázka a: Definice OS serverového typu a rozbor definice
+\section{Definice serverového OS a její rozbor}\label{sec:15-definice}
+
+\otazka{Co je operační systém?}{„Základní programové vybavení počítače, které je zavedeno do operační paměti (volatilní) po startu počítače. Zprostředkovává komunikaci mezi uživatelem a technickým vybavením počítače pomocí prostředí uživatele.“ \zdrojo{P27}{úloha 14}
+
+Jednoduše: je to \pojem{prostředník} mezi člověkem, programy a hardwarem. Podrobně v otázce~9.}
+
+\otazka{Co je síťový operační systém?}{„Síťový operační systém (Network Operation System, NOS) je operační systém, který používá počítačovou síť pro sdílení dat a technických prostředků, což umožňuje spolupráci počítačů v síti.“ \zdroj{P25}{54}
+
+Vyučující k tomu dodává, že dnes jsou to prakticky \pojem{všechny OS}. I domácí Windows umí sdílet složku nebo tiskárnu. Samotné slovo síťový tedy server ještě neodliší.}
+
+\otazka{Co je serverový operační systém?}{Operační systém \pojem{přizpůsobený k tomu, aby poskytoval síťové služby ostatním počítačům} \zdrojo{W20}{OS 9}.
+
+Od obyčejného se liší tím, komu slouží. Desktopový systém pracuje hlavně pro člověka u klávesnice, serverový pro lidi a počítače připojené po síti. Příklady: Windows Server 2022, Ubuntu Server.}
+
+\otazka{Jak definici serverového OS rozebereš?}{Na čtyři části, každá odpovídá na jednu otázku:
+\begin{itemize}
+  \item \pojem{operační systém}: co to je; řídí hardware a spouští programy jako každý jiný OS;
+  \item \pojem{služby}: co dělá; programy běžící na pozadí, například sdílení souborů;
+  \item \pojem{síť}: přes co to dělá; požadavky přicházejí od jiných počítačů, ne od klávesnice;
+  \item \pojem{ostatní počítače}: pro koho; klientů bývá mnoho najednou.
+\end{itemize}
+Z posledních dvou bodů plynou vyšší nároky na výkon, spolehlivost a zabezpečení \dopl.}
+
+\otazka{Co je server a co klient?}{„Server je v podstatě počítač. Serverem je ale i nějaký program, který zajišťuje nějakou konkrétní síťovou službu.“ \zdroj{P25}{40} Slovo má tedy \pojem{dva významy}: někdy se jím myslí stroj, jindy program, například webový server.
+
+\pojem{Klient} o službu žádá, server ji poskytuje \zdroj{P25}{40}. Komunikaci začíná klient: prohlížeč pošle požadavek a webový server vrátí stránku. Jeden počítač může být v jedné službě server a v jiné klient.}
+
+\otazka{Co je služba operačního systému?}{Program, který \pojem{běží na pozadí} a nepotřebuje okno ani přihlášeného uživatele \dopl. Právě proto se hodí pro server: ten poskytuje služby hned po startu, i když u něj nikdo není.
+
+\begin{itemize}
+  \item Stavy: \pojem{spuštěno, zastaveno, pozastaveno} \zdrojo{P27}{úloha 36}.
+  \item Druhy: \pojem{interní} (systémová) a \pojem{externí} (aplikace) \zdrojo{P27}{úloha 37}. Interní je součást systému, třeba klient DNS, externí přidá aplikace, třeba databáze MySQL.
+\end{itemize}}
+
+\otazka{Jaké služby servery nejčastěji poskytují?}{„Mezi nejběžnější patří souborové, tiskové, databázové, poštovní, webové, herní, atd.“ \zdroj{P25}{40}
+
+K tomu patří služby, na kterých stojí samotná síť:
+\begin{itemize}
+  \item \pojem{DNS}: překládá jména na IP adresy;
+  \item \pojem{DHCP}: přiděluje počítačům IP adresu a další nastavení sítě;
+  \item \pojem{Active Directory}: ověřuje uživatele a spravuje doménu.
+\end{itemize}}
+
+\otazka{Musí být každá služba na vlastním počítači?}{\pojem{Ne.} Na jednom počítači běžně běží víc služeb. Jde to ale i naopak: jednu službu zajišťuje víc počítačů \zdroj{P25}{40}. Důvody jsou dva:
+\begin{itemize}
+  \item \pojem{výkon}, na který by jeden počítač nestačil;
+  \item \pojem{spolehlivost}: když jeden selže, převezmou jeho práci ostatní.
+\end{itemize}
+Příkladem jsou dva řadiče jedné domény.}
+
+\otazka{V čem se serverový systém liší od desktopového?}{Základ mají podobný, liší se \pojem{určením}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{desktop (Windows 10, 11)} & \textbf{Windows Server} \\
+\midrule
+slouží & člověku u počítače & klientům po síti \\
+provoz & zapíná se podle potřeby & nepřetržitě \\
+role & doménu řídit nemůže, může být jejím členem & řadič domény, DNS, DHCP a další \\
+správa & na místě & i na dálku, i bez grafiky \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Windows Server lze podle vyučujícího použít i jako obyčejnou stanici, standardně se ale používá jako řadič domény, souborový nebo databázový server \zdroj{P25}{54}. Zbytek tabulky je doplněný \dopl.}
+
+\otazka{Jde udělat server z obyčejných Windows 10?}{\pojem{V malém ano.} Sdílení složky a tiskárny je v systému a webový server doplní aplikace. Přesně to dělají školní cvičení: na virtuální počítač s Windows 7 nebo 10 se nainstaluje WampServer, tedy webový server s databází \zdrojo{P26}{cvičení 1, 2}.
+
+Řadič domény ale z desktopových Windows neuděláš, na to je potřeba Windows Server \dopl.}
+
+\otazka{Proč musí být serverový systém stabilnější než desktopový?}{Protože jeho výpadek \pojem{postihne všechny klienty najednou}. Když spadne jeden stolní počítač, nepracuje jeden člověk. Když spadne řadič domény nebo souborový server, stojí celá škola.
+
+Proto server běží nepřetržitě, aktualizace a restarty se plánují mimo provoz a důležité součásti jsou zdvojené \dopl.}

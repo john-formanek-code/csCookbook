@@ -1,0 +1,205 @@
+% Otázka 21, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Smyčky a záložní spoje mezi přepínači}\label{sec:21-dopl1}
+
+\otazka{Jak se přepínače dohodnou, který spoj odstaví?}{Zvolí jeden přepínač jako \pojem{kořen} a každý ostatní si nechá jen nejlevnější cestu k němu \zdroj{W21}{76--77}. Čím je spoj rychlejší, tím je levnější. Spoj, který do žádné nejlevnější cesty nepatří, se odstaví.
+
+Společný bod je potřeba proto, aby se všichni rozhodovali podle stejného cíle. Kdyby si každý vybíral jen sám za sebe, mohli by dva sousedé odstavit oba spoje a kus sítě by odřízli \dopl.
+
+Přepínače se domlouvají krátkými zprávami BPDU a posílají si je pořád, i když je síť v pořádku. Když zprávy přestanou z některého směru chodit, přepínač pozná, že cesta vypadla, a zapojí záložní.}
+
+\otazka{Proč má správce určit kořen sám?}{Protože přes kořen a jeho okolí \pojem{teče nejvíc dat} a bez nastavení jím může být nejslabší přepínač v síti. Kořenem se stane ten s nejnižší prioritou. Když ji nikdo nenastavil, mají ji všichni stejnou a rozhodne nejnižší adresa MAC \zdroj{W21}{76}. Ta s výkonem nijak nesouvisí.
+
+Příklad je na schématu: kořenem se stal starý přepínač v učebně, a proto se odstavil přímý spoj k serveru. Síť funguje, jen je bez zjevné příčiny pomalá \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  sw/.style={draw,minimum width=2.2cm,minimum height=0.85cm,align=center},
+  koren/.style={sw,draw=akcent,thick,fill=akcent!15}]
+  \foreach \x/\sa/\sc in {0/koren/sw,8/sw/koren} {
+    \begin{scope}[xshift=\x cm]
+      \node[\sa] (a\x) at (0,0) {A, výkonný};
+      \node[sw] (b\x) at (-1.9,-2.3) {B, kanceláře};
+      \node[\sc] (c\x) at (1.9,-2.3) {C, starý};
+      \node (s\x) at (2.6,0) {server};
+      \draw (a\x) -- (s\x);
+      \draw[thick] (a\x) -- (c\x);
+    \end{scope}}
+  \draw[very thick,akcent,-{Stealth}] (b0) -- (a0);
+  \draw[dashed,tonpozor,thick] (b0) -- (c0);
+  \draw[dashed,tonpozor,thick] (b8) -- (a8);
+  \draw[very thick,akcent,-{Stealth}] (b8) -- (c8);
+  \draw[very thick,akcent,-{Stealth}] (c8) -- (a8);
+  \node at (0,-3.2) {kořen A: z B k serveru přímo};
+  \node at (8,-3.2) {kořen C: z B k serveru oklikou};
+\end{tikzpicture}
+\caption{Stejná síť s dvěma různými kořeny (podbarvený přepínač). Čárkovaný spoj je odstavený. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč počítač po zapojení kabelu asi půl minuty nemá síť?}{Protože port přepínače s protokolem STP \pojem{nejdřív čeká, jestli za ním není smyčka}, a data začne pouštět asi po 30 sekundách \zdroj{W837}{}. Počítač mezitím žádá server DHCP o adresu a nikdo mu neodpoví.
+
+Počítač ale smyčku vytvořit nemůže. Port pro něj proto správce označí jako koncový a ten pak pracuje hned. U přepínačů Cisco se nastavení jmenuje \pojem{PortFast} \zdroj{W837}{}.
+
+Co kdyby tam někdo místo počítače zapojil přepínač? Proto se přidává pojistka \pojem{BPDU guard}. Zprávy BPDU posílají jen přepínače, takže když na koncový port nějaká přijde, port se vypne \zdroj{W837}{}.}
+
+\otazka{Jak v síti poznáš smyčku a jak ji najdeš?}{Poznáš ji podle toho, že \pojem{zpomalí nebo vypadne celá síť najednou} a kontrolky na přepínačích zběsile blikají, i když nikdo nepracuje. Vadný kabel by odpojil jen jeden počítač \dopl.
+\begin{enumerate}
+  \item Na hlavním přepínači odpojuj po jednom kabely, které vedou k dalším přepínačům.
+  \item Když se po odpojení síť uklidní, smyčka je v té větvi.
+  \item Jdi na přepínač na konci té větve a postup opakuj, dokud nezbude jediný kabel.
+\end{enumerate}
+Typická příčina je kabel, který vede z jedné zásuvky ve zdi do druhé, nebo IP telefon zapojený do zdi oběma svými porty \dopl.}
+
+\otazka{Zrychlí dva spojené gigabitové kabely kopírování jednoho souboru na 2~Gb/s?}{\pojem{Ne}, jeden přenos poběží pořád nejvýš gigabitem. Když se dva kabely mezi přepínači spojí do jedné logické linky (\pojem{agregace}), všechny pakety jednoho spojení jdou stejným kabelem, aby dorazily ve správném pořadí. Mezi kabely se rozdělují až různá spojení \zdroj{W838}{}.
+
+Je to jako druhý pruh na silnici: jedno auto nepojede rychleji, ale projede jich víc najednou. Zlepšení se tedy pozná, když ze serveru kopíruje celá třída \dopl.
+
+Druhý důvod je záloha. Když jeden kabel vypadne, provoz přejde na zbylý. STP přitom nic neodstavuje, protože spojené kabely bere jako jednu linku \zdroj{L34}{144}.}
+
+\section{Kdy přepínač síť brzdí}\label{sec:21-dopl2}
+
+\otazka{Všechny počítače mají gigabit, a přesto se ze serveru kopíruje pomalu. Proč?}{Nejspíš se dělí o \pojem{jeden společný spoj}. Dvacet počítačů v učebně je připojených k přepínači a ten vede k serveru jediným gigabitovým kabelem. Když kopírují všechny najednou, na každý zbude 1000~/~20 = 50~Mb/s. Rychlý přepínač nepomůže, protože brzdí kabel za ním \dopl.
+
+Jak to poznáš: jeden počítač sám kopíruje rychle, všechny současně pomalu. Pomůže rychlejší port směrem k serveru, agregace více kabelů nebo server připojený do stejného přepínače jako učebna.}
+
+\otazka{Zhorší odezvu ve hře, když mezi počítač a router přidáš přepínač?}{\pojem{Prakticky ne.} Přepínač sice celý rámec nejdřív uloží a pak teprve odešle, jenže největší rámec má asi 12\,000 bitů a na gigabitu se přenese za 12 mikrosekund. Odezva serveru v internetu bývá desítky milisekund, tedy tisíckrát delší \dopl.
+
+Zpoždění naroste, až když je některý port \pojem{přetížený}. Rámce pak čekají v paměti ve frontě, a když se paměť zaplní, přepínač další zahodí. Hra se proto seká, když někdo na stejné lince stahuje, ne kvůli počtu přepínačů.}
+
+\section{Napájení po datovém kabelu}\label{sec:21-dopl3}
+
+\otazka{Co je PoE a k čemu se hodí?}{Power over Ethernet je \pojem{napájení zařízení stejným kabelem, kterým jdou data}. Kamera na stropě, přístupový bod nebo IP telefon pak potřebují jediný kabel a nemusí být u zásuvky 230~V \zdroj{L8}{19--20}.
+
+Má to ještě dvě výhody \dopl. Když je přepínač připojený k záložnímu zdroji UPS, fungují při výpadku proudu i všechna napájená zařízení. A zaseknutou kameru jde restartovat na dálku tím, že se jejímu portu vypne napájení.
+
+Pokud přepínač PoE neumí, vloží se do cesty \pojem{injektor}, krabička, která do kabelu napájení přidá \zdroj{W534}{}.}
+
+\otazka{Zničí PoE počítač, který s napájením nepočítá?}{\pojem{Podle normy ne}, protože se přepínač nejdřív zeptá. Pustí do kabelu malé zkušební napětí a hledá odpor, který mají jen zařízení s podporou PoE. Když ho nenajde, napájení vůbec nezapne \zdroj{W534}{}\zdroj{W21}{63}.
+
+Nebezpečné je \pojem{pasivní PoE} u některých levných přístupových bodů a kamer. Nic nezjišťuje a napětí posílá pořád \zdroj{W534}{}. Takový napáječ patří jen k zařízení, se kterým se prodává.}
+
+\otazka{Proč napájení neruší data, když jdou po stejných vodičích?}{Protože přijímač dat měří jen \pojem{rozdíl napětí mezi oběma vodiči páru}. Napájecí napětí se přidá na oba vodiče stejně, takže se rozdíl nezmění a data ho „nevidí“ \zdroj{W534}{}.
+
+Příklad: vodiče mají 1~V a 0~V, rozdíl je 1~V. Po přičtení 48~V mají 49~V a 48~V a rozdíl je pořád 1~V. Proud pro zařízení teče jedním párem tam a druhým zpátky \dopl. Ze stejného důvodu dvojlince tolik nevadí rušení zvenku, i to působí na oba vodiče skoro stejně.}
+
+\otazka{Proč PoE používá kolem 48~V, a ne 5~V jako USB?}{Protože při vyšším napětí stačí pro stejný výkon \pojem{menší proud}, a tím klesnou ztráty v dlouhém tenkém kabelu. Výkon je napětí krát proud, ztráta v kabelu ale roste s druhou mocninou proudu.
+
+Příklad: zařízení potřebuje 12~W. Při 5~V by kabelem tekly 2,4~A, při 48~V jen 0,25~A, tedy skoro desetkrát méně. Ztráta je proto asi devadesátkrát menší \dopl. Stejný důvod mají i vysoká napětí v dálkovém vedení elektřiny.}
+
+\otazka{Přepínač má 24 portů s PoE, ale poslední kamery se nezapnou. Proč?}{Nejspíš došel \pojem{celkový výkon}, který přepínač pro napájení má. Počet portů nic neříká o tom, jestli je utáhne všechny naráz \zdroj{W21}{63}.
+
+Příklad: přepínač má pro PoE 370~W. Zařízení po 15,4~W napájí na všech 24 portech \zdroj{L34}{144}. Otočných kamer po 30~W ale utáhne jen 370~/~30, tedy dvanáct, a třináctá zůstane bez proudu \dopl. Před nákupem se proto sečte příkon všech zařízení a nechá se rezerva.}
+
+\section{Wi-Fi a modem v praxi}\label{sec:21-dopl4}
+
+\otazka{Kdy se připojit na 2,4~GHz a kdy na 5~GHz?}{\pojem{Blízko přístupového bodu 5~GHz, daleko nebo za několika zdmi 2,4~GHz.} Vyšší frekvence přenese víc dat, ale hůř prochází zdmi \zdroj{W846}{}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{2,4~GHz} & \textbf{5~GHz} \\
+\midrule
+dosah & větší, projde i zdmi & menší \\
+rychlost & nižší & vyšší \\
+rušení & časté: sousední sítě, Bluetooth, mikrovlnná trouba & menší \\
+kanály & jen tři, které se nepřekrývají (1, 6, 11) & mnohem víc \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Kanály a rušení podle \zdroj{W21}{157--158}. V paneláku proto bývá 2,4~GHz pomalé i při plném signálu: o tři kanály se dělí desítky domácností. Chytré zásuvky a čidla naopak často umějí jen 2,4~GHz, kde jim nízká rychlost nevadí \dopl.}
+
+\otazka{Proč je ve škole lepší víc slabších přístupových bodů než jeden silný?}{Protože spojení musí fungovat \pojem{oběma směry} a o jeden přístupový bod se dělí všichni připojení. Silný vysílač telefon uslyší i z druhého konce budovy, ale telefon s malou anténou a baterií se zpátky nedovolá \dopl. A i kdyby se dovolal, celá škola by čekala na jediný kanál.
+
+Sousední přístupové body se nastaví na \pojem{různé kanály} a sníží se jim výkon. Na stejném kanálu by se totiž o vzduch dělily, jako by byly připojené k jednomu hubu \zdroj{W839}{}. V řadě učeben tedy půjdou kanály třeba 1, 6, 11, 1, 6.}
+
+\otazka{V zadním pokoji není signál. Pomůže opakovač, mesh, nebo přístupový bod na kabelu?}{Nejlepší je \pojem{přístupový bod na kabelu}, protože cesta k routeru nezabírá místo ve vzduchu.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}LL@{}}
+\toprule
+\textbf{řešení} & \textbf{jak pracuje} & \textbf{co čekat} \\
+\midrule
+opakovač Wi-Fi & signál přijme a pošle znovu vzduchem & rychlost klesne až na polovinu \zdroj{W21}{153} \\
+mesh & sada stanic, které se spravují jako jedna síť; mezi sebou se spojí vzduchem nebo kabelem & pohodlné, ale spoj vzduchem taky ubírá rychlost \zdroj{W841}{} \\
+přístupový bod na kabelu & data k němu jdou po Ethernetu & plná rychlost, je potřeba natáhnout kabel \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Častá chyba: opakovač se postaví až do místa bez signálu. Patří zhruba do poloviny cesty, protože špatný signál může jen špatně zopakovat \dopl.}
+
+\otazka{Proč se telefon drží vzdáleného přístupového bodu, i když stojíš vedle bližšího?}{Protože o přechodu (\pojem{roaming}) \pojem{rozhoduje telefon, ne síť}. Dokud je stávající signál nad jeho hranicí, nemusí hledat jiný \zdroj{W840}{}. Drží se tak spojení, které ještě funguje, i když je pomalé.
+
+Aby přechod vůbec fungoval, musí mít všechny přístupové body stejný název sítě (SSID) i heslo a být ve stejné síti, aby telefonu zůstala jeho IP adresa \dopl. Správce může pomoct tím, že sníží výkon vysílačů. Vzdálený signál pak zeslábne dřív a telefon se přepne.}
+
+\otazka{Jak použít starý domácí router jen jako přístupový bod?}{Musí se z něj stát \pojem{obyčejný přepínač s Wi-Fi}, který nic nesměruje. Mnoho routerů má režim „access point“, který to nastaví sám. Ručně \dopl:
+\begin{enumerate}
+  \item Dej mu volnou adresu z domácí sítě, například 192.168.1.2.
+  \item \pojem{Vypni v něm DHCP}, adresy má rozdávat jen hlavní router.
+  \item Kabel od hlavního routeru zapoj do zásuvky \pojem{LAN}, ne WAN.
+\end{enumerate}
+Přes zásuvku WAN by dál směroval a udělal za sebou druhou oddělenou síť. Adresy by se překládaly dvakrát, čemuž se říká dvojitý NAT, a to působí potíže \zdroj{W845}{}. Telefon na jeho Wi-Fi by třeba nenašel tiskárnu připojenou k hlavnímu routeru \dopl. Překlad adres vysvětluje otázka 22.}
+
+\otazka{Proč modem data upravuje, místo aby je poslal rovnou jako nuly a jedničky?}{Protože po dlouhé telefonní lince, kabelové televizi nebo vzduchem projde dobře jen \pojem{určité pásmo frekvencí}. Modem proto vezme pravidelnou vlnu z tohoto pásma, takzvanou nosnou, a podle dat mění její výšku (amplitudu), frekvenci nebo posun (fázi). Tomu se říká \pojem{modulace} \zdroj{W21}{38}. Modem na druhé straně ze změn bity zase přečte.
+
+Díky pásmům se na jeden kabel vejde víc věcí vedle sebe, například televize a internet. Rychlost roste s tím, kolik podob vlny přijímač rozezná: ze 16 různých podob nese každá 4~bity, protože 2\(^4\)~=~16. Čím je ale linka zarušenější, tím hůř se podoby rozlišují a modem musí zpomalit \dopl.}
+
+\section{Kabely v budově}\label{sec:21-dopl5}
+
+\otazka{Jak bys navrhl rozvod sítě v nové škole?}{Jako hvězdu: z každé zásuvky vede \pojem{vlastní kabel do rozvaděče na patře} a patra spojuje optika. Takovému rozvodu, který slouží počítačům, telefonům i kamerám, se říká \pojem{strukturovaná kabeláž} \dopl.
+\begin{enumerate}
+  \item Rozvaděč se umístí doprostřed patra, aby k žádné zásuvce nebylo víc než 90 metrů. Zbylých 10 metrů do stovky připadá na propojovací kabely na obou koncích \zdroj{W533}{}.
+  \item Ke každému místu se natáhnou aspoň dva kabely, i když zatím stačí jeden. Kabel je levný, sekání do zdi drahé.
+  \item Kabely se dovedou i na strop pro přístupové body a kamery a napájejí se přes PoE.
+  \item Mezi patry a budovami se použije optika: zvládne delší vzdálenost, víc dat a nevadí jí rozdíl napětí mezi budovami.
+  \item Každý kabel se na obou koncích označí stejným číslem a změří.
+\end{enumerate}
+Aktivní prvky se mění po několika letech, kabely ve zdi zůstanou desítky let. Proto se šetří spíš na přepínačích než na kabelech \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={draw,minimum height=0.8cm,minimum width=1.6cm,align=center},
+  a/.style={k,draw=akcent,thick,fill=akcent!12}]
+  \node[a] (pc) at (0,0) {počítač};
+  \node[k] (z) at (3.4,0) {zásuvka};
+  \node[k] (pp) at (8.8,0) {patch panel};
+  \node[a] (s) at (12.2,0) {přepínač};
+  \draw[thick] (pc) -- node[above] {patch kabel} node[below] {lanko} (z);
+  \draw[very thick] (z) -- node[above] {pevný kabel ve zdi, drát} node[below] {nejvýš 90 m} (pp);
+  \draw[thick] (pp) -- node[above] {patch} node[below] {kabel} (s);
+  \draw[citace,dashed,rounded corners] (7.7,-0.75) rectangle (13.3,0.95);
+  \node[citace] at (10.5,1.2) {rozvaděč};
+  \draw[tonpozor,|-|] (0,-1.15) -- node[below] {celkem nejvýš 100 m} (12.2,-1.15);
+\end{tikzpicture}
+\caption{Jak se stovka metrů rozdělí. Zvýrazněné prvky jsou aktivní, všechno mezi nimi pasivní. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Druhá budova je 300 metrů daleko a přepínač má jen zásuvky RJ-45. Co s tím?}{Natáhne se optické vlákno a na každý konec se dá \pojem{media konvertor}. Převádí signál mezi kroucenou dvojlinkou a optikou \zdroj{L8}{19, 31}\zdroj{L34}{135}. Obsahu rámců si nevšímá, pracuje tedy na fyzické vrstvě \dopl.
+
+Lepší přepínače mají místo toho prázdnou zásuvku na výměnný modul \pojem{SFP}, malý vysílač a přijímač v jednom \zdroj{L34}{134}. Podle modulu do ní jde připojit optika na krátkou i dlouhou vzdálenost, nebo dvojlinka. Když se změní kabel, stačí vyměnit modul, ne celý přepínač \dopl.}
+
+\obr[0.32\textwidth]{21/media-konvertor}{Media konvertor má na jedné straně zásuvku RJ-45 a na druhé konektory pro optické vlákno.}{\zdroj{L34}{135}}
+
+\obr[0.3\textwidth]{21/sfp-plus}{Modul SFP+ se zasune do přepínače a z druhé strany se do něj zapojí optický kabel.}{\zdroj{L34}{134}}
+
+\otazka{Kabel ve zdi je přerušený. Jak najdeš místo, aniž bys sekal celou zeď?}{Přístrojem, který pošle do kabelu krátký pulz a \pojem{změří, za jak dlouho se vrátí ozvěna}. V místě přerušení nebo zkratu se pulz odrazí \zdroj{W843}{}. Přístroj se jmenuje reflektometr.
+
+Příklad \dopl: ozvěna přišla za 200~ns. Signál v kabelu urazí asi 20~cm za nanosekundu, celkem tedy 40~metrů. To je cesta tam i zpátky, závada je \pojem{20~metrů} od přístroje.
+
+Totéž jde udělat s optikou. Přístroj OTDR posílá světlo a z odrazů ukáže vzdálenost svárů, konektorů i přerušení \zdroj{W842}{}. Obyčejná zkoušečka jen řekne, že vodič nevede, ale ne kde.}
+
+\otazka{Může jedním optickým vláknem jít víc přenosů najednou?}{\pojem{Ano, když má každý jinou barvu světla}, přesněji jinou vlnovou délku. Na začátku se světla spojí do jednoho vlákna a na konci se zase rozdělí, podobně jako hranol rozloží bílé světlo \zdroj{W847}{}\zdroj{W21}{39--40}. Jmenuje se to vlnový multiplex, WDM. Je to stejný nápad jako rozhlasové stanice na různých frekvencích (viz otázka 19).
+
+Využívají ho hlavně dálkové trasy: místo kopání nového kabelu se na koncích vymění zařízení. Existují i moduly, které jedním vláknem vysílají jednou barvou a přijímají druhou. Běžná optika jinak potřebuje vlákna dvě, pro každý směr jedno \dopl.}
+
+\otazka{Proč se útlum kabelu udává v decibelech, a ne v procentech?}{Protože decibely se dají \pojem{prostě sčítat}. Každý úsek propustí jen část toho, co do něj přišlo, takže procenta by se musela násobit. Pro představu: ztráta 3~dB znamená, že zbyla polovina výkonu, 10~dB desetina \zdroj{W844}{}.
+
+Příklad: má optická trasa dost signálu? Deset kilometrů vlákna po 0,5~dB, dva konektory po 0,3~dB a tři sváry po 0,15~dB \zdroj{W532}{} dají 5 + 0,6 + 0,45 = \textbf{6,05~dB}. Když vysílač s přijímačem zvládnou ztrátu 15~dB, trasa vyhoví a zbude rezerva na opravy a stárnutí \dopl.}
+
+\otazka{Zrychlí síť, když kabel Cat~5e vyměníš za Cat~7?}{\pojem{Sama výměna obvykle ne.} Rychlost určují porty na obou koncích. Mezi gigabitovou kartou a gigabitovým přepínačem jde gigabit po obou kabelech \dopl.
+\begin{itemize}
+  \item Pro \pojem{2,5~Gb/s} většinou stačí i starý Cat~5e. Tato rychlost vznikla právě proto, aby se kvůli rychlejší Wi-Fi nemusely měnit kabely ve zdi \zdroj{W97}{}.
+  \item Pro \pojem{10~Gb/s} stačí Cat~6 jen asi na 55~metrů \zdroj{W21}{56}, na celou stovku je potřeba Cat~6A. Cat~7 proti němu vyšší rychlost nepřináší \zdroj{L8}{16}.
+\end{itemize}
+Lepší kabel se vyplatí při nové instalaci, protože ve zdi zůstane déle než přepínače. A pomůže, když byl starý kabel poškozený.}
+
+\otazka{Karta i přepínač umějí gigabit, ale spojily se jen na 100~Mb/s. Proč?}{Nejčastěji je \pojem{poškozený jeden ze čtyř párů} v kabelu nebo konektoru. Gigabit potřebuje všechny čtyři, na 100~Mb/s stačí dva \zdroj{W21}{55}. Porty se po zapojení samy domluví na nejvyšší společné rychlosti (\pojem{autonegotiation}) \zdroj{W21}{63}. Když jim gigabit přes poškozený kabel nejde navázat, většina karet přejde na nižší rychlost. Síť tedy funguje a závady si nikdo nevšimne \dopl.
+
+Postup \dopl: podívej se na rychlost spoje ve vlastnostech síťového připojení, vyměň propojovací kabel, zkus jiný port přepínače a nakonec změř kabel ve zdi zkoušečkou. Druhá možná příčina je, že je po cestě starší prvek, který víc než 100~Mb/s neumí.}

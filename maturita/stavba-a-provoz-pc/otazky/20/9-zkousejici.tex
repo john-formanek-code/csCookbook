@@ -1,0 +1,30 @@
+% Doplňující otázky zkoušejícího k otázce 20
+\section{Doplňující otázky zkoušejícího}\label{sec:20-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Proč potřebujeme MAC i IP adresu, nestačila by jedna?}{\pojem{MAC říká, kdo to je, IP říká, kde je.} MAC adresa patří k síťové kartě a nic neprozradí o síti, ve které zařízení právě je. Podle ní nejde poznat, zda je cíl v naší síti, nebo v jiné \zdroj{P25}{82}. Směrovače by musely znát každou kartu na světě.
+
+IP adresa má část sítě, takže směrovači stačí znát cestu k sítím. V konečné síti ale rámec potřebuje MAC adresu konkrétní karty. Spojuje je ARP.}
+
+\otazka{Je přepínač na druhé, nebo na třetí vrstvě?}{Běžný přepínač je na \pojem{druhé}, rozhoduje podle MAC adres \zdroj{P25}{32}. Existují i \pojem{L3 přepínače}, které navíc směrují podle IP adres \zdroj{W21}{34}.
+
+Označení L2 a L3 tedy říká, do které vrstvy zařízení umí hlavičky číst a podle nich rozhodovat. Víc v otázce 21.}
+
+\otazka{Je ping na transportní vrstvě? Jaký má port?}{\pojem{Na transportní vrstvě není a port nemá.} Ping používá ICMP, které je na síťové vrstvě a vkládá se přímo do paketu IP, bez TCP i UDP \zdroj{L8}{59}\zdroj{W516}{}. Neptá se na službu, ale na celé zařízení, takže není co portem rozlišovat.}
+
+\otazka{Co z toho patří do TCP/IP a co jen do ISO/OSI: relační vrstva, síťové rozhraní, Internet Layer, fyzická vrstva?}{Podobné otázky měl školní test \zdrojo{W19}{testy POS, s.~6--7}:
+\begin{itemize}
+  \item \pojem{Relační a fyzická} jsou samostatné vrstvy jen v ISO/OSI. V TCP/IP je první součástí aplikační vrstvy a druhá součástí síťového rozhraní.
+  \item \pojem{Vrstva síťového rozhraní} je jen v TCP/IP.
+  \item \pojem{Internet Layer} je síťová vrstva TCP/IP a odpovídá třetí vrstvě ISO/OSI.
+\end{itemize}
+Ethernet proto v ISO/OSI pracuje ve dvou vrstvách, ve fyzické a linkové, ale v TCP/IP jen v jedné.}
+
+\otazka{Která tvrzení jsou špatně: MAC adresa je na fyzické vrstvě, TCP je rychlejší než UDP, směrovač mění IP adresy, TCP/IP má sedm vrstev?}{\pojem{Všechna čtyři}:
+\begin{itemize}
+  \item MAC adresa je na \pojem{linkové} vrstvě, na fyzické adresy nejsou.
+  \item UDP má \pojem{menší režii} a nečeká. TCP je spolehlivé, ne rychlejší.
+  \item Směrovač mění \pojem{MAC adresy} a TTL. IP adresu změní jen NAT.
+  \item Sedm vrstev má \pojem{ISO/OSI}, TCP/IP čtyři \dopl.
+\end{itemize}}

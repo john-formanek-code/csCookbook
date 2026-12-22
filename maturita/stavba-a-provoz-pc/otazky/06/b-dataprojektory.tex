@@ -1,0 +1,148 @@
+% Podotázka b: dataprojektory LCD, DLP, LCoS, CRT
+\section{Dataprojektory}\label{sec:06-projektory}
+
+\otazka{Co je dataprojektor a jak se projektory dělí?}{Zařízení, které obraz z počítače \pojem{promítne na velkou plochu}. Používá se hlavně k prezentacím \zdroj{P18}{53}.
+\begin{itemize}
+  \item základní skupiny: \pojem{LCD} a \pojem{DLP};
+  \item \pojem{CRT}: téměř se nepoužívá, jen pevně zabudovaný v sálech \zdroj{P18}{53};
+  \item další: \pojem{LCoS} a projektory se zdrojem LED \zdroj{P18}{69}.
+\end{itemize}}
+
+\otazka{Co je ANSI lumen?}{Jednotka, která „určuje světelný výkon dataprojektoru“ a slouží k jejich \pojem{porovnávání} \zdroj{P18}{53}. ANSI znamená, že všichni výrobci měří stejným způsobem, takže se údaje dají srovnat \zdroj{W129}{}.
+
+Potřebný výkon roste s \pojem{plochou plátna}, protože stejné světlo se na větší ploše víc rozprostře. Roste i se světlem v místnosti: denní světlo dopadá na plátno taky a tmavá místa obrazu zesvětlí \dopl.}
+
+\otazka{Jak funguje LCD projektor?}{\begin{enumerate}
+  \item \pojem{Lampa} vyzáří bílé světlo.
+  \item \pojem{Dichroická zrcadla} ho rozdělí na červenou, zelenou a modrou složku.
+  \item Každá složka projde \pojem{vlastním LCD panelem}, který upraví jas jednotlivých bodů.
+  \item \pojem{Optický hranol} tři paprsky spojí do jednoho.
+  \item \pojem{Objektiv} obraz promítne na plochu \zdroj{P18}{54--55}.
+\end{enumerate}
+Panel je stejný princip jako v monitoru, jen má pár centimetrů. Protože jím světlo prochází, je to transmisní technologie \zdroj{P18}{55}.}
+
+\obr[0.36\textwidth]{06/lcd-projektor}{Bílé světlo z lampy se na dichroických zrcátkách postupně rozdělí, projde třemi panely a uprostřed se znovu složí.}{\zdroj{P18}{56}}
+
+\otazka{Co je dichroické zrcadlo?}{Zrcadlo se schopností „odrážet či propouštět světlo v závislosti na vlnové délce“, tedy \pojem{podle barvy}. První zrcadlo jednu složku propustí a zbytek odrazí, další oddělí druhou složku a nakonec třetí \zdroj{P18}{55}.
+
+Proti barevnému filtru má výhodu: ostatní barvy nepohltí, ale pošle dál. Světlo se tak neztratí \dopl.}
+
+\otazka{Jaké má LCD projektor výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: nižší hlučnost, ostrý a jasný obraz, nemá duhový efekt.
+  \item \pojem{Nevýhody}: stárnutí a vypalování panelů, s hodinami klesá kvalita, znatelně viditelný rastr, citlivost na prach \zdroj{P18}{57}.
+\end{itemize}
+Duhový efekt nemá proto, že všechny tři barvy svítí na plátno současně.
+
+\pojem{Rastr} je mřížka tmavých mezer mezi pixely: mezi body panelu vedou vodiče, které světlo zastíní \dopl. Před \pojem{prachem} chrání panely jen filtr \zdroj{P18}{57}. Usazené zrnko se zvětší a je vidět jako skvrna.}
+
+\otazka{Co je čip DMD a jak zrcátko rozsvítí, nebo zhasne bod?}{\pojem{Digital Micromirror Device}, základ projektoru DLP. Je pokrytý mikroskopickými zrcátky, každé patří jednomu pixelu a dokáže se naklonit přibližně o 10° \zdroj{P18}{58}. Lampa na čip svítí stále.
+\begin{itemize}
+  \item Zrcátko nakloněné \pojem{jedním směrem} odráží světlo do objektivu a na plátno. Bod svítí.
+  \item Nakloněné \pojem{druhým směrem} posílá světlo do pohlcovače. Bod je tmavý \zdroj{P18}{59}.
+\end{itemize}
+Je to \pojem{reflektivní}, tedy odrazová technologie \zdroj{P18}{62}. Pracuje jen s těmito dvěma polohami, nic mezi nimi.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  kr/.style={draw=tonpozor,minimum height=0.5cm,inner xsep=3pt,anchor=south}]
+  \foreach \s/\n/\t in {0/12/{bod svítí}, 6.8/-12/{bod je tmavý}} {
+    \begin{scope}[xshift=\s cm]
+      \draw[tonpozor] (-0.9,-0.35) -- (0.9,-0.35);
+      \draw[tonpozor] (0,0) -- (0,-0.35);
+      \draw[tonpozor,line width=2pt,rotate=\n] (-0.6,0) -- (0.6,0);
+      \node[kr,minimum width=1.1cm] at (-1.6,2.4) {lampa};
+      \node[kr,minimum width=1.4cm] at (0,2.4) {objektiv};
+      \node[kr,minimum width=1.7cm,fill=black!15] at (2.75,1.75) {pohlcovač};
+      \draw[-{Stealth},citace,thick] (-1.07,2.4) -- (-0.02,0.08);
+      \node at (0,-0.7) {\t};
+    \end{scope}
+  }
+  \draw[-{Stealth},akcent,very thick] (0.02,0.08) -- (0,2.38);
+  \draw[-{Stealth},akcent,very thick] (6.82,0.08) -- (8.68,1.75);
+\end{tikzpicture}
+\caption{Totéž zrcátko DMD ve dvou polohách. Světlo dopadá vždy ze stejného směru, podle náklonu se odrazí do objektivu, nebo do pohlcovače. \textcolor{citace}{\zdroj{P18}{59}}}
+\end{figure}
+
+\otazka{Jak DLP vytvoří odstíny, když zrcátko umí jen dvě polohy?}{\pojem{Rychlým překlápěním.} Čím déle zrcátko míří do objektivu, tím světlejší odstín je \zdroj{P18}{62}. Oko jednotlivé záblesky nerozliší a vnímá jejich průměr. Je to stejná pulzně šířková modulace jako u plazmy \zdroj{W116}{}.}
+
+\otazka{Jak vytvoří barvu DLP projektor s jedním čipem?}{\pojem{Rotujícím barevným kotoučem.}
+\begin{enumerate}
+  \item Světlo z lampy projde čočkou a kotoučem, který ho obarví.
+  \item Obarvené světlo dopadne na čip DMD \zdroj{P18}{61}.
+  \item Zrcátka zobrazí jen tu složku, která je právě na řadě. Pohyb kotouče a zrcátek je přesně synchronizovaný \zdroj{P18}{62}.
+  \item Barvy se na plátně rychle střídají a oko si je \pojem{složí v čase}.
+\end{enumerate}
+Kotouč barvu nevyrobí. Z bílého světla propustí jednu složku a ostatní zachytí, takže se hodně světla ztratí. Proto na něm bývá i průhledná část, která zvýší jas, a někdy další barvy, například žlutá \zdroj{P18}{61}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.52\textwidth}\centering
+    \includegraphics[width=0.9\linewidth]{06/dlp}\caption{cesta světla \zdroj{P18}{60}}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=0.75\linewidth]{06/kotouce}\caption{barevné kotouče \zdroj{P18}{63}}
+  \end{subfigure}
+  \caption{(a) Zdroj, čočky a barevný filtr (kotouč), čip DMD, objektiv, projekční plocha. (b) Kotouče se liší počtem barev, nahoře jsou s průhlednou částí.}
+\end{figure}
+
+\otazka{Co je duhový efekt a jak se odstraní?}{Krátké \pojem{červené, zelené a modré záblesky}, hlavně kolem jasných předmětů na tmavém pozadí \zdroj{W115}{}.
+
+Vzniká u projektoru s jedním čipem, protože promítá barvy \pojem{postupně}. Když se oko mezi červeným a zeleným obrazem posune, dopadnou na jiné místo sítnice a barvy se nesloží přesně.
+
+Odstraní ho technologie \pojem{3DLP}, tedy tři čipy DMD. Světlo rozdělí dichroická zrcadla a každý čip zpracuje jednu barvu, takže jsou všechny na plátně současně. Je to dražší řešení \zdroj{P18}{64}. Pozor na název: 3DLP nemá nic společného s 3D obrazem.}
+
+\otazka{Jaké má DLP výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: plynulejší video, menší rozměry, méně viditelný rastr, tmavší černá, vyšší kontrast.
+  \item \pojem{Nevýhody}: duhový efekt, více pohyblivých částí, vyšší hlučnost, potřebuje silnější zdroj světla než LCD \zdroj{P18}{64}.
+\end{itemize}
+Dá se to odvodit z principu. Hluk a pohyblivé díly způsobuje kotouč. Silnější lampu potřebuje proto, že kotouč v každém okamžiku propustí jen jednu barvu. Rastr je méně vidět, protože zrcátka mají elektroniku pod sebou a můžou být těsně vedle sebe \dopl.}
+
+\otazka{Jak funguje LCoS a jaké má výhody a nevýhody?}{\pojem{Liquid Crystal on Silicon}, tekuté krystaly na křemíku, kombinace LCD a DLP \zdroj{P18}{69}. Od LCD má tekuté krystaly, od DLP odraz světla.
+\begin{enumerate}
+  \item Světlo z výbojky se zrcadly rozdělí na tři barvy, každá má vlastní panel.
+  \item \pojem{Polarizační dělič} (PBS) pošle na panel jen světlo s jedním směrem kmitání.
+  \item Světlo projde krystaly, odrazí se od zrcadlové vrstvy na křemíku a projde jimi zpět. Krystaly podle napětí změní jeho polarizaci \zdroj{W118}{}.
+  \item Otočené světlo dělič pustí dál, neotočené vrátí ke zdroji. Tak se z polarizace stane světlo a tma.
+  \item Hranol složí tři barvy a objektiv je promítne \zdroj{P18}{70--71}.
+\end{enumerate}
+Výhodou je vysoký kontrast, vysoké rozlišení a kvalitní barvy, nevýhodou vysoká cena \zdroj{P18}{69}.}
+
+\obr[0.68\textwidth]{06/lcos}{Projektor LCoS: dichroická zrcadla rozdělí světlo, u každého panelu LCoS je polarizační filtr a dělič PBS, uprostřed se barvy skládají v hranolu.}{\zdroj{P18}{71}}
+
+\otazka{Jak funguje CRT projektor?}{Má \pojem{tři nezávislé obrazovky} s vysokým jasem, jednu červenou, jednu zelenou a jednu modrou. Každá vytvoří obraz ve své barvě, optika ho promítne a tři obrazy se složí \pojem{až na projekční ploše} \zdroj{P18}{65--67}.
+
+Nemá tedy lampu, svítí samotné luminofory. Je to rozdíl proti ostatním projektorům, které světlo jen upravují.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{06/crt-trubice}\caption{tři trubice \zdroj{P18}{65}}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=0.48\linewidth]{06/crt-slozky}\hfill\includegraphics[width=0.48\linewidth]{06/crt-slozeny}\caption{skládání obrazu \zdroj{P18}{67}}
+  \end{subfigure}
+  \caption{(a) Každá barva má vlastní obrazovku a objektiv. (b) Vlevo nesrovnané složky, vpravo po přesném překrytí plnobarevný obraz.}
+\end{figure}
+
+\otazka{Jaké má CRT projektor výhody a nevýhody?}{\begin{itemize}
+  \item \pojem{Výhody}: výborné barvy, vysoké rozlišení i kontrast, spolehlivost, dlouhodobý provoz.
+  \item \pojem{Nevýhody}: omezená oblast použití, značná hmotnost, větší rozměry \zdroj{P18}{68} a problematické nastavení \zdroj{P18}{53}.
+\end{itemize}
+Nastavuje se těžko proto, že se tři obrazy ze tří objektivů musí na plátně \pojem{přesně překrýt}, jinak mají předměty barevné okraje. Po přesunu se seřizuje znovu, a proto se používá jen pevně zabudovaný v sálech.}
+
+\otazka{Čím se liší projektor s LED od projektoru s lampou?}{Jen \pojem{zdrojem světla}. Je to projektor DLP, ve kterém lampu nahradily svítivé diody. Má nízkou spotřebu a malé rozměry, ale také malou světelnost \zdroj{P18}{69}, takže se hodí na cesty a do zatemněné místnosti.
+
+Lampa svítí silněji, ale stárne, hodně hřeje a po čase se musí vyměnit \dopl.}
+
+\otazka{Srovnej LCD, DLP, LCoS a CRT projektor.}{Rozhoduje, co se děje se světlem a jak se skládají barvy \zdroj{P18}{54--71}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L L L@{}}
+\toprule
+ & \textbf{LCD} & \textbf{DLP} & \textbf{LCoS} & \textbf{CRT} \\
+\midrule
+světlo & prochází & odráží se & odráží se & vzniká v obrazovkách \\
+bod řídí & tekuté krystaly & zrcátko & tekuté krystaly & elektronový paprsek \\
+barvy & 3 panely & kotouč, nebo 3 čipy & 3 panely & 3 obrazovky \\
+výhoda & jas, bez duhy & kontrast, rozměry & kontrast, rozlišení & barvy, kontrast \\
+nevýhoda & rastr, prach & duhový efekt, hluk & cena & hmotnost, seřízení \\
+\bottomrule
+\end{tabularx}
+\end{center}}

@@ -1,0 +1,47 @@
+% Výpočty a praktické úlohy k otázce 5, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:05-postupy}
+
+\otazka{Kolik pixelů a kolik MB má sken A4 při 300 ppi a 24 bitech?}{\textbf{2480 × 3508 pixelů a asi 26,1 MB} bez komprese.
+\begin{enumerate}
+  \item A4 má 210 × 297 mm a palec 25,4 mm, stránka je tedy asi 8,27 × 11,69 palce.
+  \item Pixely: 210 / 25,4 × 300 = 2480 a 297 / 25,4 × 300 = 3508. Zaokrouhluj až výsledek.
+  \item Celkem 2480 × 3508 = 8\,699\,840 pixelů.
+  \item 24 bitů jsou 3 bajty: 8\,699\,840 × 3 = 26\,099\,520 B = \textbf{26,1 MB}.
+\end{enumerate}}
+
+\otazka{Jak se velikost skenu změní s barevnou hloubkou a rozlišením?}{S hloubkou roste \pojem{přímo úměrně}, s rozlišením \pojem{na druhou}, protože bodů přibude na šířku i na výšku. Na příkladu stránky A4 bez komprese:
+\begin{itemize}
+  \item 300 ppi a 24 bitů: 26,1 MB;
+  \item 300 ppi a 8 bitů (odstíny šedi): třetina, 26,1 / 3 = \textbf{8,7 MB};
+  \item 600 ppi a 24 bitů: dvakrát víc bodů na šířku i na výšku, 26,1 × 4 = \textbf{104,4 MB}.
+\end{itemize}
+Proto se text skenuje v odstínech šedi a zbytečně vysoké rozlišení se nevyplatí.}
+
+\otazka{Jaké rozlišení a formát zvolíš pro různé předlohy?}{Podle toho, \pojem{co se se skenem bude dělat} \dopl:
+\begin{itemize}
+  \item \pojem{Text pro OCR}: 300 ppi, odstíny šedi a bezeztrátový formát, aby písmena měla ostré hrany.
+  \item \pojem{Fotografie}: 300 ppi a 24 bitů. Na posílání JPEG, na archiv a úpravy TIFF.
+  \item \pojem{Film a diapozitiv}: mnohem vyšší rozlišení, tisíce ppi, protože se malé políčko bude hodně zvětšovat.
+\end{itemize}}
+
+\otazka{Myš má 800 DPI a monitor je široký 1920 pixelů. Jak daleko musíš myší pohnout?}{1920 / 800 = 2,4 palce, to je 2,4 × 2,54 = \textbf{6,1 cm}. Při 1600 DPI by stačila polovina, asi 3 cm. Počítá se bez zrychlení kurzoru, které systém přidává při rychlém pohybu.}
+
+\otazka{Klávesnice nepíše. Jak budeš hledat závadu?}{Postupuj \pojem{od nejjednoduššího} \dopl:
+\begin{enumerate}
+  \item Zkontroluj konektor, u bezdrátové přijímač a baterie.
+  \item Stiskni Num Lock. Pokud se kontrolka přepíná, klávesnice s počítačem komunikuje.
+  \item Zkus jiný port USB a jinou klávesnici. Tím oddělíš vadu klávesnice a počítače.
+  \item Vyzkoušej ji v Setupu. Když tam funguje, je chyba v systému nebo ovladači.
+  \item Nefunguje jediná klávesa? Vadný je spínač nebo nečistota. Celá řada kláves? Přerušený vodič matice.
+  \item Píše jiné znaky? Zkontroluj zvolené rozložení.
+\end{enumerate}
+Konektor PS/2 zapojuj jen při vypnutém počítači, není určený k připojování za běhu.}
+
+\otazka{OCR vrací spoustu chyb. Jak výsledek zlepšíš?}{Hlavně \pojem{lepším skenem}, program nerozezná, co na obrázku není:
+\begin{enumerate}
+  \item zvyš rozlišení na 300 ppi, u drobného písma víc;
+  \item vyrovnej stránku a vyčisti sklo;
+  \item zvyš kontrast a nepoužívej silnou kompresi JPEG;
+  \item nastav správný jazyk, jinak program nezná háčky a čárky;
+  \item výsledek přečti, zkontroluj hlavně čísla \dopl.
+\end{enumerate}}

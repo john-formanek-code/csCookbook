@@ -1,0 +1,36 @@
+% Podotázka c: USB flash disky a paměťové karty (princip, typy)
+\section{Flash disky a paměťové karty}\label{sec:03-karty}
+
+\otazka{Co je USB flash disk?}{\pojem{Paměťové zařízení s flash pamětí}, používané hlavně jako náhrada diskety. Většinou má podobu klíčenky a uchová data i po odpojení napájení. Data se přenášejí přes sběrnici USB, odtud název \zdroj{P09}{66}.
+
+Uvnitř je čip flash, řadič, který překládá mezi USB a pamětí, a konektor. Napájí se z USB a funguje bez instalace ovladače.
+
+Disketu nahradil proto, že má mnohonásobně větší kapacitu, je rychlejší, nevadí mu magnet ani prach a nepotřebuje mechaniku.}
+
+\otazka{Čím se flash disk liší od SSD, když mají stejnou paměť?}{\pojem{Řadičem a určením.} SSD čte a zapisuje do mnoha čipů současně a rozkládá opotřebení. Flash disk má jeden nebo dva levnější čipy a jednoduchý řadič, takže je pomalejší, hlavně u malých souborů \zdroj{L24}{163--164}.
+
+Proto není vhodný na trvalý běh systému ani jako jediné místo pro důležitá data.}
+
+\otazka{Proč flash disk před vytažením bezpečně odebrat?}{Kvůli \pojem{zápisu se zpožděním}. Systém může mít část dat ještě v paměti RAM, i když se kopírování tváří jako dokončené. Bezpečné odebrání data dopíše a zavře soubory. Bez něj hrozí poškozený soubor, nebo i celý souborový systém \dopl.}
+
+\otazka{Co je paměťová karta a jaké velikosti existují?}{\pojem{Malé výměnné úložiště s flash pamětí} pro fotoaparáty, telefony nebo kamery. Princip je stejný jako u SSD, liší se tvarem, rozhraním a jednodušším řadičem \zdroj{L24}{171}.
+
+Nejrozšířenější je \pojem{SD} ve velikostech SD, miniSD a microSD \zdrojo{W19}{ot.~3, s.~8}. Elektricky jsou stejné, takže microSD funguje přes plastový adaptér i ve slotu pro velkou kartu. V počítači se karta čte čtečkou.}
+
+\otazka{Jaké typy karet SD existují podle kapacity?}{Hlavní jsou tři \zdrojo{W19}{ot.~3, s.~8}, \zdroj{W64}{}:
+\begin{itemize}
+  \item \pojem{SD}: do 2 GB;
+  \item \pojem{SDHC} (High Capacity): do 32 GB;
+  \item \pojem{SDXC} (eXtended Capacity): do 2 TB.
+\end{itemize}
+Rozdíl je v tom, jak velkou kapacitu umí zařízení adresovat. Novější zařízení proto čte i starší karty, starší zařízení novější typ číst nemusí.}
+
+\otazka{Co znamenají rychlostní třídy na kartě?}{\pojem{Nejnižší zaručenou rychlost souvislého zápisu} \zdroj{W64}{}. Číslo v kroužku je přímo v MB/s: Class 10 znamená 10 MB/s. Novější značky U3 a V30 zaručují 30 MB/s.
+
+Pro video rozhoduje třída, protože kamera nemůže na kartu čekat. Velké číslo na obalu je naopak nejvyšší rychlost čtení.
+
+Při výběru proto zkontroluj dvě věci: jaký typ a kapacitu zařízení podporuje a jakou třídu potřebuje to, co budeš zapisovat \dopl.}
+
+\otazka{Jaké další typy paměťových karet existovaly?}{\pojem{CompactFlash}, Memory Stick a xD \zdrojo{W19}{ot.~3, s.~9}. CompactFlash je velká karta pro profesionální fotoaparáty. Memory Stick byla jen pro zařízení Sony, xD pro Olympus a Fujifilm.
+
+Formáty jedné značky zanikly, protože SD byla levnější a podporovali ji skoro všichni.}

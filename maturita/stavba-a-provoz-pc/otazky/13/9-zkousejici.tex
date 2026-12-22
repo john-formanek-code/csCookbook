@@ -1,0 +1,64 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 13
+\section{Doplňující otázky zkoušejícího}\label{sec:13-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Porovnej Linux a Windows.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{Linux} & \textbf{Windows} \\
+\midrule
+licence & GPL, otevřený kód & proprietární, obvykle placená \\
+podoba & mnoho distribucí & jeden výrobce, několik edic \\
+disky & jeden strom od \texttt{/} & písmena \texttt{C:}, \texttt{D:} \\
+oddělovač v cestě & \texttt{/} & \texttt{\textbackslash} \\
+velikost písmen & rozlišuje & nerozlišuje \\
+souborový systém & ext4 & NTFS \\
+správce & root, \texttt{sudo} & Administrator, UAC \\
+programy & balíčky z repozitáře & instalátory z webu, Store \\
+nastavení & textové soubory v \texttt{/etc} & hlavně registry \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\pojem{Výhody Linuxu} jsou cena, menší nároky a možnost všechno změnit. \pojem{Nevýhodou} na běžném počítači je, že chybí některé komerční programy, například Microsoft Office. Srovnání je doplněné \dopl.}
+
+\otazka{Jaký je rozdíl mezi právy v Linuxu a oprávněními NTFS?}{Linux má \pojem{jednoho vlastníka, jednu skupinu a ostatní}, NTFS má \pojem{seznam}, do kterého jde přidat libovolný počet uživatelů a skupin \zdroj{P10}{46--47}.
+\begin{itemize}
+  \item V Linuxu platí první kategorie, která sedí \zdroj{W329}{}. V NTFS se oprávnění ze skupin sčítají a odepření má přednost \zdrojo{VP3}{odd.~Slučování oprávnění}.
+  \item V NTFS se oprávnění dědí z nadřazené složky. V Linuxu nový soubor dostane práva podle umasku.
+\end{itemize}
+Tři kategorie jsou jednodušší a přehlednější, ale výjimku pro jednoho člověka v nich vyjádříš jen novou skupinou. Kdo potřebuje víc, může i v Linuxu použít seznamy ACL \dopl. Více k NTFS v otázce 17.}
+
+\otazka{Skript se nespustí. Co postupně zkontroluješ?}{Podle \pojem{chybového hlášení} \dopl:
+\begin{itemize}
+  \item \texttt{command not found}: chybí \texttt{./} před názvem, nebo je překlep.
+  \item \texttt{Permission denied}: chybí právo \texttt{x}, oprav \texttt{chmod u+x}.
+  \item \texttt{bad interpreter}: chyba v prvním řádku, cesta k Bashi je napsaná špatně.
+  \item Spustí se, ale nepracuje správně: nejčastěji chybí mezery v podmínce, nebo jsou naopak kolem rovnítka. \texttt{bash -x skript.sh} vypisuje každý příkaz před provedením, takže je vidět, kde se to pokazilo.
+\end{itemize}}
+
+\otazka{Co všechno se stane mezi napsáním ls *.txt a výpisem?}{\begin{enumerate}
+  \item \pojem{Terminál} předá napsaný řádek shellu.
+  \item \pojem{Shell} ho rozdělí podle mezer a hvězdičku nahradí seznamem souborů.
+  \item Najde program \texttt{ls} v adresářích z proměnné PATH a požádá jádro o jeho spuštění.
+  \item \pojem{Jádro} vytvoří nový proces, který běží pod tvým uživatelem.
+  \item Program požádá jádro o obsah adresáře a to ověří práva \texttt{r} a \texttt{x}.
+  \item Výsledek jde na standardní výstup, tedy zase do terminálu, a shell převezme návratový kód \dopl.
+\end{enumerate}}
+
+\otazka{Uživatelka je ve správné skupině, ale do sdílené složky se nedostane. Kde může být chyba?}{\begin{itemize}
+  \item \pojem{Nepřihlásila se znovu.} Členství se načítá při přihlášení, aktuální stav ukáže \texttt{id}.
+  \item \pojem{Chybí x na cestě.} Právo vstupu musí mít na každém nadřazeném adresáři, nejen na posledním \zdroj{W329}{}.
+  \item \pojem{Složka patří jiné skupině}, nebo skupina nemá práva. Ověří \texttt{ls -ld slozka}.
+  \item \pojem{Uživatelka je vlastnicí} a jako vlastnice má méně práv než skupina. Platí jen první shoda.
+\end{itemize}
+Postupuje se tedy od uživatelky k souboru: kdo je, do kterých skupin patří a jaká práva má každý adresář na cestě \dopl.}
+
+\otazka{Proč je Linux tak častý na serverech a co na to má vliv z této otázky?}{Spojuje se několik vlastností \dopl:
+\begin{itemize}
+  \item \pojem{licence}: za další servery se neplatí a kód jde zkontrolovat;
+  \item \pojem{hardware}: bez grafického prostředí stačí málo paměti;
+  \item \pojem{oprávnění}: každá služba má vlastní účet, takže napadení jedné neohrozí ostatní;
+  \item \pojem{příkazový řádek}: správa na dálku přes SSH a stejný skript se spustí na stovce serverů.
+\end{itemize}
+Na stolním počítači tyto výhody tolik neplatí. Tam rozhodují programy a zvyk uživatelů.}

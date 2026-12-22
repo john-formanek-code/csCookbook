@@ -1,0 +1,61 @@
+% Podotázka a: Definice a její rozbor
+\section{Definice a její rozbor}\label{sec:17-definice}
+
+\otazka{Co je to souborový systém?}{„Předpis jakým jsou uloženy informace na datovém médiu ve formě souboru nebo adresáře“ \zdrojo{P27}{úloha 16}.
+
+Prezentace to říká šířeji: „označení pro způsob organizace dat ve formě souborů (a většinou i adresářů) tak, aby k nim bylo možné snadno přistupovat“ \zdroj{P10}{26}. Obě definice se shodnou na jádru: jde o \pojem{pravidla uložení}, ne o soubory samotné.}
+
+\otazka{Rozeber definici souborového systému po částech.}{\begin{itemize}
+  \item \pojem{Předpis}: pevný řád, který určuje, jak se soubory ukládají a hledají, jak se mohou jmenovat, komu patří a kdo k nim smí \zdrojo{W19}{ot.~17, s.~1}.
+  \item \pojem{Informace}: vlastní obsah souborů i údaje o nich, tedy data a metadata \zdroj{P10}{29--30}.
+  \item \pojem{Datové médium}: pevný disk, CD a podobně, případně úložiště dostupné po síti \zdroj{P10}{26}.
+  \item \pojem{Ve formě souboru nebo adresáře}: uživatel nevidí očíslované sektory disku, ale pojmenované soubory uspořádané ve složkách.
+\end{itemize}}
+
+\otazka{Proč není správně, že souborový systém je „stromová struktura datového média“?}{Protože strom je až \pojem{výsledek}, který vidí uživatel. Souborový systém je předpis, podle kterého se soubory a adresáře ukládají. Školní test nabízí stromovou strukturu i „uspořádání souborů nebo adresářů“ jako chybné odpovědi \zdrojo{P27}{úloha 16}.
+
+Příklad: stejný strom složek může být na disku s NTFS i ext4, a přesto je na každém uložený úplně jinak \dopl.}
+
+\otazka{Co by se stalo, kdyby disk neměl souborový systém?}{Data by na něm mohla být, ale \pojem{nešlo by poznat, co kam patří}. Disk umí jen číst a zapisovat sektory podle čísla. Program by si musel pamatovat, že dokument leží například v sektorech 5000 až 5010, a hlídat, aby mu je jiný program nepřepsal.
+
+Windows takový oddíl nabídnou naformátovat. Potvrzení by založilo nový prázdný souborový systém \dopl.}
+
+\otazka{Jaký je rozdíl mezi daty a metadaty?}{\pojem{Data} jsou „vlastní obsah souboru“, který lze přečíst po otevření \zdroj{P10}{30}. \pojem{Metadata} „popisují strukturu systému souborů a nesou další služební a doplňující informace“ \zdroj{P10}{29}:
+\begin{itemize}
+  \item velikost souboru;
+  \item čas poslední změny a posledního přístupu;
+  \item vlastník a oprávnění;
+  \item seznam bloků dat, které soubor tvoří.
+\end{itemize}
+Pomůcka: data jsou knihy v knihovně, metadata jsou katalog. Kniha bez záznamu v katalogu existuje, ale nikdo ji nenajde.}
+
+\otazka{Co je soubor a co je adresář?}{\pojem{Soubor} jsou data, která k sobě svým významem patří \zdroj{L35}{}. Má jméno a metadata.
+
+\pojem{Adresář} (složka) soubory sdružuje. Uvnitř je to seznam: jméno souboru a odkaz, kde se o něm dozvědět víc. Protože v adresáři může být další adresář, vzniká \pojem{hierarchie}. To je podle prezentace základní myšlenka souborového systému \zdroj{P10}{27}.
+
+Vždy to tak být nemusí. Úplně první FAT podadresáře neuměl \zdroj{P10}{43} a jednoúčelová zařízení, například MP3 přehrávače, nemusí podporovat všechny funkce \zdroj{P10}{28}.}
+
+\otazka{Je souborový systém na celém disku, nebo na oddílu?}{\pojem{Na oddílu.} Každý oddíl se z pohledu souborů jeví jako samostatný disk, může být jinak zformátovaný a mít jiný operační systém \zdroj{P10}{4}. Na jednom disku tak vedle sebe může být NTFS i ext4.
+
+Naopak jeden souborový systém se obvykle rozkládá jen na jednom oddílu \zdrojo{W19}{ot.~17, s.~1}. Dělení disku a zavádění více systémů popisuje otázka~10.}
+
+\otazka{Co se stane při formátování?}{Na oddílu se \pojem{založí prázdný souborový systém}. Kapacita se rozdělí na clustery, tedy kousky, do kterých se budou ukládat soubory \zdroj{L24}{104}, a vytvoří se prázdné tabulky.
+\begin{itemize}
+  \item \pojem{Rychlé} formátování založí jen nové tabulky. Stará data na disku zůstanou, dokud je něco nepřepíše, a dají se často obnovit.
+  \item \pojem{Úplné} navíc projde celý povrch a hledá vadná místa, proto trvá mnohem déle \dopl.
+\end{itemize}}
+
+\otazka{Kdo souborový systém obsluhuje?}{\pojem{Software, který je obvykle součástí operačního systému} \zdroj{P10}{30}. Program jen požádá o otevření souboru a operační systém podle pravidel souborového systému zjistí, které sektory má disk přečíst.
+
+Většina operačních systémů podporuje několik různých souborových systémů \zdroj{P10}{30}. Když ale některý neznají, disk nepřečtou. Windows bez doplňku neotevřou oddíl ext3 \dopl.}
+
+\otazka{Co je síťový souborový systém?}{Systém souborů \pojem{dostupný přes počítačovou síť}. Soubory ve skutečnosti leží na jiném počítači, tam jsou uložené v běžném souborovém systému, a přistupuje se k nim síťovými službami, například SMB nebo NFS \zdroj{P10}{40--41}.
+
+\pojem{Distribuovaný} souborový systém se může rozkládat i na několika počítačích propojených sítí \zdroj{P10}{41}. Uživatel to nepozná, vidí obyčejné složky.}
+
+\otazka{Co jsou kvóty?}{„Limity nastavené správcem systému, které určitým způsobem omezují použití souborového systému“ \zdroj{P10}{38}. Omezují hlavně:
+\begin{itemize}
+  \item \pojem{velikost využitého místa};
+  \item \pojem{počet souborů}.
+\end{itemize}
+Příklad: na školním serveru dostane každý žák 5~GB, takže jeden uživatel nemůže zaplnit disk ostatním.}

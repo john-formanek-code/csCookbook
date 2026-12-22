@@ -1,0 +1,186 @@
+% Otázka 16, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Jak o bezpečnosti přemýšlet}\label{sec:16-dopl1}
+
+\otazka{Proč nestačí útokům jen předcházet?}{Protože žádná prevence nezachytí všechno. Opatření proto mají zasahovat \pojem{ve třech chvílích} \zdroj{W795}{}:
+\begin{itemize}
+  \item \pojem{prevence}, než se něco stane: aktualizace, firewall, zámek;
+  \item \pojem{detekce}, když už se něco děje: antivir, záznamy o přihlášení, hlášení o vadném disku v poli RAID;
+  \item \pojem{náprava}, když se to stalo: obnova ze zálohy, výměna disku.
+\end{itemize}
+Zkus si to na ransomwaru. Aktualizace ho nemají pustit dovnitř, antivir si má všimnout hromadného šifrování a data nakonec zachrání záloha. Kdo spoléhá jen na prevenci, po prvním průniku už nemá nic \dopl.}
+
+\otazka{Proč technická opatření nefungují bez pravidel pro lidi?}{Protože je \pojem{lidé obcházejí}, když jim překážejí nebo když nevědí, proč existují. Zamčená serverovna je k ničemu, když někdo dveře podloží židlí. Silné heslo také, když ho kolega nadiktuje do telefonu.
+
+K zabezpečení proto patří i \pojem{organizační opatření}: školení \zdroj{W795}{}, kdo smí kam, kdo přístup schvaluje, komu se hlásí podezřelý e-mail a co se stane s účtem člověka, který odešel.
+
+Dobré pravidlo jde v běžné práci dodržet a nikoho netrestá za přiznanou chybu. Kdo se bojí trestu, otevřenou přílohu zatají a správce se o ní dozví, až když je pozdě \dopl.}
+
+\otazka{Proč má zaměstnanec po letech víc práv, než potřebuje?}{Protože se práva \pojem{snadno přidávají, ale málokdy odebírají}. Účetní přejde do skladu, dostane nová práva a stará jí zůstanou. Nikdo si totiž nestěžuje, že může příliš mnoho. Když její účet někdo zneužije, dostane se ke všemu, co se za ta léta nasbíralo.
+
+Každý má mít jen to nejmenší, co ke svým úkolům potřebuje \zdroj{W802}{}, a to pořád, ne jen první den. V praxi to znamená \dopl:
+\begin{itemize}
+  \item práva dávat skupinám, ne lidem. Při změně práce se pak jen změní členství;
+  \item pravidelně procházet, kdo co smí, a nepotřebné odebrat;
+  \item správce má dva účty: obyčejný na poštu a web, správcovský jen na správu.
+\end{itemize}}
+
+\section{Dostupnost, šifrovaný disk a cizí zařízení}\label{sec:16-dopl2}
+
+\otazka{Proč dva stejně poruchové zdroje vypadnou stokrát méně často než jeden?}{Protože server vypadne, \pojem{jen když selžou oba zároveň}. Zdroj s dostupností 99 \% nefunguje 1 \% času. Oba najednou nefungují 0,01~×~0,01~=~0,0001 času, takže dostupnost dvojice je \textbf{99,99 \%}. Za rok je to rozdíl mezi 88 hodinami a 53 minutami výpadku.
+
+U součástí, které musí fungovat všechny, je to naopak. Zdroj 99 \% a deska 99 \% dají dohromady 0,99~×~0,99~=~\textbf{98~\%}. Proto se zdvojují nejslabší místa.
+
+Výpočet platí, jen když spolu \pojem{poruchy nesouvisejí}. Dva zdroje ve stejné zásuvce zhasnou společně, takže každý patří do jiného okruhu nebo na jinou UPS \dopl.}
+
+\otazka{Proč můžou Windows po aktualizaci firmwaru chtít obnovovací klíč BitLockeru?}{Protože počítač \pojem{nestartuje stejně jako minule} a TPM to pozná. Při zapnutí na sebe navazují tři ochrany:
+\begin{enumerate}
+  \item Secure Boot pustí ke slovu jen podepsaný zavaděč \zdroj{W1}{}.
+  \item TPM si uloží otisky toho, co se při startu opravdu spustilo \zdroj{W263}{}.
+  \item BitLocker dostane klíč k disku, jen když otisky odpovídají uloženým.
+\end{enumerate}
+Nový firmware má jiný otisk. TPM nerozliší, jestli ho vyměnil správce, nebo útočník, a klíč raději nevydá. Totéž se stane po přesunu disku do jiného počítače \zdroj{W444}{}.
+
+Před plánovanou změnou se proto ochrana \pojem{pozastaví}: disk zůstane šifrovaný a po dokončení se zase zapne \zdroj{W444}{}. Obnovovací klíč měj i tak uložený jinde.}
+
+\otazka{Proč nepřipojovat nalezený flash disk, ani když máš antivir?}{Protože \pojem{nevíš, co to zařízení doopravdy je}. Může jen vypadat jako flash disk, počítači se ohlásit jako klávesnice a začít sám psát příkazy. Klávesnici počítač věří hned a antivir nemá co zkontrolovat, protože tu není žádný nakažený soubor \dopl.
+
+I obyčejný flash disk může po připojení přenést do počítače malware. Nepřipojuje se proto ani kvůli zjištění majitele a odevzdá se správci IT \zdroj{W800}{}.
+
+Útočník tu spoléhá na zvědavost nálezce. Je to sociální inženýrství bez jediného e-mailu \dopl.}
+
+\otazka{Proč vyřazený disk nestačí naformátovat?}{Protože smazání ani rychlé formátování \pojem{data neodstraní}, jen zruší údaj o tom, kde leží. Co opravdu pomůže, záleží na druhu disku \zdroj{W796}{}:
+\begin{itemize}
+  \item \pojem{pevný disk}: přepsat celý jinými daty;
+  \item \pojem{SSD}: použít příkaz pro bezpečné vymazání, který provede sám disk. Přepis nestačí, protože řadič ukládá nová data jinam a stará můžou zůstat v blocích, kam se systém nedostane;
+  \item \pojem{vadný disk}, na který už nejde zapsat: fyzicky zničit.
+\end{itemize}
+Nejjednodušší je mít disk \pojem{šifrovaný od prvního dne}. Pak stačí zničit klíč a obsah nejde přečíst \zdroj{W796}{}. Nesmí ale nikde zůstat kopie klíče, třeba vytištěná.}
+
+\section{Malware a důvěra k programům}\label{sec:16-dopl3}
+
+\otazka{Proč je neznámá chyba v programu nebezpečnější než známý virus?}{Protože \pojem{proti ní není co nainstalovat}. Antivir nemá vzorek a oprava neexistuje, když o chybě neví ani výrobce. Takové chybě se říká zranitelnost nultého dne (zero-day) \zdroj{W799}{}.
+
+Pozor na tři pojmy, které se pletou. \pojem{Zranitelnost} je díra v plotě. \pojem{Exploit} je kód, který jí umí prolézt \zdrojo{W19}{ot.~16, s.~3}\zdroj{L21}{1}. \pojem{Malware} je to, co se dírou dostane dovnitř.
+
+Bezbranný přesto nejsi, protože ostatní vrstvy fungují dál. Účet bez práv správce omezí, co napadený program smí. Firewall nepustí spojení zvenku. Antivir může poznat podezřelé chování, i když nezná vzorek \dopl.}
+
+\otazka{Je Linux bezpečnější než Windows?}{\pojem{Dobře chráněný je, ale ne odolný proti všemu.} Pomáhají mu tři věci \zdroj{W437}{}:
+\begin{itemize}
+  \item běžný uživatel nemá práva správce root, takže spuštěný malware neovládne celý systém;
+  \item programy se instalují z repozitářů, které někdo kontroluje, ne z náhodných webů;
+  \item na stolních počítačích je méně rozšířený, a je tedy menším cílem.
+\end{itemize}
+První dvě výhody získáš i ve Windows se standardním účtem a programy z ověřeného zdroje. Víc než systém proto rozhoduje, jak se používá \dopl.
+
+Tvrzení, že virus pro Linux prakticky neexistuje \zdrojo{W19}{ot.~16, s.~2}, dnes neplatí. Malware pro něj míří hlavně na servery a chytrá zařízení \zdroj{W437}{}. Ta bývají stále připojená a málokdo je aktualizuje \dopl.}
+
+\otazka{Proč program ve Windows přečte všechny tvoje dokumenty, ale aplikace v mobilu ne?}{Protože se liší tím, \pojem{komu se práva dávají}. Ve Windows běží obyčejný program s právy uživatele, který ho spustil. Smí tedy všechno co ty: číst fotky, dokumenty i soubory jiných programů. Ransomwaru proto na zašifrování tvých dat stačí běžný účet, práva správce nepotřebuje \dopl.
+
+V mobilu dostane každá aplikace \pojem{vlastní uzavřený prostor} (sandbox). Systém s ní zachází jako se samostatným uživatelem a k cizím datům ji nepustí \zdroj{W718}{}. O fotky nebo polohu si musí říct a ty to můžeš odmítnout.
+
+Cenou je menší pohodlí, protože si aplikace hůř předávají soubory. Na počítači používají stejnou myšlenku prohlížeče: stránka z internetu se k tvým souborům sama nedostane \dopl.}
+
+\otazka{Znamená digitální podpis programu, že je neškodný?}{\pojem{Ne.} Podpis říká jen, kdo program vydal a že ho od té doby nikdo nezměnil \zdroj{W797}{}. Podepsat se může i autor škodlivého programu nebo zloděj cizího podpisového klíče \dopl.
+
+Užitečný je i tak. Když někdo do instalátoru přidá virus, podpis přestane sedět a systém podvrženou kopii pozná.
+
+Windows proto přidávají druhou kontrolu. Filtr SmartScreen porovná stažený soubor se seznamem škodlivých a se seznamem těch, které lidé běžně stahují. Varuje i tehdy, když ho nezná \zdroj{W798}{}. Takové varování tedy neznamená „je to virus“, ale „nevíme“. Rozhodni se podle toho, odkud soubor máš.}
+
+\section{Hesla v praxi}\label{sec:16-dopl4}
+
+\otazka{Proč se na hesla nehodí stejný hash jako na kontrolu souborů?}{Protože je \pojem{moc rychlý}. U velkého staženého souboru je rychlost výhoda. U hesel pomáhá zloději databáze, který zkouší jedno heslo za druhým. Na hesla se proto používají schválně pomalé funkce, například bcrypt \zdroj{W440}{}.
+
+Rozdíl ukáže osm náhodných znaků, tedy 95\textsuperscript{8} ≈ 6,6 × 10\textsuperscript{15} možností:
+\begin{itemize}
+  \item rychlý hash, 100 miliard pokusů za sekundu: asi \textbf{18 hodin};
+  \item bcrypt, řádově sto tisíc pokusů za sekundu \zdroj{W433}{}: asi \textbf{2100 let}.
+\end{itemize}
+Slabé heslo ale nezachrání ani pomalá funkce: osm malých písmen vydrží jen asi 24 dní.}
+
+\otazka{Jak může být heslo z obyčejných slov silnější než osm náhodných znaků?}{Protože rozhoduje, \pojem{kolik možností musí útočník vyzkoušet}, ne jak složitě heslo vypadá. Této síle se říká entropie a měří se v bitech. Každý bit navíc znamená dvojnásobek pokusů \zdroj{W801}{}.
+\begin{itemize}
+  \item 8 náhodných znaků z 95: 95\textsuperscript{8} ≈ 6,6 × 10\textsuperscript{15}, asi 53 bitů;
+  \item 5 náhodných slov ze seznamu 7776 slov: 7776\textsuperscript{5} ≈ 2,8 × 10\textsuperscript{19}, asi 65 bitů.
+\end{itemize}
+Pět slov je tedy asi 4000krát silnějších, a přitom se lépe pamatují. Útočník může seznam klidně znát, výpočet s tím počítá.
+
+Slova ale musí vybrat \pojem{náhoda}, třeba hod kostkou. Věta z písničky nebo \texttt{Heslo123!} jsou slabé, protože se zkouší nejdřív to, co si lidé obvykle volí \zdroj{W427}{}.}
+
+\otazka{Proč se už nedoporučuje měnit heslo každé tři měsíce?}{Protože si lidé při nucené změně \pojem{volí slabší hesla}. K původnímu přičtou jedničku, takže kdo znal staré, nové snadno uhodne \dopl. Dnešní doporučení zní: heslo změň, jen když je podezření, že uniklo \zdroj{W427}{}.
+
+Pravidelná výměna navíc pomáhá málo i proti krádeži. Ukradené heslo se obvykle zneužije hned, ne až po třech měsících. Víc udělá druhý faktor a kontrola, zda heslo není v seznamu uniklých. Některé firmy přesto změnu stále vyžadují kvůli starším předpisům \dopl.}
+
+\otazka{Není nebezpečné mít všechna hesla na jednom místě ve správci hesel?}{\pojem{Riziko to je, ale menší než opakovat stejné heslo.} Desítky různých hesel si nikdo nezapamatuje, takže lidé bez správce používají pár stejných dokola. Únik z jednoho webu pak otevře i ostatní \zdroj{L41}{}.
+
+Správce ukládá hesla zašifrovaná a klíč vzniká z hlavního hesla. I kdyby někdo soubor ukradl, bez hlavního hesla je mu k ničemu. To proto musí být dlouhé, nikde jinde nepoužité a doplněné druhým faktorem \dopl.
+
+Výhoda navíc: správce heslo nabídne jen na adrese, pro kterou ho uložil. Na podvodné stránce mlčí, a to je varování i pro toho, kdo si překlepu v adrese nevšiml \dopl.}
+
+\otazka{E-shopu unikla databáze, ale hesla v ní prý byla zahashovaná. Musíš něco dělat?}{\pojem{Ano, heslo změň}, a hlavně všude, kde máš stejné. Hash nejde převést zpátky, ale jde hádat: útočník hashuje běžná hesla a porovnává výsledky. Jak rychle mu to půjde, záleží na tom, zda obchod použil salt a pomalou funkci. To se z oznámení obvykle nedozvíš \dopl.
+\begin{enumerate}
+  \item Změň heslo v e-shopu.
+  \item Změň ho i jinde, kde je stejné nebo podobné. Uniklé dvojice e-mailu a hesla se automaticky zkoušejí i na jiných webech.
+  \item Zapni druhý faktor, nejdřív u e-mailu.
+  \item Počítej s podvodnými zprávami, které budou znát tvoje jméno a nákup.
+\end{enumerate}
+Únik je přesně ten případ, kdy se heslo měnit má \zdroj{W427}{}.}
+
+\section{Druhý faktor a přihlášení bez hesla}\label{sec:16-dopl5}
+
+\otazka{Jak může aplikace v mobilu ukázat správný kód, i když nemá signál?}{Protože kód nikdo neposílá, \pojem{telefon i server si ho spočítají sami}. Při nastavení si oba uloží stejné tajemství, to je ten QR kód. Potom ho kombinují s přesným časem a každých 30 sekund jim vyjde stejné nové číslo \zdroj{W793}{}.
+
+Z toho plyne několik praktických věcí \dopl:
+\begin{itemize}
+  \item když jdou hodiny v telefonu špatně, kódy nesedí;
+  \item odkoukaný kód za chvíli přestane platit;
+  \item QR kód nesmí nikdo vidět, spočítal by si stejné kódy;
+  \item se ztraceným telefonem zmizí i tajemství. Proto si při nastavení ulož záložní kódy.
+\end{itemize}}
+
+\otazka{Proč z tebe nikdo nevyláká přístupový klíč (passkey)?}{Protože ho \pojem{sám neznáš a web ho nikdy nedostane}. Při registraci vytvoří zařízení dvojici klíčů. Soukromý si nechá, veřejný pošle webu. Přihlášení pak vypadá takto \zdroj{W794}{}:
+\begin{enumerate}
+  \item Web pošle náhodnou výzvu.
+  \item Zařízení si ověří uživatele otiskem prstu, obličejem nebo PINem.
+  \item Soukromým klíčem výzvu podepíše a web podpis zkontroluje veřejným klíčem.
+\end{enumerate}
+Klíč je navíc \pojem{svázaný s adresou webu} \zdroj{W427}{}. Pro podvodnou stránku ho zařízení nenabídne, i kdyby jí uživatel uvěřil. Útočníkovi nepomůže ani krádež databáze, protože na serveru jsou jen veřejné klíče. Stejně fungují i klíče do USB \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,align=center,minimum height=0.95cm,minimum width=3cm}]
+  \node[n,fill=akcent!12] (z) at (0,0) {tvoje zařízení\\soukromý klíč};
+  \node[n] (w) at (7.6,0) {pravý web\\veřejný klíč};
+  \node[n,draw=tonpozor,thick] (f) at (7.6,-2.1) {podvodný web\\jiná adresa};
+  \draw[-{Latex[length=2mm]}] ([yshift=0.24cm]w.west) -- node[above] {náhodná výzva} ([yshift=0.24cm]z.east);
+  \draw[-{Latex[length=2mm]},akcent,very thick] ([yshift=-0.24cm]z.east) -- node[below,black] {podepsaná výzva} ([yshift=-0.24cm]w.west);
+  \draw[-{Latex[length=2mm]},dashed] (f.west) -- (0,-2.1) node[pos=0.5,below] {výzva: pro tuto adresu žádný klíč není} -- (z.south);
+\end{tikzpicture}
+\caption{Přihlášení přístupovým klíčem. Po síti jde jen výzva a podpis, soukromý klíč zařízení neopustí. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč nejsou všechny druhé faktory stejně silné?}{Protože z některých jde \pojem{potvrzení vylákat} a z jiných ne. Od nejsilnějšího \zdroj{W792}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{druhý faktor} & \textbf{jak se dá obejít} \\
+\midrule
+přístupový klíč, klíč do USB & phishing na něj nefunguje \\
+kód z aplikace & podvodná stránka si o něj řekne a hned ho použije na té pravé \\
+potvrzení klepnutím & útočník posílá žádosti tak dlouho, až uživatel jednu odklepne \\
+kód v SMS & podvodná stránka, nebo útočník přemluví operátora, aby mu převedl číslo \\
+\bottomrule
+\end{tabularx}
+\end{center}
+I ten nejslabší je mnohem lepší než žádný. Když přijde žádost o potvrzení a ty se nepřihlašuješ, \pojem{někdo už zná tvoje heslo}. Zamítni ji a heslo změň \dopl.}
+
+\otazka{Proč může být čtyřmístný PIN ve Windows bezpečnější než dlouhé heslo?}{Protože \pojem{sám o sobě k ničemu není}. PIN platí jen na jednom zařízení a nikdy ho neopustí \zdroj{W439}{}. Pouze odemkne klíč uložený v čipu TPM. Kdo PIN odkouká, potřebuje ještě ten konkrétní počítač, takže jde o dva faktory. Heslo naproti tomu funguje odkudkoli a může uniknout ze serveru.
+
+Deset tisíc možností by počítač prošel za okamžik. Tady to nejde, protože \pojem{pokusy hlídá čip} a po několika chybách další odmítne. Stejně funguje PIN platební karty: bez karty je bezcenný a po třech chybách se karta zablokuje \dopl.}
+
+\otazka{Řadič domény neběží. Jak to, že se zaměstnanec do notebooku přesto přihlásí?}{Protože se na něm \pojem{už dřív přihlásil}. Windows si při tom uložily ověřovací údaj, ze kterého heslo přímo zjistit nejde, a teď zadané heslo porovnají s ním \zdroj{W424}{}. Jinak by notebook na cestách nešel používat.
+
+Na síťové složky se ale nedostane a kdo se na tomto počítači nikdy nepřihlásil, neuspěje vůbec \dopl.
+
+Má to i bezpečnostní důsledek. Když správce po krádeži účet v doméně zablokuje, notebook bez připojení se to nedozví a staré heslo přijme dál. Data proto musí chránit šifrovaný disk, ne jen zablokovaný účet \dopl.}

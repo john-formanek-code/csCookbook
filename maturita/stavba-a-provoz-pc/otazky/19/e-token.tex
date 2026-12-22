@@ -1,0 +1,102 @@
+% Token: princip činnosti, oběh rámce, logický kruh, ztráta tokenu
+\section{Token -- princip činnosti}\label{sec:19-token}
+
+\otazka{Co je token a na jakém principu pracuje?}{Token je krátký zvláštní rámec, který představuje \pojem{právo vysílat}. Koluje mezi stanicemi a vysílá jen ta, která ho právě má \zdrojo{W19}{ot.~19, s.~4}. Kdo nemá co poslat, předá ho hned dál \zdroj{L34}{64}.
+
+Token je v síti \pojem{jediný}, takže nemůžou vysílat dva najednou a kolize nevznikají. Stanice proto ani neposlouchá, jestli je volno. Čeká, až na ni přijde řada.
+
+Je to jako mikrofon, který si lidé podávají dokola: mluví jen ten, kdo ho drží \dopl.}
+
+\otazka{Popiš krok za krokem přenos rámce v síti Token Ring.}{Token si stanice \pojem{vezme, změní na datový rámec} a po oběhu kruhu ho zase uvolní \zdrojo{W19}{ot.~19, s.~4}\zdroj{W496}{}:
+\begin{enumerate}
+  \item Volný token obíhá kruhem jedním směrem.
+  \item Stanice A, která chce vysílat, ho zachytí, označí jako obsazený a připojí adresy a data.
+  \item Další stanice rámec jen opakují a posílají dál.
+  \item Příjemce C pozná svoji adresu, data si \pojem{zkopíruje} a v rámci nastaví značku o převzetí. Rámec pokračuje.
+  \item Rámec se vrátí k A. Ta podle značky pozná, že došel, a \pojem{odstraní} ho z kruhu.
+  \item A pošle dál nový volný token.
+\end{enumerate}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,circle,fill=white,minimum size=0.62cm,inner sep=0pt}]
+  \foreach \s/\t in {0/{1. volný token},4.1/{2. A posílá data},8.2/{3. C kopíruje},12.3/{4. A uvolní token}} {
+    \begin{scope}[xshift=\s cm]
+      \draw[citace] (0,0) circle (1.05);
+      \draw[-{Latex[length=2mm]},citace] (0.99,0.35) -- (1.0,0.3);
+      \node[n] at (0,1.05) {A}; \node[n] at (1.05,0) {B}; \node[n] at (0,-1.05) {C}; \node[n] at (-1.05,0) {D};
+      \node at (0,-1.8) {\t};
+    \end{scope}}
+  \node[draw,fill=akcent!12,inner sep=2pt] at (-0.98,0.95) {T};
+  \begin{scope}[xshift=4.1cm]\node[draw,fill=akcent,text=white,inner sep=2pt] at (1.05,0.92) {data};\end{scope}
+  \begin{scope}[xshift=8.2cm]\node[draw,fill=akcent,text=white,inner sep=2pt] at (-1.1,-0.92) {data, ok};\end{scope}
+  \begin{scope}[xshift=12.3cm]\node[draw,fill=akcent!12,inner sep=2pt] at (0.98,0.95) {T};\end{scope}
+\end{tikzpicture}
+\caption{Oběh tokenu (T) po směru hodinových ručiček. Stanice A posílá data stanici C. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč rámec z kruhu odstraňuje odesílatel, a ne příjemce?}{Protože tak dostane \pojem{potvrzení}. Příjemce si data jen zkopíruje, v rámci označí, že je převzal, a pošle ho dál. Když se rámec vrátí k odesílateli, ten podle značky pozná, že data došla \zdroj{W496}{}.
+
+Druhý důvod jsou zprávy určené všem. Kdyby rámec odstranil první příjemce, ostatní by ho nedostali \zdroj{W496}{}.}
+
+\otazka{Proč je metoda s tokenem deterministická?}{Protože jde předem spočítat \pojem{nejdelší možné čekání} \zdroj{L34}{64}. Stanice smí token držet jen omezenou dobu a potom ho musí předat, i když má další data. V nejhorším případě token stanici těsně minul a všechny ostatní ho využijí naplno. Nejdelší čekání je tedy \pojem{počet ostatních stanic krát doba držení}.
+
+Bez toho omezení by jedna stanice mohla vysílat libovolně dlouho a záruka by neplatila. U CSMA/CD nic takového spočítat nejde, protože o čekání po kolizi rozhoduje los.}
+
+\otazka{Co je logický kruh a proč nemusí být vidět?}{\pojem{Pořadí, v jakém si stanice předávají token.} Každá zná svého předchůdce a následníka, poslední předává první. Se skutečným vedením kabelů to nemusí souviset \zdroj{L34}{64}. Fyzická topologie říká, jak vedou kabely, logická, jak jde právo vysílat.
+\begin{itemize}
+  \item \pojem{Token Bus} má stanice na společném kabelu, tedy na sběrnici. Token se posílá s adresou následníka, takže ho slyší všichni, ale přijme jen on \zdroj{W497}{}.
+  \item \pojem{Token Ring} je zapojený do hvězdy. Kabely vedou do společného prvku a kruh vzniká až uvnitř něj. Vypnutou stanici prvek přemostí, aby se kruh nepřerušil \zdroj{W496}{}.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  n/.style={draw,fill=white,minimum size=0.6cm,inner sep=1pt}]
+  \draw[very thick] (-0.2,1.2) -- (5.6,1.2);
+  \foreach \x/\n in {0.3/A,1.9/B,3.5/C,5.1/D} {\node[n] (\n) at (\x,0) {\n}; \draw (\x,0.3) -- (\x,1.2);}
+  \foreach \a/\b in {A/B,B/C,C/D} \draw[-{Latex[length=2mm]},akcent,dashed,thick] (\a.south east) to[bend right=35] (\b.south west);
+  \draw[-{Latex[length=2mm]},akcent,dashed,thick] (D.south) to[bend left=40] (A.south);
+  \node at (2.7,1.6) {Token Bus: fyzicky sběrnice};
+  \begin{scope}[xshift=10.2cm,yshift=0.1cm]
+    \node[draw,thick,fill=akcent!12,minimum width=2.1cm,minimum height=0.7cm] (m) at (0,0) {společný prvek};
+    \node[n] (e) at (-2.2,0.9) {A}; \node[n] (f) at (2.2,0.9) {B}; \node[n] (g) at (2.2,-0.9) {C}; \node[n] (h) at (-2.2,-0.9) {D};
+    \foreach \x in {e,f,g,h} \draw (\x) -- (m);
+    \draw[-{Latex[length=2mm]},akcent,dashed,thick] (e.north east) to[bend left=12] (f.north west);
+    \draw[-{Latex[length=2mm]},akcent,dashed,thick] (f.south) -- (g.north);
+    \draw[-{Latex[length=2mm]},akcent,dashed,thick] (g.south west) to[bend left=12] (h.south east);
+    \draw[-{Latex[length=2mm]},akcent,dashed,thick] (h.north) -- (e.south);
+    \node at (0,1.75) {Token Ring: fyzicky hvězda};
+  \end{scope}
+\end{tikzpicture}
+\caption{Plné čáry jsou kabely, čárkované šipky cesta tokenu. V obou sítích je logicky kruh. \textcolor{citace}{Upraveno podle \zdroj{L34}{64}}}
+\end{figure}
+
+\otazka{Co se stane, když se token ztratí?}{\pojem{Nikdo by nesměl vysílat} a síť by se zastavila. Token zmizí třeba tehdy, když se vypne stanice, která ho zrovna drží \zdrojo{W19}{ot.~19, s.~5}.
+
+Proto jedna ze stanic navíc dohlíží na kruh, říká se jí \pojem{aktivní monitor}. Když kolem ní token dlouho neprojde, vytvoří nový. Odstraní také rámec, který krouží pořád dokola, protože se jeho odesílatel mezitím vypnul \zdroj{W497}{}.
+
+Dělat to umí každá stanice. Když vypadne samotný monitor, ostatní si zvolí jiný \zdrojo{W19}{ot.~19, s.~5}, takže síť nestojí na jednom počítači.}
+
+\otazka{Co všechno musí síť s tokenem řešit navíc proti CSMA/CD?}{Všechno, co se týká \pojem{existence tokenu a složení kruhu} \zdroj{L34}{64}:
+\begin{itemize}
+  \item \pojem{spuštění}: kdo vytvoří první token;
+  \item \pojem{ztrátu} tokenu;
+  \item \pojem{připojení} nové stanice: musí se zařadit mezi předchůdce a následníka;
+  \item \pojem{odpojení} stanice: její sousedé musí navázat na sebe.
+\end{itemize}
+CSMA/CD nic z toho neřeší. Nová stanice se prostě připojí a začne poslouchat. Proto je síť s tokenem složitější a dražší.}
+
+\otazka{Které sítě token používaly a čím se liší?}{V hodině se probíral \pojem{Token Ring, Token Bus a FDDI} \zdrojo{VP4}{Dělení sítí}. Všechny mají logický kruh, liší se zapojením a použitím \zdroj{W492}{}\zdroj{W498}{}\zdroj{W499}{}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+ & \textbf{Token Ring} & \textbf{Token Bus} & \textbf{FDDI} \\
+\midrule
+fyzicky & hvězda & sběrnice & dvojitý kruh \\
+médium & kroucená dvojlinka & koaxiální kabel & optické vlákno \\
+výpadek stanice & společný prvek ji přemostí & kabel zůstane celý, stanice se vynechá & druhý kruh je záložní \zdrojo{W20}{POS 2} \\
+použití & kanceláře & řízení výroby & páteřní sítě \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Dnes se v nových sítích nepoužívá žádná, vytlačil je Ethernet se switchi \dopl.}

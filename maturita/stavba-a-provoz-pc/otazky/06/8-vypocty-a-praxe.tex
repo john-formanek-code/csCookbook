@@ -1,0 +1,31 @@
+% Výpočty a praktické úlohy k otázce 6, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:06-postupy}
+
+\otazka{Kolik pixelů, subpixelů a tranzistorů má displej Full HD?}{\pojem{Šířka × výška}, subpixelů je třikrát víc:
+\begin{itemize}
+  \item pixely: 1920 × 1080 = 2\,073\,600, tedy asi \textbf{2 miliony};
+  \item subpixely: × 3 = 6\,220\,800, tedy asi \textbf{6 milionů} \zdroj{L27}{87}.
+\end{itemize}
+Tranzistorů TFT je stejně jako subpixelů, protože každá barevná buňka má vlastní \zdroj{P18}{22}. Je dobře vidět, proč se občas objeví vadný pixel: ze šesti milionů tranzistorů stačí jeden špatný.}
+
+\otazka{Displej má frekvenci 60 Hz a odezvu 35 ms. Co uvidíš při rychlém pohybu?}{\pojem{Šmouhy.} Jeden snímek trvá 1000 / 60 = asi \textbf{17 ms}. Pixel se ale přebarvuje 35 ms, takže za tu dobu přijdou další dva snímky a stopy starších jsou pořád vidět \dopl.
+
+Proto vyučující uvádí 35 ms jako hranici rušivého mlžení a doporučuje odezvu pod 20 ms \zdroj{P18}{24}. Čím vyšší je frekvence, tím kratší odezva je potřeba.}
+
+\otazka{Jaký monitor doporučíš do kanceláře, hráči, grafikovi a na filmy?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\textbf{pro koho} & \textbf{co je důležité} & \textbf{co zvolit} \\
+\midrule
+kancelář & ostrý text, nízká cena & běžné LCD, stačí 60 Hz \\
+hráč & vysoká frekvence a krátká odezva, aby byl pohyb plynulý a bez šmouh & TN, rychlý IPS nebo OLED \\
+grafik & široký gamut, přesné barvy, stejný obraz ze všech úhlů & IPS \\
+filmy & dokonalá černá a kontrast & OLED, z LCD spíš MVA \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Výběr vychází z vlastností panelů \zdroj{L27}{112}, doporučení jsou doplněná \dopl.}
+
+\otazka{LCD monitor je zapnutý, ale tmavý. Když na něj posvítíš baterkou, je obraz slabě vidět. Co je vadné?}{\pojem{Podsvícení.} Obraz tvoří tekuté krystaly a ty zjevně pracují, jen jimi nic neprosvěcuje. Kdyby byl vadný panel nebo kabel, neukázala by baterka nic \dopl.
+
+U OLED takový test nemá smysl, protože tam obraz a světlo vznikají na stejném místě.}

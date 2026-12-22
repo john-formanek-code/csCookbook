@@ -1,0 +1,223 @@
+% Otázka 3, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Pevný disk: hranice hustoty a vadné sektory}\label{sec:03-dopl1}
+
+\otazka{Proč se bity na plotně nedají zmenšovat donekonečna?}{Protože se navzájem vylučují \pojem{tři požadavky} \zdroj{W54}{}:
+\begin{itemize}
+  \item místo pro jeden bit má být co nejmenší, aby se jich vešlo víc;
+  \item směr magnetizace musí vydržet. Čím menší místo, tím snáz se samo přemagnetuje, a proto potřebuje odolnější materiál;
+  \item hlava ho musí umět přepsat. Odolný materiál ale malá hlava nepřemagnetuje.
+\end{itemize}
+Řešením je zápis s ohřevem, \pojem{HAMR}. Drobný laser v hlavě místo na okamžik zahřeje, materiál povolí a hlava zapíše. Pak místo hned vychladne a data zase pevně drží \zdroj{W54}{}\zdroj{L9}{1}. Je to jako s pečetním voskem: teplý se dá tvarovat, studený tvar udrží \dopl.}
+
+\otazka{Co disk udělá, když narazí na vadný sektor?}{\pojem{Nahradí ho rezervním.} Disk má skryté náhradní sektory a v tabulce si poznamená, který z nich má místo vadného používat. Číslo LBA zůstane stejné, takže počítač nic nepozná \zdroj{W649}{}. Záleží na tom, kdy se vada objeví:
+\begin{itemize}
+  \item při \pojem{zápisu} se nic neztratí, data jdou rovnou do náhradního sektoru;
+  \item při \pojem{čtení} disk pokus několikrát opakuje a počítač se na tu chvíli zasekne. Když to nevyjde, obsah sektoru je ztracený.
+\end{itemize}
+Až náhradní sektory dojdou, hlásí disk chyby zápisu i systému \zdroj{W649}{}. Tak daleko to ale nenechávej: už první nahrazené sektory znamenají vyšší riziko, že disk brzy selže \zdroj{W648}{}.}
+
+\otazka{S.M.A.R.T. hlásí, že je disk v pořádku. Můžeš se na to spolehnout?}{\pojem{Ne.} Varování je vážné, ale mlčení nic nezaručuje. Ve velké studii víc než třetina vadných disků předtím žádnou chybu nehlásila \zdroj{W648}{}.
+
+Předpovědět se dá jen pomalé opotřebení, například přibývající vadné sektory. Spálenou elektroniku nebo pád notebooku disk předem nepozná.
+
+Slovo \enquote{OK} navíc znamená jen to, že žádná hodnota nepřekročila mez, kterou nastavil výrobce \zdroj{W648}{}. Podívej se proto i na samotná čísla a hlavně na to, jestli rostou. Zálohu S.M.A.R.T. nenahradí \dopl.}
+
+\section{RAID v praxi}\label{sec:03-dopl2}
+
+\otazka{Proč jedna malá změna v RAID 5 stojí čtyři operace s diskem?}{Protože se s daty musí změnit i \pojem{parita} a k jejímu výpočtu je potřeba znát původní obsah \zdroj{W55}{}:
+\begin{enumerate}
+  \item přečíst stará data;
+  \item přečíst starou paritu;
+  \item zapsat nová data;
+  \item zapsat novou paritu.
+\end{enumerate}
+Nová parita = stará parita XOR stará data XOR nová data. První XOR stará data z parity odebere, druhý přidá nová. Ostatní disky se proto číst nemusí. Příklad: parita 0001, data se mění z 1010 na 1000, nová parita je 0001 XOR 1010 XOR 1000 = 0011.
+
+U velkého souboru tahle ztráta mizí. Přepíše se celá řada najednou a parita se spočítá rovnou z nových dat. RAID 5 se proto hodí na velké soubory, kdežto na databáze se stálými drobnými změnami bývá lepší RAID 10 \dopl.}
+
+\otazka{Proč mívá řadič RAID vlastní baterii?}{Aby při výpadku proudu \pojem{nepřišel o rozdělaný zápis}. Bez ní hrozí dvě věci \zdroj{W647}{}:
+\begin{itemize}
+  \item \pojem{Ztráta dat z cache.} Řadič data přijme do rychlé paměti a hned ohlásí hotovo, na disky je zapíše až potom. Bez proudu by zmizela, i když je systém považuje za uložená.
+  \item \pojem{Write hole.} Nová data se už zapsala, ale nová parita ještě ne. Všechno vypadá v pořádku, jenže až selže disk, dopočítá se z nesprávné parity nesmysl.
+\end{itemize}
+Baterie obsah paměti udrží a řadič po zapnutí zápis dokončí. Když doslouží, řadič raději potvrzuje až skutečný zápis na disk: data jsou v bezpečí, ale pole se citelně zpomalí \dopl.
+
+Softwarový RAID si místo toho předem zapisuje, co se chystá změnit, stejně jako žurnál souborového systému (viz otázka 17). UPS pomáhá v obou případech \dopl.}
+
+\otazka{Pole běží bez chyby. Proč ho přesto pravidelně celé kontrolovat?}{Protože se vada může skrývat v místě, \pojem{které dlouho nikdo nečetl}. Projeví se až při rekonstrukci a tehdy už ji není z čeho opravit \zdroj{W647}{}.
+
+Kontrole se říká \pojem{scrubbing}. Řadič na pozadí přečte všechny disky. Když některý sektor přečíst nejde, dopočítá ho z ostatních disků a uloží jinam. U RAID 5 to jde jen do té doby, dokud v poli žádný disk nechybí.
+
+Bez kontroly je rekonstrukce RAID 5 nejrizikovější chvíle pole:
+\begin{itemize}
+  \item stačí jediný nečitelný sektor na zbylých discích, nemusí selhat celý disk;
+  \item disky koupené společně jsou stejně opotřebené, takže další často selže krátce po prvním \zdroj{W647}{};
+  \item trvá dlouho. Disk 4 TB se při 200 MB/s zapisuje nejméně 5,6 hodiny \dopl.
+\end{itemize}}
+
+\otazka{V poli selhal disk. Na co si dát při výměně pozor?}{Hlavně na to, aby se \pojem{nevytáhl zdravý disk místo vadného}. V RAID 5 by tak chyběly dva a pole by přestalo fungovat. Patří to k častým chybám správců \zdroj{W647}{}.
+\begin{enumerate}
+  \item Zkontroluj zálohu, případně ji hned udělej. Pole teď nemá rezervu.
+  \item Vadný disk najdi podle \pojem{sériového čísla} nebo kontrolky, ne podle odhadu.
+  \item Nový disk musí být aspoň tak velký jako ostatní.
+  \item Spusť \pojem{rekonstrukci}. Nevytvářej nové pole, tím by se data smazala.
+  \item Počkej, až pole přestane být degradované, a teprve potom výměnu považuj za hotovou \dopl.
+\end{enumerate}}
+
+\otazka{Podle čeho vybrat disky do pole?}{Hlavně podle toho, \pojem{jak se chovají při chybě}. Stolní disk se nečitelný sektor snaží zachránit co nejdéle, protože jinou kopii nemá. Řadič ale čeká jen několik sekund a mlčící disk vyřadí, i když je v pořádku. Disky pro NAS a servery to proto brzy vzdají a chybu ohlásí, pole si sektor dopočítá \zdroj{W647}{}.
+
+Další zásady:
+\begin{itemize}
+  \item Ze stejného důvodu nekupuj disky SMR. Při přeskládávání dat se můžou odmlčet a řadič je vyhodnotí jako vadné \zdroj{P09}{27}.
+  \item Vezmi disky z různých výrobních sérií, aby neměly stejnou vadu a neselhaly krátce po sobě \zdroj{W647}{}.
+  \item SSD v poli smysl mají, hlavně v RAID 1. Dostávají ale stejné zápisy, takže se i stejně rychle opotřebují \dopl.
+\end{itemize}}
+
+\otazka{Co se stane, když v poli budou různě velké disky?}{Využije se z každého jen \pojem{tolik, kolik má nejmenší}, protože části na všech discích musí být stejně velké. Disky 120 GB a 320 GB dají v prokládaném RAID 0 jen 240 GB \zdroj{W55}{}. Výjimkou je zřetězení, tam se kapacity opravdu sečtou.}
+
+\otazka{Porouchal se řadič RAID, disky jsou v pořádku. Jsou data ztracená?}{\pojem{Nejsou, ale bez vhodného řadiče se k nim nedostaneš.} Na jednotlivých discích jsou jen části souborů a popis, jak pole složit: pořadí disků, velikost částí a umístění parity \dopl.
+\begin{itemize}
+  \item \pojem{Hardwarový RAID}: výrobci popis zapisují různě, takže jiný řadič pole nemusí přečíst \zdroj{W647}{}. Je potřeba stejný nebo kompatibilní.
+  \item \pojem{Softwarový RAID}: disky stačí přendat do jiného počítače se stejným systémem.
+\end{itemize}
+Řadič je tedy další součást, na které data závisí, a redundance disků proti jeho poruše nepomůže. I proto pole nenahrazuje zálohu \dopl.}
+
+\otazka{Proč se v RAID 10 nejdřív zrcadlí a teprve potom prokládá?}{Kvůli \pojem{druhé poruše}. Opačné pořadí se jmenuje \pojem{RAID 01}: vytvoří se prokládané pole a to se celé zrcadlí. Rychlost i kapacita jsou stejné \zdroj{L24}{84--85}\zdroj{W56}{}, ale po výpadku prvního ze čtyř disků se liší, co se ještě smí stát:
+\begin{itemize}
+  \item \pojem{RAID 10}: chybí polovina jedné dvojice. Ze tří zbylých disků je nebezpečný jediný, ten druhý z dvojice.
+  \item \pojem{RAID 01}: polovina s vadným diskem je celá k ničemu, protože jí chybí každá druhá část dat. Zbylo jedno pole RAID 0 a nebezpečné jsou oba jeho disky.
+\end{itemize}
+Liší se i oprava. RAID 10 zkopíruje jeden disk, RAID 01 musí znovu přečíst celou zdravou polovinu \zdroj{W647}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  d/.style={draw,minimum width=1.15cm,minimum height=1.05cm,align=center}]
+  \node at (2.55,1.95) {RAID 10};
+  \draw[citace] (-0.75,-0.7) rectangle (2.15,1.05); \node at (0.7,1.3) {zrcadlo};
+  \draw[citace] (2.95,-0.7) rectangle (5.85,1.05); \node at (4.4,1.3) {zrcadlo};
+  \node[d] at (0,0.17) {A1\\A3}; \node[d,fill=akcent!30] at (1.4,0.17) {A1\\A3};
+  \node[d] at (3.7,0.17) {A2\\A4}; \node[d] at (5.1,0.17) {A2\\A4};
+  \draw[tonpozor,very thick] (-0.5,-0.3) -- (0.5,0.64) (-0.5,0.64) -- (0.5,-0.3);
+  \begin{scope}[xshift=8.2cm]
+  \node at (2.55,1.95) {RAID 01};
+  \draw[citace] (-0.75,-0.7) rectangle (2.15,1.05); \node at (0.7,1.3) {prokládání};
+  \draw[citace] (2.95,-0.7) rectangle (5.85,1.05); \node at (4.4,1.3) {prokládání};
+  \node[d] at (0,0.17) {A1\\A3}; \node[d,fill=black!12] at (1.4,0.17) {A2\\A4};
+  \node[d,fill=akcent!30] at (3.7,0.17) {A1\\A3}; \node[d,fill=akcent!30] at (5.1,0.17) {A2\\A4};
+  \draw[tonpozor,very thick] (-0.5,-0.3) -- (0.5,0.64) (-0.5,0.64) -- (0.5,-0.3);
+  \end{scope}
+\end{tikzpicture}
+\caption{Přeškrtnutý disk selhal. Modře jsou disky, které už selhat nesmí. Šedý disk je zdravý, ale pole s ním už nepracuje. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\section{Co se děje uvnitř SSD}\label{sec:03-dopl3}
+
+\otazka{Proč SSD zapíše víc dat, než kolik mu počítač poslal?}{Protože je uvnitř \pojem{několikrát přesouvá}. Smazat jde jen celý blok, takže řadič z něj musí nejdřív zkopírovat jinam stránky, které ještě platí. Další přesuny přidá wear leveling. Říká se tomu \pojem{write amplification}, zesílení zápisu \zdroj{L24}{151--152}\zdroj{W63}{}.
+
+Příklad: počítač zapíše 1 GB a řadič kvůli tomu přestěhuje 2 GB starších dat. Buňky se opotřebí, jako by se zapsaly 3 GB \zdroj{L24}{154}.
+
+Co z toho plyne:
+\begin{itemize}
+  \item velký soubor v kuse zaplní celé bloky a skoro nic se nestěhuje, nejhorší jsou drobné změny na různých místech \zdroj{W63}{};
+  \item TRIM opotřebení snižuje, protože se nestěhují data smazaných souborů;
+  \item čím víc volného místa, tím méně stěhování.
+\end{itemize}}
+
+\otazka{Proč SSD zpomalí, když je skoro plné?}{Protože řadiči dojde \pojem{manipulační místo}. Zapisovat jde jen do smazaných bloků. Když žádný není, musí se nejdřív přestěhovat platná data a blok smazat, a zápis na to čeká.
+
+Je to jako hlavolam s patnácti posuvnými čísly: s jediným volným políčkem trvá přeskládání dlouho, s polovinou volných by šlo rychle \zdroj{L24}{157}.
+
+Výrobce proto část kapacity skryje a nechá ji řadiči, tomu se říká \pojem{overprovisioning}. SSD díky ní pracuje, i když je navenek plné \zdroj{L24}{156--157}. V praxi pomáhá nechat zhruba desetinu až pětinu místa volnou. Čtení se zaplněním nezpomalí \dopl.}
+
+\otazka{Proč se kopírování velkého souboru na SSD po chvíli prudce zpomalí?}{Protože se zaplnila jeho \pojem{rychlá vyrovnávací část}. SSD s buňkami TLC nebo QLC do některých zapisuje jen jeden bit, jako by byly SLC. Rozlišit dvě úrovně náboje je snadné, takže první gigabajty jdou plnou rychlostí. Jakmile tahle část dojde, musí řadič data přepisovat do běžného režimu s více bity \zdroj{W63}{} a kopírování klesne na skutečnou rychlost paměti.
+
+V klidu se rychlá část sama vyprázdní a příště je zápis zase rychlý. Rychlost na obalu platí právě pro ni. Na běžnou práci stačí, ale kdo často kopíruje stovky gigabajtů, měl by v testech hledat rychlost po jejím zaplnění \dopl.}
+
+\otazka{Nové SSD má dvakrát víc MB/s, ale počítač nestartuje dvakrát rychleji. Proč?}{Protože MB/s na obalu platí pro \pojem{velký soubor čtený v kuse}. Při startu se čtou tisíce malých souborů z různých míst a rozhoduje, kolik takových čtení SSD zvládne za sekundu. Udává to \pojem{IOPS}, počet operací za sekundu, měří se s bloky po 4 kB \zdroj{L24}{164}.
+
+Příklad: 10\,000 čtení po 4 kB za sekundu je jen 40 MB/s. Rozhraní, které zvládne 7000 MB/s, se skoro nevyužije.
+
+Načtená data navíc musí zpracovat procesor a toho nové SSD nezrychlí. Proto je přechod z pevného disku na jakékoli SSD obrovský rozdíl, ale výměnu SATA za NVMe při běžné práci skoro nepoznáš. Pomůže při kopírování a stříhání velkých souborů \dopl.}
+
+\otazka{Proč je BIOS v paměti NOR, ale SSD používá NAND?}{Obě jsou flash se stejnou buňkou, liší se \pojem{zapojením} \zdroj{W58}{}:
+\begin{itemize}
+  \item \pojem{NOR}: každá buňka je připojená samostatně. Číst jde po bajtech z libovolné adresy, takže procesor může program spouštět přímo z ní. Přívody ale zabírají místo, a proto je drahá a malá.
+  \item \pojem{NAND}: buňky jsou zapojené v řadě za sebou. Přívodů je méně a na čip se jich vejde mnohem víc, číst ale jdou jen po celých stránkách.
+\end{itemize}
+BIOS je malý a procesor z něj čte hned po zapnutí, kdy RAM ještě není připravená. Potřebuje tedy NOR. U SSD rozhoduje cena za gigabajt a soubory se stejně čtou po větších kusech, takže NAND nevadí \dopl. Vlastnost \enquote{s libovolným přístupem} ze školní definice flash \zdroj{P09}{67} proto přesně platí jen pro NOR.}
+
+\otazka{Proč se buňky flash začaly skládat do výšky?}{Protože se už \pojem{nevyplatilo je dál zmenšovat}. Menší buňka udrží méně elektronů, takže i malý únik změní uloženou hodnotu, a těsně sousedící buňky se ovlivňují \dopl.
+
+\pojem{3D NAND} proto staví buňky do vrstev nad sebou, jako patra domu. Kapacita roste počtem pater a jednotlivé buňky se zmenšovat nemusí \zdroj{W58}{}\zdroj{W60}{}. Díky tomu mohla vzniknout velká a levná SSD s buňkami TLC a QLC, které mají na rozlišení úrovní málo rezervy \dopl.
+
+Stejnou úvahu ukazuje i pevný disk. Když podélný zápis narazil na hranici, postavil kolmý zápis bity na výšku.}
+
+\otazka{Má se SSD defragmentovat?}{\pojem{Ne.} Defragmentace skládá části souboru k sobě, aby je hlava pevného disku nemusela hledat. SSD žádnou hlavu nemá a rozházený soubor čte stejně rychle. Přesouváním by se jen zbytečně opotřebovaly buňky \zdroj{L24}{142}, \zdroj{L1}{106}.
+
+Windows proto u SSD místo toho posílají TRIM \dopl.}
+
+\otazka{Čím se liší porucha SSD od poruchy pevného disku?}{Pevný disk obvykle \pojem{odchází postupně}, SSD často přestane fungovat \pojem{naráz} \dopl.
+\begin{itemize}
+  \item \pojem{Pevný disk} se opotřebovává mechanicky \zdroj{L24}{174}. Předem bývá hlučnější, pomalejší a přibývají mu vadné sektory. Data na plotnách zůstávají, takže je specializovaná firma často zachrání.
+  \item \pojem{SSD} mechanickou poruchu mít nemůže a celkově selhává méně často. Porucha jediného čipu ale může znamenat ztrátu všech dat \zdroj{W60}{}. Soubory jsou rozdělené mezi čipy a jen řadič ví, kde co leží. Bez něj je záchrana velmi těžká \dopl.
+\end{itemize}
+U SSD se tedy nedá čekat na varování. Jedinou jistotou je pravidelná záloha.}
+
+\section{Flash disky a karty v praxi}\label{sec:03-dopl4}
+
+\otazka{Levný notebook má úložiště eMMC. Čím se liší od SSD?}{Je to vlastně \pojem{paměťová karta připájená na desce} \zdroj{L24}{171}\zdroj{W651}{}. Samotná flash je stejná jako v SSD, ale řadič je mnohem jednodušší. SSD rozloží práci mezi mnoho čipů, eMMC jich současně využije málo. Nejvíc je to znát, když několik programů čte a zapisuje najednou.
+
+Pro kupujícího z toho plyne \dopl:
+\begin{itemize}
+  \item úložiště nejde vyměnit ani zvětšit;
+  \item při poruše desky nejde disk vyndat a data přečíst jinde;
+  \item malou kapacitu zaplní už systém s aktualizacemi.
+\end{itemize}
+Na prohlížeč a dokumenty eMMC stačí. V nabídkách bývá uvedené jen jako \enquote{flash úložiště}, proto hledej přesný typ v parametrech.}
+
+\otazka{Karta je výborná do kamery, ale programy z ní v telefonu běží pomalu. Proč?}{Protože každé použití potřebuje \pojem{jinou rychlost} \zdroj{W64}{}:
+\begin{itemize}
+  \item kamera zapisuje jeden dlouhý soubor. Zajímá ji plynulý zápis a ten zaručuje rychlostní třída, například V30;
+  \item programy čtou a zapisují spoustu malých souborů na různých místech. Rozhoduje počet operací za sekundu a ten zaručuje označení \pojem{A1} nebo \pojem{A2}.
+\end{itemize}
+Karta může být v jednom výborná a ve druhém špatná. Je to stejný rozdíl jako mezi MB/s a IOPS u SSD. Do telefonu, herní konzole nebo malého počítače proto vybírej podle písmena A, do kamery podle V \dopl.}
+
+\otazka{Karta z internetu hlásí 1 TB, ale uložené soubory jsou poškozené. Co se děje?}{Nejspíš je \pojem{padělaná}: hlásí větší kapacitu, než jakou opravdu má \zdroj{W64}{}. Kapacitu totiž oznamuje řadič karty a počítač mu věří. Dokud je dat málo, všechno funguje. Potom karta další soubory zahodí nebo jimi přepíše starší a nic neohlásí \dopl.
+
+Spolehlivě se to pozná jen tak, že se karta \pojem{celá zaplní a data se přečtou zpátky} a porovnají. Dělají to testovací programy \zdroj{W64}{}. Údaj ve vlastnostech disku ani rychlé formátování nic neukážou.
+
+Test se dělá hned po koupi, dokud se karta dá vrátit a nejsou na ní fotky.}
+
+\section{Optická média: kódování a hustota}\label{sec:03-dopl5}
+
+\otazka{Proč se na stejné CD vejde víc zvuku než dat?}{Protože data potřebují \pojem{víc opravných informací}. Sektor má 2352 bajtů. Hudba je využije všechny, data jen 2048 a zbytek je zabezpečení \zdroj{L25}{3}. Na disk s 333\,000 sektory se tak vejde asi 747 MB zvuku (74 minut), ale jen 650 MB dat \zdroj{L25}{24}.
+
+Důvodem je, co chyba způsobí. Chybějící kousek zvuku přehrávač odhadne ze sousedních hodnot a nikdo nic nepozná. V programu odhadovat nejde, jediný špatný bit může zničit celý soubor \zdroj{L25}{3--4}.
+
+Platí to obecně: čím horší následky chyba má, tím víc místa se vyplatí obětovat na její opravu \dopl.}
+
+\otazka{Proč se bajty na CD před zápisem překódují na delší?}{Aby prohlubně \pojem{nebyly moc krátké ani moc dlouhé}. Jednička je hrana pitu, nula znamená beze změny. Kdyby se data zapisovala přímo:
+\begin{itemize}
+  \item u mnoha jedniček vedle sebe by byly hrany blíž, než laser rozliší;
+  \item u mnoha nul by dlouho nepřišla žádná změna a mechanika by ztratila rytmus. Nevěděla by, jestli přešlo sto nul, nebo sto jedna.
+\end{itemize}
+Každých 8 bitů se proto zapíše jako 14 vybraných, ve kterých jsou mezi dvěma jedničkami vždy nejméně dvě a nejvýš deset nul. Říká se tomu \pojem{EFM} \zdroj{W650}{}.
+
+Místem se tím neplýtvá. Nejkratší pit má díky tomu délku tří kroků, takže jeden krok může být třikrát kratší než nejmenší značka, kterou laser rozliší \dopl.}
+
+\otazka{Proč malé zmenšení bodu laseru přidá tolik kapacity?}{Protože jsou data \pojem{v ploše}. Menší bod dovolí kratší pity a zároveň hustší závity, takže se úspora násobí. Poloviční bod znamená asi čtyřikrát víc dat.
+
+Ověření: průměr bodu závisí na podílu vlnové délky a numerické apertury, λ/NA \zdroj{W67}{}.
+\begin{enumerate}
+  \item DVD: 650 / 0,6 = 1083. BD: 405 / 0,85 = 476.
+  \item Bod je 1083 / 476 = 2,27krát menší, na ploše tedy 2,27² ≈ 5,2krát.
+  \item 4,7 GB × 5,2 ≈ \textbf{24 GB}, skoro přesně skutečných 25 GB \dopl.
+\end{enumerate}}
+
+\otazka{Proč mechanika Blu-ray přečte i DVD, ale mechanika DVD nepřečte Blu-ray?}{Protože \pojem{velký bod nejde zmenšit, kdežto další laser přidat jde}.
+\begin{itemize}
+  \item Bod červeného laseru pokryje na Blu-ray několik pitů a závitů najednou, takže odraz nejde rozlišit. Data jsou navíc jen 0,1 mm pod povrchem \zdroj{P12}{34} a čočka DVD na takovou hloubku není stavěná.
+  \item Mechanika Blu-ray má pro starší disky \pojem{samostatné lasery} a po vložení disku vybere správný \dopl.
+\end{itemize}
+Proč nečte všechno modrým? I hloubka pitů je zvolená podle vlnové délky, aby se odražené světlo samo zeslabilo \zdroj{W652}{}. Pro jiný laser by byla špatně. Zpětná kompatibilita tedy nevzniká sama, výrobce ji musí do nového zařízení přidat.}

@@ -1,0 +1,40 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 16
+\section{Doplňující otázky zkoušejícího}\label{sec:16-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Notebook má heslo do Windows, antivir i firewall a někdo ho ukradne vypnutý. Co ochrání data?}{\pojem{Nic z toho, jen šifrování disku.} Heslo, antivir i firewall fungují, až když běží Windows. Zloděj vyndá disk a přečte ho v jiném počítači. S BitLockerem uvidí jen nesmyslná data \dopl.}
+
+\otazka{Server má RAID 6, dva zdroje a UPS. Je zabezpečený?}{\pojem{Jen proti poruše.} Všechna tři opatření chrání dostupnost, a to před vadným diskem, vadným zdrojem a výpadkem proudu. Chybí ochrana důvěrnosti a integrity: zamčená místnost, oprávnění, firewall, aktualizace. A chybí záloha, protože ransomware zašifruje i pole RAID 6 \dopl.}
+
+\otazka{Co se v každé situaci porušilo a co by pomohlo?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LlL@{}}
+\toprule
+\textbf{situace} & \textbf{porušeno} & \textbf{opatření} \\
+\midrule
+shořel jediný disk v serveru & dostupnost & RAID 1, záloha \\
+z auta zmizel firemní notebook & důvěrnost, dostupnost & šifrování disku, záloha \\
+student si přepsal známku & integrita & oprávnění, druhý faktor \\
+bouřka shodila proud & dostupnost & UPS \\
+heslo napsané na falešné stránce & důvěrnost & druhý faktor, školení \\
+smazaná složka s projektem & dostupnost & záloha, ne RAID \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Postup je vždycky stejný: nejdřív urči porušený cíl, potom k němu hledej opatření \dopl.}
+
+\otazka{Doma máš jeden počítač a chceš jen tři opatření. Která zvolíš?}{\pojem{Zálohu, aktualizace a dobrá hesla s druhým faktorem} \dopl.
+\begin{itemize}
+  \item Záloha řeší poruchu, smazání, ransomware i krádež najednou.
+  \item Aktualizace zavřou známé díry a nic nestojí.
+  \item Druhý faktor ochrání e-mail, přes který jde obnovit hesla ke všemu ostatnímu.
+\end{itemize}
+Antivir a firewall jsou ve Windows zapnuté už v základu. RAID a redundantní zdroj se doma většinou nevyplatí, u notebooku se vyplatí šifrování.}
+
+\otazka{Uživatel se přihlásí správným heslem a systém hlásí Přístup odepřen. Co selhalo?}{Nic neselhalo. \pojem{Autentifikace proběhla, autorizace ne}: systém ví, kdo uživatel je, a právě proto ví, že na soubor nemá oprávnění. Správce musí přidat oprávnění jemu nebo jeho skupině. Měnit heslo nemá smysl \dopl.}
+
+\otazka{Čím se liší pGina s MySQL od domény?}{\pojem{Myšlenka je stejná}: uživatelé jsou na jednom místě a počítače se tam ptají. Rozdíl je v rozsahu \dopl.
+\begin{itemize}
+  \item \pojem{pGina} řeší jen přihlášení. Stačí jí databáze, je zdarma, ale samostatný program se musí nainstalovat na každý počítač.
+  \item \pojem{Active Directory} je součást Windows Server. Přidává jednotné přihlášení ke službám, zásady skupiny (GPO) a správu počítačů.
+\end{itemize}}

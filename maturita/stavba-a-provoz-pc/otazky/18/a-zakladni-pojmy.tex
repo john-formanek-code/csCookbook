@@ -1,0 +1,277 @@
+% Podotázka a: Základní pojmy
+\section{Základní pojmy}\label{sec:18-pojmy}
+
+\otazka{Co je počítačová síť?}{„skupina propojených počítačů, které spolu komunikují a předávají si data“ \zdrojo{VP4}{Úvod}. Přesněji je to \pojem{soustava uzlů vzájemně propojených přenosovými cestami} \zdroj{W21}{10}.
+
+Druhá definice je širší, protože v síti dávno nejsou jen počítače: patří do ní i telefony, tiskárny, kamery, televize a také zařízení, která data předávají dál. Samotné propojení nestačí, cílem je přenos dat.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  kz/.style={draw,rounded corners=1.5pt,minimum height=6mm,inner xsep=5pt},
+  ap/.style={draw=akcent,thick,fill=akcent!10,minimum height=6mm,inner xsep=5pt}]
+  \node[kz] (pc) at (0,1.5) {počítač};
+  \node[kz] (tel) at (0,0.5) {telefon};
+  \node[kz] (tisk) at (0,-0.5) {tiskárna};
+  \node[kz] (srv) at (0,-1.5) {server};
+  \node[ap] (sw) at (4,0) {switch};
+  \node[ap] (r) at (7.2,0) {router};
+  \node[draw,rounded corners=5mm,minimum width=20mm,minimum height=10mm] (inet) at (10.4,0) {Internet};
+  \node[kz] (web) at (13.6,0) {webový server};
+  \draw (pc.east) -- (sw); \draw[dashed] (tel.east) -- (sw); \draw (tisk.east) -- (sw); \draw (srv.east) -- (sw);
+  \draw[thick] (sw) -- (r) (r) -- (inet) (inet) -- (web);
+  \draw[citace,densely dotted,thick] (-1.1,-2.1) rectangle (8.2,2.1);
+  \node[citace,anchor=north east] at (8.1,2.05) {jedna místní síť (LAN)};
+  \node[citace,align=center] at (0,-2.5) {koncová zařízení};
+  \node[citace,align=center] at (5.6,-2.5) {aktivní síťové prvky};
+  \node[citace,align=center,font=\footnotesize\sffamily] at (2.5,1.55) {přenosové\\médium};
+\end{tikzpicture}
+\caption{Základní pojmy v jedné síti: uzly jsou všechny rámečky, čáry jsou přenosová média (čárkovaně Wi-Fi). Router stojí na hranici sítě a jeho adresa je pro počítače výchozí brána. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{K čemu sítě slouží a proč vznikly?}{Ke \pojem{sdílení dat a zařízení} \zdrojo{VP4}{Úvod}. První sítě vznikly kvůli společnému přístupu k datům a využití jiného počítače \zdroj{L42}{}, v kancelářích byla prvním důvodem sdílená tiskárna \zdrojo{VP4}{Úvod}.
+\begin{itemize}
+  \item sdílení souborů, databází, tiskáren a disků;
+  \item komunikace: zprávy, e-mail, hovory, video;
+  \item centrální správa a zálohování počítačů \zdroj{L42}{}.
+\end{itemize}
+Cenou za to je bezpečnost: co je dostupné po síti, na to se dá po síti i zaútočit (viz otázka~25).}
+
+\otazka{Z čeho se síť skládá a co je uzel?}{Síť tvoří \pojem{uzly} a \pojem{přenosová média}, která je spojují \zdrojo{VP4}{Úvod}. Médium je to, čím prochází signál: měděný kabel, optické vlákno nebo vzduch. Ve schématu sítě jsou uzly body a média čáry mezi nimi.
+
+Uzel, anglicky node, má dva významy \zdrojo{VP4}{Úvod}:
+\begin{itemize}
+  \item v širším smyslu počítače i aktivní síťové prvky;
+  \item v užším smyslu jen \pojem{koncová zařízení}, tedy ta, kde komunikace začíná nebo končí.
+\end{itemize}
+Samotné propojení nestačí. Zařízení potřebuje ještě síťový software, hlavně společný protokol, jinak by si s ostatními nerozumělo \dopl.}
+
+\otazka{Jaký je rozdíl mezi pasivním a aktivním síťovým prvkem?}{\pojem{Aktivní data zpracovává, pasivní je jen vede.}
+\begin{itemize}
+  \item Pasivní: „Přenášená data nijak nemění, až na drobné vyjímky nemají napájení.“ Patří sem kabely, konektory, patch panely a rozvaděče \zdroj{P25}{32}.
+  \item Aktivní: „Mají napájení a nějakým způsobem upravují či zpracovávají přenášená data“ \zdroj{P25}{32}. Například hub, switch, router.
+\end{itemize}
+Podrobně v otázce~21.}
+
+\otazka{Co dělá hub, switch a router?}{Liší se tím, \pojem{komu data pošlou dál} \zdroj{P25}{32, 100}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{0.2\linewidth}LL@{}}
+\toprule
+\textbf{prvek} & \textbf{podle čeho} & \textbf{komu} & \textbf{k čemu} \\
+\midrule
+hub (rozbočovač) & podle ničeho & všem portům kromě příchozího & dříve spojení počítačů, dnes se nepoužívá \\
+switch (přepínač) & cílová MAC adresa & jen portu s příjemcem & spojení zařízení v jedné síti \\
+router (směrovač) & cílová IP adresa & do správné sousední sítě & spojení různých sítí \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Hub pracuje na 1.~vrstvě modelu ISO/OSI, switch na 2. a router na 3. Čím vyšší vrstva, tím víc prvek o datech ví.}
+
+\otazka{Co je síťové rozhraní a proč má adresu ono, a ne počítač?}{Místo, kterým se zařízení připojuje k síti, nejčastěji \pojem{síťová karta} (NIC, Network Interface Card) \zdroj{W21}{16--17}.
+
+„adresa se přiděluje konkrétnímu síťovému rozhraní nikoliv počítači!“ \zdroj{P25}{3}. Notebook připojený kabelem i přes Wi-Fi má dvě rozhraní, každé může být v jiné síti, a proto má každé svou adresu. Router z toho přímo žije: v každé síti má jedno rozhraní.}
+
+\otazka{Co je protokol?}{\pojem{Soubor pravidel pro komunikaci} \zdroj{P25}{98}. Určuje tvar zprávy, pořadí kroků a co dělat při chybě. Zařízení od různých výrobců se díky němu domluví, i když mají jiný hardware i operační systém.
+
+Příklady: HTTP pro web, DNS pro překlad jmen, TCP pro spolehlivý přenos, IP pro doručení mezi sítěmi. Protokoly, které patří k sobě, tvoří rodinu, dnes hlavně \pojem{TCP/IP} \zdroj{P25}{54, 80}. Podrobně v otázce~20.}
+
+\otazka{Co je paket a proč se data dělí na části?}{\pojem{Blok dat s hlavičkou, ve které je adresa odesílatele a příjemce} \zdroj{W21}{12}. Dělení má tři výhody:
+\begin{itemize}
+  \item o linku se dělí víc uživatelů, protože se jejich pakety střídají;
+  \item při chybě se opakuje jen poškozený paket, ne celý soubor;
+  \item každý paket může jít jinou cestou, takže síť obejde výpadek.
+\end{itemize}
+Klasická telefonní síť to dělala opačně. Pro hovor vyhradila celou cestu a ta zůstala obsazená, i když zrovna nikdo nemluvil \zdroj{W21}{12--13}. Cenou za pakety je, že část kapacity zaberou hlavičky a že pakety můžou dorazit v jiném pořadí, takže je příjemce musí seřadit.}
+
+\otazka{Jaký je rozdíl mezi rámcem a paketem?}{\pojem{Rámec platí jen v jedné síti, paket cestuje mezi sítěmi.} Rámec je blok 2.~(linkové) vrstvy s MAC adresami \zdroj{P25}{80}, paket je blok 3.~(síťové) vrstvy s IP adresami \zdroj{L8}{11}.
+
+Paket se vkládá do rámce jako dopis do obálky. Na každém routeru se obálka vymění, dopis uvnitř zůstane. Vkládání do sebe se jmenuje \pojem{zapouzdření} \zdroj{L8}{10}.}
+
+\otazka{Co je MTU a proč paket nemůže být libovolně velký?}{\pojem{Maximum Transmission Unit}, největší množství dat, které se vejde do jednoho rámce. V Ethernetu, tedy v běžné kabelové síti, je to \textbf{1500 bajtů} \zdrojo{VP4}{Dělení sítí}. Větší data se musí rozdělit, odborně \pojem{fragmentovat}, a příjemce je zase složí.
+
+Velikost je kompromis \dopl:
+\begin{itemize}
+  \item příliš velký rámec by obsadil linku na dlouho a při chybě by se opakoval velký kus dat;
+  \item příliš malé pakety by linku zaplnily hlavičkami, protože každý paket nese svou bez ohledu na to, kolik dat veze.
+\end{itemize}}
+
+\otazka{Co je server a co klient?}{\pojem{Server službu poskytuje, klient o ni žádá.} „Server je v podstatě počítač. Serverem je ale i nějaký program, který zajišťuje nějakou konkrétní síťovou službu.“ \zdroj{P25}{40} Stejně je to s klientem: webový prohlížeč je klient webového serveru.
+
+Na jednom počítači běžně běží víc služeb. Jindy naopak jednu službu zajišťuje víc počítačů, kvůli výkonu nebo aby výpadek jednoho nevadil. Nejběžnější jsou servery souborové, tiskové, databázové, poštovní, webové a herní \zdroj{P25}{40}.
+
+Komunikaci zahajuje klient, server jen odpovídá \zdroj{W21}{100}. Proto musí server běžet stále a mít známou adresu, zatímco klient se může připojit odkudkoli.}
+
+\otazka{Jaký je rozdíl mezi dedikovaným a nededikovaným serverem?}{\begin{itemize}
+  \item \pojem{Dedikovaný} (vyhrazený) slouží jen k poskytování služeb. Často nemá monitor, klávesnici ani myš.
+  \item \pojem{Nededikovaný} (nevyhrazený) slouží zároveň uživateli jako běžný počítač.
+\end{itemize}
+Při pronájmu znamená vyhrazený server něco jiného: zákazník má pro sebe celý fyzický počítač a nedělí se o něj s cizími virtuálními servery \zdroj{P25}{41}.}
+
+\otazka{Jaké požadavky se kladou na server?}{\pojem{Výkon, spolehlivost a nepřetržitý provoz} \zdroj{P25}{40}:
+\begin{itemize}
+  \item víc jader nebo víc procesorů, dostatek paměti, rychlé úložiště (RAID, SSD);
+  \item rychlá nebo víceportová síťová karta a dobré chlazení;
+  \item paměti ECC, které opravují chyby, RAID 1 a vyšší, zdvojené napájecí zdroje;
+  \item záložní zdroj UPS na desítky minut, pro delší výpadek elektrocentrála.
+\end{itemize}
+UPS je nutná hlavně proto, že server drží mnoho dat ve vyrovnávacích pamětích a při náhlém výpadku by o ně přišel.}
+
+\otazka{Co je síťový operační systém?}{„operační systém, který používá počítačovou síť pro sdílení dat a technických prostředků, což umožňuje spolupráci počítačů v síti. V současnosti prakticky všechny OS.“ \zdroj{P25}{54}
+
+Dřív to samozřejmost nebyla. K serveru \pojem{Novell NetWare} se musel na počítače nejdřív doinstalovat klientský software. Dnes se používají hlavně dvě skupiny \zdroj{P25}{54}:
+\begin{itemize}
+  \item \pojem{Unixové} (Linux, BSD): síťové od začátku, pro servery i stolní počítače.
+  \item \pojem{Windows}: serverové verze a desktopové Home a Professional. Home nejde připojit do domény.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi internetem a Internetem?}{\pojem{S malým i jakékoli propojení sítí, s velkým I jedna konkrétní celosvětová síť} \zdrojo{VP4}{Úvod}.
+
+Slovo je složené: inter-net je \emph{mezi-síť}, podobně jako inter-national je mezi-národní. Není to vnitřní síť, tedy internal net \zdroj{P25}{98}. Internet proto není jedna síť, ale síť sítí: propojené sítě firem, škol a poskytovatelů, které se domluvily na protokolech TCP/IP.
+
+Internet také není totéž co web. Web je jen jedna ze služeb, které po něm běží, podobně jako e-mail nebo přenos souborů \zdroj{W21}{10}.}
+
+\otazka{Jaké adresy se v síti používají a proč nestačí jedna?}{Protože každá \pojem{odpovídá na jinou otázku} \zdroj{P25}{80, 82, 92}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLl@{}}
+\toprule
+\textbf{adresa} & \textbf{co určuje} & \textbf{kde se používá} & \textbf{příklad} \\
+\midrule
+MAC & konkrétní síťovou kartu & jen uvnitř jedné sítě & \texttt{50-E5-33-47-C8-B4} \\
+IP & síť a rozhraní v ní & i mezi sítěmi & \texttt{192.168.218.33} \\
+port & službu nebo aplikaci & uvnitř počítače & \texttt{443} (HTTPS) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Z MAC adresy nejde poznat, jestli je příjemce v naší síti, nebo v jiné \zdroj{P25}{82}. Je v ní výrobce a pořadové číslo karty \zdroj{P25}{81}, ne místo. Proto je potřeba ještě IP adresa. Ta je jako adresa domu a port jako číslo bytu. Podrobně v otázce~22.}
+
+\otazka{Jak počítač pozná, že je příjemce v jiné síti?}{\pojem{Podle masky porovná síťovou část adres.} Jedničkové bity masky určují část NetID, tedy číslo sítě, zbytek je HostID, tedy číslo rozhraní v síti \zdroj{P25}{82}.
+
+Příklad s maskou 255.255.255.0: počítač 192.168.1.33 posílá na 192.168.1.50. První tři čísla jsou stejná, takže jde o stejnou síť a data pošle přímo. U adresy 192.168.2.50 se třetí číslo liší, a proto paket pošle na výchozí bránu.}
+
+\otazka{Co je výchozí brána?}{\pojem{Adresa rozhraní routeru v naší síti}, přes který se dostaneme do dalších sítí \zdroj{P25}{68}. Anglicky default gateway.
+
+Router má nejméně dvě rozhraní: jedno v naší síti, druhé v sousední \zdroj{P25}{38}. Brána proto \pojem{musí patřit do stejné sítě jako počítač} \zdroj{P25}{68}, jinak by se k ní nedostal. Bez brány funguje místní síť, ale ne Internet.
+
+Pozor na stejné slovo: \pojem{gateway} se říkalo i samostatnému zařízení, které propojovalo sítě s různými protokoly \zdroj{P25}{33}. Výchozí brána je obyčejný router.}
+
+\otazka{Co je DNS a proč ho potřebujeme?}{\pojem{Domain Name System}, služba pro překlad doménových jmen na IP adresy \zdroj{P25}{38, 92}. Lidé si pamatují jména, ale pakety se doručují podle adres.
+
+Nastavuje se upřednostňovaný (primární) server a doporučuje se i alternativní (sekundární) pro případ výpadku \zdroj{P25}{68}. Když DNS chybí, web se podle jména neotevře, ale podle IP adresy spojení funguje. Princip DNS je v otázce~15.}
+
+\otazka{Co je DHCP a jak adresu přidělí?}{\pojem{Dynamic Host Configuration Protocol}, automatické nastavení sítě \zdroj{P25}{3}. Zařízení dostane IP adresu, masku, výchozí bránu a adresy DNS serverů \zdrojo{L48}{odd.~DHCP}.
+
+Nový počítač ještě nikoho v síti nezná, a proto se zeptá \pojem{broadcastem}, tedy všech najednou. Server mu nabídne adresu, počítač o ni požádá a server přidělení potvrdí \zdrojo{L48}{odd.~DHCP}.
+
+Adresa je jen půjčená, začátek a konec půjčky ukáže \texttt{ipconfig /all} \zdroj{P25}{17}. Adresy zařízení, která odešla, se tak vrátí do oběhu. Správci odpadne ruční práce a nevznikne konflikt dvou stejných adres.}
+
+\otazka{Kdy nastavit adresu ručně a kdy přes DHCP?}{\pojem{Ručně tam, kde se adresa nesmí měnit}: server, tiskárna, router. Kdyby se tiskárně adresa změnila, počítače by ji přestaly nacházet \dopl.
+
+Běžné počítače a telefony mají DHCP. Podle vyučujícího se ručně nastavuje také, když DHCP server v síti není, když chceme jiné adresy, nebo když má mít jedno rozhraní adres víc \zdroj{P25}{3}.}
+
+\otazka{Počítač má adresu 169.254.x.x. Co to znamená?}{\pojem{Nedostal adresu a přidělil si ji sám.} Funkce se jmenuje APIPA, adresa link-local, maska je 255.255.0.0 \zdroj{P25}{17}. Příčiny podle vyučujícího:
+\begin{itemize}
+  \item DHCP server v síti není, nebo nemá volnou adresu;
+  \item ručně zadaná adresa už v síti existuje a nastal konflikt adres.
+\end{itemize}
+S touto adresou se dá mluvit jen s dalšími počítači, které dopadly stejně, a do Internetu ne. Nejdřív se kontroluje kabel, Wi-Fi a DHCP server.}
+
+\obr[0.42\textwidth]{18/apipa}{Adresa z APIPA a prázdná výchozí brána: DHCP je zapnuté, ale server neodpověděl.}{\zdroj{P25}{18}}
+
+\otazka{Co je unicast, multicast a broadcast?}{Liší se tím, \pojem{kolika příjemcům se posílá} \zdroj{P25}{80}:
+\begin{itemize}
+  \item \pojem{unicast}: jednomu, například webová stránka;
+  \item \pojem{multicast}: skupině, která se přihlásila, například televize po síti;
+  \item \pojem{broadcast}: všem v síti, například hledání DHCP serveru.
+\end{itemize}
+Broadcast se v Ethernetu pozná podle cílové MAC adresy \texttt{FF:FF:FF:FF:FF:FF} \zdroj{P25}{80, 100}. Router ho do další sítě nepustí.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={circle,draw,minimum size=4mm,inner sep=0pt},
+  p/.style={circle,draw=akcent,thick,fill=akcent!30,minimum size=4mm,inner sep=0pt}]
+  \foreach \s/\t/\na/\nb/\nc/\nd in {0/unicast/k/p/k/k, 3.7/multicast/p/k/p/p, 7.4/broadcast/p/p/p/p} {
+    \begin{scope}[xshift=\s cm]
+      \node[circle,draw,fill=black,minimum size=4mm,inner sep=0pt] at (0,0) {};
+      \node[\na] at (2,1.05) {}; \node[\nb] at (2,0.35) {}; \node[\nc] at (2,-0.35) {}; \node[\nd] at (2,-1.05) {};
+      \node at (1,1.6) {\t};
+    \end{scope}
+  }
+  \begin{scope}[-{Stealth[length=2mm]},akcent,thick]
+    \draw (0.25,0.04) -- (1.76,0.31);
+    \draw (3.95,0.1) -- (5.48,0.93); \draw (3.95,-0.04) -- (5.46,-0.31); \draw (3.95,-0.1) -- (5.48,-0.93);
+    \draw (7.65,0.1) -- (9.18,0.93); \draw (7.65,0.04) -- (9.16,0.31); \draw (7.65,-0.04) -- (9.16,-0.31); \draw (7.65,-0.1) -- (9.18,-0.93);
+  \end{scope}
+  \node at (1,-1.75) {jednomu};
+  \node at (4.7,-1.75) {skupině};
+  \node at (8.4,-1.75) {všem};
+\end{tikzpicture}
+\caption{Černý uzel vysílá, modré přijmou. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je kolize a kolizní doména?}{\pojem{Kolize} nastane, když dvě zařízení vysílají současně do společného média: signály se smíchají a data se musí poslat znovu. Příjem nevadí, poslouchat můžou všichni najednou \zdrojo{VP4}{Dělení sítí}. \pojem{Kolizní doména} je část sítě, kde se to může stát \zdroj{W21}{53}.
+\begin{itemize}
+  \item Hub ji \pojem{zvětšuje}, protože signál rozešle všem.
+  \item Switch ji \pojem{rozděluje}: každý port je samostatná kolizní doména \zdroj{L8}{32}.
+\end{itemize}
+Když je ke switchi připojeno koncové zařízení v plném duplexu, kolize z principu nenastávají \zdroj{P25}{100}.}
+
+\otazka{Co je broadcastová doména?}{\pojem{Část sítě, kam dojde broadcast}, tedy vysílání pro všechny \zdroj{W21}{54}.
+\begin{itemize}
+  \item Hub i switch broadcast posílají na všechny porty kromě příchozího, takže ho \pojem{neoddělují}.
+  \item Router ho standardně dál nepustí \zdroj{P25}{100}, takže broadcastové domény \pojem{odděluje}. Rozdělit je umí i VLAN (viz otázka~23).
+\end{itemize}
+Broadcastová doména odpovídá jedné síti. Příliš velká vadí, protože \pojem{každý broadcast musí zpracovat všechna zařízení} v ní. Proto se síť dělí na menší \zdroj{P25}{152}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  kz/.style={draw,minimum width=6mm,minimum height=5mm,inner sep=1pt},
+  ap/.style={draw=akcent,thick,fill=akcent!10,minimum height=6mm,inner xsep=5pt}]
+  \draw[akcent,dashed,thick,rounded corners=5pt] (-0.35,-0.55) rectangle (6.35,3.0);
+  \draw[akcent,dashed,thick,rounded corners=5pt] (7.95,-0.55) rectangle (13.35,3.0);
+  \draw[fill=black!8,draw=none,rounded corners=4pt] (-0.1,-0.35) rectangle (2.5,2.0);
+  \foreach \x in {3.45,4.75} \draw[fill=black!8,draw=none,rounded corners=4pt] (\x-0.4,-0.35) rectangle (\x+0.4,1.15);
+  \foreach \x in {8.8,10.6,12.4} \draw[fill=black!8,draw=none,rounded corners=4pt] (\x-0.4,-0.35) rectangle (\x+0.4,1.15);
+  \node[ap] (h) at (1.2,1.6) {hub};
+  \node[ap] (s1) at (4.1,1.6) {switch};
+  \node[ap] (r) at (7.15,2.35) {router};
+  \node[ap] (s2) at (10.6,1.6) {switch};
+  \foreach \i/\x in {1/0.35,2/1.2,3/2.05} {\node[kz] (p\i) at (\x,0) {PC}; \draw (p\i) -- (h);}
+  \foreach \i/\x in {4/3.45,5/4.75} {\node[kz] (p\i) at (\x,0) {PC}; \draw (p\i) -- (s1);}
+  \foreach \i/\x in {6/8.8,7/10.6,8/12.4} {\node[kz] (p\i) at (\x,0) {PC}; \draw (p\i) -- (s2);}
+  \draw (h) -- (s1); \draw (s1.north) |- (r.west); \draw (s2.north) |- (r.east);
+  \node[akcent] at (2.6,2.65) {broadcastová doména 1};
+  \node[akcent] at (11.6,2.65) {broadcastová doména 2};
+\end{tikzpicture}
+\caption{Šedě kolizní domény počítačů (hub má jednu, switch na každém portu jinou), čárkovaně broadcastové. Samostatné kolizní domény jsou i spoje switchů s routerem. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je přenosová rychlost a proč naměříš vždycky míň?}{\pojem{Počet bitů přenesených za sekundu} \zdroj{L8}{13}. Dnes se udává v megabitech a gigabitech za sekundu. Malé \textbf{b} je bit, velké \textbf{B} je bajt, tedy 8 bitů.
+
+To, co se opravdu přenese, je \pojem{propustnost} \zdrojo{W20}{POS 1}. Je nižší, protože:
+\begin{itemize}
+  \item část kapacity zaberou hlavičky;
+  \item o linku se dělí víc zařízení;
+  \item ztracená data se posílají znovu \zdroj{L34}{10};
+  \item celou cestu brzdí její nejpomalejší místo. Rychlá síťová karta nepomůže, když je pomalé připojení k Internetu.
+\end{itemize}}
+
+\otazka{Co je latence a proč vzniká?}{\pojem{Zpoždění}: doba, za kterou se data dostanou k cíli \zdrojo{W20}{POS 1}. Má tři hlavní příčiny:
+\begin{itemize}
+  \item \pojem{vzdálenost}: i signál letí konečnou rychlostí, nejvíc je to znát u družice \dopl;
+  \item \pojem{zpracování}: každý aktivní prvek po cestě data chvíli zdrží. Hub jen zesílí signál, takže skoro vůbec, switch si čte adresu a router rozhoduje programem, proto trvá nejdéle \zdroj{P25}{32};
+  \item \pojem{čekání}: když je linka vytížená, stojí pakety ve frontě \dopl.
+\end{itemize}
+Latence není totéž co rychlost. Rychlost říká, kolik dat proteče za sekundu, latence, za jak dlouho dorazí první z nich. Dobu tam a zpět měří příkaz \texttt{ping}.}
+
+\otazka{Co je simplex, half duplex a full duplex?}{Udávají \pojem{směr přenosu} \zdroj{W21}{12}\zdroj{L34}{10}:
+\begin{itemize}
+  \item \pojem{simplex}: jen jedním směrem, například rozhlas;
+  \item \pojem{half duplex} (poloduplex): oběma směry, ale střídavě, například vysílačka nebo Ethernet na koaxiálním kabelu;
+  \item \pojem{full duplex} (plný duplex): oběma směry současně, například telefon nebo Ethernet přes switch.
+\end{itemize}
+Plný duplex potřebuje pro každý směr vlastní cestu, třeba zvláštní pár vodičů.}
+
+\otazka{Proč je se switchem možný plný duplex a s hubem ne?}{Protože u hubu je \pojem{médium společné}. Kdyby jeden počítač vysílal a druhý ve stejnou chvíli také, je to kolize. S hubem se proto musí všichni střídat \zdroj{L8}{31}.
+
+Switch vytvoří mezi dvojicí portů dvoubodový spoj, kde není s kým se srazit. Počítač proto může vysílat a zároveň přijímat a takových dvojic může být současně víc \zdroj{P25}{100}. Wi-Fi zůstala poloduplexní, protože vzduch je společný pro všechny \dopl.}

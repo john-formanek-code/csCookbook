@@ -1,0 +1,140 @@
+% Otázka 5, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Od stisku k písmenu}\label{sec:05-dopl1}
+
+\otazka{Proč některá klávesnice pozná nejvýš šest kláves najednou?}{Protože ve zprávě pro počítač \pojem{nemá na víc kláves místo}. Základní formát hlášení USB klávesnice má šest políček pro běžné klávesy a k nim zvlášť Ctrl, Shift, Alt a Win. Při sedmé klávese místo seznamu ohlásí chybový stav \zdroj{W103}{}.
+
+Není to závada matice jako ghosting, omezuje jen dohodnutý formát. Klávesnice, která umí poslat stav všech kláves, limit nemá \zdroj{W44}{}. Potřebuje k tomu ale i matici s diodami, jinak by hlásila klávesy, které nikdo nedrží \dopl.
+
+Při psaní na tom nezáleží. Poznáš to ve hře pro dva hráče u jedné klávesnice.}
+
+\otazka{USB klávesnice sama nic neodešle. Jak se počítač o stisku dozví?}{\pojem{Pravidelně se jí ptá}, přibližně každých 10 ms. Klávesnice v odpovědi pošle právě stisknuté klávesy. Tento režim se jmenuje interrupt (přerušení), i když žádný přerušovací signál nevysílá \zdroj{L23}{34}.
+
+U PS/2 je to naopak: klávesnice pošle kód sama ve chvíli stisku a takt udává její vlastní hodinový signál \zdroj{L23}{17--18}. Za běhu ale PS/2 nepřipojuj. Vodiče vedou přímo k řídicímu obvodu a rozhraní na to není stavěné \zdroj{W44}{}. USB s připojováním za provozu počítá.}
+
+\otazka{Držíš klávesu a písmeno se začne opakovat. Proč to není zákmit?}{Protože tady se znak opakuje \pojem{schválně a pomalu}. Zákmit trvá jen několik milisekund po stisku a řadič ho odfiltruje. Opakování začne až po delší prodlevě a slouží k rychlému mazání nebo posunu kurzoru.
+
+U USB klávesnice ho vytváří počítač. Klávesnice jen hlásí, že je klávesa pořád dole \zdroj{W103}{}. Proto se prodleva i rychlost nastavují v systému, a ne na klávesnici \dopl.}
+
+\otazka{Stará klávesnice píše některé písmeno dvakrát. Co se v ní děje?}{Opotřebený kontakt \pojem{poskakuje déle, než s čím řadič počítá}. Čekání na ustálení skončí předčasně a zbytek zákmitu se zapíše jako druhý stisk.
+
+Pomůže spínač vyčistit nebo vyměnit. Někdy jde prodloužit čekání v nastavení klávesnice, ale něco to stojí. Filtr může pracovat dvěma způsoby \zdroj{W101}{}:
+\begin{itemize}
+  \item \pojem{Nejdřív počká}, až se signál ustálí, a teprve pak stisk ohlásí. Odolá i rušení, ale každý stisk se zpozdí.
+  \item \pojem{Ohlásí stisk hned} a další změny chvíli ignoruje. Nezdržuje, ale náhodné rušení vezme jako stisk.
+\end{itemize}
+Příliš dlouhé čekání by navíc spolklo skutečný dvojí stisk \dopl.}
+
+\otazka{Proč hra najde klávesy W, A, S, D v každém rozložení, ale heslo po přepnutí rozložení neprojde?}{Hra se ptá na \pojem{polohu klávesy}, heslo se skládá ze \pojem{znaků}.
+\begin{itemize}
+  \item Hra může číst přímo scan kód. Čtyři klávesy pro pohyb tak leží vedle sebe i na francouzské klávesnici, která má na místě W a A jiná písmena \zdroj{W102}{}.
+  \item Heslo se porovnává až po překladu na znaky. Stejné stisky s českým a anglickým rozložením dají jiný text, protože je prohozené Y a Z a horní řada píše jednou písmena s háčky, jednou číslice \dopl.
+\end{itemize}
+Když tedy správné heslo neprojde, podívej se na zvolené rozložení a na Caps Lock. Na přihlašovací obrazovce může být jiné, než jaké používáš v systému.}
+
+\section{Myš v praxi}\label{sec:05-dopl2}
+
+\otazka{K čemu je dobré, když se počítač myši ptá 1000× za sekundu?}{Pohyb se na obrazovce projeví \pojem{s menším zpožděním}. USB myš data sama neposílá, čeká na dotaz počítače \zdroj{L23}{34}. Běžně se ptá 125× za sekundu \zdroj{W44}{}, takže pohyb čeká nejvýš 1 / 125 s = 8 ms. Při tisíci dotazech je to 1 ms.
+
+Této hodnotě se říká \pojem{polling rate}. Pletou se s ní dvě jiné:
+\begin{itemize}
+  \item \pojem{DPI} určuje, o kolik se kurzor pohne na stejné dráze;
+  \item \pojem{snímková frekvence čidla} udává, jak často myš fotí podložku. Je mnohem vyšší a počítač si při dotazu vyzvedne součet posunů \dopl.
+\end{itemize}
+V kanceláři rozdíl nepoznáš, v rychlé hře může hrát roli.}
+
+\otazka{Posuneš myš o stejný kus, ale kurzor pokaždé dojede jinam. Proč?}{Systém bere v úvahu i \pojem{rychlost pohybu}. Myš pošle jen posun. Když je mezi dvěma hlášeními větší než nastavená mez, systém ho vynásobí \zdroj{W667}{}.
+
+Pomalým pohybem tak přesně trefíš malé tlačítko a rychlým přejedeš celou obrazovku, aniž bys myš zvedal. Hráčům to vadí, protože se ruka nemůže naučit, že stejná dráha znamená stejné otočení. Proto zrychlení ukazatele vypínají \dopl.}
+
+\otazka{Bezdrátová myš se začne zadrhávat, když vedle přijímače připojíš disk USB 3. Proč?}{Rychlý přenos USB 3 \pojem{ruší rádiové pásmo 2,4~GHz}, ve kterém vysílá i myš \zdroj{W27}{}. Slabý signál myši se v šumu ztratí. Rušení vychází z konektoru i ze samotného disku a stačí, že je připojený, nemusí se nic kopírovat \zdroj{W668}{}.
+
+Myš tedy není vadná. Přijímač dej \pojem{dál od disku a blíž k myši}, třeba prodlužovacím kabelem nebo do portu na druhé straně \dopl. Pomáhá i dobře stíněný disk \zdroj{W668}{}.}
+
+\otazka{Kurzor skáče nebo se trhá. Jak najdeš příčinu?}{Postupuj po cestě signálu, \pojem{od podložky k počítači} \dopl:
+\begin{enumerate}
+  \item \pojem{Podložka}: podlož myš papírem. Když pomůže, čidlo na lesklém nebo průhledném povrchu nenacházelo rozdíly mezi snímky.
+  \item \pojem{Čidlo}: vlas v otvoru je na každém snímku stejný, a myš si proto myslí, že stojí.
+  \item \pojem{Spojení}: vyměň baterii a přibliž přijímač.
+  \item \pojem{Počítač}: zkus jiný port a jiný počítač. Když se tam myš chová dobře, chyba je v systému.
+\end{enumerate}}
+
+\section{Páčky, pera a pohybová čidla}\label{sec:05-dopl3}
+
+\otazka{Postava ve hře jde sama, i když se páčky nedotýkáš. Proč?}{Páčka hlásí výchylku, \pojem{i když stojí uprostřed}. Říká se tomu drift. V běžné páčce je potenciometr: jezdec klouže po odporové dráze a podle napětí se pozná poloha \zdroj{W680}{}. Dráha se časem ošoupe a střed už nedává stejnou hodnotu jako dřív \dopl.
+\begin{itemize}
+  \item Rychlá pomoc je větší \pojem{mrtvá zóna}: program malé výchylky kolem středu ignoruje. Páčka ale pak nereaguje na jemné pohyby.
+  \item Trvalé řešení je bezkontaktní páčka. Polohu magnetu v ní měří Hallova sonda, takže se čidlo neodírá \zdroj{W680}{}.
+\end{itemize}
+Sám od sebe se může rozjet i kurzor u trackpointu. Ten měří sílu tlaku a při delším tlačení si někdy špatně určí, co je klid. Po puštění se za chvíli srovná \zdroj{W669}{}.}
+
+\otazka{Proč se na grafickém tabletu kreslí lépe než myší?}{Tablet zná \pojem{přesné místo hrotu a sílu přítlaku}. Každý bod plochy odpovídá jednomu bodu obrazovky, takže ruka kreslí jako na papíře. Myš pozná jen posun a tlačítko. Program z přítlaku a náklonu pera udělá silnější nebo tmavší čáru \zdroj{W671}{}.
+
+Pero často nemá ani baterii. Vodiče v tabletu vysílají elektromagnetický signál, cívka v peru z něj získá energii a odpoví. Tablet z odpovědi určí polohu, a to i když se pero plochy ještě nedotýká \zdroj{W671}{}.}
+
+\otazka{Jak ovladač pozná, že ho nakláníš nebo s ním máváš?}{Má v sobě \pojem{dvě čidla, která se opravují navzájem} \zdroj{W670}{}:
+\begin{itemize}
+  \item \pojem{Gyroskop} měří rychlost otáčení. Reaguje hned, ale malé chyby se sčítají a poloha po čase ujede.
+  \item \pojem{Akcelerometr} měří zrychlení. V klidu z něj pozná směr zemské tíže, tedy kde je dole. Při mávnutí se ale splete.
+\end{itemize}
+Rychlý pohyb tak hlídá gyroskop a akcelerometr ho průběžně rovná. Kam ovladač míří na obrazovku, z nich ale zjistit nejde. Konzole Wii proto potřebuje lištu u televize. Ta nic neměří, jen svítí infračerveně a kamera v ovladači se podle ní zaměří \dopl. Stejná čidla má i telefon a využívá je třeba k otočení obrazu.}
+
+\section{Dotykové obrazovky}\label{sec:05-dopl4}
+
+\otazka{Proč kapacitní displej s elektrodami jen v rozích nerozliší dva prsty?}{Protože má na výpočet polohy \pojem{jen čtyři hodnoty pro celou plochu}. Čím blíž je prst k rohu, tím víc se tam signál změní, a z poměru se spočítá jeden bod \zdroj{W672}{}\zdroj{L27}{201}. Dva prsty by daly jediný bod někde mezi nimi \dopl.
+
+Displej se sítí vodičů měří každé křížení zvlášť. Dva prsty změní dvě různá místa, takže fungují i gesta \zdroj{L27}{203}. Jednoduchý displej s rohy je ale levnější a na ovládání jedním prstem stačí \zdroj{W672}{}.}
+
+\otazka{Proč displej telefonu zlobí v dešti a proč nemá citlivost pořád tak vysokou, aby fungoval v rukavicích?}{Displej měří \pojem{velmi malou změnu kapacity} a musí poznat, co je prst a co ne.
+\begin{itemize}
+  \item \pojem{Voda} kapacitu také změní. Kapka proto může vypadat jako dotyk \zdroj{W673}{}.
+  \item \pojem{Rukavice} oddálí prst od vodičů a změna je menší \zdroj{W673}{}. Některé telefony mají režim, který zvýší citlivost.
+\end{itemize}
+Trvale vysoká citlivost by ale zesílila i rušení. Displej by reagoval na prst, který se jen přiblížil, nebo na vlhkost \dopl. Vodivé rukavice jsou proto jednodušší řešení: signál prstu nezeslabí.}
+
+\otazka{Jak displej pozná aktivní pero od dlaně, kterou se o něj opíráš?}{Aktivní pero \pojem{vysílá vlastní signál}, dlaň jen mění kapacitu. Dokud displej pero slyší, může velké dotyky ignorovat \dopl.
+
+Elektronika v peru posílá i sílu přítlaku a stisk tlačítka \zdroj{W674}{}. Pasivní pero s vodivou gumou nic z toho neumí. Displej ho bere jako prst, a proto potřebuje i podobně široký hrot \dopl. Na poznámky a kreslení je tedy vhodné aktivní, na obyčejné ťukání stačí pasivní. Aktivní pero ale musí displej podporovat.}
+
+\section{Snímače, kódy a rozpoznání textu}\label{sec:05-dopl5}
+
+\otazka{Proč jsou na fotce z jedoucího vlaku sloupy šikmé?}{Snímač má sice body pro celý obraz, ale běžný CMOS je nečte naráz. Čte je \pojem{řádek po řádku shora dolů} \zdroj{L1}{138}. Než dojde k dolním řádkům, sloup se v záběru posune. Každý řádek ho tak zachytí o kousek dál \zdroj{W675}{}.
+
+Říká se tomu \pojem{rolling shutter}. Vadí i u rychle se točící vrtule nebo když blesk osvětlí jen část řádků. Pomáhá snímač, který celý obraz zachytí v jednom okamžiku \zdroj{W675}{}. Skeneru čtení po řádcích nevadí, protože se papír nehýbe.}
+
+\otazka{Proč v telefonech a fotoaparátech převládl snímač CMOS nad CCD?}{Je \pojem{levnější, má menší spotřebu} a umí přečíst každý pixel samostatně \zdroj{L1}{137}. CCD náboje postupně posouvá přes celý řádek k jedinému výstupu, takže se vždy čte všechno.
+
+U CMOS stačí přečíst jen potřebnou část snímače, například pro ostření nebo náhled. Na stejný čip jde navíc přidat i převodník a další obvody \dopl. Telefon tak vystačí s jedním malým čipem a déle vydrží na baterii.}
+
+\otazka{Proč skener měří 48 bitů na bod, když výsledek uložíš ve 24 bitech?}{Kvůli \pojem{rezervě pro úpravy}. Oko rozdíl nevidí, ale výpočty ano. Skener měří 16 bitů na každou barvu \zdroj{L29}{1}, tedy 65\,536 úrovní místo 256.
+
+Představ si tmavou fotku, která využije jen spodní čtvrtinu rozsahu. V osmi bitech má 64 odstínů. Když ji zesvětlíš na celý rozsah, zůstane jich 64 s mezerami a v plynulém přechodu uvidíš \pojem{pruhy}. V šestnácti bitech jich má přes 16 tisíc, takže přechod zůstane hladký \dopl. Po úpravách pak stačí uložit 24 bitů.}
+
+\otazka{Naskenuješ obrázek z časopisu a objeví se na něm vlnky. Odkud se vzaly?}{Potkaly se \pojem{dvě pravidelné mřížky}: tiskové body v časopise a snímací body skeneru. Kde se kryjí, vychází obraz světlejší, kde se míjejí, tmavší. Vznikne hrubý vzor, který na papíře není. Jmenuje se \pojem{moaré} \zdroj{W676}{}.
+
+U klasické fotografie na fotopapíru vlnky nevzniknou, protože žádné pravidelné body nemá. Pomůže filtr descreen (odstranění rastru), který body trochu rozmaže \zdroj{W676}{}, případně jiné rozlišení nebo pootočení předlohy \dopl.}
+
+\otazka{Jak může skener změřit tvar předmětu?}{Potřebuje zjistit \pojem{vzdálenost mnoha bodů povrchu}. Jde to více způsoby \zdroj{L29}{15--18}:
+\begin{itemize}
+  \item \pojem{Dotykem}: sonda předmět ohmatá. Je to pomalé a může ho poškodit.
+  \item \pojem{Dobou letu}: změří se čas, za který se vrátí laserový impuls.
+  \item \pojem{Triangulací}: laser svítí z jednoho místa, kamera se dívá z jiného. Podle toho, kde tečku vidí, se dopočítá vzdálenost.
+  \item \pojem{Fotogrammetrií}: program najde stejná místa na mnoha fotkách z různých úhlů. Stačí běžný fotoaparát.
+\end{itemize}
+Poslední dva vycházejí ze stejné myšlenky jako vidění dvěma očima: bližší věc se při pohledu odjinud posune víc.}
+
+\otazka{Proč musíš formulář vyplnit hůlkovým písmem do okének?}{Protože tím odpadne \pojem{nejtěžší část rozpoznávání}: zjistit, kde jeden znak končí a druhý začíná. V psacím písmu jsou písmena spojená a každý je píše jinak. V okénku je jeden oddělený znak a program ví, jestli má čekat číslici, nebo písmeno \dopl.
+
+Rozpoznání ručně psaného textu se označuje \pojem{ICR}. Ještě jednodušší je \pojem{OMR}, kde se žádné písmo nečte. Program jen zjišťuje, které políčko je zaškrtnuté, třeba v maturitním testu \zdroj{L29}{10}. Čím víc má formulář políček k zaškrtnutí, tím méně chyb při čtení vznikne.}
+
+\otazka{Proč dnešní OCR čte raději celý řádek než jednotlivá písmena?}{Protože \pojem{sousední písmena napovídají}. Klasický postup nejdřív řádek rozřeže na znaky a pak je porovnává se vzory. Když se písmena dotýkají, rozřízne je špatně a „rn“ přečte jako „m“ \dopl.
+
+Novější programy používají \pojem{neuronovou síť}, která dostane obrázek celého řádku a vrátí text \zdroj{W677}{}. Vzory jí nikdo nezadává, naučila se je z mnoha ukázek. Zvládne proto i písmo, které předtím neviděla. Může se ale splést nenápadně: místo nečitelného slova napíše jiné, které vypadá rozumně \dopl. Čísla a jména proto vždy zkontroluj.}
+
+\otazka{Dvě naskenovaná PDF vypadají stejně, ale hledat jde jen v jednom. Proč?}{Jen v jednom je kromě obrázku i \pojem{textová vrstva}. Vytvořil ji program OCR a přidal ji k obrázku stránky \zdroj{W678}{}. Text vidět není, ale leží na stejných místech jako písmena, takže jde označit, kopírovat i prohledat \dopl.
+
+V druhém souboru je jen fotka papíru. Poznáš to tak, že zkusíš označit jedno slovo myší. Když to nejde, pusť na soubor OCR. Vzhled stránky se nezmění, a proto se tento způsob hodí do archivu: vidíš původní dokument i s razítkem, a přesto v něm jde hledat.}
+
+\otazka{Proč přečteš i částečně zničený QR kód?}{QR kód nese \pojem{údaje navíc, ze kterých se chybějící část dopočítá}. Běžně se používá stupeň, který opraví asi 15~\% kódu, a pro špinavé prostředí se volí vyšší \zdroj{W679}{}. Cenou je větší kód, protože se do něj musí vejít i opravné údaje.
+
+Čárový kód na zboží má jen jednu \pojem{kontrolní číslici} \zdroj{L29}{11}. Ta většinu chyb odhalí, ale neopraví. Pokladna kód odmítne, místo aby načetla jiné zboží. Zachrání ho jen výška čar: stačí jeden neporušený řádek přes celý kód \dopl.}

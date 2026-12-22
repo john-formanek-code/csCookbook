@@ -1,0 +1,60 @@
+% Výpočty a praktické úlohy k otázce 8, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:08-postupy}
+
+\otazka{Procesor bere 125~W, grafická karta 300~W, zbytek asi 60~W. Jaký zdroj zvolíš?}{\textbf{650~W.} Zdroj se vybírá podle součtu a rezervy asi 30~\% \dopl:
+\begin{enumerate}
+  \item součet: 125 + 300 + 60 = 485~W;
+  \item s rezervou: 485 × 1,3 = 630~W;
+  \item nejbližší vyšší vyráběný výkon je 650~W.
+\end{enumerate}
+Rezerva pokryje krátké špičky karty a stárnutí. Zkontroluj i výkon větve 12~V, protože z ní jde 425~W.}
+
+\otazka{UPS má 1000~VA a 600~W. Uživí počítač se 700~W?}{\textbf{Ne.} Rozhoduje skutečný výkon ve wattech, a ten je jen 600~W, i když na krabici svítí číslo 1000 \zdroj{P23}{5--6}. Přetížená UPS při výpadku hned vypne.}
+
+\otazka{UPS má baterii 12~V, 7~Ah a počítač bere 150~W. Jak dlouho asi vydrží?}{Teoreticky \textbf{asi půl hodiny}: energie baterie je 12 × 7 = 84~Wh a 84 / 150 = 0,56~h, tedy 34~minut.
+
+Ve skutečnosti výrazně méně, protože střídač má ztráty a při velkém odběru dá baterie méně energie, než je napsáno \dopl.}
+
+\otazka{Jak vyměníš zdroj v počítači?}{\begin{enumerate}
+  \item Vypni počítač, vytáhni kabel ze zásuvky a stiskni zapínací tlačítko, aby se vybil zbytek energie.
+  \item Vyfoť zapojení a odpoj konektory desky, procesoru, karty a disků.
+  \item Odšroubuj zdroj na zadní straně, vyndej ho a vlož nový.
+  \item Zapoj desku, \pojem{procesor} (nejčastěji zapomenutý konektor), kartu a disky. U modulárního zdroje jen jeho vlastními kabely, cizí mohou mít jiné zapojení.
+  \item Zapni a vyzkoušej zátěžový test \dopl.
+\end{enumerate}}
+
+\otazka{Jak ověříš zdroj ATX bez počítače?}{Zdroj sám nenaběhne, protože \pojem{čeká na pokyn desky} \zdroj{P03}{34}. Ten se napodobí spojením zeleného vodiče PS-ON s černým, tedy se zemí \zdroj{L1}{174}. Předtím se odpojí všechny součástky a jako zátěž se připojí třeba starý ventilátor.
+
+Test ukáže jen, že zdroj žije. Slabost při plné zátěži odhalí až výměna za jiný \dopl.}
+
+\otazka{Počítač nestartuje. Jak postupuješ?}{Zjistíš, \pojem{kam až se start dostal}, a hledáš jen v té části \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=7mm and 14mm,
+  q/.style={draw=akcent, text=akcent, align=center, text width=38mm, minimum height=10mm},
+  a/.style={draw=black!45, align=left, text width=82mm, minimum height=10mm, inner xsep=5pt},
+  s/.style={-{Latex[length=2mm]}, black!70}]
+  \node[q] (q1) {Zapne se vůbec?};
+  \node[q, below=of q1] (q2) {Je na monitoru obraz?};
+  \node[q, below=of q2] (q3) {Vidí Setup systémový disk?};
+  \node[q, below=of q3] (q4) {Naběhne systém?};
+  \node[q, below=of q4] (q5) {Běží stabilně?};
+  \node[a, right=of q1] (a1) {zásuvka, kabel, vypínač na zdroji, 24pin, tlačítko skříně, zkrat, jiný zdroj};
+  \node[a, right=of q2] (a2) {pípání nebo diody, konektor procesoru, paměť po jednom modulu, grafická karta, monitor, minimální sestava};
+  \node[a, right=of q3] (a3) {datový a napájecí kabel, jiný port, vadný disk};
+  \node[a, right=of q4] (a4) {pořadí bootování, režim UEFI nebo CSM, oprava spouštění, nouzový režim, bod obnovení};
+  \node[a, right=of q5] (a5) {teplota, paměť, zdroj, ovladače, S.M.A.R.T.};
+  \foreach \i in {1,...,5} \draw[s] (q\i) -- node[above] {ne} (a\i);
+  \foreach \i/\j in {1/2,2/3,3/4,4/5} \draw[s] (q\i) -- node[right] {ano} (q\j);
+\end{tikzpicture}
+\caption{Postup, když počítač nestartuje. Vlevo otázka, vpravo co zkontrolovat, když je odpověď ne. \textcolor{citace}{Částečně podle \zdroj{W170}{}, jinak \dopl}}
+\end{figure}
+
+\otazka{Jaké nástroje použiješ, když máš počítač zkontrolovat bez otevření skříně?}{\begin{itemize}
+  \item \pojem{HWiNFO}: díly, teploty, napětí a otáčky \zdroj{P14}{23--24};
+  \item \pojem{HD Tune}: zdraví disku a S.M.A.R.T. \zdroj{P14}{27};
+  \item \pojem{MemTest86}: paměť \zdroj{W181}{};
+  \item \pojem{Správce zařízení}: chybějící nebo vadné ovladače \zdroj{W172}{};
+  \item \pojem{zátěžový test} v AIDA64: stabilita a chlazení \zdroj{P14}{7};
+  \item \pojem{3DMark}: zda výkon odpovídá stejným sestavám \zdroj{P14}{33}.
+\end{itemize}}

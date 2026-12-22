@@ -1,0 +1,71 @@
+% Podotázka e: hledání chyb a poruch, jak eliminovat poruchu
+\section{Hledání chyb a poruch PC}\label{sec:08-poruchy}
+
+\otazka{Jaký je obecný postup při hledání závady?}{Od jednoduchého a levného ke složitému \dopl:
+\begin{enumerate}
+  \item \pojem{Popsat příznak}: co se přesně děje a kdy.
+  \item \pojem{Zjistit změnu}: nový díl, ovladač, aktualizace, přestěhování.
+  \item \pojem{Zálohovat data}, pokud to ještě jde.
+  \item \pojem{Zkontrolovat základ}: napájení, kabely, usazení dílů, teplotu.
+  \item \pojem{Rozdělit problém}: hardware, nebo software?
+  \item \pojem{Měnit po jedné věci} a po každé změně vyzkoušet.
+\end{enumerate}
+Kdybys změnil dvě věci najednou, nepoznáš, co závadu způsobilo.}
+
+\otazka{Jak rozlišíš závadu hardwaru od závady softwaru?}{Spustíš počítač \pojem{bez podezřelého softwaru}:
+\begin{itemize}
+  \item chyba je už v \pojem{POST nebo v Setupu}: hardware, systém ještě neběží;
+  \item v \pojem{nouzovém režimu} problém zmizí: přidaný ovladač nebo program;
+  \item při startu z \pojem{jiného média}, třeba živého Linuxu z flash disku, problém trvá: hardware; když zmizí: systém na disku.
+\end{itemize}
+Pozor, vadná paměť a disk se často tváří jako softwarová chyba, proto se testují brzy \dopl.}
+
+\otazka{Co je minimální sestava a metoda náhrady?}{\begin{itemize}
+  \item \pojem{Minimální sestava} je jen to, co je nutné pro start: deska, procesor s chladičem, jeden modul paměti, zdroj a obraz. Když naběhne, závada je v odpojených dílech a vracíš je po jednom. Když ne, je v tom, co zbylo.
+  \item \pojem{Metoda náhrady}: podezřelý díl vyměníš za zaručeně funkční. Funguje to i obráceně, podezřelý díl vložíš do počítače, který je v pořádku.
+\end{itemize}
+Dohromady nejdřív zúží hledání a pak potvrdí viníka \dopl.}
+
+\otazka{Počítač padá nebo se vypíná při hře. Co zkontroluješ?}{\begin{enumerate}
+  \item \pojem{Teplotu} procesoru a grafické karty: prach, ventilátory, teplovodivá pasta.
+  \item \pojem{Zdroj}: slabý zdroj při velkém zatížení způsobí, že počítač přestane pracovat \zdroj{P03}{29}. Častá příčina po výměně grafické karty.
+  \item \pojem{Ovladač} grafické karty: aktualizovat, nebo vrátit starší. Způsobí spíš pád hry nebo modrou obrazovku než okamžité vypnutí.
+  \item \pojem{Paměť}: otestovat a vypnout přetaktování.
+\end{enumerate}
+Teplotu od zdroje odlišíš zátěžovým testem: zatížíš zvlášť procesor a zvlášť grafiku a sleduješ, kdy počítač spadne \dopl.}
+
+\otazka{Počítač se po zapnutí na vteřinu rozběhne a hned zhasne. Co to může být?}{Nejspíš zasáhla \pojem{ochrana zdroje} proti zkratu. Odpojíš vše kromě desky a procesoru, zkontroluješ, zda ve skříni nezůstal šroubek a deska se nedotýká kovu, a zkusíš jiný zdroj.
+
+Další možností je špatně usazený chladič, pak se procesor rychle přehřeje \dopl.}
+
+\otazka{Jak se projevuje přehřívání a co s ním?}{Nejdřív procesor \pojem{sníží frekvenci}, takže se počítač zpomalí. Když to nestačí, sám se vypne, aby se nezničil.
+
+Pomůže vyčistit prach, ověřit, že se točí všechny ventilátory, a vyměnit teplovodivou pastu \dopl. Teploty a otáčky ukáže AIDA64 nebo HWiNFO \zdroj{P14}{6, 24}.}
+
+\otazka{Jak se projevuje vadná operační paměť a jak ji ověříš?}{\pojem{Náhodně}: pokaždé jiná modrá obrazovka, padání různých programů, poškozené soubory. Když je vadná úplně, počítač nenaběhne a zapípá \dopl.
+
+Ověří ji program \pojem{MemTest86} z flash disku. Zapisuje do paměti data a kontroluje, zda přečte totéž. Správně je jen nula chyb. Moduly se testují \pojem{po jednom}, aby se poznal ten vadný \zdroj{W181}{}.}
+
+\otazka{Jak se projevuje umírající disk?}{\begin{itemize}
+  \item systém zamrzá a soubory se otevírají velmi dlouho;
+  \item nejdou přečíst nebo mizí soubory;
+  \item pevný disk cvaká nebo skřípe;
+  \item roste počet vadných sektorů ve S.M.A.R.T.
+\end{itemize}
+První krok je vždy \pojem{záloha}, ne test, protože dlouhý test může slabý disk dorazit \dopl. Teprve potom se použije HD Tune \zdroj{P14}{27} nebo kontrola disku ve Windows.}
+
+\otazka{Co je nouzový režim?}{Spuštění Windows \pojem{jen se základními soubory a ovladači}. Když v něm problém není, způsobuje ho něco přidaného, tedy ovladač nebo program \zdroj{W177}{}. Ten se pak v nouzovém režimu odinstaluje.}
+
+\otazka{Windows po změně nefungují. Co je bod obnovení a co opravné prostředí?}{\begin{itemize}
+  \item \pojem{Bod obnovení} je snímek systémových souborů, registrů a nainstalovaných programů. Návrat k němu zruší špatný ovladač nebo aktualizaci \zdroj{W194}{}. Není to záloha dokumentů.
+  \item \pojem{Opravné prostředí} (Windows RE) se spustí samo, když Windows opakovaně nenaběhnou. Je v něm oprava spouštění, návrat k bodu obnovení a příkazový řádek \zdroj{W192}{}.
+\end{itemize}
+Více viz otázka 12.}
+
+\otazka{Jak poruchám předcházet?}{\begin{itemize}
+  \item \pojem{Napájení}: kvalitní zdroj s rezervou a UPS.
+  \item \pojem{Teplo}: čistit prach, volné větrací otvory, hlídat teploty.
+  \item \pojem{Disky}: sledovat S.M.A.R.T. a pravidelně zálohovat.
+  \item \pojem{Software}: aktualizace, ovladače jen od výrobce.
+  \item \pojem{Zacházení}: odpojit ze sítě a vybít statickou elektřinu dotykem kovové skříně, než sáhneš na díly \dopl.
+\end{itemize}}

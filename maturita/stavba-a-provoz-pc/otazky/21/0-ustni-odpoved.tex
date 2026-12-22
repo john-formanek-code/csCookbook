@@ -1,0 +1,97 @@
+% Ústní odpověď na celou otázku 21. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:21-ustni}
+
+\subsection*{Co jsou síťové prvky}
+
+Síťové prvky jsou všechny součásti, ze kterých se počítačová síť skládá. Dělíme je na aktivní a pasivní.
+
+\pojem{Aktivní prvky} mají napájení a přenášená data nějak upravují nebo zpracovávají, třeba přepínač. \pojem{Pasivní prvky} data nijak nemění a až na výjimky napájení nemají, třeba kabel nebo zásuvka. Tvoří jenom cestu, po které signál jde.
+
+\subsection*{Aktivní prvky}
+
+U aktivního prvku řeknu vždycky vrstvu, na které pracuje, protože ta určuje, podle čeho se rozhoduje. Vrstvy jsou z modelu \pojem{ISO/OSI}, který rozděluje síťovou komunikaci na sedm úrovní.
+
+První, \pojem{fyzická vrstva}, vidí jen signál v kabelu a neví, co znamená. Druhá, \pojem{linková}, pracuje s rámci. Rámec je blok dat, který má v hlavičce \pojem{MAC adresy}, tedy adresy síťových karet. Třetí, \pojem{síťová vrstva}, pracuje s pakety a s IP adresami. Čím vyšší vrstva, tím víc prvek datům rozumí, ale tím déle mu zpracování trvá. Tomu zpoždění se říká \pojem{latence}.
+
+Nejjednodušší je opakovač, \pojem{repeater}. Signál v kabelu slábne a zkresluje se, proto smí mít úsek kroucené dvojlinky nejvýš 100 metrů. Opakovač signál zesílí, vytvaruje a pošle dál, takže se dostanu na větší vzdálenost. Pracuje na fyzické vrstvě, datům vůbec nerozumí a klidně zesílí i poškozený rámec. Zato je velmi rychlý, protože nic nevyhodnocuje.
+
+Rozbočovač, \pojem{hub}, je vlastně opakovač s více porty. Co přijde na jeden port, pošle na všechny ostatní. Počítače tak sdílejí jedno médium, a když začnou vysílat dva najednou, signály se smíchají a vznikne \pojem{kolize}. Část sítě, kde se to může stát, se jmenuje \pojem{kolizní doména}. Čím víc počítačů v ní je, tím častěji musí vysílání opakovat. Všichni navíc slyší cizí data, proto se hub už nepoužívá.
+
+Most, \pojem{bridge}, propojoval dva úseky sítě z koaxiálního kabelu. Pracuje už na linkové vrstvě. Podívá se na cílovou MAC adresu a na druhou stranu rámec pustí, jen když tam patří. Kolizní doménu tím rozdělí na dvě. Býval to malý počítač s programem, takže byl pomalejší.
+
+Přepínač, \pojem{switch}, je dnes nejběžnější aktivní prvek. Propojuje zařízení do jedné sítě. Pracuje také na linkové vrstvě a je to v podstatě most s mnoha porty. Přepíná ale hardwarově, pomocí speciálních obvodů, takže je rychlý.
+
+Kam má rámec poslat, pozná z \pojem{CAM tabulky}. V ní je ke každé MAC adrese zapsaný port. Přepínač si ji plní sám. Když rámec přijde, ze zdrojové adresy si zapíše, kdo je na tomto portu. Potom vyhledá cílovou adresu a rámec pošle jen na ten port, kde příjemce je. Když cílovou adresu nezná, pošle rámec na všechny porty kromě příchozího.
+
+Ukážu to na příkladu. Počítač A je na prvním portu a poprvé posílá rámec počítači B. Přepínač si zapíše, že A je na jedničce, a protože B ještě nezná, rozešle rámec všem. Ostatní ho zahodí, jen B odpoví. Tím se přepínač dozví, kde je B, a odpověď už pošle rovnou na jedničku. Od té chvíle jde provoz jen mezi těmi dvěma porty.
+
+Záznamy po čase maže, typicky po pěti minutách. Kdyby to nedělal a někdo počítač přepojil jinam, posílal by rámce na špatný port.
+
+Na všechny porty jde vždycky také \pojem{broadcast}, což je rámec určený pro všechna zařízení v síti. Přepínač ho pozná podle cílové MAC adresy ze samých F.
+
+Hlavní výhoda přepínače je, že na každém portu je jen jedno zařízení. Kolize tedy nevznikají a zařízení může zároveň vysílat i přijímat, tomu se říká \pojem{full duplex}. Víc dvojic komunikuje současně a ostatní cizí data neslyší.
+
+Přepínače se liší tím, kdy začnou rámec odesílat. \pojem{Cut-through} ho pošle hned, jak přečte cílovou adresu. Má nejmenší latenci, ale šíří i poškozené rámce, protože kontrolní součet je až na konci rámce. \pojem{Fragment free} počká na prvních 64 bajtů, protože do té doby se pozná kolize.
+
+\pojem{Store and forward} nejdřív uloží celý rámec, zkontroluje ho a poškozený zahodí. Latenci má největší, ale spojí i zařízení s různou rychlostí, protože rámec má celý v paměti. Takhle pracují dnešní běžné přepínače.
+
+Přepínače někdy propojím dvěma cestami, aby síť fungovala i po výpadku jednoho kabelu. Tím ale vznikne smyčka. Rámec na linkové vrstvě nemá žádné počítadlo průchodů, takže broadcast ve smyčce obíhá pořád dokola a množí se, až síť úplně zahltí. Říká se tomu \pojem{broadcast storm}.
+
+Řeší to protokol \pojem{STP}, Spanning Tree Protocol. Přepínače se jím domluví, které cesty nebudou používat, aby v síti žádná smyčka nezbyla. Dostanou se pořád ke všem, ale vždycky jen jednou cestou. Kabely zůstanou zapojené jako záloha, a když se některý přeruší, odstavená cesta se po chvíli zapne.
+
+Směrovač, \pojem{router}, propojuje různé sítě, například domácí síť s internetem. Pracuje na síťové vrstvě. Podle cílové IP adresy najde ve \pojem{směrovací tabulce}, kterým rozhraním má paket odejít.
+
+Od přepínače se liší i chováním. Když cestu nezná, paket zahodí, a broadcast dál nepouští. Odděluje tak \pojem{broadcastové domény}, tedy oblasti, kam se broadcast dostane. V podstatě je to počítač s programem, proto má větší latenci než přepínač. \pojem{L3 přepínač} spojuje obojí, uvnitř sítě přepíná a mezi sítěmi hardwarově směruje.
+
+Kdybych to měl shrnout, hub pošle všechno všem, přepínač jen tomu, komu to patří, a směrovač předává data mezi sítěmi.
+
+Brána, \pojem{gateway}, propojovala sítě s různými protokoly, takže musela rozumět i obsahu dat. Pracuje proto až na transportní až aplikační vrstvě. Dnes se používá spíš internetová brána neboli \pojem{proxy server}. Ta připojí síť k internetu a přitom omezuje přístup podle času nebo uživatele a kontroluje obsah, třeba na viry.
+
+K aktivním prvkům patří ještě přístupový bod, \pojem{access point}, který připojuje bezdrátová zařízení do kabelové sítě. \pojem{Modem} převádí data mezi digitálním a analogovým signálem, třeba pro telefonní linku. A \pojem{síťová karta} připojuje k síti samotný počítač. V domácím routeru je takových prvků víc najednou: směrovač, malý přepínač, přístupový bod a někdy i modem.
+
+\subsection*{Pasivní prvky}
+
+Pasivní prvky signál vedou, zakončují a chrání. Patří sem kabely, konektory, zásuvky, patch panely, datové rozvaděče, vyvazovací panely a lišty.
+
+Nejlíp je vysvětlím na cestě od počítače k přepínači. Z počítače vede krátký ohebný \pojem{patch kabel} do \pojem{zásuvky} ve zdi. Od zásuvky pokračuje pevný kabel ve zdi nebo v \pojem{liště}, která ho chrání, a končí na patch panelu.
+
+\pojem{Patch panel} je řada očíslovaných zásuvek, kde jsou zakončené všechny přívody z budovy. Odtud vede zase krátký kabel do přepínače. Výhoda je, že s kabelem ve zdi už nikdo nehýbe, takže se neláme. A když chci některou zásuvku zapojit jinak, jenom přehodím krátký kabel.
+
+Patch panely i přepínače jsou v datovém rozvaděči neboli \pojem{racku}. Je to skříň se standardní šířkou, takže se do ní dají přišroubovat prvky různých výrobců. \pojem{Vyvazovací panely} v ní drží kabely v pořádku, aby se v nich dalo vyznat.
+
+Na konci kabelu je \pojem{konektor}. Kroucená dvojlinka má RJ-45, optika nejčastěji LC nebo SC a starý koaxiální kabel BNC.
+
+\subsection*{Kabely a jejich značení}
+
+Kabely dělíme na metalické, které vedou elektrický signál, a optické, které vedou světlo.
+
+Nejčastější je \pojem{kroucená dvojlinka}. Má čtyři páry měděných vodičů, oranžový, zelený, modrý a hnědý. Vodiče v páru jsou zkroucené schválně. Rušení pak působí na oba skoro stejně, a protože přijímač měří jen rozdíl mezi nimi, rušení se odečte.
+
+Podle stínění je kabel nestíněný, \pojem{UTP}, nebo stíněný, \pojem{STP}. Když je stíněný jen fólií, značí se \pojem{FTP}. Nestíněný je levný, ohebný a do kanceláře stačí. Stíněný se hodí tam, kde je silné rušení, třeba do výrobní haly. Je ale dražší a stínění se musí uzemnit, aby rušení mělo kam odtéct.
+
+\pojem{Kategorie} říká, jakou rychlost kabel na 100 metrů zvládne. Dnes nejběžnější Cat 5e stačí na jeden gigabit, Cat 6A na deset gigabitů. Vyšší kategorie má menší přeslech, tedy rušení mezi páry, proto snese rychlejší signál.
+
+Vodič může být \pojem{drát}, nebo \pojem{lanko}. Drát má menší útlum, tedy méně zeslabuje signál, ale častým ohýbáním se láme, takže patří do zdi. Lanko je z tenkých drátků a je ohebné, proto se používá na patch kabely.
+
+Aby spolu fungovala zařízení různých výrobců, je určené i pořadí barev v konektoru. Existují dvě zapojení, \pojem{T568A} a \pojem{T568B}. Liší se prohozením oranžového a zeleného páru a běžně se používá B.
+
+\pojem{Přímý kabel} má oba konce stejné a připojím jím počítač k přepínači. \pojem{Křížený} má na jednom konci A, na druhém B. Tím spojí vysílač jednoho počítače s přijímačem druhého, takže šly dva počítače propojit přímo, bez přepínače. Dnes už skoro není potřeba, zařízení si signály prohodí sama.
+
+Na plášti si pak můžu přečíst třeba: Belden, UTP, CAT5E, 4PR, AWG24. To je výrobce, nestíněná dvojlinka, kategorie, čtyři páry a tloušťka vodiče. Zkratka \pojem{LSZH} znamená, že izolace při požáru málo kouří a neobsahuje halogeny, například chlor. Proto se dává tam, kde je hodně lidí, třeba do školy.
+
+\pojem{Koaxiální kabel} má uprostřed jeden vodič, kolem něj izolaci, stínění a plášť. Dřív se z něj stavěly počítačové sítě, ale všechny počítače visely na jednom společném kabelu, takže jedno přerušení vyřadilo celý úsek. Vytlačila ho dvojlinka.
+
+\pojem{Optický kabel} přenáší data světlem ve skleněném vlákně. Uprostřed vlákna je jádro, kolem něj plášť, a na jejich rozhraní se světlo odráží zpátky dovnitř. Optice nevadí elektromagnetické rušení a signál v ní slábne pomalu, takže dosáhne mnohem dál než měď. Drahé jsou ale převodníky na obou koncích a vlákna se hůř spojují.
+
+Vlákna jsou dvojí. \pojem{Single-mode} má velmi tenké jádro a prochází jím jeden paprsek, proto se hodí na velké vzdálenosti, třeba mezi městy. \pojem{Multi-mode} má jádro silnější a paprsků v něm jde víc. Každý urazí jinak dlouhou cestu, na konec dorazí v různou chvíli a signál se rozmaže. Proto stačí jen na kratší vzdálenosti, typicky uvnitř budovy.
+
+Když tedy vybírám kabel, dívám se na vzdálenost, rychlost a rušení. Do 100 metrů stačí dvojlinka, při silném rušení stíněná, a na větší vzdálenost dám optiku.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech most, bránu, způsoby přepínání kromě store and forward, koaxiální kabel a příklad potisku.\par
+\textbf{Zdroje k odpovědi.}
+Dělení a aktivní prvky: \zdroj{P25}{32--33}, \zdroj{L8}{31--34}, \zdroj{P15}{43, 57}.
+Přepínač a CAM tabulka: \zdroj{P25}{100}. Způsoby přepínání: \zdroj{P25}{101}. Smyčky a STP: \zdroj{P25}{170}. L3 přepínač: \zdroj{P25}{164}.
+Pasivní prvky: \zdroj{P25}{28, 32}, \zdroj{P15}{50, 56}, \zdrojo{W19}{ot.~21, s.~3--4}.
+Kroucená dvojlinka a značení: \zdroj{P25}{20--22, 28--30}, \zdroj{P15}{51--53}, \zdrojo{VP4}{Dělení sítí}, \zdrojo{VP5}{odd.~1.2.2}.
+Koaxiální kabel a optika: \zdroj{P15}{50--51, 55}, \zdrojo{VP4}{Dělení sítí}, \zdroj{L34}{78--83}.
+Příklady a vysvětlení pojmů jsou doplněné.}

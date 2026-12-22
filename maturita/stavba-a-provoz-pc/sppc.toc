@@ -1,11 +1,419 @@
 \babel@toc {czech}{}\relax 
-\contentsline {chapter}{\numberline {1}Základní deska PC, CPU, RAM, BIOS, Setup}{1}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Základní deska a orientace na ní}{1}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Sběrnice na základní desce}{6}{section.1.2}%
-\contentsline {section}{\numberline {1.3}Zařízení integrovaná na základní desce}{11}{section.1.3}%
-\contentsline {section}{\numberline {1.4}Procesor a patice}{12}{section.1.4}%
-\contentsline {section}{\numberline {1.5}Operační paměť a její sloty}{15}{section.1.5}%
-\contentsline {section}{\numberline {1.6}BIOS vs.\ (U)EFI}{21}{section.1.6}%
-\contentsline {section}{\numberline {1.7}Setup}{23}{section.1.7}%
-\contentsline {chapter}{Zdroje}{26}{chapter*.37}%
+\contentsline {chapter}{\numberline {1}Základní deska PC, CPU, RAM, BIOS, Setup}{2}{chapter.1}%
+\contentsline {section}{Ústní odpověď}{2}{section*.1}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{6}{section*.2}%
+\contentsline {section}{Základní deska a orientace na ní}{6}{section*.3}%
+\contentsline {section}{Sběrnice na základní desce}{11}{section*.10}%
+\contentsline {section}{Zařízení integrovaná na základní desce}{17}{section*.20}%
+\contentsline {section}{Procesor a patice}{19}{section*.23}%
+\contentsline {section}{Operační paměť a její sloty}{23}{section*.27}%
+\contentsline {section}{BIOS vs.\ (U)EFI}{29}{section*.35}%
+\contentsline {section}{Setup}{32}{section*.39}%
+\contentsline {section}{Výpočty a praktické úlohy}{33}{section*.42}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{35}{section*.43}%
+\contentsline {section}{Kde se zdroje rozcházejí}{36}{section*.44}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{37}{section*.45}%
+\contentsline {section}{Linky na základní desce}{37}{section*.46}%
+\contentsline {section}{Proč nestačí zvyšovat frekvenci}{38}{section*.48}%
+\contentsline {section}{Jak procesor stihne za takt víc práce}{39}{section*.49}%
+\contentsline {section}{Proč procesor čeká na paměť}{40}{section*.50}%
+\contentsline {section}{Firmware a důvěryhodný start}{42}{section*.53}%
+\contentsline {chapter}{\numberline {2}Rozhraní a konektory na PC}{44}{chapter.2}%
+\contentsline {section}{Ústní odpověď}{44}{section*.54}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{47}{section*.55}%
+\contentsline {section}{Společné pojmy a zadní panel}{47}{section*.56}%
+\contentsline {section}{Disky}{50}{section*.58}%
+\contentsline {section}{Obraz}{57}{section*.69}%
+\contentsline {section}{LAN}{60}{section*.75}%
+\contentsline {section}{Zvuk}{61}{section*.78}%
+\contentsline {section}{Univerzální rozhraní}{64}{section*.82}%
+\contentsline {section}{Výpočty a praktické úlohy}{71}{section*.93}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{73}{section*.94}%
+\contentsline {section}{Kde se zdroje rozcházejí}{74}{section*.95}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{75}{section*.96}%
+\contentsline {section}{Co se děje, když konektor zasuneš}{75}{section*.97}%
+\contentsline {section}{Disky: konektor pasuje, a přesto to nejede}{76}{section*.99}%
+\contentsline {section}{Obraz: jak se domluví počítač a monitor}{76}{section*.100}%
+\contentsline {section}{Síť a zvuk: co se skrývá v adaptéru a v kabelu}{77}{section*.101}%
+\contentsline {section}{USB a sériová linka zblízka}{78}{section*.103}%
+\contentsline {section}{USB-C a Thunderbolt: stejný konektor, různé schopnosti}{79}{section*.104}%
+\contentsline {chapter}{\numberline {3}Úložná zařízení}{81}{chapter.3}%
+\contentsline {section}{Ústní odpověď}{81}{section*.106}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{84}{section*.107}%
+\contentsline {section}{Pevné disky}{84}{section*.108}%
+\contentsline {section}{RAID}{90}{section*.117}%
+\contentsline {section}{SSD disky}{95}{section*.126}%
+\contentsline {section}{Flash disky a paměťové karty}{99}{section*.132}%
+\contentsline {section}{Optická média CD, DVD, BD}{101}{section*.133}%
+\contentsline {section}{Výpočty a praktické úlohy}{107}{section*.142}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{108}{section*.143}%
+\contentsline {section}{Kde se zdroje rozcházejí}{110}{section*.144}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{111}{section*.145}%
+\contentsline {section}{Pevný disk: hranice hustoty a vadné sektory}{111}{section*.146}%
+\contentsline {section}{RAID v praxi}{111}{section*.147}%
+\contentsline {section}{Co se děje uvnitř SSD}{113}{section*.149}%
+\contentsline {section}{Flash disky a karty v praxi}{115}{section*.150}%
+\contentsline {section}{Optická média: kódování a hustota}{116}{section*.151}%
+\contentsline {chapter}{\numberline {4}Rozšiřující karty PC}{118}{chapter.4}%
+\contentsline {section}{Ústní odpověď}{118}{section*.152}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{121}{section*.153}%
+\contentsline {section}{Grafické karty}{121}{section*.154}%
+\contentsline {section}{Zvukové karty a vzorkování}{133}{section*.167}%
+\contentsline {section}{Síťové karty}{140}{section*.178}%
+\contentsline {section}{Další karty}{142}{section*.182}%
+\contentsline {section}{Výpočty a praktické úlohy}{144}{section*.187}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{146}{section*.188}%
+\contentsline {section}{Kde se zdroje rozcházejí}{147}{section*.189}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{147}{section*.190}%
+\contentsline {section}{Grafická karta jako výpočetní stroj}{147}{section*.191}%
+\contentsline {section}{Jak vzniká obraz v dnešních hrách}{148}{section*.192}%
+\contentsline {section}{Plynulý obraz: karta a monitor musí držet krok}{149}{section*.193}%
+\contentsline {section}{Výběr grafické karty: proč nestačí jedno číslo}{150}{section*.196}%
+\contentsline {section}{Zvuk: zpoždění, rozsah a formáty}{151}{section*.197}%
+\contentsline {section}{Síťové a další karty v provozu}{152}{section*.198}%
+\contentsline {chapter}{\numberline {5}Vstupní zařízení}{153}{chapter.5}%
+\contentsline {section}{Ústní odpověď}{153}{section*.199}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{156}{section*.200}%
+\contentsline {section}{Klávesnice}{156}{section*.201}%
+\contentsline {section}{Myši}{162}{section*.214}%
+\contentsline {section}{Další polohovací zařízení}{165}{section*.219}%
+\contentsline {section}{Dotykové obrazovky}{168}{section*.226}%
+\contentsline {section}{Skenery}{171}{section*.231}%
+\contentsline {section}{Výpočty a praktické úlohy}{180}{section*.244}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{181}{section*.245}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{183}{section*.246}%
+\contentsline {section}{Od stisku k písmenu}{183}{section*.247}%
+\contentsline {section}{Myš v praxi}{184}{section*.248}%
+\contentsline {section}{Páčky, pera a pohybová čidla}{185}{section*.249}%
+\contentsline {section}{Dotykové obrazovky}{185}{section*.250}%
+\contentsline {section}{Snímače, kódy a rozpoznání textu}{186}{section*.251}%
+\contentsline {chapter}{\numberline {6}Výstupní zařízení 1 -- zobrazovací jednotky}{188}{chapter.6}%
+\contentsline {section}{Ústní odpověď}{188}{section*.252}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{191}{section*.253}%
+\contentsline {section}{Zobrazovací jednotky, barvy a parametry}{191}{section*.254}%
+\contentsline {section}{Monitor CRT}{195}{section*.258}%
+\contentsline {section}{LCD}{197}{section*.261}%
+\contentsline {section}{Plazma, OLED a elektronický papír}{202}{section*.268}%
+\contentsline {section}{Dataprojektory}{205}{section*.273}%
+\contentsline {section}{3D zobrazení}{210}{section*.279}%
+\contentsline {section}{Výpočty a praktické úlohy}{211}{section*.282}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{212}{section*.283}%
+\contentsline {section}{Kde se zdroje rozcházejí}{214}{section*.284}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{215}{section*.285}%
+\contentsline {section}{Barvy, jas a ostrost}{215}{section*.286}%
+\contentsline {section}{Obraz v pohybu}{216}{section*.287}%
+\contentsline {section}{LCD, OLED a elektronický papír v praxi}{217}{section*.288}%
+\contentsline {section}{Dataprojektory v praxi}{219}{section*.289}%
+\contentsline {section}{3D zobrazení}{219}{section*.290}%
+\contentsline {chapter}{\numberline {7}Výstupní zařízení 2 -- tiskárny}{221}{chapter.7}%
+\contentsline {section}{Ústní odpověď}{221}{section*.292}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{224}{section*.293}%
+\contentsline {section}{Tiskárny: rozdělení, parametry a připojení}{224}{section*.294}%
+\contentsline {section}{Subtraktivní míchání barev a rastrování}{227}{section*.297}%
+\contentsline {section}{Úderové tiskárny}{230}{section*.303}%
+\contentsline {section}{Bezúderové tiskárny}{233}{section*.309}%
+\contentsline {section}{Plotter}{240}{section*.320}%
+\contentsline {section}{3D tisk}{242}{section*.323}%
+\contentsline {section}{Výpočty a praktické úlohy}{244}{section*.326}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{245}{section*.327}%
+\contentsline {section}{Kde se zdroje rozcházejí}{246}{section*.328}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{247}{section*.329}%
+\contentsline {section}{Barvy mezi monitorem a papírem}{247}{section*.330}%
+\contentsline {section}{Inkoust, toner a papír}{248}{section*.333}%
+\contentsline {section}{Od příkazu Tisk k papíru}{249}{section*.334}%
+\contentsline {section}{Od tvaru k pohybu nástroje}{251}{section*.335}%
+\contentsline {section}{Aby se 3D tisk povedl}{251}{section*.336}%
+\contentsline {chapter}{\numberline {8}Napájení, diagnostika a testování PC}{253}{chapter.8}%
+\contentsline {section}{Ústní odpověď}{253}{section*.338}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{257}{section*.339}%
+\contentsline {section}{PC zdroj, AT vs.\ ATX, konektory a napětí}{257}{section*.340}%
+\contentsline {section}{Záložní zdroje UPS}{261}{section*.348}%
+\contentsline {section}{Počítač po zapnutí, POST, chybová hlášení}{265}{section*.355}%
+\contentsline {section}{Testování PC}{267}{section*.356}%
+\contentsline {section}{Hledání chyb a poruch PC}{272}{section*.365}%
+\contentsline {section}{Driver: instalace a nastavení}{274}{section*.366}%
+\contentsline {section}{Výpočty a praktické úlohy}{275}{section*.368}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{277}{section*.370}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{278}{section*.371}%
+\contentsline {section}{Zdroj: proud, účinnost a napětí}{278}{section*.372}%
+\contentsline {section}{Zemnění a statická elektřina}{279}{section*.374}%
+\contentsline {section}{UPS v praxi}{280}{section*.375}%
+\contentsline {section}{Paměť, výkon a teplo}{281}{section*.377}%
+\contentsline {section}{Ovladače do hloubky}{282}{section*.378}%
+\contentsline {chapter}{\numberline {9}Operační systém}{284}{chapter.9}%
+\contentsline {section}{Ústní odpověď}{284}{section*.379}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{287}{section*.380}%
+\contentsline {section}{Definice operačního systému a její rozbor}{287}{section*.381}%
+\contentsline {section}{Služby operačního systému a jejich vlastnosti}{290}{section*.383}%
+\contentsline {section}{Dělení operačních systémů}{294}{section*.386}%
+\contentsline {section}{Vlastnosti systému podle vlastností procesoru}{297}{section*.388}%
+\contentsline {section}{Historie operačních systémů}{302}{section*.393}%
+\contentsline {section}{Výpočty a praktické úlohy}{304}{section*.395}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{306}{section*.396}%
+\contentsline {section}{Kde se zdroje rozcházejí}{307}{section*.397}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{308}{section*.398}%
+\contentsline {section}{Jak je postavené jádro}{308}{section*.399}%
+\contentsline {section}{Kdo je na řadě a jak programy spolupracují}{308}{section*.401}%
+\contentsline {section}{Systém podle zařízení}{310}{section*.404}%
+\contentsline {section}{Paměť pod povrchem}{311}{section*.405}%
+\contentsline {section}{Procesor a systém}{312}{section*.406}%
+\contentsline {section}{Proč se systémy mění pomalu}{312}{section*.407}%
+\contentsline {chapter}{\numberline {10}Zavedení OS, Více OS na jednom pevném disku}{313}{chapter.10}%
+\contentsline {section}{Ústní odpověď}{313}{section*.408}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{316}{section*.409}%
+\contentsline {section}{Definice zavedení OS, BIOS, Setup}{316}{section*.410}%
+\contentsline {section}{Od zapnutí počítače po zavedení OS}{320}{section*.412}%
+\contentsline {section}{Příprava PC a instalace jednoho OS}{323}{section*.416}%
+\contentsline {section}{Příprava PC a instalace více OS}{329}{section*.422}%
+\contentsline {section}{Výpočty a praxe}{333}{section*.426}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{334}{section*.427}%
+\contentsline {section}{Kde se zdroje rozcházejí}{335}{section*.428}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{336}{section*.429}%
+\contentsline {section}{Zapnutí, vypnutí a restart}{336}{section*.430}%
+\contentsline {section}{Cesta od firmwaru k jádru}{336}{section*.431}%
+\contentsline {section}{Příprava disku a hromadná instalace}{338}{section*.432}%
+\contentsline {section}{Dva systémy vedle sebe}{339}{section*.433}%
+\contentsline {section}{Když systém nenaběhne}{340}{section*.435}%
+\contentsline {chapter}{\numberline {11}Základní práce s OS Windows -- práce na PC}{342}{chapter.11}%
+\contentsline {section}{Ústní odpověď}{342}{section*.436}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{345}{section*.437}%
+\contentsline {section}{Vlastnosti OS, parametry hardwaru a licence}{345}{section*.438}%
+\contentsline {section}{Kontrola instalace, konfigurace a registry}{348}{section*.439}%
+\contentsline {section}{Uživatelé, skupiny a oprávnění}{352}{section*.442}%
+\contentsline {section}{Příkazový řádek a práce se soubory}{356}{section*.446}%
+\contentsline {section}{Skripty: Batch a PowerShell}{360}{section*.448}%
+\contentsline {section}{Praktické úlohy}{364}{section*.453}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{367}{section*.455}%
+\contentsline {section}{Kde se zdroje rozcházejí}{368}{section*.456}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{369}{section*.457}%
+\contentsline {section}{Aktivace a nové verze ve firmě}{369}{section*.458}%
+\contentsline {section}{Systém a registry pod povrchem}{369}{section*.459}%
+\contentsline {section}{Účty a práva v praxi}{371}{section*.460}%
+\contentsline {section}{Soubory a příkazy bez nehod}{371}{section*.461}%
+\contentsline {section}{PowerShell a automatizace}{373}{section*.462}%
+\contentsline {chapter}{\numberline {12}Zálohování struktur na pevném disku}{375}{chapter.12}%
+\contentsline {section}{Ústní odpověď}{375}{section*.463}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{378}{section*.464}%
+\contentsline {section}{Definice zálohování a její rozbor}{378}{section*.465}%
+\contentsline {section}{Struktury na datovém médiu}{381}{section*.467}%
+\contentsline {section}{Druhy zálohování a jejich vlastnosti}{385}{section*.472}%
+\contentsline {section}{Rozbor zálohování na příkladu}{388}{section*.474}%
+\contentsline {section}{Programy pro zálohování}{390}{section*.475}%
+\contentsline {section}{Výpočty a praktické úlohy}{391}{section*.477}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{393}{section*.478}%
+\contentsline {section}{Kde se zdroje rozcházejí}{394}{section*.479}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{394}{section*.480}%
+\contentsline {section}{Kolik práce a času se smí ztratit}{394}{section*.481}%
+\contentsline {section}{Struktury na disku v praxi}{395}{section*.483}%
+\contentsline {section}{Jak ušetřit místo a čas}{396}{section*.484}%
+\contentsline {section}{Od zálohy k jisté obnově}{398}{section*.485}%
+\contentsline {chapter}{\numberline {13}Základní práce s OS Linux -- práce na PC}{400}{chapter.13}%
+\contentsline {section}{Ústní odpověď}{400}{section*.486}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{403}{section*.487}%
+\contentsline {section}{Vlastnosti OS, parametry HW a licence}{403}{section*.488}%
+\contentsline {section}{Instalace Linuxu a příprava souborového systému}{406}{section*.490}%
+\contentsline {section}{Uživatelé, skupiny a oprávnění}{411}{section*.495}%
+\contentsline {section}{Příkazový řádek, soubory a skripty}{416}{section*.498}%
+\contentsline {section}{Výpočty a praktické úlohy}{421}{section*.501}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{425}{section*.502}%
+\contentsline {section}{Kde se zdroje rozcházejí}{426}{section*.503}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{427}{section*.504}%
+\contentsline {section}{Distribuce a licence v souvislostech}{427}{section*.505}%
+\contentsline {section}{Balíčky a aktualizace}{428}{section*.506}%
+\contentsline {section}{Paměť, disk a adresář /proc}{429}{section*.507}%
+\contentsline {section}{Oprávnění do hloubky}{429}{section*.508}%
+\contentsline {section}{Roury a skripty: co se děje uvnitř}{430}{section*.509}%
+\contentsline {section}{Služby, plánování a práce na dálku}{431}{section*.510}%
+\contentsline {chapter}{\numberline {14}Virtualizace a virtuální PC}{434}{chapter.14}%
+\contentsline {section}{Ústní odpověď}{434}{section*.511}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{437}{section*.512}%
+\contentsline {section}{Definice virtualizace a její rozbor}{437}{section*.513}%
+\contentsline {section}{Dělení a vlastnosti}{438}{section*.514}%
+\contentsline {section}{Výhody, nevýhody a použití}{442}{section*.518}%
+\contentsline {section}{Druhy přístupů k VM}{444}{section*.520}%
+\contentsline {section}{Software pro virtualizaci}{447}{section*.523}%
+\contentsline {section}{Praktické úlohy a výpočty}{448}{section*.525}%
+\contentsline {section}{Otázky zkoušejícího napříč tématem}{451}{section*.527}%
+\contentsline {section}{Kde se zdroje rozcházejí}{452}{section*.528}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{453}{section*.529}%
+\contentsline {section}{Co dělá hypervizor uvnitř}{453}{section*.530}%
+\contentsline {section}{Kontejnery a jiné způsoby, jak spustit cizí program}{454}{section*.532}%
+\contentsline {section}{Provoz a bezpečnost virtuálních serverů}{455}{section*.534}%
+\contentsline {section}{Virtuální hardware v praxi}{457}{section*.535}%
+\contentsline {section}{Virtualizace a cloud}{458}{section*.536}%
+\contentsline {chapter}{\numberline {15}Serverové OS a Windows server}{460}{chapter.15}%
+\contentsline {section}{Ústní odpověď}{460}{section*.537}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{463}{section*.538}%
+\contentsline {section}{Definice serverového OS a její rozbor}{463}{section*.539}%
+\contentsline {section}{Dělení serverových OS}{465}{section*.540}%
+\contentsline {section}{Požadavky na hardware a instalace Windows Serveru}{466}{section*.541}%
+\contentsline {section}{DNS, Active Directory, zóny, ověření a GPO}{470}{section*.544}%
+\contentsline {section}{Připojení a odpojení počítače z domény}{476}{section*.548}%
+\contentsline {section}{Praktické úlohy}{479}{section*.551}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{480}{section*.552}%
+\contentsline {section}{Kde se zdroje rozcházejí}{481}{section*.553}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{481}{section*.554}%
+\contentsline {section}{Výběr, licence a správa serveru}{481}{section*.555}%
+\contentsline {section}{DNS v provozu}{482}{section*.556}%
+\contentsline {section}{Active Directory uvnitř}{483}{section*.557}%
+\contentsline {section}{Zásady skupiny v praxi}{485}{section*.559}%
+\contentsline {section}{Uživatelé a počítače v doméně}{486}{section*.560}%
+\contentsline {chapter}{\numberline {16}Bezpečnost v IT -- PC a OS}{488}{chapter.16}%
+\contentsline {section}{Ústní odpověď}{488}{section*.561}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{491}{section*.562}%
+\contentsline {section}{Definice bezpečnosti a její rozbor}{491}{section*.563}%
+\contentsline {section}{Dělení a příklady pro HW bezpečnost}{493}{section*.564}%
+\contentsline {section}{Dělení a příklady pro SW bezpečnost}{496}{section*.567}%
+\contentsline {section}{OS a autentifikace}{500}{section*.568}%
+\contentsline {section}{Výpočty a praktické úlohy}{504}{section*.572}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{505}{section*.574}%
+\contentsline {section}{Kde se zdroje rozcházejí}{507}{section*.575}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{508}{section*.576}%
+\contentsline {section}{Jak o bezpečnosti přemýšlet}{508}{section*.577}%
+\contentsline {section}{Dostupnost, šifrovaný disk a cizí zařízení}{509}{section*.578}%
+\contentsline {section}{Malware a důvěra k programům}{510}{section*.579}%
+\contentsline {section}{Hesla v praxi}{511}{section*.580}%
+\contentsline {section}{Druhý faktor a přihlášení bez hesla}{512}{section*.581}%
+\contentsline {chapter}{\numberline {17}Souborové systémy, oprávnění v různých OS}{514}{chapter.17}%
+\contentsline {section}{Ústní odpověď}{514}{section*.583}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{517}{section*.584}%
+\contentsline {section}{Definice a její rozbor}{517}{section*.585}%
+\contentsline {section}{Druhy a vlastnosti, velikost obsazeného místa}{520}{section*.586}%
+\contentsline {section}{Oprávnění NTFS}{524}{section*.591}%
+\contentsline {section}{Oprávnění EXT3}{528}{section*.595}%
+\contentsline {section}{Žurnálovací souborové systémy}{530}{section*.597}%
+\contentsline {section}{Výpočty a praktické úlohy}{532}{section*.599}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{534}{section*.601}%
+\contentsline {section}{Kde se zdroje rozcházejí}{536}{section*.602}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{536}{section*.603}%
+\contentsline {section}{Jméno, data a místo na disku}{536}{section*.604}%
+\contentsline {section}{Oprávnění NTFS v praxi}{538}{section*.605}%
+\contentsline {section}{Oprávnění v Linuxu nad rámec rwx}{539}{section*.606}%
+\contentsline {section}{Jak data přežijí výpadek a chybu disku}{540}{section*.607}%
+\contentsline {chapter}{\numberline {18}Počítačová síť}{542}{chapter.18}%
+\contentsline {section}{Ústní odpověď}{542}{section*.609}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{545}{section*.610}%
+\contentsline {section}{Základní pojmy}{545}{section*.611}%
+\contentsline {section}{Rozdělení sítí}{551}{section*.616}%
+\contentsline {section}{Výpočty a praktické úlohy}{558}{section*.620}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{561}{section*.624}%
+\contentsline {section}{Kde se zdroje rozcházejí}{562}{section*.625}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{563}{section*.626}%
+\contentsline {section}{Rychlost a zpoždění v praxi}{563}{section*.627}%
+\contentsline {section}{Proč Internet posílá pakety}{564}{section*.628}%
+\contentsline {section}{Rozsah a topologie v praxi}{565}{section*.630}%
+\contentsline {section}{Kde služby běží}{566}{section*.631}%
+\contentsline {chapter}{\numberline {19}Přístupové metody k médiu}{568}{chapter.19}%
+\contentsline {section}{Ústní odpověď}{568}{section*.632}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{571}{section*.633}%
+\contentsline {section}{Základní pojmy a dělení metod}{571}{section*.634}%
+\contentsline {section}{ALOHA}{573}{section*.638}%
+\contentsline {section}{CSMA/CD}{575}{section*.641}%
+\contentsline {section}{Srovnání s Wi-Fi: CSMA/CA}{577}{section*.644}%
+\contentsline {section}{Token -- princip činnosti}{577}{section*.645}%
+\contentsline {section}{Výhody a nevýhody jednotlivých metod}{579}{section*.648}%
+\contentsline {section}{Výpočty a praktické úlohy}{580}{section*.649}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{581}{section*.650}%
+\contentsline {section}{Kde se zdroje rozcházejí}{582}{section*.651}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{583}{section*.652}%
+\contentsline {section}{Jiné způsoby, jak se o médium podělit}{583}{section*.653}%
+\contentsline {section}{Ethernet a CSMA/CD v praxi}{584}{section*.655}%
+\contentsline {section}{Wi-Fi: jak se předchází kolizím}{585}{section*.656}%
+\contentsline {section}{Spolehlivost sítí s tokenem}{586}{section*.659}%
+\contentsline {chapter}{\numberline {20}Referenční model ISO/OSI a síťový model TCP/IP}{588}{chapter.20}%
+\contentsline {section}{Ústní odpověď}{588}{section*.661}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{591}{section*.662}%
+\contentsline {section}{Vrstvy, jejich účel a jednotky}{591}{section*.663}%
+\contentsline {section}{Srovnání modelů ISO/OSI a TCP/IP}{597}{section*.666}%
+\contentsline {section}{Rodina protokolů TCP/IP}{599}{section*.668}%
+\contentsline {section}{Praktické úlohy}{604}{section*.670}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{605}{section*.673}%
+\contentsline {section}{Kde se zdroje rozcházejí}{606}{section*.674}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{607}{section*.675}%
+\contentsline {section}{Vrstvy ve skutečném provozu}{607}{section*.676}%
+\contentsline {section}{Když se paket nevejde}{608}{section*.678}%
+\contentsline {section}{Modely a skutečnost}{609}{section*.679}%
+\contentsline {section}{Jak TCP řídí rychlost a spojení}{610}{section*.681}%
+\contentsline {section}{Web a pošta dnes}{611}{section*.683}%
+\contentsline {chapter}{\numberline {21}Síťové prvky}{613}{chapter.21}%
+\contentsline {section}{Ústní odpověď}{613}{section*.684}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{616}{section*.685}%
+\contentsline {section}{Aktivní prvky -- vrstva, účel, princip}{616}{section*.686}%
+\contentsline {section}{Pasivní prvky -- základní druhy, účel}{623}{section*.691}%
+\contentsline {section}{Kabely a jejich značení}{626}{section*.697}%
+\contentsline {section}{Praktické úlohy}{632}{section*.708}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{634}{section*.710}%
+\contentsline {section}{Kde se zdroje rozcházejí}{635}{section*.711}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{636}{section*.712}%
+\contentsline {section}{Smyčky a záložní spoje mezi přepínači}{636}{section*.713}%
+\contentsline {section}{Kdy přepínač síť brzdí}{637}{section*.715}%
+\contentsline {section}{Napájení po datovém kabelu}{637}{section*.716}%
+\contentsline {section}{Wi-Fi a modem v praxi}{638}{section*.717}%
+\contentsline {section}{Kabely v budově}{640}{section*.718}%
+\contentsline {chapter}{\numberline {22}Adresace v sítích}{642}{chapter.22}%
+\contentsline {section}{Ústní odpověď}{642}{section*.722}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{645}{section*.723}%
+\contentsline {section}{MAC adresy}{645}{section*.724}%
+\contentsline {section}{IP adresy}{648}{section*.727}%
+\contentsline {section}{Porty}{655}{section*.732}%
+\contentsline {section}{URI}{658}{section*.733}%
+\contentsline {section}{Způsob zápisu adres, vrstva, účel}{659}{section*.735}%
+\contentsline {section}{Výpočty a praktické úlohy}{661}{section*.738}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{665}{section*.740}%
+\contentsline {section}{Kde se zdroje rozcházejí}{666}{section*.741}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{667}{section*.742}%
+\contentsline {section}{MAC a ARP v praxi}{667}{section*.743}%
+\contentsline {section}{DHCP a plánování adres}{668}{section*.744}%
+\contentsline {section}{NAT a cesta zvenku dovnitř}{669}{section*.745}%
+\contentsline {section}{IPv6 v praxi}{670}{section*.747}%
+\contentsline {section}{Porty a URI v praxi}{672}{section*.749}%
+\contentsline {chapter}{\numberline {23}VLAN}{674}{chapter.23}%
+\contentsline {section}{Ústní odpověď}{674}{section*.750}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{677}{section*.751}%
+\contentsline {section}{Účel a princip VLAN}{677}{section*.752}%
+\contentsline {section}{Způsoby zařazování do VLAN}{680}{section*.754}%
+\contentsline {section}{Access a trunk porty}{682}{section*.757}%
+\contentsline {section}{Praktické úlohy}{689}{section*.765}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{691}{section*.766}%
+\contentsline {section}{Kde se zdroje rozcházejí}{691}{section*.767}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{692}{section*.768}%
+\contentsline {section}{Co VLAN dokáže a co ne}{692}{section*.769}%
+\contentsline {section}{Telefony, Wi-Fi a servery}{693}{section*.770}%
+\contentsline {section}{Trunk v praxi a útok na něj}{694}{section*.772}%
+\contentsline {section}{Směrování mezi VLAN v praxi}{695}{section*.774}%
+\contentsline {chapter}{\numberline {24}Směrování}{697}{chapter.24}%
+\contentsline {section}{Ústní odpověď}{697}{section*.775}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{700}{section*.776}%
+\contentsline {section}{Princip směrování a směrovací tabulka}{700}{section*.777}%
+\contentsline {section}{Směrované a směrovací protokoly}{705}{section*.781}%
+\contentsline {section}{Statické a dynamické směrování}{706}{section*.782}%
+\contentsline {section}{Rozdělení a charakteristiky směrovacích protokolů}{707}{section*.783}%
+\contentsline {section}{Výpočty a praktické úlohy}{711}{section*.786}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{714}{section*.790}%
+\contentsline {section}{Kde se zdroje rozcházejí}{715}{section*.791}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{716}{section*.792}%
+\contentsline {section}{Jak směrovač vybírá z více cest}{716}{section*.793}%
+\contentsline {section}{Cesta paketu v praxi}{717}{section*.795}%
+\contentsline {section}{Směrovací protokoly mezi sebou}{718}{section*.797}%
+\contentsline {section}{Záloha výchozí brány a linky}{719}{section*.798}%
+\contentsline {section}{Jak protokoly zvládají výpadky a velikost sítě}{720}{section*.800}%
+\contentsline {section}{Co drží pohromadě internet}{722}{section*.802}%
+\contentsline {chapter}{\numberline {25}Bezpečnost v počítačových sítích}{723}{chapter.25}%
+\contentsline {section}{Ústní odpověď}{723}{section*.803}%
+\contentsline {section}{\textbf {Otázky a odpovědi}}{726}{section*.804}%
+\contentsline {section}{Útoky na počítačové sítě a obrana proti nim}{726}{section*.805}%
+\contentsline {section}{Firewall}{732}{section*.810}%
+\contentsline {section}{Proxy server}{735}{section*.812}%
+\contentsline {section}{IDS a IPS systém}{737}{section*.814}%
+\contentsline {section}{Antivir}{739}{section*.816}%
+\contentsline {section}{Praktické úlohy}{740}{section*.817}%
+\contentsline {section}{Doplňující otázky zkoušejícího}{742}{section*.818}%
+\contentsline {section}{Kde se zdroje rozcházejí}{744}{section*.819}%
+\contentsline {section}{\textbf {Doplňující znalosti – nad rámec školních materiálů}}{745}{section*.820}%
+\contentsline {section}{Šifrování, certifikáty a VPN}{745}{section*.821}%
+\contentsline {section}{Útoky, které zneužívají důvěru}{747}{section*.823}%
+\contentsline {section}{Wi-Fi v praxi}{748}{section*.825}%
+\contentsline {section}{Firewall a návrh sítě}{749}{section*.826}%
+\contentsline {section}{Dohled: IDS, záznamy a ochrana počítačů}{750}{section*.827}%
+\contentsline {chapter}{Zdroje}{752}{chapter*.828}%
 \contentsfinish 

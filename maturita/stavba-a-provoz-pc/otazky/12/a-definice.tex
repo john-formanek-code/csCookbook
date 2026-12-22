@@ -1,0 +1,85 @@
+% Podotázka a: Zálohování, definice a rozbor definice
+\section{Definice zálohování a její rozbor}\label{sec:12-definice}
+
+\otazka{Co je zálohování?}{\pojem{Vytváření kopie dat, ze které se data obnoví}, když se originál ztratí nebo poškodí.
+
+Prezentace vyučujících vlastní definici nemají. Ve vypracovaných otázkách z téže školy je: „Proces, při němž vzniká kopie zdrojových dat za účelem ochrany při ztrátě a poškození dat.“ \zdrojo{W19}{ot.~12, s.~1}}
+
+\otazka{Rozeber definici zálohování slovo po slovu.}{Každé slovo něco vyžaduje, a když to chybí, není to záloha:
+\begin{itemize}
+  \item \pojem{proces}: opakuje se pravidelně, protože se data mění. Rok stará kopie vrátí rok stará data.
+  \item \pojem{kopie}: originál zůstává na místě. Přesunutí dat jinam záloha není, kus je pořád jen jeden.
+  \item \pojem{zdrojová data}: předem se určí, co se zálohuje: celý disk, oddíl, nebo jen složky.
+  \item \pojem{ochrana při ztrátě a poškození}: kopie musí přežít to, co zničí originál. Proto leží na jiném médiu a nejlépe na jiném místě.
+\end{itemize}
+Ochranou se myslí \pojem{obnova}. Bez vyzkoušené obnovy se neví, jestli záloha svůj účel splní \dopl.}
+
+\otazka{Před čím záloha chrání?}{Před \pojem{ztrátou a poškozením dat} ze všech běžných příčin:
+\begin{itemize}
+  \item \pojem{porucha disku}: pevný disk má pohyblivé části, a proto je k poruchám náchylnější než ostatní součásti \zdroj{L24}{44};
+  \item \pojem{chyba člověka}: omylem smazaný nebo přepsaný soubor;
+  \item \pojem{škodlivý program}: ransomware soubory zašifruje a chce výkupné \zdroj{L41}{}. Pomůže obnova dat ze zálohy \zdrojo{VP3}{antivir};
+  \item \pojem{krádež nebo pohroma}: blesk, požár, povodeň \zdroj{L24}{93};
+  \item \pojem{chyba softwaru}: nepovedená aktualizace, poškozený souborový systém \dopl.
+\end{itemize}
+Každá příčina klade jiný požadavek. Na poruchu disku stačí druhý disk, na požár je potřeba kopie v jiné budově a na přepsaný soubor starší verze.}
+
+\otazka{Proč zálohou není druhý oddíl téhož disku, kontrolní bod ani bod obnovy?}{Protože leží \pojem{na stejném disku} jako originál. Když disk selže nebo ho někdo ukradne, zmizí spolu s ním.
+\begin{itemize}
+  \item \pojem{Kopie z disku C: na D}: oddíly jsou jen části jednoho zařízení. Pomůže při smazání souboru nebo při přeinstalaci systému \dopl.
+  \item \pojem{Kontrolní bod} (checkpoint) se vytváří ve cvičení u virtuálních počítačů v Hyper-V \zdrojo{P26}{cvičení 12}. Slouží k rychlému návratu před rizikovou změnou. Ukládá jen rozdíly proti původnímu virtuálnímu disku, bez něj je k ničemu \dopl.
+  \item \pojem{Bod obnovy Windows} vrátí nastavení systému a nainstalované programy, osobních souborů se nedotkne \zdroj{W194}{}. Pomůže po vadném ovladači, smazaný dokument nevrátí.
+\end{itemize}}
+
+\otazka{Proč RAID není záloha?}{Protože chrání jen před \pojem{poruchou disku}. RAID je metoda zabezpečení dat při selhání pevného disku \zdroj{P11}{2}, ale „V ŽÁDNÉM PŘÍPADĚ NENAHRAZUJE ZÁLOHOVÁNÍ DAT !!!“ \zdroj{P11}{4}.
+
+Všechny změny se totiž provedou na všech discích hned. Smazaný soubor zmizí z obou polovin zrcadla. RAID nechrání před \zdroj{L24}{93}:
+\begin{itemize}
+  \item omylným smazáním nebo smazáním virem;
+  \item odcizením;
+  \item bleskem, požárem nebo potopou, protože disky jsou v jedné skříni.
+\end{itemize}
+Záloha navíc umí návrat ke starší verzi, RAID zná jen současný stav.
+
+Mít obojí smysl má. Pole s vadným diskem funguje dál a po výměně se údaje dopočítají \zdroj{P11}{16}, takže nikdo nečeká na obnovu. RAID se stará o to, aby server běžel, záloha o to, aby data vůbec existovala.}
+
+\obr[0.2\textwidth]{12/raid1}{RAID 1: na obou discích jsou v každém okamžiku tatáž data, tedy i tytéž chyby.}{\zdroj{P11}{9}}
+
+\otazka{Jaký je rozdíl mezi zálohou a archivem?}{Záloha je \pojem{kopie živých dat}, archiv je \pojem{odložený originál}. Archivace je dlouhodobé uchovávání dat, která už nejsou potřeba pro každodenní využití, obvykle s kompresí \zdrojo{W19}{ot.~12, s.~1}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{záloha} & \textbf{archiv} \\
+\midrule
+účel & obnova po ztrátě & dlouhodobé uložení, dohledání \\
+data & používaná, mění se & uzavřená, nemění se \\
+originál & zůstává v počítači & přesunul se do archivu \\
+doba uložení & dny až měsíce, pak se přepíše & roky \\
+příklad & včerejší stav dokumentů & účetnictví z minulých let \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Archiv je často jediný kus dat, takže se musí také zálohovat \dopl.}
+
+\otazka{Proč synchronizace s cloudem není plnohodnotná záloha?}{Protože přenáší \pojem{i chyby}. Synchronizovaná složka má být na všech zařízeních stejná, takže se smazání nebo zašifrování souboru za chvíli objeví všude.
+
+Částečně to zachraňuje koš a historie verzí, pokud je služba nabízí. Před poruchou disku synchronizace chrání dobře, před chybou člověka špatně \dopl.}
+
+\otazka{Podle čeho se rozhodne, jak často zálohovat?}{Podle toho, jak rychle se data mění a \pojem{co by způsobila jejich ztráta} \zdrojo{W19}{ot.~12, s.~1}. Pomůžou dvě otázky \dopl:
+\begin{itemize}
+  \item \pojem{Kolik práce se smí ztratit?} Při havárii zmizí všechno, co vzniklo od poslední zálohy. Při zálohování jednou denně je to nejvýš jeden den. Když firma snese jen hodinu, musí zálohovat každou hodinu.
+  \item \pojem{Jak dlouho smí obnova trvat?} Doma nevadí dva dny, obchod s nefunkční pokladnou potřebuje obnovu rychle. Podle toho se volí druh zálohy, médium a to, jestli se zálohuje i celý systém.
+\end{itemize}}
+
+\otazka{Jaké vlastnosti má dobrá záloha?}{Zásady ve vypracované otázce \zdrojo{W19}{ot.~12, s.~1--2} doplněné o důvod:
+\begin{itemize}
+  \item \pojem{automatická}: předejde tomu, že člověk zapomene;
+  \item \pojem{oddělená}: leží na fyzicky jiném místě než počítač, kvůli požáru;
+  \item \pojem{zkontrolovaná}: ověří se, že jde přečíst a obnovit;
+  \item \pojem{popsaná}: je jasné, co obsahuje a kdy vznikla;
+  \item \pojem{důvěrná}: chráněná heslem nebo zamčená, protože obsahuje všechna data.
+\end{itemize}}
+
+\otazka{Co zálohovat a co ne?}{\pojem{Zálohují se data, která se nedají znovu získat}: dokumenty, fotky, databáze, nastavení. Mají být protříděná, případně se k nim přidá celý operační systém \zdrojo{W19}{ot.~12, s.~2}.
+
+Systém a programy se dají znovu nainstalovat, jejich záloha hlavně šetří čas. Nemá smysl ukládat to, co si systém vytvoří sám, například dočasné soubory, obsah koše nebo odkládací soubor na disku \dopl.}

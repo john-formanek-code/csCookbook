@@ -1,0 +1,154 @@
+% Podotázka b: Služby OS a jejich vlastnosti
+\section{Služby operačního systému a jejich vlastnosti}\label{sec:09-sluzby}
+
+\otazka{Co se myslí službami operačního systému?}{Slovo má \pojem{dva významy}, u zkoušky je dobré říct oba \zdrojo{VP3}{odd.~2.2}:
+\begin{itemize}
+  \item \pojem{Co systém obstarává}: správa procesů, paměti, souborů, zařízení, sítě a ochrany.
+  \item \pojem{Služba jako program na pozadí}: proces, který se spustí při nějaké události, zavede se do operační paměti a tam pracuje, například tisková fronta.
+\end{itemize}
+Spojuje je to, že pracují bez zásahu uživatele a slouží jemu i ostatním programům.}
+
+\otazka{Co všechno musí operační systém obhospodařovat?}{Osm oblastí \zdrojo{VP3}{odd.~2.2}:
+\begin{itemize}
+  \item správa \pojem{procesorů};
+  \item správa \pojem{procesů};
+  \item správa \pojem{paměti};
+  \item správa \pojem{souborů};
+  \item správa \pojem{vstupně-výstupního systému};
+  \item \pojem{sítě};
+  \item \pojem{systém ochran};
+  \item \pojem{interpret příkazů}.
+\end{itemize}
+Pomůcka: nejdřív to, co program potřebuje k běhu (procesor, paměť), potom data a zařízení, nakonec okolí (síť, ochrana, uživatel).}
+
+\otazka{Co je proces a čím se liší od programu?}{\pojem{Program je soubor na disku, proces je program, který právě běží.} Program je jako recept v kuchařce, proces je samotné vaření.
+
+Jeden program může běžet vícekrát, například dva otevřené příkazové řádky jsou dva procesy. Každý má vlastní paměť a vlastní přidělené zdroje \dopl.}
+
+\otazka{Co patří do správy procesů a procesorů?}{„OS je odpovědný za vytváření a rušení procesů, potlačení a obnovení procesů a za výběr aktuálního procesu.“ \zdrojo{VP3}{odd.~2.2}
+\begin{itemize}
+  \item \pojem{Vytvoření a zrušení}: spuštění a ukončení programu.
+  \item \pojem{Potlačení a obnovení}: proces se zastaví a později pokračuje na stejném místě.
+  \item \pojem{Výběr aktuálního procesu}: rozhodnutí, kdo teď dostane procesor.
+\end{itemize}
+Systém také poskytuje prostředky, kterými procesy mezi sebou komunikují. Do cizí paměti totiž proces nevidí, takže si data předává přes systém, například pomocí schránky \dopl.}
+
+\otazka{V jakých stavech může být proces?}{Ve třech \zdrojo{L35}{Správa procesů}:
+\begin{itemize}
+  \item \pojem{připraven}: má všechno potřebné a čeká jen na procesor;
+  \item \pojem{aktivní} (běžící): právě je na procesoru;
+  \item \pojem{čekající}: čeká na událost, například na data z disku nebo na klávesu.
+\end{itemize}
+Čekající proces procesor nezdržuje. I proto je většina procesů ve Správci úloh na nule procent.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  st/.style={draw=akcent,thick,fill=akcent!10,rounded corners=2pt,minimum width=2.4cm,minimum height=0.75cm},>=Stealth]
+  \node[st] (p) at (0,0) {připraven};
+  \node[st] (a) at (6,0) {aktivní};
+  \node[st] (c) at (3,-1.9) {čekající};
+  \draw[->,thick] ([yshift=4pt]p.east) -- node[above] {plánovač ho vybral} ([yshift=4pt]a.west);
+  \draw[->,thick] ([yshift=-4pt]a.west) -- node[below] {vypršel mu čas} ([yshift=-4pt]p.east);
+  \draw[->,thick] (a.south) |- node[pos=0.25,right] {čeká na disk, klávesu} (c.east);
+  \draw[->,thick] (c.west) -| node[pos=0.75,left] {událost nastala} (p.south);
+  \draw[->] (-2.6,0) node[left] {spuštění} -- (p.west);
+  \draw[->] (a.east) -- (8.6,0) node[right] {ukončení};
+\end{tikzpicture}
+\caption{Stavy procesu. Z čekání se proces vrací vždy do stavu připraven, na procesor ho musí znovu vybrat plánovač. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak systém rozhoduje, který proces dostane procesor?}{Rozhoduje \pojem{plánovač}, část jádra. Základem je střídání dokola: každý proces dostane krátký díl času, a když vyprší, jde na řadu další \zdrojo{L35}{Správa procesů}. K tomu se přidávají \pojem{priority} \zdrojo{VP3}{odd.~2.1}: program, do kterého právě klikáš, má odpovědět hned, výpočet na pozadí může chvíli počkat.
+
+Při výměně systém uloží, kde proces skončil a co měl rozpočítané. Příště proto pokračuje, jako by se nic nestalo. Samotné přepínání ale stojí čas. Kdyby se střídalo příliš často, procesor by hlavně přepínal a málo počítal \dopl.}
+
+\otazka{Co dělá správa paměti?}{Vede přehled, \pojem{která část paměti je obsazená a kým}, a rozhoduje, kdo dostane paměť, když je jí málo \zdrojo{VP3}{odd.~2.2}. Po ukončení programu paměť zase uvolní pro ostatní.
+
+Zároveň ji chrání: proces nesmí číst ani měnit paměť jiného procesu. Jinak by chyba v jednom programu poškodila data druhému \dopl.}
+
+\otazka{Co je swapování?}{\pojem{Odkládání částí operační paměti na disk}, když se do RAM všechno nevejde \zdrojo{VP3}{odd.~2.2}. Odloží se to, co se dlouho nepoužilo, a při potřebě se to načte zpět.
+
+Programy díky tomu nespadnou na nedostatek paměti, ale počítač se zpomalí, protože i SSD je proti RAM mnohonásobně pomalejší. Když paměti chybí hodně, počítač už skoro jen přesouvá data mezi RAM a diskem. Pak pomůže zavřít programy nebo přidat RAM, větší odkládací prostor rychlost nezvýší \dopl.}
+
+\otazka{Co dělá správa souborů?}{\pojem{Vytváří a ruší soubory a adresáře} a dává nástroje pro práci s nimi \zdrojo{VP3}{odd.~2.2}, tedy kopírování, přesun, přejmenování a vyhledání.
+
+Disk sám zná jen očíslované bloky. Že několik z nich tvoří jednu fotku, ví až systém díky \pojem{souborovému systému}, například NTFS nebo ext4 (viz otázka 17).}
+
+\otazka{Co je ovladač a proč ho systém potřebuje?}{\pojem{Program, který překládá obecný požadavek systému na povely konkrétního zařízení.} Díky ovladačům má systém pro programy univerzální rozhraní pro přístup k hardwaru \zdrojo{VP3}{odd.~2.2}.
+
+Systém řekne jen „vytiskni stránku“. Jak to udělá právě tahle tiskárna, ví její ovladač od výrobce. Bez správného ovladače zařízení nefunguje, nebo umí jen základní funkce, třeba grafická karta jen nízké rozlišení \dopl.}
+
+\otazka{Co zajišťuje systém v oblasti sítě?}{\pojem{Přístup do sítě a nástroje pro používání jejích služeb} \zdrojo{VP3}{odd.~2.2}. Systém má v sobě síťové protokoly a ovladač síťové karty, takže se o ně aplikace nestará. Prohlížeč jen požádá o spojení a zbytek zařídí systém \dopl.}
+
+\otazka{Co je systém ochran?}{\pojem{Mechanismus, kterým systém řídí přístup k systémovým a uživatelským zdrojům.} Musí rozlišit oprávněné a neoprávněné použití \zdrojo{VP3}{odd.~2.2}:
+\begin{itemize}
+  \item \pojem{autentifikace}: kdo jsi, například jméno a heslo;
+  \item \pojem{autorizace}: co smíš, například soubor jen číst;
+  \item \pojem{ochrana paměti}: proces se nedostane do cizí paměti \dopl.
+\end{itemize}
+Podrobně v otázce 16.}
+
+\otazka{Co je interpret příkazů?}{\pojem{Program, který čte a provádí příkazy} \zdrojo{VP3}{odd.~2.2}. Říká se mu také shell. V různých systémech má jiné jméno: ve Windows je to příkazový řádek a PowerShell, v Linuxu nejčastěji Bash \dopl.
+
+Shell není jádro. Je to běžný program, který příkaz přečte a požádá jádro, aby ho provedlo.}
+
+\otazka{Co je služba jako program a jaké má vlastnosti?}{Proces \pojem{na pozadí}, který se spustí při určité události, například při startu systému, přihlášení uživatele nebo spuštění aplikace \zdrojo{VP3}{odd.~2.2}. Od běžné aplikace se liší takto \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{služba} & \textbf{běžná aplikace} \\
+\midrule
+okno & nemá & má \\
+spouští ji & systém, správce nebo událost & uživatel \\
+běží bez přihlášení & ano & ne \\
+účet & většinou zvláštní systémový & přihlášený uživatel \\
+po odhlášení & běží dál & ukončí se \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Proto je sdílení souborů dostupné, i když u počítače nikdo není přihlášený. V Linuxu se takovému programu říká \pojem{démon} (daemon).}
+
+\otazka{V jakých stavech může být služba?}{\pojem{Spuštěno, zastaveno a pozastaveno} \zdrojo{P27}{úloha 36}.
+\begin{itemize}
+  \item \pojem{Spuštěno}: služba běží v paměti a pracuje.
+  \item \pojem{Zastaveno}: neběží a nezabírá paměť.
+  \item \pojem{Pozastaveno}: je v paměti, ale nepřijímá novou práci a dá se rychle obnovit. Umí to jen některé služby \dopl.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  st/.style={draw=akcent,thick,fill=akcent!10,rounded corners=2pt,minimum width=2.5cm,minimum height=0.75cm},>=Stealth]
+  \node[st] (z) at (0,0) {zastaveno};
+  \node[st] (s) at (5.2,0) {spuštěno};
+  \node[st] (p) at (10.4,0) {pozastaveno};
+  \draw[->,thick] ([yshift=4pt]z.east) -- node[above] {spustit} ([yshift=4pt]s.west);
+  \draw[->,thick] ([yshift=-4pt]s.west) -- node[below] {zastavit} ([yshift=-4pt]z.east);
+  \draw[->,thick] ([yshift=4pt]s.east) -- node[above] {pozastavit} ([yshift=4pt]p.west);
+  \draw[->,thick] ([yshift=-4pt]p.west) -- node[below] {pokračovat} ([yshift=-4pt]s.east);
+  \draw[->,thick] (p.south) -- ++(0,-0.55) -| node[pos=0.25,below] {zastavit} (z.south);
+\end{tikzpicture}
+\caption{Stavy služby a povely, kterými se mezi nimi přechází. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Je „zakázáno“ stav služby?}{\pojem{Není, je to typ spuštění.} Stav říká, co služba dělá \emph{teď}. Typ spuštění říká, kdy se \emph{smí spustit} \zdroj{W201}{}:
+\begin{itemize}
+  \item \pojem{automaticky}: při startu systému;
+  \item \pojem{ručně}: až ji spustí uživatel nebo program, který ji potřebuje;
+  \item \pojem{zakázáno}: nespustí ji nikdo, dokud se nastavení nezmění.
+\end{itemize}
+Zápisky obojí míchají, když uvádějí službu zastavenou, zakázanou, nebo spuštěnou automaticky \zdrojo{VP3}{odd.~2.2}. V praxi: služba může být zastavená, a přesto nastavená na automatické spuštění. Po restartu poběží znovu.}
+
+\otazka{Jaké druhy služeb rozlišujeme?}{\pojem{Interní (systémové) a externí (aplikace)} \zdrojo{P27}{úloha 37}. Rozhoduje, kdo je dodal:
+\begin{itemize}
+  \item \pojem{Interní} přišly se systémem, například zařazování tisku nebo Windows Update.
+  \item \pojem{Externí} přidala nainstalovaná aplikace: antivirový program \zdrojo{VP3}{odd.~2.2}, webový server a databáze z balíku WampServer nebo přihlašovací aplikace pGina ze školních cvičení \zdrojo{P26}{cvičení 2 až 4}.
+\end{itemize}
+Obojí se spravuje na stejném místě stejnými nástroji.}
+
+\otazka{Proč se nepotřebné služby vypínají a na co si dát pozor?}{Ze dvou důvodů \dopl:
+\begin{itemize}
+  \item \pojem{výkon}: každá spuštěná služba zabírá paměť a prodlužuje start;
+  \item \pojem{bezpečnost}: služba naslouchající v síti je možný vstup pro útočníka. Co neběží, na to se nedá zaútočit.
+\end{itemize}
+Pozor na \pojem{závislosti}: se službou přestane fungovat i to, co ji potřebuje. Bez zařazování tisku například nevytiskneš nic, i když je tiskárna v pořádku. Bezpečnější než zákaz je proto ruční spouštění.}
+

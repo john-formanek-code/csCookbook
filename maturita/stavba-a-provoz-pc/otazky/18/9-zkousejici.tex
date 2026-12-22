@@ -1,0 +1,57 @@
+% Doplňující otázky zkoušejícího k otázce~18
+\section{Doplňující otázky zkoušejícího}\label{sec:18-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Zapneš počítač a otevřeš web. Co se v síti postupně stane?}{\begin{enumerate}
+  \item Počítač broadcastem najde server \pojem{DHCP} a dostane adresu, masku, bránu a DNS.
+  \item Zeptá se serveru \pojem{DNS} na adresu webu.
+  \item Podle \pojem{masky} zjistí, že web je v jiné síti, a paket pošle na \pojem{výchozí bránu}.
+  \item Switch doručí rámec routeru podle MAC adresy.
+  \item Routery předávají \pojem{paket} podle IP adresy až k serveru.
+  \item Server jako protějšek \pojem{klienta} vrátí stránku rozdělenou do paketů a prohlížeč ji složí.
+\end{enumerate}
+Jednotlivé kroky vycházejí ze \zdroj{P25}{3, 38, 82, 100}, pořadí je doplněné \dopl.}
+
+\otazka{Proč hvězda vytlačila sběrnici, i když potřebuje víc kabelu?}{Protože \pojem{porucha jednoho kabelu nezastaví ostatní} a závada se najde za chvíli. Na sběrnici stál celý úsek a hledalo se metr po metru.
+
+Druhý důvod je výkon. Na sběrnici se o rychlost dělili všichni a vysílat mohl jen jeden, se switchem má každý plnou rychlost oběma směry \dopl.}
+
+\otazka{Mám rychlé připojení, a hra se přesto seká. Jak je to možné?}{Hra posílá málo dat, ale potřebuje je včas. Rozhoduje tedy \pojem{latence} a to, jestli nekolísá, ne přenosová rychlost \dopl. Možné příčiny:
+\begin{itemize}
+  \item slabá nebo rušená Wi-Fi, vyzkouší se kabel;
+  \item někdo linku vytížil stahováním a pakety čekají ve frontě;
+  \item server je daleko, s tím se nedá nic dělat.
+\end{itemize}
+Pozná se to příkazem \texttt{ping} nejdřív na bránu, potom na server. Když kolísá už odezva brány, je problém doma.}
+
+\otazka{Počítače se navzájem vidí, ale webové stránky se neotevřou. Kde je chyba?}{Místní síť funguje, takže kabely, switch, adresy a masky jsou v pořádku. Zbývá \pojem{výchozí brána, připojení k Internetu, nebo DNS}. Rozliší to jeden pokus, \texttt{ping} na adresu v Internetu:
+\begin{itemize}
+  \item \pojem{Neprojde}: chybí brána, je špatně vyplněná, nebo router nemá spojení s poskytovatelem. Brána musí patřit do stejné sítě jako počítač \zdroj{P25}{68}.
+  \item \pojem{Projde, ale jméno ne}: chybí DNS. Přesně to ukazuje vyučující: ping na adresu funguje, ping na jméno skončí chybou, dokud se nedoplní server DNS \zdroj{P25}{71--72}.
+\end{itemize}
+Podle toho, jestli to nejde jednomu, nebo všem, se pozná, zda hledat v počítači, nebo v routeru \dopl.}
+
+\otazka{Zařaď školní síť podle všech hledisek.}{\begin{itemize}
+  \item rozsah: \pojem{LAN};
+  \item topologie: fyzicky \pojem{strom}, logicky dvoubodové spoje mezi switchi a počítači;
+  \item vztah počítačů: \pojem{klient-server}, přihlašování do domény;
+  \item médium: kroucená dvojlinka, optika na páteři, Wi-Fi;
+  \item vlastník: škola, spojení do Internetu je \pojem{pronajaté} od poskytovatele.
+\end{itemize}
+Je to obecný příklad \dopl. Skutečné zapojení vlastní školy si před zkouškou ověř.}
+
+\otazka{Co všechno dělá domácí „router“ od poskytovatele?}{Je to \pojem{několik zařízení v jedné krabičce} \dopl:
+\begin{itemize}
+  \item \pojem{router}: propojuje domácí síť s Internetem, je výchozí brána;
+  \item \pojem{switch}: zásuvky pro kabely;
+  \item \pojem{přístupový bod} Wi-Fi;
+  \item \pojem{server DHCP}, často i DNS;
+  \item \pojem{firewall}, který nepustí dovnitř cizí spojení;
+  \item někdy i \pojem{modem}, tedy převod na telefonní, kabelovou nebo optickou linku.
+\end{itemize}
+Domácí síť je proto jednoduchá hvězda s jedním prvkem uprostřed. Když vypadne, nefunguje ani Internet, ani místní síť.}
+
+\otazka{Proč Wi-Fi s přibývajícími zařízeními zpomaluje, a síť se switchem ne?}{Wi-Fi je \pojem{sdílené médium}: na jednom kanálu vysílá v jednu chvíli jen jeden a ostatní čekají \zdrojo{VP5}{odd.~2.1.2}. Rychlost přístupového bodu se tedy rozdělí.
+
+Switch má pro každé zařízení vlastní spoj a přenáší data mezi více dvojicemi současně \zdroj{P25}{100}. Zpomalit se může jen společná část cesty, například linka k serveru nebo do Internetu.}

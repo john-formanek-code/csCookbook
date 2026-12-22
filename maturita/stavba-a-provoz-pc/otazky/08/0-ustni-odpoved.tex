@@ -1,0 +1,112 @@
+% Ústní odpověď na celou otázku 8. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:08-ustni}
+
+\subsection*{Počítačový zdroj}
+
+Všechny součástky v počítači potřebují elektřinu, ale jinou, než je v zásuvce. V zásuvce je \pojem{střídavé napětí} 230 voltů, které s frekvencí 50 hertzů pořád mění směr. Elektronika potřebuje nízké \pojem{stejnosměrné napětí}, které směr nemění. Tuhle přeměnu dělá \pojem{počítačový zdroj}.
+
+Hlavní větve, tedy výstupy zdroje, mají \pojem{3,3 voltu, 5 voltů a 12 voltů}. Z dvanáctivoltové větve se napájí procesor i výkonná grafická karta. Při vyšším napětí totiž na stejný výkon stačí menší proud, takže se kabely méně zahřívají. Součástky si pak napětí ještě sníží, jak potřebují, procesor třeba asi na jeden volt.
+
+Dnešní zdroje jsou \pojem{spínané}. Napětí ze sítě se nejdřív usměrní a vyhladí. Potom ho tranzistory velmi rychle zapínají a vypínají a tyhle pulzy sníží transformátor. Nakonec se napětí znovu usměrní a vyhladí. Dělá se to proto, že při vysoké frekvenci stačí malý a lehký \pojem{transformátor}. Obyčejný, zapojený rovnou do zásuvky, by byl velký a těžký.
+
+U zdroje sleduju hlavně \pojem{výkon} ve wattech. Když je malý, počítač při velké zátěži, třeba ve hře, přestane pracovat. Proto sečtu spotřebu součástek a přidám rezervu. Spotřeba se navíc pořád mění, a zdroj musí držet \pojem{stálé napětí} při každém zatížení. Závisí na tom stabilita celého počítače.
+
+Druhý údaj je \pojem{účinnost}, tedy kolik procent energie ze zásuvky opravdu dostanou součástky. Zbytek je teplo. Poznám ji podle certifikátu \pojem{80 PLUS}, třeba Bronze nebo Gold. Zdroj také může být \pojem{modulární}, to znamená, že kabely, které nepotřebuju, vůbec nepřipojím.
+
+Dobrý zdroj má i \pojem{ochrany}. Při zkratu, přetížení nebo přehřátí se sám vypne, aby nezničil součástky.
+
+\subsection*{AT, ATX a konektory}
+
+Starší zdroj \pojem{AT} má vypínač přímo v silové části. Od zdroje k tlačítku na skříni tedy vede kabel s 230 volty, a když vypínač vypnu, nejde ze zdroje vůbec nic.
+
+U novějšího \pojem{ATX} zůstává síťové napětí uvnitř zdroje a zapíná se elektronicky. I ve vypnutém stavu dodává \pojem{pomocných 5 voltů}, takže malá část desky pořád čeká na stisk tlačítka. Když ho stisknu, deska spojí vodič \pojem{PS-ON} se zemí a zdroj se rozběhne. Proto ho bez desky běžně nezapnu.
+
+Je to bezpečnější, počítač se umí sám vypnout z operačního systému a dá se zapnout klávesnicí nebo na dálku po síti, tomu se říká \pojem{Wake on LAN}. Vypnutý počítač ale zůstává pod napětím, takže před zásahem do skříně vždycky vytáhnu kabel ze zásuvky.
+
+Zdroj také desce hlásí, že jsou napětí v pořádku, a to signálem \pojem{Power Good}. Dokud nepřijde, procesor nezačne pracovat.
+
+Vodiče poznám podle \pojem{barev}. Oranžový má 3,3 voltu, červený 5 voltů, žlutý 12 voltů a černý je zem, tedy společný vodič, kterým se proud vrací.
+
+Deska AT se napájí dvěma konektory po šesti pinech, deska ATX jedním konektorem \pojem{20+4 pin}. Procesor má vlastní konektor se \pojem{čtyřmi nebo osmi piny}, výkonná grafická karta se \pojem{šesti nebo osmi}, v obou je 12 voltů. Disky mají plochý konektor \pojem{SATA}, starší zařízení čtyřpinový \pojem{Molex} a disketová mechanika malý Berg.
+
+\subsection*{Záložní zdroje UPS}
+
+Když vypadne proud, počítač okamžitě zhasne. Přijdu o neuloženou práci a může se poškodit i obsah disku. Proto existuje \pojem{UPS}, Uninterruptible Power Supply, česky nepřerušitelný zdroj napájení. Zapojuje se mezi zásuvku a počítač. Používá se ve zdravotnictví, v telekomunikacích, v zabezpečovací technice a u serverů.
+
+Má tři základní části. První je \pojem{baterie}, většinou olověná. Druhou je měnič, který ze střídavého napětí baterii dobíjí. Třetí je opačný měnič, který ze stejnosměrného napětí baterie vyrábí střídavých 230 voltů pro počítač.
+
+Při výběru porovnávám hlavně výkon a musím dát pozor na jednotky. Na UPS bývá velkým písmem \pojem{zdánlivý výkon} ve voltampérech, ale důležitější je \pojem{skutečný výkon} ve wattech, a ten bývá menší. Porovnávám tedy watty počítače s watty UPS.
+
+Druhý parametr je \pojem{doba zálohování}. Někomu stačí pár minut, aby uložil práci a počítač vypnul, jiný chce ještě půl hodiny pracovat. UPS se dá s počítačem i propojit, třeba přes USB, a ten se pak při delším výpadku vypne sám.
+
+UPS přitom nechrání jen před výpadkem. Podle typu si poradí i s \pojem{podpětím a přepětím}, tedy když je v síti napětí moc nízké nebo moc vysoké, s krátkými napěťovými rázy a s rušením.
+
+Podle principu jsou tři typy. Nejjednodušší je \pojem{off-line}. Běžně pouští do počítače proud přímo ze sítě a na baterii přepne, až když nastane problém. Je levná, ale neumí upravit napětí a přepnutí chvilku trvá. Počítači to obvykle nevadí, protože jeho zdroj má malou zásobu energie v kondenzátoru, součástce, která na chvíli udrží elektrický náboj.
+
+\pojem{Line-interactive} je vylepšená off-line. Přepíná asi dvakrát rychleji a má \pojem{automatickou regulaci napětí}, zkratkou AVR. Když napětí v síti trochu klesne nebo stoupne, srovná ho přepnutím odbočky na transformátoru a baterii vůbec nepotřebuje. Hodí se do kanceláře nebo k menšímu serveru.
+
+Nejlepší je \pojem{on-line} s dvojitou konverzí. Střídavé napětí ze sítě pořád mění na stejnosměrné a z něj hned vyrábí nové, čisté střídavé. Baterie je připojená trvale, takže při výpadku je doba přepnutí \pojem{nulová}. Nevýhodou je vysoká cena a větší opotřebení baterie. Dává se třeba k důležitým serverům.
+
+Na dlouhé výpadky baterie nestačí. Tam se používá \pojem{motorgenerátor}, většinou dieselový, a UPS jen překlene dobu, než se rozběhne.
+
+\subsection*{Zapnutí počítače a POST}
+
+Co se děje po zapnutí? Stisknu tlačítko, deska spustí zdroj a počká na signál Power Good. Procesor pak začne vykonávat \pojem{firmware}, tedy BIOS nebo UEFI uložený v čipu na desce. Ten připraví hardware a spustí \pojem{POST}, Power On Self Test.
+
+POST je diagnostický program, který kontroluje hardware a to, jestli součástky fungují dohromady. Projde procesor, paměť a grafickou kartu, potom třeba klávesnici a disky. Když je všechno v pořádku, firmware najde \pojem{zavaděč}, což je malý program, který spustí operační systém.
+
+Když POST najde chybu a obraz už funguje, vypíše \pojem{textové hlášení}. Třeba že slábne baterie na desce nebo že nenašel žádné zařízení, ze kterého se dá spustit systém.
+
+Když ale obraz ještě není, třeba kvůli vadné paměti nebo grafické kartě, použije zvuk. Tomu se říká \pojem{beep kód}. Jsou to krátká a dlouhá pípnutí a jejich význam se liší podle výrobce. Neučím se ho tedy nazpaměť, ale najdu ho v manuálu k desce a zkontroluju díl, na který ukazuje.
+
+Novější desky mívají i \pojem{diagnostické diody}, které rozsvícením ukážou, jestli je problém v procesoru, paměti, grafice, nebo v zařízení pro start.
+
+\subsection*{Testování počítače}
+
+Běžící počítač můžu testovat programy. \pojem{Diagnostický program} ukazuje, co v počítači je a v jakém je to stavu, třeba teploty nebo opotřebení disku. \pojem{Benchmark} měří výkon a vyjádří ho číslem, takže ho můžu porovnat s jinými počítači. A \pojem{zátěžový test} vytíží součástku naplno a ukáže, jestli je počítač stabilní. Hodí se hlavně po přetaktování, tedy když zvýším frekvenci nad hodnotu od výrobce.
+
+Každý program se hodí na něco jiného. \pojem{CPU-Z} ukáže podrobnosti o procesoru, třeba frekvenci a napětí, \pojem{GPU-Z} totéž o grafické kartě. \pojem{HWiNFO} čte senzory, tedy teploty, napětí a otáčky ventilátorů. \pojem{AIDA64} a SANDRA ukážou celý počítač a mají i vlastní benchmarky.
+
+U procesoru měřím, jak rychle spočítá danou úlohu, na jednom jádře i na všech. U paměti měřím propustnost, tedy kolik dat přenese za sekundu.
+
+Pevný disk testuje \pojem{HD Tune}, SSD třeba program AS SSD. Sleduju \pojem{přenosovou rychlost} u velkých souborů, \pojem{přístupovou dobu}, tedy za jak dlouho disk data najde, a rychlost u malých náhodných bloků, na které záleží při běžné práci. Právě v přístupové době je SSD mnohem lepší, protože na rozdíl od pevného disku nečeká na pohyb hlavy a otočení ploten.
+
+Zdraví disku hlídá funkce \pojem{S.M.A.R.T.}, díky které si disk sám počítá třeba vadné sektory a hodiny provozu a sleduje teplotu. Když vadné sektory přibývají, hned zálohuju data a disk vyměním.
+
+Pro grafickou kartu je nejznámější \pojem{3DMark}. Přehraje scény jako ze hry, každou oboduje a na konci dá celkové skóre. Porovnávat můžu jen výsledky stejného testu.
+
+\subsection*{Hledání a odstranění poruch}
+
+Při hledání závady postupuju \pojem{od jednoduchého ke složitému}. Nejdřív zjistím, co přesně se děje a co se změnilo, než problém začal, třeba nový díl nebo aktualizace. Měním vždycky jen \pojem{jednu věc}, jinak nepoznám, co pomohlo.
+
+Když se počítač vůbec nezapne, zkontroluju zásuvku, kabel, vypínač na zdroji a konektory na desce. Když běží, ale nemá obraz, poslechnu si pípání a zkontroluju paměť a grafickou kartu.
+
+Pak nechám jen \pojem{minimální sestavu}, tedy desku, procesor s chladičem, jeden modul paměti a zdroj. Když naběhne, přidávám díly po jednom. Ten, po kterém se chyba vrátí, je podezřelý a ověřím ho výměnou za díl, který určitě funguje.
+
+Když počítač padá při zátěži, kontroluju \pojem{teplotu} a zdroj. Paměť otestuju programem \pojem{MemTest86}, který do ní zapisuje data a kontroluje, jestli přečte totéž. Jestli je problém spíš v systému než v hardwaru, mi napoví \pojem{nouzový režim}, který spustí Windows jen se základními ovladači. Když v něm problém zmizí, hledám chybu v přidaném ovladači nebo programu.
+
+Podobně postupuju, když Windows spadnou do \pojem{modré obrazovky}, která je v nových Windows~11 černá. Zapíšu si kód chyby, vrátím poslední změnu, odpojím nově přidaný hardware a zkontroluju ovladače.
+
+Poruchám se dá i předcházet. Čistím prach, hlídám teploty a S.M.A.R.T., používám UPS a hlavně \pojem{zálohuju}.
+
+\subsection*{Ovladače}
+
+\pojem{Ovladač}, anglicky driver, je program, který umožňuje operačnímu systému pracovat s konkrétním hardwarem. Funguje jako překladatel. Systém obecně řekne vytiskni stránku a ovladač to převede na příkazy, kterým rozumí právě tahle tiskárna. Systém ani programy tak nemusí znát každé zařízení na světě.
+
+Nové zařízení počítač díky \pojem{Plug and Play} rozpozná sám a Windows se pokusí najít ovladač ve vlastní zásobě nebo přes Windows Update. Když se to nepovede, stáhnu ho \pojem{ze stránek výrobce} podle přesného modelu a verze Windows. Buď spustím instalační program, nebo ve Správci zařízení ukážu složku, kde stažený ovladač je. Po instalaci někdy musím počítač restartovat.
+
+Ve \pojem{Správci zařízení} potom zkontroluju stav. Zařízení s problémem je tam označené a ve vlastnostech si přečtu, co mu chybí, třeba že ovladač není nainstalovaný. Můžu tam ovladač aktualizovat, odinstalovat, nebo když nová verze zlobí, vrátit \pojem{předchozí verzi}.
+
+Nastavení najdu ve vlastnostech zařízení nebo v programu od výrobce. U grafické karty je to třeba rozlišení a obnovovací frekvence, u síťové karty rychlost nebo zapnutí Wake on LAN.
+
+Mnoho ovladačů běží přímo v \pojem{jádře systému}, tedy v části, která má přístup ke všemu, takže chybný ovladač může shodit celý počítač a podvržený by ho mohl celý ovládnout. Proto 64bitové Windows vyžadují \pojem{digitální podpis}. Ten zaručuje, kdo ovladač vydal a že ho nikdo nezměnil.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 až 13 minut. Když čas dochází, vynech 80 PLUS a modulární zdroj, motorgenerátor, diagnostické diody a nastavení ovladače.\par
+\textbf{Zdroje k odpovědi.}
+Zdroj, AT a ATX: \zdroj{P03}{26--41}, \zdroj{P04}{14--15}, \zdroj{L1}{170--175}, \zdrojo{W19}{ot.~8, s.~1, 6}.
+UPS: \zdroj{P23}{2--22}, \zdroj{L1}{176}.
+Zapnutí a POST: \zdroj{P04}{34--35}, \zdrojo{VP}{odd.~01a}, \zdroj{W169}{}, \zdroj{W171}{}.
+Testování: \zdroj{P14}{2--56}, \zdroj{P09}{33}, \zdroj{L1}{102}.
+Poruchy: \zdroj{W177}{}, \zdroj{W179}{}, \zdroj{W181}{}.
+Ovladače: \zdrojo{VP3}{odd.~2.2}, \zdrojo{W19}{ot.~8, s.~10}, \zdroj{W175}{}, \zdroj{W176}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

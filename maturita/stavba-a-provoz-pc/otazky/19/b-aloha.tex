@@ -1,0 +1,82 @@
+% ALOHA: čistá a taktovaná, proč vznikají kolize, zahlcení
+\section{ALOHA}\label{sec:19-aloha}
+
+\otazka{Co je ALOHA a jak pracuje?}{Nejjednodušší kolizní metoda. Stanice s připraveným rámcem \pojem{začne okamžitě vysílat} a neohlíží se na to, jestli už vysílá někdo jiný. Vymyslela se pro rádiovou síť mezi ostrovy, kde všichni sdíleli jeden kanál \zdroj{L34}{65}\zdroj{W493}{}.
+\begin{enumerate}
+  \item Stanice odešle rámec.
+  \item Čeká na \pojem{potvrzení} od příjemce.
+  \item Když potvrzení do časového limitu nepřijde, bere rámec jako poškozený.
+  \item Počká náhodnou dobu a pošle ho znovu \zdrojo{W20}{POS 2}.
+\end{enumerate}
+Základní verzi se říká čistá ALOHA (pure ALOHA).}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \y/\n in {1.6/A,0.8/B,0/C} {\node[left] at (0,\y+0.22) {stanice \n}; \draw[citace!60] (0,\y) -- (11.6,\y);}
+  \foreach \x/\y in {0.4/1.6,1.3/0.8,8.9/1.6,6.9/0.8} \draw[fill=akcent!12] (\x,\y) rectangle (\x+1.5,\y+0.45);
+  \foreach \x/\y in {4.6/0} \draw[fill=akcent!12] (\x,\y) rectangle (\x+1.5,\y+0.45);
+  \fill[akcent!55] (1.3,1.6) rectangle (1.9,2.05); \fill[akcent!55] (1.3,0.8) rectangle (1.9,1.25);
+  \draw (0.4,1.6) rectangle (1.9,2.05); \draw (1.3,0.8) rectangle (2.8,1.25);
+  \node at (5.35,0.22) {v pořádku};
+  \node at (7.65,1.02) {B znovu}; \node at (9.65,1.82) {A znovu};
+  \draw[-{Latex[length=1.6mm]}] (2.4,2.45) node[right] {kolize, oba rámce jsou zničené} -- (1.75,2.1);
+  \draw[-{Latex[length=2mm]}] (0,-0.35) -- (11.7,-0.35) node[below left] {čas};
+\end{tikzpicture}
+\caption{Čistá ALOHA. A a B se potkaly, každá počkala jinou náhodnou dobu a opakování už prošlo. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak stanice v síti ALOHA pozná, že nastala kolize?}{Nepřímo, podle toho, že \pojem{nepřišlo potvrzení} \zdroj{L34}{65}. Samotnou kolizi nezjišťuje.
+
+Z toho plynou dvě nevýhody:
+\begin{itemize}
+  \item o kolizi se dozví až po uplynutí limitu, do té doby jen čeká;
+  \item kolize může zničit i samotné potvrzení. Pak se zbytečně opakuje rámec, který už došel v pořádku \zdroj{L34}{65}.
+\end{itemize}}
+
+\otazka{Proč stanice po kolizi čeká náhodně dlouho, a ne vždy stejně?}{Protože při stejném čekání by se \pojem{obě srazily znovu}, a to pořád dokola. Náhoda je rozdělí v čase: jedna začne dřív a druhá až po ní \dopl.
+
+Domluvit se na pořadí nemůžou. Stanice o sobě navzájem nevědí, a tak jim zbývá spolehnout se na náhodu. Stejně to řeší i CSMA/CD \zdrojo{W19}{ot.~19, s.~3}.}
+
+\otazka{Proč u čisté ALOHY vzniká tolik kolizí?}{Protože nikdo neposlouchá a rámec zničí \pojem{i částečné překrytí} \zdroj{L34}{63}. Nebezpečí hrozí ze dvou stran \zdroj{W493}{}:
+\begin{itemize}
+  \item kdo začal těsně \pojem{přede mnou}, ještě vysílá, když začínám;
+  \item kdo začne \pojem{po mně}, skočí mi do zbytku rámce.
+\end{itemize}
+Aby můj rámec prošel, nesmí nikdo jiný začít po dobu, za kterou by se odvysílaly \pojem{dva rámce}: jeden před mým začátkem a jeden během mého vysílání.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \node[anchor=west] at (-0.2,2.55) {čistá ALOHA};
+  \foreach \x in {0,2.2,4.4} \draw[dashed,citace] (\x,2.1) -- (\x,-0.1);
+  \draw[fill=akcent!12] (2.2,0.7) rectangle (4.4,1.15) node[midway] {můj rámec};
+  \draw[fill=white] (0.7,1.4) rectangle (2.9,1.85) node[midway] {začal dřív};
+  \draw[fill=white] (3.6,1.4) rectangle (5.8,1.85) node[midway] {začal později};
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (0,0.3) -- (2.2,0.3) node[midway,below] {1 rámec};
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (2.2,0.3) -- (4.4,0.3) node[midway,below] {1 rámec};
+  \node at (2.2,-0.45) {nebezpečný úsek: dva rámce};
+  \begin{scope}[xshift=7.6cm]
+  \node[anchor=west] at (-0.2,2.55) {taktovaná ALOHA};
+  \draw[fill=akcent!12] (2.2,0.7) rectangle (4.4,1.15) node[midway] {můj rámec};
+  \draw (0,1.4) rectangle (2.2,1.85) node[midway] {jiný slot};
+  \draw (4.4,1.4) rectangle (6.6,1.85) node[midway] {jiný slot};
+  \foreach \x in {0,2.2,4.4,6.6} \draw[dashed,citace] (\x,2.1) -- (\x,-0.1);
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (2.2,0.3) -- (4.4,0.3) node[midway,below] {1 rámec};
+  \node at (3.3,-0.45) {nebezpečný úsek: jeden rámec};
+  \end{scope}
+\end{tikzpicture}
+\caption{Vlevo můj rámec poškodí i částečné překrytí z obou stran. Vpravo rámce začínají jen na hranici slotu, takže vadí jen ten, kdo si vybral stejný slot. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je taktovaná ALOHA a čím se liší od čisté?}{Čas je rozdělený na stejně dlouhé úseky, \pojem{sloty}, a vysílat se smí začít jen na začátku slotu \zdroj{L34}{65}\zdroj{W493}{}. Anglicky slotted ALOHA.
+
+Rámce se pak překryjí buď celé, nebo vůbec. Nebezpečný úsek se tím zkrátí ze dvou rámců na jeden a kanálem projde až \pojem{dvakrát víc dat} \zdroj{W493}{}. Kolize ale nezmizí, protože si dvě stanice můžou vybrat stejný slot.
+
+Cenou je, že všechny stanice musí mít \pojem{sladěné hodiny}, aby věděly, kdy slot začíná \dopl. U čisté ALOHY se na ničem domlouvat nemusí.}
+
+\otazka{Co se stane, když chce vysílat čím dál víc stanic?}{Síť se může \pojem{zahltit}, takže užitečná data skoro neprocházejí \zdroj{L34}{65}. Je to začarovaný kruh:
+\begin{enumerate}
+  \item víc rámců znamená víc kolizí;
+  \item každá kolize přidá nejméně dvě opakování;
+  \item opakování provoz zvýší a kolizí je ještě víc.
+\end{enumerate}
+Od určité zátěže tak projde méně dat, i když se stanice snaží vysílat víc. ALOHA se proto hodí jen tam, kde se vysílá \pojem{málo a krátce}. Podobně dodnes mobilní telefon poprvé žádá síť o spojení \zdroj{W493}{}: pošle krátkou zprávu, a když se neujme, zkusí to za chvíli znovu.}

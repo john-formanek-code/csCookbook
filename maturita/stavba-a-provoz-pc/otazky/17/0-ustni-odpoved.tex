@@ -1,0 +1,110 @@
+% Ústní odpověď na celou otázku 17. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:17-ustni}
+
+\subsection*{Definice a její rozbor}
+
+Souborový systém, anglicky \pojem{file system}, je \pojem{předpis}, podle kterého jsou uloženy informace na datovém médiu ve formě \pojem{souboru nebo adresáře}. Tu definici si můžu rozebrat po částech.
+
+\pojem{Předpis} znamená sadu pravidel. Samotný disk totiž žádné soubory nezná, umí jen zapsat a přečíst očíslované \pojem{sektory}, tedy malé kousky typicky po 512 bajtech. Teprve souborový systém určuje, kde který soubor začíná, kde pokračuje, jak se jmenuje a komu patří.
+
+\pojem{Soubor} je pojmenovaný celek dat, třeba dokument nebo program. \pojem{Adresář}, jinak složka, soubory sdružuje a může obsahovat další adresáře. Tak vzniká strom složek, který vidí uživatel. Strom je ale až výsledek, souborový systém je to pravidlo pod ním.
+
+\pojem{Datové médium} je pevný disk, SSD, flash disk nebo třeba DVD. Přesněji řečeno má svůj souborový systém každý \pojem{oddíl} disku, takže na jednom disku můžou být vedle sebe Windows i Linux, každý s jiným. Vytvoří se \pojem{formátováním}, při kterém se založí prázdné tabulky.
+
+Uložené informace jsou dvojího druhu. \pojem{Data} jsou vlastní obsah souboru. \pojem{Metadata} jsou údaje o něm: velikost, čas poslední změny, vlastník, oprávnění a seznam míst na disku, kde obsah leží. Je to jako v knihovně: data jsou knihy, metadata jsou katalog.
+
+Souborový systém obsluhuje \pojem{operační systém}. Program jen řekne, že chce otevřít nějaký dokument, a systém podle těch pravidel zjistí, které sektory má disk přečíst. Proto musí daný souborový systém znát. Windows například linuxový disk bez doplňku nepřečtou.
+
+\subsection*{Druhy a vlastnosti souborových systémů}
+
+Každý operační systém má svůj obvyklý souborový systém. Windows používají \pojem{NTFS}, Linux většinou \pojem{ext4} a na flash discích je \pojem{FAT32} nebo \pojem{exFAT}, protože těm rozumí skoro všechno. Liší se hlavně tím, jak velké soubory zvládnou a jestli umí oprávnění a žurnál.
+
+Nejstarší z nich je \pojem{FAT}, File Allocation Table, tedy tabulka obsazení disku. Disk je rozdělený na očíslované bloky, kterým se říká \pojem{clustery}, a tabulka u každého říká, jestli je volný, nebo kde soubor pokračuje. Čísla v názvech FAT12, FAT16 a FAT32 udávají, kolika bity se clustery číslují. Víc bitů znamená víc clusterů, a tedy větší disk.
+
+Když tedy otevřu soubor, systém najde ve složce číslo prvního clusteru. V tabulce si přečte, že pokračuje třeba clusterem osm, u osmičky najde trojku a tak jde dál, dokud nenarazí na značku konce. Je to vlastně \pojem{řetěz odkazů}.
+
+FAT32 funguje všude, ale jeden soubor může mít nejvýš \pojem{4 gigabajty}, protože na zápis velikosti má jen 32 bitů. Větší film na takový flash disk nezkopíruju, ani když je na něm místa dost. Nemá navíc oprávnění ani žurnál, k tomu se ještě dostanu. Omezení velikosti odstranil \pojem{exFAT}, oprávnění a žurnál ale nemá také.
+
+\pojem{NTFS}, New Technology File System, je doporučený pro instalaci Windows~11. Umí oprávnění, žurnál, kompresi, šifrování jednotlivých souborů a \pojem{kvóty}, tedy limity místa pro uživatele. Systém tak může běžným uživatelům zakázat přepsat své vlastní soubory, což by na FAT32 nešlo.
+
+Linux má řadu ext. \pojem{Ext2} byl bez žurnálu, \pojem{ext3} ho přidal a \pojem{ext4} zvládne větší soubory i disky a je rychlejší. Metadata každého souboru jsou v záznamu, kterému se říká \pojem{inode}. Je v něm všechno kromě jména. To je v adresáři a ukazuje na číslo inode. NTFS má pro stejný účel hlavní tabulku, ve které má každý soubor svůj záznam.
+
+Podle čeho tedy vybírám? Na systémový disk Windows dám NTFS, na Linux ext4. Na flash disk, který nosím mezi různými počítači, se hodí exFAT. FAT32 zvolím jen tehdy, když mám staré zařízení, které nic jiného neumí.
+
+\subsection*{Velikost obsazeného místa}
+
+Místo na disku se nepřiděluje po bajtech, ale po celých \pojem{clusterech}. Cluster je skupina sektorů, v NTFS má standardně \pojem{4 kilobajty}, a můžou v něm být data jen jednoho souboru.
+
+Proto se liší \pojem{velikost} souboru a jeho \pojem{velikost na disku}. Když má soubor 5 kilobajtů a cluster 4, nestačí mu jeden cluster a musí dostat dva. Na disku tedy zabere 8 kilobajtů a tři zůstanou nevyužité.
+
+U jednoho souboru to nevadí, u tisíců ano. Deset tisíc souborů po jednom kilobajtu má dohromady necelých deset megabajtů, ale při clusteru 4 kilobajty obsadí skoro čtyřicet.
+
+Mohl by být cluster menší? Mohl, ztráty by klesly, ale clusterů by bylo mnohem víc, takže by narostly tabulky a práce by se zpomalila. Malý cluster se proto hodí pro hodně malých souborů, velký pro velké soubory, třeba pro video.
+
+Když nejsou volné clustery vedle sebe, uloží se soubor na víc míst. To je \pojem{fragmentace}. Pevný disk zpomaluje, protože hlava musí přejíždět z místa na místo, a napraví ji \pojem{defragmentace}, tedy přeskládání kousků k sobě.
+
+S tím souvisí i mazání. Když soubor smažu, obvykle se jen označí jeho clustery jako \pojem{volné}. Obsah na disku zůstane, dokud ho něco nepřepíše, a proto se dá smazaný soubor někdy obnovit.
+
+\subsection*{Oprávnění NTFS}
+
+Oprávnění určují, kdo smí se souborem co dělat. V NTFS má každý soubor a každá složka svůj seznam \pojem{ACL}, Access Control List. Jeden řádek seznamu říká, kterému uživateli nebo skupině se co povoluje, nebo odepírá.
+
+Základních oprávnění je šest: \pojem{úplné řízení}, měnit, číst a spouštět, zobrazovat obsah složky, číst a zapisovat. S oprávněním \pojem{měnit} můžu soubor upravit i smazat. Úplné řízení k tomu přidává změnu samotných oprávnění a převzetí vlastnictví. Běžnému uživateli proto stačí měnit.
+
+Oprávnění se \pojem{dědí}. Co nastavím na složce, to platí i pro soubory a podsložky v ní, takže nemusím nastavovat každý soubor zvlášť. Když to někde nechci, dědění vypnu.
+
+Co uživatel opravdu smí, říkají \pojem{efektivní oprávnění}. Povolení se sčítají: když má Jana povolené čtení a její skupina zápis, může Jana číst i zapisovat. \pojem{Odepření} má ale přednost před povolením. A kdo není povolený nikde, ten nesmí nic.
+
+Příklad: Petr má čtení povolené, ale patří i do skupiny brigádníků, která ho má odepřené. Soubor tedy neotevře. Odepření se proto používá jen výjimečně, většinou stačí přístup nepovolit.
+
+Složku můžu také \pojem{sdílet} po síti a sdílení má svoje vlastní oprávnění: číst, změnit a úplné řízení. Ta platí jen pro přístup ze sítě. Když se sejdou s oprávněními NTFS, platí to \pojem{přísnější}, protože uživatel musí projít oběma kontrolami. Se sdílením jen pro čtení po síti nic nezmění, i když mu NTFS změny povoluje.
+
+Samotné sdílení ale nestačí. Kdo se přihlásí přímo u počítače, toho se sdílení netýká, a zastaví ho jen oprávnění NTFS.
+
+Důležité je i to, co se stane při kopírování. Kopie je nový soubor, a proto \pojem{zdědí} oprávnění cílové složky. Když soubor \pojem{přesunu} v rámci jednoho oddílu, původní oprávnění si nechá, protože data zůstanou na místě a změní se jen záznam o umístění. Přesun na jiný oddíl je ve skutečnosti kopie a smazání, takže se zase dědí.
+
+Práva se mají přidělovat \pojem{skupinám}, ne jednotlivým lidem. Nový zaměstnanec se pak jen přidá do skupiny a má hned všechno, co potřebuje. Každý soubor má navíc svého \pojem{vlastníka}, obvykle toho, kdo ho vytvořil. Ten může oprávnění kdykoli změnit.
+
+\subsection*{Oprávnění EXT3}
+
+EXT3 má jednodušší model. Rozlišuje jen tři třídy uživatelů: \pojem{vlastníka}, \pojem{skupinu} a \pojem{ostatní}, anglicky user, group a other. Každá třída má tři práva: \pojem{r} jako read je čtení, \pojem{w} jako write je zápis a \pojem{x} jako execute je spuštění.
+
+U adresáře mají ta písmena trochu jiný význam. Čtení dovolí vypsat jména souborů, zápis dovolí soubory vytvářet a mazat a x dovolí do adresáře vstoupit. Z toho plyne zajímavá věc: jestli můžu soubor smazat, rozhodují práva k adresáři, ne k souboru. Mazáním totiž jen vyškrtnu jméno ze seznamu v adresáři.
+
+Práva vidím ve výpisu příkazu \pojem{ls -l}. Na začátku řádku je typ souboru a za ním devět znaků, tři pro vlastníka, tři pro skupinu a tři pro ostatní. Pomlčka znamená, že právo chybí.
+
+Práva se často zapisují číslem. Čtení je \pojem{4}, zápis \pojem{2} a spuštění \pojem{1} a pro každou třídu je sečtu. Třeba \pojem{754} znamená, že vlastník má sedm, tedy všechno, skupina pět, tedy čtení a spuštění, a ostatní čtyři, tedy jen čtení.
+
+Práva mění příkaz \pojem{chmod}, vlastníka \pojem{chown} a skupinu \pojem{chgrp}. Když chci, aby skript mohl spustit jen vlastník, napíšu třeba chmod 764 a jméno skriptu. Právo x má v tom čísle jen první číslice, protože jen sedmička je lichá.
+
+Proti NTFS vidím dva hlavní rozdíly. Práva se tu \pojem{nesčítají}, použije se jen první třída, do které uživatel patří. A běžně se ani \pojem{nedědí}, nový soubor dostane výchozí práva, ve kterých spuštění není. Proto musím novému skriptu právo x nejdřív přidat.
+
+Zvláštní postavení má správce, uživatel \pojem{root}. Na něj se kontrola práv prakticky nevztahuje, a proto se pod ním běžně nepracuje.
+
+\subsection*{Žurnálovací souborové systémy}
+
+Zápis souboru není jedna operace, ale několik kroků. Musí se obsadit clustery, zapsat data a upravit metadata. Když mezi tím vypadne proud, data a metadata si přestanou odpovídat. Říká se tomu \pojem{nekonzistentní stav}. Cluster je například označený jako obsazený, ale nepatří žádnému souboru.
+
+Bez žurnálu se pak musí zkontrolovat celý souborový systém. Na velkém disku to trvá dlouho a část rozepsaných dat se může ztratit.
+
+Řešením je \pojem{žurnál}, tedy záznam prováděných operací. Funguje ve čtyřech krocích. Do žurnálu se nejdřív zapíše, co a kde se bude měnit. Potom se změny provedou. Do žurnálu se zapíše, že je operace úspěšně dokončená. A nakonec se záznam zruší.
+
+Po výpadku stačí projít žurnál. Přerušená operace se podle něj buď \pojem{dokončí}, nebo \pojem{vrátí zpět}, takže proběhne celá, nebo vůbec. Takové nedělitelné operaci se říká \pojem{transakce}. Nemusí se kontrolovat celý disk, proto je oprava rychlá.
+
+Důležité je pořadí. Záznam musí být v žurnálu dřív, než se začne měnit disk. Kdyby to bylo obráceně, výpadek by zanechal rozdělanou změnu, o které nikdo neví.
+
+Zapisovat všechno dvakrát by bylo pomalé, a tak se do žurnálu obvykle dávají jen \pojem{metadata}. Po výpadku je tedy v pořádku struktura, ale poslední změny v rozepsaném dokumentu se ztratit můžou.
+
+Žurnál mají NTFS, ext3, ext4 nebo HFS+ od Applu. Nemají ho FAT, exFAT ani ext2, a proto se flash disk nemá vytahovat během zápisu.
+
+Je potřeba si pamatovat, že žurnál chrání jen strukturu souborového systému. Smazaný soubor nevrátí a \pojem{zálohu nenahradí}.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech fragmentaci a mazání, výběr souborového systému a rozdíl mezi kopírováním a přesunem.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{P27}{úloha 16}, \zdroj{P10}{4, 26--30}, \zdrojo{W19}{ot.~17, s.~1}.
+Druhy: \zdroj{P10}{31, 37--39, 42--49}, \zdrojo{P27}{úloha 13}, \zdroj{L24}{111, 116}, \zdroj{W463}{}, \zdroj{W446}{}, \zdroj{W472}{}.
+Velikost: \zdroj{L24}{104--110, 122--124}, \zdroj{L1}{98}, \zdrojo{W19}{ot.~17, s.~2}.
+NTFS: \zdrojo{VP3}{odd.~NTFS}, \zdroj{L37}{}, \zdroj{W454}{}, \zdroj{W455}{}.
+EXT3: \zdroj{P10}{47--48}, \zdrojo{P27}{úloha 33}, \zdrojo{W19}{ot.~17, s.~4--5}, \zdroj{W327}{}, \zdroj{W329}{}.
+Žurnál: \zdroj{P10}{32--37}, \zdroj{W446}{}, \zdroj{W459}{}.
+Příklady a přirovnání jsou doplněné.}

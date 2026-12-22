@@ -1,0 +1,73 @@
+% Podotázka c: Síťové karty
+\section{Síťové karty}\label{sec:04-sit}
+
+\otazka{Co je síťová karta?}{„Síťová karta (Network Interface Controller, NIC) slouží ke vzájemné komunikaci počítačů v počítačové síti“ \zdroj{P15}{43}. Ve stolním počítači je dnes nejčastěji \pojem{integrovaná na základní desce}, jinak se zasune do slotu jako rozšiřující karta \zdroj{P15}{43}.
+
+Samostatná se kupuje kvůli vyšší rychlosti, více portům, optice nebo jako náhrada vadné integrované.}
+
+\obr[0.56\textwidth]{04/lan-konektor}{Integrovaná síťová karta se na zadním panelu pozná podle zásuvky RJ-45 (rámeček LAN).}{\zdroj{P15}{43}}
+
+\otazka{Co síťová karta dělá s daty při odeslání a příjmu?}{Při odeslání z dat udělá \pojem{rámec a potom elektrický, světelný nebo rádiový signál} \dopl:
+\begin{enumerate}
+  \item K datům přidá MAC adresu příjemce a odesílatele a kontrolní součet. Vznikne rámec.
+  \item Počká, až může vysílat, a pošle bity po médiu.
+\end{enumerate}
+Při příjmu postupuje opačně. Rámec s cizí adresou nebo špatným součtem zahodí a procesoru dá vědět až o dobrých datech. Pracuje tedy na dvou nejnižších vrstvách sítě, fyzické a linkové (viz otázka 20).}
+
+\otazka{Vyjmenuj parametry síťové karty.}{\begin{itemize}
+  \item \pojem{Přenosová rychlost}, například 10/100/1000 Mbit/s \zdroj{P15}{45};
+  \item \pojem{konektor a médium}: RJ-45 pro kroucenou dvojlinku, optické vlákno, anténa pro Wi-Fi, dříve BNC \zdroj{P15}{50--56};
+  \item \pojem{počet portů}, u serverových karet více \zdroj{P15}{44};
+  \item \pojem{připojení k počítači}: integrovaná na desce, karta ve slotu \zdroj{P15}{43}, nebo externí v USB;
+  \item \pojem{MAC adresa}, tedy linková adresa karty \zdroj{P15}{46}, \zdroj{P25}{80}.
+\end{itemize}}
+
+\otazka{Jaké rychlosti síťové karty mají a co znamená zápis 10/100/1000?}{Podle vyučujícího jsou karty 10 a 10/100 Mbit/s zastaralé a \pojem{běžná je 10/100/1000 Mbit/s} \zdroj{P15}{45}. Zápis znamená, že karta umí \pojem{všechny tři rychlosti} a domluví se i s pomalejším zařízením \zdrojo{W19}{ot.~4, s.~4}.
+
+Po připojení kabelu si obě strany automaticky zvolí nejvyšší rychlost, kterou obě zvládnou. Výsledek tedy určuje \pojem{nejslabší článek}: gigabitová karta se stomegabitovým switchem pojede jen 100 Mbit/s. Stejně dopadne poškozený kabel \dopl.
+
+Pozor na jednotky: rychlost sítě je v \pojem{bitech}, soubory v \pojem{bajtech}. Gigabit za sekundu je proto nejvýš 125 MB/s.}
+
+\otazka{Jaké konektory a kabely síťové karty používaly a používají?}{\begin{itemize}
+  \item \pojem{BNC} a koaxiální kabel: starší sítě \zdroj{P15}{50}.
+  \item \pojem{RJ-45} a kroucená dvojlinka: dnes nejběžnější. Pro běžné sítě stačí nestíněný kabel (UTP) kategorie 5e, zapojený přímo \zdroj{P15}{51--53}.
+  \item \pojem{Optické vlákno}: přenáší signál světlem na větší vzdálenost s menší ztrátou \zdroj{P15}{55}, proto se používá hlavně u serverů a mezi budovami.
+\end{itemize}
+Kabely jsou podrobně v otázce 21.}
+
+\obr[0.46\textwidth]{04/bnc}{Koaxiální kabel s konektory BNC a stará karta PCI, která má BNC i RJ-45.}{\zdroj{P15}{50}}
+
+\otazka{Čím se liší bezdrátová síťová karta?}{Místo konektoru má \pojem{anténu} a data přenáší rádiem v pásmu 2,4 nebo 5 GHz \zdroj{P08}{36}.
+
+Rychlost sdílejí všechna zařízení v dosahu a klesá se vzdáleností a rušením. Kabel je proto stálejší a má menší zpoždění. Výhoda Wi-Fi je, že není potřeba natahovat kabel a zařízení se může pohybovat \dopl.}
+
+\otazka{Jaký je rozdíl mezi serverovou kartou a kartou pro pracovní stanici?}{Na serverovou jsou \pojem{vyšší nároky}, protože na ní závisí mnoho uživatelů najednou \zdroj{P15}{44}:
+\begin{itemize}
+  \item většinou má víc portů: vyšší rychlost a záloha, když jeden vypadne;
+  \item vyšší propustnost a spolehlivost;
+  \item rozšířené možnosti komunikace;
+  \item \pojem{méně zatěžuje procesor}: část práce, která se opakuje u každého paketu, dělá karta sama, například počítá kontrolní součty \dopl.
+\end{itemize}}
+
+\obr[0.34\textwidth]{04/serverova-sk}{Serverová karta se dvěma porty RJ-45, dvěma velkými čipy a delší kontaktní hranou PCIe.}{\zdroj{P15}{45}}
+
+\otazka{Co je MAC adresa a jak ji zjistíš?}{„Media Access Control je jedinečný 48-bitový identifikátor každé ethernetové síťové karty“ \zdroj{P15}{46}. Přiděluje ji \pojem{výrobce} a karta podle ní pozná, které rámce jsou pro ni. Patří do linkové vrstvy, proto se jí říká také linková nebo hardwarová (HW) adresa \zdroj{P25}{80}.
+
+Zapisuje se jako šest dvojic šestnáctkových číslic, například \texttt{00:1A:2B:3C:4D:5E}. Ve Windows ji ukáže příkaz \texttt{ipconfig /all}. Hodí se to, když správce povoluje připojení do firemní sítě jen známým kartám \zdroj{P15}{46}.
+
+Vyučující na snímku o síťových kartách uvádí i název „fyzická adresa“ \zdroj{P15}{46}. Ten je ale zavádějící, protože na fyzické vrstvě žádná adresa není \zdroj{P25}{80}, takže se mu u zkoušky vyhni (viz otázka 22).}
+
+\otazka{Jaký je rozdíl mezi MAC a IP adresou?}{MAC je \pojem{pevně spojená s kartou} a doručuje data uvnitř jedné sítě. IP se rozhraní \pojem{přidělí podle sítě}, ve které zrovna je, a slouží k cestě přes víc sítí.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{MAC} & \textbf{IP} \\
+\midrule
+délka & 48 bitů \zdroj{P15}{46} & IPv4 32 bitů, IPv6 128 bitů \zdroj{P15}{47--48} \\
+kdo ji přidělí & výrobce karty & správce sítě nebo DHCP \\
+při přesunu do jiné sítě & zůstane & změní se \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přirovnání: MAC je jméno člověka, IP adresa jeho bydliště. Podrobně v otázce 22.}

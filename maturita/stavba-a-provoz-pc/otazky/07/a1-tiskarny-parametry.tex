@@ -1,0 +1,79 @@
+% Podotázka a, 1. část: rozdělení, parametry a připojení tiskáren
+\section{Tiskárny: rozdělení, parametry a připojení}\label{sec:07-tiskarny}
+
+\otazka{Co je tiskárna a co je multifunkční zařízení?}{„Tiskárna je výstupní zařízení, které slouží k přenosu dat uložených v elektronické podobě typicky na papír“ \zdroj{P20}{2}. \pojem{Výstupní} znamená, že data jdou z počítače ven k člověku. Slovo \enquote{typicky} je tam proto, že se dá tisknout i na fólii nebo etikety.
+
+\pojem{Multifunkční zařízení} je tiskárna spojená s něčím dalším, nejčastěji se skenerem. Skener obraz načte, tiskárna ho vytiskne, a dohromady tak vznikne kopírka. Tiskárna bývá i součástí pokladny v obchodě nebo lékařského přístroje \zdroj{P20}{2}.}
+
+\otazka{Jak se tiskárny dělí?}{Podle toho, jestli něco do papíru \pojem{udeří} \zdroj{P20}{3}:
+\begin{itemize}
+  \item \pojem{Úderové}
+  \begin{itemize}
+    \item typové: znakové (s typovým kolečkem), bubnové, řetězové;
+    \item jehličkové.
+  \end{itemize}
+  \item \pojem{Bezúderové}: tepelné, inkoustové, laserové, voskové, sublimační.
+\end{itemize}
+Typová tiskárna má hotová písmena jako razítka. Jehličková je skládá z bodů, a proto stojí ve skupině úderových zvlášť.}
+
+\otazka{Jaký je rozdíl mezi úderovou a bezúderovou tiskárnou?}{Úderová \pojem{do papíru udeří přes barvicí pásku}, bezúderová přenese barvu bez nárazu \zdroj{P20}{3}\zdroj{L30}{7, 19}. Z toho plyne všechno ostatní. Vlastnosti úderových vycházejí z jehličkové \zdroj{P20}{21, 27}, srovnání s bezúderovými je doplněné \dopl.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{úderová} & \textbf{bezúderová} \\
+\midrule
+jak tiskne & písmeno nebo jehlička udeří přes pásku & kapkou, nábojem nebo teplem \\
+hluk & hlučná & tichá \\
+průpis & ano, úder projde více vrstvami & ne, na papír netlačí \\
+kvalita, fotky & nízká, fotky prakticky ne & vysoká, fotky většinou ano \\
+cena za stranu & nízká, stačí obyčejný papír & podle druhu, často vyšší \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Jak se tiskárny liší podle toho, kolik toho vytisknou najednou?}{Čím větší kus najednou, tím je tisk rychlejší:
+\begin{itemize}
+  \item \pojem{znak nebo pár bodů}: hlava přejíždí nad papírem, tedy znaková, jehličková a inkoustová;
+  \item \pojem{řádek}: bubnová a řetězová \zdroj{P20}{17, 19};
+  \item \pojem{stránka}: laserová, která má v paměti celou stránku \zdroj{P20}{48}.
+\end{itemize}
+Pojmenování stupňů je doplněné \dopl.}
+
+\otazka{Co je DPI?}{\pojem{Dots Per Inch}, bodů na palec. Určuje rozlišovací schopnost tisku: tiskárna s vyšším DPI vytiskne jemnější detaily. Běžné tiskárny mají 300 až 1200 DPI, profesionální 2400 až 4800 DPI \zdroj{P20}{10}.
+
+Uvedená hodnota \pojem{nemusí být skutečný počet bodů}. Některé tiskárny umějí měnit velikost bodu, s menším bodem vytisknou jemnější detail a výrobce uvede DPI, které tomu odpovídá \zdroj{P20}{10}.}
+
+\obr[0.5\textwidth]{07/dpi-srovnani}{Písmena s 200, 300 a 600 DPI: při nízkém rozlišení jsou na šikmých a oblých hranách vidět schody.}{\zdroj{L30}{3}}
+
+\otazka{Co je PPM a proč se v praxi liší od údaje výrobce?}{\pojem{Pages per minute}, počet stran za minutu, tedy rychlost tisku. Skutečná rychlost bývá nižší \zdroj{P20}{11}:
+\begin{itemize}
+  \item záleží na tom, jestli se tiskne text, nebo grafika, a v jaké kvalitě;
+  \item někdy se udává jen „čistý čas“ tisku. Přenos dat a výpočet složité stránky můžou trvat výrazně déle než tisk samotný.
+\end{itemize}}
+
+\otazka{Co jsou náklady na stranu a co v nich chybí?}{\pojem{Cost per page}, cena barvy na jednu přiměřeně pokrytou stranu. Počítá se s \pojem{pokrytím 5~\%}, což odpovídá normostraně, tedy 1800 znakům textu \zdroj{P20}{12}. Fotka přes celou stranu spotřebuje barvy mnohonásobně víc.
+
+Nepočítá se do nich papír, údržba a často ani podíl z ceny tiskárny \zdroj{P20}{12}. Levná tiskárna s drahou náplní proto může nakonec vyjít dráž než dražší model.}
+
+\otazka{Jakými rozhraními se tiskárna připojuje?}{\begin{itemize}
+  \item \pojem{RS232}: starý sériový port, posílá bity po jednom \zdroj{P20}{2}.
+  \item \pojem{LPT}: starý paralelní port, dnes zastaralý.
+  \item \pojem{USB}: dnes běžné připojení k jednomu počítači.
+  \item \pojem{Bluetooth} a \pojem{Wi-Fi}: bezdrátově, Bluetooth na malou vzdálenost, Wi-Fi přes domácí nebo firemní síť.
+  \item \pojem{LAN}: síťovým kabelem, tiskárnu používá víc lidí \zdroj{P20}{14}.
+\end{itemize}
+Samotná rozhraní podrobně probírá otázka 2.}
+
+\otazka{Co je LPT a proč ho nahradilo USB?}{\pojem{Paralelní port}, který vznikl právě kvůli tiskárnám \zdroj{L30}{4}. Posílá osm bitů najednou po osmi datových vodičích \zdroj{L1}{84}.
+
+USB je rychlejší, má malý konektor a podporuje \pojem{Plug \& Play}, takže systém tiskárnu po připojení sám rozpozná \zdroj{P08}{25--26}. Stejný konektor navíc slouží i myši nebo flash disku, takže počítač nepotřebuje pro tiskárnu zvláštní port \dopl.}
+
+\otazka{Jak připojíš tiskárnu, aby na ní mohlo tisknout víc počítačů?}{Dvěma způsoby \zdroj{P20}{14}:
+\begin{itemize}
+  \item \pojem{Síťová tiskárna} má vlastní síťové rozhraní (LAN nebo Wi-Fi). Počítače jí posílají úlohy přímo.
+  \item \pojem{Sdílená tiskárna} je připojená k jednomu počítači, třeba přes USB, a ten ji nabízí ostatním. Je to levnější, ale tento počítač musí být zapnutý.
+\end{itemize}
+Počítač, který tiskové úlohy přijímá a řadí do fronty, se jmenuje \pojem{tiskový server} (print server).}
+
+\obr[0.42\textwidth]{07/tiskovy-server}{Sdílení přes tiskový server: tiskárna visí na jednom počítači, klienti se k ní dostanou jen přes něj.}{\zdroj{P20}{14}}

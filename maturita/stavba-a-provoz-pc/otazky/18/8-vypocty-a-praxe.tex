@@ -1,0 +1,92 @@
+% Výpočty a praktické úlohy k otázce~18
+\section{Výpočty a praktické úlohy}\label{sec:18-postupy}
+
+\otazka{Jak dlouho se stahuje soubor 1~GB linkou 100~Mb/s?}{Nejméně \pojem{80 sekund}. Rychlost sítě je v bitech, velikost souboru v bajtech a jeden bajt má 8 bitů:
+\begin{enumerate}
+  \item rychlost v bajtech: 100~Mb/s : 8 = 12,5~MB/s;
+  \item čas: 1000~MB : 12,5~MB/s = \textbf{80 s}.
+\end{enumerate}
+Nejčastější chyba je zapomenout na osmičku a říct 10 sekund. Ve skutečnosti to potrvá o něco déle, protože část kapacity zaberou hlavičky a o linku se dělí i ostatní \dopl.}
+
+\otazka{Jak ručně nastavíš IP adresu ve Windows?}{\pojem{Ve vlastnostech síťového rozhraní, položka Protokol IP verze 4} \zdroj{P25}{4--13}:
+\begin{enumerate}
+  \item pravým tlačítkem na ikonu sítě vpravo dole, Otevřít nastavení Síť a internet;
+  \item Ethernet, Změnit možnosti adaptéru;
+  \item pravým tlačítkem na rozhraní, Vlastnosti (nutná jsou práva správce);
+  \item označit Protokol IP verze 4 (TCP/IPv4), tlačítko Vlastnosti;
+  \item Použít následující adresu IP, vyplnit adresu, masku a podle potřeby bránu a DNS;
+  \item potvrdit OK a v okně rozhraní Zavřít.
+\end{enumerate}
+Seznam rozhraní otevře rychleji příkaz \texttt{ncpa.cpl} \dopl. Kontrola nakonec: \texttt{ipconfig} a \texttt{ping}.}
+
+\begin{figure}[!htbp]\centering
+\begin{subfigure}[b]{0.55\textwidth}\centering
+  \includegraphics[width=\linewidth]{18/okno-pripojeni}
+  \caption{Síťová připojení: každé rozhraní zvlášť. \zdroj{P25}{7}}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}[b]{0.3\textwidth}\centering
+  \includegraphics[width=\linewidth]{18/vlastnosti-rozhrani}
+  \caption{Vlastnosti rozhraní. \zdroj{P25}{10}}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.35\textwidth}\centering
+  \includegraphics[width=\linewidth]{18/dialog-ipv4}
+  \caption{Vyplněná adresa, maska, brána a DNS. \zdroj{P25}{68}}
+\end{subfigure}
+\caption{Ruční nastavení IPv4 ve Windows}
+\end{figure}
+
+\otazka{Které údaje jsou nutné pro místní síť a které pro Internet?}{\begin{itemize}
+  \item \pojem{Místní síť}: stačí IP adresa a maska. Ostatní položky se v izolované síti nevyplňují \zdroj{P25}{12}.
+  \item \pojem{Jiné sítě}: navíc výchozí brána, a to ze stejné sítě jako počítač \zdroj{P25}{68}.
+  \item \pojem{Jména webů}: navíc aspoň jeden server DNS \zdroj{P25}{68}.
+\end{itemize}
+Příklad vyučujícího: adresa 192.168.218.49, maska 255.255.255.0, brána 192.168.218.1, DNS 192.168.218.1 a 8.8.8.8 \zdroj{P25}{68}. Router tu dělá bránu i DNS zároveň, což je běžné.}
+
+\otazka{Co zjistíš příkazem ipconfig?}{\begin{itemize}
+  \item \texttt{ipconfig}: \pojem{adresu, masku a bránu} každého rozhraní \zdroj{P25}{15}.
+  \item \texttt{ipconfig /all}: navíc MAC adresu, jestli je zapnuté DHCP a od kterého serveru adresa je, a servery DNS \zdroj{P25}{16--17}.
+  \item \texttt{ipconfig /renew}: požádá DHCP o adresu znovu \zdroj{VP7}{}\zdroj{W486}{}.
+\end{itemize}
+Ve výpisu se nejdřív hledá správné rozhraní, potom adresa. Když začíná 169.254, DHCP neodpovědělo.}
+
+\obr[0.68\textwidth]{18/ipconfig-all}{Část výpisu \texttt{ipconfig /all}: rozhraní Ethernet má adresu z DHCP včetně brány a DNS, rozhraní Ethernet~2 (v rámečku) má adresu nastavenou ručně a bránu nemá.}{\zdroj{P25}{17}}
+
+\otazka{Co dělá příkaz ping a jak přečteš výsledek?}{\pojem{Zjistí, jestli cíl odpovídá a za jak dlouho.} Pošle krátkou zprávu a čeká, až se vrátí odpověď \zdroj{W485}{}. Vyučující jím ověřuje každé nastavení sítě \zdroj{P25}{38}.
+\begin{itemize}
+  \item \pojem{čas}: doba tam a zpět v milisekundách, tedy latence;
+  \item \pojem{TTL}: kolik routerů ještě mohl paket projít. Každý router číslo sníží o jedničku a při nule paket zahodí, aby nekroužil sítí donekonečna \zdroj{P25}{170};
+  \item \pojem{ztraceno}: podíl zpráv, na které nepřišla odpověď.
+\end{itemize}}
+
+\obr[0.68\textwidth]{18/ping}{Úspěšný \texttt{ping}: jméno se přeložilo na adresu, takže funguje DNS, brána i připojení. Odezva je 5 až 6~ms a nic se neztratilo.}{\zdroj{P25}{69}}
+
+\otazka{Nejde Internet. Jak postupuješ?}{\pojem{Od nejbližšího k nejvzdálenějšímu}, první neúspěšný krok ukáže místo závady. Postup vychází z ukázky vyučujícího \zdroj{P25}{69--72}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}L@{}}
+\toprule
+\textbf{krok} & \textbf{když selže, hledej tady} \\
+\midrule
+1. kabel, kontrolky, Wi-Fi & fyzické připojení \\
+2. \texttt{ipconfig} & adresa chybí nebo je 169.254: DHCP, kabel \\
+3. \texttt{ping} na výchozí bránu & kabel, switch, špatná adresa nebo maska \\
+4. \texttt{ping} na adresu v Internetu (8.8.8.8) & brána nebo připojení od poskytovatele \\
+5. \texttt{ping} na jméno webu & jen jméno nefunguje: DNS \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Když projde i poslední krok a web přesto nejde, síť je v pořádku a chyba je v prohlížeči nebo firewallu \dopl.}
+
+\otazka{Počítač neodpovídá na ping. Znamená to, že je vypnutý?}{\pojem{Ne.} Windows 10 s veřejným síťovým profilem dotazy ping zahazuje \zdroj{P25}{52} a podobně je blokují firewally a mnohé servery.
+
+Úspěšný ping tedy dokazuje, že spojení funguje. Neúspěšný jen říká, že se odpověď nevrátila. V místní síti se hned po pokusu podívej do tabulky \texttt{arp -a} \zdroj{P25}{53}: když se tam objevila MAC adresa počítače, je zapnutý a připojený, i když na ping mlčí \dopl.}
+
+\otazka{Navrhni síť pro kancelář s 12 počítači, tiskárnou a Wi-Fi.}{\pojem{Hvězda s jedním switchem}, vztah počítačů podle toho, kdo ji bude spravovat \dopl:
+\begin{itemize}
+  \item \pojem{Zapojení}: každý počítač, tiskárna, přístupový bod Wi-Fi a router mají vlastní kabel do switche. Porucha jednoho kabelu tak zasáhne jen jedno zařízení.
+  \item \pojem{Adresy}: jedna síť, počítače z DHCP, tiskárna ručně, aby se její adresa neměnila.
+  \item \pojem{Brána}: adresa routeru, přes kterou všichni chodí do Internetu.
+  \item \pojem{Vztah}: dvanáct počítačů ještě zvládne peer-to-peer. Když mají lidé sdílet hodně dat a mít účty na jednom místě, vyplatí se malý server.
+\end{itemize}}

@@ -1,0 +1,73 @@
+% Výpočty a praktické úlohy k otázce 2, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:02-postupy}
+
+\otazka{Jak převedeš Mb/s na MB/s? Kolik je 480 Mb/s?}{\pojem{Vyděl osmi}, protože 1 bajt má 8 bitů: 480 / 8 = \textbf{60 MB/s}. Malé b je bit, velké B bajt.
+
+Rozhraní se uvádějí v bitech, velikost souborů v bajtech. Proto se „rychlost 480“ na ukazateli kopírování nikdy neobjeví. Skutečná hodnota je ještě nižší, protože část přenosu zabere řízení komunikace \dopl.}
+
+\otazka{Proč má SATA 6 Gb/s jen 600 MB/s, a ne 750?}{Protože se \pojem{neposílají jen data}. Na každých 8 bitů dat se pošle 10 bitů \zdroj{L24}{73}. Bity navíc pomáhají příjemci držet krok s vysílačem, když mezi nimi nevede hodinový signál.
+\begin{enumerate}
+  \item Užitečných dat je 8/10: 6 Gb/s × 0,8 = 4,8 Gb/s.
+  \item Převod na bajty: 4,8 / 8 = 0,6 GB/s = \textbf{600 MB/s}.
+\end{enumerate}
+Zkratka: u tohoto kódování (8b/10b) stačí dělit deseti. Stejně vyjde USB 3.0: 5000 / 10 = 500 MB/s \zdroj{W27}{}.}
+
+\otazka{Vybíráš SSD do slotu M.2. Co zkontroluješ?}{\begin{enumerate}
+  \item \pojem{Rozhraní}: podporuje slot PCI Express (NVMe), nebo jen SATA? Je to v manuálu desky.
+  \item \pojem{Klíč}: M, B, nebo B\&M musí jít do slotu zasunout.
+  \item \pojem{Délka}: deska musí mít v dané vzdálenosti sloupek pro šroubek, nejčastěji 2280.
+\end{enumerate}
+Disk pro novější verzi PCI Express ve starším slotu funguje, jen pomaleji. Rozměry a klíče: \zdroj{P09}{75}\zdroj{P22}{12--14}, postup \dopl.}
+
+\otazka{Jak zapojíš disk SATA do počítače?}{\begin{enumerate}
+  \item Vypni počítač a odpoj ho ze zásuvky.
+  \item Přišroubuj disk do pozice.
+  \item \pojem{Datový kabel} zapoj do portu SATA na desce a do disku. Výřez L pustí konektor jen jedním směrem.
+  \item \pojem{Napájecí konektor}, ten širší, přiveď ze zdroje.
+  \item Zapni počítač a zkontroluj, jestli je disk vidět v Setupu.
+  \item Nový disk ve Windows inicializuj a naformátuj ve Správě disků, jinak se v Průzkumníku neobjeví \dopl.
+\end{enumerate}}
+
+\otazka{Připojuješ dva disky PATA na jeden kabel. Jak je nastavíš?}{\begin{enumerate}
+  \item Na štítku disku najdi význam propojek.
+  \item Jeden disk nastav na \pojem{master}, druhý na \pojem{slave}. Master patří na konec kabelu.
+  \item Barevný okraj kabelu patří k pinu 1.
+  \item Ke každému disku připoj napájení, konektor Molex.
+\end{enumerate}
+Jiná možnost je oba disky nastavit na cable select, roli pak určí poloha na kabelu \zdroj{W31}{}.}
+
+\otazka{Monitor je připojený, ale píše „no signal“. Co zkontroluješ na konektorech?}{\begin{enumerate}
+  \item Je na monitoru zvolený správný vstup (HDMI, DisplayPort)?
+  \item Je kabel zapojený do \pojem{grafické karty}, a ne do desky? Výstupy na desce fungují jen s procesorem, který má integrovanou grafiku.
+  \item Pomůže jiný kabel nebo jiný port?
+\end{enumerate}
+Krok 2 je nejčastější chyba po stavbě nového počítače. Konektory grafické karty jsou níž, vodorovně ve slotech \dopl.}
+
+\otazka{Externí disk v USB 3.0 kopíruje jen 40 MB/s. Kde je chyba?}{Rychlost odpovídá \pojem{USB 2.0}, takže některá část řetězu 3.0 neumí:
+\begin{itemize}
+  \item \pojem{port}: zkus jiný, modrý nebo označený SS;
+  \item \pojem{kabel}: micro-B bez druhé části má jen kontakty USB 2.0;
+  \item \pojem{hub}: starší hub 2.0 zpomalí všechno za sebou.
+\end{itemize}
+Spojení běží vždy rychlostí nejpomalejšího článku \dopl.}
+
+\otazka{Nový notebook má jen USB-C a projektor jen VGA. Co potřebuješ?}{\pojem{Aktivní převodník USB-C na VGA.} Musí z digitálního signálu vytvořit analogový, obyčejná redukce to neumí.
+
+Podmínka: port v notebooku musí umět obraz, tedy DisplayPort přes USB-C nebo Thunderbolt \zdrojo{L54}{s.~25}. Zvuk VGA nepřenáší, takže ho veď zvlášť jackem.}
+
+\otazka{Co všechno poznáš na panelu moderní desky z obrázku v oddílu LAN?}{\begin{itemize}
+  \item \pojem{Obraz}: DisplayPort a HDMI. Fungují s procesorem, který má integrovanou grafiku.
+  \item \pojem{USB}: SS 10 znamená 10 Gb/s, SS 20 u USB-C 20 Gb/s, černé porty jsou USB 2.0.
+  \item \pojem{Síť}: RJ-45 a dva závity pro antény Wi-Fi.
+  \item \pojem{Zvuk}: jacky a optický S/PDIF OUT.
+\end{itemize}
+Chybí VGA, DVI, PS/2 i FireWire \zdroj{P22}{19}.}
+
+\otazka{Dostaneš do ruky neznámý konektor. Jak ho určíš?}{\begin{enumerate}
+  \item \pojem{Tvar}: do písmene D, kulatý, obdélník, západka?
+  \item \pojem{Kolíky, nebo dutinky} a kolik jich je.
+  \item \pojem{Řady}: 15 pinů ve třech řadách je VGA, 9 ve dvou řadách RS-232.
+  \item \pojem{Popis nebo symbol}: trojzubec USB, blesk Thunderbolt, písmeno D DisplayPort.
+  \item \pojem{Barva} jen jako potvrzení.
+\end{enumerate}
+Nakonec řekni, jestli je signál analogový nebo digitální a co se tam připojuje \dopl.}

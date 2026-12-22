@@ -1,0 +1,96 @@
+% Podotázka a: MAC adresy (a společný úvod k adresám)
+\section{MAC adresy}\label{sec:22-mac}
+
+\otazka{K čemu slouží adresy v počítačových sítích?}{„Adresy v počítačových sítích slouží k jednoznačnému určení rozhraní, zařízení, sítě nebo služby.“ \zdroj{P25}{80}
+
+Každý druh adresy určuje něco jiného: MAC adresa rozhraní, IP adresa síť a rozhraní v ní, port službu a URI konkrétní zdroj.}
+
+\otazka{Proč nestačí jeden druh adresy?}{Protože \pojem{každá vrstva sítě řeší jiný úkol}. Linková vrstva doručuje v rámci jedné sítě, síťová mezi sítěmi a transportní předává data správné aplikaci.
+
+Je to jako s poštou: pošťák, který vozí zásilky mezi městy, potřebuje znát město, ne ulici. Místní pošťák naopak řeší jen ulici a číslo domu. Městu odpovídá IP adresa, ulici s číslem MAC adresa \zdroj{W21}{81--82}.}
+
+\otazka{Patří síťová adresa počítači?}{Ne, \pojem{patří síťovému rozhraní}. „Důležité - adresa se přiděluje konkrétnímu síťovému rozhraní nikoliv počítači!“ \zdroj{P25}{3}
+
+Notebook s kabelem i Wi-Fi má dvě rozhraní, a tedy dvě MAC adresy a obvykle i dvě IP adresy. Jedno rozhraní navíc může mít několik IP adres a komunikovat tak s více sítěmi \zdroj{P25}{3, 63--65}. Že se říká „adresa počítače“, je zjednodušení, které platí jen u počítače s jedním rozhraním a jednou adresou.}
+
+\otazka{Co je MAC adresa?}{\pojem{Adresa síťového rozhraní na linkové vrstvě.} V ethernetových sítích má 48 bitů a zapisuje se šestnáctkově. Je v hlavičce rámce, tedy bloku dat, který linková vrstva posílá \zdroj{P25}{80}.
+
+Zkratka znamená Media Access Control, řízení přístupu k médiu \zdroj{L18}{1}. Slouží k doručení rámce uvnitř jedné sítě. Říká se jí i linková, HW nebo ethernetová adresa \zdroj{P25}{80}.}
+
+\otazka{Proč se nemá říkat fyzická adresa?}{Protože název svádí k fyzické vrstvě, a \pojem{na té žádná adresa není}. Data se tam přenášejí jen jako bity \zdroj{P25}{80} a fyzická vrstva neřeší, komu patří. Proto ani rozbočovač (hub), který na ní pracuje, neumí vybrat příjemce a posílá data na všechny ostatní porty \zdroj{P25}{32}.
+
+MAC adresa patří do linkové vrstvy, takže je přesnější název \pojem{linková adresa}. Na nesmyslnost názvu fyzická adresa upozorňují i zápisky z hodin \zdrojo{VP7}{POS}. Windows ho ale používají dodnes, v \texttt{ipconfig /all} je položka \emph{Physical Address} \zdroj{P25}{17}.}
+
+\otazka{Co obsahuje rámec a kde jsou v něm adresy?}{Rámec (frame) má tři části \zdroj{P25}{80}:
+\begin{itemize}
+  \item \pojem{hlavička}: adresa příjemce, adresa odesílatele, délka nebo typ rámce;
+  \item \pojem{data};
+  \item \pojem{patička}: kontrolní součet FCS (Frame Check Sequence), obvykle varianta CRC. Podle něj příjemce pozná, že se rámec cestou poškodil.
+\end{itemize}
+Adresa příjemce je první, aby se přepínač mohl rozhodnout co nejdřív \zdroj{P25}{101}.}
+
+\otazka{Jak se MAC adresa zapisuje?}{Šestnáctkově. \pojem{Jednotný způsob zápisu není definován}, písmena mohou být malá i velká \zdroj{P25}{80}. Totéž rozhraní jde zapsat takto:
+\begin{itemize}
+  \item 50:E5:33:47:C8:B4, dvojtečky používá Linux;
+  \item 50-E5-33-47-C8-B4, pomlčky používá Windows;
+  \item 50e5.3347.c8b4, tři skupiny po čtyřech číslicích používá Cisco;
+  \item 50 E5 33 47 C8 B4 nebo bez oddělovačů 50E53347C8B4.
+\end{itemize}
+Vždy jde o 12 šestnáctkových číslic, protože jedna číslice jsou 4 bity a 12 × 4 = 48. Přiřazení zápisů k systémům je doplněné \dopl.}
+
+\otazka{Z jakých dvou částí se skládá MAC adresa?}{\pojem{Z označení výrobce a pořadového čísla} \zdroj{P25}{81}:
+\begin{itemize}
+  \item horních 24 bitů je \pojem{OUI} (Organizationally Unique Identifier), přidělené konkrétnímu výrobci;
+  \item dolních 24 bitů (NIC specific) je pořadové číslo rozhraní, které si výrobce určuje sám.
+\end{itemize}
+Na jedno OUI tak připadá \(2^{24}\), tedy asi 16 milionů adres. Podle začátku adresy se dá poznat, která karta je která. Vyučující tak ve výpisu rozlišuje dvě rozhraní od různých výrobců: jedno začíná b4:2e:99, druhé 50:3e:aa \zdroj{P25}{43}.}
+
+\otazka{Proč musí být MAC adresa jedinečná a jak se to zajišťuje?}{Kdyby ji v jedné síti měla dvě zařízení, nastal by \pojem{konflikt} \zdroj{P25}{80}. Přepínač by viděl stejnou adresu střídavě na dvou portech, přepisoval si tabulku a posílal rámce jednou tam a jednou jinam \dopl.
+
+Zajišťuje to \pojem{centrální databáze OUI}, kterou vede sdružení výrobců. Každý výrobce dostane jiný začátek adresy a za přidělení platí. Druhou polovinu si hlídá sám. Kdo vyrábí jen malé série, dostane delší pevnou část a méně vlastních čísel, aby se adresami neplýtvalo \zdroj{P25}{81}.}
+
+\otazka{Co znamenají dva nejnižší bity prvního bajtu?}{Říkají, \pojem{komu je rámec určen a kdo adresu přidělil} \zdroj{P25}{80--81}:
+\begin{itemize}
+  \item \pojem{nejnižší bit}: 0 = unicast, jeden příjemce; 1 = multicast, skupina;
+  \item \pojem{druhý nejnižší bit}: 0 = globálně jedinečná adresa; 1 = lokálně spravovaná.
+\end{itemize}
+V paměti běžných síťových karet jsou oba vždy 0 \zdroj{P25}{80}.}
+
+\obr[0.36\textwidth]{22/mac-bity}{První bajt adresy 50:E5:33:47:C8:B4 je 50, dvojkově 0101 0000. Oba nejnižší bity jsou 0, jde tedy o unicast od výrobce.}{\zdroj{P25}{80}}
+
+\otazka{Co je lokálně spravovaná MAC adresa?}{Adresa, kterou \pojem{nastavil správce nebo ji náhodně vygeneroval systém}, nejčastěji u virtuálních rozhraní. Nemusí být celosvětově jedinečná a pozná se podle druhého nejnižšího bitu v prvním bajtu, který je 1 \zdroj{P25}{80--81}.
+
+Neplatí to pro všechny virtuální počítače. VMware nebo Hyper-V mají přidělené vlastní OUI, takže jejich virtuální karty mají tento bit 0 \zdroj{P25}{81}.}
+
+\otazka{Jaký je rozdíl mezi unicastem, multicastem a broadcastem?}{Liší se \pojem{počtem příjemců} \zdroj{P25}{80--81}:
+\begin{itemize}
+  \item \pojem{unicast}: jeden konkrétní příjemce, to je většina provozu;
+  \item \pojem{multicast}: skupina, která má o data zájem, například příjemci videa;
+  \item \pojem{broadcast}: úplně všichni v síti, na linkové vrstvě adresa ff:ff:ff:ff:ff:ff.
+\end{itemize}
+Broadcast používají ARP a DHCP, protože v té chvíli ještě nevědí, komu přesně psát \zdroj{L8}{29}.}
+
+\otazka{Která zařízení se řídí podle MAC adresy?}{\pojem{Most (bridge) a přepínač (switch)} \zdrojo{W19}{testy POS, s.~6}. Přepínač si do tabulky CAM ukládá, za kterým portem je která adresa, a rámec pošle jen tam. Učí se z adres odesílatelů. Neznámou adresu a broadcast posílá na všechny porty mimo příchozího \zdroj{P25}{100}. Podrobněji otázka 21.}
+
+\otazka{Proč podle MAC adresy nejde poslat data do jiné sítě?}{Protože z ní \pojem{nejde poznat, ve které síti příjemce je} \zdroj{P25}{82}. Obsahuje výrobce a pořadové číslo, ale žádnou informaci o poloze. Směrovače by musely mít v tabulce každou síťovou kartu na světě.
+
+IP adresa je hierarchická: všechna rozhraní v jedné síti mají stejný začátek, takže na celou síť stačí jeden záznam \zdroj{P25}{82}.}
+
+\otazka{Kde je MAC adresa uložená a jde změnit?}{Uložená je \pojem{v paměti EEPROM síťové karty}, ukládá ji tam výrobce \zdroj{P25}{80}. U moderních karet ji jde dodatečně změnit \zdrojo{W19}{ot.~22, s.~1}. Obvykle se změní jen v nastavení ovladače: systém pak do rámců píše jinou adresu, ale původní zůstává v paměti \dopl.
+
+Důsledek: MAC adresa není spolehlivý důkaz totožnosti. Kdo podle ní povoluje zařízení do sítě, toho útočník obejde tím, že si nastaví povolenou adresu \dopl.}
+
+\otazka{Jak zjistíš MAC adresu svého počítače?}{\begin{itemize}
+  \item \pojem{Windows}: \texttt{ipconfig /all}, položka \emph{Physical Address} \zdroj{P25}{17};
+  \item \pojem{Linux}: \texttt{ip addr}, řádek \texttt{link/ether} \zdroj{P25}{55--57}, starším způsobem \texttt{ifconfig}, položka \texttt{HWaddr} \zdroj{P25}{43}.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.47\textwidth}\centering
+    \includegraphics[width=\linewidth]{22/ipconfig-all}\caption{Windows, \texttt{ipconfig /all} \zdroj{P25}{17}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.50\textwidth}\centering
+    \includegraphics[width=\linewidth]{22/ip-addr}\caption{Linux, \texttt{ip a} \zdroj{P25}{57}}
+  \end{subfigure}
+  \caption{(a) MAC adresa je \emph{Physical Address}, IP adresa \emph{IPv4 Address}. (b) MAC adresa je za \texttt{link/ether}, IP adresa s prefixem za \texttt{inet}, broadcast za \texttt{brd}.}
+\end{figure}

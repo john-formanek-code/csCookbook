@@ -1,0 +1,158 @@
+% Otázka 18, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Rychlost a zpoždění v praxi}\label{sec:18-dopl1}
+
+\otazka{Proč se šířka pásma jednou udává v hertzech a jindy v bitech za sekundu?}{Protože se tím slovem myslí \pojem{dvě různé věci}:
+\begin{itemize}
+  \item v \pojem{hertzech} je to rozsah frekvencí, které médium přenese, tedy vlastnost kabelu nebo rádiového kanálu;
+  \item v \pojem{bitech za sekundu} je to nejvyšší rychlost linky. Tak se slovo bandwidth používá v sítích \zdrojo{W20}{POS 1}.
+\end{itemize}
+Souvisí spolu: čím širší je pásmo a čím méně ruší šum, tím víc bitů za sekundu se dá přenést \zdroj{L34}{17}. Je to jako silnice. Počet pruhů není totéž co počet aut za hodinu, ale určuje, kolik jich nejvýš projede \dopl.}
+
+\otazka{Kopíruješ přes gigabitovou síť a ukazuje to 110~MB/s místo 125. Je něco špatně?}{\pojem{Není, víc se z ní prakticky nedostane.} Každý paket s daty má několik hlaviček a mezi rámci musí být mezera. Na užitečná data zbývá nejvýš 949~Mb/s \zdroj{W817}{}, tedy asi 119~MB/s. Něco málo ještě ubere samotné sdílení souborů.
+
+Podle naměřeného čísla poznáš závadu \dopl:
+\begin{itemize}
+  \item \pojem{asi 11~MB/s}: linka běží jen na 100~Mb/s. Často je v kabelu vadný pár, protože gigabit potřebuje všechny čtyři páry, kdežto stovce stačí dva;
+  \item \pojem{rychlost pořád kolísá}: brzdí spíš disk, nebo se kopíruje mnoho malých souborů.
+\end{itemize}}
+
+\otazka{Zaplatíš rychlejší Internet, ale stahování se nezrychlí. Jak najdeš příčinu?}{Celou cestu omezuje její \pojem{nejpomalejší místo}. Když to není přípojka, její zrychlení nepomůže. Vyřazuj postupně jednotlivé části \dopl:
+\begin{enumerate}
+  \item Připoj počítač k routeru kabelem. Když se stahování zrychlí, brzdí Wi-Fi.
+  \item Podívej se, jakou rychlostí se spojila síťová karta. Starý router nebo vadný kabel může mít jen 100~Mb/s.
+  \item Zkus stahovat odjinud. Pomalý může být i server na druhém konci.
+\end{enumerate}
+Když je pomalé všechno i po kabelu, je na řadě poskytovatel.}
+
+\otazka{Proč bývá odesílání pomalejší než stahování a kdy to vadí?}{Domácnosti hlavně stahují, a tak dostane směr k nim \pojem{větší část kapacity}. U kabelové televize a družice navíc směr nahoru sdílí víc zákazníků, kteří se musí střídat \zdroj{W818}{}.
+
+Vadí to při videohovoru, zálohování do cloudu nebo provozu vlastního serveru. Příklad: záloha má 50~GB a přípojka 100~Mb/s dolů, ale jen 10~Mb/s nahoru.
+\[
+50 \cdot 1000 \cdot 8 = 400\,000\ \mathrm{Mb} \qquad 400\,000 : 10 = 40\,000\ \mathrm{s} \approx 11\ \mathrm{hodin}
+\]
+Stažení stejné zálohy zpět by trvalo jen něco přes hodinu. Proto se napoprvé odešle všechno a potom už jen změny \dopl.}
+
+\otazka{Proč zpoždění do Ameriky nezkrátí ani rychlejší linka?}{Protože ho způsobuje \pojem{vzdálenost}. Rychlejší linka vysílá bity hustěji za sebou, ale každý z nich letí stejně dlouho.
+
+Světlo je ve skle asi 1,46krát pomalejší než ve vakuu \zdroj{L34}{79}, tedy zhruba 200\,000~km/s. Na 6000~km potřebuje
+\[
+\frac{6000}{200\,000} = 0{,}03\ \mathrm{s} = 30\ \mathrm{ms},\ \text{tam a zpět } 60\ \mathrm{ms}.
+\]
+Skutečná odezva je ještě vyšší, protože kabel nevede rovně a po cestě jsou routery. Zkrátit ji jde jediným způsobem: dát server blíž k uživateli \dopl.}
+
+\otazka{Stránka má jen 100~kB. Proč ji desetkrát rychlejší linka skoro nezrychlí?}{Protože se většinu času nepřenášejí data, ale \pojem{čeká se na odpovědi}. Než prohlížeč o stránku vůbec požádá, musí zjistit adresu v DNS, navázat spojení a domluvit šifrování \zdroj{W819}{}. Každý krok znamená cestu tam a zpět.
+
+Příklad pro odezvu 50~ms \dopl:
+\begin{itemize}
+  \item čekání: 3 přípravné kroky a samotný požadavek, tedy 4 × 50 = \textbf{200~ms};
+  \item přenos dat: 0,8~Mb linkou 100~Mb/s trvá \textbf{8~ms}, linkou 1~Gb/s necelou 1~ms.
+\end{itemize}
+Rychlejší linka ušetří 7~ms z 208. U velkého souboru je to naopak: čeká se jen na začátku a potom rozhoduje rychlost.}
+
+\section{Proč Internet posílá pakety}\label{sec:18-dopl2}
+
+\otazka{Proč Internet hovoru nevyhradí cestu předem jako stará telefonní síť?}{Protože by vyhrazená kapacita \pojem{většinu času ležela ladem}. Počítače posílají data nárazově: stránka se načte za vteřinu a pak ji minutu čteš. U paketů tu minutu využijí ostatní, takže stejná linka obslouží mnohem víc lidí. Směrovače si navíc nemusí pamatovat každé spojení a při výpadku pošlou další pakety jinudy \dopl.
+
+Cenou je, že \pojem{nikdo nic nezaručí}. V telefonní síti byl okruh buď volný, nebo hovor nevznikl. Pakety se při přetížení zdrží ve frontě nebo ztratí a poradit si s tím musí až koncové počítače \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily,
+  k/.style={draw,rounded corners=1.5pt,minimum size=5.5mm,inner sep=2pt},
+  u/.style={circle,draw,fill=black!8,minimum size=4.5mm,inner sep=0pt},
+  p/.style={draw=akcent,fill=akcent!20,minimum size=3.2mm,inner sep=0.5pt,font=\scriptsize\sffamily}]
+  \begin{scope}
+    \coordinate (a) at (0,0); \coordinate (r1) at (1.6,0.9); \coordinate (r2) at (1.6,-0.9); \coordinate (r3) at (4,0.9); \coordinate (r4) at (4,-0.9); \coordinate (b) at (5.6,0);
+    \draw[citace] (a) -- (r2) (r1) -- (r2) (r2) -- (r4) (r1) -- (r4) (r4) -- (b) (r3) -- (r4);
+    \draw[akcent,line width=2.4pt] (a) -- (r1) -- (r3) -- (b);
+    \foreach \n in {r1,r2,r3,r4} \node[u] at (\n) {};
+    \node[k,fill=white] at (a) {A}; \node[k,fill=white] at (b) {B};
+    \node at (2.8,-1.65) {okruh: jedna vyhrazená cesta};
+  \end{scope}
+  \begin{scope}[xshift=7.8cm]
+    \coordinate (a) at (0,0); \coordinate (r1) at (1.6,0.9); \coordinate (r2) at (1.6,-0.9); \coordinate (r3) at (4,0.9); \coordinate (r4) at (4,-0.9); \coordinate (b) at (5.6,0);
+    \draw[citace] (a) -- (r1) -- (r3) -- (b) (a) -- (r2) (r1) -- (r2) (r2) -- (r4) (r1) -- (r4) (r4) -- (b) (r3) -- (r4);
+    \foreach \n in {r1,r2,r3,r4} \node[u] at (\n) {};
+    \node[k,fill=white] at (a) {A}; \node[k,fill=white] at (b) {B};
+    \node[p] at (2.4,0.9) {1}; \node[p] at (3.2,0.9) {3}; \node[p] at (2.8,-0.9) {2}; \node[p] at (4.8,-0.45) {4};
+    \node at (2.8,-1.65) {pakety: každý může jít jinudy};
+  \end{scope}
+\end{tikzpicture}
+\caption{Stejná síť dvakrát. Vlevo je modrá cesta zabraná pro jeden přenos, vpravo jde každý paket sám. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč hovoru vadí kolísání zpoždění, a stahování ne?}{Zvuk se musí přehrávat \pojem{rovnoměrně}. Paket, který přijde pozdě, už je k ničemu, a z věty vypadne slabika. Kolísání zpoždění se říká \pojem{jitter} \zdroj{W820}{}. U staženého souboru je jedno, kdy který kousek dorazil, a ztracený se pošle znovu.
+
+Aplikace si pomáhají tím, že si krátký kus zvuku drží v zásobě a přehrávají ho o chvilku později. Větší zásoba zakryje větší kolísání, ale prodlouží zpoždění a lidé si začnou skákat do řeči. Film snese zásobu mnoha sekund, hovor jen zlomek sekundy \dopl.}
+
+\otazka{Jak zařídíš, aby se hovory nesekaly, když někdo ve firmě stahuje?}{Dáš jim v síti \pojem{přednost}. Bez toho čekají všechny pakety v jedné frontě a hlas uvízne za stahováním. Nastavení se jmenuje QoS (Quality of Service). Pakety hovoru dostanou značku a směrovač je bere z vlastní přednostní fronty \zdroj{W820}{}. Stahování to skoro nepozná, protože hovor potřebuje jen malou část kapacity.
+
+Má to dvě hranice \dopl:
+\begin{itemize}
+  \item kapacita tím nepřibude, jen se jinak rozdělí;
+  \item platí to jen na zařízeních, která spravuješ. V Internetu značky nikdo dodržovat nemusí.
+\end{itemize}}
+
+\section{Rozsah a topologie v praxi}\label{sec:18-dopl3}
+
+\otazka{Komu patří Internet, když ho nikdo nevlastní?}{Každému \pojem{jeho část}. Internet je propojení mnoha samostatných sítí a každá má svého majitele: firmu, školu nebo poskytovatele.
+\begin{itemize}
+  \item Poskytovatelé tvoří \pojem{úrovně}. Místní si kupuje připojení od většího a největší jsou propojené mezi sebou \zdroj{W21}{16}.
+  \item Sítě ve stejné zemi se potkávají v \pojem{propojovacím uzlu}, kde si data předají přímo. Cesta je kratší a levnější \zdroj{W821}{}. Bez něj by zpráva mezi dvěma českými poskytovateli mohla jít přes zahraničí.
+\end{itemize}
+Společně se řídí jen to, co musí být \pojem{jedinečné}, tedy adresy a jména. Rozdělují se shora dolů: světová organizace přidělí blok oblasti, ta poskytovateli a ten zákazníkovi \zdroj{W822}{}.}
+
+\otazka{Patří WLAN, VLAN a SAN do dělení podle rozsahu?}{\pojem{Ne, i když jejich zkratky vypadají stejně jako LAN nebo WAN.} Každá popisuje něco jiného:
+\begin{itemize}
+  \item \pojem{WLAN} říká, \emph{čím} je síť propojená. Je to místní síť bez kabelů, nejčastěji Wi-Fi \zdroj{L8}{7}.
+  \item \pojem{VLAN} říká, \emph{jak je rozdělená}. Jeden switch se nastavením rozdělí na několik oddělených sítí (viz otázka~23).
+  \item \pojem{SAN} říká, \emph{k čemu slouží}. Propojuje servery s diskovými poli \zdroj{L8}{7}. Server vidí vzdálený disk, jako by ho měl uvnitř.
+\end{itemize}
+Stejná školní síť tak může být zároveň LAN, WLAN i rozdělená na několik VLAN \dopl.}
+
+\otazka{Firma má deset poboček. Proč nepropojí každou s každou?}{Protože by potřebovala \pojem{45 spojů místo devíti}. Každá z deseti poboček by měla devět spojů a každý spoj patří dvěma: 10 × 9 / 2 = 45. Jedenáctá pobočka by jich přidala dalších deset.
+
+Obvykle se proto jedna určí jako centrála a ostatní se připojí jen k ní. Je to hvězda ve velkém, anglicky \pojem{hub and spoke}, podle náboje kola a paprsků \zdroj{W823}{}. Stačí devět spojů a na centrále se dá všechno hlídat jedním firewallem.
+
+Cena je stejná jako u každé hvězdy: provoz mezi pobočkami dělá zajížďku a výpadek centrály odřízne všechny od sebe. Centrála proto mívá dvě nezávislé přípojky a dvě nejdůležitější pobočky i přímé spojení mezi sebou \dopl.}
+
+\otazka{Jak v síti najdeš místo, jehož výpadek zastaví všechno?}{U každého zařízení a kabelu se zeptej: \pojem{co přestane fungovat, když ho odpojím?} Když je odpověď „všechno“, je to jediné slabé místo, anglicky single point of failure. Ve školní síti to bývá hlavní switch, router, přípojka k Internetu a server s DHCP a DNS \dopl.
+
+Pomůže \pojem{zdvojení}, ale musí být úplné. Dva switche napájené z jedné zásuvky nebo dvě přípojky v jednom výkopu mají pořád společné slabé místo. Druhá cesta mezi switchi navíc vytvoří smyčku, kterou musí hlídat zvláštní protokol (viz otázka~21).
+
+Zdvojit všechno se nevyplatí. Výpadek switche v jedné učebně škola hodinu vydrží, výpadek hlavního ne \dopl.}
+
+\section{Kde služby běží}\label{sec:18-dopl4}
+
+\otazka{Proč se soubor přes BitTorrent stahuje dobře, i když ho chce hodně lidí najednou?}{Protože \pojem{každý, kdo stahuje, zároveň odesílá}. Soubor je rozdělený na části a stahující si je posílají navzájem. Původnímu zdroji tak práce skoro nepřibývá \zdroj{W824}{}.
+
+U klient-server je to naopak: tisíc zájemců se dělí o rychlost jednoho serveru. Části se stahují v náhodném pořadí \zdroj{W824}{}, aby měl každý něco jiného a bylo co vyměňovat \dopl.
+
+Je to stejná myšlenka jako peer-to-peer v malé kanceláři, tedy počítače bez nadřazeného serveru. Slabina je také stejná: když všichni, kdo mají soubor celý, počítač vypnou, nemusí ho být odkud stáhnout \dopl.}
+
+\otazka{Proč se stejná stránka načte rychle v Praze i v Tokiu?}{Protože se nenačítá z jednoho místa. Síť \pojem{CDN} (Content Delivery Network) má servery po celém světě a na nich \pojem{kopie obsahu blízko uživatelů} \zdroj{W825}{}. Zkrátí se vzdálenost, a tím i zpoždění.
+\begin{enumerate}
+  \item Prohlížeč se zeptá na adresu a dostane nejbližší server.
+  \item Když server kopii má, hned ji pošle.
+  \item Když ji nemá, vyžádá si ji od původního serveru a uloží pro další zájemce \zdroj{W825}{}.
+\end{enumerate}
+Hodí se to na obrázky, videa a aktualizace, které jsou pro všechny stejné. Stav tvého účtu se takhle uložit nedá, ten musí pokaždé poslat původní server \dopl.}
+
+\otazka{Jak může jedna adresa patřit mnoha serverům na světě?}{Díky \pojem{anycastu}. Stejnou adresu oznámí směrovačům víc míst najednou a každý paket dojde do toho, které je z pohledu sítě nejblíž \zdroj{W487}{}. Směrovače přitom nic zvláštního nedělají. Vidí jen několik cest ke stejné adrese a vyberou nejlepší \dopl.
+
+Používají to servery DNS \zdroj{W487}{}, protože jejich adresu má uživatel napevno v nastavení a nejde mu podle země dávat jinou. Když jedno místo vypadne, přestane adresu oznamovat a dotazy samy dojdou do dalšího \dopl.
+
+Od broadcastu a multicastu se liší tím, že data dostane vždy \pojem{jen jeden} příjemce.}
+
+\otazka{Co když web navštíví víc lidí, než jeden server zvládne?}{Přidají se další stejné servery a před ně \pojem{rozdělovač zátěže}, anglicky load balancer. Návštěvníci znají jen jeho adresu a on každé nové spojení předá některému serveru. Pravidelně také zkouší, které servery odpovídají, a na nefunkční nic neposílá \zdroj{W826}{}. Servery se díky tomu dají vypínat a aktualizovat po jednom, aniž si toho někdo všimne.
+
+Druhá možnost je koupit výkonnější server. Je to jednodušší, ale má to strop a výpadek dál zastaví všechno.
+
+Háček je v datech: košík e-shopu nesmí být uložený jen na jednom z webových serverů, protože další kliknutí může vyřídit jiný. Proto mají společnou databázi \dopl.}
+
+\otazka{Čím se intranet liší od Internetu, když používá stejné technologie?}{Tím, \pojem{kdo se na něj dostane}. Obojí běží na TCP/IP a otevírá se v prohlížeči.
+\begin{itemize}
+  \item \pojem{Intranet} je uzavřený, jen pro lidi z organizace \zdroj{W488}{}. Příkladem je vnitřní web s rozvrhem služeb.
+  \item \pojem{Extranet} pustí dovnitř i vybrané lidi zvenku, hlavně obchodní partnery \zdroj{W488}{}. Příkladem je portál, kde odběratel vidí stav svých objednávek.
+\end{itemize}
+Není to tedy jiný druh sítě ani jiný kabel. O tom, co je co, rozhoduje firewall a přihlášení \dopl.}

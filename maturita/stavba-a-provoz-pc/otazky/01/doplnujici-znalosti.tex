@@ -1,0 +1,229 @@
+% Otázka 1, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Linky na základní desce}\label{sec:01-dopl1}
+
+\otazka{Proč záleží na tom, do kterého slotu M.2 dáš SSD?}{Protože některé sloty vedou \pojem{přímo do procesoru a jiné přes čipovou sadu}. Má to dva důsledky:
+\begin{itemize}
+  \item Všechno, co je připojené k čipové sadě, se dělí o jeden spoj s procesorem, u Intelu DMI \zdroj{W623}{}. Jednomu disku stačí. Když ale pracuje několik rychlých SSD najednou, zaplní ho a čekají na sebe.
+  \item Linek přímo do procesoru je málo. Na některých deskách si proto druhé SSD vypůjčí linky grafické karty a ta spadne z x16 na x8 \zdroj{W624}{}. Není to závada.
+\end{itemize}
+Nejrychlejší SSD proto patří do slotu vedeného do procesoru, který nebere linky grafice. Který to je, napíše jen manuál desky. Pokles na x8 ani nemusí být poznat, víc vadí u karet pro starší verzi PCIe \zdroj{W624}{}.}
+
+\obr[0.60\textwidth]{01/chipset-z690}{Nahoře zařízení připojená přímo k procesoru, dole všechno ostatní na čipové sadě. Mezi nimi je jediný spoj DMI. Vlevo nahoře je vidět, že 16 linek pro grafiku jde rozdělit na 2 × 8.}{\zdroj{P06}{67}}
+
+\otazka{Jak příjemce sériové linky pozná, kde začíná další bit, když k ní nevede hodinový vodič?}{Takt si \pojem{odvodí ze samotných dat} \zdroj{W6}{}. Každá změna mezi 0 a 1 mu ukáže hranici bitu a podle ní si srovná vlastní hodiny.
+
+Potíž by nastala u dlouhé řady stejných bitů. Signál by se neměnil a příjemce by po chvíli nevěděl, kolik jich vlastně bylo. Vysílač proto data překóduje tak, aby se signál měnil dost často, a přidá k nim bity navíc \zdroj{W6}{}.
+
+Proto linka nepřenese tolik dat, kolik bitů vyšle. Starší verze PCI Express posílaly 10 bitů na 8 bitů dat, takže přišly o pětinu rychlosti. Verze 3.0 až 5.0 posílají 130 bitů na 128 a ztráta je skoro nulová \zdroj{W6}{}.}
+
+\section{Proč nestačí zvyšovat frekvenci}\label{sec:01-dopl2}
+
+\otazka{Proč nejde frekvenci procesoru zvyšovat donekonečna?}{Narazí se na \pojem{teplo} a na \pojem{čas, který signál potřebuje k ustálení}.
+\begin{itemize}
+  \item \pojem{Teplo}: příkon roste přímo s frekvencí a s druhou mocninou napětí \zdroj{W625}{}. Vyšší frekvence přitom obvykle potřebuje i vyšší napětí. Přidej 20~\% frekvence a kvůli ní 10~\% napětí a příkon stoupne o 45~\%: 1,2 × 1,1 × 1,1 = 1,45.
+  \item \pojem{Čas}: během jednoho taktu musí signál projít obvody a ustálit se. Když je takt kratší, uloží se výsledek dřív, než je správný \zdroj{L1}{27}.
+\end{itemize}
+Druhé omezení se dá obejít delší pipeline: práce se rozdělí na kratší fáze a každá se do taktu vejde \zdroj{L1}{28}. Při špatném odhadu skoku se ale zahodí víc rozpracovaných instrukcí. Výkon se proto dnes hledá hlavně v tom, kolik práce se stihne za jeden takt, a ve víc jádrech.}
+
+\otazka{Co se děje při přetaktování a proč počítač začne padat?}{Součástka běží \pojem{rychleji, než výrobce zaručuje}. Rezerva v ní bývá, protože výrobce volí frekvenci, kterou zvládne i nejslabší vyrobený kus při vysoké teplotě \dopl.
+
+Když se rezerva vyčerpá, některý obvod nestihne do konce taktu dopočítat a uloží se špatná hodnota. Počítač spadne, nebo hůř: vznikne tichá chyba v datech, které si nikdo nevšimne \zdroj{W626}{}.
+
+Stabilitu vrátí vyšší napětí, ale s ním rychle roste teplo a zkracuje se životnost \zdroj{W626}{}. Proto se frekvence přidává po malých krocích a po každém se spustí zátěžový test. Záruka se na přetaktování většinou nevztahuje.}
+
+\otazka{K čemu je menší výrobní technologie a co znamenají ty nanometry?}{\pojem{Menších tranzistorů se vejde víc} na stejnou plochu a na jedno přepnutí spotřebují méně energie. Výrobce si pak vybere: víc jader a cache, vyšší výkon, nebo nižší spotřebu \zdroj{W627}{}.
+
+Samotné číslo ale dnes neudává žádný skutečný rozměr v čipu. Dřív odpovídalo délce jedné části tranzistoru, teď je to spíš jméno generace \zdroj{W627}{}. Čipy dvou výrobců se stejným číslem proto můžou být různě husté.
+
+Při nákupu tedy nerozhoduj podle nanometrů, ale podle naměřeného výkonu a spotřeby.}
+
+\otazka{Proč se procesor skládá z několika menších čipů (chipletů)?}{Protože \pojem{menší čipy vyjdou levněji}. Vada při výrobě znehodnotí celý čip. U velkého přijdeš o všechna jádra, u malého jen o část, a každý se navíc před složením otestuje zvlášť \zdroj{W628}{}.
+
+Další výhody:
+\begin{itemize}
+  \item stejný čip s jádry se použije v levném i drahém modelu, jen jich je v pouzdře jiný počet;
+  \item nejdražší technologie se použije jen na jádra, vstupy a výstupy stačí vyrobit starší. Proto mají Ryzeny části vyrobené 7nm a 14nm technologií \zdroj{P06}{71}.
+\end{itemize}
+Cenou je pomalejší domluva: mezi čipy jde signál déle než uvnitř jednoho a víc čipů těsně u sebe se hůř chladí \zdroj{W628}{}.}
+
+\section{Jak procesor stihne za takt víc práce}\label{sec:01-dopl3}
+
+\otazka{Jak procesor odhadne, kam program po podmínce skočí?}{\pojem{Podle toho, jak podmínka dopadla minule.} Prediktor skoků si u každého skoku pamatuje, kudy program poslední dobou pokračoval, a předpokládá totéž \zdroj{W629}{}.
+
+Funguje to, protože programy jsou plné cyklů. Cyklus s tisícem opakování se 999krát vrátí na začátek a jen jednou skončí, takže se prediktor splete většinou jen na konci. Při správném odhadu se pipeline vůbec nezastaví, při chybném se rozpracované instrukce zahodí a jejich čas je ztracený \zdroj{W629}{}.
+
+Proto záleží i na datech. Podmínka, zda je číslo větší než 50, se nad seřazeným seznamem odhaduje snadno: nejdřív dlouho neplatí, pak už pořád platí. Nad zamíchaným seznamem je to jako házet mincí a stejný program běží pomaleji \dopl.}
+
+\otazka{Procesor odhadl skok špatně a práci zahodil. Proč to přesto může být bezpečnostní problém?}{Protože zahozené instrukce \pojem{nechají stopu v cache}. Výsledky se zruší, ale data, která stihly načíst, v cache zůstanou \zdroj{W630}{}.
+
+Útočník procesor zmate tak, aby si dopředu sáhl na cizí data. Potom měří, co se čte rychle, tedy z cache, a co pomalu. Z rozdílu odvodí, co v chráněné paměti bylo, i když ji sám číst nesmí. Na tom stojí útoky typu Spectre.
+
+Chyba není v programu, ale v samotném zrychlení. Opravují ji aktualizace systému a firmwaru, které odhadování omezí, a počítač tím může zpomalit \zdroj{L1}{53}.}
+
+\otazka{Proč procesor vykonává instrukce v jiném pořadí, než jsou v programu?}{Aby \pojem{nestál, když jedna instrukce čeká na data}. Mezitím provede pozdější, které na ní nezávisejí \zdroj{W631}{}. Příklad:
+\begin{enumerate}
+  \item \texttt{a = data z operační paměti}
+  \item \texttt{b = a + 1}
+  \item \texttt{c = d + e}
+\end{enumerate}
+Druhá instrukce musí počkat na první, třetí ne, takže se udělá hned. Vyplatí se to, protože za jediné čtení z operační paměti by procesor stihl stovky instrukcí \zdroj{W636}{}.
+
+Program nic nepozná: výsledky se nakonec zapíšou ve správném pořadí. Superskalární procesor to potřebuje, jinak by pro své jednotky často neměl práci \dopl.}
+
+\otazka{Je Hyper-Threading totéž co druhé jádro?}{\pojem{Není}, druhé vlákno jen využívá to, co první nechá volné. Jádro má dvakrát jen registry a další místa, kde je uložený rozpracovaný stav vlákna. Výpočetní jednotky a cache jsou společné \zdroj{W219}{}. Podle úlohy to dopadne různě:
+\begin{itemize}
+  \item vlákna, která často čekají na paměť, se dobře doplňují. Uváděný zisk je 15 až 30~\%, ne dvojnásobek;
+  \item vlákna, která obě naplno počítají, si překážejí a můžou se i zpomalit \zdroj{W219}{}.
+\end{itemize}
+Procesor s 8 jádry a 16 vlákny se proto nevyrovná procesoru s 16 stejnými jádry. Údaj 16 jader a 24 vláken znamená, že po dvou vláknech má jen 8 výkonných jader, úsporná mají po jednom \zdroj{P06}{66}.}
+
+\otazka{Je dnešní PC von Neumannovo, nebo harvardské?}{\pojem{Obojí, záleží, kam se díváš.} Operační paměť je jedna společná pro program i data, to je von Neumannova architektura. Uvnitř jádra je ale L1 cache rozdělená na instrukční a datovou, takže se instrukce a data čtou současně jako u harvardské \zdroj{W632}{}.
+
+Spojují se tím výhody obou. Společná paměť je pružná: kolik místa zabere program a kolik data, se rozhodne až za běhu. Rozdělená cache zase odstraní čekání na jednu společnou cestu.
+
+Společná paměť má i slabinu: podvržená data se dají spustit jako program. Systém proto oblasti s daty označuje jako nespustitelné \dopl.}
+
+\otazka{Jak to, že na počítači s procesorem ARM běží i programy pro x86?}{Systém je \pojem{přeloží do instrukcí ARM} a místo původního programu spustí překlad \zdroj{W633}{}. Jde to, protože se liší jen zápis instrukcí. Úkoly jsou stejné: načti, sečti, porovnej, skoč.
+
+Překlad něco stojí, takže takový program může startovat nebo běžet pomaleji než napsaný přímo pro ARM. Některé věci přeložit nejde vůbec, hlavně části jádra systému, jako jsou ovladače, a virtuální počítače s x86 \zdroj{W633}{}.
+
+Než si pořídíš počítač s ARM, ověř proto hlavně ovladače k tiskárně a dalším zařízením. Jak se napodobuje celý cizí počítač, viz otázka 14.}
+
+\section{Proč procesor čeká na paměť}\label{sec:01-dopl4}
+
+\otazka{Co pro procesor znamená, když data nejsou v cache?}{\pojem{Dlouhé čekání.} Procesor hledá postupně v L1, L2, L3 a v operační paměti. Když data nejsou ani tam, načte je systém z disku (viz otázka 9). Rozdíly jsou lépe vidět, když si dobu čtení z L1 zvětšíš na jednu sekundu:
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{kde data jsou} & \textbf{doba, řádově} & \textbf{kdyby L1 trvala 1 s} \\
+\midrule
+cache L1 & 0,5 ns & 1 sekunda \\
+cache L2 & 7 ns & 14 sekund \\
+operační paměť & 100 ns & přes 3 minuty \\
+SSD & 150 µs & 3,5 dne \\
+pevný disk & 10 ms & skoro 8 měsíců \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čísla jsou orientační \zdroj{W634}{}, důležitý je poměr. Vysvětluje, proč velká cache tolik pomáhá výkonu a proč se počítač při nedostatku RAM zasekává: místo minut najednou čeká dny.}
+
+\otazka{Proč záleží na pořadí, v jakém program data čte?}{Protože se z operační paměti nenačte jedna hodnota, ale \pojem{celý blok sousedních} (cache line). Kdo čte popořadě, najde další hodnoty už v cache \zdroj{W635}{}.
+
+Příklad: tabulka je v paměti uložená po řádcích. Program, který ji sčítá po řádcích, využije každý načtený blok celý. Program, který jde po sloupcích, vezme z každého bloku jednu hodnotu a skočí jinam. U velké tabulky je mnohem pomalejší, i když počítá totéž.
+
+Cache sází na dva zvyky programů: co se použilo teď, bude brzy potřeba znovu, a co leží vedle, přijde na řadu hned potom \zdroj{W635}{}. Při úplně náhodném čtení by skoro nepomohla.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.72cm,y=0.6cm,font=\footnotesize\sffamily]
+  \fill[akcent!22] (0,0) rectangle (4,-1);
+  \fill[akcent!22] (8,0) rectangle (12,-4);
+  \foreach \s in {0,8} \foreach \r in {0,...,3} \foreach \c in {0,...,3}
+    \draw[citace] (\s+\c,-\r) rectangle (\s+\c+1,-\r-1);
+  \foreach \i in {1,...,4} {
+    \node at (\i-0.5,-0.5) {\i};
+    \node at (8.5,-\i+0.5) {\i};}
+  \node at (2,0.55) {po řádcích};
+  \node at (10,0.55) {po sloupcích};
+  \node at (2,-4.6) {4 čtení, 1 načtený blok};
+  \node at (10,-4.6) {4 čtení, 4 načtené bloky};
+\end{tikzpicture}
+\caption{Čísla ukazují pořadí čtení, podbarvené bloky se kvůli němu musely načíst z operační paměti. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč operační paměť neodpoví hned?}{Protože musí nejdřív \pojem{otevřít celý řádek}. Buňky jsou uspořádané jako tabulka a náboj v jedné je nepatrný. Celý řádek se proto připojí k zesilovačům, ty poznají, kde je 0 a kde 1, a teprve potom se vybere sloupec \zdroj{W637}{}. Plynou z toho dvě věci:
+\begin{itemize}
+  \item Čtení náboj z buněk odebere, takže ho zesilovače musí hned vrátit.
+  \item Dokud je řádek otevřený, další sloupce z něj jdou rychle \zdroj{W637}{}. I operační paměti tedy svědčí čtení popořadě.
+\end{itemize}
+CAS latence popisuje jen poslední krok, výběr sloupce. Proto je u paměti uvedeno víc čísel za sebou, třeba 16-18-18: ta další patří otevření a zavření řádku \dopl.}
+
+\otazka{Jak paměť ECC pozná, který bit je špatně?}{Podle toho, \pojem{které kontrolní bity nesedí}. Každý hlídá jinou skupinu datových bitů a skupiny se překrývají \zdroj{W638}{}. Kontrolní bit se nastaví tak, aby v jeho skupině byl sudý počet jedniček.
+
+Na obrázku nesedí skupiny A a B, skupina C ano. Chybný je tedy bit, který leží v A i B, ale ne v C. Bit má jen dvě hodnoty, takže oprava je snadná: převrátí se.
+
+Jediný paritní bit by prozradil, že chyba je, ale ne kde \zdroj{W638}{}. U RAID 5 (viz otázka 3) přitom jedna parita na opravu stačí, protože se ví, který disk vypadl. Paměť to neví, proto potřebuje kontrolních bitů víc \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[thick,akcent] (-0.75,0.45) circle (1.35);
+  \draw[thick,akcent] (0.75,0.45) circle (1.35);
+  \draw[thick,citace] (0,-0.85) circle (1.35);
+  \node at (0,0) {1};
+  \node[draw=akcent,very thick,circle,inner sep=1.5pt,fill=akcent!22] at (0,1.0) {1};
+  \node at (-0.95,-0.5) {1};
+  \node at (0.95,-0.5) {1};
+  \node[citace] at (-1.5,0.85) {0};
+  \node[citace] at (1.5,0.85) {0};
+  \node[citace] at (0,-1.7) {1};
+  \node[left,align=right] at (-2.2,0.9) {skupina A: 3 jedničky\\nesedí};
+  \node[right,align=left] at (2.2,0.9) {skupina B: 3 jedničky\\nesedí};
+  \node[right,align=left] at (1.45,-1.5) {skupina C: 4 jedničky, sedí};
+\end{tikzpicture}
+\caption{Čtyři datové bity jsou v překryvech, tři kontrolní (šedé) na okrajích. Zakroužkovaný bit se změnil z 0 na 1. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Koupil jsi rychlejší paměť, ale počítač ukazuje nižší rychlost. Je vadná?}{\pojem{Není}, jen běží na základní rychlosti. Modul má uložené základní nastavení, se kterým naběhne všude, a vedle něj profil XMP s vyšší rychlostí, časováním a napětím. Ten musíš zapnout v Setupu \zdroj{W8}{}.
+
+Samo se to nestane proto, že rychlost na krabici je už přetaktování. Deska ani řadič paměti v procesoru ji nemusí zvládnout a počítač by pak vůbec nenaběhl \dopl.
+
+Postup: zapni profil, ulož nastavení a ve Správci úloh zkontroluj rychlost paměti. Když je počítač nestabilní, zvol nižší profil. U desek pro AMD hledej volbu EXPO \dopl.}
+
+\otazka{Proč druhý modul paměti pomůže nejvíc počítači s integrovanou grafikou?}{Protože integrovaná grafika nemá vlastní paměť a \pojem{o rychlost RAM se dělí s procesorem}. Přitom právě grafika čte nejvíc dat, hlavně textury. Druhý modul ve druhém kanálu propustnost až zdvojnásobí \zdroj{L1}{80}, a tím odstraní to, co ji brzdí.
+
+Počítač se samostatnou grafickou kartou tak velký rozdíl neukáže. Karta má vlastní paměť a procesoru většinu požadavků vyřídí cache \dopl.
+
+Praktický závěr: notebook s integrovanou grafikou a dvěma moduly po 8 GB bude ve hrách rychlejší než stejný s jedním modulem 16 GB.}
+
+\otazka{Jak poznáš, která součást počítač brzdí?}{\pojem{Sleduj vytížení ve chvíli, kdy je počítač pomalý.} Součást, která jede naplno, zatímco ostatní čekají, je úzké hrdlo (bottleneck) \dopl:
+\begin{itemize}
+  \item grafická karta kolem 100~\%, procesor volný: brzdí grafika. Ve hrách je to běžný stav;
+  \item procesor naplno a grafika se nudí: brzdí procesor. Prohlédni i jednotlivá jádra, program jich nemusí umět využít víc;
+  \item plná RAM a disk neustále pracuje: chybí paměť, systém odkládá data na disk;
+  \item disk na 100~\%, ostatní volné: brzdí disk, typicky starší pevný.
+\end{itemize}
+U hry pomůže pokus: sniž rozlišení. Když se počet snímků nezmění, brzdí procesor, protože rozlišení zatěžuje hlavně grafiku.
+
+Nějaké úzké hrdlo má každý počítač a u každého programu může být jinde. Jde o to nekupovat drahou součást, kterou jiná nenechá pracovat. Měření pomocí benchmarku viz otázka 8.}
+
+\section{Firmware a důvěryhodný start}\label{sec:01-dopl5}
+
+\otazka{Proč se BIOS nahradil, místo aby se vylepšoval?}{Protože jeho omezení \pojem{plynula ze samotné konstrukce}. BIOS předává zavaděči procesor v 16bitovém režimu prvních osobních počítačů a jeho služby jsou napsané pro tento režim. Moderní systém je proto po startu vůbec nepoužívá \zdroj{W9}{}.
+
+BIOS navíc nerozumí souborům. Umí načíst první sektor disku a spustit, co v něm je. Všechno ostatní si musel zařídit zavaděč, který se do jediného sektoru nevejde celý.
+
+UEFI funguje jako malý operační systém: má vlastní ovladače, čte souborový systém a zavaděč spustí jako běžný program \zdroj{W7}{}. Kdyby se takhle předělal BIOS, přestaly by s ním staré systémy fungovat stejně. Proto vzniklo nové rozhraní a pro přechod dostalo režim CSM.}
+
+\otazka{Jaké riziko má aktualizace BIOSu?}{Když se \pojem{přeruší}, například výpadkem proudu, zůstane v čipu neúplný firmware a počítač nenastartuje. Aktualizuje se proto jen z dobrého důvodu, třeba kvůli podpoře nového procesoru \dopl.}
+
+\otazka{Nový procesor potřebuje novější BIOS, ale bez něj počítač nenaběhne. Jak z toho ven?}{BIOS se musí nahrát \pojem{jinou cestou než ze spuštěného počítače}. Firmware nový procesor nezná, neumí ho nastavit, a tak se ani nedostaneš do Setupu. Možnosti:
+\begin{itemize}
+  \item deska s tlačítkem pro nahrání BIOSu z USB flash disku. Stačí připojený zdroj a soubor na flash disku, počítač přitom vůbec nemusí jít zapnout \zdroj{W639}{};
+  \item vložit starší podporovaný procesor a aktualizovat s ním;
+  \item nechat desku aktualizovat v prodejně.
+\end{itemize}
+Stejné tlačítko zachrání i desku po nepovedené aktualizaci. Některé desky mají další pojistku: část firmwaru, která se nikdy nepřepisuje, nebo druhý záložní čip \zdroj{W9}{}.
+
+Před koupí proto v seznamu podporovaných procesorů zkontroluj i verzi BIOSu.}
+
+\otazka{Může Secure Boot odmítnout i zavaděč s platným podpisem?}{\pojem{Ano}, když je na seznamu zakázaných. Firmware má dva seznamy podpisů a otisků, povolené a odvolané. Je-li něco v obou, platí zákaz \zdroj{W1}{}.
+
+Podpis totiž říká jen to, kdo zavaděč vydal, ne že je bez chyby. Bez druhého seznamu by útočník vzal starý, řádně podepsaný zavaděč se známou chybou a přes ni spustil vlastní kód.
+
+Seznam zakázaných se rozšiřuje aktualizacemi. Staré instalační médium proto může najednou přestat startovat. Správné řešení je stáhnout nové, ne Secure Boot natrvalo vypnout \dopl.}
+
+\otazka{Windows 11 chtějí TPM, ale žádný takový čip na desce nevidíš. Kde je?}{Nejspíš \pojem{v procesoru}. TPM bývá samostatný čip, ale také část firmwaru, která běží v chráněném prostředí procesoru \zdroj{W438}{}. V Setupu ho hledej pod názvem fTPM (AMD) nebo PTT (Intel). Často je jen vypnutý \dopl.
+
+Se Secure Boot se plete, protože oba hlídají start. Každý ale jinak:
+\begin{itemize}
+  \item Secure Boot \pojem{rozhoduje}: nepodepsaný zavaděč nespustí.
+  \item TPM \pojem{zapisuje}: uloží si otisky toho, co se při startu spustilo, a sám nic nezastaví \zdroj{W263}{}.
+\end{itemize}
+Zápis je k něčemu, protože se na něj dá navázat vydání klíče. Jak toho využívá šifrování disku, viz otázka 16.}
+
+\otazka{Ochrání heslo do Setupu data na disku?}{\pojem{Neochrání.} Heslo zná jen firmware této desky, na disku se nezměnilo nic. Kdo disk vyjme a připojí jinam, přečte všechno.
+
+Heslo má jiný účel: nikdo cizí nezmění pořadí spouštění, nespustí z flash disku vlastní systém a nevypne Secure Boot. Hodí se proto třeba v učebně, kde se k počítačům dostane každý, ale skříně jsou zamčené. Bez zámku jde heslo často obejít smazáním nastavení na desce.
+
+Samotná data chrání až šifrování disku (viz otázka 16). Obojí se doplňuje: šifrování chrání ukradený disk, heslo do Setupu nastavení počítače \dopl.}

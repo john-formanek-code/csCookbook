@@ -1,0 +1,67 @@
+% Výpočty a praktické úlohy k otázce 9, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:09-postupy}
+
+\otazka{Kolik paměti jde adresovat 16, 20, 24 a 32 bity?}{\pojem{Dvě na počet bitů.} Pomůcka: 10 bitů je 1 K, 20 bitů 1 M, 30 bitů 1 G.
+
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{bitů} & \textbf{paměť} & \textbf{kde} \\
+\midrule
+16 & 64 KB & procesor 8080 \zdroj{P06}{14}, jeden segment u 8086 \\
+20 & 1 MB & reálný režim 8086 \zdroj{P06}{17}\zdroj{P02}{70} \\
+24 & 16 MB & 80286 \zdroj{P06}{18} \\
+32 & 4 GB & 80386 \zdroj{P06}{21} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Příklad pro 32 bitů: \(2^{32} = 2^2 \cdot 2^{30}\), tedy 4 × 1 G = \textbf{4 GB}.}
+
+\otazka{Kolik stránek má 32bitový adresní prostor a kolik jich zabere program o velikosti 10 MB?}{Stránka má 4 KB, tedy \(2^{12}\) bajtů \zdroj{P06}{23}:
+\begin{itemize}
+  \item celý prostor: \(2^{32} / 2^{12} = 2^{20}\), tedy \textbf{1 M} (přes milion) stránek;
+  \item program: 10 × 1024 KB / 4 KB = \textbf{2560 stránek}.
+\end{itemize}
+V paměti jich přitom musí být jen část, a to ty, se kterými program zrovna pracuje.}
+
+\otazka{Jak zobrazíš a změníš stav služby?}{\pojem{Ve Windows} v okně Služby: spustit \texttt{services.msc}, otevřít vlastnosti služby, vybrat typ spuštění a tlačítkem ji spustit, zastavit nebo pozastavit. V příkazovém řádku totéž dělá \texttt{net start} a \texttt{net stop}. Změna vyžaduje práva správce.
+
+\pojem{V Linuxu} příkazem \texttt{systemctl}. Nezaměň dvojice: \texttt{start} a \texttt{stop} platí teď, \texttt{enable} a \texttt{disable} rozhodují o příštím startu systému \zdroj{W208}{}\dopl.}
+
+\otazka{Služba po startu počítače neběží. Jak postupuješ?}{\begin{enumerate}
+  \item Zkontroluj \pojem{typ spuštění}: není nastavená na ručně nebo zakázáno?
+  \item Zkus ji spustit ručně a přečti \pojem{chybové hlášení}.
+  \item Ověř \pojem{závislosti}: běží služby, které potřebuje?
+  \item Přečti \pojem{záznamy}, ve Windows v Prohlížeči událostí \dopl.
+\end{enumerate}}
+
+\otazka{Program neodpovídá. Co uděláš?}{\begin{enumerate}
+  \item Chvíli počkej, možná jen čeká na disk nebo síť.
+  \item Otevři Správce úloh klávesami \texttt{Ctrl+Shift+Esc} a podívej se na procesor, paměť a disk.
+  \item Ukonči úlohu. V Linuxu to udělá příkaz \texttt{kill}.
+\end{enumerate}
+Že to vůbec jde, umožňuje preemptivní multitasking: Správce úloh dostane procesor, i když se jiný program zacyklil \dopl.}
+
+\otazka{Jak zjistíš, jestli je systém 32bitový, nebo 64bitový?}{\begin{itemize}
+  \item \pojem{Windows}: Nastavení, Systém, Informace, položka \emph{Typ systému}. Uvádí zvlášť systém a zvlášť procesor.
+  \item \pojem{Linux}: příkaz \texttt{uname -m}. Výsledek \texttt{x86\_64} znamená 64 bitů \dopl.
+\end{itemize}
+Když je systém 32bitový a procesor x64, dá se přejít na 64bitový systém, ale jen novou instalací.}
+
+\otazka{Zařaď MS-DOS, Windows 11 a Ubuntu podle všech kritérií.}{Kritéria \zdrojo{VP3}{odd.~2.1 a~2.3}, zařazení \dopl:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L l L L@{}}
+\toprule
+\textbf{kritérium} & \textbf{MS-DOS} & \textbf{Windows 11} & \textbf{Ubuntu} \\
+\midrule
+prostředí & textové & grafické i textové & grafické i textové, server jen textové \\
+úlohy & jedna & více, preemptivně & více, preemptivně \\
+vlákna a více jader & ne & ano & ano \\
+uživatelé & jeden & více & více \\
+zařízení & osobní počítač & osobní počítač, tablet & osobní počítač, server \\
+šířka & 16 bitů & 64 bitů & 64 bitů \\
+rodina & MS-DOS & Windows & Linux \\
+\bottomrule
+\end{tabularx}
+\end{center}}

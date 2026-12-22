@@ -1,0 +1,48 @@
+% Podotázka a: Definice virtualizace a její rozbor
+\section{Definice virtualizace a její rozbor}\label{sec:14-definice}
+
+\otazka{Co je virtualizace?}{\pojem{Používání zdrojů počítače jinak, než jak fyzicky existují.} Přesněji: „Označení postupů, technik a prostředků, které umožňují v počítači přistupovat k dostupným zdrojům jiným způsobem, než fyzicky.“ \zdrojo{W19}{ot.~14, s.~1}
+
+Prakticky: mezi hardware a systém se vloží programová vrstva. Ta skutečné zařízení skryje a nabídne místo něj virtuální. Díky tomu na jednom počítači běží třeba Windows i Linux současně.}
+
+\otazka{Rozeber definici po částech.}{\begin{itemize}
+  \item \pojem{Postupy, techniky a prostředky}: není to jeden program, ale celá skupina řešení, od emulátoru po podporu v procesoru.
+  \item \pojem{Dostupné zdroje}: procesor, paměť, disk, síťová karta, ale i samotný operační systém. Virtualizovat se tedy dá celý počítač, jen jedna jeho část, nebo jen softwarové prostředí.
+  \item \pojem{Jiným způsobem, než fyzicky}: jeden skutečný zdroj se může jevit jako víc menších, nebo naopak víc zdrojů jako jeden velký \dopl.
+\end{itemize}
+K čemu to je: prostředí se snáz přizpůsobí potřebám uživatele a zakryje mu nepodstatné detaily, například kde který hardware skutečně je \zdrojo{W19}{ot.~14, s.~1}.}
+
+\otazka{Co je virtuální počítač a z čeho se skládá?}{\pojem{Počítač vytvořený programem}, anglicky virtual machine, zkratka VM. Uvnitř se chová jako skutečný stroj: zapíná se, startuje z disku nebo z ISO a instaluje se do něj operační systém.
+
+Ve skutečnosti je to běžící program a několik souborů \zdroj{W341}{}:
+\begin{itemize}
+  \item \pojem{virtuální disk}: jeden velký soubor, který systém uvnitř vidí jako pevný disk;
+  \item \pojem{nastavení}: malý soubor s velikostí paměti, počtem procesorů a sítí;
+  \item \pojem{snapshoty}: soubory se změnami od uložení stavu.
+\end{itemize}
+Proto se dá virtuální počítač zkopírovat, zálohovat nebo přenést jinam jako obyčejné soubory.}
+
+\otazka{Co je hostitel a co hostovaný systém?}{\begin{itemize}
+  \item \pojem{Hostitel}, anglicky host: skutečný počítač a systém, na kterém je virtualizační program nainstalovaný.
+  \item \pojem{Hostovaný systém}, anglicky guest: systém, který běží uvnitř virtuálního počítače \zdroj{W341}{}.
+\end{itemize}
+Pozor na překlad. Anglické \emph{host} znamená hostitel, ale české „host“ je ten uvnitř, tedy \emph{guest}.}
+
+\otazka{Co je hypervizor a co má na starosti?}{\pojem{„Software řídící virtualizaci“} \zdrojo{W20}{OS 6}. Stará se o tři věci:
+\begin{itemize}
+  \item \pojem{rozděluje prostředky}, tedy procesor, paměť, disk a síť;
+  \item \pojem{izoluje} virtuální počítače od sebe;
+  \item odděluje operační systém od skutečného hardwaru.
+\end{itemize}
+Je to podobná role, jakou má operační systém vůči programům, jen o úroveň výš: hypervizor přiděluje hardware celým operačním systémům \dopl.}
+
+\otazka{Jak může na jednom procesoru běžet víc virtuálních počítačů najednou?}{\pojem{Střídají se.} Virtuální procesor je pro hostitele jen další vlákno, tedy část programu, které na chvíli přidělí skutečné jádro \zdroj{W347}{}. Když má hostitel dost jader, běží virtuální počítače opravdu současně, jinak se rychle střídají.
+
+Paměť se naopak nestřídá. Každý virtuální počítač dostane svůj díl a po dobu běhu ho hostitel nemá k dispozici \zdroj{W341}{}. Proto počet virtuálních počítačů omezuje nejdřív paměť, ne procesor.}
+
+\otazka{Které běžné věci v počítači jsou také virtualizace?}{Všechny, kde se zdroj jeví jinak, než jaký je \zdroj{W336}{}:
+\begin{itemize}
+  \item \pojem{Virtuální paměť}: operační paměť se doplní místem na disku a program vidí jeden velký prostor. Data se odkládají po stránkách \zdroj{P06}{23}.
+  \item \pojem{Preemptivní multitasking}: „Každý program běží na svém virtuálním počítači.“ \zdrojo{VP3}{odd.~2.1} Pád jednoho proto neovlivní ostatní.
+  \item \pojem{RAID}: víc disků se tváří jako jeden.
+\end{itemize}}

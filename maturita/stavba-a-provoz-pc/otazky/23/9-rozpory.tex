@@ -1,0 +1,17 @@
+% Kde si zdroje odporují a co říct u zkoušky
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:23-rozpory}
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+VLAN 1 nejde smazat, lze ji jen vypnout \zdroj{P25}{153} & Podle \zdrojo{W19}{ot.~23, s.~3} ji nejde smazat ani vypnout a Cisco to potvrzuje \zdroj{W570}{}. Vypnout lze jen její rozhraní pro správu (\texttt{interface vlan 1}) a VLAN 1 jde zakázat na trunku \zdroj{W569}{}. \\
+Porty Cisco jsou z výroby v režimu dynamic \zdroj{P25}{155, 163} & \zdroj{L16}{1} a \zdrojo{W19}{ot.~23, s.~3} uvádějí jako výchozí access. Dokumentace Cisco potvrzuje vyučujícího \zdroj{W569}{}. Access je výchozí u jiných výrobců. \\
+L3 přepínač umí jen statické směrování \zdroj{P25}{164} & Platí pro základní modely, vyšší umí i dynamické směrování \zdroj{W572}{}. \\
+\end{longtable}}

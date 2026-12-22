@@ -1,0 +1,35 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 11
+\section{Doplňující otázky zkoušejícího}\label{sec:11-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Máš připravit nový počítač pro účetní malé firmy. Jak postupuješ?}{Od požadavků k předání \dopl:
+\begin{enumerate}
+  \item \pojem{Požadavky}: rozhoduje účetní program, ne systém. Edice Pro kvůli šifrování BitLocker, protože počítač obsahuje citlivá data.
+  \item \pojem{Instalace a kontrola}: ovladače, aktualizace, aktivace.
+  \item \pojem{Účty}: správcovský pro technika, standardní pro účetní.
+  \item \pojem{Oprávnění}: složku s účetnictvím smí otevřít jen skupina Ucetni.
+  \item \pojem{Záloha}: skript s \texttt{robocopy} na síťový disk, spouštěný Plánovačem úloh.
+  \item \pojem{Předání}: účetní se přihlásí svým účtem a zkusí uložit, vytisknout a obnovit soubor ze zálohy.
+\end{enumerate}}
+
+\otazka{Uživatel si nemůže uložit soubor do C:\textbackslash Program Files. Je to chyba?}{Ne, je to \pojem{záměr}. Běžní uživatelé tam mají oprávnění jen číst a spouštět, aby nikdo nemohl podvrhnout program ostatním. Oprava není dát mu práva správce, ale ukládat do Dokumentů. Program, který to po uživateli chce, je špatně napsaný, svá data má mít ve složce AppData \zdrojo{VP3}{odd.~3.5}.}
+
+\otazka{Účet uživatele je smazaný. Co po něm v počítači zůstalo?}{Příkaz \texttt{net user novak /delete} odstraní účet, ale \pojem{složka profilu v C:\textbackslash Users zůstane}. Ve vlastnostech jeho souborů se místo jména ukáže holý SID, protože už není, na co ho přeložit. Data proto musí převzít správce: stane se vlastníkem a nastaví nová oprávnění \dopl.}
+
+\otazka{Stejné nastavení potřebuješ na třiceti počítačích. Jaké máš možnosti?}{Od nejjednodušší po nejlepší \dopl:
+\begin{itemize}
+  \item exportovat klíč registrů a soubor \texttt{.reg} spustit na každém počítači;
+  \item \pojem{skript} s příkazy \texttt{reg add} a \texttt{net user}, spuštěný ze sdílené složky;
+  \item \pojem{obraz disku}: nastavit jeden počítač a naklonovat ho (viz otázka 12);
+  \item \pojem{zásady skupiny v doméně}: nastaví se jednou na serveru a počítače si je samy stáhnou, i ty, které přibudou později (viz otázka 15).
+\end{itemize}
+První tři způsoby nastaví stav jednou. Zásady ho průběžně obnovují, takže ho uživatel natrvalo nezmění.}
+
+\otazka{Po zásahu do registrů Windows nenaběhnou. Co uděláš?}{Nejdřív se systém spustí do \pojem{prostředí pro obnovení} (Windows RE). To se nabídne samo po opakovaně neúspěšném startu, nebo se spustí z instalačního USB \dopl.
+\begin{enumerate}
+  \item Zkusit \pojem{bod obnovení}. Je to snímek systémových souborů a registrů, který Windows ukládají samy, třeba před instalací programu. Osobní data nechá, jak jsou \zdroj{W194}{}.
+  \item Zkusit nouzový režim, který načte jen základní ovladače, a tam naimportovat uložený soubor \texttt{.reg}.
+  \item Když nepomůže nic, obnovit obraz disku nebo systém přeinstalovat.
+\end{enumerate}
+Ukazuje to, proč se klíč před změnou exportuje.}

@@ -1,0 +1,87 @@
+% Podotázka d: Oprávnění EXT3
+\section{Oprávnění EXT3}\label{sec:17-ext3}
+
+\otazka{Jaký model oprávnění používá EXT3?}{\pojem{UGO} (user, group, other), stejně jako ext2 \zdroj{P10}{47} a ext4. Ke každému souboru a adresáři patří jeden vlastník, jedna skupina a tři trojice práv:
+\begin{itemize}
+  \item \pojem{user}: vlastník souboru;
+  \item \pojem{group}: členové skupiny, které soubor patří;
+  \item \pojem{other}: všichni ostatní.
+\end{itemize}
+Každá trojice má práva \pojem{r} (číst), \pojem{w} (zapisovat) a \pojem{x} (spustit). Vznikla proto, že unixové systémy používá víc lidí najednou a nemají se dostat k cizím datům ani poškodit systém \zdrojo{W19}{ot.~17, s.~4}.}
+
+\otazka{Co znamenají práva r, w, x u souboru a u adresáře?}{\pojem{U adresáře mají jiný význam než u souboru} \zdrojo{W19}{ot.~17, s.~4}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+\textbf{právo} & \textbf{soubor} & \textbf{adresář} \\
+\midrule
+\textbf{r} (read) & číst obsah & vypsat jména položek \\
+\textbf{w} (write) & měnit obsah & vytvářet, mazat a přejmenovat položky \\
+\textbf{x} (execute) & spustit & vstoupit do adresáře a dostat se k položkám \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůcka: adresář je seznam jmen. Číst seznam znamená vidět jména, zapisovat do něj znamená položky přidávat a škrtat. Samotné r by do adresáře nepustilo, proto se adresářům dává r a x společně \dopl.}
+
+\otazka{Jak přečteš \texttt{-rwxr-xr-{}-} ve výpisu \texttt{ls -l}?}{První znak je typ, pak následují \pojem{tři trojice} \zdroj{L40}{}:
+\begin{itemize}
+  \item \texttt{-} běžný soubor (\texttt{d} by byl adresář, \texttt{l} symbolický odkaz);
+  \item \texttt{rwx} vlastník může číst, zapisovat i spouštět;
+  \item \texttt{r-x} skupina čte a spouští;
+  \item \texttt{r-{}-} ostatní jen čtou.
+\end{itemize}
+Pomlčka na místě písmene znamená, že právo chybí. Číselně je to 754.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=0.75cm,y=1cm,font=\sffamily]
+  \foreach \i/\z in {0/-,1/r,2/w,3/x,4/r,5/-,6/x,7/r,8/-,9/-} \node[font=\ttfamily\large] at (\i,0) {\z};
+  \foreach \a/\b/\t/\n in {1/3/vlastník/{4+2+1 = 7},4/6/skupina/{4+0+1 = 5},7/9/ostatní/{4+0+0 = 4}} {
+    \draw[akcent, thick] (\a-0.35,-0.35) -- (\b+0.35,-0.35);
+    \node[font=\footnotesize\sffamily] at (\a+1,-0.65) {\t};
+    \node[font=\footnotesize\sffamily] at (\a+1,-1.1) {\n};
+  }
+  \draw[akcent, thick] (-0.35,-0.35) -- (0.35,-0.35);
+  \node[font=\footnotesize\sffamily] at (0,-0.65) {typ};
+\end{tikzpicture}
+\caption{Rozklad výpisu na typ a tři trojice. Součet vah dá číselný zápis 754. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak funguje číselný zápis práv a proč zrovna čísla 4, 2, 1?}{Pro každou trojici se sečte \pojem{r = 4, w = 2, x = 1} \zdrojo{W19}{ot.~17, s.~4}. Vzniknou tři číslice: vlastník, skupina, ostatní. Například \texttt{rwx r-{}- -{}-{}-} je 7, 4, 0, tedy \textbf{740} \zdroj{L40}{}.
+
+Čísla 4, 2 a 1 jsou váhy bitů ve dvojkové soustavě, každé právo je jeden bit. Díky tomu dá každá kombinace \pojem{jiný součet} od 0 do 7 a číslo jde jednoznačně převést zpátky. Hodnota 5 může být jen 4 + 1, tedy \texttt{r-x} \dopl.}
+
+\otazka{Jak se práva mění?}{Příkazem \pojem{chmod}, dvěma způsoby \zdrojo{W19}{ot.~17, s.~4}:
+\begin{itemize}
+  \item \pojem{číslem}: \texttt{chmod 755 skript.sh} nastaví všechna práva najednou;
+  \item \pojem{písmeny}: \texttt{chmod u+x skript.sh} přidá vlastníkovi spouštění, \texttt{chmod o-rwx tajne.txt} vezme ostatním všechno. Písmena \texttt{u}, \texttt{g}, \texttt{o} říkají komu, \texttt{+} přidá a \texttt{-} odebere.
+\end{itemize}
+Písmena se hodí na jednu změnu, protože ostatní práva nechají být.}
+
+\otazka{K čemu slouží \texttt{chown} a \texttt{chgrp}?}{\begin{itemize}
+  \item \pojem{chown} mění vlastníka, umí i skupinu: \texttt{chown jana:ucetni zprava.txt}.
+  \item \pojem{chgrp} mění jen skupinu: \texttt{chgrp ucetni zprava.txt} \zdrojo{W19}{ot.~17, s.~5}.
+\end{itemize}
+Vlastníka může změnit jen správce \pojem{root}. Jinak by uživatel mohl svůj soubor podstrčit někomu jinému a obejít tak třeba kvótu \dopl.}
+
+\otazka{Podle které trojice se systém rozhodne?}{Podle \pojem{první, která na uživatele sedí}, a dál už nehledá \zdroj{W329}{}:
+\begin{enumerate}
+  \item Je uživatel vlastník? Platí první trojice.
+  \item Není, ale patří do skupiny souboru? Platí druhá.
+  \item Jinak platí třetí.
+\end{enumerate}
+Práva se \pojem{nesčítají}. V tom je hlavní rozdíl proti NTFS.
+
+Chyták: soubor s právy 044 vlastník nepřečte, i když skupina i ostatní číst mohou. Má totiž první trojici nulovou a systém dál nehledá. Práva si ale může kdykoli vrátit příkazem \texttt{chmod}.}
+
+\otazka{Soubor má práva r-{}-r-{}-r-{}-. Může ho někdo smazat?}{\pojem{Ano, kdo smí zapisovat do adresáře}, ve kterém je. Smazání totiž nemění obsah souboru, ale vyškrtne jméno ze seznamu v adresáři \dopl.
+
+Opačně to platí také: soubor, do kterého smíš zapisovat, nesmažeš, když nesmíš zapisovat do jeho adresáře.}
+
+\otazka{Dědí se práva v EXT3 z nadřazeného adresáře?}{\pojem{Běžně ne.} Nový soubor patří tomu, kdo ho vytvořil, a dostane výchozí práva podle nastavení, kterému se říká \pojem{umask}. Obvykle je to 644 pro soubor a 755 pro adresář \zdroj{W327}{}. Vlastník tedy může všechno potřebné, ostatní jen číst.
+
+Právo spustit nový soubor nedostane. Proto nový skript nejde hned spustit a musíš mu x přidat: \texttt{chmod u+x skript.sh}. V NTFS je to jinak, tam nový soubor převezme oprávnění složky.}
+
+\otazka{Platí práva i pro uživatele root?}{\pojem{Prakticky ne.} Správce root kontrolu práv obchází \zdroj{W329}{}, aby mohl spravovat celý systém včetně cizích souborů.
+
+Proto se pod ním běžně nepracuje. Chyba v příkazu nebo škodlivý program by měly přístup ke všemu.}

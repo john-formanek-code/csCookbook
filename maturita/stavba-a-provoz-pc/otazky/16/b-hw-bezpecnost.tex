@@ -1,0 +1,132 @@
+% Podotázka b: Dělení a příklady pro HW bezpečnost
+\section{Dělení a příklady pro HW bezpečnost}\label{sec:16-hw}
+
+\otazka{Jak hardwarovou bezpečnost rozdělíš a jaké znáš příklady?}{Podle toho, \pojem{co chrání} \dopl:
+\begin{itemize}
+  \item \pojem{napájení}: UPS, redundantní zdroj;
+  \item \pojem{data při poruše disku}: RAID 1, 5 a 6;
+  \item \pojem{přístup k počítači}: zámek, uzamčená serverovna, heslo do Setupu;
+  \item \pojem{klíče}: čip TPM.
+\end{itemize}
+První dvě skupiny jmenuje školní test jako technické zabezpečení \zdrojo{P27}{úloha 38}, zákaz fyzického přístupu a heslo do Setupu uvádějí poznámky studenta \zdrojo{W20}{OS 7}.}
+
+\otazka{Co je UPS a z čeho se skládá?}{\pojem{Uninterruptible Power Supply}, záložní zdroj napájení. Při výpadku proudu napájí připojená zařízení z baterie. Základní součásti jsou tři \zdroj{P23}{2}:
+\begin{itemize}
+  \item \pojem{AC/DC měnič}: dobíjí baterii a napájí elektroniku UPS;
+  \item \pojem{baterie}: zásoba energie;
+  \item \pojem{DC/AC měnič}: ze stejnosměrného napětí baterie vyrábí střídavé pro počítač.
+\end{itemize}
+Pomůcka: AC je střídavý proud ze zásuvky, DC stejnosměrný z baterie.}
+
+\otazka{Před čím UPS chrání a kdy nestačí?}{Hlavně před \pojem{náhlým vypnutím}. Při něm zmizí neuložená práce v paměti RAM a rozepsaný soubor na disku může zůstat poškozený \dopl. UPS dá pár minut na uložení práce a vypnutí \zdroj{P23}{7}. Když je s počítačem propojená, třeba přes USB \zdroj{P23}{20}, uloží a vypne se i sám \zdroj{P23}{4}.
+
+Podle typu umí vyrovnat i \pojem{nekvalitní napětí} v síti: podpětí, přepětí, krátké napěťové rázy a rušení \zdroj{P23}{19}.
+
+Na dlouhý výpadek baterie nestačí. K tomu slouží motorgenerátor, většinou dieselový agregát, který běží, dokud má naftu \zdroj{P23}{22}.}
+
+\otazka{Jaké jsou typy UPS a čím se liší?}{Tři, liší se tím, \pojem{kudy jde proud, když je síť v pořádku} \zdroj{P23}{9--17}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}LLL@{}}
+\toprule
+\textbf{typ} & \textbf{jak pracuje} & \textbf{výhody} & \textbf{nevýhody} \\
+\midrule
+off-line & síť jde přímo na výstup, na baterii přepne až při výpadku & jednoduchá, levná & delší přepnutí, neumí regulovat napětí \\
+line-interactive & navíc reguluje napětí & poloviční prodleva, lepší filtrace & vyšší cena \\
+on-line & dvojí převod, baterie je připojená trvale & nulová prodleva, minimum rušení & vysoká cena, větší opotřebení baterie \\
+\bottomrule
+\end{tabularx}
+\end{center}
+On-line UPS nemá žádnou prodlevu, protože \pojem{nic nepřepíná}: baterie je trvale připojená mezi oba měniče a počítač z nich bere proud pořád \zdroj{P23}{16}. Krátkou prodlevu ostatních typů počítačový zdroj obvykle zvládne \zdroj{P23}{11}, proto se on-line hodí hlavně pro servery \dopl. Podrobně viz otázka~8.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{16/ups-offline}\caption{off-line \zdroj{P23}{12}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{16/ups-line}\caption{line-interactive \zdroj{P23}{15}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.31\textwidth}\centering
+    \includegraphics[width=\linewidth]{16/ups-online}\caption{on-line \zdroj{P23}{18}}
+  \end{subfigure}
+  \caption{Sleduj plnou šedou šipku (normální režim). U (a) a (b) jde ze vstupu rovnou na výstup, u (c) prochází oběma měniči, a proto se při výpadku nic nepřepíná.}
+\end{figure}
+
+\otazka{Co je redundantní napájení (PSU)?}{\pojem{Dva nebo více napájecích zdrojů} v jednom počítači. Redundance znamená nadbytečnost: jeden zdroj by stačil, druhý je tam pro případ, že první selže. Zbylý zdroj převezme celou zátěž a server běží dál.
+
+Škola ho řadí do technického zabezpečení \zdrojo{P27}{úloha 38}, používá se hlavně v serverech \zdrojo{W20}{OS 7}. Vadný zdroj jde většinou vyměnit za provozu \dopl.}
+
+\otazka{Jaký je rozdíl mezi UPS a redundantním zdrojem?}{Řeší \pojem{poruchu na jiném místě}. UPS pomůže, když vypadne proud v zásuvce. Druhý zdroj pomůže, když se zdroj v počítači porouchá.
+
+Navzájem se nenahradí. Se dvěma zdroji a bez UPS server při výpadku sítě zhasne. S UPS a jedním zdrojem zhasne, když zdroj shoří. Proto se používají spolu \dopl.}
+
+\otazka{Co je RAID a proč patří do bezpečnosti?}{\pojem{Redundant Array of Independent Disks}, „metoda zabezpečení dat při selhání pevného disku“ \zdroj{P11}{2}. Data se ukládají na více disků tak, aby se při poruše některého zachránila.
+
+Chrání \pojem{dostupnost}: server po poruše disku běží dál a nikdo nemusí čekat na obnovu. Používá se hlavně tam, kde jsou cenná data \zdroj{P11}{4}.}
+
+\otazka{Proč RAID nenahrazuje zálohu?}{„V žádném případě nenahrazuje zálohování dat“ \zdroj{P11}{4}. RAID chrání \pojem{jen před poruchou disku}. Každou změnu zapíše hned na všechny disky, tedy i omylem smazaný soubor nebo data zašifrovaná ransomwarem.
+
+Záloha je samostatná starší kopie, ke které se jde vrátit. Přežije i krádež, požár nebo poruchu celého počítače, když je uložená jinde \dopl. Druhy záloh viz otázka~12.}
+
+\otazka{Která pole RAID data chrání a jak?}{RAID 1, 5 a 6 \zdrojo{P27}{úloha 38}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLll@{}}
+\toprule
+\textbf{pole} & \textbf{princip} & \textbf{disků} & \textbf{přežije výpadek} \\
+\midrule
+RAID 1 & zrcadlení: stejná data na dvou discích \zdroj{P11}{9} & 2 & 1 disku \\
+RAID 5 & data a jedna parita \zdroj{P11}{10} & aspoň 3 & 1 disku \\
+RAID 6 & data a dvě různé parity \zdroj{P11}{13} & aspoň 4 \dopl & 2 disků \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\pojem{Parita} je informace dopočítaná z dat. Funguje podobně jako součet: když znáš součet a všechna čísla kromě jednoho, to chybějící dopočítáš \dopl. Stejně se z ostatních disků a parity spočítá obsah toho vadného. Podrobně viz otázka~3.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.15\textwidth}\centering
+    \includegraphics[width=\linewidth]{16/raid1}\caption{RAID 1 \zdroj{P11}{9}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.36\textwidth}\centering
+    \includegraphics[width=\linewidth]{16/raid5}\caption{RAID 5 \zdroj{P11}{12}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{16/raid6}\caption{RAID 6 \zdroj{P11}{14}}
+  \end{subfigure}
+  \caption{(a) Oba disky mají stejné bloky. (b) Bloky s písmenem p jsou parita, v každém řádku jedna a pokaždé na jiném disku. (c)~V~každém řádku jsou parity dvě, p a q.}
+\end{figure}
+
+\otazka{Proč RAID 0 nepatří mezi zabezpečení?}{Protože nemá \pojem{žádné redundantní informace} a při poruše disku se data ztratí \zdroj{P11}{5}. Data jen rozděluje mezi disky, aby byly čtení a zápis rychlejší.
+
+Je dokonce rizikovější než jeden disk. Při prokládání leží soubor po kouscích na všech discích, takže stačí porucha kteréhokoli z nich \dopl. Test ho nabízí v obou otázkách na dělení bezpečnosti a pokaždé je to špatná odpověď \zdrojo{P27}{úlohy 38, 44}.}
+
+\otazka{Co se děje, když v poli RAID selže disk?}{Pole přejde do \pojem{degradovaného stavu}: je pomalejší, ale funguje a data jsou dostupná \zdroj{P11}{16}.
+\begin{enumerate}
+  \item Technik vymění vadný disk za nový.
+  \item Pole se rekonstruuje, chybějící údaje se dopočítají a zapíšou na nový disk.
+  \item Po synchronizaci funguje jako předtím.
+\end{enumerate}
+Do konce rekonstrukce je RAID 1 a RAID 5 bez ochrany. Druhá porucha v té době znamená ztrátu dat, a právě proto existuje RAID 6 \dopl.}
+
+\otazka{Proč je fyzický přístup k počítači tak nebezpečný?}{Protože \pojem{obchází operační systém}, a s ním i všechna hesla a oprávnění. Útočník může \dopl:
+\begin{itemize}
+  \item nastartovat vlastní systém z flash disku a přečíst soubory;
+  \item vyndat disk a připojit ho k jinému počítači;
+  \item odnést celý počítač.
+\end{itemize}
+Když se k PC nikdo nedostane, zamezí se tím mnoha útokům \zdrojo{W20}{OS 7}.}
+
+\otazka{Jak se fyzický přístup omezuje?}{\begin{itemize}
+  \item \pojem{Zamknout}: serverovna, serverová skříň, mříž \zdrojo{W20}{OS 7}, lankový zámek notebooku \dopl.
+  \item \pojem{Kontrolovat}: kamerový dozor a ověření osob u vstupu \zdroj{L21}{1}.
+  \item \pojem{Oddělit zálohy}: neskladovat je vedle počítače \zdroj{L21}{1}, jinak je zničí stejný požár nebo ukradne stejný zloděj.
+\end{itemize}
+U notebooku fyzickému přístupu zabránit nejde, protože se nosí s sebou. Proto se u něj šifruje disk.}
+
+\otazka{K čemu je heslo do Setupu a co nezastaví?}{Zabrání tomu, aby někdo \pojem{měnil základní nastavení PC} \zdrojo{W20}{OS 7}, například pořadí bootování. Nejde pak jednoduše spustit cizí systém z flash disku.
+
+Nezastaví toho, kdo počítač otevře. Nastavení se u řady desek dá smazat vyjmutím baterie a disk jde vyndat. Heslo do Setupu má smysl jen spolu se zamčenou skříní a šifrovaným diskem \dopl.}
+
+\otazka{Co je TPM a k čemu je dobrý?}{\pojem{Bezpečnostní čip}, který vytváří a uchovává šifrovací klíče. Klíč v něm jde uložit tak, že čip nikdy neopustí: systém ho nečte, jen čip požádá, aby s ním něco udělal \zdroj{W263}{}.
+
+Kdyby klíč ležel na disku, zloděj by ho získal spolu s daty. Proto ho šifrování disku ve Windows ukládá do TPM. Čip také pozná, že počítač startuje jinak než obvykle, a klíč pak nevydá \zdroj{W263}{}. Windows 11 ho vyžadují \zdroj{W3}{}.}

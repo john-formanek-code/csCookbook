@@ -1,0 +1,52 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 24
+\section{Doplňující otázky zkoušejícího}\label{sec:24-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Jaký je rozdíl mezi přepínačem a směrovačem?}{Přepínač propojuje \pojem{zařízení uvnitř sítě}, směrovač propojuje \pojem{sítě}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{přepínač} & \textbf{směrovač} \\
+\midrule
+vrstva a jednotka & L2, rámec & L3, paket \\
+rozhoduje podle & cílové MAC adresy & cílové IP adresy \\
+tabulka & CAM: konkrétní zařízení & směrovací: celé sítě \\
+neznámý cíl & rozešle na všechny ostatní porty & zahodí \\
+broadcast & rozešle na všechny ostatní porty & nepustí dál \\
+co v datech mění & nic & MAC adresy a TTL \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{P25}{32, 100}}
+
+\otazka{Jak může domácí směrovač doručit paket kamkoli na světě, když internet nezná?}{\pojem{Celou cestu znát nemusí.} V tabulce má jen domácí síť, síť k poskytovateli a výchozí cestu. Ta vede k někomu, kdo ví víc.
+
+Domácí směrovač předá paket poskytovateli a ten ho posune dál. Velcí poskytovatelé už mají v tabulkách sítě celého internetu, které si navzájem oznamují protokolem BGP. Když cílovou síť nezná ani takový směrovač, paket se zahodí. Každý přitom řeší jen další skok, celou trasu nezná nikdo \dopl.}
+
+\otazka{Proč je smyčka mezi přepínači horší než mezi směrovači?}{Protože rámec na linkové vrstvě \pojem{nemá nic jako TTL} \zdroj{P25}{170}. Krouží donekonečna, broadcast se navíc na každém přepínači rozmnoží a síť za chvíli zahltí broadcast storm.
+
+Paket IP se nerozmnožuje a po určité době ho TTL zastaví. Proto se nadbytečné linky mezi přepínači musí vypínat protokolem STP, kdežto směrovače můžou mít víc cest zapojených najednou.}
+
+\otazka{Vypadne linka mezi dvěma směrovači, ale k cíli vede ještě jiná cesta. Co se stane se statickým směrováním, s RIP a s OSPF?}{\begin{itemize}
+  \item \pojem{Statické}: náhradní cestu nikdo nezapne. Vzdálenější směrovače o výpadku ani neví a pakety se ztrácejí, dokud nezasáhne správce.
+  \item \pojem{RIP}: náhradní cestu najde, ale pomalu. Zpráva jde postupně od souseda k sousedovi a mezitím může vzniknout smyčka.
+  \item \pojem{OSPF}: změna se hned rozešle všem, každý si ji zanese do mapy a cesty přepočítá. Provoz se přesune nejrychleji.
+\end{itemize}
+\zdrojo{W19}{ot.~24, s.~1, 5}, \zdroj{W21}{148--149}}
+
+\otazka{Proč se internet neřídí protokolem OSPF a proč malá firma nepotřebuje BGP?}{OSPF by na internet nestačil:
+\begin{itemize}
+  \item \pojem{Velikost}: všechny směrovače by musely mít mapu celého internetu a po každé změně ji přepočítat.
+  \item \pojem{Různí majitelé}: poskytovatelé by museli odhalit vnitřní zapojení svých sítí.
+  \item \pojem{Pravidla}: OSPF vybírá podle ceny linek. Neumí třeba zakázat, aby provoz šel přes konkurenci.
+\end{itemize}
+Malá firma má naopak jediného poskytovatele a jedinou cestu ven, takže jí stačí výchozí cesta \dopl.}
+
+\otazka{Jaké směrování zvolíš pro domácnost, pro firmu s pěti pobočkami a záložními linkami a pro poskytovatele internetu?}{\begin{itemize}
+  \item \pojem{Domácnost}: přímo připojené sítě a jedna výchozí cesta. Není mezi čím vybírat, protokol by nic nepřinesl.
+  \item \pojem{Firma s pobočkami}: uvnitř OSPF. Cest je víc, linky mají různou rychlost a po výpadku se provoz musí sám přesunout na záložní linku. RIP by rychlost linek nerozlišil. Do internetu vede statická výchozí cesta z centrály.
+  \item \pojem{Poskytovatel}: uvnitř vlastní sítě OSPF, s ostatními poskytovateli BGP.
+\end{itemize}
+Vždy rozhodují stejné dvě otázky: kolik cest k cíli vede a komu síť patří \dopl.}

@@ -1,0 +1,66 @@
+% Podotázka c: počítač po zapnutí, POST, chybová hlášení
+\section{Počítač po zapnutí, POST, chybová hlášení}\label{sec:08-post}
+
+\otazka{Co se děje od stisku tlačítka po načtení operačního systému?}{\begin{enumerate}
+  \item Tlačítko dá signál desce a ta \pojem{spustí zdroj}.
+  \item Zdroj ustálí napětí a pošle \pojem{Power Good}. Do té chvíle procesor nepracuje \zdroj{L1}{174}.
+  \item Procesor začne vykonávat \pojem{firmware} (BIOS nebo UEFI).
+  \item Firmware připraví hardware a proběhne \pojem{POST}.
+  \item Vybere se zařízení pro start a spustí se \pojem{zavaděč}.
+  \item Zavaděč spustí \pojem{operační systém} \zdrojo{VP}{odd.~01a}.
+\end{enumerate}
+Podle toho, kam se start dostane, poznáš, kde hledat chybu.}
+
+\otazka{Co je POST a co kontroluje?}{„Power On Self Test (POST) je diagnostický program, který kontroluje hardware v zařízení a jejich součinnost“ \zdroj{P04}{34}. \pojem{Součinnost} znamená, že nestačí mít každý díl funkční, díly musí fungovat i spolu.
+
+Kontroluje hlavně to, bez čeho se nedá pokračovat: \pojem{procesor, paměť a grafiku}, potom klávesnici a disky \dopl. Je součástí firmwaru, takže běží ještě před operačním systémem a funguje i s prázdným diskem.}
+
+\otazka{Co je beep kód a proč se používá zvuk?}{Zvukové znamení z reproduktoru počítače, které oznamuje \pojem{určitou zprávu POST} \zdroj{P04}{35}.
+
+Zvuk se používá proto, že chyba nastala dřív, než začal fungovat \pojem{obraz}. K vykreslení textu firmware potřebuje paměť i grafiku, a ty se teprve testují. Jinak by tedy počítač chybu neměl jak sdělit \dopl.}
+
+\otazka{Počítač po zapnutí pípá. Jak s tím budeš pracovat?}{\begin{enumerate}
+  \item Zapamatuju si \pojem{počet a délku} pípnutí.
+  \item Význam najdu v \pojem{manuálu desky}. Kódy se liší podle výrobce, proto se neučí nazpaměť.
+  \item Zkontroluju díl, na který kód ukazuje: usazení, napájení, nakonec výměna za jiný \dopl.
+\end{enumerate}
+Příklad u desek ASUS: jedno krátké pípnutí znamená, že je vše v pořádku, jedno dlouhé a dvě krátká paměť, jedno dlouhé a tři krátká grafickou kartu \zdroj{W166}{}.}
+
+\otazka{Počítač běží, ale nepípne vůbec. Co to může znamenat?}{Buď deska \pojem{nemá reproduktor}, na dnešních deskách často chybí, nebo start uvázl \pojem{hned na začátku}. Pípnutí totiž vydává program, a ten musí mít kde běžet. Ticho proto ukazuje na zdroj, desku, čip s firmwarem nebo procesor \dopl.
+
+Dnešní desky místo pípání často mají \pojem{diody} pro procesor, paměť, grafiku a start. Která zůstane svítit, tam je problém \zdroj{W169}{}.}
+
+\otazka{Jaká textová hlášení může počítač po zapnutí vypsat?}{Když už funguje obraz, chyba se vypíše slovy. Přesné znění se liší podle výrobce, smysl je stejný \zdroj{W171}{}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L L@{}}
+\toprule
+\textbf{co hlášení říká} & \textbf{co udělat} \\
+\midrule
+baterie na desce je slabá & vyměnit baterii \\
+uložené nastavení je poškozené & v Setupu načíst výchozí hodnoty \\
+paměti je méně než minule & zkontrolovat usazení modulů, jeden může být vadný \\
+není zařízení pro start & zkontrolovat disk a pořadí bootování \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Méně vážná chyba, třeba chybějící klávesnice, jen vypíše upozornění a dovolí pokračovat. Vážná start zastaví \dopl.}
+
+\otazka{Co je příčinou hlášení, že není zařízení pro start?}{Hardware prošel testem, ale firmware \pojem{nenašel zavaděč}. Postupně se kontroluje:
+\begin{enumerate}
+  \item zda v počítači není flash disk bez systému;
+  \item zda je systémový disk vidět v \pojem{Setupu}. Když ne, je chyba v kabelu, napájení nebo disku;
+  \item pořadí bootování a režim \pojem{UEFI nebo CSM}, musí odpovídat tomu, jak byl systém nainstalovaný;
+  \item když je disk vidět, je poškozený zavaděč a opraví se z instalačního média \dopl.
+\end{enumerate}
+Více o zavádění viz otázka 10.}
+
+\otazka{Jak poznáš, zda chybu hlásí POST, zavaděč, nebo operační systém?}{Podle toho, \pojem{kdy se objeví}:
+\begin{itemize}
+  \item pípnutí nebo text na černé obrazovce ještě před logem systému: \pojem{firmware}, tedy hardware nebo nastavení;
+  \item text o chybějícím zařízení nebo zavaděči: \pojem{disk, pořadí bootování, zavaděč};
+  \item až po logu Windows: \pojem{ovladač, systém}, ale i vadná paměť nebo disk \dopl.
+\end{itemize}}
+
+\otazka{Co je modrá obrazovka?}{Chyba, po které Windows \pojem{nemohou bezpečně pokračovat}, a proto se zastaví a restartují. Příčinou bývá hardware, ovladač nebo software. Je na ní \pojem{stop kód}, který zužuje hledání, a někdy i název souboru, který chybu způsobil \zdroj{W179}{}. V novějších Windows~11 je obrazovka černá \dopl.
+
+Postup: opsat kód, odebrat nově přidaný hardware, spustit nouzový režim, zkontrolovat ovladače a aktualizace, nakonec vrátit systém k bodu obnovení \zdroj{W179}{}.}

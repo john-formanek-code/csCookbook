@@ -1,0 +1,51 @@
+% Praktické úlohy k otázce 20
+\section{Praktické úlohy}\label{sec:20-postupy}
+
+\otazka{Najdi ve výpisu \texttt{ipconfig /all} adresy a řekni, na kterou vrstvu patří.}{\begin{itemize}
+  \item \pojem{Physical Address}: MAC adresa, vrstva linková, navzdory názvu.
+  \item \pojem{IPv4 Address, Subnet Mask, Default Gateway}: vrstva síťová.
+  \item \pojem{DHCP Server, DNS Servers}: jsou zapsané IP adresou, ale jde o služby aplikační vrstvy \zdroj{P25}{17}.
+\end{itemize}
+Porty tu nejsou. Patří jednotlivým spojením a programům, ne síťové kartě.}
+
+\obr[0.78\textwidth]{20/ipconfig-all}{Výpis nastavení síťového adaptéru ve Windows.}{\zdroj{P25}{17}}
+
+\otazka{Zařízení neodpovídá na ping, ale je v ARP tabulce. Co to znamená?}{\pojem{Zařízení je zapnuté a připojené, jen odmítá ping.} Na dotaz ARP odpovědělo svou MAC adresou, takže linková vrstva funguje. Zprávu ICMP na síťové vrstvě nejspíš zahodil jeho firewall.
+
+Na obrázku to platí pro 192.168.0.35. Naopak 192.168.0.100 má místo MAC adresy \texttt{(incomplete)}, neodpovědělo tedy ani na ARP a v síti pravděpodobně není \zdroj{P25}{53}.}
+
+\obr[0.72\textwidth]{20/ping-arp}{Ping na tři adresy a následný výpis ARP tabulky.}{\zdroj{P25}{53}}
+
+\otazka{Nejde internet. Jak postupuješ podle vrstev?}{\pojem{Odspodu nahoru}, protože bez nižší vrstvy vyšší fungovat nemůže:
+\begin{enumerate}
+  \item \pojem{Fyzická}: je zapojený kabel, svítí kontrolka, je zapnutá Wi-Fi?
+  \item \pojem{Linková}: je počítač připojený ke správné síti, vidí v \texttt{arp -a} bránu?
+  \item \pojem{Síťová}: má správnou IP adresu? Adresa 169.254.x.x znamená, že neodpověděl server DHCP. Potom ping na bránu a na adresu v internetu.
+  \item \pojem{Transportní}: je dostupný port? Může ho blokovat firewall.
+  \item \pojem{Aplikační}: překládá se jméno (\texttt{nslookup}), odpovídá web?
+\end{enumerate}
+Adresa 169.254 podle \zdroj{P25}{17}, postup \dopl.}
+
+\otazka{Ping na IP adresu v internetu funguje, ale webová adresa se nenačte. Kde hledat?}{\pojem{Na aplikační vrstvě, nejdřív v DNS.} Úspěšný ping dokazuje, že první tři vrstvy jsou v pořádku. Zkus \texttt{nslookup www.firma.cz}:
+\begin{itemize}
+  \item jméno se nepřeloží: chybný nebo nedostupný server DNS;
+  \item jméno se přeloží: zkontroluj port 443, firewall, proxy a samotný server.
+\end{itemize}
+Podobně když funguje web, ale ne pošta, síť je v pořádku a chyba je v poštovní službě nebo jejím portu \dopl.}
+
+\otazka{Přiřaď ke každé situaci vrstvu ISO/OSI.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LlL@{}}
+\toprule
+\textbf{situace} & \textbf{vrstva} & \textbf{důvod} \\
+\midrule
+zlomený konektor & fyzická & nepřenese se signál \\
+nesouhlasí kontrolní součet rámce & linková & FCS je v patičce rámce \\
+špatně nastavená výchozí brána & síťová & paket nenajde cestu ven \\
+firewall blokuje port 22 & transportní & rozhoduje číslo portu \\
+odhlášení po deseti minutách nečinnosti & relační & skončila relace \\
+místo ž se zobrazí nesmysl & prezentační & jiné kódování znaků \\
+chyba 404 & aplikační & odpověď protokolu HTTP \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pomůže otázka, co přesně selhalo: signál, soused, cesta, program, rozhovor, tvar, nebo obsah \dopl.}

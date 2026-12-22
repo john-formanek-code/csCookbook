@@ -1,0 +1,107 @@
+% Ústní odpověď na celou otázku 4. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:04-ustni}
+
+\subsection*{Grafické karty}
+
+\pojem{Rozšiřující karta} je deska s elektronikou, která se zasune do slotu na základní desce a přidá počítači nějakou schopnost, nebo ji zlepší. Zvuk a síť jsou dnes zabudované v základní desce, takže kartu kupuju, jen když mi vestavěné zařízení nestačí. Nejčastěji je to karta grafická, a tou začnu.
+
+\pojem{Grafická karta} se stará o obraz pro monitor, televizi nebo projektor. Procesor jí řekne, co má nakreslit, a karta z toho spočítá jednotlivé body obrazu, tedy \pojem{pixely}.
+
+Může být \pojem{integrovaná}, dnes přímo v procesoru, nebo \pojem{dedikovaná}, tedy samostatná. Integrovaná nemá vlastní paměť a půjčuje si část operační. Na kancelář stačí, ale na náročné hry nebo 3D modelování potřebuju samostatnou kartu.
+
+Samostatná karta je vlastně malý počítač v počítači. Má svůj procesor, kterému se říká \pojem{GPU}, vlastní paměť, chlazení a výstupy na monitor. Starší karty měly ještě převodník \pojem{RAMDAC}, který z digitálního obrazu dělal analogový signál pro staré monitory. Dnes jde obraz do monitoru digitálně, takže už není potřeba.
+
+\subsection*{GPU a vznik obrazu}
+
+GPU je grafický procesor, tedy výpočetní jádro karty. Od běžného procesoru se liší stavbou. Procesor má několik silných jader, která zvládnou jakýkoli složitý úkol. GPU má \pojem{tisíce jednoduchých jader}, která dělají stejný výpočet s různými daty najednou. Představuju si to tak, že procesor je pár profesorů a GPU tisíce žáků, z nichž každý spočítá jeden jednoduchý příklad.
+
+Pro obraz je to ideální. Monitor Full HD má přes dva miliony bodů a s každým se počítá podobně, takže se práce dobře rozdělí. Stejně se dá GPU využít i jinde, třeba pro umělou inteligenci. Takovým výpočtům, které nejsou grafika, se říká \pojem{GPGPU}.
+
+Trojrozměrný obraz vzniká v několika krocích a tomu postupu se říká \pojem{vykreslovací řetězec}. Modely ve hře jsou složené z trojúhelníků. Většinu kroků řídí \pojem{shadery}, což jsou malé programy, které běží přímo v GPU.
+
+Nejdřív pracuje \pojem{vertex shader}. Vertex je vrchol trojúhelníku a shader spočítá, kde na obrazovce bude. Vrcholy jen posouvá, přidat ani ubrat je neumí. To dokáže až \pojem{geometry shader}, který může třeba na holé ploše vytvořit trávu.
+
+Novější karty mají ještě \pojem{teselaci}. Hrubý model se při ní přímo v kartě rozdělí na mnohem menší trojúhelníky, takže povrch vypadá hladce. Výhoda je, že se detail dopočítá jen u objektů blízko kamery, kde je opravdu vidět.
+
+Potom přijde \pojem{rasterizace}, kdy se z trojúhelníků stanou pixely. Pro každý pixel se spustí \pojem{pixel shader} a určí jeho barvu. Použije k tomu \pojem{texturu}, tedy obrázek, kterým je povrch potažený, a přidá světlo a odrazy. Pixel shader má obvykle nejvíc práce, protože pixelů bývá mnohem víc než vrcholů.
+
+Nakonec karta zahodí pixely, které jsou schované za jiným objektem, a hotový snímek uloží do své paměti. Odtud jde na monitor. A to všechno musí stihnout třeba šedesátkrát za sekundu.
+
+Dřív měl každý druh shaderu v čipu svoji vyhrazenou část, a když nebyla potřeba, stála. Dnes jsou shadery \pojem{unifikované}, to znamená, že každá jednotka zvládne kterýkoli z nich. Čip se proto rozdělí podle toho, čeho je zrovna nejvíc.
+
+Aby programátor nemusel psát hru pro každou kartu zvlášť, používá společné rozhraní. Hra pošle obecný příkaz, aby se nakreslily tyhle trojúhelníky, a ovladač ho přeloží pro konkrétní kartu. \pojem{DirectX} je od Microsoftu a patří k Windows. \pojem{OpenGL} je otevřený standard a funguje na různých systémech, takže se používá třeba i v programech CAD.
+
+\subsection*{Parametry, sloty a výstupy}
+
+Z parametrů sleduju nejdřív \pojem{grafickou paměť}, zkráceně VRAM. Jsou v ní textury, tvary objektů a hotové snímky. Používá se typ \pojem{GDDR}, což je paměť upravená pro grafiku, aby přenesla co nejvíc dat za sekundu. Když její kapacita nestačí, karta sahá do operační paměti, a to je mnohem pomalejší.
+
+Nejde jen o kapacitu. Záleží i na \pojem{šířce paměťové sběrnice}, tedy kolik bitů se přenese najednou, a na rychlosti samotné paměti. Dvě karty se stejnou kapacitou proto můžou být různě výkonné.
+
+Dál je to \pojem{rozlišení}, tedy počet bodů na šířku a na výšku, a \pojem{barevná hloubka}, tedy kolik bitů popisuje barvu jednoho bodu. Při běžných 24 bitech je to skoro 17 milionů barev. \pojem{Obnovovací frekvence} říká, kolikrát za sekundu karta obraz obnoví. U starých obrazovek CRT muselo být aspoň 72 hertzů, jinak obraz blikal. Dnešní LCD takhle nebliká a vyšší frekvence u něj dává hlavně plynulejší pohyb.
+
+Nakonec se dívám na spotřebu, protože nejvýkonnější karty potřebují napájení přímo ze zdroje a pořádné chlazení. Skutečný výkon ale z parametrů nepoznám, na to je srovnávací test, \pojem{benchmark}.
+
+Grafika se dřív zapojovala do běžných slotů, například \pojem{ISA} a potom \pojem{PCI}. O sběrnici PCI se ale musela dělit s ostatními kartami a přestala jí stačit. Proto přišel \pojem{AGP}, slot určený jen pro ni. Dnes je to \pojem{PCI Express x16}, tedy se šestnácti linkami, protože grafická karta přenáší nejvíc dat ze všech karet.
+
+Na zadní straně má karta výstupy. \pojem{VGA} je starý analogový. \pojem{DVI} už umí digitální obraz a dnešní karty mají \pojem{HDMI} a \pojem{DisplayPort}, které přenášejí i zvuk.
+
+Když jedna karta nestačila, daly se spojit dvě až čtyři. U firmy nVidia se to jmenuje \pojem{SLI} a u AMD \pojem{CrossFire}. Karty si práci rozdělí. V režimu \pojem{AFR} kreslí každá celý jiný snímek, jedna sudé a druhá liché. V režimu \pojem{SFR} kreslí každá jen část stejného snímku. Paměť se přitom nesčítá, protože obě karty potřebují stejné textury. Dvojnásobný výkon z toho ale obvykle nebyl a dnešní herní karty už to nepodporují.
+
+\subsection*{Zvukové karty}
+
+\pojem{Zvuková karta} slouží pro vstup a výstup zvuku. Signál z mikrofonu je analogový, tedy spojitě se měnící napětí, ale počítač umí jen čísla. Karta je tedy překladatel a má na to dva převodníky. \pojem{A/D převodník} dělá při nahrávání z napětí čísla a \pojem{D/A převodník} dělá při přehrávání z čísel zase napětí pro reproduktory.
+
+Dnes je zvuk na základní desce a na běžné poslouchání stačí. Samostatná nebo externí karta se vyplatí hlavně pro kvalitní nahrávání ve studiu. Externí má výhodu, že je mimo skříň, takže ji neruší ostatní elektronika.
+
+U zvukové karty se sleduje nejvyšší vzorkovací frekvence, počet bitů, počet kanálů a konektory. První dva parametry vysvětlím za chvíli. Kanálů má stereo dva a prostorový zvuk 5.1 šest: pět běžných reproduktorů a jeden subwoofer na hluboké tóny.
+
+Konektory jsou většinou jacky 3,5 milimetru a poznám je podle barev. \pojem{Zelený} je výstup na sluchátka nebo reproduktory, \pojem{modrý} linkový vstup a \pojem{růžový} mikrofon. Mikrofon má vlastní vstup, protože dává velmi slabé napětí a karta ho musí nejdřív zesílit. Digitální výstup se jmenuje \pojem{S/PDIF}. Přes něj karta posílá rovnou čísla a na napětí je převede až zesilovač.
+
+\subsection*{Vzorkování a S-N-K teorém}
+
+Převodu zvuku na čísla se říká \pojem{digitalizace}. Nejdřív se dělá \pojem{vzorkování}. V pravidelných krátkých intervalech se změří hodnota signálu a té se říká vzorek. Kolikrát za sekundu se to stane, udává \pojem{vzorkovací frekvence}. Na hudebním CD je to 44\,100 vzorků za sekundu.
+
+Potom přijde \pojem{kvantování}. Naměřená hodnota se zaokrouhlí na nejbližší povolenou úroveň, aby šla zapsat číslem. Kolik těch úrovní je, určuje počet bitů. CD má 16 bitů, to je přes 65 tisíc úrovní. Zaokrouhlením vzniká malá chyba, která se projeví jako šum, takže víc bitů znamená tišší šum.
+
+Jednoduše řečeno, vzorkovací frekvence určuje, jak vysoké tóny se zachytí, a počet bitů, jak čistý záznam bude.
+
+Jak rychle se musí vzorkovat, říká \pojem{Shannonův-Nyquistův-Kotělnikovův teorém}. Signál jde z jeho vzorků přesně obnovit, když je vzorkovací frekvence alespoň \pojem{dvakrát vyšší} než nejvyšší frekvence v signálu. Člověk slyší zhruba do 20 kilohertzů, takže je potřeba aspoň 40, a proto má CD 44,1 kilohertzu, tedy i s malou rezervou.
+
+Logika je v tom, že každá vlna má kopec a údolí a vzorky musí zachytit obojí. V praxi se bere o něco víc než dvojnásobek. Při přesném dvojnásobku by totiž všechny vzorky mohly padnout tam, kde vlna prochází nulou, a tón by úplně zmizel.
+
+Když vzorkuju moc pomalu, vznikne \pojem{aliasing}. Vysoký tón se ve vzorcích tváří jako úplně jiný, nižší, a už to nejde napravit. Je to podobné, jako když se ve filmu kolo auta zdánlivě točí dozadu, protože kamera snímá málo obrázků za sekundu. Před převodníkem je proto filtr, který příliš vysoké frekvence odstraní.
+
+Nekomprimovaný zvuk, třeba ve formátu WAV, je velký. Minuta v kvalitě CD má asi deset megabajtů. Proto se používá \pojem{komprese}. \pojem{Bezeztrátová}, třeba FLAC, soubor zmenší a originál z něj jde úplně obnovit. \pojem{Ztrátová}, třeba MP3, vynechá to, co ucho stejně neslyší. Soubor je asi desetkrát menší, ale vynechaná data už zpátky nedostanu. Pro archiv a další úpravy je proto lepší bezeztrátový formát, do mobilu stačí MP3.
+
+\subsection*{Síťové karty}
+
+\pojem{Síťová karta}, zkratkou NIC, slouží ke komunikaci počítačů v síti. Data z počítače zabalí do \pojem{rámců}, což jsou balíčky s adresou odesílatele a příjemce, a pošle je po kabelu jako signál. Při příjmu dělá opak.
+
+Hlavním parametrem je \pojem{rychlost}. Běžná karta umí 10, 100 a 1000 megabitů za sekundu a s druhou stranou se sama domluví na nejvyšší společné. Pozor, jsou to bity, takže gigabit je nejvýš 125 megabajtů za sekundu.
+
+Dál mě zajímá \pojem{konektor}, nejčastěji RJ-45 pro kroucenou dvojlinku, u serverů i optické vlákno. Každá karta má od výrobce jedinečnou \pojem{MAC adresu}, podle které ji najdou ostatní zařízení ve stejné síti. Říká se jí také linková nebo hardwarová adresa. Ve Windows ji zjistím příkazem ipconfig /all.
+
+Karty se dělí na karty pro pracovní stanice a \pojem{serverové}. Serverové mívají víc portů, jsou rychlejší a spolehlivější a část práce dělají samy, takže odlehčí procesoru. Je to proto, že na serveru závisí spousta uživatelů najednou. Když jeden port vypadne, druhý ho může nahradit.
+
+\subsection*{Další karty}
+
+\pojem{Televizní karta} umožňuje sledovat televizi na monitoru a nahrávat ji na disk. Má v sobě \pojem{tuner}, který ze signálu z antény vybere jednu stanici. Dřív přijímala analogové vysílání, dnes digitální, z pozemních vysílačů nebo ze satelitu.
+
+\pojem{SSD}, tedy disk bez pohyblivých částí, se vyrábí i jako karta do PCI Express. Hodí se do desky, která nemá slot M.2. Je mnohem rychlejší než SSD přes SATA, protože linky PCI Express přenesou několikanásobně víc dat než rozhraní SATA.
+
+\pojem{Řadič} je obvod, který ovládá připojená zařízení a předává jejich data zbytku počítače. Jako kartu ho použiju, když mi na desce chybí porty, třeba další SATA, USB nebo starý port pro tiskárnu. \pojem{RAID řadič} navíc spojí několik disků do jednoho pole.
+
+Dřív se do počítače dával i \pojem{modem}. Převáděl digitální data na analogový signál pro telefonní linku a na druhém konci zase zpátky.
+
+Ať je to jakákoli karta, postup je stejný. Počítač vypnu, kartu zasunu do vhodného slotu, přišroubuju a výkonné grafice připojím napájení. Nakonec nainstaluju \pojem{ovladač}, tedy program, díky kterému s ní operační systém umí pracovat.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 13 minut. Když čas dochází, vynech RAMDAC, režimy SLI a CrossFire, modem a závěrečný postup montáže.\par
+\textbf{Zdroje k odpovědi.}
+Grafické karty: \zdroj{P13}{2--3, 11--14}, \zdroj{P08}{4}, \zdroj{P15}{43}.
+GPU a vznik obrazu: \zdroj{P13}{12, 26--43}, \zdroj{L10}{1--2}, \zdroj{L26}{67, 80}, \zdroj{W79}{}.
+Parametry, sloty a výstupy: \zdroj{P13}{4--10, 12--18, 44--52, 56}, \zdroj{P05}{25, 34}, \zdroj{L26}{84--89}, \zdroj{L10}{1}.
+Zvukové karty: \zdroj{P15}{30, 39--42}, \zdroj{P08}{7}.
+Vzorkování: \zdroj{P15}{31--37}, \zdroj{L51}{8}, \zdrojo{W19}{ot.~4, s.~3}.
+Síťové karty: \zdroj{P15}{43--46, 50--55}, \zdroj{P25}{80}.
+Další karty: \zdroj{P15}{57--62}, \zdroj{P05}{34--38}.
+Příklady a vysvětlení pojmů jsou doplněné.}

@@ -1,0 +1,31 @@
+% Otázky zkoušejícího napříč celým tématem
+\section{Otázky zkoušejícího napříč tématem}\label{sec:14-zkousejici}
+
+\otazka{Proč použít virtuální počítač, když můžu mít na disku dva systémy vedle sebe?}{Protože u dvou nainstalovaných systémů (dual boot) běží \pojem{vždycky jen jeden} a kvůli druhému se musí restartovat. Virtuální počítače běží současně, dají se vrátit snapshotem a nezasahují do rozdělení disku.
+
+Dual boot je lepší, když potřebuješ \pojem{plný výkon}, protože systém pracuje přímo s hardwarem \dopl. Podrobněji otázka 10.}
+
+\otazka{Máš nasadit webovou aplikaci. Vybereš virtuální počítač, nebo kontejner?}{Pro webovou aplikaci na Linuxu \pojem{kontejner}: rychle startuje, zabere málo místa a snadno se spustí ve více kopiích.
+
+\pojem{Virtuální počítač} vybereš, když aplikace potřebuje jiný systém než hostitel (Windows) nebo silnější oddělení, například když každý patří jinému zákazníkovi. V praxi se obojí kombinuje: kontejnery běží uvnitř virtuálních počítačů \zdroj{W353}{}\dopl. Přesně tak je to i ve cvičení, kde je Proxmox s kontejnerem sám virtuální.}
+
+\otazka{Přišel ti podezřelý soubor. Jak ho bezpečně vyzkoušíš?}{\begin{enumerate}
+  \item Ve virtuálním počítači bez důležitých dat vytvoř \pojem{snapshot}.
+  \item Soubor do něj přenes a potom \pojem{odpoj síť}, vypni sdílené složky a společnou schránku.
+  \item Otevři ho a sleduj, co dělá.
+  \item Vrať se ke snapshotu. Všechny změny zmizí.
+\end{enumerate}
+Síť a sdílené složky se odpojují proto, že izolace platí jen pro samotný virtuální počítač. Cestu ven, kterou mu sám otevřeš, může použít i vir \dopl.}
+
+\otazka{Malá firma má pět starých serverů. Co jí navrhneš?}{\pojem{Konsolidaci na dva fyzické servery} s hypervizorem typu 1:
+\begin{itemize}
+  \item Každá služba dostane vlastní virtuální počítač: řadič domény, soubory, pošta, databáze, web. Chyba jedné tak neshodí ostatní.
+  \item Dva hostitelé, protože jeden by byl společným místem poruchy. Každý má tolik paměti, aby v nouzi zvládl všechno sám.
+  \item Disky v poli RAID, dva napájecí zdroje a UPS.
+  \item Každodenní záloha virtuálních počítačů na jiné zařízení.
+\end{itemize}
+Levnější varianta s jedním hostitelem funguje také, ale musí se počítat s tím, že při poruše stojí všechno \dopl.}
+
+\otazka{Jak bys virtuální počítač vysvětlil člověku, který o tom nikdy neslyšel?}{Jako \pojem{byt v bytovém domě}. Dům je skutečný počítač. Byty mají společné základy, vodu a elektřinu, ale každý má vlastní dveře a nájemník nevidí k sousedovi. Hypervizor je správce, který rozděluje, kolik kdo dostane.
+
+Přirovnání sedí i na nevýhodu: když vyhoří dům, přijdou o bydlení všichni. A kontejnery jsou spíš \pojem{pokoje v jednom bytě}: levnější, ale se společnou kuchyní, tedy jádrem \dopl.}

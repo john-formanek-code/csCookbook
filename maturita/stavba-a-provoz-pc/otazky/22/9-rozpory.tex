@@ -1,0 +1,25 @@
+% Kde se zdroje rozcházejí (otázka 22)
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:22-rozpory}
+
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Příklad prefixu je zapsaný jako 192.168.245/26. \zdroj{P25}{86} &
+Chybí poslední číslo, zřejmě překlep. Úplný zápis má čtyři čísla, například 192.168.245.0/26. \\
+Privátní adresy třídy B jsou 172.168 až 172.192. \zdroj{L44}{} &
+Je to chyba. Správně je 172.16.0.0 až 172.31.255.255. \zdroj{P25}{87} \\
+MAC adresa se má podle standardu psát jako tři skupiny po čtyřech číslicích. \zdrojo{W19}{ot.~22, s.~1} &
+Podle vyučujícího jednotný zápis definovaný není. Používej jeho verzi a uveď dvojtečky i pomlčky. \zdroj{P25}{80} \\
+IPv6 má jen multicast. \zdrojo{W19}{ot.~22, s.~4} &
+Má i běžné adresy pro jednoho příjemce, tedy unicast. Chybí jí jen broadcast. \zdroj{W21}{91} \\
+SNMP má porty 161/tcp a 162/tcp. \zdroj{P25}{93} &
+Běžně se používá UDP se stejnými čísly portů. \zdroj{W560}{} \\
+\end{longtable}}

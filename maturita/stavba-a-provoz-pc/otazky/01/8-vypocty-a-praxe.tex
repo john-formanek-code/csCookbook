@@ -1,0 +1,47 @@
+% Výpočty a praktické úlohy k otázce 1, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:01-postupy}
+
+\otazka{Jakou propustnost má PCIe 4.0 x4? Jak na to přijdeš bez tabulky?}{\textbf{8 GB/s} jedním směrem.
+\begin{enumerate}
+  \item První verze má na jednu linku 250 MB/s.
+  \item Každá další má dvojnásobek: 250, 500, 1000, 2000 MB/s. Verze 4.0 má tedy 2 GB/s na linku.
+  \item Čtyři linky: 4 × 2 = 8 GB/s \zdroj{P05}{39--44}.
+\end{enumerate}}
+
+\otazka{Jakou propustnost má paměť DDR4-3200 ve dvou kanálech?}{\textbf{51\,200 MB/s.} Platí stejný vzorec jako u sběrnice, šířka krát rychlost. Modul je široký 64 bitů, tedy 8 bajtů: 3200 × 8 = 25\,600 MB/s. Dva kanály to zdvojnásobí \dopl.}
+
+\otazka{Proč 32bitový procesor zvládne nejvýš 4 GB paměti?}{Protože \pojem{víc adres se do 32 bitů nevejde}: \(2^{32}\) bajtů = 4 GB, to je i maximum u 80386 \zdroj{P06}{21}. Každý bit navíc počet adres zdvojnásobí. Ze stejného důvodu měla sběrnice ISA s 24 bity limit 16 MB \zdroj{P05}{5}.}
+
+\otazka{Dostaneš neznámou základní desku. Jak ji popíšeš?}{\begin{enumerate}
+  \item \pojem{Patice}: dírky = PGA, kontakty = LGA. Podle nápisu urči typ a výrobce.
+  \item \pojem{Sloty paměti}: počet a generace DDR.
+  \item \pojem{Rozšiřující sloty}: PCIe x16 a x1, u starších PCI, AGP nebo ISA.
+  \item \pojem{Čipová sada}: jeden čip, nebo dva můstky.
+  \item \pojem{Disky}: SATA, M.2, IDE.
+  \item \pojem{Napájení}: 24 pinů = ATX, dva konektory po 6 = AT.
+  \item \pojem{Zbytek}: baterie, čip BIOSu a zadní panel, podle něj se poznají integrovaná zařízení.
+  \item \pojem{Závěr}: formát a přibližné stáří desky \dopl.
+\end{enumerate}}
+
+\otazka{Jak zkontroluješ, že k sobě díly pasují?}{\begin{enumerate}
+  \item \pojem{Procesor}: stejná patice a je v seznamu podporovaných pro danou desku.
+  \item \pojem{Paměť}: správná generace DDR a kapacita, kterou deska podporuje.
+  \item \pojem{Obraz}: má procesor grafické jádro? Když ne, je nutná grafická karta.
+  \item \pojem{Chladič}: pasuje na patici, uchladí procesor a vejde se do skříně.
+  \item \pojem{Skříň a zdroj}: skříň podporuje formát desky, zdroj má dostatečný výkon a správné konektory \dopl.
+\end{enumerate}}
+
+\otazka{Jak osadíš procesor a paměť?}{\begin{enumerate}
+  \item Odpoj počítač ze zásuvky a vybij statickou elektřinu dotykem kovové skříně. Zdroj ATX dodává desce 5 V i po vypnutí \zdroj{P03}{34}.
+  \item Zvedni páčku patice, srovnej značku na procesoru se značkou na patici a polož ho \pojem{bez tlaku}. Přitlačí ho až páčka \zdroj{L6}{}.
+  \item Nanes teplovodivou pastu, připevni chladič a zapoj jeho ventilátor.
+  \item U slotu DIMM otevři západky, srovnej zářez a zatlač modul, dokud západky nezaklapnou \dopl.
+\end{enumerate}}
+
+\otazka{Počítač po sestavení nenaběhne. Jak postupuješ?}{Od nejjednodušší příčiny ke složitější \dopl:
+\begin{enumerate}
+  \item \pojem{Neděje se nic}: zkontroluj zásuvku, vypínač zdroje, oba napájecí konektory desky a tlačítko skříně.
+  \item \pojem{Běží, ale nemá obraz}: poslechni beep kód a ověř, že je monitor ve správném konektoru.
+  \item \pojem{Minimum dílů}: nech jen desku, procesor s chladičem a jeden modul paměti. Pak díly po jednom vracej. Vadný je ten, po kterém se chyba vrátí.
+\end{enumerate}
+Podrobně diagnostiku rozebírá otázka 8.}

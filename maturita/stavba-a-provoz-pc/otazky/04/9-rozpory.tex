@@ -1,0 +1,20 @@
+% Kde si zdroje odporují a co říct u zkoušky
+% Místo pro nadpis, úvod a začátek tabulky, jinak longtable vysadí osamocenou hlavičku
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:04-rozpory}
+U zkoušky používej terminologii a čísla vyučujícího. Tabulka ukazuje, kde se na ně může někdo doptat.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Geometry shader se používá ještě před vertex shaderem \zdroj{P13}{42} & V řetězci Direct3D je až za vertex shaderem a teselací \zdroj{W79}{}. Obě tvrzení se shodnou na tom, že je před rasterizací a pixel shaderem. \\
+RAMDAC převádí na analogový nebo digitální signál \zdroj{P13}{14} & Podle názvu i podle \zdrojo{W19}{ot.~4, s.~2} a \zdroj{W93}{} převádí na analogový. Digitální výstupy ho nepotřebují. \\
+Vzorkovat alespoň dvojnásobkem \zdroj{P15}{32} & \zdroj{L51}{8} i \zdroj{W94}{} uvádějí více než dvojnásobkem. Při přesném dvojnásobku mohou všechny vzorky vyjít nulové. \\
+Barvy 7.1: boční šedý, zadní černý, střed a subwoofer žlutý \zdroj{P08}{7} & Na jiném snímku je černý surround, šedý surround back a střed oranžový \zdroj{P15}{42}. Rozhoduje popis konkrétní karty. \\
+MAC adresa se udává jako fyzická adresa \zdroj{P15}{46} & Na fyzické vrstvě žádná adresa není, správně je linková, HW nebo MAC \zdroj{P25}{80}. Název fyzická adresa používají i Windows \zdroj{P25}{17}. \\
+\end{longtable}}

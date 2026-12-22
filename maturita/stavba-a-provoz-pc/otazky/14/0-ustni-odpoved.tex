@@ -1,0 +1,95 @@
+% Ústní odpověď na celou otázku 14. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:14-ustni}
+
+\subsection*{Definice virtualizace a její rozbor}
+
+\pojem{Virtualizace} je souhrnný název pro postupy a prostředky, které umožňují používat zdroje počítače jiným způsobem, než jak fyzicky existují. Zdrojem se tady myslí procesor, operační paměť, disk nebo síťová karta.
+
+Princip je jednoduchý. Mezi hardware a operační systém se vloží \pojem{vrstva navíc}. Ta skutečný hardware schová a místo něj ukáže jiný, \pojem{virtuální}, tedy vytvořený programem. Systém s ním pracuje, jako by byl opravdový.
+
+Virtualizovat se dá celý počítač, jen jedna jeho část, nebo jen prostředí operačního systému. Jednu část virtualizuje každý dnešní systém, je to \pojem{virtuální paměť}. Program má dojem, že má velký kus paměti jen pro sebe, a přitom je část jeho dat odložená na disku.
+
+Nejčastějším výsledkem je \pojem{virtuální počítač}, anglicky virtual machine, zkratkou VM. Má svůj procesor, paměť, disk i síťovou kartu a instaluje se do něj normální operační systém. Ve skutečnosti je to ale jen běžící program a pár souborů. Třeba celý jeho disk je jeden velký soubor.
+
+Skutečnému počítači říkáme \pojem{hostitel}, anglicky host. Systém uvnitř virtuálního počítače je \pojem{hostovaný}, anglicky guest. Když na počítači s Windows spustím VirtualBox a v něm Linux, jsou Windows hostitelský systém a Linux hostovaný.
+
+Vrstva, která to celé řídí, se jmenuje \pojem{hypervizor}. Má dva hlavní úkoly. \pojem{Rozděluje prostředky} hostitele mezi virtuální počítače a drží je navzájem \pojem{izolované}. Jeden tedy nevidí do paměti ani na disk druhého, a když jeden spadne, ostatní běží dál.
+
+Paměť a místo na disku se prostě rozdělí. Procesor hypervizor \pojem{střídá}, podobně jako ho operační systém střídá mezi programy. Každý virtuální počítač dostane na chvilku skutečné jádro, a protože se to mění velmi rychle, zdá se, že běží všechny najednou.
+
+\subsection*{Dělení a vlastnosti}
+
+Hypervizory dělíme podle toho, kde běží. \pojem{Typ 1} běží přímo na hardwaru, proto se mu říká bare metal, holé železo. Nemá pod sebou žádný jiný operační systém, takže má malé ztráty výkonu a používá se na serverech. Patří sem VMware ESXi nebo Hyper-V.
+
+\pojem{Typ 2} běží jako obyčejná aplikace v operačním systému, třeba VirtualBox ve Windows. Snadno se nainstaluje a hodí se na zkoušení a výuku. Nevýhoda je, že pod ním běží ještě celý hostitelský systém, který si sám bere část výkonu.
+
+Druhé dělení je podle toho, jak se zachází s hardwarem. Nejdál jde \pojem{emulace}. Emulátor napodobí programem celý cizí počítač, i s jiným typem procesoru. Instrukce se musí překládat, a proto je to pomalé. Takhle jde na běžném počítači spustit třeba hra ze staré konzole.
+
+Při \pojem{plné virtualizaci} má virtuální počítač stejný druh procesoru jako hostitel. Většina instrukcí tak běží přímo na skutečném procesoru a hypervizor zasahuje jen u těch, které by mohly ohrozit ostatní. Hostovaný systém se nemusí nijak upravovat a chová se, jako by měl celý počítač pro sebe.
+
+U \pojem{paravirtualizace} hostovaný systém naopak ví, že je virtuální, a s hypervizorem spolupracuje. Když potřebuje něco, co sám nesmí, rovnou ho požádá. Je to rychlejší, ale systém se kvůli tomu musí upravit. U Linuxu to jde, protože má otevřený kód, u Windows je to horší.
+
+S tím souvisí \pojem{podpora v procesoru}, u Intelu se jmenuje VT-x a u AMD je to AMD-V. Jádro operačního systému je totiž zvyklé, že smí na procesoru všechno. Jenže tady musí mít poslední slovo hypervizor. Dřív proto musel zakázané instrukce hlídat a provádět sám programem, a to zdržovalo. Dnes má procesor pro hypervizor zvláštní režim a hlídá to za něj. Tahle podpora se zapíná v Setupu.
+
+Zvláštní druh je virtualizace na úrovni operačního systému, tedy \pojem{kontejnery}. Virtuální počítač má vlastní jádro systému, kontejner ho nemá a \pojem{sdílí ho s hostitelem}. Oddělené má jen procesy, soubory a síť.
+
+Z toho plyne všechno ostatní. V kontejneru se žádný systém nespouští, takže naběhne skoro hned a zabere málo místa. Má ale slabší izolaci a na linuxovém hostiteli v něm Windows nespustím, protože tam chybí jejich jádro. Hodí se třeba na webové aplikace a známý je hlavně Docker.
+
+\subsection*{Výhody, nevýhody a použití}
+
+Hlavní výhodou je lepší \pojem{využití hardwaru}. Server, který dělá jednu věc, většinu času jen čeká. Když místo několika takových koupím jeden výkonný a pustím je na něm jako virtuální, ušetřím za hardware i elektřinu. Říká se tomu \pojem{konsolidace}.
+
+Druhou výhodou je \pojem{nezávislost na hardwaru}. Virtuální počítač vidí pořád stejný virtuální hardware, takže ho můžu přenést na jiný server bez přeinstalace a bez nových ovladačů.
+
+Třetí výhodou je snadný návrat zpět. Než něco měním, udělám \pojem{snapshot}, kterému Hyper-V říká kontrolní bod nebo checkpoint. Od té chvíle se do původního disku nezapisuje a všechny změny jdou do nového souboru. Když se instalace nepovede, změny se zahodí a počítač je přesně tam, kde byl.
+
+Snapshot ale \pojem{není záloha}. Obsahuje jen změny, bez původního disku k ničemu není a leží většinou hned vedle něj. Když se disk hostitele zničí, je pryč obojí. Skutečná záloha je úplná kopie na jiném zařízení.
+
+Čtvrtou výhodou je \pojem{izolace}. Každá služba může běžet ve vlastním virtuálním počítači, a když jeden napadne vir nebo ho chybou rozbiju, ostatních ani hostitele se to nedotkne.
+
+Hotový počítač můžu také \pojem{naklonovat}, tedy udělat jeho kopii. Druhý pak nemusím instalovat znovu, jen mu změním název a adresu, aby se v síti nepletl s prvním.
+
+Teď \pojem{nevýhody}. Část výkonu spotřebuje sama virtualizace a hostitel musí mít dost paměti pro všechny počítače najednou. A hlavně, když se porouchá hostitel, spadnou \pojem{všechny virtuální počítače} na něm. Proto mívají takové servery RAID a dva zdroje, nebo se jich víc spojí do clusteru, tedy skupiny, kde práci převezme jiný server.
+
+Nehodí se ani tam, kde program potřebuje veškerý výkon nebo zvláštní hardware, třeba na náročné hry.
+
+Virtualizace se používá na firemních serverech a v cloudu, na testování programů, na staré systémy, které už na novém hardwaru nejdou, a na bezpečné zkoumání podezřelých souborů. Ve škole díky ní zkouším Windows Server i klienta na jediném počítači.
+
+\subsection*{Druhy přístupů k VM}
+
+K virtuálnímu počítači se dostanu dvěma cestami. První je \pojem{konzole} virtualizačního programu. To je okno, které ukazuje obrazovku virtuálního počítače. Funguje, i když v něm ještě není žádný systém nebo nejde síť, takže ji potřebuju hlavně při instalaci.
+
+Druhá možnost je připojit se \pojem{po síti} jako ke každému jinému počítači. Na Windows použiju vzdálenou plochu, protokol \pojem{RDP}. Na Linux se přihlásím do příkazového řádku přes šifrované \pojem{SSH} a pro grafickou plochu na různých systémech je tu i \pojem{VNC}.
+
+Jestli se po síti opravdu připojím, záleží na tom, jak je virtuální počítač zapojený. Ve VirtualBoxu je výchozí \pojem{NAT}. Virtuální počítač se schová za adresu hostitele. Na internet se dostane, ale zvenku na něj nikdo nevidí. Když v něm běží třeba webový server, musím nastavit \pojem{přesměrování portu}. Hostitel pak to, co mu přijde na zvolený port, pošle dovnitř.
+
+V obyčejném NATu se dva virtuální počítače nevidí ani navzájem, protože každý má svůj vlastní virtuální směrovač. Když je chci propojit, zvolím \pojem{síť NAT}. V ní mají směrovač společný, takže na sebe vidí a internet mají také.
+
+\pojem{Síťový most}, anglicky bridge, zapojí virtuální počítač do skutečné sítě jako další samostatný počítač. Má v ní vlastní adresu a všichni se na něj dostanou, takže se hodí pro server.
+
+\pojem{Síť pouze s hostitelem}, host-only, spojuje jen hostitele a virtuální počítače. \pojem{Vnitřní síť} je dokonce jen mezi virtuálními počítači, takže do ní nevidí ani hostitel. Tam můžu zkoušet třeba vlastní DHCP server a skutečnou síť tím nenaruším.
+
+V Hyper-V je to podobné, jen se místo režimu vybírá \pojem{virtuální přepínač}, tedy switch vytvořený programem. Externí odpovídá mostu, interní síti s hostitelem a privátní vnitřní síti.
+
+\subsection*{Software pro virtualizaci}
+
+Na běžném počítači je nejjednodušší \pojem{VirtualBox}. Je zdarma a je to hypervizor typu 2. Podobný je \pojem{VMware Workstation}, pro servery má VMware \pojem{ESXi}.
+
+\pojem{Hyper-V} je od Microsoftu. Ve Windows Serveru se přidává jako role a je i ve Windows Pro. Vypadá jako program ve Windows, ale je to typ 1. Po zapnutí se totiž hypervizor spustí přímo na hardwaru a původní Windows běží nad ním.
+
+\pojem{Proxmox} je hotový systém pro servery postavený na Linuxu. Samotný server žádnou plochu nemá, ovládám ho z jiného počítače přes webový prohlížeč a tam se otevírá i konzole. Vedle virtuálních počítačů umí i kontejnery. Zkoušíme v nich webové aplikace, například WordPress.
+
+Nakonec, jak takový počítač vytvořím. Zkontroluju, že je v Setupu zapnutá virtualizace. Potom ve VirtualBoxu založím nový počítač, pojmenuju ho a přidělím mu paměť, procesory a disk.
+
+Paměť přiděluju s rozmyslem, protože o ni hostitel po spuštění přijde. Když má 16 gigabajtů a dvěma virtuálním počítačům dám po čtyřech, zbude mu osm. Disk může být \pojem{dynamický}. Jeho soubor je na začátku malý a roste teprve s tím, jak se do něj zapisuje.
+
+Do virtuální mechaniky vložím \pojem{obraz ISO}, což je soubor s obsahem instalačního disku. Zvolím režim sítě, nainstaluju systém a udělám snapshot čisté instalace. Druhý počítač získám klonováním a nakonec příkazem ping ověřím, že se oba navzájem vidí.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Když čas dochází, vynech virtuální paměť, podporu v procesoru, virtuální přepínač v Hyper-V a dynamický disk.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{W19}{ot.~14, s.~1}, \zdrojo{W20}{OS 6}, \zdroj{P06}{23}, \zdroj{W341}{}.
+Dělení: \zdrojo{W20}{OS 6}, \zdrojo{W19}{ot.~14, s.~1--4}, \zdroj{P06}{20}, \zdroj{W337}{}, \zdroj{W345}{}, \zdroj{W353}{}, \zdroj{W347}{}.
+Výhody a použití: \zdrojo{W20}{OS 6}, \zdroj{P25}{40--41}, \zdrojo{P26}{cvičení 1, 12}, \zdroj{W341}{}, \zdroj{W343}{}, \zdroj{W349}{}.
+Přístupy: \zdrojo{W20}{OS 6}, \zdrojo{P26}{cvičení 1, 8--9}, \zdroj{P17}{9--11}, \zdroj{P25}{92--93}, \zdroj{W340}{}, \zdroj{W350}{}.
+Software: \zdrojo{P27}{úloha 41}, \zdrojo{P26}{cvičení 1, 8--12}, \zdroj{W348}{}, \zdroj{W347}{}, \zdroj{W366}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

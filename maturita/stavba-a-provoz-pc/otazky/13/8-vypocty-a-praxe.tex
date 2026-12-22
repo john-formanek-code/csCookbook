@@ -1,0 +1,157 @@
+% Výpočty a praktické úlohy k otázce 13, formou otázek
+\section{Výpočty a praktické úlohy}\label{sec:13-postupy}
+
+\otazka{Převeď práva mezi písmeny a čísly: rwxr-x-{-}-, rw-r-{-}r-{-}, 640 a 711.}{Rozděl devět znaků po třech a v každé trojici sečti \pojem{4 za r, 2 za w, 1 za x}.
+\begin{itemize}
+  \item \texttt{rwx r-x -{}-{}-}: 4+2+1, 4+1, 0 = \textbf{750};
+  \item \texttt{rw- r-{}- r-{}-}: 4+2, 4, 4 = \textbf{644};
+  \item 640: 6 = 4+2, 4 = 4, 0 = nic, tedy \texttt{\textbf{rw-r-{}-{}-{}-{}-}};
+  \item 711: 7 = 4+2+1, 1 = x, 1 = x, tedy \texttt{\textbf{rwx-{}-x-{}-x}}.
+\end{itemize}
+Kontrola: liché číslo vždy obsahuje právo \texttt{x} \zdroj{L14}{1}.}
+
+\otazka{Navrhni oddíly pro notebook s UEFI, SSD 256 GB a 8 GB RAM.}{Tabulka \pojem{GPT} a čtyři oddíly \dopl:
+
+\begin{center}\small
+\begin{tabular}{@{}lrll@{}}
+\toprule
+\textbf{oddíl} & \textbf{velikost} & \textbf{formát} & \textbf{připojení} \\
+\midrule
+ESP & 0,5 GB & FAT32 & \texttt{/boot/efi} \\
+systém & 60 GB & ext4 & \texttt{/} \\
+swap & 8 GB & swap & nepřipojuje se \\
+data & 187,5 GB & ext4 & \texttt{/home} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výpočet zbytku: 256 − 0,5 − 60 − 8 = 187,5 GB. Swap je stejně velký jako paměť, takže počítač půjde i uspat na disk. Oddíl pro systém je větší než minimum 25 GB, které chce Ubuntu \zdroj{W316}{}, aby zbylo na další programy. Na serveru by přibyl ještě \texttt{/var}.}
+
+\otazka{Na disku s MBR jsou dva primární oddíly Windows. Jak přidáš Linux s /, swapem a /home a jak se oddíly budou jmenovat?}{\pojem{Do rozšířeného oddílu.} Windows má \texttt{sda1} a \texttt{sda2}, volné jsou jen dva záznamy tabulky, ale Linux chce tři oddíly \zdroj{P10}{10, 23}.
+\begin{enumerate}
+  \item Zálohovat data a zmenšit oddíl Windows, aby vzniklo volné místo.
+  \item Z volného místa vytvořit rozšířený oddíl \texttt{sda3}.
+  \item Uvnitř vytvořit logické oddíly: \texttt{sda5} pro \texttt{/}, \texttt{sda6} pro swap a \texttt{sda7} pro \texttt{/home}.
+\end{enumerate}
+Linux může být celý na logickém oddílu. Windows potřebují aspoň zavaděč na aktivním primárním. Víc systémů na jednom disku podrobně v otázce 10.}
+
+\otazka{Co postupně udělají příkazy pod odpovědí a co ukáže ls -l?}{Vytvoří adresář se dvěma soubory, \pojem{jednomu změní práva} a nakonec všechno smaže \dopl:
+\begin{enumerate}
+  \item \texttt{mkdir} vytvoří adresář, \texttt{cd} do něj vstoupí a \texttt{touch} v něm založí prázdný soubor.
+  \item \texttt{echo} s přesměrováním do souboru zapíše jeden řádek.
+  \item \texttt{cp} vytvoří kopii a \texttt{chmod 600} dovolí originál číst a měnit jen vlastníkovi.
+  \item \texttt{ls -l} proto ukáže u \texttt{ukol.txt} práva \texttt{-rw-{}-{}-{}-{}-{}-{}-} a u kopie obvyklé \texttt{-rw-r-{}-r-{}-}, protože vznikla ještě před změnou.
+  \item \texttt{cd ..} se vrátí o úroveň výš a \texttt{rm -r} smaže adresář i s obsahem.
+\end{enumerate}}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+mkdir skola
+cd skola
+touch ukol.txt
+echo "Linux" > ukol.txt
+cp ukol.txt kopie.txt
+chmod 600 ukol.txt
+ls -l
+cd ..
+rm -r skola
+\end{verbatim}
+\end{minipage}
+
+\otazka{Vytvoř složku, do které se dostane jen skupina učitelů.}{\begin{enumerate}
+  \item \texttt{sudo groupadd ucitele} vytvoří skupinu;
+  \item \texttt{sudo usermod -aG ucitele jana} do ní přidá uživatelku;
+  \item \texttt{sudo mkdir /srv/testy} vytvoří složku;
+  \item \texttt{sudo chown root:ucitele /srv/testy} jí nastaví skupinu;
+  \item \texttt{sudo chmod 770 /srv/testy} nastaví práva.
+\end{enumerate}
+Ve výpisu bude \texttt{drwxrwx-{}-{}-}. Učitelé smějí všechno, \pojem{ostatní mají 0}, takže do složky ani nevstoupí. Nového učitele stačí přidat do skupiny.
+
+Soubor, který ve složce založí jana, ale patří její primární skupině. Aby nové soubory patřily rovnou učitelům, přidá se složce SGID: \texttt{sudo chmod g+s /srv/testy} \dopl.}
+
+\otazka{Napiš skript, který pozdraví jménem zadaným jako parametr a bez parametru ohlásí chybu.}{Potřebuješ \pojem{proměnnou, parametr \$1 a podmínku}. Test \texttt{-z} zjistí, že je text prázdný. Příkaz \texttt{exit 1} skript ukončí a oznámí chybu návratovým kódem \dopl.
+
+Příkaz \texttt{./pozdrav.sh Jano} vypíše \texttt{Ahoj, Jano. Počet parametrů: 1}, samotné \texttt{./pozdrav.sh} vypíše \texttt{Použití: ./pozdrav.sh jméno}.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+#!/bin/bash
+# pozdrav.sh: pozdraví podle jména zadaného jako parametr
+jmeno=$1
+if [ -z "$jmeno" ]; then
+    echo "Použití: $0 jméno"
+    exit 1
+fi
+echo "Ahoj, $jmeno. Počet parametrů: $#"
+\end{verbatim}
+\end{minipage}
+
+\otazka{Napiš skript, který ke každému souboru .txt v adresáři vytvoří kopii s příponou .bak.}{Použije se \pojem{cyklus for přes zástupný znak}. Podmínka \texttt{-f} je tu pro případ, že žádný soubor .txt není: hvězdička by pak zůstala nenahrazená a skript by kopíroval neexistující soubor \texttt{*.txt}.
+
+Uvozovky kolem \texttt{"\$soubor"} zajistí, že projde i název s mezerou. V adresáři se dvěma soubory .txt skript vypíše \texttt{Zkopírováno souborů: 2} \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+#!/bin/bash
+# kopie.sh: ke každému souboru .txt vytvoří kopii s příponou .bak
+pocet=0
+for soubor in *.txt; do
+    if [ -f "$soubor" ]; then
+        cp "$soubor" "$soubor.bak"
+        pocet=$((pocet + 1))
+    fi
+done
+echo "Zkopírováno souborů: $pocet"
+\end{verbatim}
+\end{minipage}
+
+\otazka{Napiš skript, který zazálohuje zadaný adresář.}{Skript dostane adresář jako parametr: \texttt{./zaloha.sh /home/jana/skola}.
+\begin{enumerate}
+  \item Podmínka \texttt{[ ! -d "\$1" ]} platí, když zadaný adresář neexistuje. Skript to ohlásí a skončí.
+  \item Název archivu obsahuje \pojem{dnešní datum}, takže se zálohy navzájem nepřepisují.
+  \item \texttt{tar -czf} zabalí adresář do jednoho souboru: \texttt{c} vytvoří archiv, \texttt{z} ho zkomprimuje a za \texttt{f} následuje jeho název. Rozbalí se příkazem \texttt{tar -xzf}.
+  \item Díky \texttt{\&\&} se hlášení vypíše, jen když se zabalení povedlo.
+\end{enumerate}
+Každý den ho může sám spouštět plánovač \pojem{cron}. Záloha na stejném disku nechrání proti jeho poruše, proto patří archiv i jinam. Druhy záloh jsou v otázce 12 \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+#!/bin/bash
+# zaloha.sh: zabalí zadaný adresář do archivu s dnešním datem
+if [ ! -d "$1" ]; then
+    echo "Adresář $1 neexistuje."
+    exit 1
+fi
+archiv="$HOME/zaloha-$(date +%F).tar.gz"
+tar -czf "$archiv" "$1" && echo "Hotovo: $archiv"
+\end{verbatim}
+\end{minipage}
+
+\otazka{Jak skriptem založíš účty pro celou třídu ze seznamu jmen?}{Cyklus \pojem{while read} čte soubor po řádcích a každý řádek uloží do proměnné \texttt{jmeno}. Soubor mu předá přesměrování na posledním řádku skriptu. Příkaz \texttt{id} ověří, jestli už účet není. Zajímá nás jen to, jestli uspěl, proto se jeho výpis zahodí do \texttt{/dev/null}. Když účet není, skript ho vytvoří a rovnou zařadí do skupiny. Spustí se \texttt{./uzivatele.sh jmena.txt}.
+
+Hesla skript nenastavuje, protože v seznamu nemají co dělat. Správce je zadá příkazem \texttt{passwd} \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+#!/bin/bash
+# uzivatele.sh: ze souboru (jedno jméno na řádku) založí účty ve skupině trida
+sudo groupadd trida
+while read jmeno; do
+    if id "$jmeno" > /dev/null 2> /dev/null; then
+        echo "$jmeno už existuje"
+    else
+        sudo useradd -m -s /bin/bash -G trida "$jmeno"
+        echo "$jmeno vytvořen"
+    fi
+done < "$1"
+\end{verbatim}
+\end{minipage}
+
+\otazka{Předveď ve virtuálním stroji Linux, nového uživatele a přihlášení z jiného počítače.}{To je zadání cvičení 9 \zdrojo{P26}{cvičení 9}. Postup \dopl:
+\begin{enumerate}
+  \item Ve virtuálním stroji nainstaluj Linux z ISO. Síťovou kartu nastav přes \pojem{síťový most}, aby měl stroj vlastní adresu ve stejné síti.
+  \item Vytvoř uživatele: \texttt{sudo useradd -m -s /bin/bash novak} a \texttt{sudo passwd novak}.
+  \item Doinstaluj službu: \texttt{sudo apt install openssh-server}. Ověř ji: \texttt{systemctl status ssh}.
+  \item Zjisti adresu: \texttt{ip a}.
+  \item Z druhého počítače vyzkoušej \texttt{ping} a potom \texttt{ssh novak@adresa}.
+\end{enumerate}
+Když \texttt{ping} projde a \texttt{ssh} ne, neběží služba nebo ji blokuje firewall.}

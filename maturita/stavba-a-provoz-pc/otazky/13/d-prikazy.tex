@@ -1,0 +1,216 @@
+% Podotázka d: Příkazový řádek a práce se soubory, skripty
+\section{Příkazový řádek, soubory a skripty}\label{sec:13-prikazy}
+
+\otazka{Jaký je rozdíl mezi terminálem a shellem a co je Bash?}{\pojem{Terminál je okno, shell je program v něm.} Terminál jen zobrazuje text a předává stisky kláves. Shell je příkazový interpret, tedy program, který příkaz přečte, spustí a vypíše výsledek. Nejrozšířenější je \pojem{Bash} \zdrojo{W19}{ot.~13, s.~1}. Celému způsobu ovládání, při kterém se zadávají textové příkazy, se říká příkazový řádek, zkratkou CLI \zdrojo{VP3}{odd.~3.1}.
+
+Bash pracuje ve dvou režimech: \pojem{interaktivně}, kdy píšeš příkazy jeden po druhém, a \pojem{neinteraktivně}, kdy je čte ze souboru, tedy ze skriptu \zdrojo{W19}{ot.~13, s.~1}. Ve skriptu proto platí totéž co v terminálu a příkazy jde nejdřív vyzkoušet ručně.}
+
+\otazka{Z čeho se skládá příkaz a co říká výzva před ním?}{Z \pojem{názvu, přepínačů a argumentů}, oddělených mezerou. V příkazu \texttt{ls -l /etc} je \texttt{ls} název, \texttt{-l} přepínač (dlouhý výpis) a \texttt{/etc} argument, tedy s čím se pracuje. Krátké přepínače se dají spojit, \texttt{ls -la} je totéž co \texttt{ls -l -a}.
+
+Výzva (prompt) \texttt{tc@box:\textasciitilde\$} \zdroj{P25}{44} obsahuje uživatele, jméno počítače a aktuální adresář. Znak \texttt{\$} na konci označuje běžného uživatele, \texttt{\#} roota \dopl.}
+
+\otazka{Záleží v Linuxu na velikosti písmen?}{\pojem{Ano}, v názvech příkazů, souborů i přepínačů \zdrojo{W19}{ot.~13, s.~1}. Soubory \texttt{Log.txt} a \texttt{log.txt} mohou být v jednom adresáři a jsou to dva různé soubory.
+
+Pozor na školní test: správné odpovědi jsou v něm napsané jako \texttt{PWD} \zdrojo{P27}{úloha 25} a \texttt{Touch Log.txt} \zdrojo{P27}{úloha 39}. Myslí se příkazy \texttt{pwd} a \texttt{touch}. Velkými písmeny by terminál ohlásil, že příkaz nenašel.}
+
+\otazka{Jak si v terminálu poradíš, když příkaz neznáš, a které klávesy pomáhají?}{\begin{itemize}
+  \item \texttt{man ls} otevře \pojem{manuál}, klávesou \texttt{q} se zavře. Stručnější nápovědu vypíše \texttt{ls -{}-help}.
+  \item \pojem{Tab} doplní název příkazu nebo souboru.
+  \item \pojem{Šipka nahoru} vrací dřívější příkazy, \texttt{history} vypíše celý seznam.
+  \item \pojem{Ctrl+C} ukončí běžící program, \texttt{clear} vyčistí obrazovku \dopl.
+\end{itemize}
+Ctrl+C tedy v terminálu nekopíruje. Ke kopírování slouží Ctrl+Shift+C.}
+
+\otazka{Jaký je rozdíl mezi absolutní a relativní cestou?}{\pojem{Absolutní je „cesta od kořene“} \zdrojo{P27}{úloha 35}, \pojem{relativní „cesta z aktuální pozice“} \zdrojo{P27}{úloha 21}.
+
+Příklad pro soubor \texttt{ukol.txt}, když jsi v adresáři \texttt{/home/jana}:
+\begin{itemize}
+  \item absolutně \texttt{/home/jana/skola/ukol.txt};
+  \item relativně \texttt{skola/ukol.txt}.
+\end{itemize}
+
+Absolutní funguje odkudkoli, a proto patří do skriptů a nastavení. Relativní je kratší a funguje i po přesunutí celé složky. Poznáš je podle začátku: absolutní v Linuxu začíná lomítkem, ve Windows písmenem disku, například \texttt{C:\textbackslash Data\textbackslash Legio} \zdrojo{P27}{úloha 18}.}
+
+\otazka{Co v cestě znamená tečka, dvě tečky, vlnka a lomítko?}{\begin{itemize}
+  \item \texttt{./} aktuální adresář \zdrojo{P27}{úloha 28};
+  \item \texttt{../} rodičovský adresář, tedy o jednu úroveň blíž ke kořeni \zdrojo{P27}{úloha 1};
+  \item \texttt{\textasciitilde} domovský adresář uživatele;
+  \item \texttt{/} na začátku je kořen, uvnitř cesty jen oddělovač \zdrojo{W19}{ot.~13, s.~1}.
+\end{itemize}
+Příklad: z \texttt{/home/jana/skola} vede \texttt{../foto} do \texttt{/home/jana/foto} a \texttt{../../petr} do \texttt{/home/petr}.}
+
+\otazka{Kterými příkazy pracuješ s adresáři a soubory?}{Většina názvů jsou \pojem{zkratky anglických slov}, takže se dají odvodit: print working directory, change directory, list, make directory, copy, move, remove.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{co chceš} & \textbf{příkaz} & \textbf{co se hodí vědět} \\
+\midrule
+zjistit aktuální cestu & \texttt{pwd} & vypíše třeba \texttt{/home/jana} \\
+přejít jinam & \texttt{cd} & \texttt{cd /etc}, \texttt{cd ..} o úroveň výš, samotné \texttt{cd} domů \\
+vypsat obsah adresáře & \texttt{ls} & \texttt{ls -l} podrobně, \texttt{ls -a} i skryté soubory \\
+vytvořit adresář & \texttt{mkdir} & \texttt{mkdir skola} \\
+vytvořit prázdný soubor & \texttt{touch} & \texttt{touch Log.txt} \\
+kopírovat & \texttt{cp} & \texttt{cp -r skola zaloha} i s obsahem adresáře \\
+přesunout, přejmenovat & \texttt{mv} & \texttt{mv stary.txt novy.txt} \\
+smazat soubor & \texttt{rm} & \texttt{rm -r adresar} smaže adresář i s obsahem \\
+smazat prázdný adresář & \texttt{rmdir} & \texttt{rmdir pokus} \\
+vypsat obsah souboru & \texttt{cat} & \texttt{cat /etc/passwd} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Podle \zdrojo{W19}{ot.~13, s.~1--2}, \texttt{pwd} a \texttt{touch} i \zdrojo{P27}{úlohy 25, 39}.
+\begin{itemize}
+  \item Pro přejmenování není zvláštní příkaz, protože je to vlastně přesun na jiné jméno.
+  \item \pojem{Skrytý soubor} je v Linuxu ten, jehož název začíná tečkou, třeba \texttt{.bashrc}. Skrytí nic nechrání, jen zpřehledňuje výpis.
+\end{itemize}}
+
+\otazka{Proč je příkaz rm nebezpečný?}{Protože \pojem{nemá koš a na nic se neptá}. Smazaný soubor běžnými prostředky neobnovíš.
+
+Nejhorší je spojení \texttt{rm -rf}: \texttt{-r} maže i s podadresáři a \texttt{-f} potlačí dotazy. Stačí mezera navíc: \texttt{rm -rf *.bak} smaže jen soubory .bak, ale \texttt{rm -rf * .bak} všechno v aktuálním adresáři, protože hvězdička je najednou samostatný argument. Před mazáním si proto cestu vypiš příkazem \texttt{ls} nebo použij \texttt{rm -i}, které se zeptá na každý soubor \dopl.}
+
+\otazka{Čím textový soubor zobrazíš a čím upravíš?}{\pojem{Zobrazení}: \texttt{cat} vypíše celý soubor, \texttt{less} ho ukazuje po stránkách.
+
+\pojem{Úprava}: \texttt{nano} je jednoduchý, \texttt{vi} najdeš téměř všude a \texttt{mcedit} patří ke správci souborů Midnight Commander. Úpravy textu jsou v Linuxu zásadní, protože konfigurační soubory i skripty jsou obyčejný text \zdrojo{W19}{ot.~13, s.~3}.
+
+Ovládání \texttt{vi} \zdroj{P25}{73--75}: Insert zapne psaní, Esc ho ukončí, \texttt{:w} uloží, \texttt{:q!} editor zavře. V \texttt{mcedit} se ukládá klávesou F2 \zdroj{P25}{78}.}
+
+\otazka{Co znamenají zástupné znaky * a ?}{\pojem{Hvězdička} zastupuje libovolný počet znaků, i žádný, \pojem{otazník} právě jeden znak \zdroj{W331}{}. Pro soubory \texttt{a1.txt}, \texttt{a12.txt} a \texttt{b1.txt} platí: \texttt{a*.txt} vybere první dva, \texttt{a?.txt} jen \texttt{a1.txt}.
+
+Školní test to říká jinak: u hvězdičky uznává „povolený počet povolených znaků“ a „omezený počet dovolených znaků“ \zdrojo{P27}{úloha 3}, u otazníku „jeden povolený znak“ \zdrojo{P27}{úloha 40}. Nejspíš se tím myslí, že název nesmí obsahovat zakázané znaky, v Linuxu lomítko, a má omezenou délku. Hvězdička navíc nevybere skryté soubory začínající tečkou.}
+
+\otazka{Kdo hvězdičku nahradí a co s tím mají společného uvozovky?}{Nahradí ji \pojem{shell ještě před spuštěním příkazu}. Při \texttt{rm *.txt} dostane \texttt{rm} už hotový seznam jmen a o hvězdičce neví.
+
+\begin{itemize}
+  \item V \pojem{jednoduchých uvozovkách} se nenahradí nic: \texttt{echo '\$HOME'} vypíše \texttt{\$HOME}.
+  \item Ve \pojem{dvojitých} se nahradí proměnné, ale hvězdička a mezery ne: \texttt{echo "\$HOME"} vypíše \texttt{/home/jana} \zdroj{W331}{}.
+\end{itemize}
+Do uvozovek proto patří i název s mezerou, jinak si ho shell rozdělí na dva argumenty.}
+
+\otazka{Jak najdeš text uvnitř souboru a jak soubor podle názvu?}{Příkaz \pojem{grep} hledá text uvnitř souborů, \pojem{find} hledá soubory.
+\begin{itemize}
+  \item \texttt{grep bash /etc/passwd} vypíše řádky, na kterých je slovo bash. S \texttt{-i} nezáleží na velikosti písmen, \texttt{-n} přidá čísla řádků a \texttt{-v} výběr obrátí, tedy ukáže řádky bez hledaného textu \zdrojo{W19}{ot.~13, s.~3}.
+  \item \texttt{find /home -name \textquotedbl{}*.pdf\textquotedbl{}} projde adresář \texttt{/home} i s podadresáři a vypíše cesty ke všem souborům pdf. Vzor je v uvozovkách, aby hvězdičku nenahradil už shell \dopl.
+\end{itemize}}
+
+\otazka{Co je přesměrování a jaký je rozdíl mezi > a >\/>?}{Změní, \pojem{kam jde výstup příkazu}: místo na obrazovku do souboru \zdrojo{W20}{OS 5}.
+\begin{itemize}
+  \item \texttt{ls > seznam.txt} soubor \pojem{přepíše};
+  \item \texttt{date >\/> zaznam.txt} \pojem{připíše na konec};
+  \item \texttt{prikaz 2> chyby.txt} uloží jen chybová hlášení. Program je posílá zvlášť, aby se nemíchala do výsledku.
+\end{itemize}
+Zařízení \texttt{/dev/null} všechno zahodí, takže \texttt{2> /dev/null} chyby skryje \dopl.}
+
+\otazka{Co je roura?}{Znak \texttt{|} pošle \pojem{výstup jednoho příkazu na vstup druhého}. Příklad: \texttt{ls -l | less} vypíše dlouhý seznam po stránkách \zdrojo{W19}{ot.~13, s.~2}.
+
+Vychází to z myšlenky Unixu: malé programy, z nichž každý dělá jednu věc dobře, a složitější úloha vznikne jejich spojením. Na rozdíl od přesměrování roura nespojuje příkaz se souborem, ale s dalším příkazem.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\ttfamily,
+  b/.style={draw=black!55,minimum height=0.7cm,inner xsep=7pt}]
+  \node[b] (a) {cat /etc/passwd}; \node[b,right=1.1cm of a] (c) {grep bash}; \node[b,right=1.1cm of c] (d) {wc -l};
+  \node[right=0.8cm of d] (e) {2};
+  \draw[-{Latex},akcent,thick] (a) -- node[above,black] {|} (c); \draw[-{Latex},akcent,thick] (c) -- node[above,black] {|} (d); \draw[-{Latex},akcent,thick] (d) -- (e);
+  \node[font=\footnotesize\sffamily,below=0.12cm of a,text=black!75] {všechny řádky}; \node[font=\footnotesize\sffamily,below=0.12cm of c,text=black!75] {jen řádky s bash}; \node[font=\footnotesize\sffamily,below=0.12cm of d,text=black!75] {spočítá řádky};
+\end{tikzpicture}
+\caption{Roura: kolik uživatelů má shell Bash. Každý příkaz dostane jen to, co vypsal předchozí. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak zjistíš běžící procesy a jak některý ukončíš?}{Proces je \pojem{běžící program} a má číslo PID. Příkaz \texttt{ps -A} vypíše všechny procesy \zdroj{L40}{}, \texttt{top} je ukazuje průběžně i s využitím procesoru.
+
+Ukončí ho \texttt{kill PID}. Je to \pojem{žádost o ukončení}, takže program stihne uložit data. Teprve když nereaguje, použije se \texttt{kill -9 PID}: jádro ho ukončí hned a program tomu nezabrání \zdroj{W330}{}.}
+
+\otazka{Co je repozitář a jak se z něj instalují programy?}{\pojem{Úložiště balíčků}, ze kterého si distribuce stahuje programy. Balíček obsahuje program a seznam dalších balíčků, které potřebuje. Příkazy v Debianu a Ubuntu \zdroj{L39}{}:
+\begin{itemize}
+  \item \texttt{sudo apt update} stáhne \pojem{aktuální seznam} balíčků, nic neinstaluje;
+  \item \texttt{sudo apt upgrade} aktualizuje nainstalované programy;
+  \item \texttt{sudo apt install gimp} nainstaluje program;
+  \item \texttt{sudo apt remove gimp} odebere ho, ale nechá nastavení, \texttt{purge} smaže i to.
+\end{itemize}
+Výhody proti stahování z webu: ověřený původ, automatické aktualizace všeho najednou a vyřešené závislosti.}
+
+\otazka{Jak v Linuxu zjistíš a nastavíš síťovou adresu?}{Příkazem \pojem{ip}. Výpis všech rozhraní dá \texttt{ip a}. Starší \texttt{ifconfig} je nedoporučovaný, najdeš ho hlavně v malých routerech \zdroj{P25}{42, 55}.
+
+Nastavení \zdroj{P25}{56--57, 76--78}:
+\begin{enumerate}
+  \item adresa a maska: \texttt{ip addr add};
+  \item zapnutí rozhraní: \texttt{ip link set up}, příkaz \texttt{ip} ho sám nezapne;
+  \item výchozí brána: \texttt{ip route add default via};
+  \item server DNS: řádek \texttt{nameserver} v souboru \texttt{/etc/resolv.conf}.
+\end{enumerate}
+Takto zadaná adresa platí jen do restartu \dopl.}
+
+\obr[0.62\textwidth]{13/ip-nastaveni}{Tři kroky připojení: adresa, zapnutí rozhraní, výchozí brána. Všechny mění systém, proto sudo.}{\zdroj{P25}{77}}
+
+\otazka{Jak se přihlásíš na linuxový počítač na dálku?}{Přes \pojem{SSH (Secure Shell)}: \texttt{ssh jana@192.168.218.130}. Zadáš heslo a pracuješ v terminálu vzdáleného počítače. Celé spojení je šifrované, takže heslo po cestě nikdo nepřečte.
+
+Na vzdáleném počítači musí běžet služba, v Debianu ji přidá \texttt{sudo apt install openssh-server}. Přihlásit se jde i z Windows, příkaz \texttt{ssh} je tam stejný \dopl.}
+
+\otazka{Co je skript a jak ho vytvoříš?}{\pojem{Textový soubor s příkazy, které shell provede za sebou.} Hodí se pro práci, která se opakuje.
+\begin{enumerate}
+  \item \texttt{nano pozdrav.sh} a na první řádek \texttt{\#!/bin/bash};
+  \item pod něj příkazy;
+  \item \texttt{chmod u+x pozdrav.sh} přidá právo spuštění;
+  \item \texttt{./pozdrav.sh} ho spustí.
+\end{enumerate}
+První řádek (shebang) říká, \pojem{kterým programem se má soubor spustit} \zdroj{W328}{}. Bez práva spuštění jde skript pustit příkazem \texttt{bash pozdrav.sh} \zdrojo{W20}{OS 5}, protože se spouští Bash a skript se jen čte. Přípona \texttt{.sh} je zvyk, systém ji nepotřebuje.}
+
+\otazka{Proč se před název skriptu píše ./?}{Protože shell hledá příkazy \pojem{jen v adresářích z proměnné PATH}, a aktuální adresář mezi nimi není. Zápis \texttt{./} mu cestu řekne přímo.
+
+Je to ochrana. Jinak by stačilo, aby někdo nechal ve sdílené složce škodlivý soubor jménem \texttt{ls}, a spustil by ho každý, kdo si chce vypsat její obsah \dopl.}
+
+\otazka{Jak se v Bashi pracuje s proměnnými a parametry?}{\pojem{Přiřazení je bez mezer, čtení se znakem \$}: \texttt{jmeno="Jana"} a \texttt{echo "Ahoj \$jmeno"}. S mezerami kolem rovnítka by shell považoval \texttt{jmeno} za příkaz.
+\begin{itemize}
+  \item \texttt{read -p "Jméno: "\ jmeno} načte vstup od uživatele;
+  \item \texttt{\$(date)} vloží výstup příkazu;
+  \item \texttt{\$((a + b))} počítá s celými čísly;
+  \item \texttt{\$1}, \texttt{\$2} jsou parametry z příkazové řádky, \texttt{\$\#} jejich počet a \texttt{\$0} název skriptu \zdroj{W331}{}.
+\end{itemize}
+Při \texttt{./zaloha.sh skola} je tedy v \texttt{\$1} hodnota \texttt{skola}.}
+
+\otazka{Jak vypadá podmínka if a na co se dá ptát?}{Má tvar \texttt{if [ podmínka ]; then příkazy; else jiné příkazy; fi}. Část \texttt{else} se dá vynechat. \pojem{Kolem hranatých závorek musí být mezery}, protože \texttt{[} je ve skutečnosti příkaz. Testy \zdroj{W331}{}:
+\begin{itemize}
+  \item soubory: \texttt{-f} je soubor, \texttt{-d} je adresář, \texttt{-e} existuje;
+  \item texty: \texttt{=} rovná se, \texttt{!=} nerovná se, \texttt{-z} je prázdný;
+  \item čísla: \texttt{-eq} rovno, \texttt{-ne} nerovno, \texttt{-gt} větší, \texttt{-lt} menší;
+  \item \texttt{!} na začátku podmínku obrátí.
+\end{itemize}}
+
+\otazka{Jaké cykly Bash má?}{\pojem{for} projde předem daný seznam, \pojem{while} opakuje, dokud platí podmínka \zdroj{W331}{}. Tělo je vždy mezi \texttt{do} a \texttt{done}.
+
+Cyklus \texttt{for} se hodí pro soubory, jména nebo počítače, protože seznam může vytvořit hvězdička, třeba \texttt{for f in *.txt}. Cyklus \texttt{while} se hodí, když nevíš kolikrát, například při čtení souboru po řádcích.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+for i in 1 2 3; do
+    echo "Kolo $i"          # Kolo 1, Kolo 2, Kolo 3
+done
+
+i=3
+while [ "$i" -gt 0 ]; do
+    echo "Zbývá $i"         # Zbývá 3, Zbývá 2, Zbývá 1
+    i=$((i - 1))
+done
+\end{verbatim}
+\end{minipage}
+
+\otazka{Co je návratový kód?}{Číslo, kterým program oznámí, \pojem{jak dopadl: 0 znamená úspěch, cokoli jiného chybu} \zdroj{W331}{}. Ve skriptu ho nastaví příkaz \texttt{exit}, třeba \texttt{exit 1} při chybě.
+
+Shell se podle něj umí rozhodnout: \texttt{mkdir data \&\& cd data} provede druhý příkaz jen tehdy, když se první povedl.}
+
+\otazka{Čím se liší skript v Bashi od dávkového souboru Batch?}{Účel je stejný, liší se \pojem{zápisem a tím, jak systém pozná, že jde o skript} \zdrojo{VP3}{odd.~3.1--3.5}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{Batch (Windows)} & \textbf{Bash (Linux)} \\
+\midrule
+rozpoznání & přípona \texttt{.bat} nebo \texttt{.cmd} & právo \texttt{x} a řádek \texttt{\#!/bin/bash} \\
+proměnná & \texttt{set jmeno=Jana}, \texttt{\%jmeno\%} & \texttt{jmeno=Jana}, \texttt{\$jmeno} \\
+vstup & \texttt{set /p jmeno=} & \texttt{read jmeno} \\
+výpočet & \texttt{set /a v=2*3} & \texttt{v=\$((2*3))} \\
+podmínka & \texttt{if exist soubor (příkaz)} & \texttt{if [ -e soubor ]; then příkaz; fi} \\
+adresář & \texttt{mkdir}, \texttt{md} & \texttt{mkdir} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Údaje o Bashi jsou doplněné \dopl. Batch podrobně v otázce 11.}

@@ -1,0 +1,253 @@
+% Otázka 24, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Jak směrovač vybírá z více cest}\label{sec:24-dopl1}
+
+\otazka{Statická cesta má přednost. Proč přesto paket někdy odejde cestou z RIP?}{Protože RIP může znát \pojem{přesnější síť}, a na přednost pak vůbec nedojde. Administrativní vzdálenost porovnává jen cesty do úplně stejné sítě. Sítě s různou maskou jsou pro směrovač různé cíle, takže jsou v tabulce obě \zdroj{W583}{}. Rozhoduje se postupně:
+\begin{enumerate}
+  \item Stejnou síť nabízí víc zdrojů: vybere se nejmenší \pojem{administrativní vzdálenost}.
+  \item Stejný zdroj zná víc cest: vybere se nejmenší \pojem{metrika}. Vítěz jde do tabulky.
+  \item Přijde paket: z řádků v tabulce, které mu vyhovují, vyhraje \pojem{nejdelší maska}.
+\end{enumerate}
+Příklad: správce zadal síť 10.1.0.0/16 přes R2 a RIP dodal 10.1.5.0/24 přes R3. Paket pro 10.1.5.7 vyhovuje oběma řádkům a odejde přes R3.}
+
+\otazka{Kde ve výpisu směrovače Cisco uvidíš administrativní vzdálenost a metriku?}{\pojem{V hranaté závorce} za adresou sítě \zdroj{L34}{171}. Řádek
+\begin{center}\small\texttt{D 192.168.1.0/24 [90/20514560] via 192.31.7.6, 00:01:41, Serial2/0}\end{center}
+se čte takto:
+\begin{itemize}
+  \item písmeno na začátku říká, odkud záznam je: C je přímo připojená síť, S statická cesta, ostatní písmena jsou protokoly, tady EIGRP;
+  \item \texttt{[90/20514560]} je administrativní vzdálenost 90 a metrika 20514560;
+  \item \texttt{via 192.31.7.6} je další skok, na konci je stáří záznamu a rozhraní.
+\end{itemize}
+Metrika vypadá obrovská, ale nic to neznamená. Porovnávat se dá jen s jinou cestou z EIGRP, ne s počtem skoků z RIP.}
+
+\obr[0.80\textwidth]{24/show-ip-route}{Nahoře vysvětlení písmen, dole jedna připojená síť (C) a čtyři sítě naučené protokolem EIGRP (D). Výchozí cesta nastavená není (Gateway of last resort is not set).}{\zdroj{L34}{171}}
+
+\otazka{Co se stane, když vedou k cíli dvě stejně dobré cesty?}{Do tabulky se zapíšou \pojem{obě a provoz se mezi ně rozdělí}, umí to třeba OSPF \zdroj{L34}{176}. Využijí se obě linky, a když jedna vypadne, druhá už je připravená.
+
+Směrovač ale nestřídá linky po jednom paketu. Každá má jiné zpoždění, takže by pakety přicházely na přeskáčku a protokol TCP by to považoval za ztrátu a posílal by je znovu. Proto jdou všechny pakety jednoho spojení stejnou cestou, vybranou výpočtem z adres v hlavičce \zdroj{W867}{}.
+
+Z toho plyne častý omyl: dvě linky 1 Gb/s nezrychlí jedno stahování na 2 Gb/s. Zrychlí se až součet, když spojení běží víc najednou \dopl.}
+
+\otazka{Proč směrovače nevybírají cestu podle toho, která linka je právě volná?}{Protože by provoz \pojem{přeskakoval z linky na linku}. Představ si dvě stejné linky A a B mezi dvěma částmi sítě:
+\begin{enumerate}
+  \item Většina provozu jde po A, ta se zpomalí.
+  \item Všechny směrovače si toho všimnou současně a přejdou na B.
+  \item Teď je zahlcená B a prázdná A, takže se všechny zase vrátí.
+\end{enumerate}
+Jedna linka je pořád přetížená, druhá zahálí a síť navíc zatěžují zprávy o změnách. Přesně to se dělo v síti ARPANET, předchůdci internetu, která cesty volila podle zpoždění \zdroj{W868}{}.
+
+Protokoly proto vycházejí z vlastností, které se nemění, jako je počet skoků nebo rychlost linky. Na zahlcení reaguje až TCP v koncových počítačích tím, že zpomalí \dopl.}
+
+\section{Cesta paketu v praxi}\label{sec:24-dopl2}
+
+\otazka{Jak traceroute zjistí směrovače na cestě, když o nich počítač nic neví?}{Nechá pakety \pojem{schválně vypršet} \zdroj{W21}{99}:
+\begin{enumerate}
+  \item Pošle k cíli paket s TTL 1. První směrovač ho sníží na nulu, zahodí a pošle hlášení ICMP. Tím prozradí svou adresu.
+  \item Pošle paket s TTL 2, ohlásí se druhý směrovač.
+  \item Pokračuje, dokud neodpoví sám cíl.
+\end{enumerate}
+Využívá tak ochranu proti nekonečnému kroužení k úplně jinému účelu. Příkaz je ve Windows \texttt{tracert 8.8.8.8}, v Linuxu \texttt{traceroute 8.8.8.8}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  zar/.style={draw=tonpozor,thick,fill=white,minimum width=1.5cm,minimum height=0.65cm},
+  sm/.style={-{Stealth},thick,akcent}, od/.style={-{Stealth},thick,citace,dashed}]
+  \node[zar] (pc) at (0,0) {počítač};
+  \node[zar] (r1) at (3.4,0) {R1};
+  \node[zar] (r2) at (6.8,0) {R2};
+  \node[zar] (c) at (10.2,0) {cíl};
+  \foreach \x in {0,3.4,6.8,10.2} \draw[citace,dotted] (\x,-0.35) -- (\x,-4.65);
+  \draw[sm] (0,-0.9) -- node[above] {TTL 1} (3.4,-0.9);
+  \draw[od] (3.4,-1.3) -- node[below] {vypršelo, tady R1} (0,-1.3);
+  \draw[sm] (0,-2.5) -- node[above,pos=0.25] {TTL 2} (6.8,-2.5);
+  \draw[od] (6.8,-2.9) -- node[below,pos=0.75] {vypršelo, tady R2} (0,-2.9);
+  \draw[sm] (0,-4.1) -- node[above,pos=0.167] {TTL 3} (10.2,-4.1);
+  \draw[od] (10.2,-4.5) -- node[below,pos=0.833] {odpověď cíle} (0,-4.5);
+\end{tikzpicture}
+\caption{Každý další paket dojde o jeden směrovač dál. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Ve výpisu traceroute jsou hvězdičky. Je tam chyba?}{Záleží na tom, \pojem{co je pod nimi}. Hvězdička znamená jen to, že hlášení nepřišlo:
+\begin{itemize}
+  \item \pojem{Hvězdičky uprostřed, další řádky jsou v pořádku}: chyba to není. Směrovač pakety předává, jen o sobě nedává vědět.
+  \item \pojem{Hvězdičky od jednoho místa až do konce}: cesta tam končí, nebo zprávy zahazuje firewall. Řada serverů na ping a traceroute schválně neodpovídá \zdroj{W21}{100}. Zkus proto službu opravdu použít, třeba otevřít web.
+  \item \pojem{Dva směrovače se pořád střídají}: směrovací smyčka.
+\end{itemize}
+Podobně se čte čas. Vysoký u jediného směrovače nevadí, ten jen odpovídá na hlášení až ve volné chvíli. Problém je, když čas vyskočí a zůstane vysoký až do cíle \dopl.}
+
+\otazka{Ping ukázal ttl=117. Co se z toho dá poznat?}{Přibližně \pojem{kolik směrovačů odpověď potkala}, tady asi 11. Odesílatel nastaví TTL obvykle na 64 nebo 128 \zdroj{W21}{86} a každý směrovač odečte jedničku. Vezmi proto nejbližší vyšší výchozí hodnotu a odečti: 128 minus 117 je 11.
+
+Ve výpisech vyučujícího je ttl=117 u 8.8.8.8 a ttl=55 u www.seznam.cz \zdroj{P25}{71, 76}. Druhý server tedy začínal na 64 a po cestě bylo asi 9 směrovačů. U výchozí brány by bylo přesně 64 nebo 128, protože mezi ní a počítačem žádný směrovač není.
+
+Pozor, je to cesta odpovědi. Žádost mohla jít jinudy a přes jiný počet směrovačů \dopl.}
+
+\otazka{Kdy vadí, že se odpověď vrací jinou cestou než žádost?}{Samotným paketům \pojem{nevadí}. Každý směrovač rozhoduje podle cílové adresy a odpověď má jiný cíl než žádost. V internetu je to běžné.
+
+Vadí to zařízení, které musí \pojem{vidět oba směry}:
+\begin{itemize}
+  \item stavový firewall pustí dovnitř jen odpověď na žádost, kterou sám viděl odcházet;
+  \item NAT umí zpátky přeložit jen spojení, které má ve své tabulce.
+\end{itemize}
+Typický případ je firma, která ohlašuje své veřejné adresy přes dvě připojení k internetu. Žádost odejde přes první, odpověď přijde přes druhé a tamní firewall ji zahodí. Směrování i všechny kabely jsou v pořádku, a přesto se nic nenačte. Oba směry se proto musí vést přes stejné zařízení \dopl.}
+
+\section{Směrovací protokoly mezi sebou}\label{sec:24-dopl3}
+
+\otazka{Směrovač používá i ARP, ICMP a NAT. Proč to nejsou směrovací protokoly?}{Protože si jimi směrovače \pojem{nevyměňují informace o cestách}. Každý řeší něco jiného:
+\begin{itemize}
+  \item ARP najde MAC adresu dalšího skoku, až když je rozhodnuto, kam paket půjde;
+  \item ICMP hlásí odesílateli, že paket nešlo doručit, a používá ho \texttt{ping} \zdroj{L34}{163};
+  \item NAT přepisuje adresy v hlavičce.
+\end{itemize}
+Pomůže jednoduchá zkouška: změní se kvůli tomu něco ve směrovací tabulce? U RIP, OSPF a BGP ano, u těchto tří ne \dopl.}
+
+\otazka{Firma má uvnitř OSPF a k poskytovateli BGP. Dozví se jeden protokol, co ví druhý?}{\pojem{Sám od sebe ne.} Na jednom směrovači může běžet víc protokolů \zdrojo{W19}{ot.~24, s.~3}, každý si ale vede vlastní údaje. Předávání mezi nimi musí zapnout správce, říká se tomu redistribuce.
+
+Automatické není ze dvou dobrých důvodů:
+\begin{itemize}
+  \item Metriky se nedají převést. Cena z OSPF nic neříká o pravidlech v BGP, takže hodnotu musí určit člověk.
+  \item Z BGP můžou přijít sítě celého internetu a vnitřní směrovače by je neunesly. Opačně by se do internetu dostaly vnitřní sítě firmy.
+\end{itemize}
+Proto se dovnitř obvykle pošle jen výchozí cesta a ven jen vlastní veřejné adresy \dopl.}
+
+\otazka{Proč RIP vystačí s UDP, ale BGP potřebuje TCP?}{Rozhoduje, \pojem{jestli se ztracená zpráva opraví sama}. RIP posílá celou tabulku pořád dokola, takže ztrátu napraví hned další zpráva \zdroj{W584}{}. BGP předá celou tabulku jen na začátku a potom už jen změny \zdroj{W589}{}. Kdyby se ztratila zpráva o zrušené cestě, směrovač by ji používal dál a nikdo by ho neopravil. TCP si doručení ohlídá potvrzováním.
+
+OSPF taky posílá jen změny. Neběží nad TCP, a tak si potvrzování zpráv řeší sám \zdroj{W585}{}.
+
+Stejná úvaha platí i jinde: co se stejně za chvíli pošle znovu, potvrzovat nemusíš \dopl.}
+
+\section{Záloha výchozí brány a linky}\label{sec:24-dopl4}
+
+\otazka{Počítač zná jedinou výchozí bránu. Co když se ten směrovač porouchá?}{Celá síť zůstane \pojem{odříznutá}, i kdyby vedle stál druhý funkční směrovač. Počítač si jinou bránu sám nenajde \zdroj{W869}{}.
+
+Řeší se to tak, že dva směrovače vystupují jako \pojem{jedna virtuální brána} se společnou IP i MAC adresou. Provoz předává jen aktivní a pravidelně hlásí, že žije. Když se odmlčí, záložní za několik sekund virtuální adresu převezme \zdroj{W869}{}.
+
+Počítače nic nepoznají. Adresa brány zůstala stejná a díky společné MAC platí i jejich tabulka ARP. Protokolu, kterým se směrovače domlouvají, se říká VRRP. Obecně nestačí náhradní zařízení jen koupit, něco ho při poruše musí samo zapojit \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  zar/.style={draw=tonpozor,thick,fill=white,minimum height=0.75cm,inner xsep=5pt,align=center}]
+  \node[zar] (pc) at (0,0) {počítač\\brána 192.168.1.1};
+  \node[zar] (sw) at (3.6,0) {přepínač};
+  \node[zar,draw=akcent,fill=akcent!12] (r1) at (7.4,1.0) {R1 aktivní\\192.168.1.2};
+  \node[zar] (r2) at (7.4,-1.0) {R2 záložní\\192.168.1.3};
+  \node[zar] (net) at (11.2,0) {internet};
+  \draw[thick,akcent] (pc) -- (sw) -- (r1) -- (net);
+  \draw[thick,citace,dashed] (sw) -- (r2) -- (net);
+  \node[align=center,akcent] at (7.4,0) {virtuální 192.168.1.1};
+\end{tikzpicture}
+\caption{Počítač má nastavenou jen virtuální adresu. Právě ji používá R1, po jeho výpadku ji převezme R2. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak zařídíš, aby se záložní linka použila až při výpadku hlavní?}{Záložní statické cestě nastavíš \pojem{horší administrativní vzdálenost} než má hlavní. Říká se jí plovoucí statická cesta. Dokud hlavní cesta v tabulce je, záložní v ní není. Jakmile hlavní zmizí, nastoupí \zdroj{W591}{}.
+
+Funguje to dobře, když hlavní cestu dodává směrovací protokol, protože ten výpadek pozná. Když jsou statické obě, má to slabinu. Směrovač si všimne jen toho, že je vypnuté jeho vlastní rozhraní. Porucha o kus dál hlavní cestu z tabulky neodstraní, záloha se nezapne a pakety mizí.
+
+Proto se to doplňuje sledováním: směrovač průběžně posílá ping na vzdálenou adresu, a když nepřichází odpověď, hlavní cestu sám zruší \dopl.}
+
+\section{Jak protokoly zvládají výpadky a velikost sítě}\label{sec:24-dopl5}
+
+\otazka{Proč má RIP hranici zrovna 15 skoků?}{Aby se \pojem{rychle zastavilo počítání do nekonečna}. Když síť zmizí, můžou si ji dva směrovače dál nabízet navzájem. Každý k číslu souseda přičte jedničku, takže metrika roste: 2, 3, 4 a tak dál. Skončí to až na hodnotě, která znamená nedostupnou síť, v RIP na 16 \zdroj{L34}{174--175}.
+
+Číslo je kompromis \zdroj{W584}{}. Kdyby bylo velké, chybná cesta by se v síti držela dlouho. Kdyby bylo malé, nešlo by postavit ani středně velkou síť.
+
+OSPF takovou hranici nepotřebuje, protože na mapě hned vidí, že k síti žádná linka nevede. BGP zase pozná smyčku podle toho, že v seznamu na cestě najde sám sebe \dopl.}
+
+\otazka{Proč je lepší síť ohlásit jako nedostupnou než o ní mlčet?}{Protože na zprávu soused reaguje \pojem{hned}, kdežto ticho si vyloží až po vypršení času. Pravidlo split horizon jen mlčí: co vím od tebe, to ti zpátky neposílám. Důslednější varianta (poison reverse) takovou síť pošle zpátky s metrikou 16. Když dva směrovače ukazují jeden na druhého, zruší smyčku už první zpráva \zdroj{W584}{}, \zdroj{L34}{175}.
+
+Smyčku tří směrovačů to ale nezastaví. A věří B, B věří C a C věří A, takže nikdo nedostane zpátky svou vlastní informaci. Proto se navíc každá změna posílá okamžitě a nečeká na pravidelný termín (triggered update). Čím kratší dobu se šíří stará informace, tím menší je šance, že jí někdo uvěří \zdroj{W584}{}.}
+
+\otazka{Linka svítí, ale soused nereaguje. Jak to směrovač pozná?}{\pojem{Podle ticha.} Sousedé si pravidelně posílají krátké zprávy Hello. Když jich několik po sobě nepřijde, směrovač souseda vyřadí, oznámí to ostatním a cesty se přepočítají \zdrojo{W19}{ot.~24, s.~7}, \zdroj{W585}{}.
+
+Kontrolka na portu nestačí. Svítí, i když sousední směrovač zamrzl, nebo když je mezi nimi přepínač a kabel vypadl až za ním.
+
+Proč se čeká na několik zpráv, a ne na jednu: jediná se může ztratit rušením a zbytečné přepočty by síť rozkolísaly. Krátké čekání znamená rychlou reakci, ale víc planých poplachů. RIP zvláštní zprávy nemá a čeká, až několikrát za sebou nepřijde celá tabulka. To trvá minuty, proto konverguje pomalu \zdroj{W584}{}.}
+
+\otazka{Jak Dijkstrův algoritmus najde na mapě nejkratší cesty?}{Pořád dokola \pojem{uzavírá uzel s nejmenší známou cenou} a zkouší přes něj zlevnit cestu k sousedům. Uzavřít ho může s jistotou: každá jiná cesta k němu by vedla přes uzel, který sám stojí aspoň tolik.
+
+Na obrázku je síť z pohledu směrovače A. V tabulce je u každého uzlu cena a v závorce předchozí uzel:
+
+\begin{center}\small
+\begin{tabular}{@{}cllll@{}}
+\toprule
+\textbf{uzavřený uzel} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} \\
+\midrule
+A (0) & 10 (A) & 1 (A) & -- & -- \\
+C (1) & 3 (C) & \textbf{hotovo} & 11 (C) & 21 (C) \\
+B (3) & \textbf{hotovo} & & 4 (B) & 21 (C) \\
+D (4) & & & \textbf{hotovo} & 5 (D) \\
+E (5) & & & & \textbf{hotovo} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek: B za 3, C za 1, D za 4, E za 5. Cesta do E se čte pozpátku: E z D, D z B, B z C, C z A, tedy \textbf{A--C--B--D--E}. Přímá linka A--B s cenou 10 se nepoužije vůbec.
+
+Do směrovací tabulky zapíše A u všech čtyř cílů stejný další skok, směrovač C. Celou cestu tedy zná, ale paketu určí jen první krok \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \tikzset{smer/.style={draw=tonpozor,thick,circle,minimum size=0.85cm,inner sep=1pt,fill=white},
+           w/.style={fill=white,inner sep=1.5pt}}
+  \node[smer] (a) at (0,0) {A};
+  \node[smer] (b) at (3,1.1) {B};
+  \node[smer] (c) at (3,-1.1) {C};
+  \node[smer] (d) at (6.6,1.1) {D};
+  \node[smer] (e) at (6.6,-1.1) {E};
+  \draw[thick,citace] (a) -- node[w] {10} (b);
+  \draw[thick,citace] (c) -- node[w] {10} (d);
+  \draw[thick,citace] (c) -- node[w] {20} (e);
+  \draw[very thick,akcent] (a) -- node[w] {1} (c);
+  \draw[very thick,akcent] (c) -- node[w] {2} (b);
+  \draw[very thick,akcent] (b) -- node[w] {1} (d);
+  \draw[very thick,akcent] (d) -- node[w] {1} (e);
+\end{tikzpicture}
+\caption{Síť k úloze, čísla jsou ceny linek. Barevně nejkratší cesty z A. RIP by do E poslal data přes C rovnou, má to méně skoků, ale cenu 21. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Proč OSPF ve výchozím nastavení nerozliší gigabit od 100 Mb/s?}{Protože obě linky dostanou \pojem{stejnou cenu 1}. Cena je referenční rychlost dělená rychlostí linky a za referenční se standardně bere 100 Mb/s \zdroj{W597}{}. Gigabitu by vyšlo 0,1, jenže cena je celé číslo a menší než 1 být nemůže.
+
+OSPF pak klidně pošle provoz po desetkrát pomalejší lince a přijde o svou hlavní výhodu proti RIP.
+
+Řešení je zvýšit referenční rychlost aspoň na nejrychlejší linku v síti, a to na všech směrovačích stejně \zdroj{W586}{}. Jinak by každý měřil jiným metrem. S hodnotou 100 Gb/s má stomegabitová linka cenu 1000 a gigabit 100.
+
+Obecně platí, že výběr cesty je jen tak dobrý, jak dobře metrika popisuje skutečné linky \dopl.}
+
+\otazka{Proč se velká síť s OSPF dělí na oblasti?}{Aby směrovač nemusel držet \pojem{mapu celé sítě} a přepočítávat ji po každé změně. Bez dělení by jedna vadná linka na pobočce donutila počítat všechny směrovače ve firmě.
+
+V oblasti znají všichni podrobnosti jen o ní, z ostatních dostanou souhrn: které sítě tam jsou a za jakou cenu. Tabulky jsou menší a výpadek zůstane uvnitř oblasti \zdrojo{W19}{ot.~24, s.~7}.
+
+Všechny oblasti se připojují k jedné páteřní (oblast 0) a provoz mezi nimi jde přes ni. Důvod: ze souhrnu není vidět celá cesta, takže by mezi oblastmi mohla vzniknout smyčka. Uspořádání do hvězdy ji vylučuje. Je to stejná myšlenka jako u autonomních systémů: podrobnosti zůstanou uvnitř, ven jde jen to nutné \dopl.}
+
+\otazka{Co by se stalo, kdyby směrovací protokol neposílal masku?}{Soused by si \pojem{velikost sítě musel domyslet} podle třídy adresy A, B nebo C. Starší protokoly, takzvané třídní, to tak opravdu dělaly. Dnešní beztřídní posílají síť vždy i s maskou \zdrojo{W19}{ot.~24, s.~5--7}, \zdroj{W21}{148--150}.
+
+Příklad: firma má v Praze síť 10.1.0.0/16 a v Brně 10.2.0.0/16. Bez masky obě pobočky ohlásí jen celou síť 10.0.0.0. Směrovač uprostřed má dvě cesty ke stejné síti a polovinu paketů pošle špatně.
+
+Teprve maska ve zprávách tedy umožnila dělit sítě na různě velké kusy (viz otázka 22) a rozhodovat podle nejdelší shody \dopl.}
+
+\section{Co drží pohromadě internet}\label{sec:24-dopl6}
+
+\otazka{Proč směrovače největších poskytovatelů nemají výchozí cestu?}{Protože \pojem{nemají komu dalšímu paket předat}. Výchozí cesta vede k někomu, kdo ví víc, a na vrcholu internetu už nikdo takový není. Tyto směrovače proto musí znát všechny sítě samy, pro IPv4 je jich přes milion \zdroj{W590}{}.
+
+Když ani ony síť nenajdou, vědí jistě, že neexistuje, a paket zahodí. Kdyby dva takoví poskytovatelé měli výchozí cestu jeden na druhého, paket by mezi nimi kroužil, dokud by mu nedošlo TTL.
+
+Firma s jediným poskytovatelem takovou tabulku nepotřebuje. Ať by v ní bylo cokoli, všechno stejně odejde jednou linkou \dopl.}
+
+\otazka{Proč stačí chybná změna v BGP, aby z internetu zmizela celá firma?}{Protože ostatní sítě vědí o jejích adresách \pojem{jen z toho, co sama ohlašuje}. Když oznámení zruší, směrovače po celém světě cesty smažou. Servery běží dál, ale nikdo se k nim nedostane.
+
+Stalo se to Facebooku. Po chybné změně nastavení přestal ohlašovat cesty ke svým serverům DNS. Nikdo pak nedokázal přeložit jeho jména na adresy, takže nefungovalo ani to, co cestu mělo \zdroj{W870}{}.
+
+Plyne z toho praktické poučení. Servery DNS mají být ve více nezávislých sítích a správce potřebuje ke směrovačům záložní přístup, který nevede přes síť, již právě opravuje \dopl.}
+
+\otazka{Může někdo v internetu odklonit cizí provoz k sobě?}{\pojem{Může}, protože BGP oznámením sousedů standardně věří. Stačí ohlásit cizí síť jako svou a část internetu začne její pakety posílat jinam. Nejúčinnější je ohlásit přesnější část: místo /16 jen jednu /24. Podle nejdelší shody pak vyhraje falešná cesta \zdroj{W871}{}. Často to není útok, ale překlep správce.
+
+Obrana je dvojí:
+\begin{itemize}
+  \item poskytovatel filtruje a od zákazníka přijme jen sítě, které mu patří;
+  \item podepsaná databáze (RPKI) říká, který autonomní systém smí kterou síť ohlašovat \zdroj{W871}{}.
+\end{itemize}
+Proto má smysl šifrovat i na cestě, kterou považuješ za bezpečnou. Kdo provoz odkloní, uvidí jen nečitelná data (viz otázka 25) \dopl.}
+
+\otazka{Proč si poskytovatelé vyměňují provoz přímo mezi sebou?}{Je to \pojem{levnější a rychlejší} než přes někoho třetího. Za provoz přes nadřazeného poskytovatele se platí, přímá výměna (peering) bývá bez poplatku. Data navíc nemusí jezdit oklikou, takže klesne zpoždění \zdroj{W872}{}.
+
+Kdyby měl mít každý linku ke každému, bylo by jich obrovské množství. Sejdou se proto v \pojem{propojovacím uzlu}: všichni se připojí ke společným přepínačům a cesty si oznámí protokolem BGP \zdroj{W872}{}. V Česku je takovým uzlem NIX.CZ \zdroj{W873}{}.
+
+Tady je dobře vidět, proč BGP vybírá podle pravidel, a ne podle rychlosti. Typické pravidlo zní: nejdřív přímá výměna zdarma, teprve potom placená cesta \dopl.}

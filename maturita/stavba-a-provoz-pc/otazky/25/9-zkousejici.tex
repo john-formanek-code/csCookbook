@@ -1,0 +1,48 @@
+% Otázky, které spojují více podotázek
+\section{Doplňující otázky zkoušejícího}\label{sec:25-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Napíšeš adresu banky a otevře se stránka. Kde všude na té cestě mohl zaútočit útočník?}{Na \pojem{každém kroku, který něčemu věří bez ověření}:
+\begin{enumerate}
+  \item počítač dostane nastavení z DHCP: falešný server podstrčí svou bránu nebo DNS;
+  \item přes ARP hledá bránu: ARP spoofing;
+  \item ptá se DNS na adresu banky: podvržená odpověď;
+  \item naváže TCP a TLS: útočník uprostřed se vydává za banku.
+\end{enumerate}
+Všechno zachytí až poslední krok. Falešný server neukáže platný certifikát na jméno banky a prohlížeč zobrazí varování. Proto se \pojem{varování o certifikátu nikdy neodklikává} \dopl.}
+
+\otazka{Porovnej firewall, proxy, IPS a antivir. Neplní všechny stejný úkol?}{Ne, každý \pojem{odpovídá na jinou otázku}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l L L@{}}
+\toprule
+ & \textbf{kde stojí} & \textbf{na co odpovídá} & \textbf{co mu unikne} \\
+\midrule
+firewall & na hranici sítě & Smí tenhle s tímhle mluvit? & útok v povoleném provozu \\
+proxy & mezi klientem a webem & Smí uživatel na tento web? & provoz jiných protokolů \\
+IPS & v cestě za firewallem & Vypadá to jako útok? & šifrovaný a neznámý útok \\
+antivir & v počítači & Je tento soubor škodlivý? & zcela nový malware \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Co jednomu unikne, může zachytit další. Proto se ochrana skládá z \pojem{vrstev} \zdrojo{W599}{odd.~3.3}.}
+
+\otazka{Zaměstnanec otevřel faktura.xlsm a povolil makro. Co se může stát a co ho mohlo zachránit?}{„Aktivace maker může spustit malware nebo trojského koně, který poškodí systém nebo ukradne data.“ \zdrojo{P27}{úloha 42} \pojem{Makro} je malý program uvnitř dokumentu a po povolení běží s právy uživatele.
+
+Firewall útok nezastavil, protože pošta je povolený provoz. Pomoct mohly další vrstvy \dopl:
+\begin{itemize}
+  \item antivir na poštovním serveru nebo v počítači;
+  \item práce bez práv správce, takže se malware nedostane do systému;
+  \item segmentace sítě, která omezí šíření, a záloha na obnovu dat.
+\end{itemize}}
+
+\otazka{Většina provozu je dnes šifrovaná. Mají firewall, IDS a antivir ještě smysl?}{Ano, ale \pojem{mění se, co vidí}. Firewall dál rozhoduje podle adres a portů, ty šifrované nejsou. IDS vidí, kdo s kým a kolik komunikuje, takže anomálie pozná, jen signatury v obsahu nenajde \zdrojo{W600}{odd.~4.3}.
+
+Obsah jde kontrolovat na dvou místech: na bráně, která TLS dešifruje, nebo přímo v počítači, kde jsou data už rozšifrovaná. Význam antiviru proto roste. Šifrování chrání soukromí, ale stejně dobře skryje i malware \dopl.}
+
+\otazka{Zaměstnanci chtějí pracovat z domova. Otevřeš na firewallu vzdálenou plochu, nebo použiješ VPN?}{\pojem{VPN.} Otevřený port vzdálené plochy by viděl celý internet. Stačí jedno slabé heslo nebo neopravená chyba a útočník ovládá počítač uvnitř sítě.
+
+Přes VPN se uživatel nejdřív ověří, nejlépe i druhým faktorem, a teprve potom se ke vzdálené ploše dostane. Z internetu je vidět jen služba VPN, takže je méně míst k útoku.
+
+Domácí počítač ale může být zavirovaný. I z VPN proto patří přístup jen tam, kam ho uživatel potřebuje \dopl.}

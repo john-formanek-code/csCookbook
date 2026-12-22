@@ -1,0 +1,68 @@
+% Podotázka f: driver, instalace a nastavení
+\section{Driver: instalace a nastavení}\label{sec:08-ovladace}
+
+\otazka{Co je ovladač (driver) a proč ho systém potřebuje?}{Software, který umožňuje operačnímu systému \pojem{pracovat s hardwarem} \zdrojo{W19}{ot.~8, s.~10}. Programy díky němu mají pro přístup k hardwaru jedno \pojem{univerzální rozhraní} \zdrojo{VP3}{odd.~2.2}.
+
+Program jen požádá systém, například o vytištění stránky. Jak se mluví s konkrétní tiskárnou, ví její ovladač. Bez něj by systém musel znát každé zařízení na světě, i to, které ještě nevzniklo \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[font=\footnotesize\sffamily, node distance=5mm,
+  b/.style={draw=black!55, minimum height=7.5mm, minimum width=26mm, align=center},
+  s/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, black!70}]
+  \node[b] (p) {program};
+  \node[b, right=9mm of p] (o) {operační systém};
+  \node[b, draw=akcent, text=akcent, right=9mm of o] (d) {ovladač};
+  \node[b, right=9mm of d] (h) {zařízení};
+  \draw[s] (p)--(o); \draw[s] (o)--(d); \draw[s] (d)--(h);
+  \node[below=1mm of p, text=black!60] {vytiskni dokument};
+  \node[below=1mm of o, text=black!60] {vytiskni stránku};
+  \node[below=1mm of d, text=black!60] {příkazy pro model};
+  \node[below=1mm of h, text=black!60] {tiskárna};
+\end{tikzpicture}
+\caption{Ovladač překládá obecný požadavek systému na příkazy konkrétního modelu. \textcolor{citace}{Kresleno podle \zdroj{W188}{}}}
+\end{figure}
+
+\otazka{Jak se ovladač nainstaluje?}{\begin{enumerate}
+  \item \pojem{Automaticky}: připojíš zařízení a systém ovladač najde ve vlastní zásobě nebo přes Windows Update.
+  \item \pojem{Instalačním programem} od výrobce, z webu nebo z dodaného média.
+  \item \pojem{Ručně ve Správci zařízení}: Aktualizovat ovladač a vybrat složku, kde je stažený \zdroj{W175}{}.
+\end{enumerate}
+Ve školním cvičení se po instalaci serveru zkontrolují ovladače a chybějící se doinstalují z DVD k základní desce \zdrojo{P26}{cvičení 11}.}
+
+\otazka{Odkud ovladač stáhnout a jak vybrat ten správný?}{\pojem{Jen z oficiálního webu výrobce} \zdroj{W175}{}, nikdy z náhodných stránek ani z programů, které slibují aktualizaci všeho. Musí sedět \pojem{model zařízení a verze Windows}.
+
+Model zjistíš ze štítku nebo programem CPU-Z či GPU-Z. U notebooku je lepší web výrobce notebooku než výrobce čipu, protože ovladač bývá upravený \dopl.}
+
+\otazka{Co je obecný ovladač?}{Ovladač pro \pojem{celou třídu zařízení}, která dodržují společný standard. Díky tomu funguje každá USB myš nebo flash disk hned po zapojení \zdroj{W188}{}.
+
+Nevyužije ale zvláštní funkce. Grafická karta s obecným ovladačem zobrazí plochu v nízkém rozlišení, ale hry na ní neběží. Pomůže ovladač od výrobce \dopl.}
+
+\otazka{Co je Plug and Play?}{Schopnost systému nové zařízení \pojem{sám rozpoznat a nastavit}. Zařízení nahlásí, co je zač, a systém k němu najde ovladač. Dřív se karty musely nastavovat ručně a dvě se stejným nastavením byly v konfliktu \dopl.}
+
+\otazka{V jakém pořadí se ovladače instalují po nové instalaci Windows?}{Nejdřív \pojem{síť}, pokud nefunguje, aby šlo stahovat ostatní. Potom \pojem{čipová sada}, protože přes ni jsou připojená další zařízení, pak grafika, zvuk a periferie. Dnes většinu z toho udělá Windows Update sám \dopl.
+
+Na konci se ve Správci zařízení zkontroluje, že nic nehlásí problém.}
+
+\otazka{K čemu je Správce zařízení?}{Ukazuje \pojem{hardware podle druhů a jeho stav}. Otevřeš ho pravým tlačítkem na Start. Zařízení s problémem má vykřičník, zakázané šipku dolů a zařízení bez ovladače je vypsané jako neznámé \dopl.
+
+Ukáže jen to, co systém vidí. Úplně mrtvá karta v seznamu vůbec není \zdrojo{W19}{ot.~8, s.~9}.}
+
+\otazka{Zařízení má ve Správci zařízení vykřičník. Jak postupuješ?}{Ve vlastnostech zařízení si přečteš \pojem{popis chyby}. Kód se neučí, důležité je, co z něj plyne \zdroj{W172}{}:
+\begin{itemize}
+  \item \pojem{ovladač chybí nebo je poškozený}: nainstalovat ho znovu;
+  \item \pojem{zařízení je zakázané}: povolit ho;
+  \item \pojem{zařízení hlásí poruchu}: zkusit jiný ovladač, a když to nepomůže, hledat vadu hardwaru.
+\end{itemize}
+Neznámé zařízení se pozná podle \pojem{ID hardwaru} na kartě Podrobnosti. Obsahuje číslo výrobce a modelu, podle kterého se ovladač dohledá \dopl.}
+
+\otazka{Co všechno jde u ovladače nastavit?}{Ve \pojem{vlastnostech zařízení} jde ovladač aktualizovat, vrátit, zakázat nebo odinstalovat. Další volby záleží na druhu zařízení: u síťové karty třeba rychlost a Wake on LAN, u jiných řízení spotřeby.
+
+Podrobnější nastavení bývá v aplikaci výrobce, u grafické karty rozlišení, obnovovací frekvence a kvalita obrazu ve hrách \dopl.}
+
+\otazka{Kdy ovladač aktualizovat a kdy ho vrátit?}{\pojem{Aktualizovat}, když zařízení zlobí, kvůli bezpečnosti nebo když novější verzi potřebuje program. Pokud vše funguje, není nutné měnit ovladač jen proto, že vyšel nový \dopl.
+
+\pojem{Vrátit}, když problém začal hned po aktualizaci. Ve vlastnostech zařízení na kartě Ovladač je tlačítko Vrátit změny ovladače \zdroj{W175}{}. Když systém ani nenaběhne, udělá se to v nouzovém režimu.}
+
+\otazka{Proč chybný ovladač shodí celý počítač a proč musí být podepsaný?}{Většina ovladačů běží \pojem{v jádře systému}, kde mají přístup ke všemu. Chyba v ovladači proto zastaví celé Windows modrou obrazovkou, zatímco chybný program systém ukončí samostatně \dopl.
+
+Podvržený ovladač by ze stejného důvodu mohl počítač ovládnout. \pojem{Digitální podpis} potvrzuje, kdo ovladač vydal a že ho nikdo nezměnil, a 64bitové Windows ho vyžadují \zdroj{W176}{}.}

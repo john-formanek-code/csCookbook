@@ -1,0 +1,238 @@
+% Otázka 13, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Distribuce a licence v souvislostech}\label{sec:13-dopl1}
+
+\otazka{Na serveru běží starší verze programu, než jaká už vyšla. Je to díra v zabezpečení?}{\pojem{Obvykle ne.} Stabilní distribuce přenáší opravy zpátky do verze, se kterou vyšla \zdroj{W758}{}. Číslo zůstane staré, ale chyba je pryč. Jestli konkrétní opravu máš, zjistíš v seznamu změn balíčku.
+
+Dělá se to schválně. Nová verze kromě opravy přinese i změněné funkce a může rozbít něco, co na ní závisí. Proto se vydání dělí na dva druhy:
+\begin{itemize}
+  \item \pojem{LTS} (Long Term Support) má roky podpory a programy se v něm skoro nemění \zdroj{W316}{}. Hodí se na server a do školy.
+  \item \pojem{Rolling release}, například Arch Linux, velké verze nemá a dostává stále nejnovější programy \zdroj{L38}{}. Po aktualizaci je ale potřeba častěji něco opravit \dopl.
+\end{itemize}
+Skutečná díra je až distribuce, které podpora \emph{skončila}. Tam už opravy nikdo nepřenáší.}
+
+\otazka{Proč někdo vydá program pod GPL a jiný pod licencí MIT?}{Záleží, co má autor za důležitější. \pojem{GPL chrání svobodu programu, MIT svobodu toho, kdo ho použije} \dopl.
+\begin{itemize}
+  \item \pojem{GPL}: kdo upravený program šíří dál, musí ke svým úpravám dát zdrojový kód \zdroj{W318}{}. Firma ho tedy nemůže vylepšit a prodávat jako uzavřený.
+  \item \pojem{MIT}: s kódem smíš skoro všechno, i vložit ho do uzavřeného programu. Copyleft nemá \zdroj{W759}{}.
+\end{itemize}
+Knihovna, která se má rozšířit co nejvíc, proto často volí MIT: firmy se jí nebojí.
+
+Častý omyl je, že GPL nutí zveřejnit každou úpravu. Povinnost vzniká až \pojem{předáním programu někomu jinému}. Úpravy jen pro vlastní potřebu zveřejňovat nemusíš \zdroj{W318}{}.}
+
+\otazka{K čemu je ve Windows WSL a kdy je lepší obyčejný virtuální počítač?}{WSL (Windows Subsystem for Linux) dá do Windows \pojem{linuxový terminál}: Bash, \texttt{apt}, \texttt{grep} i skripty. Uvnitř běží skutečné jádro Linuxu v malém virtuálním stroji, o který se starají samy Windows \zdroj{W760}{}.
+\begin{itemize}
+  \item \pojem{WSL} spustíš jedním příkazem a z Linuxu vidíš na soubory ve Windows. Hodí se na procvičování příkazů a na programování.
+  \item \pojem{Virtuální počítač} má vlastní disk, síť i zavaděč. Potřebuješ ho, když si chceš vyzkoušet instalaci, dělení disku, GRUB nebo dva počítače v síti \dopl.
+\end{itemize}
+Jak virtualizace funguje, je v otázce 14.}
+
+\section{Balíčky a aktualizace}\label{sec:13-dopl2}
+
+\otazka{Proč balíček .deb z Debianu nenainstaluješ na Fedoře?}{Protože balíček není jen program. Je to \pojem{archiv se soubory a popisem, co k běhu potřebuje} \zdroj{W761}{}. Na jiné distribuci narazí na tři věci \dopl:
+\begin{itemize}
+  \item \pojem{Formát:} Debian a Ubuntu používají \texttt{.deb}, Fedora \texttt{.rpm} a správce \texttt{dnf} \zdroj{W762}{}.
+  \item \pojem{Závislosti:} stejná knihovna se jinde jmenuje jinak nebo je v jiné verzi.
+  \item \pojem{Umístění:} soubory a služby mohou mít jiné cesty.
+\end{itemize}
+Z popisu závislostí plyne, proč instalovat z repozitáře a ne stahovat balíčky z webu: \texttt{apt} chybějící knihovny najde a doinstaluje sám.
+
+Správce balíčků také ví, které soubory jsou nastavení. Když sis je v \texttt{/etc} upravil, aktualizace je \pojem{bez zeptání nepřepíše} \zdroj{W761}{}.}
+
+\otazka{Program se stahuje z cizího serveru. Jak apt pozná, že ho nikdo nepodvrhl?}{Podle \pojem{řetězu kontrolních součtů s podpisem na konci} \zdroj{W763}{}:
+\begin{enumerate}
+  \item Seznam balíčků obsahuje kontrolní součet každého balíčku.
+  \item Soubor \texttt{Release} obsahuje kontrolní součty těchto seznamů.
+  \item \texttt{Release} je podepsaný klíčem distribuce, který máš v počítači už od instalace.
+\end{enumerate}
+Kdo by na serveru vyměnil balíček, změní jeho součet. Musel by pak upravit i seznam a \texttt{Release}, a ten bez klíče znovu nepodepíše. Proto nevadí stahovat z jakéhokoli zrcadla.
+
+Slabé místo je jinde: \pojem{přidáním cizího repozitáře} začneš věřit i jeho klíči. Jeho balíčky se pak instalují s právy roota \dopl.}
+
+\otazka{K čemu je Flatpak, když už distribuce má apt nebo dnf?}{K tomu, aby \pojem{jeden balíček fungoval na každé distribuci}. Autor programu ho připraví jednou a nemusí čekat, až ho někdo zabalí zvlášť pro Debian a zvlášť pro Fedoru.
+
+S aplikací se nainstaluje společný základ knihoven, který na distribuci nezávisí, a co v něm chybí, má přibalené u sebe \zdroj{W764}{}. Běží v \pojem{uzavřeném prostředí} a k tvým souborům nebo k síti se dostane jen s povolením \zdroj{W764}{}.
+
+Platí se za to \pojem{místem na disku}: knihovny jsou uložené znovu, i když je systém už má \dopl. Podobně funguje Snap v Ubuntu. Na aplikace s oknem se to hodí, základ systému a služby zůstávají v \texttt{apt}.}
+
+\otazka{Aktualizoval jsi Linux a nechce restart. Platí už všechny opravy?}{\pojem{Ne nutně.} Na disku je nová verze, ale program, který celou dobu běží, má v paměti pořád starou. Proč to Linux dovolí, vysvětluje otázka 17. Oprava začne platit \dopl:
+\begin{itemize}
+  \item u \pojem{programu} při dalším spuštění;
+  \item u \pojem{služby}, třeba webového serveru, až po \texttt{sudo systemctl restart};
+  \item u \pojem{jádra} až po restartu počítače, protože to běží od zapnutí.
+\end{itemize}
+Server, který se rok nerestartoval, proto není důvod k chlubení: běží na rok starém jádře. Ubuntu na čekající restart upozorní souborem \texttt{/var/run/reboot-required}.}
+
+\section{Paměť, disk a adresář /proc}\label{sec:13-dopl3}
+
+\otazka{Jak v Linuxu poznáš, že opravdu dochází paměť?}{Příkazem \texttt{free -h}. Dívej se na sloupec \pojem{available}, odhad, kolik paměti ještě dostanou nové programy, a ne na \emph{free} \zdroj{W765}{}. Skoro nulová hodnota \emph{free} je v pořádku: systém si do nevyužité RAM ukládá čtené soubory a na požádání ji hned uvolní \zdroj{W721}{} (viz otázka 9).
+
+Paměť opravdu dochází, když je \emph{available} blízko nuly a přibývá využitý swap. Počítač se pak zpomalí, protože disk je proti RAM pomalý \dopl. Pokračuj příkazem \texttt{top} a klávesou \texttt{M}, která procesy seřadí podle paměti.}
+
+\otazka{Soubory v /proc mají velikost 0, a přesto v nich něco je. Jak to?}{Na disku neexistují. Obsah \pojem{vytvoří jádro až ve chvíli, kdy je čteš} \zdroj{W766}{}. Příkaz \texttt{cat /proc/meminfo} se tedy ve skutečnosti ptá jádra na stav paměti.
+
+Je to princip Linuxu dotažený do konce: \pojem{všechno se tváří jako soubor}, takže na všechno stačí stejné nástroje. Zjistit model procesoru znamená prohledat text:
+
+\texttt{grep \textquotedbl{}model name\textquotedbl{} /proc/cpuinfo}
+
+Stejně to dělají i známé příkazy. \texttt{free} jen hezky vypíše \texttt{/proc/meminfo} \zdroj{W765}{} a \texttt{ps} projde adresáře pojmenované podle čísel procesů \dopl.}
+
+\otazka{Disk je plný. Jak najdeš, co ho zabralo?}{Postupuj \pojem{od celku k jednotlivým souborům} \dopl:
+\begin{enumerate}
+  \item \texttt{df -h} ukáže, který oddíl je plný. Zbytek hledej jen na něm.
+  \item \texttt{sudo du -h -{}-max-depth=1 /var | sort -h} sečte jeho adresáře a největší vypíše poslední. Do něj vejdi a příkaz zopakuj.
+  \item \texttt{sudo find /var -size +100M} vypíše jednotlivé velké soubory.
+\end{enumerate}
+Na serveru bývají viníkem protokoly ve \texttt{/var/log} nebo staré zálohy. Pokud \texttt{du} napočítá výrazně míň než \texttt{df}, drží místo smazaný soubor, který má ještě některý program otevřený, viz otázka 17.
+
+Plný kořenový oddíl se umí projevit nečekaně: služby se nespustí nebo se nejde přihlásit do plochy, protože není kam zapsat.}
+
+\section{Oprávnění do hloubky}\label{sec:13-dopl4}
+
+\otazka{Umask je 027. Jaká práva dostane nový soubor a nový adresář?}{Soubor \pojem{640}, adresář \pojem{750}. Maska říká, \pojem{které bity se vypnou}: vlastníkovi žádný, skupině 2 (zápis), ostatním 7 (všechno) \zdroj{W327}{}.
+\begin{itemize}
+  \item Program žádá pro soubor o 666. Skupině zbude 4, ostatním 0.
+  \item Pro adresář žádá o 777. Skupině zbude 5, ostatním 0.
+\end{itemize}
+Obyčejné odečtení by u souboru dalo 637, a to je špatně. Ostatní právo \texttt{x} vůbec neměli, takže \pojem{není co vypnout} a nic nemůže přibýt.
+
+Je z toho vidět i to, proč nový skript nejde spustit: soubor o \texttt{x} vůbec nežádal, a proto ho musíš přidat příkazem \texttt{chmod}.}
+
+\otazka{Proč jsou programy se SUID pro útočníka zajímavé?}{Protože obvykle patří rootovi a běží \pojem{s jeho právy, i když je spustí kdokoli}. Stačí chyba v jednom z nich a běžný uživatel získá celý počítač \dopl. Proto jich má být co nejméně. Všechny v adresáři vypíše příkaz:
+
+\texttt{find /usr/bin -perm -4000}
+
+Číslo 4000 je první, čtvrtá číslice práv: SUID má 4, SGID 2 a sticky 1 \zdroj{W326}{}. Práva 4755 tedy znamenají 755 a k tomu SUID.
+
+U \pojem{skriptů Linux tento bit ignoruje} \zdroj{W328}{}. Skript je text, který čte jiný program, a uživatel by jeho chování snadno ovlivnil zvenku, třeba podstrčenou proměnnou PATH \dopl. Když má někdo smět jednu věc jako root, dá se mu radši přes \texttt{sudo} právo na ten jeden příkaz.}
+
+\otazka{Proč příkaz sudo echo ahoj > /etc/soubor skončí chybou Permission denied?}{Protože \texttt{sudo} dostal \pojem{jen příkaz \texttt{echo}, soubor otevírá tvůj shell}. Přesměrování zařídí shell ještě předtím, než příkaz spustí \zdrojo{W331}{Redirections}, a ten běží pod tebou, bez práv roota.
+
+Zapisovat proto musí program, který práva má:
+
+\texttt{echo ahoj | sudo tee /etc/soubor}
+
+Příkaz \texttt{tee} zapíše do souboru to, co mu přijde rourou. S \texttt{-a} přidá text na konec. Bez něj soubor přepíše, což v \texttt{/etc} nechceš udělat omylem \dopl.}
+
+\section{Roury a skripty: co se děje uvnitř}\label{sec:13-dopl5}
+
+\otazka{Čeká druhý příkaz v rouře, až první skončí?}{\pojem{Ne, běží oba současně} a data si předávají průběžně \zdrojo{W331}{Pipelines}. Mají spolu malý zásobník v paměti: když je plný, první počká, když je prázdný, čeká druhý \zdroj{W767}{}.
+
+Poznáš to na příkazu \texttt{yes | head -n 3}. \texttt{yes} vypisuje písmeno y donekonečna, a přesto máš výsledek hned. \texttt{head} si vezme tři řádky a skončí. \texttt{yes} pak nemá komu psát a systém ho ukončí signálem \zdroj{W767}{}.
+
+Proto roura zvládne i soubor větší než RAM. Výjimkou je \texttt{sort}: musí přečíst všechno, protože nejmenší řádek může být až na konci \dopl.}
+
+\otazka{Jak z protokolu zjistíš, která adresa nejčastěji zkouší uhodnout heslo?}{Složíš \pojem{několik malých příkazů za sebe} a každý udělá jednu věc:
+\begin{enumerate}
+  \item \texttt{grep} vybere řádky o špatném hesle.
+  \item \texttt{grep -oE} z nich nechá jen část s adresou.
+  \item \texttt{sort} dá stejné adresy k sobě.
+  \item \texttt{uniq -c} stejné řádky spojí a připíše jejich počet.
+  \item \texttt{sort -nr} seřadí podle čísla od největšího.
+\end{enumerate}
+První \texttt{sort} nejde vynechat. \texttt{uniq} porovnává \pojem{jen sousední řádky} \zdroj{W768}{}, takže by rozházenou adresu vypsal několikrát s malými čísly.
+
+Rouru stav po kouscích: přidej příkaz, podívej se na výstup a teprve pak přidej další \dopl.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+grep "Failed password" prihlaseni.log |
+    grep -oE "from [0-9.]+" |
+    sort | uniq -c | sort -nr
+\end{verbatim}
+\end{minipage}
+
+\otazka{Skript udělal cd a nastavil proměnnou, ale po jeho skončení je všechno jako předtím. Proč?}{Protože skript běží \pojem{v novém procesu Bashe} s vlastním aktuálním adresářem a kopií proměnných \zdrojo{W331}{Command Execution Environment}. Jeho změny zaniknou s ním. Rodič může předat data potomkovi, opačně ne.
+
+Příkaz \texttt{source skript.sh}, zkráceně \texttt{. skript.sh}, žádný nový proces nevytvoří a \pojem{příkazy provede přímo v tvém okně} \zdrojo{W331}{Bourne Shell Builtins}. Změny pak zůstanou. Používá se to po úpravě souboru \texttt{.bashrc}: \texttt{source \textasciitilde/.bashrc} načte nastavení bez nového přihlášení.
+
+Ze stejného důvodu potřebuje proměnná \texttt{export}, aby ji viděly i programy spuštěné z okna \dopl.}
+
+\otazka{Co je špatně na skriptu, který udělá cd /srv/docasne a potom rm -r *?}{Nepočítá s tím, že \pojem{\texttt{cd} může selhat}. Když adresář neexistuje, Bash vypíše chybu a pokračuje dalším řádkem. \texttt{rm} pak smaže obsah adresáře, ze kterého se skript spustil, třeba domovského.
+
+Bash se na rozdíl od většiny programovacích jazyků při chybě \pojem{sám nezastaví}. Pomůže některá z pojistek:
+\begin{itemize}
+  \item \texttt{cd /srv/docasne || exit 1}: druhá část se provede jen při neúspěchu a skript ukončí;
+  \item \texttt{set -e} na začátku: skript skončí u prvního příkazu, který selže \zdrojo{W331}{The Set Builtin};
+  \item \texttt{rm -r /srv/docasne/*}: s celou cestou nezáleží na tom, kde zrovna jsi \dopl.
+\end{itemize}}
+
+\otazka{Skript napsaný ve Windows hlásí v Linuxu bad interpreter, i když cesta k Bashi je správně. Proč?}{Kvůli \pojem{koncům řádků}. Windows končí řádek dvěma znaky, CR a LF, Linux jen jedním, LF. Znak CR tak zůstane přilepený na konci prvního řádku a systém hledá program, který se jmenuje \texttt{/bin/bash} a k tomu neviditelný znak \dopl.
+
+Prozradí to \texttt{\textasciicircum{}M} v chybovém hlášení nebo příkaz \texttt{file skript.sh}, který napíše \emph{CRLF}. Oprava smaže CR na konci každého řádku:
+
+\texttt{sed -i 's/\textbackslash r\$//' skript.sh}
+
+Předejdeš tomu, když v editoru ve Windows, třeba v Notepadu++ nebo VS Code, přepneš konce řádků na LF.}
+
+\section{Služby, plánování a práce na dálku}\label{sec:13-dopl6}
+
+\otazka{Co dělá systemd a proč s ním systém naběhne rychle?}{Je to \pojem{první proces, který jádro spustí} \zdroj{W769}{}. Má číslo 1, spustí všechny ostatní služby a stará se o ně, dokud počítač běží. Obdobou ve Windows je správce služeb.
+
+U každé služby je napsané, \pojem{co potřebuje a na co má čekat}. Služby, které na sobě nezávisí, se proto spouštějí současně \zdroj{W769}{}. Zvuk nemusí čekat na tiskárnu, ale webová aplikace na databázi ano.
+
+Dohled se hodí i za běhu: když služba spadne, systemd ji umí sám spustit znovu \dopl. Program spuštěný ručně v terminálu by zůstal ležet. Co start zdrželo, vypíše \texttt{systemd-analyze blame}.}
+
+\otazka{Jak ovládáš služby?}{Příkazem \pojem{systemctl}. Služba je program běžící na pozadí, třeba webový server Apache.
+\begin{itemize}
+  \item \texttt{sudo systemctl start apache2} spustí hned, \texttt{stop} zastaví, \texttt{restart} načte nové nastavení;
+  \item \texttt{sudo systemctl enable apache2} zapne spouštění při startu počítače, \texttt{disable} ho vypne;
+  \item \texttt{systemctl status apache2} ukáže stav.
+\end{itemize}
+Příkazy \texttt{start} a \texttt{enable} jsou nezávislé: služba může běžet, a přitom se po restartu sama nespustit \zdroj{L50}{}. Stejně je to ve Windows, kde se služba zvlášť spouští a zvlášť se nastavuje typ spouštění \dopl.}
+
+\otazka{Služba se po změně nastavení nespustila. Jak zjistíš proč?}{Přečti si, \pojem{co sama ohlásila}, místo abys ji zkoušel pouštět znovu:
+\begin{enumerate}
+  \item \texttt{systemctl status ssh}: stav a posledních pár řádků hlášení. Často už stačí.
+  \item \texttt{sudo journalctl -u ssh -b}: všechna hlášení této služby od posledního startu počítače \zdroj{W770}{}.
+\end{enumerate}
+Nejčastější příčiny jsou \dopl:
+\begin{itemize}
+  \item překlep v souboru nastavení, hlášení obvykle uvádí číslo řádku;
+  \item port už používá jiný program, ukáže ho \texttt{sudo ss -tlnp};
+  \item služba běží pod vlastním uživatelem, který k souboru nemá práva.
+\end{itemize}
+U služby, přes kterou jsi připojený, měj při změnách \pojem{otevřené ještě druhé spojení}. Když chybně nastavíš SSH a odhlásíš se, na server už se nedostaneš.}
+
+\otazka{Jak necháš skript zálohy spouštět každý večer a proč v cronu často selže, i když ručně funguje?}{Příkaz \texttt{crontab -e} otevře tabulku úloh pro \pojem{cron}. Řádek pod odpovědí znamená minuta 0, hodina 20 a hvězdičky každý den v měsíci, každý měsíc a každý den v týdnu \zdroj{W771}{}.
+
+Cron ale nespouští úlohu z tvého terminálu, a proto \pojem{nezná jeho nastavení}:
+\begin{itemize}
+  \item příkazy provádí \texttt{/bin/sh}, ne Bash \zdroj{W771}{}, a PATH je krátká. Piš celé cesty;
+  \item nezačíná ve složce se skriptem, ale v domovském adresáři \dopl;
+  \item znak \texttt{\%} má v tabulce zvláštní význam \zdroj{W771}{}. Datum do názvu souboru proto skládej ve skriptu, ne přímo tady.
+\end{itemize}
+Na obrazovku nic nevypíše. Konec řádku proto \pojem{ukládá výstup i chyby do souboru}, kde druhý den zjistíš, jak to dopadlo.}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+0 20 * * * /home/jana/zaloha.sh /home/jana/skola >> /home/jana/zaloha.log 2>&1
+\end{verbatim}
+\end{minipage}
+
+\otazka{Záloha je v cronu na 20:00, ale notebook byl vypnutý. Spustí se později?}{\pojem{Ne, cron zmeškané úlohy nedohání.} Každou minutu se jen podívá, co má právě teď spustit. Na serveru, který běží pořád, to nevadí, na notebooku ano. Řešení jsou dvě:
+\begin{itemize}
+  \item \pojem{anacron} nepočítá s hodinou, ale s počtem dnů. Podívá se, kdy úloha běžela naposled, a když je to moc dávno, spustí ji \zdroj{W772}{};
+  \item \pojem{časovač systemd} s nastavením \texttt{Persistent=true} si poslední spuštění pamatuje a po zapnutí ho dožene \zdroj{W773}{}.
+\end{itemize}
+Cron se tedy ptá, kolik je hodin, anacron, jak dlouho už se nezálohovalo.}
+
+\otazka{Jak se přihlásíš přes SSH bez hesla a proč je to bezpečnější?}{\pojem{Dvojicí klíčů.} Soukromý zůstane u tebe, veřejný se uloží na server:
+\begin{enumerate}
+  \item \texttt{ssh-keygen} klíče vytvoří;
+  \item \texttt{ssh-copy-id jana@server} zkopíruje veřejný do souboru \texttt{authorized\_keys} na serveru \zdroj{W774}{};
+  \item \texttt{ssh jana@server} už heslo účtu nechce.
+\end{enumerate}
+Při přihlášení počítač serveru jen \pojem{dokáže, že soukromý klíč má} \zdroj{W775}{}, samotný klíč nikam neposílá. Falešný server ho tedy nezíská a uhodnout se nedá. Heslo zkoušejí roboti u každého serveru na internetu, a proto se pak přihlášení heslem vypíná \dopl.
+
+Soukromý klíč chraň heslem (passphrase), jinak se s ukradeným notebookem přihlásí zloděj. Když ho smí číst i ostatní uživatelé, \texttt{ssh} ho \pojem{odmítne použít} \zdroj{W775}{}. Pomůže \texttt{chmod 600}.}
+
+\otazka{Uprostřed dlouhé aktualizace serveru ti spadne připojení SSH. Co se stane?}{Aktualizace se \pojem{nejspíš přeruší}. Programy patří k terminálu, ze kterého jsi je spustil. Když zanikne, dostanou signál SIGHUP a ten je obvykle ukončí \zdrojo{W331}{Signals}.
+
+Proto se dlouhá práce spouští v programu \pojem{tmux}. Vytvoří terminál, který běží na serveru a \pojem{na spojení nezávisí}, takže výpadek přežije \zdroj{W776}{}:
+\begin{enumerate}
+  \item \texttt{tmux} otevře nový terminál a v něm spustíš aktualizaci;
+  \item \texttt{Ctrl+B} a potom \texttt{D} se od něj odpojíš, práce běží dál;
+  \item \texttt{tmux attach} tě po novém přihlášení vrátí přesně tam, kde jsi skončil.
+\end{enumerate}
+Co má běžet trvale, do terminálu nepatří. Z toho se udělá služba.}

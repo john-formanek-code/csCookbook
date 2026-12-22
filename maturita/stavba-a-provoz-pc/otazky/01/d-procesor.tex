@@ -1,45 +1,178 @@
-% 1.4 Procesor a patice
+% Podotázka d: Procesor a patice
 \section{Procesor a patice}\label{sec:01-procesor}
 
-\otazka{Co je procesor?}{„Procesor (CPU -- Central Processing Unit) je základní součástí počítače.“ Jde o složitý sekvenční integrovaný obvod, nachází se většinou na základní desce. Procesor čte z paměti strojové instrukce a na jejich základě vykonává program \zdroj{P06}{2}.}
+\otazka{Co je procesor?}{\pojem{CPU} (Central Processing Unit) je základní součást počítače. Čte z paměti \pojem{strojové instrukce} a na jejich základě \pojem{vykonává program}. Jde o složitý sekvenční integrovaný obvod a nachází se většinou na základní desce \zdroj{P06}{2}.
 
-\otazka{Co je strojový kód a architektura procesoru?}{Každý CPU má svůj vlastní jazyk, strojový kód \zdroj{P06}{2}. Rodina procesorů, které zpracovávají stejný strojový kód, tvoří specifickou architekturu procesoru (např.\ x86, ARM) \zdroj{P06}{3}.}
+Sekvenční znamená, že výsledek závisí i na tom, co si obvod pamatuje z předchozích kroků.}
 
-\otazka{Z jakých částí se procesor skládá?}{Řadič nebo řídicí jednotka, sada registrů, jedna nebo více ALU (Arithmetic Logic Unit) a jedna nebo více FPU (Floating-point Unit) \zdroj{P06}{3}; dále cache.}
+\otazka{Co je strojový kód a architektura procesoru?}{\begin{itemize}
+  \item \pojem{Strojový kód} je vlastní jazyk procesoru, jediný, kterému rozumí. Procesor, který by rozuměl přímo vyššímu programovacímu jazyku, by byl příliš složitý \zdroj{P06}{2}. Program do strojového kódu převede překladač.
+  \item \pojem{Architektura} je rodina procesorů, které zpracovávají stejný strojový kód \zdroj{P06}{3}, například x86 nebo ARM.
+\end{itemize}
+Program přeložený pro x86 proto na procesoru ARM přímo neběží: jeho instrukce ARM nezná.}
 
-\otazka{Co dělá řadič?}{Řídí činnost procesoru v návaznosti na povely programu: načítání strojových instrukcí, jejich dekódování (zjištění typu instrukce), načítání operandů z operační paměti a ukládání výsledků \zdroj{P06}{5}. Je to aktivní část procesoru, zahajuje a řídí všechny procesy \zdroj{L4}{1}.}
-
-\otazka{Co dělá ALU a co FPU?}{ALU (aritmeticko-logická jednotka) provádí s daty aritmetické a logické operace. FPU (jednotka plovoucí čárky) provádí operace v plovoucí řádové čárce \zdroj{P06}{5}. FPU (matematický koprocesor) je součástí procesoru od 80486 DX \zdroj{P06}{25}.}
-
-\otazka{K čemu jsou registry?}{K uchování operandů a mezivýsledků. Přístup k registrům je mnohem rychlejší než do paměti. Dělíme je na obecné (pracovní) a řídicí (čítač instrukcí, stavové registry, registr vrcholu zásobníku). Bitová šířka pracovních registrů je základní charakteristikou procesoru \zdroj{P06}{6}.}
-
-\otazka{Co je cache?}{Mezipaměť: malá, rychlá paměť pro urychlení přístupu k často používaným datům. CPU cache je typu SRAM, úrovně L1, L2, L3; každá další je pomalejší, ale větší. Než CPU sáhne do hlavní paměti, podívá se do cache: data nalezena = cache hit, nenalezena = cache miss \zdroj{L3}{1}. Intel Core i3--i9 přidaly úroveň L3 \zdroj{P06}{64}; AMD má 3D V-cache, vrstvu cache nad jádrem \zdroj{P06}{72}.}
+\otazka{Z jakých částí se procesor skládá?}{\begin{itemize}
+  \item \pojem{řadič}, řídicí jednotka: řídí činnost procesoru podle programu;
+  \item \pojem{ALU}, aritmeticko-logická jednotka: aritmetické a logické operace, například sčítání nebo porovnání;
+  \item \pojem{FPU}, jednotka plovoucí čárky: operace s desetinnými čísly \zdroj{P06}{5};
+  \item \pojem{sada registrů}: drží data, se kterými se právě pracuje \zdroj{P06}{3, 6};
+  \item \pojem{cache}: rychlá mezipaměť pro často používaná data \zdroj{L3}{1}.
+\end{itemize}}
 
 \obr[0.36\textwidth]{01/cpu-architektura}{Architektura procesoru: ALU, řadič, čítač instrukcí, registr a dekodér instrukcí, registry, cache; dole adresová a datová sběrnice.}{\zdroj{P06}{4}}
 
-\otazka{Jak procesor vykoná instrukci?}{1.~Načte instrukci z paměti (adresa je v čítači instrukcí). 2.~Dekodér zjistí, co je to za instrukci. 3.~Načte operandy z registrů nebo paměti. 4.~ALU nebo FPU provede výpočet. 5.~Uloží výsledek a pokračuje další instrukcí. Dokola, v rytmu taktu.}
+\otazka{Jak procesor vykoná instrukci?}{Celé to řídí \pojem{řadič} \zdroj{P06}{5}:
+\begin{enumerate}
+  \item \pojem{načte} strojovou instrukci z paměti;
+  \item \pojem{dekóduje} ji, tedy zjistí její typ;
+  \item \pojem{načte operandy}, tedy hodnoty, se kterými se bude počítat;
+  \item ALU nebo FPU \pojem{provede} výpočet;
+  \item řadič \pojem{uloží} výsledek.
+\end{enumerate}
+Pak pokračuje další instrukcí. Její adresu drží čítač instrukcí.}
 
-\otazka{Kdo vyrábí procesory?}{Pro PC (x86) Intel a AMD; dále Motorola, Sun, VIA, Microchip, Atmel \zdroj{P06}{7}; ARM procesory (mobily, Apple M1 a novější) \zdroj{P06}{75, 82}.}
+\otazka{Jak procesor provede příkaz \texttt{c = a + b}?}{Překladač ho rozloží na jednoduché instrukce: načíst, načíst, sečíst, uložit \dopl. Počítá se jen v registrech, proto se hodnoty musí nejdřív načíst z paměti.
 
-\obr[0.36\textwidth]{01/vyrobci-cpu}{Výrobci procesorů.}{\zdroj{P06}{7}}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{instrukce} & \textbf{co se stane} & \textbf{která část pracuje} \\
+\midrule
+\texttt{LOAD\ \ R1, [a]} & hodnota \texttt{a} z paměti do registru R1 & řadič, cache nebo RAM \\
+\texttt{LOAD\ \ R2, [b]} & hodnota \texttt{b} z paměti do registru R2 & řadič, cache nebo RAM \\
+\texttt{ADD\ \ \ R3, R1, R2} & R3 = R1 + R2 & ALU \\
+\texttt{STORE\ [c], R3} & výsledek z registru do paměti & řadič, cache nebo RAM \\
+\bottomrule
+\end{tabular}
+\end{center}}
 
-\otazka{Jak dělíme procesory?}{Podle šířky slova (4, 8, 16, 32, 64 bitů), podle počtu jader (jednojádrové, vícejádrové), podle vnitřní architektury (RISC, CISC) a podle patice \zdroj{P06}{8--9}.}
+\otazka{K čemu jsou registry?}{K uchování \pojem{operandů a mezivýsledků} přímo v procesoru. Přístup k nim je mnohem rychlejší než do paměti.
+\begin{itemize}
+  \item \pojem{Obecné} (pracovní): data, se kterými se počítá.
+  \item \pojem{Řídicí}: například čítač instrukcí nebo stavový registr.
+\end{itemize}
+Bitová šířka pracovních registrů patří k základním charakteristikám procesoru \zdroj{P06}{6}. Podle ní se mluví o 32bitovém nebo 64bitovém procesoru.}
 
-\otazka{Jaký je rozdíl mezi RISC a CISC?}{CISC má plnou instrukční sadu, instrukce v mikrokódu; většina PC (x86). RISC má jen pár základních instrukcí realizovaných obvodově, s pamětí pracuje jen přes Load a Store; příklad ARM \zdroj{L4}{1}. ARM má nízkou spotřebu: mobilní telefony, herní konzole, přístroje na baterie \zdroj{P06}{82}, Apple M1 až M4 \zdroj{P06}{75, 80}.}
+\otazka{Co je cache a proč má víc úrovní?}{\pojem{Malá a rychlá mezipaměť} pro často používaná data, aby procesor nemusel čekat na pomalejší operační paměť. Procesor hledá nejdřív v ní, a teprve když data nenajde, sáhne do RAM.
 
-\otazka{Jaké jsou parametry procesoru?}{Frekvence (např.\ 4 GHz), počet jader, výrobní technologie (např.\ 4 nm), energetická náročnost, socket, cache L1--L3, stupeň integrace (APU), chlazení \zdroj{L5}{}.}
+Úrovně \pojem{L1, L2 a L3} jsou kompromis: čím větší paměť, tím je pomalejší. Nejmenší a nejrychlejší L1 je proto hned u jádra, největší L3 dál od něj \zdroj{L3}{1}.}
 
-\otazka{Co je násobič a Turbo Boost?}{FSB běží na nižší frekvenci než procesor uvnitř; vnitřní frekvence = základní takt × násobič. Moderní BIOS umožňuje nastavit frekvenci FSB a hodnotu násobiče \zdroj{L1}{77}. Turbo Boost automaticky zvedne frekvenci vytíženého jádra zvýšením násobiče, když ostatní jádra nejsou vytížená \zdroj{P06}{64}.}
+\otazka{Jak dělíme procesory?}{Podle čtyř kritérií \zdroj{P06}{8--9}:
+\begin{itemize}
+  \item \pojem{šířka slova}: 4, 8, 16, 32 nebo 64 bitů, tedy kolik bitů zpracuje najednou;
+  \item \pojem{počet jader}: jednojádrové a vícejádrové;
+  \item \pojem{vnitřní architektura}: RISC a CISC;
+  \item \pojem{patice}: například PGA a LGA.
+\end{itemize}}
 
-\otazka{Co je Hyper-Threading a P/E jádra?}{Hyper-Threading: jedno jádro se tváří jako dva logické procesory \zdroj{P06}{50}. Intel Alder Lake kombinuje výkonná P-Cores a úsporná E-Cores, Thread Director posílá úlohu na správné jádro \zdroj{P06}{65}.}
+\otazka{Jaký je rozdíl mezi RISC a CISC?}{V \pojem{počtu a složitosti instrukcí}.
 
-\otazka{Co je dnes integrované v procesoru?}{Řadič paměti (dvoukanálový), řadič PCI Express pro grafiku a u některých modelů grafické jádro \zdroj{P06}{60--62}.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{CISC} & \textbf{RISC} \\
+\midrule
+instrukce & hodně, i složité & jen pár základních \\
+provedení & složitá se rozloží na menší kroky & rovnou obvodem \\
+práce s pamětí & i uvnitř jiných instrukcí & jen zvláštní instrukce načti a ulož \\
+příklad & x86, většina PC & ARM \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{L4}{1}}
 
-\otazka{Jak se zvyšuje výkon a snižuje spotřeba?}{Výkon: více tranzistorů, vyšší takt, menší šířka spojů. Spotřeba: nižší napájecí napětí, nižší frekvence, menší datová šířka \zdroj{L4}{1}.}
+\otazka{Kde se používá ARM a proč?}{Má \pojem{nízkou spotřebu}, proto je v mobilních telefonech, herních konzolích, počítačových periferiích a přístrojích na baterie, nově i v PC \zdroj{P06}{82}.
 
-\otazka{Co je patice procesoru?}{„Paticí se nazývá konektor, pomocí kterého připojujeme CPU k základní desce.“ Nejběžnější typy jsou PGA (Pin Grid Array) a LGA (Land Grid Array) \zdroj{P06}{9}.}
+V osobních počítačích ho používá Apple od čipu M1. Je to \pojem{SoC} (System on Chip): procesor, grafika a další jednotky jsou v jednom čipu \zdroj{P06}{75}. Krátké spoje šetří energii, ale jednotlivé části nejde vyměnit \dopl.}
 
-\otazka{Jaký je rozdíl mezi PGA a LGA?}{PGA: piny jsou na spodní straně CPU, v patici dírky; spíše AMD \zdroj{L2}{1} (např.\ AM4). LGA: na spodní straně CPU jsou plošky, pružné kontakty jsou v patici; Intel a AMD \zdroj{L2}{1}, AMD od AM5 i u běžných Ryzenů \zdroj{W4}{}.}
+\otazka{Jaké jsou parametry procesoru?}{\begin{itemize}
+  \item \pojem{Výkon}: frekvence, počet jader a velikost cache.
+  \item \pojem{Spotřeba a teplo}: výrobní technologie v nanometrech a energetická náročnost.
+  \item \pojem{Kompatibilita}: patice (socket).
+  \item \pojem{Stupeň integrace}: jestli má i grafické jádro \zdroj{L5}{}.
+\end{itemize}
+Podle údaje \pojem{TDP} ve wattech, tedy podle tepla, které je potřeba odvést, se vybírá chladič \dopl. Vysoce výkonné procesory mají TDP až ve stovkách wattů \zdroj{P06}{63}.}
+
+\otazka{Proč se místo vyšší frekvence přidávají jádra?}{S frekvencí roste \pojem{spotřeba a teplo}. Narazilo na to Pentium 4, u kterého Intel plánoval až 10 GHz \zdroj{P06}{50}. Následující procesory Core měly frekvenci nižší, a přesto vyšší výkon a méně ztrátového tepla \zdroj{P06}{51}.
+
+Záleží totiž i na tom, kolik práce procesor udělá za jeden takt. Další výkon přidávají jádra: každé pracuje samostatně, takže běží víc úloh současně.}
+
+\otazka{Co je násobič a Turbo Boost?}{\pojem{Násobič} určuje, kolikrát rychleji běží procesor uvnitř než jeho okolí: 100 MHz × 40 = 4 GHz. Jde nastavit v Setupu \zdroj{L1}{77}.
+
+\pojem{Turbo Boost} automaticky zvedne frekvenci vytíženého jádra tím, že zvýší násobič. Podmínkou je, že ostatní jádra mají minimální vytížení \zdroj{P06}{64}.}
+
+\otazka{Co je Hyper-Threading a co jsou P a E jádra?}{\begin{itemize}
+  \item \pojem{Hyper-Threading}: jedno fyzické jádro se systému jeví jako dvě logická, takže mu může posílat víc úloh současně \zdrojo{P27}{úloha 17}. Když jedna úloha na něco čeká, volné části jádra využije druhá.
+  \item \pojem{P-Cores a E-Cores}: kombinace výkonných a úsporných jader v jednom čipu. Řídicí logika posílá úlohu na správné jádro \zdroj{P06}{65}: náročnou na výkonné, práci na pozadí na úsporné.
+\end{itemize}}
+
+\otazka{Co je dnes integrované v procesoru?}{To, co dřív dělal severní můstek: \pojem{řadič paměti} a \pojem{řadič PCI Express} pro grafickou kartu. U některých modelů také \pojem{grafické jádro} \zdroj{P06}{60--62}.}
+
+\otazka{Co je pipeline a co ji zdržuje?}{\pojem{Zřetězené zpracování}, stejný princip jako u montážní linky. Provedení instrukce se rozdělí na fáze a v každém taktu se rozpracuje další instrukce. Jedna instrukce není hotová dřív, ale hotové vycházejí rychleji za sebou \zdroj{L1}{23}.
+
+Zdržuje ji hlavně \pojem{podmíněný skok}: není jasné, kudy program pokračuje. Procesor směr odhadne, a když se splete, rozpracované instrukce zahodí \zdroj{L1}{25}. Proto Pentiu 4 nepomohla velmi dlouhá pipeline a Core ji výrazně zkrátilo \zdroj{P06}{50--51}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1.0cm,y=0.6cm,font=\footnotesize\sffamily]
+  \foreach \t in {1,...,8} \node at (\t+0.5,0.45) {\t};
+  \node[left] at (1,0.45) {takt};
+  \foreach \r in {0,...,3} {
+    \node[left] at (1,-\r-0.5) {instrukce \the\numexpr\r+1};
+    \foreach \f/\n/\s in {0/IF/8,1/ID/16,2/OF/24,3/IE/34,4/OS/46}
+      \draw[akcent,fill=akcent!\s] (1+\r+\f,-\r-1) rectangle (2+\r+\f,-\r) node[midway,black] {\n};
+  }
+\end{tikzpicture}
+\caption{Pětistupňová pipeline: čtyři instrukce jsou hotové za 8 taktů, bez zřetězení by trvaly 20. Fáze: načtení (IF), dekódování (ID), operandy (OF), provedení (IE), uložení (OS). \zdroj{L1}{23}}
+\end{figure}
+
+\otazka{Čím se liší superskalární procesor od vícejádrového?}{Superskalární zpracuje \pojem{několik instrukcí současně}, protože má víc jednotek pro jejich zpracování. Zvětšený je ale počet jen některých jednotek, ne celé jádro \zdroj{P06}{29}. Vícejádrový má víc celých jader.}
+
+\otazka{Co znamená SIMD a k čemu je?}{\pojem{Single Instruction, Multiple Data}: jedna instrukce zpracuje více hodnot najednou \zdroj{P06}{32}. Hodí se pro obraz, zvuk a 3D, kde se s mnoha hodnotami dělá totéž, třeba zesvětlení všech pixelů. Patří sem rozšíření MMX a SSE \zdroj{P06}{32, 37}.}
+
+\otazka{Co je harvardská architektura?}{Architektura, která \pojem{fyzicky odděluje paměť programu a dat} a jejich spojovací obvody \zdroj{P06}{11}. Instrukce a data se proto mohou číst současně. Běžné PC má naopak jednu společnou operační paměť, této koncepci se říká von Neumannova \dopl.}
+
+\otazka{Co přinesly nejdůležitější procesory?}{Důležitá je novinka a její význam, přesné roky ne \zdroj{P06}{10--75}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{procesor} & \textbf{novinka a její význam} \\
+\midrule
+Intel 4004 & první obchodně úspěšný mikroprocesor, jen 4bitový, pro kalkulačky \\
+Intel 8086 & 16 bitů, začátek architektury x86, ze které vychází dnešní PC \\
+80286 & chráněný režim: program nemůže zasahovat do paměti jiných programů ani systému \\
+80386 & 32 bitů a stránkování: malou operační paměť jde doplnit diskem \\
+80486 & cache, FPU a pipeline přímo v procesoru \\
+Pentium & superskalární architektura a předvídání skoků \\
+Pentium 4 & snaha o co nejvyšší frekvenci, narazila na teplo; Hyper-Threading \\
+Core 2 & kratší pipeline a více jader místo vyšší frekvence \\
+Core i3 až i9 & řadič paměti v procesoru, cache L3, Turbo Boost \\
+AMD Ryzen & chiplety: procesor složený z několika menších čipů \\
+Apple M1 & ARM v osobním počítači, vše v jednom čipu \\
+Alder Lake & Core 12. generace, kombinace výkonných a úsporných jader \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Čím se liší řady Celeron, Core a Xeon?}{Tím, \pojem{pro koho jsou určené}. Celeron je levná varianta s nižším výkonem \zdroj{P06}{39}, Core i3 až i9 pokrývá běžné až výkonné počítače \zdroj{P06}{60--63} a Xeon je do serverů, i pro několik procesorů na jedné desce \zdroj{P06}{40}. Protějškem řady Core je u AMD \pojem{Ryzen}.}
+
+\otazka{Co je patice procesoru?}{„Paticí se nazývá konektor, pomocí kterého připojujeme cpu k základní desce.“ Nejběžnější typy jsou \pojem{PGA} (Pin Grid Array) a \pojem{LGA} (Land Grid Array) \zdroj{P06}{9}.}
+
+\otazka{Jaký je rozdíl mezi PGA a LGA?}{V tom, \pojem{kde jsou piny}. Pomůcka: P jako piny na procesoru, L (land) jako plošky.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{PGA} & \textbf{LGA} \\
+\midrule
+na procesoru & piny (nožičky) & plošky \\
+v patici & dírky & pružné kontakty \\
+co se snadno ohne & piny na procesoru & kontakty v patici \\
+příklad & AMD AM4 & Intel LGA 1700, nově i AMD AM5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdroj{L2}{1}\zdroj{P06}{66, 71}\zdroj{W4}{}}
 
 \begin{figure}[!htbp]\centering
   \begin{subfigure}[b]{0.23\textwidth}\centering
@@ -57,8 +190,6 @@
   \caption{PGA: piny na procesoru, dírky v patici. LGA: plošky na procesoru, kontakty v patici, procesor přitlačí rám s páčkou. \textcolor{citace}{\zdroj{P06}{9}}}
 \end{figure}
 
-\otazka{Jak se procesor montuje?}{Patice je typu ZIF (zero insertion force): procesor se volně vloží, označený roh musí sedět s rohem patice, a páčkou se přitlačí. Na procesor se nanese teplovodivá pasta a nasadí chladič \zdroj{L6}{}.}
+\otazka{Stačí při výběru procesoru stejná patice?}{\pojem{Nestačí.} Procesor musí podporovat i čipová sada a BIOS desky, u novějšího procesoru je někdy nutné BIOS nejdřív aktualizovat. Sedět musí také typ paměti, například DDR5 \zdroj{P06}{66}. Řadič paměti je totiž v procesoru.
 
-\otazka{Na co dát pozor při výběru procesoru a desky?}{Procesor musí pasovat do patice, ale čipová sada ho také musí podporovat a procesor určuje typ paměti. Příklad: i9-12900K = LGA 1700, čipová sada Z690, PCIe 5.0, DDR5, nekompatibilní se staršími chladiči \zdroj{P06}{66}; Ryzen 3000 = AM4, chipset X570 \zdroj{P06}{71}. Postup: Intel nebo AMD (socket) \(\rightarrow\) deska \(\rightarrow\) paměti \zdroj{L6}{}.}
-
-\otazka{Jmenuj příklady patic.}{Socket 370, Slot 1 (procesor v kazetě) \zdroj{P04}{13, 18}; AM4 (Ryzen, PGA) \zdroj{P06}{71}; LGA 1700 (Intel 12. a 13.~gen.) \zdroj{P06}{66}; AM5 (Ryzen 7000, LGA, jen DDR5) \zdroj{W4}{}; LGA 1851 (Intel Core Ultra 200S) \zdroj{W5}{}.}
+Postup: Intel, nebo AMD \(\rightarrow\) procesor \(\rightarrow\) deska s jeho paticí a čipovou sadou \(\rightarrow\) paměti \zdroj{L6}{}.}

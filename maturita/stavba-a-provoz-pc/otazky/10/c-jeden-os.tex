@@ -1,0 +1,192 @@
+% Podotázka c: Příprava PC a instalace 1 OS
+\section{Příprava PC a instalace jednoho OS}\label{sec:10-jeden}
+
+\otazka{Jaký je celý postup od prázdného počítače po hotový systém?}{\begin{enumerate}
+  \item Ověřit \pojem{systémové požadavky}, aby systém vůbec šel nainstalovat.
+  \item \pojem{Zálohovat data}, protože dělení a formátování disk smaže.
+  \item Vytvořit \pojem{bootovatelné médium}, ze kterého se spustí instalátor.
+  \item Nastavit \pojem{Setup}: UEFI, Secure Boot, start z USB.
+  \item Nastartovat z média a \pojem{rozdělit a naformátovat disk}.
+  \item Nechat \pojem{zkopírovat soubory}, po restartu startovat už z disku.
+  \item Vytvořit účet a doinstalovat \pojem{ovladače, aktualizace a programy}.
+  \item Udělat \pojem{zálohu} hotového systému, aby šel příště rychle obnovit \dopl.
+\end{enumerate}}
+
+\otazka{Jaké požadavky na hardware má operační systém?}{Rozlišují se \pojem{minimální, doporučené a speciální} \zdrojo{VP3}{odd.~4}.
+\begin{itemize}
+  \item S \emph{minimálními} jde systém nainstalovat, ale může být pomalý.
+  \item S \emph{doporučenými} se na něm dá normálně dělat kancelářská práce.
+  \item \emph{Speciální} určují náročné programy, například hry nebo střih videa. Bývají vyšší než požadavky systému.
+\end{itemize}
+Sleduje se procesor, operační paměť, místo na disku, grafická karta, zobrazovací jednotka a připojení k internetu. Windows 11 navíc vyžadují \pojem{UEFI se Secure Boot a bezpečnostní čip TPM} \zdroj{W3}{}. To má přímý dopad na přípravu: disk musí být GPT.}
+
+\otazka{Proč se před instalací zálohuje a co všechno?}{Protože dělení a formátování \pojem{může smazat celý disk} a stačí splést si oddíl. Zálohují se dokumenty, fotky, záložky a hesla prohlížeče, licenční klíče a nastavení programů.
+
+Záloha musí být na \pojem{jiném fyzickém médiu}. Druhý oddíl stejného disku nestačí, protože při chybě v dělení zmizí také \dopl. Druhy záloh a programy probírá otázka 12.}
+
+\otazka{Co je soubor ISO a proč ho nestačí zkopírovat na flash disk?}{ISO je \pojem{obraz celého instalačního disku} v jednom souboru, včetně informací pro start.
+
+Po zkopírování by na flash disku ležel jen jeden velký soubor. Firmware ale hledá zavaděč na místě, které zná, a dovnitř ISO se nepodívá. Program jako Rufus obraz rozbalí a flash disk udělá \pojem{bootovatelný} \dopl.}
+
+\otazka{Čím se vytvoří bootovatelný flash disk?}{Školní test uvádí \pojem{RUFUS a YUMI} \zdrojo{P27}{úloha 43}.
+\begin{itemize}
+  \item \pojem{Rufus}: jeden flash disk, jeden systém \zdroj{W239}{}.
+  \item \pojem{YUMI}: několik systémů na jednom flash disku, při startu ukáže nabídku \zdroj{W240}{}.
+\end{itemize}
+V Rufusu se vybere flash disk, soubor ISO a schéma oddílů: \pojem{GPT pro počítač s UEFI, MBR pro starší s BIOSem}. Když se schéma nehodí, počítač flash disk mezi zaváděcími zařízeními neukáže. Původní obsah flash disku se přitom smaže \dopl.}
+
+\otazka{Co se nastaví v Setupu před instalací?}{\begin{itemize}
+  \item Režim \pojem{UEFI}, starší CSM vypnout. Systém se pak startuje ve stejném režimu, v jakém byl nainstalován \zdroj{W245}{}, takže se musí zvolit předem.
+  \item \pojem{Secure Boot} zapnout, u Windows 11 také TPM.
+  \item Povolit \pojem{start z USB} a zkontrolovat, že deska vidí disk \dopl.
+\end{itemize}
+Boot sekvence se měnit nemusí. Při startu stačí stisknout klávesu pro nabídku zařízení, ve školním cvičení \pojem{F12} \zdrojo{P26}{cvičení 11}, a vybrat flash disk jen pro tento start.}
+
+\otazka{Co se stane, když se po prvním restartu znovu spustí instalace?}{Počítač znovu nastartoval \pojem{z flash disku místo z disku}, protože je USB v boot sekvenci první. Instalaci není třeba opakovat, stačí flash disk vyndat.
+
+Školní cvičení radí nastavit pořadí HDD, CD \zdrojo{P26}{cvičení 8}. Prázdný disk nemá zavaděč, a tak se pokračuje na CD. Po instalaci už zavaděč má, takže se startuje z něj a CD se nemusí vyndávat \dopl.}
+
+\otazka{Jaký je rozdíl mezi upgradem a čistou instalací?}{\pojem{Upgrade zachová soubory, nastavení a aplikace, čistá instalace začíná od nuly.} Instalátor Windows je nabízí jako \emph{Upgrade} a \emph{Custom} \zdrojo{P26}{cvičení 11}.
+
+Upgrade je pohodlnější, ale přenese i staré chyby. Čistá instalace je nutná u prázdného disku, po napadení virem a při instalaci druhého systému \dopl.}
+
+\otazka{Co je diskový oddíl?}{Samostatná část fyzického disku, se kterou „je možné nezávisle manipulovat“ \zdroj{P10}{4}. Rozdělený disk se v systému \pojem{jeví jako několik samostatných disků}. Každý oddíl může mít jiný souborový systém a jiný operační systém.
+
+Fyzicky zůstává disk jeden. Když se porouchá, přijdeš o všechny oddíly najednou.}
+
+\obr[0.42\textwidth]{10/oddily-schema}{Jeden disk, tři písmena: primární oblast je C:, rozšířená oblast obsahuje dva logické disky D: a E:.}{\zdroj{P10}{5}}
+
+\otazka{Proč se disk rozděluje na oddíly?}{Podle vyučujícího \zdroj{P10}{3}:
+\begin{itemize}
+  \item instalace \pojem{více operačních systémů};
+  \item použití \pojem{více souborových systémů} na jednom disku;
+  \item \pojem{přehlednost}, další úroveň nad adresáři;
+  \item \pojem{bezpečnost a rychlost};
+  \item snadnější \pojem{zálohování}, například celého oddílu s daty.
+\end{itemize}
+V praxi je nejčastější důvod oddělit systém od dat. Při přeinstalaci se naformátuje jen systém.}
+
+\otazka{Jaké typy oddílů má disk s MBR?}{\begin{itemize}
+  \item \pojem{Primární}: zapsaný přímo v MBR, na disku nejvýš čtyři, jeden bývá aktivní.
+  \item \pojem{Rozšířený} (extended): zabírá místo jednoho primárního, na disku může být jen jeden. Sám data neobsahuje, je to obal.
+  \item \pojem{Logický}: leží uvnitř rozšířeného a data už obsahuje. Může jich být víc \zdroj{P10}{23}.
+\end{itemize}
+Chyták ze školního testu: rozšířený oddíl patří \pojem{mezi primární} \zdrojo{P27}{úloha 12}, protože je zapsaný přímo v MBR a počítá se do čtyřky. Logické jsou až oddíly uvnitř něj.}
+
+\otazka{Proč smí být na MBR disku nejvýš čtyři primární oddíly?}{Protože tabulka oddílů má v MBR jen \pojem{64 bajtů a jeden záznam zabere 16} \zdroj{P10}{9}. Vejdou se tam čtyři a víc místa v sektoru není.
+
+Je to omezení formátu, ne disku. Školní test se na čtyřku ptá přímo \zdrojo{P27}{úloha 23}.}
+
+\otazka{Jak fungují logické oddíly?}{Jeden ze čtyř záznamů v MBR neodkazuje na data, ale na další tabulku \pojem{EPT} (Extended Partition Table) \zdroj{P10}{10}. V té je obvykle jeden logický oddíl a odkaz na další EPT \zdroj{P10}{11}. Vzniká \pojem{řetěz tabulek}, takže počet logických oddílů je skoro libovolný.
+
+Nevýhoda řetězu: když se jeden odkaz poškodí, ztratí se všechny logické oddíly za ním \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{10/primarni}\caption{čtyři primární \zdroj{P10}{24}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{10/rozsireny}\caption{tři primární a logické \zdroj{P10}{25}}
+  \end{subfigure}
+  \caption{(a) Všechna čtyři místa v MBR jsou obsazená, další oddíl nejde přidat. (b) Čtvrté místo odkazuje na EPT a v ní jsou logické disky F a G.}
+\end{figure}
+
+\otazka{Co jsou dynamické svazky?}{\pojem{Rozšíření běžných oddílů} v novějších systémech. Svazek jde rozšířit, zrcadlit nebo udělat odolný proti chybám, u serverů i bez restartu \zdroj{P10}{11--12}. Běžný oddíl je naproti tomu jen pevně daný kus jednoho disku.
+
+Pro dva systémy na jednom disku se nehodí, jiný operační systém dynamický svazek obvykle nepřečte \dopl.}
+
+\otazka{Jak se značí disky a oddíly v Linuxu a ve Windows?}{\pojem{V Linuxu} je první disk sda, druhý sdb, a číslo za názvem je oddíl. Na disku s MBR platí:
+\begin{itemize}
+  \item \pojem{sda1 až sda4}: primární oddíly a rozšířený;
+  \item \pojem{sda5 a dál}: logické oddíly. První logický je vždy sda5 \zdrojo{P27}{úloha 8}.
+\end{itemize}
+Čísla 1 až 4 patří místům v MBR, i když jsou prázdná. Disk s jedním primárním a jedním logickým má proto sda1, sda2 (rozšířený) a sda5.
+
+\pojem{Ve Windows} dostane oddíl písmeno, například C:. Přiděluje ho běžící systém, takže stejný oddíl může mít v každých Windows jiné \dopl.}
+
+\otazka{Co je GPT a proč nahradilo MBR?}{\pojem{GUID Partition Table}, novější standard popisu oddílů, který je součástí EFI \zdroj{P10}{13}. Školní test se na něj ptá jako na další typ dělení disku vedle MBR \zdrojo{P27}{úloha 32}. Odstranil tři slabiny MBR:
+\begin{itemize}
+  \item \pojem{velikost}: adresy jsou 64bitové místo 32bitových, limit 2 TB padl \zdroj{P10}{13};
+  \item \pojem{počet}: ve Windows až 128 oddílů, bez dělení na primární a logické. Každý má vlastní jedinečný identifikátor (GUID) \zdroj{P10}{14};
+  \item \pojem{spolehlivost}: tabulka je na disku dvakrát, na začátku a na konci \zdroj{P10}{15}.
+\end{itemize}}
+
+\obr[0.34\textwidth]{10/gpt-struktura}{Rozložení GPT. Úplně nahoře je ochranný MBR: starý program, který GPT nezná, díky němu neuvidí prázdný disk a nepřepíše ho. Dole je záložní kopie tabulky.}{\zdroj{P10}{15}\zdroj{W2}{}}
+
+\otazka{Jaký je rozdíl mezi MBR a GPT?}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{MBR} & \textbf{GPT} \\
+\midrule
+adresování & 32 bitů & 64 bitů \\
+největší disk & 2 TB & prakticky neomezený \\
+počet oddílů & 4 primární, nebo 3 a rozšířený & ve Windows 128 \\
+typy oddílů & primární, rozšířený, logický & všechny rovnocenné \\
+zavaděč & v prvním sektoru & soubor v oddílu ESP \\
+záložní kopie & není & na konci disku \\
+start Windows & BIOS (CSM) & jen UEFI \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Údaje o adresování a počtu oddílů jsou v prezentaci \zdroj{P10}{7--15}, vazbu Windows na firmware popisuje Microsoft \zdroj{W228}{}. Na nový počítač patří GPT, MBR jen na starý bez UEFI.}
+
+\otazka{Jaké oddíly vytvoří instalátor Windows na disku GPT?}{Kromě oddílu pro \pojem{Windows} i několik malých \zdroj{W227}{}:
+\begin{itemize}
+  \item \pojem{ESP} (systémový): zavaděče pro UEFI;
+  \item \pojem{MSR}: malá rezerva pro správu disku ve Windows;
+  \item \pojem{obnovení} (Recovery): nástroje pro opravu startu.
+\end{itemize}
+Proto se ve Správě disků ukáže víc částí, než kolik jich člověk vytvořil. \pojem{Nemají se mazat}, bez ESP počítač nenaběhne.}
+
+\otazka{Co je formátování a v jakém pořadí se nový disk připravuje?}{Formátování je \pojem{vytvoření souborového systému na oddílu}. Souborový systém je „Předpis jakým jsou uloženy informace na datovém médiu ve formě souboru nebo adresáře“ \zdrojo{P27}{úloha 16}.
+
+Pořadí je vždy stejné \dopl:
+\begin{enumerate}
+  \item \pojem{inicializovat}: na disk se zapíše prázdná tabulka oddílů, MBR nebo GPT;
+  \item \pojem{rozdělit}: vytvoří se oddíly;
+  \item \pojem{naformátovat}: každý oddíl dostane souborový systém a teprve pak se na něj dají ukládat soubory.
+\end{enumerate}}
+
+\otazka{Který souborový systém zvolit pro který systém?}{\begin{itemize}
+  \item Windows 11: \pojem{NTFS} \zdrojo{P27}{úloha 13}.
+  \item Linux: nejčastěji \pojem{ext4}, další možnosti jsou v prezentaci \zdroj{P10}{31}.
+  \item Oddíl ESP: \pojem{FAT32} \zdroj{W227}{}.
+\end{itemize}
+Na FAT32 se systém neinstaluje, protože nemá přístupová práva a soubor může mít nejvýš 4 GB \zdroj{P10}{44}. Podrobné srovnání je v otázce 17.}
+
+\otazka{Jakými programy se dělí disk?}{\begin{itemize}
+  \item Ve Windows: \pojem{Správa disků} \zdroj{P10}{53}, ve starých verzích Fdisk \zdroj{P10}{51}.
+  \item V Linuxu: \pojem{GParted} \zdroj{P10}{57} a textový cfdisk \zdroj{P10}{52}.
+  \item Placené programy, například Partition Magic nebo Acronis \zdroj{P10}{54, 58}.
+  \item Přímo \pojem{instalátor} operačního systému.
+\end{itemize}
+Školní test se ptá na aplikaci třetích stran a uznává GParted \zdrojo{P27}{úloha 27}. Dá se spustit z live média, takže umí změnit i systémový oddíl, který by se za běhu měnit nedal \dopl.}
+
+\obr[0.72\textwidth]{10/sprava-disku}{Správa disků ve Windows. Každý řádek je jeden fyzický disk. Disk 2 má malý aktivní oddíl System Reserved se zavaděčem a vedle něj C: s Windows.}{\zdroj{P10}{53}}
+
+\otazka{Co se dělá v instalátoru Windows na obrazovce s výběrem oddílu?}{\pojem{Vybírá se místo pro systém} a disk se tu dá i rozdělit \zdrojo{P26}{cvičení 11}:
+\begin{itemize}
+  \item \emph{New}: vytvoří oddíl z volného místa;
+  \item \emph{Delete}: oddíl odstraní i s daty;
+  \item \emph{Format}: oddíl zůstane, obsah se smaže;
+  \item \emph{Load driver}: přidá ovladač řadiče, když instalátor žádný disk nevidí \dopl.
+\end{itemize}
+Na prázdném disku stačí vybrat nepřidělené místo a pokračovat, pomocné oddíly vzniknou samy.}
+
+\otazka{Co se musí udělat po instalaci systému?}{\begin{enumerate}
+  \item Ve \pojem{Správci zařízení} zkontrolovat neznámá zařízení a doinstalovat ovladače: čipová sada, síť, grafika, zvuk. Instalátor je má jen pro nejběžnější hardware, zbytek dodává výrobce.
+  \item Nainstalovat \pojem{aktualizace}, hlavně bezpečnostní.
+  \item \pojem{Aktivovat} systém a nastavit účty a hesla.
+  \item Nainstalovat potřebné \pojem{programy} a vytvořit \pojem{zálohu} \dopl.
+\end{enumerate}
+Bez ovladače síťové karty se nestáhnou ani ostatní, proto je dobré mít ho předem na flash disku. Ve školním cvičení se ovladače instalovaly z DVD k základní desce a síťová karta zvlášť \zdrojo{P26}{cvičení 11}.}
+
+\obr[0.36\textwidth]{10/ovladace-pred}{Správce zařízení hned po instalaci. Ve skupině Other devices jsou zařízení, ke kterým chybí ovladač.}{\zdrojo{P26}{cvičení 11}}
+
+\otazka{Jak se liší instalace Linuxu jako jediného systému?}{Postup je stejný, \pojem{liší se oddíly}. Instalátor bývá live systém, takže si ho lze předem vyzkoušet, a volba vymazat disk vše rozdělí sama \zdroj{W249}{}. Při ručním dělení se vytvoří:
+\begin{itemize}
+  \item \texttt{/}: \pojem{kořenový oddíl} se systémem, ext4;
+  \item \pojem{swap} \zdroj{P10}{5}: odkládací prostor, kam Linux přesune málo používané části paměti, když RAM dochází. Ve vlastním oddílu mu místo nezaplní nic jiného;
+  \item \texttt{/home}: volitelně data uživatelů, podobně jako oddíl D: ve Windows \dopl.
+\end{itemize}
+Podrobně je Linux v otázce 13.}

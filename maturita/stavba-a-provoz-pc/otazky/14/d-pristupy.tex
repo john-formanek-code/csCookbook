@@ -1,0 +1,114 @@
+% Podotázka d: Druhy přístupů k VM
+\section{Druhy přístupů k VM}\label{sec:14-pristupy}
+
+\otazka{Co se myslí druhy přístupů k virtuálnímu počítači?}{To, \pojem{jak se k virtuálnímu počítači dostaneš}. Zadání to blíž neurčuje, poznámky k otázce uvádějí dvě cesty: \pojem{přes síť} (příklad Proxmox) a \pojem{přes virtualizační aplikaci} \zdrojo{W20}{OS 6}.
+
+Prakticky se řeší dvě věci \dopl:
+\begin{itemize}
+  \item \pojem{čím se ovládá}: konzole programu, vzdálená plocha, příkazový řádek nebo webové rozhraní;
+  \item \pojem{jak je zapojený do sítě}: na síťovém režimu záleží, jestli se na něj zvenku vůbec dostaneš.
+\end{itemize}}
+
+\otazka{Jakými způsoby může uživatel virtuální počítač ovládat?}{\begin{itemize}
+  \item \pojem{Konzole virtualizačního programu}: okno s obrazovkou počítače.
+  \item \pojem{Vzdálená plocha}: RDP pro Windows, VNC pro různé systémy \zdroj{P17}{9}.
+  \item \pojem{Vzdálený příkazový řádek}: SSH, hlavně pro Linux.
+  \item \pojem{Služba uvnitř}: webovou stránku nebo sdílenou složku otevřeš po síti jako u každého serveru.
+\end{itemize}
+Konzole vede \pojem{přes hypervizor}, ostatní cesty vedou \pojem{přes síť} do hostovaného systému \zdrojo{W20}{OS 6}.}
+
+\otazka{Kdy potřebuješ konzoli a kdy vzdálenou plochu?}{Konzoli vždy, když \pojem{uvnitř ještě neběží systém nebo síť}. Ukazuje totiž výstup virtuální grafické karty, takže je vidět i Setup, instalace nebo chybová obrazovka. Je to jako sedět přímo u monitoru. V Proxmoxu se proto instalace dokončuje v okně \emph{Console} \zdrojo{P26}{cvičení 8}.
+
+Vzdálená plocha a SSH jsou \pojem{služby hostovaného systému}. Fungují až po jeho startu, potřebují síť a povolení ve firewallu. Zato se dají použít odkudkoli a bývají pohodlnější \dopl.}
+
+\otazka{Co je RDP?}{\pojem{Remote Desktop Protocol}, protokol vzdálené plochy Windows, port 3389 \zdroj{P25}{93}. Server posílá obraz plochy a klient mu posílá pohyb myši a klávesy.
+
+K virtuálnímu počítači se připojíš stejně jako ke skutečnému: v něm vzdálenou plochu povolíš a na svém počítači spustíš Připojení ke vzdálené ploše s jeho adresou \dopl.}
+
+\otazka{Co je SSH?}{\pojem{Secure Shell}, šifrovaný vzdálený příkazový řádek, port 22. Nahradil Telnet, který posílal i heslo nešifrovaně \zdroj{P25}{92}. Připojení vypadá třeba takto: \texttt{ssh student@192.168.218.112}.
+
+Pro linuxový server je to nejběžnější způsob, protože grafickou plochu často vůbec nemá. Ve cvičení se do Linuxu ve virtuálním počítači přihlašuje vyučující ze svého počítače \zdrojo{P26}{cvičení 9}.}
+
+\otazka{Co je VNC a jak pracuje?}{„Virtual Network Computing (VNC) je grafický program, který umožňuje vzdálené připojení ke grafickému uživatelskému rozhraní pomocí počítačové sítě“ \zdroj{P17}{10}. Pracuje jako \pojem{klient-server}: server vytváří plochu v operační paměti a posílá ji klientovi, který ji zobrazuje.
+
+Je multiplatformní, takže se dá z Windows ovládat Linux i naopak \zdroj{P17}{11}. Společná nevýhoda takových programů: musí se nainstalovat na ovládaný počítač a zatěžují síť \zdroj{P17}{9}.}
+
+\obr[0.55\textwidth]{14/vnc-princip}{Princip VNC: vlevo ovládaný počítač se serverem, vpravo klienti (VNC Viewer).}{\zdroj{P17}{12}}
+
+\otazka{Jak funguje síťový režim NAT?}{Ve VirtualBoxu je to výchozí nastavení. Virtuální počítač je \pojem{schovaný za adresou hostitele}. VirtualBox se tváří jako malý směrovač: přidělí mu soukromou adresu a jeho provoz posílá ven pod adresou hostitele \zdroj{W340}{}.
+
+Ven se tedy dostane, ale zvenku se spojení navázat nedá, protože o něm okolní síť neví. Je to stejný princip jako u domácího směrovače (viz otázka 22). Funguje hned a nic se nenastavuje.}
+
+\otazka{Proč se dva virtuální počítače v režimu NAT nevidí?}{Protože \pojem{každý má svůj vlastní virtuální směrovač} a za ním vlastní oddělenou síť \zdroj{W340}{}.
+
+Řešení je \pojem{síť NAT}: jeden společný směrovač pro všechny. Přidělí jim různé adresy, vidí na sebe a internet mají také. Je to jako domácí síť s jedním směrovačem. Nastavuje se i ve cvičení, kde má jít ping z VM1 na VM2 a zpátky \zdrojo{P26}{cvičení 1}.}
+
+\otazka{Co je síťový most?}{Režim, ve kterém je virtuální počítač v místní síti \pojem{jako další samostatný počítač}, anglicky bridged. Posílá data přes skutečnou síťovou kartu hostitele, ale má vlastní adresu MAC i IP \zdroj{W340}{}.
+
+Hodí se pro servery, protože se na něj dostane kdokoli ze sítě. Ve cvičení je tak zapojený Proxmox, aby šel ovládat z prohlížeče na jiném počítači \zdrojo{P26}{cvičení 8}. Nevýhoda: je v síti vidět, takže musí být zabezpečený jako skutečný.}
+
+\otazka{Jaký je rozdíl mezi vnitřní sítí a sítí pouze s hostitelem?}{V tom, \pojem{jestli do ní patří hostitel} \zdroj{W340}{}:
+\begin{itemize}
+  \item \pojem{Vnitřní síť} (Internal) spojuje jen virtuální počítače. Hostitel do ní nevidí.
+  \item \pojem{Síť pouze s hostitelem} (Host-only) přidá hostiteli virtuální síťovou kartu, takže se s virtuálními počítači spojí.
+\end{itemize}
+Na internet se nedostane ani jedna. Vnitřní síť se hodí na pokusy s vlastním serverem DHCP nebo řadičem domény, protože nemůžou narušit skutečnou síť.}
+
+\otazka{Co je přesměrování portů?}{Pravidlo, podle kterého hostitel \pojem{pošle spojení na zvolený port dovnitř} do virtuálního počítače za NATem \zdroj{W340}{}. Bez něj by server uvnitř nebyl zvenku dostupný.
+
+Příklad: ve virtuálním počítači běží web na portu 80. Port 8080 na hostiteli se přesměruje na port 80 uvnitř. V prohlížeči pak stačí otevřít adresu hostitele s portem 8080.}
+
+\otazka{Porovnej síťové režimy VirtualBoxu. Kdo se v nich s kým spojí?}{Základních je pět a \pojem{liší se tím, kdo na koho vidí} \zdroj{W340}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}LLLLL@{}}
+\toprule
+\textbf{režim} & \textbf{VM a hostitel} & \textbf{VM mezi sebou} & \textbf{VM do sítě a na internet} & \textbf{ze sítě do VM} \\
+\midrule
+NAT (výchozí) & jen VM na hostitele & ne & ano & jen přesměrovaný port \\
+síť NAT & jen VM na hostitele & ano & ano & jen přesměrovaný port \\
+síťový most & ano & ano & ano & ano \\
+jen s hostitelem & ano & ano & ne & ne \\
+vnitřní síť & ne & ano & ne & ne \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>={Stealth[length=1.8mm]},
+  k/.style={draw=black!55,minimum width=1.05cm,minimum height=0.5cm,inner sep=1pt},
+  p/.style={draw=akcent,fill=akcent!14,minimum height=0.5cm,inner sep=2pt}]
+  \foreach \s/\t/\i in {0/síť NAT/p,4.1/síťový most/q,8.2/jen s hostitelem/r,12.3/vnitřní síť/s} {
+    \node[font=\footnotesize\sffamily\bfseries] at (\s,3.1) {\t};
+    \node[k] (a\i) at (\s-0.75,2.4) {VM 1}; \node[k] (b\i) at (\s+0.75,2.4) {VM 2};}
+  \node[p] (n) at (0,1.4) {směrovač NAT}; \node[k] (nh) at (0,0.55) {hostitel}; \node (ni) at (0,-0.3) {síť, internet};
+  \draw (ap)--(n) (bp)--(n); \draw[->] (n)--(nh); \draw[->] (nh)--(ni);
+  \node[p] (m) at (4.1,1.4) {most}; \node[k] (mh) at (5.6,1.4) {hostitel}; \node (mi) at (4.1,-0.3) {síť, internet};
+  \draw (aq)--(m) (bq)--(m) (mh)--(m); \draw[<->] (m)--(mi);
+  \node[p] (o) at (8.2,1.4) {přepínač}; \node[k] (oh) at (8.2,0.55) {hostitel};
+  \draw (ar)--(o) (br)--(o); \draw[<->] (o)--(oh);
+  \node[p] (v) at (12.3,1.4) {přepínač}; \draw (as)--(v) (bs)--(v);
+\end{tikzpicture}
+\caption{Síťové režimy. V režimu obyčejného NATu má každý virtuální počítač svůj vlastní směrovač, proto se dva navzájem nevidí. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jaké virtuální přepínače má Hyper-V?}{Tři. \pojem{Virtuální přepínač} je switch vytvořený programem, do kterého se virtuální počítače zapojí \zdroj{W350}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLl@{}}
+\toprule
+\textbf{přepínač} & \textbf{co spojuje} & \textbf{obdoba ve VirtualBoxu} \\
+\midrule
+externí & virtuální počítače, hostitele a skutečnou síť & síťový most \\
+interní & virtuální počítače a hostitele & jen s hostitelem \\
+privátní & jen virtuální počítače mezi sebou & vnitřní síť \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Cvičení chce síťovou kartu s internetem \zdrojo{P26}{cvičení 12}, takže se použije externí.}
+
+\otazka{Jak přenést soubory mezi hostitelem a virtuálním počítačem?}{\begin{itemize}
+  \item \pojem{Sdílená složka}: složka hostitele se objeví uvnitř, funguje i bez sítě. Podobně jde sdílet schránka.
+  \item \pojem{Síť}: běžné sdílení ve Windows nebo přenos přes SSH.
+\end{itemize}
+Na sdílenou složku potřebuje VirtualBox \pojem{Guest Additions}. Je to balík ovladačů a nástrojů, který se instaluje \pojem{dovnitř} hostovaného systému, ne na hostitele. Bez něj systém uvnitř nemá, jak si s hostitelem předávat data mimo síť. Přidá také plynulou myš a přizpůsobí rozlišení obrazovky oknu \zdroj{W342}{}.}

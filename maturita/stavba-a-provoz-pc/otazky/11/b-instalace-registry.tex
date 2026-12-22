@@ -1,0 +1,156 @@
+% Podbod b: Přehled správnosti instalace, konfigurace OS – registry
+\section{Kontrola instalace, konfigurace a registry}\label{sec:11-registry}
+
+\otazka{Co zkontroluješ hned po instalaci Windows?}{Jestli systém \pojem{běží správně, je zabezpečený a připravený pro uživatele}:
+\begin{enumerate}
+  \item verze a edice (\texttt{winver}) a aktivace;
+  \item Správce zařízení: žádné zařízení bez ovladače \zdroj{VP6}{};
+  \item Windows Update: všechny aktualizace nainstalované;
+  \item síť, název počítače, datum a čas;
+  \item účty podle zadání, případně vzdálená plocha \zdroj{VP6}{};
+  \item základní programy \zdroj{VP6}{}, antivirus a zálohování.
+\end{enumerate}
+Na závěr se vyplatí uložit obraz čistého systému, ze kterého jde počítač rychle obnovit (viz otázka 12) \dopl.}
+
+\otazka{K čemu je Správce zařízení a jak poznáš problém?}{Ukazuje \pojem{všechen hardware a jeho ovladače}. Otevře se příkazem \texttt{devmgmt.msc} \zdrojo{W19}{OPS test} nebo \texttt{hdwwiz.cpl} \zdrojo{VP3}{odd.~1}.
+\begin{itemize}
+  \item Žlutý vykřičník: zařízení nefunguje správně, často chybí ovladač.
+  \item Šipka dolů: zařízení je zakázané.
+  \item „Neznámé zařízení“: systém ani neví, co to je. Pomůže ID hardwaru ve vlastnostech zařízení.
+\end{itemize}
+Když jsou všechny skupiny sbalené a nikde není vykřičník, ovladače jsou v pořádku \dopl.}
+
+\obr[0.5\textwidth]{11/spravce-zarizeni}{Správce zařízení po dokončené instalaci: žádná skupina není rozbalená a nikde nesvítí vykřičník, takže všechna zařízení mají ovladač.}{\zdroj{VP6}{}}
+
+\otazka{Co je ovladač a co uděláš, když po instalaci chybí?}{Program, přes který systém ovládá \pojem{konkrétní hardware}. Ostatním programům díky ovladačům stačí jedno univerzální rozhraní \zdrojo{VP3}{odd.~2.2}: Word pošle stránku k tisku pořád stejně a o rozdíly mezi tiskárnami se postará ovladač.
+
+Většinu ovladačů najde Windows Update, ostatní se stáhnou od výrobce desky nebo notebooku. Když chybí ovladač \emph{síťové karty}, systém se nemá jak připojit, a proto se musí přinést na USB disku z jiného počítače \dopl.}
+
+\otazka{Co dělají příkazy sfc a DISM a jak spolu souvisí?}{Oba opravují \pojem{poškozené systémové soubory} a spouští se jako správce \zdroj{W267}{}:
+\begin{itemize}
+  \item \texttt{sfc /scannow} zkontroluje chráněné systémové soubory a poškozené nahradí správnou kopií ze zásoby, kterou mají Windows na disku;
+  \item \texttt{DISM.exe /Online /Cleanup-Image /RestoreHealth} opraví samotnou zásobu, správné soubory si stáhne z Windows Update.
+\end{itemize}
+Logika: sfc bere náhradní díly ze skladu. Když je poškozený i sklad, nemá čím opravovat. Microsoft proto doporučuje nejdřív DISM a potom sfc, v praxi se často zkusí nejdřív jen sfc \dopl.}
+
+\otazka{K čemu slouží Windows Update a jde vypnout?}{\pojem{Stahuje opravy zabezpečení, nové verze systému a ovladače} \zdroj{W270}{}. Neaktualizovaný systém je nebezpečný proto, že vydaná oprava zároveň prozradí útočníkům, kde chyba je \dopl.
+
+V Nastavení se aktualizace dají jen na omezenou dobu \pojem{pozastavit} \zdroj{W270}{}. Ve cvičení se úplně zakazují programem třetí strany Windows Update Blocker \zdroj{VP6}{}. Ten vypne příslušnou službu, takže systém přestane dostávat i bezpečnostní opravy. Hodí se do cvičného virtuálního počítače, ne na skutečný \dopl.}
+
+\otazka{Co je služba Windows?}{\pojem{Proces, který běží na pozadí} a spouští se na základě nějaké události, třeba startu systému nebo přihlášení uživatele \zdrojo{VP3}{odd.~2.2}. Nemá okno. Příkladem je zařazování tisku, Windows Update nebo antivirus.
+\begin{itemize}
+  \item Stavy: \pojem{spuštěno, zastaveno, pozastaveno} \zdrojo{P27}{úloha 36}.
+  \item Druhy: \pojem{interní} (systémová) a \pojem{externí} (aplikace) \zdrojo{P27}{úloha 37}.
+\end{itemize}}
+
+\otazka{Jak službu ručně zastavíš a jak zabráníš jejímu spuštění?}{V konzoli \texttt{services.msc}, v okně Vlastnosti služby. Tlačítko Zastavit ji vypne jen \pojem{do příštího startu}, natrvalo rozhoduje \pojem{typ spouštění} \zdrojo{VP3}{odd.~2.2}:
+\begin{itemize}
+  \item Automaticky: spustí se se systémem;
+  \item Ručně: spustí se, až ji něco potřebuje;
+  \item Zakázáno: nespustí se vůbec.
+\end{itemize}
+Zastavit a znovu spustit službu má smysl i jako oprava. Typicky se restartuje služba tisku, když se zasekne tisková fronta \dopl.}
+
+\otazka{Které nástroje pro správu Windows spustíš přes Win + R?}{Zkratka Win + R otevře okno Spustit. Většina názvů končí na \texttt{.msc}, to jsou konzoly pro správu, nebo na \texttt{.cpl}, to jsou položky Ovládacích panelů:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{co chceš} & \textbf{co spustíš} \\
+\midrule
+zjistit verzi a parametry & \texttt{winver} (verze Windows), \texttt{msinfo32} (procesor, RAM, UEFI, Secure Boot) \\
+zkontrolovat hardware & \texttt{devmgmt.msc}, Správce zařízení \\
+spravovat uživatele & \texttt{lusrmgr.msc}, Místní uživatelé a skupiny \\
+spravovat služby & \texttt{services.msc} \\
+upravit registry & \texttt{regedit}, Editor registru \\
+nastavit pravidla & \texttt{gpedit.msc}, Editor místních zásad skupiny \\
+řešit start a výkon & \texttt{msconfig}, Konfigurace systému; \texttt{taskmgr}, Správce úloh \\
+najít chyby & \texttt{eventvwr.msc}, Prohlížeč událostí \\
+odinstalovat program & \texttt{appwiz.cpl}, Programy a funkce \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdrojo{VP3}{odd.~1}, \zdroj{W268}{}. Když si názvy nevybavíš, stačí jeden: \texttt{compmgmt.msc}, \pojem{Správa počítače}. Uživatele, služby, zařízení i události má na jednom místě.}
+
+\otazka{Co jsou registry Windows a co nahradily?}{\pojem{Hierarchická databáze}, do které systém ukládá nastavení hardwaru, systému, programů i uživatelů \zdrojo{W19}{ot.~11, s.~2}. Má tvar stromu jako složky na disku: klíč je obdoba složky, hodnota obdoba souboru. Když se v Nastavení změní třeba barva pozadí, výsledkem je zápis do registrů \dopl.
+
+Nahradily \pojem{textové soubory .ini} \zdroj{W264}{}. Dřív měl každý program vlastní soubor na jiném místě. Registry přinesly jedno místo, oddělené nastavení pro každého uživatele a oprávnění k jednotlivým klíčům \dopl.}
+
+\otazka{Vyjmenuj pět hlavních větví registrů. Které dvě jsou skutečné?}{Každá začíná slovem HKEY a odpovídá na jinou otázku \zdroj{W264}{}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{větev} & \textbf{zkratka} & \textbf{co obsahuje} \\
+\midrule
+\texttt{HKEY\_LOCAL\_MACHINE} & HKLM & nastavení počítače pro všechny uživatele: hardware, služby, programy \\
+\texttt{HKEY\_CURRENT\_USER} & HKCU & nastavení právě přihlášeného uživatele \\
+\texttt{HKEY\_USERS} & HKU & všechny načtené profily uživatelů \\
+\texttt{HKEY\_CLASSES\_ROOT} & HKCR & přípony souborů a programy, které je otevírají \\
+\texttt{HKEY\_CURRENT\_CONFIG} & HKCC & hardwarový profil použitý při startu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Skutečně uložené jsou jen \pojem{HKLM a HKU}. Zbylé tři jsou pohledy na jejich části \zdroj{W264}{}, \zdroj{W265}{}. Zjednodušují práci: program nemusí hledat, kdo je přihlášený, a otevře prostě HKCU \dopl.}
+
+\begin{figure}[!htbp]\centering\footnotesize
+\begin{tikzpicture}[x=1cm,y=1cm,
+  v/.style={draw,minimum height=0.62cm,inner xsep=5pt,align=center},
+  o/.style={v,dashed,draw=black!60},
+  s/.style={-latex,thick,akcent}]
+  \node[v] (lm) at (0,1.6) {HKLM};
+  \node[v] (us) at (0,0) {HKU};
+  \node[o] (cc) at (4.6,2.1) {HKCC};
+  \node[o] (cr) at (4.6,1.1) {HKCR};
+  \node[o] (cu) at (4.6,0) {HKCU};
+  \draw[s] (cc.west) -- (lm.east);
+  \draw[s] (cr.west) -- (lm.east);
+  \draw[s] (cu.west) -- (us.east);
+  \draw[s] (cr.south) -- (cu.north);
+  \node[anchor=west,align=left] at (5.6,2.1) {současný hardwarový profil};
+  \node[anchor=west,align=left] at (5.6,1.1) {přípony: počítač + uživatel};
+  \node[anchor=west,align=left] at (5.6,0) {přihlášený uživatel};
+  \node[anchor=east,align=right] at (-0.8,1.6) {celý počítač};
+  \node[anchor=east,align=right] at (-0.8,0) {všichni načtení uživatelé};
+\end{tikzpicture}
+\caption{Skutečně uložené jsou jen dvě větve (plný rámeček). Tři čárkované jsou pohledy na jejich části, šipka ukazuje, odkud data berou. \textcolor{citace}{\zdroj{W264}{}, \zdroj{W265}{}}}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi HKLM a HKCU? Kam patří tapeta a kam ovladač?}{HKLM platí \pojem{pro celý počítač}, HKCU \pojem{jen pro přihlášeného uživatele}. Tapeta je v HKCU, protože si ji volí každý sám. Ovladač je v HKLM, protože hardware mají všichni společný.
+
+Z toho plynou i práva: vlastní HKCU mění běžný uživatel, do HKLM smí zapisovat jen správce \dopl.
+
+Nastavení uživatele leží v souboru \texttt{NTUSER.DAT} v jeho profilu \zdroj{W264}{}. Když se přihlásí někdo jiný, systém načte jiný soubor, a proto se změní celé HKCU.}
+
+\otazka{Z čeho se skládá hodnota v registrech a jaké má typy?}{Z \pojem{názvu, typu a dat}. Typ říká, jak se mají data číst. Nejčastější jsou tři \zdrojo{W19}{ot.~11, s.~3}:
+\begin{itemize}
+  \item \texttt{REG\_SZ}: text, třeba cesta k programu;
+  \item \texttt{REG\_DWORD}: 32bitové číslo, často jen vypínač 0 a 1;
+  \item \texttt{REG\_BINARY}: binární data, která si čte sám program.
+\end{itemize}}
+
+\otazka{Proč je úprava registrů nebezpečná a jak ji uděláš bezpečně?}{Změna se \pojem{zapíše hned}. Chybí tlačítko Uložit i kontrola, jestli hodnota dává smysl. Nesprávné nastavení může způsobit vážné chyby systému \zdrojo{W19}{ot.~11, s.~3}, v krajním případě Windows nenaběhnou. Postup proto začíná zálohou \zdroj{W264}{}:
+\begin{enumerate}
+  \item Když jde totéž změnit v Nastavení, udělá se to tam.
+  \item Win + R, \texttt{regedit}, potvrdit dotaz UAC a najít klíč.
+  \item Soubor \(\rightarrow\) \pojem{Exportovat}, uložit vybranou větev do souboru \texttt{.reg}.
+  \item Dvojklikem otevřít hodnotu a změnit data.
+  \item Odhlásit se nebo restartovat, aby se změna projevila.
+\end{enumerate}
+Když se něco pokazí, dvojklik na soubor \texttt{.reg} původní hodnoty vrátí. Klíče, které mezitím přibyly, ale nesmaže \dopl.}
+
+\otazka{Jak v příkazovém řádku přidáš, přečteš a zálohuješ hodnotu v registrech?}{Příkazem \texttt{reg} s podpříkazem \zdrojo{W275}{reg add, query, export, import}. Ve výpisu pod odpovědí se vytvoří číselná hodnota, přečte se, celý klíč se uloží do souboru, hodnota se smaže a ze souboru zase obnoví.
+\begin{itemize}
+  \item \texttt{/v} název hodnoty, \texttt{/t} typ, \texttt{/d} data;
+  \item \texttt{/f} přepíše nebo smaže bez ptaní, \texttt{/y} přepíše starý soubor zálohy.
+\end{itemize}}
+
+\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{verbatim}
+reg add HKCU\Software\Pokus /v Barva /t REG_DWORD /d 5 /f
+reg query HKCU\Software\Pokus
+reg export HKCU\Software\Pokus zaloha.reg /y
+reg delete HKCU\Software\Pokus /v Barva /f
+reg import zaloha.reg
+\end{verbatim}
+\end{minipage}
+
+\otazka{Kam se v registrech dívá technik, který hledá program spouštěný po přihlášení?}{Do klíče \texttt{Software\textbackslash Microsoft\textbackslash Windows\textbackslash CurrentVersion\textbackslash Run}. Existuje dvakrát: v \pojem{HKCU} pro jednoho uživatele a v \pojem{HKLM} pro všechny. Každá hodnota je příkaz, který se po přihlášení spustí. Používají ho běžné programy i viry, proto se kontroluje při podezření na nákazu \dopl.}

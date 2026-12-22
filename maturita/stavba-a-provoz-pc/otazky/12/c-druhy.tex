@@ -1,0 +1,132 @@
+% Podotázka c: Druhy zálohování a jejich vlastnosti
+\section{Druhy zálohování a jejich vlastnosti}\label{sec:12-druhy}
+
+\otazka{Podle čeho se zálohování dělí?}{Každé hledisko odpovídá na jinou otázku a dají se kombinovat:
+\begin{itemize}
+  \item \pojem{kolik dat se ukládá}: úplná, přírůstková, rozdílová;
+  \item \pojem{co se kopíruje}: soubory, nebo celý disk či oddíl (obraz, bitová kopie);
+  \item \pojem{v jakém stavu je systém}: online za běhu, offline při vypnutém;
+  \item \pojem{kde záloha leží}: lokální, vzdálená;
+  \item \pojem{jak je uložená}: komprimovaná, nekomprimovaná \zdrojo{W19}{ot.~12, s.~1}, šifrovaná.
+\end{itemize}
+Starší školní test čekal na otázku po druzích záloh tuto odpověď: přírůstková, úplná, bitová, rozdílová \zdrojo{W19}{OPS test, ot.~13}.}
+
+\otazka{Co je úplná záloha?}{\pojem{Uloží všechna vybraná data}, ať se od minula změnila, nebo ne.
+\begin{itemize}
+  \item \pojem{Výhoda}: k obnově stačí jediná záloha \zdrojo{W297}{s.~32}, a proto je obnova nejrychlejší \zdrojo{W19}{ot.~12, s.~1}.
+  \item \pojem{Nevýhoda}: nejvíc místa a nejdelší doba zálohování. Většina obsahu se pořád opakuje.
+\end{itemize}
+Je základem pro přírůstkové i rozdílové. Bez ní nemají z čeho vycházet.}
+
+\otazka{Co je přírůstková záloha (incremental)?}{Uloží jen to, co se \pojem{změnilo od poslední zálohy}, ať byla úplná, nebo přírůstková \zdrojo{W19}{ot.~12, s.~1}\zdrojo{W297}{s.~32}.
+\begin{itemize}
+  \item \pojem{Výhoda}: nejméně místa a nejkratší záloha, takže se dá dělat i každou hodinu.
+  \item \pojem{Nevýhoda}: k obnově je potřeba úplná a všechny přírůstky až do požadovaného dne \zdroj{W288}{}.
+\end{itemize}
+Zálohy tvoří \pojem{řetěz}. Když se jedna ztratí nebo poškodí, všechny pozdější jsou nepoužitelné \zdrojo{W297}{s.~33}.}
+
+\otazka{Co je rozdílová záloha (differential)?}{Uloží všechno, co se \pojem{změnilo od poslední úplné zálohy} \zdrojo{W297}{s.~33}. Předchozí rozdílové si nevšímá.
+\begin{itemize}
+  \item \pojem{Výhoda}: k obnově stačí dvě zálohy, úplná a poslední rozdílová \zdrojo{W297}{s.~34}. Poškození starší rozdílové nevadí.
+  \item \pojem{Nevýhoda}: každý den je větší, protože znovu ukládá i změny z předchozích dnů.
+\end{itemize}
+Je to kompromis mezi úplnou a přírůstkovou.}
+
+\otazka{Porovnej úplnou, přírůstkovou a rozdílovou zálohu.}{Platí nepřímá úměra: \pojem{čím méně práce při zálohování, tím víc při obnově}.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+ & \textbf{úplná} & \textbf{přírůstková} & \textbf{rozdílová} \\
+\midrule
+ukládá změny od & ukládá vše & poslední zálohy & poslední úplné \\
+velikost & největší & nejmenší & roste každý den \\
+doba zálohy & nejdelší & nejkratší & střední, prodlužuje se \\
+k obnově je nutná & jen ona & úplná a všechny přírůstky & úplná a poslední rozdílová \\
+když se jedna poškodí & přijde se o ten den & i o všechny další dny & jen o ten den \\
+atribut Archive & vypne & vypne & nechá zapnutý \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdrojo{W297}{s.~32--34}, \zdroj{W288}{}. Když se poškodí úplná, jsou k ničemu všechny zálohy, které na ní stojí.
+
+Pomůcka: \pojem{přírůstek} je to, co přirostlo od \emph{včerejška}, \pojem{rozdíl} je to, čím se dnešek liší od \emph{základu}. Přírůstky se musí sečíst všechny, rozdíl stačí poslední.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize]
+  \foreach \k/\d in {0/Ne,1/Po,2/Út,3/St,4/Čt,5/Pá,6/So} {
+    \node at (0.45+\k*0.9,-0.28) {\d}; \node at (7.85+\k*0.9,-0.28) {\d};}
+  % přírůstková
+  \draw[akcent,thick,fill=akcent!25] (0.15,0) rectangle (0.75,2.0);
+  \foreach \k in {1,2,3} \draw[akcent,thick,fill=akcent!25] (0.15+\k*0.9,0) rectangle (0.75+\k*0.9,0.3);
+  \foreach \k in {4,5,6} \draw[fill=black!10] (0.15+\k*0.9,0) rectangle (0.75+\k*0.9,0.3);
+  \foreach \k in {1,...,6} \draw[-{Stealth}] (0.45+\k*0.9,0.42) to[bend right=50] (-0.35+\k*0.9,0.42);
+  \node at (3.15,2.4) {přírůstková: jen změny od včerejška};
+  % rozdílová
+  \draw[akcent,thick,fill=akcent!25] (7.55,0) rectangle (8.15,2.0);
+  \foreach \k in {1,2,4,5,6} \draw[fill=black!10] (7.55+\k*0.9,0) rectangle (8.15+\k*0.9,0.3*\k);
+  \draw[akcent,thick,fill=akcent!25] (10.25,0) rectangle (10.85,0.9);
+  \node at (10.55,2.4) {rozdílová: všechny změny od neděle};
+\end{tikzpicture}
+\caption{Modře je to, co je nutné k obnově stavu ze středy: vlevo čtyři zálohy, vpravo dvě. Šipky ukazují, že každý přírůstek závisí na předchozím. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je atribut Archive a jak ho jednotlivé druhy záloh používají?}{\pojem{Značka u souboru, že se změnil od poslední zálohy} \zdroj{W293}{}. Systém ji zapne, když soubor vznikne nebo se upraví \zdroj{L24}{120}. Zálohovací program podle ní pozná, co má uložit \zdroj{W288}{}:
+\begin{itemize}
+  \item \pojem{úplná} uloží všechno a atribut vypne;
+  \item \pojem{přírůstková} uloží soubory se zapnutým A a vypne ho. Zítra už tentýž soubor neuloží, pokud se znovu nezmění;
+  \item \pojem{rozdílová} uloží soubory se zapnutým A, ale nechá ho být. Ukládá je proto znovu každý den až do další úplné.
+\end{itemize}
+Je to jeden ze čtyř základních atributů: A archive, S system, H hidden a R read only. Školní test uvádí A jako \enquote{zálohovaný} \zdrojo{P27}{úloha 20}. Pozor na význam: zapnuté A znamená, že soubor na zálohu teprve \emph{čeká}.
+
+Mnoho programů atribut nepoužívá a místo toho porovnává velikost a čas změny souboru \dopl.}
+
+\otazka{Co je zrcadlová záloha?}{\pojem{Kopie, která přesně odpovídá zdroji.} Nové soubory se přidají, změněné přepíšou a smazané se smažou i v cíli. Ve Windows ji umí příkaz \texttt{robocopy} s parametrem \texttt{/mir} \zdroj{W292}{}.
+\begin{itemize}
+  \item \pojem{Výhoda}: soubory jsou v původní podobě, obnova je obyčejné zkopírování.
+  \item \pojem{Nevýhoda}: existuje jen jedna verze. Omylem smazaný soubor při dalším běhu zmizí i ze zálohy.
+\end{itemize}
+Pozor na směr: když se prohodí zdroj a cíl, smaže se originál podle staré zálohy. Od RAID 1 se liší tím, že zrcadlí jen ve chvíli spuštění, a ne neustále \dopl.}
+
+\otazka{Co je online a offline záloha?}{Jde o to, jestli \pojem{systém během zálohování běží}:
+\begin{itemize}
+  \item \pojem{online}: počítač se dál používá, takže nevadí provozu. Soubory se ale mohou během kopírování měnit. Začátek databáze je pak z doby před změnou, konec po ní, a kopie nejde otevřít.
+  \item \pojem{offline}: systém je vypnutý a zálohuje se například z live systému. Data se nemění a výsledek je spolehlivý, počítač však nejde používat.
+\end{itemize}
+Programy ve Windows problém online zálohy řeší \pojem{stínovou kopií}: zachytí stav disku k jednomu okamžiku a zálohují ten, zatímco práce pokračuje \zdroj{W294}{}.
+
+Pozor na druhý význam: \pojem{offline kopie} je záloha na médiu, které je \emph{odpojené} od počítače a sítě \dopl.}
+
+\otazka{Jaký je rozdíl mezi lokální a vzdálenou zálohou?}{Lokální leží \pojem{u počítače nebo ve stejné síti}, vzdálená \pojem{v jiné budově nebo v cloudu}.
+\begin{itemize}
+  \item \pojem{Lokální}: externí disk, NAS. Rychlá záloha i obnova, žádné měsíční poplatky. Požár, krádež nebo ransomware ji zničí spolu s originálem.
+  \item \pojem{Vzdálená}: přežije pohromu v budově \zdroj{W308}{}. Omezuje ji rychlost internetu a je nutné ji šifrovat, protože leží u cizí firmy.
+\end{itemize}
+Používají se obě: lokální pro běžnou obnovu, vzdálená pro nejhorší případ \dopl.}
+
+\otazka{Jak na zálohu působí komprese a šifrování?}{\pojem{Komprese zmenší velikost, šifrování chrání obsah.}
+\begin{itemize}
+  \item \pojem{Komprese} musí být bezztrátová, aby se data vrátila přesně \zdroj{L61}{}. Texty se zmenší hodně, fotky a videa skoro vůbec, protože už komprimované jsou \dopl.
+  \item \pojem{Šifrování} zajistí, že data nepřečte zloděj disku ani provozovatel cloudu. V záloze je totiž kopie všech dat na jednom místě.
+\end{itemize}
+Klíč nebo heslo se musí uložit jinam než na zálohovaný počítač a musí o něm vědět víc lidí. Jinak se po havárii záloha nedá otevřít \dopl.}
+
+\otazka{Co je pravidlo 3-2-1?}{Jednoduchý návod, kolik kopií mít \zdroj{W298}{}:
+\begin{itemize}
+  \item \pojem{3} kopie dat: originál a dvě zálohy;
+  \item \pojem{2} různá média, například disk a cloud;
+  \item \pojem{1} kopie mimo budovu.
+\end{itemize}
+Každé číslo pokrývá jinou havárii. Tři kopie řeší poruchu jedné zálohy, dvě média společnou vadu jednoho typu a kopie jinde požár a krádež.
+
+Příklad: originál v počítači, denní záloha na NAS a šifrovaná kopie v cloudu \dopl.}
+
+\otazka{Proč nestačí uchovávat jen poslední zálohu?}{Protože se na chybu často \pojem{přijde pozdě}. Když se soubor poškodí a nikdo si toho dva týdny nevšimne, je poškozený i ve všech novějších zálohách. Pomůže jen verze z doby před chybou.
+
+Proto se nechává několik starších stavů. Například denní zálohy se přepisují po týdnu, týdenní po měsíci a měsíční se uchovají rok \zdroj{W307}{}. Jde se tak vrátit daleko do minulosti, a přitom není nutné skladovat stovky záloh.}
+
+\otazka{Jak chránit zálohy před ransomwarem?}{Mít aspoň jednu kopii, na kterou se \pojem{z napadeného počítače nedá dostat}. Mnoho variant ransomwaru dostupné zálohy cíleně hledá, aby je smazaly nebo zašifrovaly \zdroj{W303}{}.
+\begin{itemize}
+  \item \pojem{odpojená kopie}: disk se po záloze odpojí a uklidí;
+  \item \pojem{víc starších verzí}: poslední záloha už může obsahovat zašifrované soubory;
+  \item \pojem{oprávnění}: běžný uživatel nemá do složky se zálohami právo zápisu, takže ho nemá ani program, který spustí \dopl.
+\end{itemize}}

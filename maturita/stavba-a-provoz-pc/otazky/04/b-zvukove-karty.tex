@@ -1,0 +1,282 @@
+% Podotázka b: Zvukové karty, vzorkování, S-N-K teorém
+\section{Zvukové karty a vzorkování}\label{sec:04-zvuk}
+
+\otazka{Co je zvuková karta a jaké dva hlavní čipy obsahuje?}{„Zvuková karta je rozšiřující karta počítače pro vstup a výstup zvukového signálu“ \zdroj{P15}{30}. Je to \pojem{překladatel mezi analogovým zvukem a čísly}: reproduktor a mikrofon pracují s napětím, počítač jen s čísly. Pro každý směr má jeden převodník \zdroj{P15}{30}:
+\begin{itemize}
+  \item \pojem{D/A} (digitálně-analogový): při přehrávání dělá z čísel napětí pro reproduktory;
+  \item \pojem{A/D} (analogově-digitální): při nahrávání měří napětí z mikrofonu a ukládá ho jako čísla. Tomu se říká digitalizace.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  b/.style={draw=tonpozor,minimum width=1.75cm,minimum height=0.95cm,align=center,inner sep=2pt},
+  g/.style={b,draw=akcent,thick,fill=akcent!10},
+  s/.style={-{Stealth[length=1.8mm]},thick}]
+  \node[b] (m) at (0,0) {mikrofon};
+  \node[g] (f) at (2.4,0) {zesilovač\\a filtr};
+  \node[g] (a) at (4.8,0) {A/D};
+  \node[b] (p) at (7.2,0) {paměť,\\disk};
+  \node[g] (d) at (9.6,0) {D/A};
+  \node[g] (z) at (12,0) {filtr a\\zesilovač};
+  \node[b] (r) at (14.4,0) {reproduktor};
+  \foreach \x/\y in {m/f,f/a,a/p,p/d,d/z,z/r} \draw[s] (\x) -- (\y);
+  \draw[citace] (-0.8,-0.85) -- (4.6,-0.85) node[midway,below] {analogově: napětí};
+  \draw[akcent,thick] (5.0,-0.85) -- (9.4,-0.85) node[midway,below] {digitálně: čísla};
+  \draw[citace] (9.8,-0.85) -- (15.2,-0.85) node[midway,below] {analogově: napětí};
+\end{tikzpicture}
+\caption{Cesta zvuku při nahrávání (vlevo) a přehrávání (vpravo). Modré bloky jsou ve zvukové kartě. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi analogovým a digitálním signálem?}{\pojem{Analogový} je spojitý: mění se plynule a může mít jakoukoli hodnotu, jako napětí z mikrofonu. \pojem{Digitální} je řada čísel, má hodnotu jen v určitých okamžicích a jen z omezené sady.
+
+Výhoda digitálního záznamu: opakovaným přehráváním ani časem se nezhoršuje a lépe odolává poškození \zdroj{L56}{}. Kopie je přesně stejná jako originál. U analogové pásky každá kopie přidá šum.}
+
+\otazka{Integrovaná, samostatná nebo externí zvuková karta: kdy kterou?}{\begin{itemize}
+  \item \pojem{Integrovaná} na základní desce: má ji skoro každý počítač a na běžné poslouchání a hovory stačí.
+  \item \pojem{Rozšiřující karta} do slotu: lepší převodníky, víc konektorů.
+  \item \pojem{Externí}, dnes hlavně přes USB \zdrojo{W19}{ot.~4, s.~3}: je mimo skříň, takže její analogovou část neruší elektronika počítače, a má konektory pro studiové mikrofony. Hodí se pro nahrávání.
+\end{itemize}
+Rušení vadí jen analogovému signálu, protože se každá porucha přičte ke zvuku. Digitálním datům malé rušení neublíží, jednička zůstane jedničkou \dopl.}
+
+\obr[0.6\textwidth]{04/profi-zk}{Profesionální externí karta: osm analogových vstupů, každý s vlastní regulací a ukazatelem úrovně.}{\zdroj{P15}{28}}
+
+\otazka{Co je digitalizace zvuku a jaké má kroky?}{Převod analogového signálu na čísla. Vyučující říká, že „se provádí pomocí vzorkování“ \zdroj{P15}{31}. Podrobněji jsou kroky tři \dopl:
+\begin{enumerate}
+  \item \pojem{Vzorkování}: v pravidelných okamžicích se změří hodnota signálu. Řeší \emph{kdy}.
+  \item \pojem{Kvantování}: změřená hodnota se zaokrouhlí na nejbližší povolenou úroveň. Řeší \emph{kolik}.
+  \item \pojem{Kódování}: číslo úrovně se zapíše dvojkově.
+\end{enumerate}
+Výsledku se říká \pojem{PCM}, pulsně kódová modulace. Používá ji audio CD i většina souborů WAV \zdroj{P15}{35}.}
+
+\otazka{Co je vzorkování a vzorkovací frekvence?}{„V každém časovém intervalu se zjistí a zaznamená aktuální stav signálu – vzorek“ \zdroj{P15}{31}. \pojem{Vzorkovací frekvence} je počet vzorků za sekundu.
+
+Čím kratší interval, tím vyšší frekvence, víc vzorků a kvalitnější záznam \zdroj{P15}{31}. Zároveň ale roste množství dat. Kolik vzorků skutečně stačí, říká Shannonův-Nyquistův-Kotělnikovův teorém.}
+
+\obr[0.5\textwidth]{04/vzorkovani-snimek}{Červeně původní signál, svislé čáry jsou vzorky, modré schody jsou hodnoty zaokrouhlené na nejbližší vodorovnou úroveň.}{\zdroj{P15}{32}}
+
+\otazka{Co je kvantování a jak souvisí s počtem bitů?}{\pojem{Zaokrouhlení vzorku na nejbližší úroveň}, kterou jde zapsat daným počtem bitů. Úrovní je dvě na počet bitů: 8 bitů dá 256 úrovní, 16 bitů už 65\,536.
+
+Rozdíl mezi skutečnou a zaokrouhlenou hodnotou je \pojem{kvantizační chyba}, slyšitelná jako slabý šum. Každý bit navíc počet úrovní zdvojnásobí a chybu zmenší na polovinu. Používá se 8, 16, 24 nebo 32 bitů \zdroj{P15}{33}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \foreach \k/\xs/\lab in {4/0/2 bity: 4 úrovně,16/8.2/4 bity: 16 úrovní} {
+    \begin{scope}[xshift=\xs cm]
+      \foreach \j in {0,...,\numexpr\k-1\relax} \draw[black!18] (0,{-1.2+2.4*\j/(\k-1)}) -- (6.4,{-1.2+2.4*\j/(\k-1)});
+      \draw[->] (0,-1.45) -- (6.7,-1.45) node[below left] {čas};
+      \draw[->] (0,-1.45) -- (0,1.5);
+      \draw[citace,thick] plot[domain=0:6.4,samples=80] (\x,{1.15*sin(\x*56.25)});
+      \foreach \i in {0,...,16} {
+        \pgfmathsetmacro{\xx}{\i*0.4}
+        \pgfmathsetmacro{\yy}{-1.2+2.4/(\k-1)*round((1.15*sin(\xx*56.25)+1.2)/2.4*(\k-1))}
+        \fill[akcent] (\xx,\yy) circle (1.7pt);
+      }
+      \node at (3.2,1.75) {\lab};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Stejný signál a stejné okamžiky měření, jiný počet bitů. Body musí ležet na vodorovných úrovních, takže při 2 bitech jsou od křivky daleko, při 4 bitech už blízko. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jaké vzorkovací frekvence se používají?}{Od nejnižší kvality po studio \zdroj{P15}{33}. Pravý sloupec plyne z teorému, je to polovina:
+
+\begin{center}\small
+\begin{tabular}{@{}rlr@{}}
+\toprule
+\textbf{frekvence} & \textbf{použití} & \textbf{zachytí tóny do} \\
+\midrule
+11\,025 Hz & telefonní kvalita & asi 5,5 kHz \\
+22\,050 Hz & rádio kvalita & asi 11 kHz \\
+44\,100 Hz & CD kvalita & 22,05 kHz \\
+48\,000 Hz & DVD kvalita & 24 kHz \\
+96\,000 Hz & studiová kvalita & 48 kHz \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůcka: první tři jsou násobky, 11\,025 × 2 × 2 = 44\,100.}
+
+\otazka{Jak zní Shannonův-Nyquistův-Kotělnikovův teorém?}{„Přesná rekonstrukce spojitého, frekvenčně omezeného, signálu z jeho vzorků je možná tehdy, pokud byl vzorkován frekvencí alespoň dvakrát vyšší, než je maximální frekvence rekonstruovaného signálu“ \zdroj{P15}{32}.
+
+Po částech:
+\begin{itemize}
+  \item \pojem{frekvenčně omezený}: v signálu jsou jen frekvence do určité nejvyšší hodnoty;
+  \item \pojem{alespoň dvakrát}: na nejrychlejší vlnu musí připadnout dva vzorky, aby se zachytil kopec i údolí;
+  \item \pojem{přesná rekonstrukce}: při splnění podmínky se vzorkováním neztratí nic, signál mezi vzorky jde dopočítat.
+\end{itemize}}
+
+\otazka{Proč zrovna dvakrát?}{Protože každá vlna má \pojem{kopec a údolí} a oba musí být ve vzorcích vidět. S jediným vzorkem na vlnu by se měřilo vždy ve stejném místě a vyšla by pořád stejná hodnota, tedy ticho.
+
+Více než dva vzorky na vlnu určí jedinou možnou křivku, která jimi projde a nemá vyšší frekvence. Více vzorků už výsledek obnovení nezmění, jen usnadní filtrování \zdroj{W94}{}.}
+
+\otazka{Stačí vzorkovat přesně dvojnásobkem?}{V praxi \pojem{ne, musí to být o něco víc}. Vyučující uvádí alespoň dvojnásobek \zdroj{P15}{32}, přesnější znění \pojem{více než} dvojnásobek \zdroj{L51}{8}\zdroj{W94}{}.
+
+Při přesném dvojnásobku může každý vzorek padnout právě tam, kde vlna prochází nulou. Všechny vzorky pak budou nulové a tón zmizí, i když byl zahraný. Proto má CD rezervu: 44,1 kHz místo 40.}
+
+\otazka{Co je aliasing?}{Chyba, při které se \pojem{příliš vysoký tón tváří jako jiný, nižší}, protože se vzorkovalo pomalu. Vzorky pomalé a rychlé vlny vyjdou stejně a při přehrávání už nejde poznat, která byla skutečná.
+
+Příklad: tón 30 kHz vzorkovaný na 44,1 kHz se projeví jako 14,1 kHz (44,1 − 30). Původní tón slyšet nejde, ten falešný ano.
+
+Stejný jev ve filmu: kolo auta se zdánlivě točí pomalu dozadu, protože kamera snímá málo obrázků za sekundu \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  % a) dost vzorků: 1 vlna, 8 vzorků
+  \begin{scope}
+    \draw[->] (0,0) -- (4.7,0); \draw[citace,thick] plot[domain=0:4.4,samples=70] (\x,{0.9*sin(\x*360/4.4*2)});
+    \foreach \i in {0,...,16} {\pgfmathsetmacro{\xx}{\i*0.275}\pgfmathsetmacro{\yy}{0.9*sin(\xx*360/4.4*2)}
+      \draw[akcent] (\xx,0) -- (\xx,\yy); \fill[akcent] (\xx,\yy) circle (1.6pt);}
+    \node[align=center] at (2.2,-1.45) {8 vzorků na vlnu:\\signál jde obnovit};
+  \end{scope}
+  % b) přesně 2 vzorky na vlnu, v nulách
+  \begin{scope}[xshift=5.6cm]
+    \draw[->] (0,0) -- (4.7,0); \draw[citace,thick] plot[domain=0:4.4,samples=140] (\x,{0.9*sin(\x*360/4.4*5)});
+    \foreach \i in {0,...,10} {\pgfmathsetmacro{\xx}{\i*0.44} \fill[akcent] (\xx,0) circle (1.6pt);}
+    \node[align=center] at (2.2,-1.45) {přesně 2 vzorky na vlnu:\\mohou být všechny nulové};
+  \end{scope}
+  % c) aliasing: 9 vln, 10 vzorků -> 1 vlna
+  \begin{scope}[xshift=11.2cm]
+    \draw[->] (0,0) -- (4.7,0); \draw[citace] plot[domain=0:4.4,samples=260] (\x,{0.9*sin(\x*360/4.4*9)});
+    \draw[akcent,thick,dashed] plot[domain=0:4.4,samples=60] (\x,{-0.9*sin(\x*360/4.4)});
+    \foreach \i in {0,...,10} {\pgfmathsetmacro{\xx}{\i*0.44}\pgfmathsetmacro{\yy}{-0.9*sin(\xx*360/4.4)} \fill[akcent] (\xx,\yy) circle (1.8pt);}
+    \node[align=center] at (2.2,-1.45) {méně než 2 vzorky na vlnu:\\aliasing, vyjde falešný tón};
+  \end{scope}
+\end{tikzpicture}
+\caption{Šedě skutečný signál, body jsou vzorky. Vpravo leží vzorky rychlé vlny přesně na pomalé čárkované vlně, a tu pak karta přehraje. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak se aliasingu brání?}{\pojem{Filtrem před A/D převodníkem}, který propustí jen nízké frekvence a všechno nad polovinou vzorkovací frekvence odstraní. Říká se mu antialiasingový filtr.
+
+Musí být \emph{před} vzorkováním. Potom už je falešný tón smíchaný se skutečnými a odlišit nejde. Filtr nedokáže říznout úplně ostře, a i proto se nechává rezerva mezi 20 a 22,05 kHz \dopl.}
+
+\otazka{Proč má CD zrovna 44,1 kHz a 16 bitů?}{Aby \pojem{pokrylo celý lidský sluch}:
+\begin{itemize}
+  \item Člověk slyší nejvýš asi do 20 kHz. Dvojnásobek je 40 kHz a zbytek je rezerva pro filtr, takže frekvence 44,1 kHz dostačuje \zdrojo{W19}{ot.~4, s.~3}.
+  \item Při 16 bitech je zaokrouhlovací šum tak slabý, že ho při běžném poslechu nikdo neuslyší \dopl.
+\end{itemize}}
+
+\otazka{Proč se ve studiu používá 96 kHz a 24 bitů, když víc než 20 kHz neslyšíme?}{Kvůli \pojem{rezervě při nahrávání a úpravách}, ne kvůli poslechu \dopl:
+\begin{itemize}
+  \item víc bitů dovolí nahrávat tišeji, aby se signál nepřebudil, a šum přesto zůstane neslyšitelný;
+  \item každá úprava zaokrouhluje a s více bity se chyby nenasčítají do slyšitelné úrovně;
+  \item při vyšší vzorkovací frekvenci má filtr proti aliasingu víc místa.
+\end{itemize}
+Hotová nahrávka se pak převede na 44,1 nebo 48 kHz a 16 bitů.}
+
+\otazka{Co ovlivňuje vzorkovací frekvence a co počet bitů?}{Každá veličina jinou vlastnost:
+\begin{itemize}
+  \item \pojem{Vzorkovací frekvence} určuje, \pojem{jak vysoké tóny} záznam zachytí. Nízká způsobí dutý zvuk jako v telefonu.
+  \item \pojem{Počet bitů} určuje, \pojem{jak tichý je šum} a jak velký může být rozdíl mezi tichem a hlukem. Málo bitů způsobí šum a zkreslení tichých míst.
+\end{itemize}
+V grafu je to vodorovný a svislý krok mřížky \dopl.}
+
+\otazka{Je digitalizace ztrátová, nebo bezeztrátová?}{Záleží, \pojem{o kterém kroku se mluví}:
+\begin{itemize}
+  \item \pojem{Vzorkování} při splněném teorému neztratí nic.
+  \item \pojem{Kvantování} vždycky něco ztratí, protože zaokrouhluje. Ztráta je malá, při 16 bitech prakticky neslyšitelná \dopl.
+  \item \pojem{Uložení} už digitálních dat může být nekomprimované, komprimované bezeztrátově, nebo ztrátově \zdroj{P15}{34}.
+\end{itemize}
+Rozpis otázek píše „digitalizace (ztrátová x bezeztrátová)“ \zdroj{P24}{5} a míří hlavně na poslední bod, tedy na kompresi.}
+
+\otazka{Jaké jsou formáty uložení zvuku?}{Dělí se podle toho, \pojem{jestli jde obnovit původní signál} \zdroj{P15}{34}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLl@{}}
+\toprule
+\textbf{druh} & \textbf{obnovení originálu} & \textbf{použití} & \textbf{formáty} \\
+\midrule
+nekomprimovaný & je to přímo originál & nahrávání, úpravy, CD & WAV \\
+bezeztrátová komprese & úplné & archiv, kvalitní poslech & FLAC, APE \\
+ztrátová komprese & není možné & hudba v mobilu, internet & MP3, WMA \\
+\bottomrule
+\end{tabularx}
+\end{center}
+U ztrátové komprese záleží na míře komprese: čím menší soubor, tím horší zvuk \zdroj{P15}{34}.}
+
+\otazka{Co je formát WAV?}{Formát pro ukládání zvuku na PC, který většinou obsahuje \pojem{nekomprimovaný zvuk v PCM}, tedy přímo vzorky jeden za druhým. Stejně je zvuk uložený na audio CD, takže převod mezi nimi je snadný \zdroj{P15}{35}.
+
+Výhoda je plná kvalita a jednoduchost, nevýhoda velikost. Proto se v něm nahrává a upravuje, ale hudba se šíří komprimovaná.}
+
+\otazka{Jak může FLAC soubor zmenšit, když nic nevyhodí?}{Uloží totéž \pojem{úspornějším zápisem}. Hodnoty sousedních vzorků jsou si podobné, takže se další vzorek odhadne z předchozích a uloží se jen malá odchylka od odhadu. Malá čísla zaberou méně bitů. Při přehrání se odhad zopakuje, odchylka přičte a vyjde přesně původní hodnota.
+
+Je to stejná myšlenka jako u archivu ZIP. Úspora proto bývá menší, soubor má asi polovinu až dvě třetiny původní velikosti \dopl.}
+
+\otazka{Jak funguje MP3?}{Vynechá zvuky, které \pojem{člověk stejně neslyší}. Říká se tomu psychoakustický model \zdroj{P15}{37}. Využívá hlavně dvě vlastnosti sluchu \dopl:
+\begin{itemize}
+  \item \pojem{práh slyšení}: velmi hluboké a velmi vysoké tóny ucho vnímá, jen když jsou dost hlasité, slabé se proto vynechají;
+  \item \pojem{maskování}: hlasitý tón zakryje slabší tón s podobnou frekvencí.
+\end{itemize}
+Soubor v CD kvalitě se zmenší přibližně na desetinu. U mluveného slova dává podle vyučujícího výrazně horší výsledky \zdroj{P15}{36}.}
+
+\obr[0.42\textwidth]{04/sluch}{Práh slyšení: co leží pod křivkou, neslyšíme. Tón 60 Hz musí být asi o 40 dB hlasitější než tón 4 kHz.}{\zdroj{P15}{37}}
+
+\otazka{Co je datový tok MP3 a jaký je rozdíl mezi CBR a VBR?}{\pojem{Datový tok} (bitrate) je počet bitů na jednu sekundu zvuku. Určuje kvalitu i velikost souboru \zdroj{P15}{38}:
+\begin{itemize}
+  \item 32 kbit/s: jako AM rozhlas;
+  \item 96 kbit/s: jako FM rozhlas;
+  \item 128--192 kbit/s: standardní kvalita;
+  \item 224--320 kbit/s: nejvyšší kvalita MP3.
+\end{itemize}
+\pojem{CBR} má tok stálý, \pojem{VBR} proměnlivý \zdroj{P15}{38}. VBR dá víc bitů složitým místům a míň tichu, takže má při stejné velikosti lepší kvalitu. U CBR je zase předem známá velikost \dopl.}
+
+\otazka{Jaké konektory má běžná zvuková karta?}{Tři zásuvky \pojem{3,5mm jack} \zdroj{P15}{39}, barvy podle \zdroj{P08}{7}:
+\begin{itemize}
+  \item \pojem{line-out} (zelený): výstup na sluchátka nebo reproduktory;
+  \item \pojem{line-in} (modrý): vstup z linkového zdroje, například z přehrávače;
+  \item \pojem{mic-in} (růžový): vstup přímo z mikrofonu.
+\end{itemize}
+Mikrofon má vlastní vstup, protože dává mnohem slabší napětí než přehrávač a karta ho musí nejdřív zesílit. V line-in by byl skoro neslyšitelný, přehrávač v mikrofonním vstupu by byl naopak zkreslený \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/konektory-integrovane}\caption{integrovaná karta}
+  \end{subfigure}\hspace{0.04\textwidth}
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{04/konektory-optika}\caption{samostatná karta}
+  \end{subfigure}
+  \caption{(a) Shora modrý line-in, zelený line-out a růžový mikrofon. (b) Šest pozlacených jacků a vpravo optický digitální výstup. \textcolor{citace}{\zdroj{P15}{40}}}
+\end{figure}
+
+\otazka{Co znamená stereo, 5.1 a 7.1 a proč to potřebuje víc konektorů?}{Počet \pojem{samostatných zvukových kanálů}. Stereo má dva, levý a pravý. \pojem{5.1} je pět běžných reproduktorů (dva přední, středový, dva zadní) a jeden \pojem{subwoofer} na hluboké tóny, \pojem{7.1} má navíc dva boční.
+
+Jeden jack přenese dva kanály. Osm kanálů proto potřebuje čtyři výstupy a k nim patří ještě mikrofon a line-in. Karty pro 7.1 mají „typicky šest“ konektorů odlišených barvou \zdroj{P15}{42}. Podle vyučujícího je zelený přední pár, žlutý střed a subwoofer, černý zadní a šedý boční pár \zdroj{P08}{7}.}
+
+\obr[0.46\textwidth]{04/konektory-71}{Karta pro 7.1, zleva: digitální výstup, mikrofon, line-in, přední reproduktory a sluchátka, středový a subwoofer, dva páry prostorových.}{\zdroj{P15}{42}}
+
+\otazka{Co je S/PDIF?}{\pojem{Digitální zvukový výstup} \zdroj{P08}{13}. Karta čísla nepřevádí na napětí a pošle je beze změny do zesilovače nebo televize, která je převede sama.
+
+Výhoda: po cestě se nepřidá šum a zvuk neovlivní kvalita převodníku v počítači. Vede buď měděným kabelem s konektorem cinch, nebo optickým vláknem \dopl.}
+
+\otazka{K čemu sloužil MIDI a GamePort?}{\begin{itemize}
+  \item \pojem{MIDI}: rozhraní pro řízení hudebních nástrojů, například kláves. Nepřenáší zvuk, ale pokyny jako noty: jaký tón, jak silně a jak dlouho. Zvuk z nich vytvoří až nástroj \dopl.
+  \item \pojem{GamePort}: připojení joysticku, gamepadu nebo volantu. Dnes ho nahradilo USB.
+\end{itemize}
+Obojí mívaly starší zvukové karty \zdroj{P15}{41}, a to na jednom společném konektoru.}
+
+\obr[0.44\textwidth]{04/gameport}{Starší zvuková karta: vlevo tři jacky, vpravo patnáctipinový konektor MIDI/GamePort.}{\zdroj{P15}{41}}
+
+\otazka{Jaké parametry se u zvukové karty sledují?}{\begin{itemize}
+  \item \pojem{Nejvyšší vzorkovací frekvence} a \pojem{počet bitů}, například 96 kHz a 24 bitů \zdroj{P15}{33};
+  \item \pojem{počet kanálů}: stereo, 5.1, 7.1 \zdroj{P15}{42};
+  \item \pojem{odstup signálu od šumu}: o kolik je zvuk silnější než vlastní šum karty, čím víc, tím čistší zvuk \dopl;
+  \item \pojem{konektory}: jacky, S/PDIF, u profesionálních i studiové vstupy \zdroj{P15}{28, 40};
+  \item \pojem{připojení}: na desce, karta do slotu, USB.
+\end{itemize}}
+
+\otazka{Jak se tvořil zvuk na PC před zvukovými kartami?}{Nejdřív jen \pojem{PC Speakerem}, malým reproduktorem ve skříni \zdroj{P15}{2}, který uměl hlavně pípat.
+
+Potom přišel \pojem{Covox Speech Thing}: jednoduchý osmibitový D/A převodník zapojený do paralelního portu \zdroj{P15}{3--4}. Port posílá osm bitů najednou a řada rezistorů z nich složí jedno napětí. Je to nejnázornější ukázka, jak D/A převodník funguje: z osmi jedniček a nul vznikne jedna z 256 úrovní napětí.}
+
+\obr[0.46\textwidth]{04/covox}{Covox: vlevo konektor paralelního portu, uprostřed destička s rezistory, vpravo zvukový výstup.}{\zdroj{P15}{4}}
+
+\otazka{Co postupně uměly zvukové karty?}{Od umělých tónů došly k věrnému záznamu:
+\begin{enumerate}
+  \item \pojem{AdLib}: jen hudba z tónů vypočítaných FM syntézou \zdroj{P15}{6}.
+  \item \pojem{Sound Blaster}: navíc záznam a přehrávání skutečného zvuku, zatím v nízké kvalitě \zdroj{P15}{10}.
+  \item \pojem{Sound Blaster Pro a 16}: stereo \zdroj{P15}{14} a potom 16 bitů, tedy kvalita CD \zdroj{P15}{16}.
+  \item \pojem{Sound Blaster Live!}: efekty v reálném čase, třeba ozvěnu haly, počítá vlastní čip \pojem{DSP}, takže nezatěžují procesor. Přibyl výstup pro víc reproduktorů \zdroj{P15}{22}.
+\end{enumerate}
+Dnešní procesory tyto výpočty zvládnou samy, a proto většinou stačí jednoduchý čip na desce \dopl.}
+
+\otazka{Jaký je rozdíl mezi FM syntézou a wavetable?}{\pojem{FM syntéza} tón nástroje \pojem{vypočítá} skládáním jednoduchých vln, a zní proto uměle. \pojem{Wavetable} přehrává \pojem{nahrané vzorky skutečných nástrojů} v různé výšce, a zní věrněji, ale potřebuje paměť na vzorky \dopl.
+
+FM používala karta AdLib \zdroj{P15}{6}, 64hlasý wavetable syntetizátor měla Sound Blaster Live! \zdroj{P15}{22}.}

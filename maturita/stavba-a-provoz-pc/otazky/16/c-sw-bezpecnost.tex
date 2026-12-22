@@ -1,0 +1,137 @@
+% Podotázka c: Dělení a příklady pro SW bezpečnost
+\section{Dělení a příklady pro SW bezpečnost}\label{sec:16-sw}
+
+\otazka{Co patří do softwarové bezpečnosti?}{Podle školního testu \pojem{šifrování úložného média, autentifikace a osobní firewall} \zdrojo{P27}{úloha 44}.
+
+Další příklady \zdrojo{W19}{ot.~16, s.~2}\zdrojo{W20}{OS 7}: antivir, aktualizace systému a programů, uživatelské účty a skupiny, oprávnění k souborům. Ve Windows k tomu patří UAC a při startu Secure Boot.
+
+Rozdělit je jde podle toho, co hlídají: data (šifrování, oprávnění), uživatele (autentifikace), síť (firewall) a programy (antivir, UAC, aktualizace) \dopl.}
+
+\otazka{Co je šifrování disku a proč nestačí heslo do Windows?}{Převod dat do podoby, která je \pojem{bez klíče nečitelná}. Chrání data na ztraceném nebo ukradeném zařízení \zdroj{W420}{}.
+
+Přihlašovací heslo hlídá \pojem{jen běžící systém}, ne samotný disk. Když někdo disk vyndá a připojí ho k jinému počítači, Windows vůbec neběží a nemá se kdo na heslo ptát. Nešifrovaná data si tak přečte každý.
+
+Naopak zapnutý a odemčený počítač šifrování nechrání. Systém data průběžně dešifruje, takže je přečte uživatel i malware, který pod ním běží \dopl.}
+
+\otazka{Jak funguje BitLocker?}{Je to šifrování ve Windows. Zašifruje \pojem{celý svazek} a klíč nejčastěji hlídá čip TPM. Ten ověří, že počítač nebyl mezitím upravený, a teprve pak klíč vydá. Uživatel proto při běžném zapnutí nic navíc nezadává \zdroj{W420}{}.
+
+Když TPM klíč nevydá, třeba po výměně základní desky, odemkne disk \pojem{obnovovací klíč} \zdroj{W444}{}. Musí být uložený mimo šifrovaný disk, například vytištěný nebo u účtu Microsoft. Bez něj jsou data ztracená i pro majitele, protože šifrování nerozlišuje zloděje a zapomnětlivého uživatele \dopl.}
+
+\otazka{Jaký je rozdíl mezi BitLockerem a EFS?}{BitLocker šifruje \pojem{celý svazek}, EFS \pojem{jednotlivé soubory a složky}. EFS je vlastnost souborového systému NTFS \zdroj{P10}{46}.
+
+V EFS patří klíč uživateli, takže soubor nepřečte ani jiný uživatel téhož počítače. BitLocker chrání před tím, kdo ukradne disk, ale po spuštění počítače data čte každý, kdo se přihlásí a má oprávnění \dopl.}
+
+\otazka{Co je osobní firewall?}{Program přímo v počítači, který \pojem{hlídá jeho síťovou komunikaci a podle pravidel ji povolí, nebo zakáže}. Pozná, která aplikace komunikuje, a umí ji zablokovat \zdrojo{W20}{OS 7}. Škola ho uvádí jako Personal FireWall mezi softwarovým zabezpečením \zdrojo{P27}{úloha 44}.
+
+Firewall ve Windows standardně blokuje příchozí spojení, pro která neexistuje výjimka, a odchozí pouští \zdroj{W421}{}. Útok zvenku totiž začíná spojením, které si uživatel nevyžádal. Příklad: když si na počítači spustíš webový server, ostatní se k němu nepřipojí, dokud ve firewallu nepovolíš výjimku.
+
+Kde nestačí: malware, který už v počítači je, se ven většinou dostane. Firewall tedy antivir nenahradí.}
+
+\otazka{Čím se liší osobní firewall od síťového?}{\pojem{Místem, kde stojí}, a tím, co díky tomu vidí \zdrojo{W20}{OS 7}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth}LL@{}}
+\toprule
+ & \textbf{osobní (program)} & \textbf{síťový (samostatné zařízení)} \\
+\midrule
+chrání & jeden počítač, i na cestách & celou síť \\
+pozná aplikaci & ano, vidí běžící programy & jednoduchý ne, vidí jen adresy a porty \\
+slabina & může ho vypnout uživatel nebo malware \dopl & nevidí provoz mezi počítači uvnitř sítě \dopl \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ideální je mít oba. Síťové firewally viz otázka~25.}
+
+\otazka{Co je malware a jaké má druhy?}{Společný název pro \pojem{škodlivý software}, tedy programy, jejichž účelem je škodit. Virus je jen jeden z nich \zdrojo{W19}{ot.~16, s.~2--4}\zdroj{L41}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}L@{}}
+\toprule
+\textbf{druh} & \textbf{co dělá} \\
+\midrule
+virus & vloží se do jiného souboru a šíří se s ním \\
+červ (worm) & samostatný program, šíří se sám po síti \\
+trojský kůň & vydává se za užitečný program \\
+ransomware & zašifruje data a chce výkupné \\
+spyware & sbírá informace o uživateli \\
+keylogger & zapisuje stisky kláves, krade hesla \\
+backdoor & otevře útočníkovi skrytý vzdálený přístup \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Jeden program může patřit do více skupin zároveň, třeba trojský kůň, který nainstaluje keylogger.}
+
+\otazka{Jaký je rozdíl mezi virem, červem a trojským koněm?}{Liší se tím, \pojem{jak se šíří} \zdroj{L41}{}:
+\begin{itemize}
+  \item \pojem{Virus} potřebuje hostitelský soubor a sám sebe kopíruje do dalších. Aktivuje se, když uživatel soubor spustí.
+  \item \pojem{Červ} hostitele nepotřebuje a bez pomoci uživatele hledá díry v síti.
+  \item \pojem{Trojský kůň} se nešíří vůbec, nainstaluje ho sám uživatel.
+\end{itemize}
+Z toho plyne i obrana: proti viru antivir, proti červu aktualizace a firewall, proti trojskému koni opatrnost, co se instaluje a odkud \dopl.}
+
+\otazka{Co je ransomware a jak se proti němu bránit?}{Malware, který \pojem{zašifruje data a chce výkupné}, takže útočí na dostupnost. Zašifruje dokumenty a obrázky, ale systém nechá běžet, aby šlo zaplatit \zdroj{L41}{}.
+
+Nejdůležitější obrana je \pojem{záloha} \zdroj{L41}{}, která není k počítači trvale připojená. Připojenou by ransomware zašifroval také. K tomu patří aktualizace a neotevírat neznámé přílohy.
+
+Zaplacení nic nezaručuje: útočník klíč poslat nemusí \dopl.}
+
+\otazka{Jak antivir hledá viry?}{Třemi metodami \zdrojo{P27}{úloha 31}:
+\begin{enumerate}
+  \item \pojem{Porovnávání souborů s databází známých signatur virů.} Signatura je charakteristická část kódu, podle které se virus pozná, něco jako otisk prstu.
+  \item \pojem{Heuristická analýza podezřelého chování programů.} Sleduje, co program dělá, ne jak vypadá.
+  \item \pojem{Kontrola integrity souborů a změn v systému.} Zjistí, že se změnil soubor, který se měnit neměl.
+\end{enumerate}
+Signatury najdou jen známý virus, proto se databáze musí aktualizovat. Heuristika najde i nový, ale častěji označí neškodný program \dopl. Chytáky z testu: zálohování, defragmentace ani test výkonu detekční metody nejsou.
+
+V počítači má běžet jen jeden antivir, dva by se navzájem rušily \zdrojo{W20}{OS 7}. Podrobněji viz otázka~25.}
+
+\otazka{Od kolegy přijde příloha modelka.jpg a máš antivir. Otevřeš ji?}{\pojem{V žádném případě} \zdrojo{P27}{úloha 5}. Antivir nový malware znát nemusí. Známý odesílatel také nic nezaručuje: adresa se dá podvrhnout a kolegův účet může být napadený.
+
+Soubor navíc může obrázek jen předstírat. O tom, čím se otevře, rozhoduje \pojem{poslední přípona}, a tu Windows běžně skrývají. Soubor \texttt{pozvankaNaMaturak.png.exe} se pak ukáže bez koncovky \texttt{.exe} a vypadá jako obrázek, ale je to program. Proto je dobré si zobrazení přípon zapnout \zdrojo{W20}{OS 7}.
+
+Správný postup je zeptat se kolegy jinou cestou, třeba telefonem \dopl.}
+
+\otazka{Příloha faktura.xlsm chce po otevření povolit makra. Co hrozí?}{Aktivace maker může spustit \pojem{malware nebo trojského koně}, který poškodí systém nebo ukradne data \zdrojo{P27}{úloha 42}.
+
+\pojem{Makro} je malý program uvnitř dokumentu, písmeno m v příponě \texttt{.xlsm} znamená sešit s makry. Skutečná faktura žádný program nepotřebuje, takže žádost o povolení je sama o sobě varování \dopl.}
+
+\otazka{Co je sociální inženýrství a phishing a jak se podvod pozná?}{\pojem{Sociální inženýrství} (social engineering) je způsob, jak z člověka vylákat informaci nebo ho přimět něco udělat. Útočník se snaží působit co nejvíc důvěryhodně \zdroj{L21}{1}. Funguje to, protože zmást člověka je snazší než prolomit šifru.
+
+\pojem{Phishing} je jeho nejčastější podoba: podvodná zpráva nebo stránka, která se vydává třeba za banku a láká z uživatele údaje \zdroj{L60}{}\zdrojo{W19}{ot.~16, s.~4}. Podle čeho se pozná \dopl:
+\begin{itemize}
+  \item tlačí na spěch a vyhrožuje;
+  \item adresa odesílatele nebo odkazu nepatří té firmě;
+  \item chce heslo nebo kód ze SMS, o které si banka zprávou neříká;
+  \item má nečekanou přílohu.
+\end{itemize}
+Zámeček HTTPS nestačí, ten jen říká, že spojení je šifrované. Mít ho může i podvodná stránka.}
+
+\otazka{Proč jsou aktualizace součástí bezpečnosti?}{Protože \pojem{opravují zranitelnosti}, tedy chyby, přes které se dá do počítače dostat. Jakmile oprava vyjde, útočník ví, kde chyba byla, a hledá počítače, které ji nemají nainstalovanou \dopl. Aktualizovat se má systém i všechny programy \zdrojo{W19}{ot.~16, s.~2}.
+
+Systém, kterému skončila podpora, už opravy nedostává. Každá nově nalezená chyba v něm zůstane otevřená.}
+
+\otazka{Mají se aktualizace instalovat automaticky?}{\pojem{Doma ano, ve firmě řízeně} \dopl. Systém musí být aktuální, ale podle poznámek studenta nemá vyučující samočinné aktualizace rád \zdrojo{W20}{OS 7}. Připrav si tedy důvody pro obě strany.
+
+Domácí uživatel by na ně jinak zapomněl. Ve firmě může chybná aktualizace zastavit stovky počítačů nebo server restartovat v pracovní době, takže se nejdřív vyzkouší na několika počítačích a pak se nasadí hromadně.}
+
+\otazka{Co je UAC a jak funguje?}{\pojem{User Account Control}, Řízení uživatelských účtů. Brání programům měnit v systému, co se jim zlíbí \zdrojo{VP3}{odd.~3.5}. Programy běží s běžnými právy, a když některý potřebuje práva správce, Windows se zeptají \zdroj{W273}{}:
+\begin{itemize}
+  \item \pojem{správce} jen potvrdí Ano, nebo Ne;
+  \item \pojem{standardní uživatel} musí zadat jméno a heslo správce.
+\end{itemize}
+Malware tak nezíská plná práva potichu, uživatel se o tom dozví. Když ale všechno bez přemýšlení odklikne, UAC nepomůže \dopl. Činnosti, které smí jen správce, mají u sebe obrázek štítu \zdroj{P25}{9}.}
+
+\otazka{Proč nepracovat pod účtem správce?}{Protože \pojem{malware má stejná práva jako uživatel}, který ho spustil. Pod standardním účtem poškodí jen jeho soubory. Pod správcem může vypnout antivir nebo změnit celý systém. Účet správce se proto používá jen na instalaci a nastavení \zdroj{W273}{}.
+
+Je to příklad obecné zásady: každý uživatel i program má mít \pojem{jen ta práva, která ke své práci potřebuje}. Když pak útočník ovládne jeden účet, škoda je omezená \dopl.}
+
+\otazka{Co je Secure Boot a proti čemu chrání?}{Funkce UEFI, která při startu \pojem{ověří digitální podpis} zaváděných programů, hlavně zavaděče. Když podpis nesedí, nespustí ho \zdroj{W1}{}.
+
+Chrání před malwarem, který by se spustil ještě před operačním systémem. Tam ho antivir nevidí, protože sám ještě neběží \dopl. Podrobně viz otázka~1.}
+
+\otazka{Jak k bezpečnosti přispívají oprávnění k souborům?}{Určují, \pojem{kdo smí soubor číst, měnit a spouštět}. V NTFS jsou v seznamu ACL \zdroj{P10}{46}, v Linuxu jako práva vlastníka, skupiny a ostatních \zdroj{P10}{47}.
+
+Příklad ze školního testu: po příkazu \texttt{chmod 764 skript.sh} může soubor spustit jen jeho vlastník \zdrojo{P27}{úloha 33}. První číslice platí pro vlastníka a 7 znamená číst, měnit i spouštět. Skupina má 6, tedy číst a měnit, ostatní 4, tedy jen číst.
+
+Oprávnění hlídá běžící systém. Na disku připojeném k jinému počítači nepomohou, tam chrání jen šifrování \dopl. Podrobně viz otázka~17.}

@@ -1,0 +1,30 @@
+% Doplňující otázky zkoušejícího k otázce 22
+\section{Doplňující otázky zkoušejícího}\label{sec:22-zkousejici}
+
+\otazka{Co všechno se stane s adresami, když otevřeš \texttt{https://www.example.com}?}{\begin{enumerate}
+  \item Prohlížeč z \pojem{URL} zjistí schéma, server a cestu. Ze schématu plyne port 443.
+  \item \pojem{DNS} přeloží jméno na IP adresu.
+  \item Počítač podle \pojem{masky} zjistí, že je server v jiné síti, a zvolí výchozí bránu.
+  \item \pojem{ARP} najde MAC adresu brány, pokud už není v tabulce.
+  \item Rámec odejde s MAC adresou brány, IP adresou serveru a cílovým portem 443.
+  \item Směrovač doma provede \pojem{NAT}, další směrovače mění jen MAC adresy.
+  \item Server podle portu předá data webové službě a odpověď jde stejným způsobem zpět \dopl.
+\end{enumerate}}
+
+\otazka{Proč nestačí jen IP adresa a MAC adresa se nezruší?}{Protože \pojem{každá slouží jiné vrstvě a vrstvy jsou na sobě nezávislé}. Přepínač nerozumí IP a doručuje rámce jen podle MAC adres, takže stejná síť přenese i jiný protokol než IP.
+
+Zařízení navíc potřebuje adresu dřív, než dostane IP. Bez MAC adresy by DHCP server nevěděl, komu nabídku poslat \dopl. A IP adresa se mění podle sítě, kdežto MAC zůstává.}
+
+\otazka{Uvidí webový server MAC adresu mého počítače?}{\pojem{Ne.} MAC adresa je v rámci a ten končí na prvním směrovači, který vytvoří nový s vlastní adresou \zdroj{L8}{40}. Server vidí jen MAC adresu svého směrovače.}
+
+\otazka{Může mít počítač adresu 192.168.1.0 nebo 192.168.0.255?}{\pojem{Záleží na masce.} S maskou /24 ne, první je adresa sítě a druhá broadcast.
+
+V síti 192.168.0.0/23 ale obě patří běžným rozhraním: síť je 192.168.0.0 a broadcast až 192.168.1.255 \dopl. Že adresy s nulou a 255 na konci nejdou použít, platí tedy hlavně pro /24.}
+
+\otazka{Dva počítače mají ručně nastavenou stejnou IP adresu. Co se stane?}{Nastane \pojem{konflikt adres}. Windows ho zjistí, zadanou adresu nepoužije a nastaví si adresu 169.254.x.x \zdroj{P25}{17--18}.
+
+Kdyby ho nic neodhalilo, na ARP dotaz by odpovídaly oba počítače a data by chodila střídavě jednomu a druhému \dopl. Předejde se tomu tím, že ruční adresy leží mimo rozsah, který přiděluje DHCP.}
+
+\otazka{Počítač má adresu 192.168.1.50/24 a bránu 192.168.2.1. Bude fungovat internet?}{\pojem{Ne}, brána musí být ve stejné síti jako počítač. Síť počítače je 192.168.1.0/24, brána leží v síti 192.168.2.0/24. Počítač by ji mohl oslovit jen přes jinou bránu, a tu nemá.
+
+Komunikace uvnitř sítě 192.168.1.0/24 fungovat bude \dopl.}

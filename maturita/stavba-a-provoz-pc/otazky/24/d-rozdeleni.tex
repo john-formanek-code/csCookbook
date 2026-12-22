@@ -1,0 +1,143 @@
+% Podotázka d: Rozdělení a základní charakteristiky směrovacích protokolů
+\section{Rozdělení a charakteristiky směrovacích protokolů}\label{sec:24-rozdeleni}
+
+\otazka{Jak se směrovací protokoly dělí?}{Podle dvou hledisek \zdrojo{W19}{ot.~24, s.~4--5}:
+\begin{itemize}
+  \item \pojem{Kde pracují}: vnitřní (IGP) uvnitř jednoho autonomního systému, vnější (EGP) mezi autonomními systémy.
+  \item \pojem{Jak se dozvědí o sítích}: distance vector od sousedů, link state z vlastní mapy sítě. Hybridní protokol vlastnosti obou spojuje.
+\end{itemize}
+Příklad zařazení: OSPF je vnitřní protokol typu link state.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \tikzset{u/.style={draw=citace,align=center,minimum height=0.8cm,inner sep=4pt},
+           p/.style={align=center,akcent}}
+  \node[u] (s) at (0,0) {směrování};
+  \node[u] (st) at (3.1,1.3) {statické};
+  \node[u] (dy) at (3.1,-0.6) {dynamické};
+  \node[u] (ig) at (6.6,0.5) {vnitřní (IGP)\\uvnitř AS};
+  \node[u] (eg) at (6.6,-1.7) {vnější (EGP)\\mezi AS};
+  \node[u] (dv) at (10.4,1.7) {distance vector};
+  \node[u] (hy) at (10.4,0.5) {hybridní};
+  \node[u] (ls) at (10.4,-0.7) {link state};
+  \node[p] (a) at (13.4,1.7) {RIP};
+  \node[p] (b) at (13.4,0.5) {EIGRP};
+  \node[p] (c) at (13.4,-0.7) {OSPF};
+  \node[p] (d) at (13.4,-1.7) {BGP};
+  \foreach \x/\y in {s/st,s/dy,dy/ig,dy/eg,ig/dv,ig/hy,ig/ls,eg/d,dv/a,hy/b,ls/c}
+    \draw[citace,thick] (\x.east) -- (\y.west);
+\end{tikzpicture}
+\caption{Rozdělení směrování a zařazení protokolů. AS je autonomní systém. \textcolor{citace}{Podle \zdrojo{W19}{ot.~24, s.~4}}}
+\end{figure}
+
+\otazka{Co je autonomní systém?}{Skupina sítí a směrovačů \pojem{pod jednou správou}, typicky síť jednoho poskytovatele internetu i s jeho zákazníky \zdrojo{W19}{ot.~24, s.~4}. Navenek vystupuje jako celek a pozná se podle přiděleného čísla \zdroj{W21}{147}.
+
+Internet je propojení mnoha takových systémů. Domácnost ani malá firma vlastní nemá, patří do systému svého poskytovatele \zdroj{W21}{148}.}
+
+\otazka{Jaký je rozdíl mezi vnitřním a vnějším směrovacím protokolem?}{\pojem{Vnitřní} (IGP, Interior Gateway Protocol) směruje uvnitř autonomního systému, \pojem{vnější} (EGP, Exterior Gateway Protocol) mezi nimi \zdrojo{W19}{ot.~24, s.~4}.
+\begin{itemize}
+  \item Vnitřní jsou RIP, OSPF a EIGRP. Všechny směrovače patří jednomu správci, takže jde o to najít technicky nejlepší cestu.
+  \item Vnější je BGP. Každý systém patří někomu jinému, takže rozhodují hlavně pravidla a peníze \zdrojo{W19}{ot.~24, s.~8}.
+\end{itemize}}
+
+\obr[0.56\textwidth]{24/autonomni-systemy}{Tři autonomní systémy (AS1 až AS3): uvnitř každého běží vnitřní protokol (IGP), hraniční směrovače (červené) si mezi sebou vyměňují cesty vnějším protokolem (EGP).}{\zdroj{L34}{172}}
+
+\otazka{Jak funguje distance vector?}{Směrovač se učí \pojem{jen od svých sousedů} \zdrojo{W19}{ot.~24, s.~4}:
+\begin{enumerate}
+  \item Na začátku zná jen sítě, které má přímo u sebe.
+  \item Pravidelně posílá sousedům svou směrovací tabulku.
+  \item Když od souseda přijde neznámá síť nebo lepší cesta, zapíše si ji. Jako další skok uvede toho souseda a k jeho vzdálenosti přičte cestu k němu \zdroj{W21}{148}.
+\end{enumerate}
+Příklad: směrovače jsou v řadě R1, R2, R3 a síť N je u R3. Směrovač R2 se od něj dozví o síti N a zapíše si „N přes R3, 1 skok“. Sám to řekne R1, a ten si zapíše „N přes R2, 2 skoky“. O R3 přitom R1 vůbec neví. Zástupcem je RIP.}
+
+\otazka{Co znamená název distance vector?}{O každé síti směrovač ví dvě věci: \pojem{vzdálenost} (metriku) a \pojem{směr} (další skok) \zdrojo{W19}{ot.~24, s.~4}. Vektor je v matematice právě veličina se směrem a velikostí.
+
+Přirovnání: ukazatel na křižovatce říká „Brno, vlevo, 60 km“. Jak silnice vede dál, z něj nepoznáš a musíš mu věřit. Chyba jednoho směrovače se proto šíří dál \zdroj{L34}{174}.}
+
+\otazka{Jak funguje link state?}{Každý směrovač má \pojem{mapu celé sítě} a cesty si počítá sám \zdrojo{W19}{ot.~24, s.~5}, \zdroj{W21}{149}:
+\begin{enumerate}
+  \item Zjistí svoje sousedy a jestli linky k nim fungují. Odtud je název link state.
+  \item Tuhle informaci rozešle všem směrovačům, ne jen sousedům.
+  \item Ze zpráv od ostatních si složí mapu. Všichni ji mají stejnou.
+  \item Na mapě si sám spočítá nejkratší cesty \pojem{Dijkstrovým algoritmem} a naplní směrovací tabulku.
+\end{enumerate}
+Potom se posílají jen změny. Zástupcem je OSPF. Je to jako mít místo ukazatelů u silnice vlastní navigaci s mapou.}
+
+\otazka{Srovnej distance vector a link state.}{Distance vector věří \pojem{sousedům}, link state má vlastní \pojem{mapu}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{distance vector} & \textbf{link state} \\
+\midrule
+co zná & sousedy, směr a vzdálenost & celou síť \\
+co a komu posílá & celou tabulku sousedům, pravidelně & stav svých linek všem, při změně \\
+reakce na změnu & pomalá, jde od souseda k sousedovi & rychlá, všichni ji dostanou hned \\
+nároky na výkon a paměť & malé & velké, musí držet mapu a počítat \\
+smyčky & náchylný & málo náchylný \\
+zástupce & RIP & OSPF \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdrojo{W19}{ot.~24, s.~4--7}, \zdroj{W21}{148--149}}
+
+\otazka{Co je konvergence a proč chvíli trvá, než se síť přizpůsobí změně?}{Konvergence je stav, kdy se \pojem{všechny směrovače shodnou} na podobě sítě \zdrojo{W19}{ot.~24, s.~3--4}. Po výpadku linky o něm nejdřív ví jen směrovač, který na ní je. Než se to dozví ostatní, mají v tabulkách starou cestu a pakety se ztrácejí nebo krouží. Čím rychlejší konvergence, tím lépe.
+\begin{itemize}
+  \item \pojem{Distance vector} je pomalý: každý směrovač nejdřív upraví svou tabulku a teprve potom ji pošle dalšímu.
+  \item \pojem{Link state} je rychlý: zpráva se jen přepošle všem a každý si nové cesty spočítá sám, na nikoho nečeká \zdroj{W21}{149}.
+\end{itemize}}
+
+\otazka{Co je směrovací smyčka a jak vznikne?}{Stav, kdy paket \pojem{krouží mezi směrovači} a do cíle se nedostane. Každý z nich má v tabulce jako další skok toho druhého.
+
+Příklad s protokolem distance vector \zdroj{L34}{174--175}:
+\begin{enumerate}
+  \item Síť N je u směrovače R2. Jeho soused R1 ji zná „přes R2“.
+  \item Síť N vypadne. Dřív než to R2 oznámí, pošle mu R1 svou pravidelnou zprávu: znám cestu do N.
+  \item R2 neví, že ta cesta vede přes něj samotného. Uvěří a zapíše si „N přes R1“.
+  \item R1 teď posílá pakety pro N na R2 a R2 je vrací na R1.
+\end{enumerate}
+Brání se tomu pravidlem \pojem{split horizon}: co vím od tebe, to ti zpátky neposílám. Stejnou smyčku vyrobí i správce, když nastaví dvěma směrovačům výchozí cestu jednoho na druhého \dopl. Jednotlivé pakety nakonec zastaví TTL \zdroj{P25}{170}, ale chybu v tabulkách neopraví.}
+
+\otazka{Co je RIP a jaké má vlastnosti?}{\pojem{Routing Information Protocol}, nejjednodušší vnitřní protokol, typ distance vector \zdrojo{W19}{ot.~24, s.~5}.
+\begin{itemize}
+  \item \pojem{Cestu vybírá podle počtu skoků}, tedy směrovačů na cestě. Vyhraje ta, kde je jich nejméně.
+  \item Výhody: snadné nastavení, malé nároky na hardware.
+  \item Nevýhody: pomalá konvergence a to, že \pojem{nevidí rychlost linek}. Krátká pomalá cesta je pro něj lepší než delší rychlá \zdroj{L34}{174}.
+\end{itemize}
+Hodí se do malých sítí se stejně rychlými linkami. Do velkých ani nejde použít, protože cestu delší než 15 skoků považuje za nedostupnou.}
+
+\otazka{Co je OSPF a jaké má vlastnosti?}{\pojem{Open Shortest Path First}, nejrozšířenější vnitřní protokol ve větších firmách, typ link state \zdrojo{W19}{ot.~24, s.~7}, \zdroj{W21}{149}.
+\begin{itemize}
+  \item \pojem{Cestu vybírá podle ceny}. Čím rychlejší linka, tím menší cena, a ceny linek na cestě se sečtou.
+  \item Výhody: rychlá konvergence, rozliší rychlou a pomalou linku. Je to otevřený standard, takže se domluví směrovače různých výrobců.
+  \item Nevýhody: vyšší nároky na paměť a procesor, protože každý směrovač drží mapu sítě a počítá z ní.
+\end{itemize}}
+
+\otazka{Co je EIGRP a proč se mu říká hybridní?}{\pojem{Enhanced Interior Gateway Routing Protocol}, vnitřní protokol firmy Cisco. Spojuje vlastnosti obou skupin \zdrojo{W19}{ot.~24, s.~6}:
+\begin{itemize}
+  \item z distance vector: sousedům posílá sítě s metrikou, mapu celé sítě nemá;
+  \item z link state: hlídá si sousedy a posílá jen změny \zdroj{L20}{2}.
+\end{itemize}
+Metriku skládá hlavně z rychlosti linek a zpoždění. Výhodou je rychlá konvergence, protože si dopředu pamatuje i náhradní cesty \zdroj{W588}{}. Nevýhodou je, že se používá prakticky jen na zařízeních Cisco.}
+
+\otazka{Co je BGP a podle čeho vybírá cestu?}{\pojem{Border Gateway Protocol}, vnější protokol, na kterém stojí \pojem{propojení poskytovatelů internetu} \zdrojo{W19}{ot.~24, s.~8}.
+
+Nehledá nejrychlejší linku. Řídí se hlavně \pojem{pravidly správce}, například cenou nebo tím, přes koho provoz jít nesmí. Příklad: firma má levného a drahého poskytovatele a nastaví, že se drahý použije, jen když levný nefunguje.
+
+Ke každé síti si pamatuje seznam autonomních systémů, přes které cesta vede, proto se jeho typu říká \pojem{path vector}. Když v seznamu najde sám sebe, pozná smyčku a cestu nepoužije \zdrojo{W19}{ot.~24, s.~5}, \zdroj{W589}{}.}
+
+\otazka{Shrň hlavní směrovací protokoly.}{\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllLL@{}}
+\toprule
+\textbf{protokol} & \textbf{kde} & \textbf{typ} & \textbf{podle čeho vybírá} & \textbf{kam se hodí} \\
+\midrule
+RIP & uvnitř AS & distance vector & počet skoků & malá síť, stejně rychlé linky \\
+OSPF & uvnitř AS & link state & cena podle rychlosti linek & větší síť, různí výrobci \\
+EIGRP & uvnitř AS & hybridní & rychlost linek a zpoždění & větší síť se zařízeními Cisco \\
+BGP & mezi AS & path vector & pravidla správce & poskytovatelé internetu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\zdrojo{W19}{ot.~24, s.~4--8}
+
+Školní test se ptal i na názvy algoritmů: RIP používá Bellmanův-Fordův, OSPF Dijkstrův a EIGRP DUAL \zdrojo{W19}{testy POS, s.~12}.}

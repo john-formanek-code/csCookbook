@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji k otázce~18
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:18-rozpory}
+
+U zkoušky používej to, co říká vyučující. Tabulka ukazuje, kde ve starších materiálech najdeš něco jiného.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Ethernet se switchem je logicky sběrnice \zdrojo{W20}{POS 1} & Platí to jen pro hub. Switch podle vyučujícího vytváří dvoubodové spoje bez kolizí \zdroj{P25}{32}, stejně \zdroj{W21}{16}. Se sběrnicí má společné jen to, že broadcast dojde všem. \\
+Token Ring je fyzicky kruh \zdrojo{W20}{POS 1}\zdroj{W21}{15} & Kabely ve skutečnosti vedly do hvězdy ke společnému prvku a kruh vznikal uvnitř něj \zdroj{W492}{}. Jako příklad sítě, kde se fyzická a logická topologie shoduje, je proto jistější FDDI \zdrojo{W19}{testy POS, s.~5}. \\
+Internet je WAN \zdroj{W21}{12}\zdroj{L42}{} & Jinde je uvedený jako GAN \zdrojo{W19}{ot.~18, s.~2}. V hodině: GAN je v podstatě WAN, jen hodně velká \zdrojo{VP4}{Dělení sítí}. Obě odpovědi jsou obhajitelné. \\
+Strom je složený z hvězdy a sběrnice \zdrojo{W20}{POS 1}\zdroj{L42}{} & Jinde strom vychází jen z hvězdy \zdrojo{W19}{ot.~18, s.~4}\zdroj{W21}{15}. První popis je starší, z doby, kdy hvězdy spojoval společný koaxiální kabel. Dnes se spojují switche. \\
+\end{longtable}}

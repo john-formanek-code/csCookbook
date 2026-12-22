@@ -1,0 +1,20 @@
+% Kde si zdroje odporují a co říct u zkoušky
+\Needspace*{16\baselineskip}
+\section{Kde se zdroje rozcházejí}\label{sec:24-rozpory}
+Směrovací protokoly v kurzu vyučujícího rozepsané nejsou, proto jde o rozdíly mezi pracemi studentů, materiály jiných škol a standardy. V poznámkách ze školy na ně můžeš narazit.
+
+{\small\renewcommand{\arraystretch}{1.5}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+\textbf{co říká zdroj} & \textbf{v čem je rozpor} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+EIGRP je hybridní \zdrojo{W19}{ot.~24, s.~6} & Jiná škola ho řadí mezi link state \zdroj{L34}{175}, oficiální popis protokolu mezi distance vector \zdroj{W587}{}. U zkoušky říkej hybridní, tak je to i v klíči školního testu \zdrojo{W19}{testy POS, s.~12}. \\
+OSPF je v nadpisu zařazený jako distance vector \zdrojo{W19}{ot.~24, s.~7} & Překlep. Tentýž text ho o kus dřív řadí správně mezi link state \zdrojo{W19}{ot.~24, s.~4--5}. \\
+Metrika OSPF se počítá i z počtu přeskoků \zdrojo{W19}{ot.~24, s.~7} & Sčítají se jen ceny linek podle jejich rychlosti \zdroj{W597}{}. Počet skoků se projeví jen tím, že každá linka něco přičte. \\
+RIP je proprietární protokol \zdrojo{W20}{POS 7} & Není, je to otevřený standard \zdroj{W584}{}. Jedné firmě, a to Ciscu, patřil původně EIGRP. \\
+BGP je distance vector \zdroj{L20}{2} & Přesnější je path vector, protože předává celý seznam autonomních systémů na cestě \zdrojo{W19}{ot.~24, s.~5}, \zdroj{W21}{150}. \\
+Metrika a administrative distance jsou jedna položka \zdrojo{W19}{ot.~24, s.~2} & Jsou to dvě různá čísla: metrika hodnotí cestu, administrativní vzdálenost důvěryhodnost zdroje \zdroj{L34}{171}, \zdroj{W582}{}. \\
+\end{longtable}}

@@ -1,0 +1,172 @@
+% Podotázka d: Vlastnosti OS dle vlastností CPU
+\section{Vlastnosti systému podle vlastností procesoru}\label{sec:09-procesor}
+
+\otazka{Jak vlastnosti procesoru určují vlastnosti operačního systému?}{Systém může programy oddělovat a střídat jen tehdy, když mu to \pojem{procesor hardwarově umožní}. Software sám program, který právě běží, zastavit nedokáže.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+\toprule
+\textbf{vlastnost procesoru} & \textbf{co díky ní systém umí} & \textbf{zdroj} \\
+\midrule
+přerušení od časovače & odebrat programu procesor (preemptivní multitasking) & \zdroj{L1}{44}, \dopl \\
+chráněný režim a úrovně oprávnění & oddělit programy od sebe a od jádra & \zdroj{P06}{20} \\
+stránkování & virtuální paměť a odkládání na disk & \zdroj{P06}{23} \\
+32 nebo 64 bitů & využít nejvýš 4 GB paměti, nebo mnohem víc & \zdroj{P06}{21} \\
+více jader, Hyper-Threading & spouštět víc úloh skutečně současně & \zdrojo{P27}{úloha 17} \\
+podpora virtualizace & provozovat víc systémů najednou (otázka 14) & \dopl \\
+\bottomrule
+\end{tabularx}
+\end{center}}
+
+\otazka{Co je reálný režim procesoru?}{Původní režim procesoru 8086, ve kterém \pojem{program používá přímo skutečné adresy paměti} a nic mu nebrání sáhnout kamkoli. Dostupný je nejvýš 1 MB paměti \zdroj{P02}{70}\zdroj{L1}{3}.
+
+V reálném režimu pracoval MS-DOS. Program v něm mohl omylem přepsat i samotný systém, a proto pád jednoho programu často znamenal restart celého počítače \dopl.}
+
+\otazka{Jak funguje segmentace?}{Adresa se skládá ze dvou čísel: \pojem{segment} říká, kde úsek paměti začíná, a \pojem{offset}, jak daleko od začátku hledat. Procesor obě čísla posunutá proti sobě sečte a vyjde delší adresa \zdroj{P06}{17}.
+
+Důvod: procesor 8086 pracoval s 16bitovými čísly a jedním takovým jde označit jen 64 KB paměti. Dvojicí dosáhl na 1 MB. Výhody podle prezentace:
+\begin{itemize}
+  \item čip je levnější, stačí mu 16bitová výpočetní jednotka;
+  \item strojový kód je kratší, protože obsahuje kratší adresy;
+  \item podporuje multitasking: program se dá umístit jinam do paměti pouhou změnou segmentu.
+\end{itemize}}
+
+\obr[0.36\textwidth]{09/segmentace}{Dvě 16bitová čísla posunutá proti sobě dají 20bitovou adresu.}{\zdroj{P06}{17}}
+
+\otazka{Co je chráněný režim a proč vznikl?}{Novinka procesoru 80286. „Umožňuje zajistit, že spuštěný program (proces) nemůže zasahovat mimo svůj vymezený prostor (do jiných procesů ani do jádra operačního systému)“ \zdroj{P06}{20}. Hlídá to přímo procesor při každém přístupu do paměti.
+
+Důvodem byl \pojem{multitasking}. Když běží víc programů najednou, musí být chráněné navzájem a systém musí mít výsadní postavení, aby je mohl řídit \zdroj{L1}{6--7}.
+
+Procesor 80386 má tři režimy: reálný, chráněný a \pojem{virtuální 8086} \zdroj{P06}{21}. Ten třetí vytvoří uvnitř chráněného systému oddělený prostor, který se tváří jako samostatný 8086, takže v něm bezpečně běžely staré programy pro DOS \zdrojo{W19}{ot.~9, s.~4}.}
+
+\otazka{Co jsou úrovně oprávnění (ring 0 až 3)?}{Čtyři stupně, které určují, \pojem{co smí běžící kód}. Čím nižší číslo, tím větší práva \zdroj{P06}{20}:
+\begin{itemize}
+  \item \pojem{0}: jádro operačního systému;
+  \item \pojem{1}: služby poskytované operačním systémem;
+  \item \pojem{2}: systémové programy a podprogramy z knihoven;
+  \item \pojem{3}: uživatelské operace, tedy běžné aplikace.
+\end{itemize}
+Dnešní systémy ale využívají \pojem{jen okruhy 0 a 3}, tedy dvojici jádro a uživatel. Mají totiž fungovat i na procesorech, které znají jen dvě úrovně \zdroj{W204}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[akcent,fill=akcent!6] (0,0) circle (2.3);
+  \draw[akcent,fill=akcent!14] (0,0) circle (1.75);
+  \draw[akcent,fill=akcent!24] (0,0) circle (1.2);
+  \draw[akcent,fill=akcent!40] (0,0) circle (0.65);
+  \node at (0,0) {0}; \node at (0,0.92) {1}; \node at (0,1.47) {2}; \node at (0,2.02) {3};
+  \draw[citace] (0.35,0) -- (3.1,-1.2) node[right,black] {0: jádro (kernel mode), smí všechno};
+  \draw[citace] (0.9,0.25) -- (3.1,-0.4) node[right,black] {1: služby systému};
+  \draw[citace] (1.35,0.6) -- (3.1,0.4) node[right,black] {2: systémové programy, knihovny};
+  \draw[citace] (1.6,1.25) -- (3.1,1.2) node[right,black] {3: aplikace (user mode), nejmenší práva};
+\end{tikzpicture}
+\caption{Okruhy ochrany procesorů x86. Dnešní systémy využívají jen 0 a 3. \zdroj{P06}{20}\zdroj{W204}{}}
+\end{figure}
+
+\otazka{Jaký je rozdíl mezi uživatelským režimem a režimem jádra?}{V tom, \pojem{k čemu má kód přístup a co způsobí jeho chyba} \zdroj{W196}{}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{user mode (ring 3)} & \textbf{kernel mode (ring 0)} \\
+\midrule
+co tam běží & aplikace, většina služeb & jádro, většina ovladačů \\
+paměť & jen vlastní & celá, společná pro všechno v jádře \\
+hardware & jen přes systém & přímo \\
+následek chyby & spadne jeden program & spadne celý systém \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Pád v jádře pozná uživatel Windows jako modrou obrazovku. Častou příčinou je vadný ovladač.}
+
+\otazka{Jak se aplikace dostane k hardwaru, když na něj sama nesmí?}{Přes \pojem{systémové volání}, tedy řízený přechod z aplikace do jádra. Aplikace připraví požadavek, procesor se přepne do okruhu 0, jádro zkontroluje oprávnění, práci udělá a vrátí výsledek. Je to jako přepážka v bance: k trezoru zákazník nesmí, ale úředníkovi může podat žádost \dopl.
+
+Když aplikace zkusí sáhnout na hardware nebo do cizí paměti přímo, \pojem{procesor to neprovede} a předá řízení jádru, které program obvykle ukončí. Ostatní programy běží dál. V reálném režimu by se zápis provedl a mohl poškodit cokoli \dopl.}
+
+\otazka{Co je stránkování a k čemu slouží?}{\pojem{Rozdělení paměti na stejně velké bloky, stránky po 4 KB.} Je to hlavní novinka procesoru 80386. Stačí relativně malá operační paměť doplněná místem na disku, i když mají programy velké nároky \zdroj{P06}{23}.
+\begin{itemize}
+  \item \pojem{Stránka}: blok adresního prostoru programu.
+  \item \pojem{Rámec}: stejně velké místo ve skutečné paměti RAM, které se stránce jen dočasně propůjčí.
+\end{itemize}
+Proč stejně velké: různě dlouhé segmenty nechávají v paměti mezery, do kterých se další nevejde. Stránka pasuje do každého volného rámce a na disk se odkládá po malých kouscích, ne celý program \zdroj{L1}{9}.}
+
+\otazka{Jak procesor najde stránku ve skutečné paměti?}{Pomocí \pojem{tabulky stránek}. Adresa se rozdělí na dvě části: přední určí, \emph{kterou stránku} program chce, a zadní (offset), \emph{které místo uvnitř ní}. Tabulka ke stránce řekne rámec v RAM a offset se jen připojí. U 80386 je tabulka dvoustupňová, nejdřív adresář a potom tabulka stránek \zdroj{P06}{24}.
+
+Tabulky plní operační systém a \pojem{každý proces má vlastní} \zdroj{L1}{9}. Stejná adresa ve dvou programech proto vede na různá místa v paměti a jeden nemůže přepsat data druhému.}
+
+\obr[0.58\textwidth]{09/strankovani}{Překlad adresy u 80386. Adresář vybere tabulku, tabulka vybere stránku a offset místo uvnitř ní.}{\zdroj{P06}{24}}
+
+\otazka{Co je virtuální paměť?}{Technika, při které každý program vidí \pojem{vlastní souvislý adresní prostor}, větší než skutečná RAM. Nepoužívané stránky jsou odložené na disku a při potřebě se načtou zpět \zdroj{P06}{23}\zdroj{L1}{9}.
+
+Přináší tři věci \zdroj{W197}{}:
+\begin{itemize}
+  \item víc paměti, než kolik je v počítači;
+  \item souvislý prostor, i když jsou rámce v RAM rozházené;
+  \item ochranu: adresy jednoho procesu nevedou do paměti druhého.
+\end{itemize}}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=0.5cm,font=\footnotesize\sffamily,>=Stealth]
+  \node at (0.9,5.6) {program A}; \node at (0.9,1.6) {program B};
+  \foreach \i/\n in {0/A3,1/A2,2/A1} \draw[akcent,fill=akcent!12] (0,2.3+\i) rectangle (1.8,3.3+\i) node[midway,black] {stránka \n};
+  \foreach \i/\n in {0/B2,1/B1} \draw[akcent,fill=akcent!30] (0,-0.7+\i) rectangle (1.8,0.3+\i) node[midway,black] {stránka \n};
+  \draw[->,dashed] (1.8,2.75) .. controls (4,3.4) and (6.5,2.4) .. (9.2,2.4);
+  \node at (6.1,5.6) {RAM (rámce)};
+  \foreach \i/\n/\s in {0/B1/30,1/A2/12,2/volný/0,3/A1/12,4/jádro/45} \draw[tonpozor,fill=akcent!\s] (5.2,0.1+\i) rectangle (7,1.1+\i) node[midway,black] {\n};
+  \node at (10.1,3.4) {disk (odložené)};
+  \foreach \i/\n/\s in {0/B2/30,1/A3/12} \draw[tonpozor,dashed,fill=akcent!\s] (9.2,0.9+\i) rectangle (11,1.9+\i) node[midway,black] {\n};
+  \draw[->] (1.8,4.8) -- (5.2,3.7);
+  \draw[->] (1.8,3.8) -- (5.2,1.7);
+  \draw[->] (1.8,0.8) -- (5.2,0.5);
+  \draw[->,dashed] (1.8,-0.2) .. controls (4,-0.9) and (7.5,-0.9) .. (9.2,1.1);
+\end{tikzpicture}
+\caption{Programy vidí jen své stránky. Tabulky stránek je rozvedou do rámců v RAM, nebo ukazují, že stránka je na disku. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co se stane, když program potřebuje data odložená na disku, a je to chyba?}{Procesor vyvolá \pojem{výjimku Page Fault} (výpadek stránky) a data dohledá operační systém \zdrojo{P27}{úloha 4}:
+\begin{enumerate}
+  \item Procesor v tabulce stránek zjistí, že stránka v RAM není.
+  \item Přeruší program a předá řízení jádru.
+  \item Jádro najde volný rámec. Když žádný není, odloží jinou stránku.
+  \item Načte stránku z disku a opraví tabulku. Program mezitím čeká a běží jiné.
+  \item Přerušená instrukce se zopakuje a tentokrát uspěje.
+\end{enumerate}
+Výpadek tedy \pojem{většinou není chyba}, i když se tak jmenuje, a program o něm ani neví. Skutečná chyba nastane, jen když adresa programu vůbec nepatří. Potom systém nemá co načíst a program ukončí \dopl.}
+
+\otazka{Proč 32bitový systém využije nejvýš 4 GB paměti a co změnilo 64 bitů?}{Každý bajt paměti musí mít vlastní adresu. Z 32 bitů jde složit jen \(2^{32}\) různých adres, tedy \pojem{4 GB}. Totéž maximum měl procesor 80386 \zdroj{P06}{21}. Bajty navíc by neměly jak se jmenovat, takže 8 GB RAM je u 32bitového systému zbytečných.
+
+S každým přidaným bitem se počet adres \pojem{zdvojnásobí}. U 64 bitů jich je tolik, že je dnešní počítače zdaleka nevyužijí. Procesor navíc zpracuje větší čísla najednou, takže náročné výpočty běží rychleji \dopl.}
+
+\otazka{Co s čím funguje: 32 a 64 bitů u procesoru, systému a programu?}{Pravidlo: \pojem{vyšší vrstva nesmí mít víc bitů než ta pod ní.}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}L l L@{}}
+\toprule
+\textbf{kombinace} & \textbf{funguje} & \textbf{proč} \\
+\midrule
+32bitový systém na 64bitovém procesoru & ano & procesor umí i starší režim, ale zůstane limit 4 GB \\
+64bitový systém na 32bitovém procesoru & ne & procesor nezná 64bitové instrukce \\
+32bitový program v 64bitových Windows & ano & systém pro něj má vrstvu, která volání převádí \zdroj{W202}{} \\
+64bitový program v 32bitových Windows & ne & systém nezapne potřebný režim procesoru \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Ovladače musí mít stejný počet bitů jako systém, protože běží přímo v jádře \dopl.}
+
+\otazka{Co je přerušení a jak umožňuje preemptivní multitasking?}{Signál, který \pojem{donutí procesor odložit práci} a spustit obsluhu v jádře. Potom se vrátí, kde skončil. Je to jako zvonek u dveří: bez něj by se procesor musel pořád dokola ptát každého zařízení, jestli něco nechce \zdroj{L1}{44}.
+
+Pro multitasking je důležitý \pojem{časovač}, který vyvolává přerušení pravidelně:
+\begin{enumerate}
+  \item Program počítá a o systému nic neví.
+  \item Časovač vyvolá přerušení a řízení dostane jádro.
+  \item Když programu vypršel čas, jádro uloží jeho stav a pustí jiný.
+\end{enumerate}
+Program tomu nezabrání, protože v chráněném režimu smí přerušení vypnout jen jádro. Preempce tedy potřebuje časovač i chráněný režim \dopl.}
+
+\otazka{Co umožňuje Hyper-Threading z pohledu operačního systému?}{„OS vidí jedno fyzické jádro jako dvě logická a může mu posílat více úloh současně.“ \zdrojo{P27}{úloha 17} Obecný název je Simultaneous Multithreading. Procesor se tváří jako dva logické procesory \zdroj{P06}{50}, takže osm jader ukáže systém jako šestnáct.
+
+Pomáhá, když jedna úloha čeká, třeba na data z paměti: volné části jádra zatím využije druhá. \pojem{Výkon se ale nezdvojnásobí}, protože se obě dělí o jedny výpočetní jednotky \dopl.}
+
+\otazka{Co musí systém umět, aby využil procesor s výkonnými a úspornými jádry?}{Musí \pojem{poslat každou úlohu na správné jádro}: hru na výkonné (P-Core), stahování aktualizací na úsporné (E-Core). Procesor k tomu má obvod, který úlohy analyzuje, a systém s ním musí umět spolupracovat. Podporu mají Windows 11 \zdroj{P06}{65}.
+
+Je to dobrý příklad celého podbodu: novou vlastnost procesoru využije až systém, který o ní ví. Starší systém by všechna jádra považoval za stejná a hru by mohl poslat na pomalé \dopl.}

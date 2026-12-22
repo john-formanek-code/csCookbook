@@ -1,0 +1,78 @@
+% Co je přístupová metoda, kolize, dělení metod
+\section{Základní pojmy a dělení metod}\label{sec:19-zaklady}
+
+\otazka{Co je přístupová metoda k médiu?}{Pravidla, podle kterých se uzly střídají ve vysílání na \pojem{společném přenosovém médiu} \zdrojo{W19}{ot.~19, s.~1}. Uzel je počítač, tiskárna nebo jiné zařízení v síti, médium je kabel nebo vzduch. Metoda dělá totéž co řízení diskuse: buď se o slovo hlásí každý sám, nebo se mluví podle pořadí.
+
+Patří do \pojem{linkové vrstvy} modelu ISO/OSI, protože ta řeší přenos uvnitř jedné sítě \zdrojo{W19}{ot.~19, s.~1}. Té její části, která přístup k médiu řídí, se říká MAC, Media Access Control \zdrojo{W20}{POS 2}. Odtud je i název MAC adresa \dopl.}
+
+\otazka{Kdy je přístupová metoda potřeba a proč se médium vůbec sdílí?}{Je potřeba, když jedno médium \pojem{sdílí víc zařízení} \zdroj{L34}{61--63}: na společném koaxiálním kabelu, v síti s hubem a ve vzduchu u Wi-Fi. Když má každý počítač vlastní spoj ke switchi, není se s kým srazit \zdroj{P25}{100}.
+
+Sdílí se proto, že je to \pojem{levnější} \zdroj{L34}{62}. Jeden společný kabel stojí méně než zvláštní spoj mezi každou dvojicí. Stanice navíc vysílají jen krátce a nepravidelně, takže by vlastní spoj většinu času ležel ladem. U rádia ani jiná možnost není, vzduch je společný všem \dopl.}
+
+\otazka{Co je kolize a proč vadí současné vysílání, a ne současný příjem?}{Kolize nastane, když na sdíleném médiu vysílá \pojem{víc stanic současně}. Příjem nikomu nevadí: signál slyší všichni, ale přijme ho jen ten, komu patří \zdrojo{VP4}{Dělení sítí}.
+
+Při vysílání se ale signály sečtou. Jedna stanice posílá třeba napětí pro nulu, druhá pro jedničku, a na vodiči je něco mezi tím \zdrojo{VP4}{Dělení sítí}. Z takové směsi už nejde získat ani jeden původní signál \zdroj{L34}{63}.
+
+Data se posílají po blocích, kterým se říká \pojem{rámce}. Rámec, který se srazil jen částečně, je \pojem{celý chybný} a musí se poslat znovu \zdroj{L34}{63}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \node[left] at (0,1.55) {stanice A}; \node[left] at (0,0.75) {stanice B};
+  \draw (1,1.3) rectangle (4,1.8); \draw (3.2,0.5) rectangle (6.2,1.0);
+  \fill[akcent!45] (3.2,1.3) rectangle (4,1.8); \fill[akcent!45] (3.2,0.5) rectangle (4,1.0);
+  \draw (1,1.3) rectangle (4,1.8); \draw (3.2,0.5) rectangle (6.2,1.0);
+  \node at (2.1,1.55) {rámec A}; \node at (5.1,0.75) {rámec B};
+  \draw[-{Latex[length=2mm]}] (0.1,0.2) -- (8,0.2) node[right] {čas};
+  \draw[dashed,citace] (1,1.3) -- (1,-0.4) (6.2,0.5) -- (6.2,-0.4);
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}] (1,-0.25) -- (6.2,-0.25) node[midway,below] {celá tahle doba je ztracená};
+  \draw[-{Latex[length=1.6mm]}] (5.2,1.75) node[right] {překrytí, tady je kolize} -- (4.05,1.6);
+\end{tikzpicture}
+\caption{Kolize trvá krátce, ale znehodnotí oba celé rámce. \textcolor{citace}{Překresleno podle \zdroj{L34}{63}}}
+\end{figure}
+
+\otazka{Co je kolizní doména?}{Skupina zařízení, mezi kterými \pojem{může dojít ke kolizi} \zdroj{W21}{53}. Jak je velká, záleží na prvku, který je spojuje:
+\begin{itemize}
+  \item \pojem{Rozbočovač (hub) a opakovač} ji zvětšují. Signál jen zesílí a pošlou na všechny porty \zdroj{P25}{32}.
+  \item \pojem{Switch (přepínač)} ji rozděluje. Rámec pustí jen tam, kam patří, takže každý jeho port je samostatná doména \zdroj{W21}{53}\zdroj{L8}{32}.
+\end{itemize}
+Čím je doména větší, tím víc stanic se o médium dělí a tím častěji se srazí.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  pc/.style={draw,minimum width=0.75cm,minimum height=0.42cm,inner sep=1pt},
+  sit/.style={draw,thick,minimum width=1.6cm,minimum height=0.5cm}]
+  \draw[akcent,dashed,thick,rounded corners=6pt] (-2.7,-1.95) rectangle (2.7,0.6);
+  \node[sit] (h) at (0,0) {hub};
+  \foreach \x/\n in {-1.95/A,-0.65/B,0.65/C,1.95/D} {\node[pc] (\n) at (\x,-1.4) {\n}; \draw (h.south) -- (\n.north);}
+  \node at (0,-2.3) {jedna společná kolizní doména};
+  \begin{scope}[xshift=7.4cm]
+  \node[sit] (s) at (0,0) {switch};
+  \foreach \x/\n in {-1.95/E,-0.65/F,0.65/G,1.95/H} {
+    \node[pc] (\n) at (\x,-1.4) {\n}; \draw (s.south) -- (\n.north);
+    \draw[akcent,dashed,thick,rounded corners=4pt] (\x-0.55,-1.85) rectangle (\x+0.55,-0.85);}
+  \node at (0,-2.3) {na každém portu vlastní doména};
+  \end{scope}
+\end{tikzpicture}
+\caption{Čárkovaně kolizní domény. U hubu smí v jednu chvíli vysílat jediný ze čtyř počítačů, u switche všechny. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Jak se přístupové metody dělí?}{Hlavně podle toho, \pojem{jestli připouštějí náhodu a kolize} \zdroj{L34}{63}\zdrojo{W19}{ot.~19, s.~1}:
+\begin{itemize}
+  \item \pojem{Nedeterministické}, neboli kolizní: stanice začne vysílat, když sama chce. Kolize vzniknout můžou a po nich se čeká náhodnou dobu, takže nejde předem říct, kdy se na stanici dostane. Patří sem ALOHA a CSMA/CD.
+  \item \pojem{Deterministické}, neboli bezkolizní: pořadí je pevně dané. Kolize nevzniknou a nejdelší čekání jde předem spočítat. Patří sem token.
+\end{itemize}
+Deterministická neznamená rychlejší. V klidné síti se na řadu čeká zbytečně, ale nikdy ne déle, než je spočítané maximum \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,
+  b/.style={draw,align=center,inner sep=4pt},a/.style={b,draw=akcent,thick,fill=akcent!10}]
+  \node[b,thick] (s) at (0,0) {sdílené médium};
+  \node[b] (n) at (-3.4,-1.3) {nedeterministické,\\kolizní};
+  \node[b] (d) at (4.2,-1.3) {deterministické,\\bezkolizní};
+  \node[a] (al) at (-5.4,-3) {ALOHA\\vysílá hned};
+  \node[a] (cs) at (-1.2,-3) {CSMA/CD\\nejdřív poslouchá};
+  \node[a] (to) at (4.2,-3) {token\\čeká, až přijde řada};
+  \draw (s)--(n) (s)--(d) (n)--(al) (n)--(cs) (d)--(to);
+\end{tikzpicture}
+\caption{Tři metody ze zadání podle toho, jak se stanice dostane k vysílání. \textcolor{citace}{\dopl}}
+\end{figure}

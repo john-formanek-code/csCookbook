@@ -1,0 +1,273 @@
+% Podotázka a: Disky (EIDE, SCSI, SAS, SATA, mSATA, eSATA, M.2)
+\section{Disky}\label{sec:02-disky}
+
+\otazka{Jaká rozhraní disků znáš a jak na sebe navazují?}{\pojem{EIDE (PATA), SCSI, SAS, SATA, mSATA, eSATA a M.2} \zdroj{P22}{2}. Jdou ve dvou větvích, v obou paralelní rozhraní nahradilo sériové:
+\begin{itemize}
+  \item běžné počítače: PATA \(\rightarrow\) SATA \(\rightarrow\) M.2 s NVMe;
+  \item servery: SCSI \(\rightarrow\) SAS.
+\end{itemize}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lllLL@{}}
+\toprule
+\textbf{rozhraní} & \textbf{přenos} & \textbf{nejvýše} & \textbf{podle čeho ho poznáš} & \textbf{kolik zařízení} \\
+\midrule
+PATA & paralelní & 133 MB/s & široký plochý kabel, 40 pinů & 2 na kabelu \\
+SCSI & paralelní & 640 MB/s & 50, 68 nebo 80 pinů & 8, novější verze 16 \\
+SAS & sériový & 300 MB/s, nové verze víc & jako SATA, ale bez mezery v konektoru & 1 na spoj \\
+SATA & sériový & 600 MB/s & úzký kabel, konektor do L & 1 na port \\
+M.2 NVMe & sériový & 4 GB/s u PCIe 3.0 x4 & kartička ve slotu, bez kabelů & 1 ve slotu \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Rychlosti a počty: \zdroj{P09}{43, 52, 53, 57, 60, 64}, \zdroj{P05}{41}. mSATA a eSATA jsou jen jiné podoby SATA.}
+
+\otazka{Jak se připojovala disketová mechanika?}{\pojem{Plochým kabelem s 34 žilami} \zdroj{P22}{3}, napájení šlo zvlášť. Konektor je podobný IDE, ale kratší.
+
+Část vodičů na kabelu je \pojem{překřížená} \zdroj{P22}{4}. Podle polohy vůči překřížení počítač pozná, která mechanika je A a která B, takže se na nich nemusí nic přepínat. Konektor za překřížením patří mechanice A.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.50\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/floppy-konektor}\caption{mechanika, napájení a datový kabel \zdroj{P22}{3}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/floppy-kabel}\caption{překřížení na kabelu \zdroj{P22}{4}}
+  \end{subfigure}
+  \caption{Disketová mechanika. (b) Místo označené \emph{Twist} odděluje konektory mechaniky A a B.}
+\end{figure}
+
+\otazka{Co znamenají zkratky IDE, ATA, EIDE, ATAPI a PATA?}{Je to \pojem{jedna rodina rozhraní}, názvy jen přibývaly \zdroj{P09}{41--42, 47}:
+\begin{itemize}
+  \item \pojem{ATA} (AT Attachment): vlastní název rozhraní, připojení disku k počítači PC AT;
+  \item \pojem{IDE} (Integrated Drive Electronics): marketingový název první verze;
+  \item \pojem{EIDE}: jeden z názvů druhé verze, měla dva řadiče, a proto až čtyři disky;
+  \item \pojem{ATAPI} (ATA Packet Interface): rozšíření pro optické mechaniky;
+  \item \pojem{PATA} (Parallel ATA): zpětné přejmenování po příchodu SATA, aby se daly odlišit.
+\end{itemize}}
+
+\otazka{V čem bylo IDE nové?}{\pojem{Řídicí jednotka se přestěhovala přímo na disk}, a tím se výrazně zlepšily přenosové parametry \zdroj{P09}{41}.
+
+U staršího rozhraní ST506 vedl z disku na samostatnou kartu s řadičem analogový signál a rušení ho kazilo \zdroj{P09}{37}. U IDE jde po kabelu už hotová digitální informace. Právě to říká název Integrated Drive Electronics: elektronika zabudovaná v disku.}
+
+\otazka{Jak vypadá připojení PATA?}{Široký plochý kabel a konektor se \pojem{40 piny} na desce i na disku \zdroj{P22}{6}. Je široký proto, že přenáší 16 bitů současně \zdroj{W31}{}. Na kabelu je jeden nebo dva konektory pro disky a napájení jde zvlášť konektorem \pojem{Molex} \zdroj{P09}{43}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.42\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/ide-konektor}\caption{konektor na desce}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/ide-kabel-40}\caption{40 žil}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/ide-kabel-80}\caption{80 žil}
+  \end{subfigure}
+  \caption{(E)IDE. (a) Dvě řady po 20 pinech, výřez uprostřed brání otočení. (b, c) Kabel s 80 žilami má jemnější vodiče, ale konektor má pořád 40 kontaktů. \textcolor{citace}{\zdroj{P22}{6}}}
+\end{figure}
+
+\otazka{Proč má kabel 80 žil, když konektor má jen 40 pinů?}{Přidaných 40 žil je \pojem{uzemněných} a leží mezi signálovými vodiči. Stíní je navzájem, a tím omezují přeslechy, tedy pronikání signálu do sousedního vodiče \zdroj{W31}{}.
+
+Čím rychlejší přenos, tím víc přeslechy vadí. Kabel se proto objevil až s rychlejšími verzemi, od ATA/33 \zdroj{P22}{6}\zdroj{P09}{49}.}
+
+\otazka{Co znamená master a slave?}{Je to \pojem{rozlišení dvou disků na jednom kabelu} PATA. Oba jsou připojené na stejné vodiče, takže musí být jasné, komu příkaz patří.
+
+\pojem{Master} je první zařízení, \pojem{slave} druhé. Nastavuje se propojkou (jumperem) na disku, nebo se zvolí \pojem{cable select} a roli určí poloha na kabelu \zdroj{W31}{}. Když jsou oba disky nastavené stejně, počítač jeden nebo oba nenajde. Master druhý disk nijak neřídí, názvy jen rozlišují pořadí \dopl.}
+
+\otazka{Jaký je rozdíl mezi režimy PIO a DMA?}{\pojem{U PIO přenáší data procesor, u DMA jdou do paměti bez něj.}
+\begin{itemize}
+  \item \pojem{PIO} (Programmed Input Output): procesor je plně zaměstnaný přenosem a nemůže dělat nic jiného \zdroj{P09}{44}.
+  \item \pojem{DMA} (Direct Memory Access): zařízení má přímý přístup do operační paměti, procesor je zatížený podstatně méně \zdroj{P09}{45}.
+\end{itemize}
+Přirovnání: u PIO nosí ředitel krabice sám, u DMA jen řekne, kam mají přijít.}
+
+\otazka{Co postupně přinesly další verze ATA?}{\pojem{Víc disků, podporu optických mechanik a hlavně rychlost} \zdroj{P09}{46--52}:
+\begin{itemize}
+  \item \pojem{ATA-2 (EIDE)}: dva řadiče, takže čtyři disky místo dvou;
+  \item \pojem{ATA-3}: S.M.A.R.T., disk sám sleduje svůj stav;
+  \item \pojem{ATA/33 a ATA/66}: optické mechaniky, později i vypalovačky, a kabel s 80 žilami;
+  \item \pojem{ATA/100 a ATA/133}: poslední verze před příchodem SATA.
+\end{itemize}
+Číslo za lomítkem je rychlost v MB/s. Víc už paralelní přenos nedovolil, proto přišla SATA.}
+
+\otazka{Co je SCSI a k čemu sloužilo?}{\pojem{Small Computer System Interface}, paralelní rozhraní pro interní i externí zařízení. Na rozdíl od IDE není jen pro disky, připojí se k němu i CD-ROM, páskové jednotky nebo scannery \zdroj{P09}{53, 56}.
+
+V běžných počítačích se \pojem{nerozšířilo kvůli vyšší ceně} oproti IDE \zdroj{P09}{56}. V serveru se vyplatilo: víc zařízení na jednom řadiči, větší rychlost a páskové jednotky pro zálohy.}
+
+\otazka{Kolik zařízení SCSI připojí a k čemu je SCSI ID a terminátor?}{\pojem{Až 8, z toho jedno je samo rozhraní SCSI}, tedy řadič \zdroj{P09}{53}. Všechna sdílejí jednu sběrnici, proto má každé vlastní číslo \pojem{SCSI ID}. Na snímku má řadič číslo 7 a zbývá 0 až 6 \zdroj{P09}{54}.
+
+\pojem{Terminátor} je zakončovací odpor. Musí být na obou koncích sběrnice, jinak se signál od konce vodiče odrazí zpět a poruší data \zdroj{W32}{}.}
+
+\obr[0.42\textwidth]{02/scsi-zapojeni}{Zapojení SCSI: řadič má ID 7, interní i externí zařízení visí na jedné sběrnici a každý konec uzavírá terminátor.}{\zdroj{P09}{54}}
+
+\otazka{Jak poznáš konektory SCSI?}{Podle počtu pinů: \pojem{50, 68 nebo 80} \zdroj{P22}{7}. Padesát pinů patří k 8bitové sběrnici, 68 a 80 k rychlejší 16bitové \zdroj{P09}{57}.
+
+Konektor s 80 piny vede v jednom kuse data i napájení, proto se hodí do serverů, kde se disky vyměňují za chodu \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.29\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/scsi-disk-50}\caption{50 pinů}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.29\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/scsi-disk-68}\caption{68 pinů}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/scsi-konektory}\caption{schéma všech tří}
+  \end{subfigure}
+  \caption{Disky SCSI. (a) Podobá se IDE, ale má 50 pinů. (b) Menší a hustší konektor s okrajem do D. (c) Konektor s 80 piny nemá vedle sebe napájení, protože ho obsahuje. \textcolor{citace}{\zdroj{P22}{7}}}
+\end{figure}
+
+\otazka{Co je SAS?}{\pojem{Serial Attached SCSI}, sériový nástupce, který nahrazuje paralelní SCSI \zdroj{P22}{8}. Příkazy SCSI zůstaly, změnil se způsob přenosu. Používá se v serverech a diskových polích.
+
+Každý disk má \pojem{vlastní spoj} místo společné sběrnice \zdroj{W33}{}. Proto odpadají terminátory i nastavování ID a disky se nedělí o rychlost.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/sas-kabel}\caption{rozvětvený kabel}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/sas-konektor}\caption{konektor k řadiči}
+  \end{subfigure}
+  \caption{Kabel SAS: jeden široký konektor se dělí na čtyři malé, takže jeden port řadiče obslouží čtyři disky. \textcolor{citace}{\zdroj{P22}{8}}}
+\end{figure}
+
+\otazka{Jde zapojit disk SATA k řadiči SAS a naopak?}{\pojem{SATA k SAS ano, SAS k SATA ne.} SAS je zpětně kompatibilní se SATA 2.0 \zdroj{P22}{8}.
+
+Proč jen jedním směrem:
+\begin{itemize}
+  \item Řadič SAS umí příkazy SCSI i ATA. Řadič SATA zná jen příkazy ATA, a disku SAS by tedy nerozuměl.
+  \item Brání tomu i tvar: disk SAS nemá v konektoru mezeru, kterou má disk SATA, takže běžný kabel SATA na něj nejde nasadit \dopl.
+\end{itemize}
+V serveru se toho využívá: na jednom řadiči jsou rychlé disky SAS pro databáze a levné velké SATA pro zálohy \dopl.}
+
+\otazka{Co je SATA a co nahradila?}{\pojem{Serial ATA}, sériové rozhraní pro pevné a optické disky, které nahradilo PATA ve všech prodávaných počítačích \zdroj{P09}{60}. Sada příkazů zůstala stejná jako u ATA, jen se posílá sériově \zdroj{L24}{76}.
+
+Na jeden port patří \pojem{jen jedno zařízení} \zdroj{P09}{60}, takže odpadá master a slave a disky se nedělí o rychlost.}
+
+\otazka{Jak vypadá připojení disku SATA?}{Má \pojem{dva oddělené konektory}, oba ve tvaru L, aby nešly otočit \zdroj{P22}{9}:
+\begin{itemize}
+  \item \pojem{datový}, užší: jeden pár vodičů pro vysílání, druhý pro příjem, mezi nimi zem \zdroj{W30}{};
+  \item \pojem{napájecí}, širší, vede ze zdroje.
+\end{itemize}
+Chyták: datový kabel napájení nevede. Disk bez druhého kabelu ze zdroje se vůbec neroztočí.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.22\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/sata-a}\caption{data, porty na desce}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/sata-b}\caption{napájecí konektor}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.38\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/sata-c}\caption{konektory na disku}
+  \end{subfigure}
+  \caption{SATA. (c) Vlevo kratší datová část, vpravo delší napájecí, mezi nimi mezera; u disku SAS tato mezera chybí. \textcolor{citace}{\zdroj{P22}{9}}}
+\end{figure}
+
+\otazka{Jaké jsou verze SATA a jejich rychlosti?}{Tři a každá je \pojem{dvakrát rychlejší} než předchozí \zdroj{P09}{63--64}.
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{verze} & \textbf{označení} & \textbf{skutečně asi} & \textbf{k čemu stačí} \\
+\midrule
+SATA 1.0 & 1,5 Gb/s & 150 MB/s & téměř stejné jako ATA/133 \\
+SATA 2.0 & 3 Gb/s & 300 MB/s & pevné disky \\
+SATA 3.0 & 6 Gb/s & 600 MB/s & SSD \\
+\bottomrule
+\end{tabular}
+\end{center}
+Verze jsou zpětně kompatibilní, spojení běží rychlostí pomalejší strany. Proč ze 6 Gb/s vyjde 600, a ne 750 MB/s, je spočítané dál \viz{sec:02-postupy}.}
+
+\otazka{Čím je SATA lepší než PATA?}{Skoro vším, hlavně \pojem{rychlostí a jednoduchostí zapojení}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{PATA} & \textbf{SATA} \\
+\midrule
+přenos & paralelní & sériový \\
+kabel & široký, 40 nebo 80 žil & úzký, nebrání proudění vzduchu ve skříni \\
+zařízení na kabelu & až 2, master a slave & 1, nic se nenastavuje \\
+nejvyšší rychlost & 133 MB/s & 600 MB/s \\
+připojení za chodu & ne & ano \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdroj{P09}{43, 52, 60, 64}, \zdroj{W30}{}, \zdroj{W31}{}.}
+
+\otazka{Co je eSATA a jaký je rozdíl proti eSATAp?}{\pojem{Vnější podoba SATA pro externí disky.} Její nevýhodou je, že konektor nemá vodiče s napájením, takže disk potřebuje vlastní adaptér do zásuvky. To řeší \pojem{eSATAp}, eSATA s integrovaným napájením \zdroj{P08}{10}.
+
+Konektor eSATA má jiný tvar než vnitřní SATA a stíněný kabel, protože venku na něj působí víc rušení \zdroj{W30}{}. Dnes ji nahradilo USB 3.0 a novější: je podobně rychlé a disk rovnou napájí \dopl.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/esata-x1}\caption{kabel eSATA}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.28\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/esata-x3}\caption{port eSATA}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.34\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/esata-x2}\caption{port eSATAp}
+  \end{subfigure}
+  \caption{(a) Vlevo konektor eSATA s kovovým stíněním, vpravo běžný SATA. (c) Do kombinovaného portu jde zasunout i USB. \textcolor{citace}{\zdroj{P22}{11}}}
+\end{figure}
+
+\otazka{Co je mSATA a s čím si ho nesmíš splést?}{„Miniaturizovaná verze běžného SATA“ \zdroj{P22}{10} pro SSD v noteboocích a malých zařízeních \zdroj{P09}{73}. Rychlost má stejnou jako SATA, jen jiný konektor.
+
+Chyták: slot vypadá \pojem{stejně jako PCI Express Mini Card}, ale elektrické zapojení je jiné, takže spolu nejsou kompatibilní \zdroj{P09}{73}. To, že karta do slotu zapadne, tedy neznamená, že bude fungovat. Dnes mSATA nahradilo M.2 \zdroj{P09}{75}.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.30\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/msata-disk}\caption{SSD mSATA}
+  \end{subfigure}\qquad
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/msata-vs-sata}\caption{na 2,5palcovém disku}
+  \end{subfigure}
+  \caption{(a) Kartička se dvěma otvory pro šroubky. (b) Srovnání velikosti s běžným diskem do notebooku. \textcolor{citace}{\zdroj{P22}{10}}}
+\end{figure}
+
+\otazka{Co je M.2 a co znamená 2280?}{\pojem{Slot a tvar karty}, dříve nazývaný Next Generation Form Factor (NGFF) \zdroj{P22}{12}. Nahrazuje mSATA a kromě disků se do něj dávají i jiné moduly \zdroj{P09}{75}, například Wi-Fi.
+
+Číslo udává \pojem{rozměr v milimetrech}: 2280 je šířka 22 a délka 80 \zdroj{P09}{75}. Deska musí mít v téhle vzdálenosti šroubek, proto na délce záleží.
+
+Karta se zasune šikmo, sklopí a na konci přichytí šroubkem. Žádné kabely, data i napájení jdou přes slot.}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.46\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/m2-nvme}\caption{SSD M.2 2280 \zdroj{P22}{12}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/m2-d}\caption{ve slotu na desce \zdroj{P22}{13}}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.24\textwidth}\centering
+    \includegraphics[width=\linewidth]{02/m2-a}\caption{adaptér do PCIe \zdroj{P22}{13}}
+  \end{subfigure}
+  \caption{(a) Kontakty s výřezem vlevo, vpravo půlkruh pro šroubek. (c) Když deska slot M.2 nemá, SSD NVMe se připojí přes kartu do slotu PCI Express.}
+\end{figure}
+
+\otazka{Je každý disk M.2 zároveň NVMe?}{\pojem{Ne.} M.2 říká jen, jaký má karta tvar. Data mohou jít dvěma cestami:
+\begin{itemize}
+  \item \pojem{M.2 SATA}: stejně rychlý jako obyčejné SSD na kabelu, asi 600 MB/s. Existují disky M.2, které umí pouze SATA \zdroj{P09}{75}.
+  \item \pojem{M.2 NVMe}: jde přes PCI Express. Se čtyřmi linkami PCIe 3.0 má kolem 4 GB/s \zdroj{P05}{41}.
+\end{itemize}
+V obchodě proto nestačí hledat „M.2“, důležitý je údaj SATA, nebo NVMe.}
+
+\otazka{Co je NVMe a proč je rychlejší než SATA?}{\pojem{Non-Volatile Memory Express}, „rozhraní pro komunikaci mezi flash pamětí a řadičem“, které provádí množství operací současně \zdroj{P09}{76}.
+\begin{itemize}
+  \item \pojem{Rychlejší cesta}: PCI Express místo SATA.
+  \item \pojem{Víc operací najednou}: řadič SATA má jednu frontu příkazů, NVMe jich má mnoho \zdroj{W48}{}.
+\end{itemize}
+SATA vznikla pro pevný disk s jednou sadou hlaviček, která stejně nemůže být na dvou místech. SSD má mnoho čipů a umí číst z několika zároveň, takže souběžné operace využije.}
+
+\otazka{Co jsou klíče B a M?}{\pojem{Výřezy v kontaktech}, které brání zasunout kartu do slotu, kam nepatří \zdroj{W34}{}.
+\begin{itemize}
+  \item \pojem{B} (starší socket 2): SATA nebo dvě linky PCI Express \zdroj{P22}{12}.
+  \item \pojem{M} (novější socket 3): čtyři linky PCI Express a víc, tedy rychlé NVMe \zdroj{P22}{12}.
+  \item \pojem{B\&M}: karta má oba výřezy a jde do obou slotů. Uvnitř může být SATA i NVMe \zdroj{P22}{14}.
+\end{itemize}
+Pomůcka: \emph{M} jako maximum linek.}
+
+\obr[0.46\textwidth]{02/m2-klice}{Klíče M.2: disk s klíčem M má výřez vlevo, s klíčem B vpravo. Prostřední dva disky mají oba výřezy, a přesto je jeden NVMe a druhý SATA, takže z výřezů se to nepozná.}{\zdroj{P22}{14}}
+
+\otazka{Disk M.2 do slotu zapadne, ale počítač ho nenajde. Čím to může být?}{\pojem{Klíč hlídá tvar, ne rozhraní.} Když je disk SATA a slot má vyvedené jen linky PCI Express, karta sedí na místě, ale nemá s kým komunikovat. Opačně je to stejné.
+
+Rozhoduje, co slot podporuje podle \pojem{manuálu desky}: jen NVMe, jen SATA, nebo obojí \dopl.}

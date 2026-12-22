@@ -1,0 +1,41 @@
+% Podotázka b: Směrovací a směrované protokoly, účel, základní představitelé
+\section{Směrované a směrovací protokoly}\label{sec:24-protokoly}
+
+\otazka{Co je směrovaný protokol?}{\pojem{Protokol, který nese data} mezi sítěmi, anglicky routed protocol \zdrojo{W19}{ot.~24, s.~3}. Účel: dopravit data uživatele z jednoho zařízení na druhé, i když jsou v různých sítích.
+
+Aby šel směrovat, musí být z jeho adresy poznat \pojem{číslo sítě} a číslo zařízení v ní. Směrovač se rozhoduje jen podle sítě. IP to splňuje: má NetID a HostID a hranici mezi nimi určuje maska \zdroj{P25}{82}.
+
+Zástupcem je dnes \pojem{IP} ve verzích 4 a 6. Dřív se používal i IPX, ve školním testu se jako správná odpověď uvádí IP a IPX \zdrojo{W19}{testy POS, s.~11}. Nahradilo ho IP, protože na něm stojí internet \dopl.}
+
+\otazka{Co je směrovací protokol?}{\pojem{Domluva směrovačů mezi sebou}, anglicky routing protocol. Vyměňují si jím informace o sítích a udržují podle nich směrovací tabulky \zdrojo{W19}{ot.~24, s.~3}. Uživatelská data nenese.
+
+Účel: tabulky nemusí vyplňovat a opravovat člověk. Protokol
+\begin{itemize}
+  \item rozšíří mezi směrovače, kde která síť leží;
+  \item z více cest vybere nejlepší podle své metriky;
+  \item při výpadku linky najde náhradní cestu.
+\end{itemize}}
+
+\otazka{Jak se směrovaný a směrovací protokol nepletou?}{\pojem{Směrovaný je vezen, směrovací ukazuje cestu.} Směrovaný protokol je auto s nákladem, směrovací je domluva silničářů, podle které se staví ukazatele.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & \textbf{směrovaný (routed)} & \textbf{směrovací (routing)} \\
+\midrule
+co nese & data uživatelů & informace o sítích a cestách \\
+kdo ho používá & všechna zařízení v síti & jen směrovače \\
+co dělá s tabulkou & jede podle ní & plní ji \\
+zástupci & IP, dřív IPX & RIP, OSPF, EIGRP, BGP \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Doplňují se: bez cest v tabulkách by IP nevědělo kudy, bez IP by nebylo co směrovat. V malé síti ale směrovací protokol být nemusí, cesty zapíše správce \zdrojo{W19}{ot.~24, s.~3}.}
+
+\otazka{Jaké směrovací protokoly znáš a kde se používají?}{\begin{itemize}
+  \item \pojem{RIP}: nejjednodušší, do malých sítí;
+  \item \pojem{OSPF}: do větších firemních sítí, i se směrovači různých výrobců;
+  \item \pojem{EIGRP}: do firemních sítí postavených na zařízeních Cisco;
+  \item \pojem{BGP}: mezi poskytovateli internetu.
+\end{itemize}
+První tři pracují uvnitř jedné sítě pod společnou správou, BGP takové sítě spojuje \zdrojo{W19}{ot.~24, s.~3--8}. Každý hledá cestu jinak \viz{sec:24-rozdeleni}.}

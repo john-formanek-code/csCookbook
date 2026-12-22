@@ -1,0 +1,169 @@
+% Otázka 10, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Zapnutí, vypnutí a restart}\label{sec:10-dopl1}
+
+\otazka{Procesor po zapnutí nic neví. Jak pozná, kde má začít?}{Má to \pojem{dané výrobou}: po zapnutí začne číst instrukce vždy ze stejné adresy \zdroj{W726}{}. Deska na ni připojí čip s firmwarem, a proto se jako první spustí BIOS nebo UEFI. Nikdo to procesoru nemusí říkat.
+
+Operační paměť v tu chvíli použít nejde. Je prázdná a firmware ji musí nejdřív nastavit. První program proto musí ležet v paměti, která si obsah drží i bez napájení \dopl.}
+
+\otazka{Čím se liší spánek, hibernace a vypnutí?}{Tím, \pojem{kde zůstane rozdělaná práce} \zdroj{W727}{}:
+\begin{itemize}
+  \item \pojem{Spánek}: v operační paměti, která jako jedna z mála součástí zůstává pod napětím. Počítač se probudí hned, ale když dojde baterie, o práci přijdeš.
+  \item \pojem{Hibernace}: v souboru na disku. Paměť se do něj uloží a počítač se vypne, takže vydrží libovolně dlouho i bez proudu.
+  \item \pojem{Vypnutí}: nikde. Programy i systém se ukončí a příště se všechno načítá od začátku.
+\end{itemize}
+Liší se i to, co se děje při zapnutí. Po spánku se systém nezavádí vůbec. Po hibernaci firmware i zavaděč proběhnou, ale místo nového startu se jen obnoví uložená paměť \dopl.}
+
+\otazka{Vypnul jsi a zapnul počítač a závada zůstala. Proč může pomoct restart?}{Kvůli \pojem{Rychlému spuštění}. Při vypnutí Windows sice zavřou programy, ale jádro i s načtenými ovladači uloží na disk a při zapnutí ho jen obnoví \zdroj{W728}{}. Zaseknutý ovladač se tak vrátí ve stejném stavu, v jakém byl.
+
+\pojem{Restart} uloženou kopii nepoužije a načte jádro i ovladače znovu. Proto ho zkus jako první, když přestane fungovat třeba zvuk nebo síť. Ze stejného důvodu může Správce úloh ukazovat, že počítač běží už deset dní, i když ho každý večer vypínáš \dopl.}
+
+\section{Cesta od firmwaru k jádru}\label{sec:10-dopl2}
+
+\otazka{Je pravda, že z disku GPT jde startovat jen přes UEFI?}{\pojem{Není, platí to jen pro Windows} \zdroj{W2}{}. Linux s GRUBem naběhne z GPT i na počítači s BIOSem, jen potřebuje jeden malý oddíl navíc \zdroj{W252}{}.
+
+Důvod je v místě na disku. Do MBR se vejde jen začátek GRUBu, který načte zbytek. Na disku s MBR leží tento zbytek v nevyužité mezeře před prvním oddílem. Na disku GPT ale podobná mezera zaručená není, protože za MBR následuje tabulka oddílů. GRUB proto dostane vyhrazený oddíl \pojem{BIOS boot}, bez souborového systému \zdroj{W252}{}.}
+
+\otazka{Disk přenesený do jiného počítače nenaběhne, i když je v pořádku. Proč?}{Protože UEFI hledá zavaděč \pojem{podle záznamů uložených na desce}, ne na disku. Záznam zůstal v původním počítači a nová deska o zavaděči nic neví.
+
+Pomáhá náhradní cesta: když záznam chybí, firmware zkusí v oddílu ESP soubor s pevně daným jménem, \texttt{BOOTX64.EFI} \zdroj{W226}{}. Stejně startuje i instalační flash disk, který žádný záznam mít nemůže. Když na disku chybí i tento soubor, vyřeší to oprava zavaděče. U BIOSu a MBR tenhle problém nenastane, protože tam je začátek zavaděče přímo na disku \dopl.}
+
+\otazka{Windows začnou startovat a skončí chybou INACCESSIBLE\_BOOT\_DEVICE. Proč, když zavaděč disk přečetl?}{Protože zavaděč a jádro \pojem{čtou disk každý jinak}. Zavaděč využívá firmware. Jádro už potřebuje vlastní ovladač řadiče, a když ten správný nemá, k disku se nedostane \dopl.
+
+Typicky se to stane \zdroj{W729}{}:
+\begin{itemize}
+  \item po změně režimu řadiče v Setupu, například z RAID na AHCI (viz otázka 2);
+  \item po přenesení disku do počítače s jiným řadičem;
+  \item když je poškozený ovladač nebo soubory na disku.
+\end{itemize}
+Zeptej se proto nejdřív, \pojem{co se naposledy změnilo}, a vrať to zpátky. Přeinstalovat Windows většinou není potřeba \dopl.}
+
+\otazka{Proč v nabídce GRUBu zůstává i starší jádro?}{Jako \pojem{záchrana}. Aktualizace přidá nové jádro vedle starého a distribuce jich několik schválně nechává \zdroj{W730}{}. Když s novým jádrem počítač nenaběhne, třeba kvůli ovladači grafické karty, vybereš v nabídce to předchozí a pracuješ dál.
+
+Funguje to, protože jádro je jen soubor, který zavaděč nahraje do paměti. Programy, nastavení i data zůstávají stejné, ať vybereš kterékoli. Staré jádro proto nemaž dřív, než si ověříš, že nové funguje \dopl.}
+
+\otazka{Počítač startuje dlouho. Jak zjistíš, co ho zdržuje?}{Všimni si, \pojem{ve které fázi} čeká:
+\begin{itemize}
+  \item \pojem{Logo výrobce}: zdržuje firmware. Odpoj zařízení USB a dej systémový disk na první místo v boot sekvenci \dopl.
+  \item \pojem{Logo systému}: načítají se ovladače a spouštějí služby. V Linuxu je příkaz \texttt{systemd-analyze blame} seřadí podle toho, jak dlouho jim start trval \zdroj{W731}{}.
+  \item \pojem{Až po přihlášení}: spouštějí se programy uživatele. Ve Windows je ukáže Správce úloh i s tím, jak moc start zdržují \zdroj{W732}{}.
+\end{itemize}
+Když jsou pomalé všechny fáze po logu výrobce, bývá na vině pevný disk. Výměna za SSD pak pomůže víc než vypínání služeb \dopl.}
+
+\section{Příprava disku a hromadná instalace}\label{sec:10-dopl3}
+
+\otazka{Setup disk vidí, ale instalátor ne. Proč?}{Protože instalátor je samostatný malý systém, který potřebuje \pojem{vlastní ovladač řadiče}. Pro některé řadiče ho nemá, zatímco firmware má svůj. Postup \dopl:
+\begin{enumerate}
+  \item Ověř, že disk opravdu vidí Setup. Když ne, je na vině kabel, slot nebo disk.
+  \item Zjisti v Setupu režim řadiče. S režimem RST, který disky řídí jako RAID, si neporadí ani instalátor Ubuntu a chce ho vypnout \zdroj{W249}{}.
+  \item V instalátoru Windows zvol \emph{Load driver} a vyber ovladač z flash disku.
+\end{enumerate}
+Když už na počítači nějaké Windows jsou, režim řadiče jen tak nepřepínej. Jejich jádro by pak nemuselo najít disk, ze kterého startuje.}
+
+\otazka{Windows chtějí inicializovat disk, na kterém máš data. Potvrdíš to?}{\pojem{Ne, o data bys přišel.} Inicializace zapíše na disk novou prázdnou tabulku oddílů \zdroj{W733}{}. Patří jen na disk, který ještě žádnou nemá.
+
+Když o ni žádá disk, který dřív fungoval, Windows jeho tabulku nepřečetly. Zkus jiný kabel a jiný počítač, potom zachraň data a teprve nakonec disk inicializuj. Podobná past čeká u dual bootu: oddíl s Linuxem Windows nepřečtou a můžou nabídnout, že ho naformátují. To také odmítni \dopl.}
+
+\otazka{Správa disků označuje C: jako spouštěcí oddíl, ne jako systémový. Není to naopak?}{\pojem{Není, Windows ta slova opravdu používají takhle} \zdroj{W734}{}. Je to vidět i na snímku ze školy: oddíl System Reserved má v popisu Systém, disk C: má Spouštěcí oddíl \zdroj{P10}{53}.
+\begin{itemize}
+  \item \pojem{Systémový} oddíl obsahuje zavaděč, tedy to, z čeho začíná celý počítač.
+  \item \pojem{Spouštěcí} oddíl obsahuje složku Windows, tedy systém, který se potom spustí.
+\end{itemize}
+Proto malý oddíl nemaž, i když vypadá zbytečně: Windows zůstanou celé, ale nic je nespustí. Oddělený je mimo jiné kvůli BitLockeru. Když je C: zašifrované, zavaděč musí ležet jinde, aby šel přečíst \zdroj{W734}{}.}
+
+\otazka{Jak nainstalovat systém na třicet počítačů a neobcházet je s flash diskem?}{\pojem{Po síti.} Zavaděč nemusí být na disku, počítač si ho umí stáhnout ze serveru. Říká se tomu start \pojem{PXE} \zdroj{W735}{}:
+\begin{enumerate}
+  \item V boot sekvenci se vybere síťová karta.
+  \item Počítač se přes DHCP dozví svou adresu, server a jméno souboru se zavaděčem.
+  \item Stáhne si zavaděč a potom malý instalační systém. Obojí běží jen v paměti.
+  \item Ten na disk nainstaluje skutečný systém ze serveru, nebo zkopíruje hotový obraz.
+\end{enumerate}
+Řetěz je tedy stejný jako při startu z disku, jen první článek přišel po síti. Po instalaci se boot sekvence vrátí na disk, jinak by se instalace spustila znovu \dopl.}
+
+\section{Dva systémy vedle sebe}\label{sec:10-dopl4}
+
+\otazka{UEFI důvěřuje klíčům Microsoftu. Jak se zapnutým Secure Boot naběhne Linux?}{Díky malému zavaděči \pojem{shim, který Microsoft podepsal}. Firmware ověří jen ten. Shim v sobě nese klíč distribuce a ověří jím GRUB i jádro \zdroj{W736}{}. Distribuce si proto nové verze podepisuje sama a Microsoft nemusí žádat pokaždé znovu.
+
+Podepsané musí být i \pojem{moduly jádra}, tedy ovladače. Ovladač, který se sestavil až v tvém počítači, například pro grafickou kartu, podpis distribuce nemá a jádro ho odmítne. Řeší se to vlastním klíčem (MOK), kterým se ovladač podepíše. Při dalším startu musíš klíč potvrdit na obrazovce, aby si ho tam nemohl přidat škodlivý program \zdroj{W736}{}.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily,>=Stealth,text height=1.6ex,text depth=0.5ex]
+  \foreach \i/\n/\s in {0/firmware/10,1/shim/26,2/GRUB/26,3/jádro/26,4/ovladače/26}
+    \node[draw=akcent,fill=akcent!\s,minimum width=1.7cm,minimum height=0.7cm] (n\i) at (3*\i,0) {\n};
+  \draw[->] (n0) -- (n1); \draw[->] (n1) -- (n2); \draw[->] (n2) -- (n3); \draw[->] (n3) -- (n4);
+  \draw[citace] (0,-0.55) -- (2.8,-0.55); \node at (1.4,-0.85) {klíč Microsoftu};
+  \draw[citace] (3.2,-0.55) -- (12,-0.55); \node at (7.6,-0.85) {klíč distribuce, u vlastních ovladačů klíč MOK};
+\end{tikzpicture}
+\caption{Každý článek smí spustit jen další článek s platným podpisem. Dole je klíč, kterým se podpis ověří. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Stačí kvůli Linuxu Secure Boot prostě vypnout?}{\pojem{Funguje to, ale něco to stojí.} Linux potom naběhne každý a Windows obvykle také. Počítej ale s tímhle:
+\begin{itemize}
+  \item Zmizí \pojem{ochrana}. Počítač spustí jakýkoli zavaděč, tedy i podvržený.
+  \item Windows na disku zašifrovaném BitLockerem si vyžádají \pojem{obnovovací klíč}, protože počítač startuje jinak než předtím. Po zapnutí Secure Boot zase naběhnou normálně \zdroj{W232}{}. Proč to tak je a jak se na to připravit, vysvětluje otázka 16.
+  \item Když ho později zapneš, Linux nainstalovaný bez podpory Secure Boot \pojem{přestane startovat} \zdroj{W232}{}.
+\end{itemize}
+Lepší je vybrat distribuci, která má zavaděč podepsaný, a Secure Boot nechat zapnutý. Vypnutí má smysl spíš na počítači, kde jde o zkoušení a ne o citlivá data \dopl.}
+
+\otazka{Po přepnutí z Linuxu do Windows ukazují hodiny o hodinu méně. Který systém se mýlí?}{\pojem{Žádný, jen každý čte hodiny na desce jinak.} Windows v nich čekají místní čas, Linux světový čas UTC \zdroj{W244}{}. Linux na desku uloží třeba 14:00 UTC, protože v Česku je v zimě 15:00. Windows to vezmou jako místní čas a ukážou 14:00. V létě je rozdíl dvě hodiny \dopl.
+
+Opraví se to tak, že oba systémy používají totéž. Doporučuje se nastavit \pojem{UTC i ve Windows}, protože se nemění s letním časem. S místním časem na desce by ho při změně mohly posunout oba systémy, každý zvlášť \zdroj{W244}{}.}
+
+\otazka{Je lepší dát druhý systém na druhý disk?}{\pojem{Bývá to bezpečnější.} Každý disk může mít vlastní zavaděč, takže si ho systémy navzájem nepřepíšou. Když se jeden disk porouchá nebo ho vyndáš, druhý systém naběhne dál. Mezi nimi se vybírá v nabídce firmwaru.
+
+Má to jednu podmínku: při instalaci druhého systému \pojem{ten první disk odpoj}. Instalátor totiž může zavaděč uložit na disk, kde už nějaký ESP je, a oba systémy by na něm zase závisely. Nevýhodou je cena a místo, do řady notebooků se druhý disk nevejde \dopl.}
+
+\otazka{Proč nové verze GRUBu samy nenabídnou Windows?}{\pojem{Z bezpečnostních důvodů.} Ostatní systémy hledá program \texttt{os-prober}, který prochází cizí oddíly a podle nalezeného obsahu přidává položky do nabídky. Podvržený obsah by tak mohl ovlivnit, co se spustí. Proto je hledání ve výchozím stavu vypnuté \zdroj{W231}{}.
+
+Když Windows v nabídce chybí, zapni ho \zdroj{W252}{}:
+\begin{enumerate}
+  \item Ověř, že je balíček \texttt{os-prober} nainstalovaný.
+  \item Do souboru \texttt{/etc/default/grub} přidej řádek \texttt{GRUB\_DISABLE\_OS\_PROBER=false}.
+  \item Spusť \texttt{sudo update-grub}. Nalezené Windows vypíše hned na obrazovku \dopl.
+\end{enumerate}}
+
+\otazka{Co se stane, když smažu oddíl s Linuxem?}{Data Windows zůstanou, ale \pojem{počítač nemusí naběhnout}. První část GRUBu totiž zůstala v MBR nebo v ESP a hledá zbytek, který byl na smazaném oddílu \zdroj{W232}{}.
+
+Správné pořadí je \pojem{nejdřív obnovit zavaděč Windows}, teprve potom smazat oddíl s Linuxem a rozšířit C: \dopl.}
+
+\section{Když systém nenaběhne}\label{sec:10-dopl5}
+
+\otazka{Rada z internetu zní: spusť bootrec /fixmbr. Proč na počítači s UEFI nepomůže?}{Protože opraví kód v MBR, který \pojem{UEFI vůbec nepoužívá}. UEFI spouští soubor z oddílu ESP. Obnoví ho příkaz \texttt{bcdboot}: vezme zavaděč ze složky Windows, zkopíruje ho do ESP a přidá záznam do firmwaru \zdroj{W226}{}.
+
+Před zadáním příkazu zjisti, \pojem{pod jakým písmenem je teď složka Windows}. Prostředí pro opravu je samostatný malý systém a písmena přiděluje po svém, takže C: v něm může být jiný oddíl než obvykle. Pomůže vypsat si obsah disků příkazem \texttt{dir C:} a \texttt{dir D:} \dopl.}
+
+\otazka{Co se dá vyčíst z tohoto výpisu disku v Linuxu?}{\pojem{Na počítači s UEFI jsou vedle sebe Windows a Linux.} Napovídají to souborové systémy a místa, kam jsou oddíly připojené \dopl:
+\begin{itemize}
+  \item p1 je \pojem{ESP} se zavaděči obou systémů: má FAT32 (\texttt{vfat}) a je v \texttt{/boot/efi}.
+  \item p2, p3 a p4 patří \pojem{Windows}: malý pomocný oddíl bez souborového systému, C: a oddíl pro obnovení.
+  \item p5 je \pojem{Linux}, ze kterého výpis pochází, protože je připojený jako kořen \texttt{/}.
+  \item p6 jsou \pojem{společná data} v NTFS, takže je přečtou oba systémy.
+\end{itemize}
+Takhle si výpis přečti před každou opravou nebo mazáním. V Linuxu písmena C: a D: nejsou a splést si p3 a p5 znamená přijít o systém.}
+\begin{samepage}
+\begin{verbatim}
+NAME          SIZE  FSTYPE  MOUNTPOINT
+nvme0n1       931G
+|-nvme0n1p1   300M  vfat    /boot/efi
+|-nvme0n1p2    16M
+|-nvme0n1p3   280G  ntfs
+|-nvme0n1p4     1G  ntfs
+|-nvme0n1p5    93G  ext4    /
+`-nvme0n1p6   557G  ntfs    /mnt/data
+\end{verbatim}
+\end{samepage}
+
+\otazka{Proč se při opravě GRUBu z live média používá chroot?}{Aby příkazy pracovaly s \pojem{nainstalovaným systémem, a ne s tím na flash disku}. Příkaz \texttt{chroot} řekne: odteď považuj za kořen \texttt{/} tento adresář \zdroj{W737}{}. Bez něj by \texttt{update-grub} četl nastavení live systému a nabídku uložil do něj, takže by po restartu zmizela. Stejně se do nenabíhajícího Linuxu dostaneš i kvůli jiné opravě, třeba když potřebuješ vrátit špatnou aktualizaci.
+
+V příkladu je Linux na sda5 a počítač má BIOS. První příkaz připojí oddíl s Linuxem, druhý k němu přidá adresáře, přes které programy mluví s jádrem a hardwarem. U UEFI se před \texttt{chroot} připojí ještě ESP do \texttt{/mnt/boot/efi} a \texttt{grub-install} se spustí bez názvu disku \zdroj{W231}{}\dopl.}
+\begin{samepage}
+\begin{verbatim}
+sudo mount /dev/sda5 /mnt
+for d in dev proc sys run; do sudo mount --rbind /$d /mnt/$d; done
+sudo chroot /mnt
+grub-install /dev/sda
+update-grub
+exit
+sudo reboot
+\end{verbatim}
+\end{samepage}

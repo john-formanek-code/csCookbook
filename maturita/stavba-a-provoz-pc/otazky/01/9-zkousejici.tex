@@ -1,0 +1,37 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 1
+\section{Doplňující otázky zkoušejícího}\label{sec:01-zkousejici}
+
+Otázky spojují více podotázek. Zkus nejprve odpovědět nahlas a teprve potom čti odpověď.
+
+\otazka{Co je společné přechodu z PCI na PCI Express a zániku severního můstku?}{\pojem{Sdílenou cestu nahradila přímá.}
+\begin{itemize}
+  \item PCI Express dala každému zařízení vlastní dvoubodový spoj \zdroj{P05}{34}.
+  \item Řadič paměti v procesoru \zdroj{P06}{64} dal paměti cestu bez prostředníka.
+\end{itemize}
+Výsledkem je kratší čekání a žádné dělení o propustnost.}
+
+\otazka{Proč PCI Express přešla na sériový přenos, ale paměť RAM zůstala paralelní?}{Protože paměť je \pojem{velmi blízko procesoru}. Vodiče jsou krátké a na kanálu je málo zařízení, takže se 64 bitů ještě dá sladit, aby dorazily současně. Sériový přenos v paketech by naopak přidal zpoždění a na tom u paměti záleží nejvíc \dopl.}
+
+\otazka{Jaké volatilní a nevolatilní paměti najdeš v zapnutém počítači?}{\begin{itemize}
+  \item \pojem{Volatilní}: registry, cache (SRAM), operační paměť (DRAM) a paměť uživatelského nastavení, kterou drží baterie \zdroj{P04}{37}.
+  \item \pojem{Nevolatilní}: flash s BIOSem \zdroj{P04}{30}, SSD a pevný disk.
+\end{itemize}
+Baterie z volatilní paměti nevolatilní neudělá: když se vyjme, údaje zmizí. Právě toho se využívá k vymazání nastavení.}
+
+\otazka{Které součásti musí fungovat, aby vůbec proběhl POST?}{\pojem{Zdroj, základní deska, čip s BIOSem a procesor.} Paměť, grafiku a ostatní zařízení už POST testuje a jejich chybu umí ohlásit. Když tedy není nic slyšet ani vidět, hledá se chyba mezi prvními čtyřmi \dopl.}
+
+\otazka{Jak se liší díly pro kancelářský počítač, herní počítač a server?}{Vychází se z toho, \pojem{co počítač bude dělat} \dopl:
+\begin{itemize}
+  \item \pojem{Kancelářský}: levný a úsporný. Procesor s integrovanou grafikou pro běžné aplikace postačí \zdroj{P08}{4}, stačí i malá deska s integrovanou sítí a zvukem.
+  \item \pojem{Herní}: všechno se odvíjí od grafické karty ve slotu PCIe x16. Potřebuje rychlý procesor s velkou cache, paměť ve dvou kanálech, silný zdroj a dobré chlazení.
+  \item \pojem{Server}: běží nepřetržitě a obsluhuje mnoho uživatelů. Proto procesor s mnoha jádry (Xeon) \zdroj{P06}{40} a paměť ECC \zdroj{P07}{31}. Výkonnou grafiku nepotřebuje, spravuje se po síti.
+\end{itemize}}
+
+\otazka{Řekni celý start počítače a u každého kroku jmenuj součástku.}{\begin{enumerate}
+  \item \pojem{Tlačítko} dá signál desce a ta spustí zdroj.
+  \item \pojem{Procesor} začne číst firmware z čipu flash.
+  \item \pojem{POST} ověří procesor, RAM a grafiku.
+  \item Použije se nastavení ze \pojem{Setupu}, hlavně z čeho se má startovat.
+  \item \pojem{UEFI} najde zavaděč v oddílu ESP na disku a ověří jeho podpis.
+  \item \pojem{Zavaděč} nahraje jádro systému do RAM a procesor začne vykonávat operační systém \zdroj{P04}{27, 31--34}\dopl.
+\end{enumerate}}

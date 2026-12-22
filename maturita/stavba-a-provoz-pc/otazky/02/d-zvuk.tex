@@ -1,0 +1,112 @@
+% Podotázka d: Zvuk (jack 3,5 mm, cinch, S/PDIF)
+\section{Zvuk}\label{sec:02-zvuk}
+
+\otazka{Jaké konektory slouží pro zvuk a jak se liší?}{\pojem{Jack 3,5 mm, cinch a S/PDIF} \zdroj{P22}{2}.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLLL@{}}
+\toprule
+ & \textbf{signál} & \textbf{kolik vede} & \textbf{použití} \\
+\midrule
+jack 3,5 mm & analogový & stereo v jednom konektoru & sluchátka, mikrofon, reproduktory \\
+cinch (RCA) & analogový & jeden kanál na konektor & zesilovač, přehrávač \\
+S/PDIF & digitální & stereo nebo prostorový zvuk & domácí kino, zesilovač \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Samotný převod zvuku z čísel na napětí je v otázce 4.}
+
+\otazka{Co znamenají barvy jacků na počítači?}{Každá barva je \pojem{jeden stereofonní vstup nebo výstup} \zdroj{P22}{20}\zdroj{P08}{7}:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+\textbf{barva} & \textbf{směr} & \textbf{k čemu je} \\
+\midrule
+růžová & vstup & mikrofon \\
+modrá & vstup & line in, vnější zdroj zvuku \\
+zelená & výstup & přední levý a pravý reproduktor, sluchátka \\
+šedá & výstup & boční levý a pravý \\
+černá & výstup & zadní levý a pravý \\
+žlutá (oranžová) & výstup & centrální reproduktor a subwoofer \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Levné desky mají jen první tři. Pomůcka: \emph{zelená} jako na semaforu, zvuk může jít ven.}
+
+\obr[0.16\textwidth]{02/jack-panel}{Šest jacků na desce: vlevo modrý, zelený a růžový, vpravo černý, oranžový a šedý.}{\zdroj{P22}{20}}
+
+\otazka{Jaký je rozdíl mezi vstupem pro mikrofon a line in?}{V \pojem{síle signálu}. Mikrofon dává velmi slabé napětí, proto za růžovým konektorem následuje předzesilovač. Line in čeká už zesílený signál, třeba z přehrávače nebo mixážního pultu.
+
+Když se přehrávač zapojí do mikrofonního vstupu, zvuk je přebuzený a zkreslený. Opačně není mikrofon v line in skoro slyšet \dopl.}
+
+\otazka{Proč mikrofon na sluchátkách k telefonu v počítači nefunguje?}{Protože mají na jacku \pojem{čtyři kontakty} a počítač má zvlášť zelený a růžový konektor se třemi. Zvuk hraje, ale signál mikrofonu nemá kam jít.
+
+Kontakty oddělují izolační proužky. \pojem{Tři kontakty} (TRS) nesou levý kanál, pravý kanál a zem, tedy stereo. \pojem{Čtyři} (TRRS) přidávají mikrofon \zdroj{W40}{}.
+
+Pomůže rozbočka na dva jacky nebo sluchátka s USB. Notebooky mají většinou jeden společný konektor, kde funguje obojí.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \begin{scope}
+    \draw[fill=black!8,rounded corners=3pt] (0,0) rectangle (0.8,0.5);
+    \draw[fill=black!75] (0.8,0) rectangle (0.92,0.5);
+    \draw[fill=black!8] (0.92,0) rectangle (1.6,0.5);
+    \draw[fill=black!75] (1.6,0) rectangle (1.72,0.5);
+    \draw[fill=black!8] (1.72,0) rectangle (3.4,0.5);
+    \draw[fill=black!30] (3.4,-0.15) rectangle (4.6,0.65);
+    \draw (0.4,0.5) -- (0.2,1.0) node[above] {levý};
+    \draw (1.26,0.5) -- (1.26,1.0) node[above] {pravý};
+    \draw (2.5,0.5) -- (2.5,1.0) node[above] {zem};
+    \node at (2.3,-0.55) {TRS: stereo, 3 kontakty};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \draw[fill=black!8,rounded corners=3pt] (0,0) rectangle (0.8,0.5);
+    \draw[fill=black!75] (0.8,0) rectangle (0.92,0.5);
+    \draw[fill=black!8] (0.92,0) rectangle (1.6,0.5);
+    \draw[fill=black!75] (1.6,0) rectangle (1.72,0.5);
+    \draw[fill=black!8] (1.72,0) rectangle (2.4,0.5);
+    \draw[fill=black!75] (2.4,0) rectangle (2.52,0.5);
+    \draw[fill=black!8] (2.52,0) rectangle (3.6,0.5);
+    \draw[fill=black!30] (3.6,-0.15) rectangle (4.8,0.65);
+    \draw (0.4,0.5) -- (0.2,1.0) node[above] {levý};
+    \draw (1.26,0.5) -- (1.2,1.0) node[above] {pravý};
+    \draw (2.06,0.5) -- (2.1,1.0) node[above] {zem};
+    \draw[akcent,thick] (3.06,0.5) -- (3.2,1.0) node[above,akcent] {mikrofon};
+    \node at (2.4,-0.55) {TRRS: navíc mikrofon, 4 kontakty};
+  \end{scope}
+\end{tikzpicture}
+\caption{Kontakty jacku 3,5 mm, černě jsou izolační proužky. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Co je cinch?}{Kulatý \pojem{konektor RCA} s kolíkem uprostřed a kovovým prstencem okolo. Vede \pojem{jeden signál}, takže na stereo jsou potřeba dva.
+
+Barvy \zdroj{W41}{}:
+\begin{itemize}
+  \item červená: pravý kanál, bílá: levý kanál;
+  \item žlutá: obraz;
+  \item oranžová: digitální zvuk S/PDIF.
+\end{itemize}
+Tvar je u všech stejný, liší se jen signál. Pomůcka: \emph{red = right}.}
+
+\otazka{Jak propojíš počítač se zesilovačem, který má cinch?}{Kabelem \pojem{jack 3,5 mm na dva cinche}. Do počítače patří zelený konektor (výstup), do zesilovače vstup označený AUX nebo LINE IN. Oba konektory jsou analogové, takže kabel jen rozdělí levý a pravý kanál a nic nepřevádí.
+
+Když má počítač i zesilovač S/PDIF nebo HDMI, je lepší digitální cesta \dopl.}
+
+\otazka{Co je S/PDIF?}{\pojem{Sony/Philips Digital InterFace}, „soubor nízkoúrovňových a hardwarových protokolů pro přenos digitálně kódovaného zvukového signálu“ \zdroj{P08}{13}. Zkratka tedy neoznačuje tvar konektoru, ale způsob přenosu. Má dvě provedení \zdroj{P22}{20}:
+\begin{itemize}
+  \item \pojem{koaxiální}: elektrický signál, konektor cinch;
+  \item \pojem{optické}: světlo v optickém vlákně, čtvercový konektor TOSLINK \zdroj{W39}{}.
+\end{itemize}}
+
+\obr[0.26\textwidth]{02/spdif}{S/PDIF na desce: vlevo oranžový cinch (koaxiální), vpravo čtvercový optický výstup s krytkou.}{\zdroj{P22}{20}}
+
+\otazka{Co znamená, že S/PDIF jde mimo D/A převodník, a k čemu je to dobré?}{Zvuk opustí počítač \pojem{ještě jako čísla} a na napětí ho převede až zesilovač \zdroj{P22}{20}. D/A převodník je obvod, který z čísel dělá analogový signál.
+
+Výhoda: uvnitř počítače je hodně rušení od zdroje a grafické karty. Když se převádí až venku, do zvuku se nedostane. Integrovaná zvuková karta pak kvalitu výstupu neovlivní \dopl.}
+
+\otazka{Koaxiální, nebo optický S/PDIF?}{Zvuk je \pojem{stejný}, protože jdou stejná data. Liší se odolnost a zacházení:
+\begin{itemize}
+  \item \pojem{Optický}: neruší ho elektrické pole a přístroje elektricky odděluje, takže nevznikne brum. Vlákno se nesmí ostře ohnout.
+  \item \pojem{Koaxiální}: levnější a mechanicky odolnější, ale zařízení vodivě propojí \dopl.
+\end{itemize}}

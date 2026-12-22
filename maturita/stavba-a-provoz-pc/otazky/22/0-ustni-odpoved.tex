@@ -1,0 +1,101 @@
+% Ústní odpověď na celou otázku 22. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:22-ustni}
+
+\subsection*{K čemu jsou adresy}
+
+Adresy v počítačových sítích slouží k tomu, aby šlo \pojem{jednoznačně určit} rozhraní, zařízení, síť nebo službu. Jedna adresa na všechno nestačí. Síťová komunikace je totiž rozdělená do \pojem{vrstev} a každá vrstva řeší něco jiného.
+
+Proto se i při obyčejném otevření webové stránky použije několik druhů adres: \pojem{MAC adresa}, \pojem{IP adresa}, \pojem{port} a \pojem{URI}. Vezmu je odspodu nahoru. Úplně nejnižší je fyzická vrstva, tam se posílají jen jednotlivé bity a žádná adresa tam není.
+
+\subsection*{MAC adresy}
+
+MAC adresa patří do druhé, \pojem{linkové vrstvy}. Ta doručuje data uvnitř jedné sítě, třeba v jedné učebně. Data se tu posílají po blocích, kterým se říká \pojem{rámce}, a v hlavičce každého rámce je MAC adresa příjemce a odesílatele. Říká se jí také linková nebo hardwarová adresa. Často uslyším i název fyzická adresa, ten je ale zavádějící, protože do fyzické vrstvy nepatří.
+
+Počítače v jedné síti spojuje \pojem{přepínač}. Podle adresy příjemce pozná, kterým kabelem má rámec poslat dál, a síťová karta podle ní pozná, jestli je rámec pro ni. Kdo je kam připojený, to se přepínač učí sám podle adres odesílatelů.
+
+MAC adresa má \pojem{48 bitů} a zapisuje se \pojem{šestnáctkově}. Většinou jako šest dvojic oddělených dvojtečkou nebo pomlčkou, například 50:E5:33:47:C8:B4. Jednotný zápis předepsaný není a na malých a velkých písmenech nezáleží.
+
+Do paměti síťové karty ji ukládá už \pojem{výrobce}. První polovina se jmenuje \pojem{OUI} a označuje výrobce, druhou polovinu si výrobce čísluje sám. Díky tomu se dvě karty neshodnou. Výjimkou jsou třeba virtuální počítače, kterým může adresu náhodně vygenerovat systém. Té se říká \pojem{lokálně spravovaná}.
+
+Rámec může být pro jednoho příjemce, to je \pojem{unicast}, nebo pro skupinu, to je \pojem{multicast}. A když má dorazit úplně všem v síti, jsou v cílové adrese samá F. Tomu se říká \pojem{broadcast}.
+
+MAC adresa má jedno omezení. Nepoznám z ní, ve které síti zařízení je. Je to jako rodné číslo: řekne, kdo to je, ale ne, kde bydlí.
+
+\subsection*{IP adresy}
+
+Kde zařízení je, říká až IP adresa. Patří do třetí, \pojem{síťové vrstvy} a díky ní se data dostanou i do jiné sítě, třeba na druhý konec světa. Přiděluje se \pojem{síťovému rozhraní}, ne počítači, takže počítač se dvěma kartami má adresy dvě.
+
+Používají se dvě verze. \pojem{IPv4} má 32 bitů a zapisuje se jako čtyři desítková čísla oddělená tečkou, třeba 192.168.218.33. Každé číslo představuje osm bitů, a protože se do osmi bitů vejde nejvýš 255, nemůže být větší.
+
+Adresa se skládá ze dvou částí. \pojem{NetID} určuje síť a všechna rozhraní v jedné síti ho mají stejné. \pojem{HostID} je pořadové číslo rozhraní v té síti. Je to podobné jako předvolba a číslo u pevné linky.
+
+Kde je mezi nimi hranice, to určuje \pojem{síťová maska}. Když si ji napíšu dvojkově, jedničky ukazují NetID a nuly HostID. Maska 255.255.255.0 má 24 jedniček, takže síť určují první tři čísla. Kratší zápis je lomítko a počet jedniček, tedy /24. Tomu se říká \pojem{prefix}.
+
+Dvě adresy v síti jsou vyhrazené. První, která má v HostID samé nuly, je \pojem{adresa sítě} a označuje síť jako celek. Poslední, se samými jedničkami, je \pojem{broadcast} a slouží pro komunikaci se všemi v síti. Síť /24 má tedy 256 adres, ale rozhraním jich můžu dát jen 254.
+
+Adresu sítě spočítám jako \pojem{logický součin} adresy a masky. Jednička vyjde jen tam, kde má jedničku adresa i maska. U adresy 192.168.218.33 s maskou /24 se tedy první tři čísla opíšou a z posledního zbude nula. Síť je 192.168.218.0 a její broadcast končí číslem 255.
+
+Totéž počítá i počítač, než něco odešle, protože potřebuje vědět, jestli je příjemce ve stejné síti. Když ano, pošle mu data přímo. Když ne, pošle je na \pojem{výchozí bránu}, a to je adresa směrovače v mojí síti. \pojem{Směrovač} je zařízení, které propojuje různé sítě.
+
+Dřív masku určovala \pojem{třída} adresy. Třída A měla masku /8, třída B /16 a třída C /24. Jenže firma s tisícem počítačů se do třídy C nevejde a ve třídě B, která má přes 65 tisíc adres, by jich většina zůstala nevyužitá. Proto se přešlo na \pojem{beztřídní adresování}, kde může být hranice na kterémkoli bitu.
+
+Díky tomu můžu síť rozdělit na podsítě, a to je \pojem{subnetting}. Každý bit, o který masku prodloužím, rozdělí síť na dvě poloviny. Dělá se to kvůli pořádku a bezpečnosti a taky proto, aby broadcast nerušil úplně všechny.
+
+Ukážu to na síti /24 pro 80 počítačů a 30 notebooků. Ke každé skupině přičtu jednu adresu pro směrovač a začnu \pojem{od největší}. Pro 81 adres potřebuju podsíť o 128 adresách, tedy /25, a tím jednu polovinu spotřebuju. Druhou rozpůlím znovu a pro 31 adres použiju podsíť /26, která jich má 64. Zbytek můžu dělit dál, třeba pro servery.
+
+Opak je \pojem{supernetting}, který spojí sousední menší sítě do jedné větší. Třeba sítě 192.168.0.0/24 a 192.168.1.0/24 dají dohromady jednu síť /23. Směrovači pak stačí jeden záznam místo dvou.
+
+Některé rozsahy jsou vyhrazené. Hlavně \pojem{privátní adresy}: ty, které začínají desítkou, dál 172.16 až 172.31 a 192.168. Smí je uvnitř své sítě použít kdokoli, ale na internetu neplatí. Směrovač je proto překládá na veřejnou adresu a tomu se říká \pojem{NAT}. Celá domácnost tak vystačí s jednou veřejnou adresou. Zvláštní je i adresa 127.0.0.1, \pojem{loopback}, kterou počítač oslovuje sám sebe.
+
+Adresu můžu nastavit ručně, nebo ji automaticky přidělí \pojem{DHCP server}, a to i s maskou, bránou a adresou serveru DNS, který překládá jména na IP adresy. Počítač pošle broadcastem dotaz, server mu adresu nabídne, počítač o ni požádá a server ji potvrdí. Adresa je jen propůjčená na určitou dobu. Ruční nastavení se hodí pro server nebo tiskárnu, aby se jejich adresa neměnila.
+
+Když uvidím adresu, která začíná 169.254, znamená to problém. Počítač si ji přidělí sám, když mu DHCP server neodpoví.
+
+Adres IPv4 jsou jen asi čtyři miliardy a už nestačí. Proto vznikla \pojem{IPv6}, která má \pojem{128 bitů}. Zapisuje se jako osm skupin po čtyřech šestnáctkových číslicích oddělených dvojtečkou.
+
+Nuly na začátku skupiny se vynechávají a jednu řadu nulových skupin můžu nahradit \pojem{dvěma dvojtečkami}. Třeba adresa, která začíná 2001:0db8, pak má samé nuly a končí jedničkou, se zkrátí na \texttt{2001:db8::1}. Dvě dvojtečky ale smím použít jenom jednou, jinak by nešlo poznat, kolik nul kam patří.
+
+Adres je tolik, že veřejnou může mít každé zařízení a NAT není potřeba. IPv6 také nemá broadcast, nahrazuje ho multicast. S IPv4 se ale přímo nedomluví, a proto zatím běží obě verze vedle sebe.
+
+Zbývá spojit IP adresu s MAC adresou. Do rámce totiž potřebuju MAC adresu příjemce, ale znám jen jeho IP. Od toho je protokol \pojem{ARP}. Počítač se broadcastem zeptá, kdo má tuhle IP adresu, a její majitel odpoví svou MAC adresou. Odpověď si počítač na chvíli uloží do ARP tabulky, aby se nemusel ptát pokaždé.
+
+\subsection*{Porty}
+
+Teď už data dorazí do správného počítače. Jenže na něm běží víc programů najednou a systém musí vědět, kterému z nich je předat. To řeší \pojem{port}, adresa na čtvrté, \pojem{transportní vrstvě}. Když je IP adresa číslo domu, port je číslo bytu.
+
+Port je \pojem{16bitové číslo}, tedy od nuly do 65\,535. V hlavičce jsou vždycky dva. \pojem{Cílový} určuje službu na serveru a \pojem{zdrojový} aplikaci u mě, aby server věděl, komu odpovědět. Když mám z jednoho serveru otevřené dvě stránky, obě spojení míří na port 443, ale každé má jiný zdrojový port, takže se odpovědi nepomíchají.
+
+Porty máme ve třech skupinách. \pojem{Známé} porty do čísla 1023 patří běžným službám: web má 80, šifrovaný web 443, DNS 53 a vzdálená konzola SSH 22. Musí být pevné, aby klient věděl, kam se připojit. \pojem{Registrované} používají konkrétní aplikace. Nejvyšší jsou \pojem{dynamické}, které si systém půjčuje jen na dobu spojení.
+
+K portu vždycky patří i transportní protokol. \pojem{TCP} doručení kontroluje, \pojem{UDP} ne, ale zase je jednodušší a rychlejší. Dvojici IP adresa a port se říká \pojem{socket} a zapisuje se s dvojtečkou, třeba 192.168.1.10:80.
+
+\subsection*{URI}
+
+Čísla se lidem špatně pamatují a navíc neřeknou, co přesně od serveru chci. K tomu je na aplikační vrstvě \pojem{URI}, jednotný identifikátor zdroje. Zdroj je třeba stránka, obrázek nebo e-mailová schránka.
+
+URI začíná \pojem{schématem} a dvojtečkou, pak pokračuje hierarchická část. Nakonec může být otazník s \pojem{dotazem} a křížek s \pojem{fragmentem}, který ukazuje na určité místo ve stránce.
+
+Například u adresy \texttt{https://www.example.com/rozvrh?trida=4a} je schéma https, potom následuje jméno serveru, cesta ke stránce a za otazníkem dotaz, tedy která třída mě zajímá. Port se většinou nepíše, protože ho určuje schéma.
+
+URI má dva druhy. \pojem{URL} říká, kde zdroj je a jakým protokolem se k němu dostanu. \pojem{URN} je jen jméno a umístění neřeší, třeba urn:isbn a číslo knihy. V knihovně by URL bylo číslo regálu a URN číslo ISBN. Každé URL je tedy zároveň URI, ale ne každé URI je URL.
+
+\subsection*{Způsob zápisu, vrstva a účel}
+
+Když to dám dohromady, má každá adresa svou vrstvu, zápis a účel. \pojem{MAC} je na linkové vrstvě, píše se šestnáctkově a doručí rámec uvnitř sítě. \pojem{IP} je na síťové vrstvě, u verze 4 desítkově, u verze 6 šestnáctkově, a najde správnou síť a rozhraní v ní. \pojem{Port} je na transportní vrstvě, je to desítkové číslo a vybere program. \pojem{URI} je na aplikační vrstvě, je to text a určí konkrétní zdroj.
+
+Nejlíp je to vidět na otevření stránky. Zadám URL a služba \pojem{DNS} přeloží jméno serveru na jeho IP adresu. Protože schéma je https, prohlížeč použije port 443. Počítač podle masky zjistí, že server je v jiné síti, a přes ARP si najde MAC adresu výchozí brány.
+
+Rámec má tedy cílovou \pojem{MAC adresu směrovače}, ale paket v něm cílovou \pojem{IP adresu serveru}. Každý další směrovač paket zabalí do nového rámce s jinými MAC adresami, kdežto IP adresy zůstávají po celou cestu stejné. Mění je jen překlad NAT. Na serveru pak port vybere webovou službu a cesta z URL konkrétní stránku.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 12 minut. Když čas dochází, vynech lokálně spravované adresy, třídy a supernetting.\par
+\textbf{Zdroje k odpovědi.}
+Úvod: \zdroj{P25}{80}.
+MAC: \zdroj{P25}{80--81, 100}.
+IPv4: \zdroj{P25}{3, 82--91, 98--99}, brána a DHCP \zdroj{P25}{17, 38, 68}, \zdroj{L48}{}.
+Třídy: \zdroj{P25}{85}, \zdroj{L33}{28}.
+NAT: \zdrojo{W19}{ot.~22, s.~5}.
+ARP: \zdroj{L8}{42}.
+IPv6: \zdroj{P25}{96--97}, \zdroj{L8}{39}.
+Porty: \zdroj{P25}{92--93}, \zdroj{L34}{24}.
+URI: \zdroj{P25}{94--95}, \zdrojo{W19}{ot.~22, s.~6}.
+Přirovnání a příklad s otevřením stránky jsou doplněné.}

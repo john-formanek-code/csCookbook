@@ -1,0 +1,94 @@
+% Ústní odpověď na celou otázku 16. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:16-ustni}
+
+\subsection*{Definice bezpečnosti a její rozbor}
+
+Bezpečnost v IT je \pojem{soubor opatření}, která chrání počítač, operační systém a hlavně data. Počítač má spolehlivě fungovat a k datům se nemá dostat nikdo, kdo k nim nemá oprávnění. Není to tedy jenom antivir.
+
+Když tu definici rozeberu, ptám se nejdřív, \pojem{co chráním}. Chráním všechno, co má pro mě hodnotu: data, samotný počítač, programy i to, že služba běží. Nejcennější bývají data. Počítač se dá koupit nový, ale ztracené účetnictví ne.
+
+Potom se ptám, \pojem{před čím} to chráním. \pojem{Hrozba} je cokoli, co může škodit. Může to být útočník nebo škodlivý program, ale taky výpadek proudu, vadný disk nebo obyčejná lidská chyba. \pojem{Zranitelnost} je slabé místo, které hrozba využije, třeba neaktualizovaný systém nebo slabé heslo.
+
+A nakonec, \pojem{čeho chci dosáhnout}. Tady jsou tři cíle. \pojem{Důvěrnost} znamená, že se k datům dostane jen ten, kdo smí. Pomáhá k ní heslo a šifrování. \pojem{Integrita} znamená, že data jsou správná a nikdo je nepozorovaně nezměnil. A \pojem{dostupnost} znamená, že se k datům dostanu, kdykoli je potřebuju. K tomu slouží záložní zdroj nebo zálohy.
+
+Na příkladu: když mi někdo ukradne notebook a přečte si data, je porušená důvěrnost. Když někdo na faktuře přepíše číslo účtu, je porušená integrita. A když škodlivý program zašifruje celý disk, přijdu o dostupnost.
+
+Tyhle cíle jdou někdy proti sobě. Když notebook zašifruju a ztratím klíč, data jsou dokonale důvěrná, ale nedostanu se k nim ani já. Opatření proto volím podle toho, jakou mají data cenu.
+
+Opatření se dělí na dvě skupiny. \pojem{Technické zabezpečení}, tedy hardwarová bezpečnost, je nějaké zařízení navíc. \pojem{Softwarové zabezpečení} je program nebo funkce operačního systému.
+
+\subsection*{HW bezpečnost}
+
+Hardwarová bezpečnost chrání hlavně před poruchou, před výpadkem proudu a před tím, že se k počítači někdo fyzicky dostane. Rozdělím ji podle toho, co chrání: napájení, disky a přístup k počítači.
+
+Napájení chrání \pojem{UPS}, zdroj nepřerušitelného napájení. Uvnitř je baterie, měnič, který ji dobíjí, a druhý měnič, který z ní vyrábí střídavé napětí pro počítač. Když vypadne proud, UPS napájí počítač z baterie a zbude čas uložit práci a počítač vypnout. Pokud je s počítačem propojená, vypne se i sám. Na výpadek na celý den ale baterie nestačí, k tomu se používá motorgenerátor.
+
+Servery mají také \pojem{redundantní zdroj}. Redundantní znamená nadbytečný: jsou tam dva napájecí zdroje, a když jeden shoří, druhý převezme celou zátěž. UPS tedy řeší výpadek v zásuvce, druhý zdroj řeší poruchu uvnitř počítače.
+
+Proti poruše disku slouží \pojem{RAID}. To je několik disků spojených do jednoho pole tak, aby se při poruše disku data neztratila. \pojem{RAID 1} zrcadlí, takže na dvou discích jsou stejná data.
+
+\pojem{RAID 5} potřebuje aspoň tři disky a ukládá k datům \pojem{paritu}. To je dopočítaná informace, funguje podobně jako součet: když znám součet a všechna čísla kromě jednoho, to chybějící si dopočítám. Stejně se dopočítá obsah vadného disku. \pojem{RAID 6} má parity dvě, a proto přežije výpadek dvou disků.
+
+Když disk v takovém poli selže, server běží dál, jenom pomaleji. Vadný disk se vymění a pole si jeho obsah samo obnoví.
+
+Pozor na \pojem{RAID 0}, ten mezi zabezpečení nepatří. Data jenom rozděluje na víc disků kvůli rychlosti, a když jeden selže, o data přijdu.
+
+A hlavně, RAID nenahrazuje \pojem{zálohu}. Když soubor omylem smažu, smaže se okamžitě na všech discích pole. Záloha je samostatná kopie na jiném místě, ke které se můžu vrátit.
+
+Třetí částí je \pojem{fyzický přístup}. Kdo se dostane k počítači, může z něj vyndat disk nebo spustit vlastní systém z flash disku, a tím obejde všechna hesla v systému. Proto se serverovna zamyká, notebook se připne zámkem a do Setupu, tedy do nastavení základní desky, se dá heslo.
+
+\subsection*{SW bezpečnost}
+
+Do softwarové bezpečnosti patří hlavně \pojem{šifrování disku}, \pojem{autentifikace} a \pojem{osobní firewall}. K tomu se přidává antivir, aktualizace a oprávnění, tedy pravidla, kdo smí který soubor číst a kdo měnit.
+
+\pojem{Šifrování} převede data do podoby, která se bez klíče nedá přečíst. Ve Windows ho zajišťuje \pojem{BitLocker}. Má to velký význam: když někdo vyndá disk a zapojí ho do svého počítače, heslo do Windows ho nezastaví, protože moje Windows vůbec neběží. Z šifrovaného disku ale nic nepřečte.
+
+Klíč hlídá \pojem{TPM}, bezpečnostní čip v počítači. Vydá ho, jen když počítač startuje tak jako obvykle, takže při běžném zapnutí nic navíc zadávat nemusím. Obnovovací klíč si ale musím schovat jinam, jinak se k datům po závadě nedostanu ani já.
+
+\pojem{Osobní firewall} je program přímo v počítači, který hlídá síťovou komunikaci a podle pravidel ji povolí, nebo zakáže. Firewall ve Windows standardně blokuje příchozí spojení, pro která neexistuje výjimka, a odchozí pouští. Když si třeba na počítači spustím webový server, ostatní se k němu nepřipojí, dokud ve firewallu nepovolím výjimku. Na rozdíl od firewallu pro celou síť navíc pozná, který program chce komunikovat.
+
+\pojem{Antivir} chrání před malwarem, což je společný název pro škodlivý software. \pojem{Virus} se připojí k jinému souboru a šíří se, když ten soubor někdo spustí. \pojem{Červ} hostitele nepotřebuje a šíří se po síti sám. \pojem{Trojský kůň} se tváří jako užitečný program. A \pojem{ransomware} zašifruje data a chce za ně výkupné.
+
+Antivir je hledá třemi způsoby. Porovnává soubory s databází \pojem{signatur}, což jsou charakteristické části kódu známých virů, něco jako otisky prstů. \pojem{Heuristická analýza} sleduje podezřelé chování, takže může zachytit i virus, který v databázi ještě není, ale častěji se splete. A kontroluje \pojem{integritu}, tedy jestli se nezměnily soubory, které se měnit nemají. Stoprocentní není žádný antivir.
+
+Nejslabší článek ale bývá člověk. Toho využívá \pojem{sociální inženýrství}: útočník nenapadá počítač, ale přesvědčí uživatele, aby mu heslo řekl nebo soubor spustil sám. Nejčastější je \pojem{phishing}, podvodný e-mail nebo stránka, která se vydává třeba za banku. Prozradí se tím, že spěchá, vyhrožuje a odkaz vede na jinou adresu.
+
+Typický příklad je e-mail s přílohou faktura v Excelu, která chce povolit \pojem{makra}. Makro je malý program uvnitř dokumentu a po povolení může spustit malware. Takovou přílohu neotevírám, ani když odesílatele znám, protože adresa se dá podvrhnout a jeho účet může být napadený.
+
+Pomáhá taky zobrazit si přípony souborů. Když se soubor jmenuje pozvánka tečka png tečka exe, není to obrázek, ale program.
+
+Důležité jsou i \pojem{aktualizace}, protože opravují známé zranitelnosti. Na běžnou práci používám \pojem{standardní účet}, ne účet správce, aby škodlivý program nemohl měnit celý systém. Když chce nějaký program zasáhnout do systému, Windows se zeptají oknem \pojem{UAC}, Řízení uživatelských účtů. A \pojem{Secure Boot} hlídá start počítače a spustí jen podepsaný zavaděč.
+
+\subsection*{OS a autentifikace}
+
+\pojem{Autentifikace}, říká se i autentizace, je ověření, že jsem opravdu ten, za koho se vydávám. Operační systém ji potřebuje, protože s počítačem pracuje víc lidí a každý smí něco jiného.
+
+Přihlášení má tři kroky. \pojem{Identifikace}: zadám login a tím řeknu, kdo jsem. \pojem{Autentifikace}: dokážu to, například heslem. A \pojem{autorizace}: systém rozhodne, co smím dělat. I po správném přihlášení tedy nemusím mít právo instalovat programy.
+
+Totožnost se dá dokázat třemi způsoby, kterým se říká \pojem{faktory}. Něco znám, třeba heslo nebo PIN. Něco mám, třeba telefon nebo čipovou kartu. Anebo něčím jsem, tedy otisk prstu nebo obličej.
+
+\pojem{Vícefaktorové ověření} spojí aspoň dva různé druhy. Dobrý příklad je bankomat, kde potřebuju kartu i PIN. Když útočník zjistí jen heslo, bez druhého faktoru se nepřihlásí. Dvě hesla za sebou ale dvoufaktorové ověření nejsou, protože jsou stejného druhu.
+
+Systém si heslo nemá ukládat přímo, ale jako \pojem{hash}. To je otisk spočítaný jednosměrnou funkcí, ze kterého se heslo zpátky vypočítat nedá. Při přihlášení se hash spočítá znovu a porovná se s uloženým. Aby dva lidé se stejným heslem neměli stejný hash, přidává se k heslu náhodná hodnota, které se říká \pojem{salt}.
+
+Útočník ale může hesla zkoušet. Slovníkový útok zkouší běžná hesla, \pojem{hrubá síla} všechny kombinace. Na přihlašovací obrazovce ho zastaví \pojem{zamykání účtu} po několika špatných pokusech. Horší je, když ukradne celou databázi hashů a zkouší je u sebe, kde ho nic neomezuje.
+
+Tam rozhoduje hlavně \pojem{délka hesla}, protože každý další znak počet kombinací znásobí. Osm malých písmen může výkonná grafická karta projít za pár sekund, patnáct náhodných až za stovky let. Dobré heslo je proto třeba několik náhodných slov za sebou a pro každou službu mám jiné.
+
+\pojem{Biometrie} porovná otisk prstu nebo obličej s uloženým vzorem. Je pohodlná, ale otisk prstu se na rozdíl od hesla nedá změnit. Proto se kombinuje s dalším faktorem a jako náhrada zůstává PIN.
+
+Účty se liší podle práv: \pojem{správce} smí měnit celý systém, \pojem{standardní uživatel} jen svoje věci a \pojem{host} má nejmenší práva. Práva se přidělují nejlíp celé skupině, protože nový člověk se do ní potom jenom přidá.
+
+Podle místa uložení je účet dvojí. \pojem{Lokální účet} platí jen na jednom počítači. \pojem{Doménový účet} je uložený na serveru v Active Directory, takže se s ním přihlásím na každém počítači v doméně a správce řídí všechno z jednoho místa.
+
+Ve cvičeních používáme program \pojem{pGina}. Ten nahradí přihlašovací okno Windows a uživatele ověří jinde, u nás v databázi MySQL na druhém virtuálním počítači. Uživatele založím jednou v databázi, pGina mu ve Windows vytvoří lokální účet a podle skupiny mu dá práva správce, běžného uživatele nebo hosta. Po odhlášení umí jeho profil smazat.
+
+Žádné opatření nestačí samo. Šifrování nepomůže proti výpadku proudu a UPS nepomůže proti phishingu. Proto se kombinují do \pojem{vrstev}, a když jedna selže, zachytí problém další.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Když čas dochází, vynech motorgenerátor, TPM, přípony souborů a biometrii.\par
+\textbf{Zdroje k odpovědi.}
+Definice: \zdrojo{W20}{OS 7}, \zdroj{W418}{}, \zdroj{W419}{}, \zdrojo{P27}{úlohy 38, 44}.
+HW bezpečnost: \zdrojo{P27}{úloha 38}, \zdroj{P23}{2, 4, 7, 20, 22}, \zdroj{P11}{2, 4--5, 9--10, 13, 16}, \zdrojo{W20}{OS 7}.
+SW bezpečnost: \zdrojo{P27}{úlohy 5, 31, 42, 44}, \zdrojo{W19}{ot.~16, s.~2--5}, \zdrojo{W20}{OS 7}, \zdroj{L41}{}, \zdroj{W420}{}, \zdroj{W273}{}, \zdroj{W421}{}, \zdroj{W1}{}.
+Autentifikace: \zdrojo{P26}{cvičení 3--7, 13}, \zdrojo{W19}{ot.~16, s.~1--2}, \zdrojo{VP3}{odd.~2.1}, \zdroj{W424}{}, \zdroj{W425}{}, \zdroj{W427}{}, \zdroj{W429}{}, \zdroj{W431}{}, \zdroj{W433}{}.
+Příklady a vysvětlení pojmů jsou doplněné.}

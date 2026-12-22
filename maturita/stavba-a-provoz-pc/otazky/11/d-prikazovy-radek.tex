@@ -1,0 +1,142 @@
+% Podbod d, 1. část: Příkazový řádek a práce se soubory
+\section{Příkazový řádek a práce se soubory}\label{sec:11-prikazy}
+
+\otazka{Co je příkazový řádek a proč se používá, když existuje grafické prostředí?}{\pojem{CLI} (Command Line Interface): rozhraní, ve kterém uživatel ovládá počítač psaním příkazů \zdrojo{VP3}{odd.~3.1}. Ve Windows ho zajišťuje program \texttt{cmd.exe}.
+\begin{itemize}
+  \item Výhody: malé nároky na hardware, historie příkazů, tvorba skriptů \zdrojo{W19}{ot.~11, s.~4}. Příkaz jde poslat kolegovi jako text a funguje i na dálku \dopl.
+  \item Nevýhody: je nutné znát syntaxi, nehodí se pro začátečníky \zdrojo{W19}{ot.~11, s.~4}.
+\end{itemize}}
+
+\otazka{Jak otevřeš příkazový řádek a jak poznáš, že běží jako správce?}{Nejrychleji \pojem{Win + R a \texttt{cmd}}. Jde ho najít i ve vyhledávání, v nabídce Win + X nebo spustit přímo ze složky \texttt{System32} \zdrojo{VP3}{odd.~1}. Ve Windows 11 se \texttt{cmd} otevře jako karta aplikace Terminál, příkazy jsou stejné \dopl.
+
+Jako správce: ve vyhledávání pravým tlačítkem a Spustit jako správce. Okno má pak v titulku slovo Správce a začíná ve složce \texttt{C:\textbackslash Windows\textbackslash System32}, obyčejné ve složce uživatele \dopl. Práva správce potřebuje všechno, co mění celý systém, třeba \texttt{sfc} nebo \texttt{net user /add}.}
+
+\otazka{Jaký je rozdíl mezi interním a externím příkazem?}{\pojem{Interní} příkaz je součástí příkazového řádku a nemá vlastní soubor. \pojem{Externí} je samostatný spustitelný program \zdrojo{VP3}{CMD a Batch}.
+\begin{itemize}
+  \item interní: \texttt{cd}, \texttt{dir}, \texttt{copy}, \texttt{del}, \texttt{md}, \texttt{ren}, \texttt{move}, \texttt{type}, \texttt{echo}, \texttt{set} \zdroj{W277}{};
+  \item externí: \texttt{xcopy.exe}, \texttt{robocopy.exe}, \texttt{ping.exe}, \texttt{attrib.exe}; leží ve složce \texttt{System32}.
+\end{itemize}
+Interní příkaz proto funguje, jen když běží příkazový řádek. Externí si umí spustit i jiný program \dopl.}
+
+\otazka{Z čeho se skládá příkaz a kde najdeš nápovědu?}{Z \pojem{názvu, přepínačů a parametrů} \zdrojo{W19}{ot.~11, s.~4}. Příklad \texttt{xcopy C:\textbackslash Data D:\textbackslash Zaloha /E}: název říká, co se má dělat, parametry s čím (odkud, kam) a přepínač s lomítkem jak (i s podsložkami).
+
+Nápovědu ukáže \texttt{xcopy /?}, seznam příkazů \texttt{help}. Na velikosti písmen nezáleží. Cesta s mezerou musí být v uvozovkách: \texttt{cd \textquotedbl{}C:\textbackslash Program Files\textquotedbl{}} \dopl.}
+
+\otazka{Jaké klávesové zkratky v příkazovém řádku šetří čas?}{Hlavně \pojem{Tab, šipky a Ctrl + C} \zdrojo{VP3}{odd.~3.1}:
+\begin{itemize}
+  \item \pojem{Tab} doplní název souboru nebo složky;
+  \item \pojem{šipky nahoru a dolů} listují v dřívějších příkazech, \pojem{F7} je ukáže v seznamu;
+  \item \pojem{Ctrl + C} přeruší běžící příkaz;
+  \item \pojem{Pause} zastaví dlouhý výpis, libovolná klávesa ho pustí dál.
+\end{itemize}
+Pozor na zvyk z jiných programů: Ctrl + C tu bez označeného textu nekopíruje, ale ukončuje.}
+
+\obr[0.55\textwidth]{11/historie}{Klávesa F7 otevře seznam dřívějších příkazů. Šipkami se příkaz vybere, Enter ho spustí.}{\zdrojo{VP3}{odd.~3.1}}
+
+\otazka{Jaký je rozdíl mezi absolutní a relativní cestou?}{Absolutní je „Cesta od kořene“ \zdrojo{P27}{úloha 35}, relativní „Cesta z aktuální pozice“ \zdrojo{P27}{úloha 21}.
+\begin{itemize}
+  \item \pojem{Absolutní}: \texttt{C:\textbackslash Data\textbackslash Legio}, v Linuxu \texttt{/Data/Legio} \zdrojo{P27}{úloha 18}. Platí odkudkoli.
+  \item \pojem{Relativní}: \texttt{.\textbackslash Legio} nebo \texttt{..\textbackslash Fotky}. Výsledek záleží na tom, ve které složce zrovna jsi.
+\end{itemize}
+Relativní cesta se hodí uvnitř projektu, který se přenáší mezi počítači. Absolutní je jistější ve skriptu, který se spouští odjinud \dopl.}
+
+\otazka{Co znamenají ./ a ../ v cestě?}{\texttt{./} je \pojem{aktuální adresář} \zdrojo{P27}{úloha 28}, \texttt{../} \pojem{rodičovský}, tedy o jednu úroveň blíže ke kořeni \zdrojo{P27}{úloha 1}.
+
+Příklad: ve složce \texttt{C:\textbackslash Data\textbackslash Legio} vede \texttt{cd ..} do \texttt{C:\textbackslash Data} a \texttt{cd ..\textbackslash ..} do \texttt{C:\textbackslash}. Samotné \texttt{cd \textbackslash} skočí do kořene rovnou. Windows píší zpětné lomítko, Linux obyčejné.}
+
+\otazka{Co znamenají zástupné znaky * a ?}{\pojem{Hvězdička zastupuje víc znaků, otazník jeden.} Školní test to říká takto: hvězdička je „povolený počet povolených znaků“ nebo „omezený počet dovolených znaků“ \zdrojo{P27}{úloha 3}, otazník „jeden povolený znak“ \zdrojo{P27}{úloha 40}. Nejspíš jde o to, že název souboru smí mít jen určitou délku a některé znaky v něm být nesmějí. Zakázané jsou třeba dvojtečka, lomítko, otazník nebo sama hvězdička, protože mají v cestách a příkazech vlastní význam \zdroj{W281}{}.
+
+Příklady: \texttt{del *.tmp} smaže všechny soubory s příponou tmp. \texttt{dir foto?.jpg} najde \texttt{foto1.jpg}, ale \texttt{foto12.jpg} ne. Hvězdička může zastoupit i nula znaků \dopl.}
+
+\otazka{Kterými příkazy pracuješ se složkami a soubory?}{Názvy jsou \pojem{zkratky anglických slov}, takže se dají odvodit: directory, change directory, make directory, remove directory, rename, delete.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{co chceš} & \textbf{příkaz} & \textbf{co se hodí vědět} \\
+\midrule
+vypsat obsah složky & \texttt{dir} & \texttt{/a} ukáže i skryté soubory, \texttt{/s} i podsložky \\
+vidět strom složek & \texttt{tree} & s \texttt{/f} i se soubory \\
+přejít jinam & \texttt{cd} & \texttt{cd Data}, \texttt{cd ..} o úroveň výš; na jiný disk napsat \texttt{D:} \\
+vytvořit složku & \texttt{md} & dlouhý tvar \texttt{mkdir} \\
+smazat složku & \texttt{rd} & jen prázdnou; \texttt{rd /s /q Data} i s obsahem a bez ptaní \\
+kopírovat & \texttt{copy} & \texttt{copy dopis.txt D:\textbackslash Zaloha} \\
+přesunout & \texttt{move} & \texttt{move dopis.txt D:\textbackslash Archiv} \\
+přejmenovat & \texttt{ren} & \texttt{ren dopis.txt stary.txt}, vždy i s příponou \\
+smazat soubor & \texttt{del} & \texttt{del *.tmp} smaže všechny s příponou tmp \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zdroje: \zdrojo{VP3}{odd.~3.5}, \zdrojo{W19}{ot.~11, s.~4}, \zdrojo{W275}{dir, tree, move, del}. Pozor na mazání: soubory smazané příkazem \texttt{del} nebo \texttt{rd} \pojem{nejdou do koše}, takže překlep v cestě může znamenat ztrátu dat \dopl.}
+
+\otazka{Čím se liší copy, xcopy a robocopy?}{Tím, \pojem{kolik toho umí najednou}:
+\begin{itemize}
+  \item \texttt{copy} kopíruje jednotlivé soubory, podsložky vynechá;
+  \item \texttt{xcopy} kopíruje celou strukturu složek \zdrojo{W19}{ot.~11, s.~4}, například \texttt{xcopy C:\textbackslash Data D:\textbackslash Zaloha /e /i};
+  \item \texttt{robocopy} (robust file copy) umí totéž, ale nezměněné soubory přeskočí a po chybě kopírování zkouší znovu \zdrojo{W275}{copy, xcopy, robocopy}.
+\end{itemize}
+Na pravidelnou zálohu je proto nejlepší \texttt{robocopy}: první kopie trvá dlouho, každá další přenese jen to, co se změnilo.}
+
+\otazka{Jak v příkazovém řádku zobrazíš a vytvoříš textový soubor?}{Zobrazí ho \pojem{\texttt{type soubor.txt}} \zdrojo{VP3}{odd.~3.6}. Vytvoření:
+\begin{itemize}
+  \item \texttt{echo Ahoj > soubor.txt} uloží jeden řádek;
+  \item \texttt{copy con soubor.txt} ukládá, co se napíše na klávesnici. Ukončí se Ctrl + Z a Enter; Ctrl + C by zápis zrušilo \dopl;
+  \item \texttt{type nul > soubor.txt} vytvoří prázdný soubor. Zařízení \texttt{nul} je prázdno: nic v něm není a co se do něj pošle, zmizí \dopl.
+\end{itemize}
+Zápisky mají u posledních dvou bodů chybu \viz{sec:11-rozpory}.}
+
+\otazka{Jaké atributy má soubor ve Windows a jak je změníš?}{\pojem{A, S, R a H} \zdrojo{P27}{úloha 20}:
+\begin{itemize}
+  \item \pojem{A} (archive): soubor se od poslední zálohy změnil; test ho překládá jako zálohovaný;
+  \item \pojem{S} (system): systémový;
+  \item \pojem{R} (read only): jen pro čtení;
+  \item \pojem{H} (hidden): skrytý.
+\end{itemize}
+Mění je \texttt{attrib}: \texttt{attrib +r +h tajne.txt} dva atributy zapne, \texttt{attrib -r -h tajne.txt} je vypne \zdrojo{W275}{attrib}. Atribut \pojem{není oprávnění}: skrytý soubor nebo soubor jen pro čtení si může odemknout každý, kdo do něj smí zapisovat \dopl.}
+
+\otazka{Jak v souboru najdeš řádky s určitým textem?}{Příkazem \pojem{\texttt{findstr}} \zdrojo{VP3}{odd.~3.8}. Vypíše jen řádky, ve kterých hledaný text je:
+\begin{itemize}
+  \item \texttt{findstr /i michal zaci.txt}: s \texttt{/i} nezáleží na velikosti písmen, s \texttt{/s} se prohledají i podsložky;
+  \item \texttt{findstr \textquotedbl{}Novak Dvorak\textquotedbl{} zaci.txt} najde řádky s \emph{kterýmkoli} z obou slov;
+  \item \texttt{findstr /c:\textquotedbl{}Jan Novak\textquotedbl{} zaci.txt} hledá celé spojení i s mezerou.
+\end{itemize}
+Umí i \pojem{regulární výrazy}, tedy vzory místo přesného textu. Znak \texttt{\textasciicircum} v nich znamená začátek řádku, takže \texttt{findstr \textquotedbl{}\textasciicircum Michal\textquotedbl{} zaci.txt} najde jen řádky, které tím jménem začínají.}
+
+\otazka{Co dělají znaky \texttt{>}, \texttt{>>}, \texttt{<} a \texttt{|} v příkazu?}{\pojem{Mění, odkud příkaz bere vstup a kam pošle výstup} \zdroj{W276}{}:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+\textbf{znak} & \textbf{co udělá} & \textbf{příklad} \\
+\midrule
+\texttt{>} & výstup do souboru, starý obsah přepíše & \texttt{ipconfig /all > sit.txt} \\
+\texttt{>>} & výstup připojí na konec souboru & \texttt{echo hotovo >> log.txt} \\
+\texttt{<} & vstup vezme ze souboru & \texttt{sort < jmena.txt} \\
+\texttt{|} & roura: výstup jednoho je vstupem druhého & \texttt{ipconfig /all | findstr IPv4} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Zařízení \texttt{nul} všechno zahodí. Proto \texttt{pause > nul} čeká na klávesu, ale nic nevypíše \zdrojo{VP3}{odd.~3.2}. Chybová hlášení jdou zvlášť, zachytí je \texttt{2>}.}
+
+\otazka{Které příkazy použiješ, když nefunguje síť?}{Nejdřív \pojem{\texttt{ipconfig /all}}, potom \pojem{\texttt{ping}}.
+\begin{enumerate}
+  \item \texttt{ipconfig /all} podrobně vypíše všechna síťová rozhraní \zdrojo{P27}{úloha 45}. Adresa začínající 169.254 znamená, že počítač nedostal adresu od serveru DHCP \dopl.
+  \item \texttt{ping 192.168.0.8} ověří, jestli je počítač zapnutý a dostupný \zdrojo{P27}{úloha 11}. Pošle mu krátké zprávy a čeká na odpověď.
+\end{enumerate}
+Když \texttt{ping} neodpovídá, počítač může být i zapnutý a zprávy mu blokuje firewall \dopl.}
+
+\otazka{Jaké příkazy mají ve Windows a v Linuxu stejný účel?}{Logika je stejná, liší se \pojem{názvy a lomítka} \dopl:
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+\textbf{činnost} & \textbf{Windows (cmd)} & \textbf{Linux (Bash)} \\
+\midrule
+výpis složky & \texttt{dir} & \texttt{ls} \\
+aktuální cesta & \texttt{cd} bez parametru & \texttt{pwd} \zdrojo{P27}{úloha 25} \\
+obsah souboru & \texttt{type} & \texttt{cat} \\
+kopírování, přesun & \texttt{copy}, \texttt{move} & \texttt{cp}, \texttt{mv} \\
+smazání & \texttt{del}, \texttt{rd /s} & \texttt{rm}, \texttt{rm -r} \\
+hledání textu & \texttt{findstr} & \texttt{grep} \\
+síťová adresa & \texttt{ipconfig} & \texttt{ip a} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Linux navíc rozlišuje velká a malá písmena v názvech souborů. Podrobně otázka 13.}

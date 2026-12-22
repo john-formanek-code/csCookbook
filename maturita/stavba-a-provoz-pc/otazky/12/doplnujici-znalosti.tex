@@ -1,0 +1,180 @@
+% Otázka 12, třetí část: doplňující znalosti nad rámec školních materiálů
+
+\section{Kolik práce a času se smí ztratit}\label{sec:12-dopl1}
+
+\otazka{Firma chce RPO jednu hodinu a RTO čtyři hodiny. Co tím říká?}{Že smí přijít nejvýš o \pojem{hodinu práce} a do \pojem{čtyř hodin} musí zase fungovat.
+\begin{itemize}
+  \item \pojem{RPO} (Recovery Point Objective) je okamžik, ke kterému se data musí dát vrátit \zdroj{W304}{}. Dívá se od havárie \emph{dozadu} a určuje, jak často zálohovat. Tady aspoň každou hodinu.
+  \item \pojem{RTO} (Recovery Time Objective) je nejdelší přípustná doba obnovy \zdroj{W305}{}. Dívá se \emph{dopředu} a určuje, jak rychlé musí být médium a jestli mít připravený obraz systému.
+\end{itemize}
+Jedno z druhého neplyne. Záloha do pomalého cloudu každých pět minut má výborné RPO, ale obnova může trvat celý den. Čím menší jsou obě hodnoty, tím je řešení dražší, a proto se určují zvlášť pro pokladnu a zvlášť pro archiv fotek \dopl.}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize\sffamily]
+  \draw[thick,-{Stealth}] (0,0) -- (12.4,0) node[right] {čas};
+  \foreach \x/\t in {1.6/poslední záloha,6.2/havárie,10.8/vše zase běží} {
+    \draw[thick] (\x,0.14) -- (\x,-0.14); \node[below] at (\x,-0.18) {\t};}
+  \draw[akcent,thick,{Stealth}-{Stealth}] (1.6,0.5) -- node[above,black] {ztracená práce, hlídá ji RPO} (6.2,0.5);
+  \draw[akcent,thick,{Stealth}-{Stealth}] (6.2,0.5) -- node[above,black] {doba obnovy, hlídá ji RTO} (10.8,0.5);
+\end{tikzpicture}
+\caption{RPO určuje, jak často zálohovat. RTO určuje, jak rychle musí jít obnova. \textcolor{citace}{\dopl}}
+\end{figure}
+
+\otazka{Zkopírovat zálohu zpátky trvá dvacet minut. Proč je počítač mimo provoz půl dne?}{Protože kopírování je \pojem{jen jeden krok obnovy}. Těch 115 GB z příkladu se rychlostí 100 MB/s přenese asi za 19 minut. Nejdřív se ale musí zjistit příčina, sehnat a vyměnit disk, nainstalovat systém, ovladače a programy a na konci všechno zkontrolovat.
+
+Nejvíc času proto ušetří příprava: náhradní disk ve skříni, hotový obraz systému, záchranné médium a napsaný postup.
+
+Jen u vzdálené zálohy bývá nejpomalejší sám přenos. Stáhnout 500 GB linkou 50 Mb/s, tedy 6,25 MB/s, trvá 80\,000 sekund, \textbf{přes 22 hodin}. I kvůli tomu se vedle cloudu vyplatí mít jednu kopii v místě \dopl.}
+
+\otazka{Obchod zálohuje každou noc, ale pokladny smějí stát jen pět minut. Co mu chybí?}{\pojem{Druhý server, který průběžně dostává stejná data} a při poruše převezme práci. Říká se tomu \pojem{replikace} \zdroj{W755}{}. Ze zálohy se za pět minut server neobnoví, i kdyby byla sebelepší.
+
+Noční záloha ale zůstává. Replika se stále aktualizuje a staré stavy si nepamatuje \zdroj{W755}{}, takže omylem smazaný ceník zmizí za okamžik na obou serverech.
+
+Každé opatření řeší jiný problém: \pojem{RAID} poruchu disku, \pojem{replikace} poruchu celého serveru a \pojem{záloha} návrat do minulosti \dopl.}
+
+\section{Struktury na disku v praxi}\label{sec:12-dopl2}
+
+\otazka{Stačí uložit první sektor disku, aby se dalo obnovit rozdělení na oddíly?}{\pojem{Jen u nejjednodušších disků s MBR.} Jinde je v něm jen část popisu \dopl:
+\begin{itemize}
+  \item logické oddíly jsou zapsané v dalších tabulkách uvnitř rozšířeného oddílu;
+  \item u GPT je v prvním sektoru jen ochranný záznam a skutečná tabulka leží až za ním.
+\end{itemize}
+Lepší je program, který rozdělení disku přečte celé a uloží ho jako text. V Linuxu to pro MBR i GPT umí \texttt{sfdisk} \zdroj{W309}{}.
+
+Obnovuj jen tabulku, která disku pořád odpovídá. Když se oddíly mezitím změnily, bude stará tabulka ukazovat na špatná místa a data nepůjdou přečíst. Zavaděč ani soubory v téhle záloze nejsou \dopl.}
+
+\begin{verbatim}
+sfdisk --dump /dev/sda > oddily.txt     # uloží rozdělení disku
+sfdisk /dev/sda < oddily.txt            # zapíše ho zpět, přepíše současné
+\end{verbatim}
+
+\otazka{Stínová kopie zachytí disk v jediném okamžiku. Proč to databázi nestačí?}{Protože část dat ještě \pojem{není na disku}. Databáze má rozdělané změny v operační paměti, takže snímek vypadá stejně, jako kdyby v tu chvíli vypadl proud. Databáze by se z něj musela nejdřív opravit a poslední změny by chyběly \dopl.
+
+Služba VSS se proto s programy domluví předem \zdroj{W294}{}:
+\begin{enumerate}
+  \item Požádá je, aby dokončily rozdělané operace a uložily data na disk.
+  \item Na několik sekund pozastaví zápis a vytvoří snímek.
+  \item Zápis zase povolí. Záloha se pak v klidu čte ze snímku.
+\end{enumerate}
+Funguje to jen u programů, které VSS podporují. U ostatních se databáze před zálohou zastaví, nebo se zálohuje její vlastní export \dopl.}
+
+\otazka{Disk má vadné sektory. Proč z něj nejdřív udělat obraz a zachraňovat až z něj?}{Protože \pojem{každé čtení může být poslední}. Kvůli obrazu se disk přečte jen jednou. Všechny další pokusy už probíhají na kopii a originál nezatěžují.
+
+Obyčejné kopírování se zdržuje na každém vadném místě. Záchranný program, například \texttt{ddrescue}, postupuje opačně: nejdřív rychle zkopíruje všechno, co čte bez potíží, a k vadným místům se vrátí až nakonec. Kdyby disk mezitím selhal, většina dat už je v bezpečí \zdroj{W756}{}.
+
+Nikdy nespouštěj opravu souborového systému přímo na vadném disku. Zapisuje na něj a zničit se dá i to, co ještě šlo přečíst \zdroj{W756}{}. Když disk klepe nebo jsou data nenahraditelná, vypni ho a předej specializované firmě \dopl.}
+
+\otazka{Ve velké databázi se změnil jediný záznam. Musí se zálohovat celá?}{\pojem{Záleží na tom, s jakou strukturou program pracuje.} Když sleduje celé soubory, stačí změna jednoho bajtu a uloží se celých 50 GB znovu. Přírůstková záloha pak u databází a disků virtuálních počítačů skoro nic neušetří.
+
+\pojem{Bloková záloha} proto porovnává menší části a uloží jen ty změněné \zdroj{W757}{}. Buď si program průběžně zapisuje, do kterých bloků disku se psalo \zdrojo{W297}{s.~34}, nebo při záloze porovná jejich kontrolní součty.
+
+Nevýhodou je, že takový přírůstek není použitelný soubor. Bez zálohovacího programu a celého řetězu ho nikdo nesloží \dopl.}
+
+\section{Jak ušetřit místo a čas}\label{sec:12-dopl3}
+
+\otazka{Sto zaměstnanců má uloženou stejnou přílohu. Kolikrát bude v záloze?}{S \pojem{deduplikací} jen jednou. Program rozdělí data na bloky a ke každému spočítá kontrolní součet. Když už stejný blok v úložišti je, uloží místo něj jen krátký odkaz. Ze sta kopií megabajtové přílohy tak zůstane zhruba jeden megabajt \zdroj{W754}{}.
+
+Od komprese se liší rozsahem: komprese hledá opakování uvnitř souboru, deduplikace v celém úložišti \zdroj{W754}{}. Nejvíc pomůže u opakovaných úplných záloh a u počítačů se stejným systémem.
+
+Cenou je větší zranitelnost. Když se poškodí sdílený blok, přijdou o něj všechny soubory i zálohy, které na něj odkazují. Deduplikované úložiště je proto \pojem{jedna kopie}, i když v něm je třicet denních záloh \dopl.}
+
+\otazka{V jakém pořadí data deduplikovat, komprimovat a šifrovat?}{Právě v tomhle: \pojem{deduplikace, komprese, šifrování}. Každý krok totiž zničí to, co potřebuje ten před ním.
+\begin{itemize}
+  \item Deduplikace i komprese hledají \pojem{opakování}. Dobře zašifrovaná data ale vypadají jako náhodná a nic se v nich neopakuje, takže je pak nejde deduplikovat \zdroj{W754}{} ani zmenšit.
+  \item Po kompresi vypadají i podobné soubory úplně jinak, a deduplikace proto najde méně shod.
+\end{itemize}
+V praxi z toho plyne: složka zašifrovaná už v počítači se v záloze nezmenší. Výhodnější je zálohovat původní data a šifrování zapnout v zálohovacím programu \dopl.}
+
+\otazka{Jak může každá denní záloha vypadat jako úplná, a přitom zabrat málo místa?}{Nezměněné soubory se nekopírují, jen se \pojem{pevným odkazem} propojí s předchozí zálohou. Pevný odkaz je další jméno téhož souboru (viz otázka 17). Umí to linuxový program \texttt{rsync} \zdroj{W302}{}.
+
+Každý den tak vznikne složka se všemi soubory. Obnova je obyčejné zkopírování a na řetězu záloh nezávisí. Starou složku jde kdykoli smazat, protože obsah zmizí až s posledním jménem.
+
+Slabina je stejná jako u deduplikace: nezměněný soubor existuje na disku jen jednou. Když se poškodí, je vadný ve všech dnech. Úplnou kopii na jiném médiu to tedy nenahradí \dopl.}
+
+\begin{verbatim}
+DNES=$(date +%F)
+rsync -a --link-dest=/zaloha/posledni /home/student/ /zaloha/$DNES/ \
+  && ln -sfn /zaloha/$DNES /zaloha/posledni   # jen když se záloha povedla
+\end{verbatim}
+
+\otazka{Úplná záloha se nestihne přes noc. Co s tím?}{Nejdřív to spočítej. \pojem{Okno zálohování} je doba, kdy zálohování nikomu nevadí, třeba od 22 do 6 hodin. Za těch 8 hodin se rychlostí 100 MB/s přenese 2,9 TB, takže 4 TB se nevejdou. Trvaly by 11 hodin.
+
+Možnosti \dopl:
+\begin{itemize}
+  \item úplnou přesunout na víkend a v týdnu dělat přírůstky;
+  \item najít nejpomalejší místo, často je to síť, a zrychlit ho;
+  \item zálohovat ze snímku, aby mohla běžet i přes den;
+  \item použít \pojem{syntetickou úplnou zálohu}. Úložiště ji samo složí z minulé úplné a přírůstků, takže počítač ani síť nezatíží \zdroj{W299}{}.
+\end{itemize}
+Syntetická záloha začne nový řetěz jako každá jiná úplná. Data ale znovu nečte z originálu, a případná chyba ve staré záloze se proto přenese i do nové \dopl.}
+
+\otazka{Jak se s 22 zálohami vrátit až o rok zpátky?}{Nechávat je \pojem{čím starší, tím řidčeji}. Schéma se jmenuje děd, otec, syn, zkratkou \pojem{GFS} \zdroj{W307}{}:
+\begin{itemize}
+  \item 6 denních (syn): na den přesně za poslední týden;
+  \item 4 týdenní (otec): na týden přesně za poslední měsíc;
+  \item 12 měsíčních (děd): na měsíc přesně za poslední rok.
+\end{itemize}
+Funguje to, protože čerstvou chybu je potřeba vrátit přesně, kdežto u půl roku staré stačí přibližný stav. Denních záloh by na celý rok bylo potřeba 365.
+
+Slabé místo: soubor, který vznikl a byl smazán během jednoho staršího měsíce, nemusí být v žádné uchované záloze. Pro účetnictví nebo smlouvy se proto přidávají ještě roční \dopl.}
+
+\otazka{Mezi přírůstky uděláš mimořádnou úplnou zálohu jiným programem. Čím můžeš uškodit?}{Můžeš \pojem{rozbít řetěz pravidelných záloh}. Úplná záloha vypne u souborů atribut Archive. Pravidelný program pak večer změněné soubory nepozná a vynechá je. V jeho zálohách budou chybět a leží jen na tvém mimořádném disku.
+
+Pro takový případ existuje \pojem{kopírovací záloha} (copy): uloží všechno, ale atributu si nevšímá, takže ostatním zálohám nepřekáží \zdroj{W288}{}.
+
+Programů, které změny poznají podle času souboru nebo podle vlastního seznamu, se to netýká. I tak platí, že jedna data mají mít jeden hlavní zálohovací plán \dopl.}
+
+\section{Od zálohy k jisté obnově}\label{sec:12-dopl4}
+
+\otazka{Zálohy běží samy, takže úložiště musí být připojené. Jak ho uchránit před ransomwarem?}{Tak, aby zálohy \pojem{nemohl smazat ani správce napadeného počítače}. Útočník totiž často získá právě jeho práva \dopl.
+\begin{itemize}
+  \item \pojem{Neměnné úložiště}: zálohu jde zapsat, ale po nastavenou dobu ji nejde změnit ani smazat. Nabízejí to některé cloudové služby \zdroj{W303}{}.
+  \item \pojem{Opačný směr}: počítač nic neposílá. Zálohovací server si data sám stahuje a počítač k němu nemá žádné heslo.
+  \item \pojem{Oddělený účet}: úložiště má vlastní přihlášení, které se jinde nepoužívá.
+\end{itemize}
+Pravidlo 3-2-1 se proto rozšiřuje na \pojem{3-2-1-1-0}: navíc jedna neměnná nebo odpojená kopie a nula chyb při ověření obnovy \zdroj{W298}{}.
+
+Neměnnost nechrání před zálohováním už zašifrovaných souborů. Musí tedy zůstat dost starších verzí \dopl.}
+
+\otazka{Přírůstek mívá 5 GB a dnes má 90 GB. Co to může znamenat?}{Že se \pojem{změnila skoro všechna data}, a to se samo od sebe nestává. Nevinné příčiny jsou velký import, aktualizace nebo přesunutá složka, kterou program považuje za novou.
+
+Nejhorší příčinou je \pojem{ransomware}: zašifroval soubory, takže se všechny jeví jako změněné. Navíc už nejdou zmenšit kompresí.
+
+Postup \dopl:
+\begin{enumerate}
+  \item Zkus otevřít několik nedávno změněných souborů.
+  \item Pokud nejdou otevřít, odpoj počítač od sítě a zastav zálohování, aby nepřepsalo starší dobré verze.
+  \item Data obnov ze zálohy před skokem velikosti.
+\end{enumerate}
+Podezřelá je i opačná změna. Přírůstek s nulovou velikostí obvykle znamená, že se zálohuje špatná nebo nepřipojená složka.}
+
+\otazka{Záloha rok hlásila úspěch, ale obnova se nepovedla. Jak je to možné?}{Protože úspěch znamená jen to, že program \pojem{zkopíroval, co měl zadané}. Neříká, že to stačí k obnově. Časté příčiny \dopl:
+\begin{itemize}
+  \item nová databáze nebo složka se do seznamu nikdy nepřidala;
+  \item soubor byl otevřený a program ho přeskočil, což je jen v podrobném záznamu;
+  \item databáze se kopírovala za běhu a kopie nejde otevřít;
+  \item heslo k šifrované záloze zná jen člověk, který už ve firmě není;
+  \item po výměně počítače není na čem starou zálohu přečíst.
+\end{itemize}
+Žádnou z nich neodhalí kontrolní součet, ten jen potvrdí, že se záloha od uložení nezměnila. Proto se má obnova pravidelně zkoušet celá \zdroj{W303}{}, nejlépe na jiném počítači a podle napsaného postupu.}
+
+\otazka{Jak si ve Windows vyzkoušíš rozdíl mezi přírůstkovou a rozdílovou zálohou?}{Programem \pojem{robocopy}, který umí pracovat s atributem Archive. Celý rozdíl je v jednom písmenu \zdroj{W292}{}:
+\begin{itemize}
+  \item \texttt{/m} zkopíruje soubory s atributem A a potom ho \pojem{vypne}: přírůstková;
+  \item \texttt{/a} zkopíruje tytéž soubory a atribut \pojem{nechá}: rozdílová.
+\end{itemize}
+Úplná záloha je totéž co \texttt{/m}, jen se předtím A zapne všem souborům.
+
+Vyzkoušej to: spusť úplnou a změň jeden soubor. Rozdílová ho zkopíruje pokaždé, i když ji podruhé pustíš do jiné složky. Přírůstková ho uloží jen jednou a při druhém spuštění už nenajde nic. Stav atributu ukáže příkaz \texttt{attrib}. Pro každou zálohu použij novou prázdnou složku, protože stejný soubor v cíli robocopy přeskočí \dopl.}
+
+\begin{verbatim}
+rem UPLNA: vsem souborum zapne A, zkopiruje je a A zase vypne
+attrib +a C:\Data\*.* /s
+robocopy C:\Data E:\Zaloha\uplna /e /m
+
+rem ROZDILOVA: soubory s A, atribut zustane
+robocopy C:\Data E:\Zaloha\rozdilova /s /a
+
+rem PRIRUSTKOVA: soubory s A, potom atribut vypne
+robocopy C:\Data E:\Zaloha\prirustkova /s /m
+\end{verbatim}
