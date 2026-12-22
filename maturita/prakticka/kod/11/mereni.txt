@@ -1,0 +1,8 @@
+Praha;-3,5
+Dakar;31,0
+
+Praha;4,5
+Nagano;abc
+Dakar;28,4
+Praha
+Nagano;-12,0

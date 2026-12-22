@@ -1,0 +1,91 @@
+% Banka otázek: formuláře, buňky, databáze
+\section{Formuláře, buňky a databáze}\label{sec:06-formulare}
+
+\otazka{Které ovládací prvky použiješ na co?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.36\textwidth}l@{}}
+\toprule
+\textbf{prvek} & \textbf{použití} & \textbf{čteš, nastavuješ} \\
+\midrule
+Label, popisek & nápis, výsledek & \kr{Caption} \\
+TextBox, textové pole & zadání hodnoty & \kr{Value} \\
+CommandButton, tlačítko & spuštění výpočtu & událost \kr{Click} \\
+ComboBox, výběrové pole & jedna možnost ze seznamu & \kr{Value} \\
+CheckBox, zaškrtávací pole & ano, nebo ne, nezávisle na jiných & \kr{Value} \\
+OptionButton, přepínač & právě jedna možnost ze skupiny & \kr{Value} \\
+ScrollBar, posuvník & hodnota z rozsahu tažením & \kr{Value} \\
+SpinButton, číselník & hodnota po krocích šipkami & \kr{Value} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Názvy prvků jsou podle prezentace \zdroj{P21}{34}. Výsledek patří do popisku, protože ten uživatel nepřepíše. Pravidlo pro výběr: \pojem{čím míň může uživatel napsat, tím míň musíš kontrolovat}. Seznam operací kalkulačky v ComboBoxu nepustí překlep, posuvník od 0 do 255 nepustí zápornou barvu \dopl.}
+
+\otazka{Co znamená nevázaný prvek formuláře v Accessu?}{
+Prvek, který \pojem{není spojený s polem tabulky}. V návrhu je v něm napsáno \textit{Nevázaný} \zdroj{P21}{8}. Hodnota v něm žije, jen dokud je formulář otevřený.
+
+Vázaný prvek naopak rovnou ukazuje a mění data v tabulce. Úlohy na výpočet používají nevázané prvky: číslo zadáš, program ho přečte a nic se neukládá \dopl.}
+
+\otazka{Kdy v Accessu použít Text místo Value?}{
+Skoro nikdy. \kr{Text} jde číst jen tehdy, když má pole \pojem{kurzor}, jinak nastane chyba \zdroj{W06m}{}. Po klepnutí na tlačítko má kurzor tlačítko, takže \kr{txtCislo.Text} v jeho proceduře selže.
+
+\kr{Text} je právě rozepsaný obsah a hodí se jen v události \kr{Change}. \kr{Value} je poslední potvrzená hodnota. V UserFormu v Excelu tohle omezení neplatí, tam ukázkový kód čte obě vlastnosti \zdrojo{P57}{Dinosaur form.xlsm}.}
+
+\otazka{Co je v prázdném textovém poli?}{
+V Accessu \pojem{Null}, v UserFormu v Excelu \pojem{prázdný text}. Null znamená, že hodnota chybí. Není to nula ani prázdný text a každý výpočet s ním dá zase Null.
+
+Podmínka \kr{txtCislo = Null} neplatí nikdy, ani když pole prázdné je. Musíš použít funkci \kr{IsNull} \zdroj{W06o}{}. Pomáhá i \kr{Nz(txtCislo, 0)}, které místo Null vrátí nulu \zdroj{W06n}{}.
+
+Zkratka pro oba programy: \kr{If txtCislo & "" = "" Then}. Spojením s prázdným textem se z Null stane prázdný text \dopl.}
+
+\otazka{Jak se UserForm v Excelu otevře a zavře?}{
+\begin{itemize}
+  \item \kr{UserForm1.Show} ho zobrazí. Dokud je otevřený, nejde pracovat se sešitem a kód za \kr{Show} čeká \zdroj{W06ai}{}.
+  \item \kr{Unload Me} ho zavře a zapomene, co v něm bylo.
+  \item \kr{Me.Hide} ho jen schová, hodnoty v prvcích zůstanou. V ukázce to dělá tlačítko pro zrušení \zdrojo{P57}{UserForm1.frm}.
+\end{itemize}
+\kr{Me} znamená formulář, ve kterém kód právě běží. \kr{Show False} zobrazí okno tak, že se dá mezitím pracovat s listem \zdrojo{P57}{Dinosaur form.xlsm}.}
+
+\otazka{Kde se plní seznam v ComboBoxu?}{
+V proceduře \pojem{UserForm\_Initialize}, která proběhne po načtení formuláře, ještě než se ukáže \zdroj{W06q}{}. Položky přidává metoda \kr{AddItem}.
+
+V sešitu z hodin jsou operace kalkulačky přidané v \kr{UserForm_Click} \zdrojo{P57}{Klasifikace.xlsm}. Seznam je proto po otevření prázdný, naplní se až klepnutím do plochy formuláře a každé další klepnutí přidá tytéž čtyři položky znovu. Události je potřeba vybírat podle toho, kdy opravdu nastanou.}
+
+\otazka{Jaký je rozdíl mezi Range, Cells a Offset?}{
+\begin{itemize}
+  \item \kr{Range("B2")} adresa napsaná jako ve vzorci. Hodí se pro \pojem{pevnou buňku nebo oblast}, třeba \kr{Range("B2:B20")}.
+  \item \kr{Cells(2, 3)} \pojem{řádek a sloupec číslem}, tady C2. Hodí se do cyklu, protože místo čísel dáš proměnné.
+  \item \kr{Offset} \pojem{posun} od zadané buňky. \kr{Range("A1").Offset(1, 2)} je o řádek níž a o dva sloupce vpravo, tedy C2 \zdrojo{P57}{Dinosaur form.xlsm}.
+\end{itemize}
+Bez uvedení listu se pracuje s tím, který je zrovna aktivní. Když uživatel přepne jinam, zapíšeš jinam. Proto piš \kr{Worksheets("Data").Cells(r, 1)} \dopl.}
+
+\otazka{Jak najdeš poslední vyplněný řádek?}{
+\kr{Cells(Rows.Count, 1).End(xlUp).Row}. Začne na \pojem{posledním řádku listu} a jde nahoru k první vyplněné buňce, stejně jako klávesy End a šipka nahoru \zdroj{W06p}{}. První volný řádek je o jedničku dál.
+
+Ukázkový sešit jde opačně, od A1 dolů přes \kr{End(xlDown)} \zdrojo{P57}{Dinosaur form.xlsm}. To se zastaví před první mezerou. A když je v tabulce jen záhlaví, skočí až na konec listu, takže přidání prvního řádku skončí chybou \dopl.}
+
+\otazka{Jak VBA v Accessu vytvoří tabulku nebo změní data?}{
+Složíš \pojem{příkaz SQL jako text} a předáš ho metodě \kr{DoCmd.RunSQL} \zdroj{P21}{41}:
+
+\kr{DoCmd.RunSQL "create table ZACI (Jmeno varchar(20), Narozen date, Prospech double)"}
+
+Funguje pro akční dotazy a pro vytváření tabulek, ne pro \kr{SELECT} \zdroj{W06r}{}. Hodnotu z formuláře vlož mezi apostrofy, je-li to text:
+
+\kr{"INSERT INTO ZACI (Jmeno) VALUES ('" & txtJmeno.Value & "')"}
+
+Jméno s apostrofem takový příkaz rozbije. Je to stejný problém jako SQL injection u webu, viz téma 10. Samotný jazyk SQL je v tématu 03.}
+
+\otazka{Jak v Accessu projdeš záznamy tabulky?}{
+Přes objekt \pojem{Recordset}, tedy množinu řádků, ve které se pohybuješ po jednom \zdroj{P21}{41}\zdroj{P21}{43}.
+\kod{06/Zaznamy.bas}
+\kr{EOF} znamená, že jsi za posledním záznamem. Pole se čte přes vykřičník. Nejhorší chyba je zapomenout \kr{MoveNext}: program by pořád dokola četl první řádek.
+
+Přes \kr{MoveFirst}, \kr{MoveLast} a \kr{MovePrevious} se dá skákat, \kr{FindFirst} najde záznam podle podmínky \zdroj{P21}{43}. Tabulku pro něj ale otevři jako \kr{OpenRecordset("ZACI", dbOpenDynaset)}. Bez druhého argumentu vznikne u místní tabulky typ, který \kr{FindFirst} neumí \zdroj{W06ao}{}\zdroj{W06af}{}.
+
+Předpona \kr{DAO.} říká, ze které knihovny typ je. Stejně pojmenovaný Recordset má i knihovna ADO \dopl. Na součet nebo počet ale cyklus nepiš, dotaz SQL to spočítá sám.}
+
+\otazka{Co má následovat po hlášení o chybném vstupu?}{
+\kr{SetFocus} a \pojem{Exit Sub}. \kr{SetFocus} vrátí kurzor do pole, které je špatně, takže uživatel hned píše opravu.
+
+Bez \kr{Exit Sub} by program po potvrzení zprávy pokračoval dalším řádkem, tedy převodem vadné hodnoty. Druhá možnost je dát celý výpočet do větve \kr{Else}.
+
+V ukázkovém formuláři je u výšky i hmotnosti omylem nastavený kurzor do pole pro délku \zdrojo{P57}{Dinosaur form.xlsm}. Vzniklo to kopírováním bloku. Po každém zkopírování zkontroluj všechna jména prvků, i ta na konci.}

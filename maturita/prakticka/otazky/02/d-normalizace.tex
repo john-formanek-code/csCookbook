@@ -1,0 +1,113 @@
+% Banka otázek: redundance, anomálie, normalizace
+\section{Redundance, anomálie a normalizace}\label{sec:02-normalizace}
+
+\otazka{Co je redundance a proč vadí?}{
+\pojem{Zbytečné vícenásobné uložení stejného údaje.} Hlavní potíž není místo na disku. Údaj na více místech musíš při změně opravit všude stejně \zdroj{W02j}{}. Jakmile na jedno zapomeneš, databáze si odporuje a odborně se říká, že je \pojem{nekonzistentní}.
+
+Školní materiál proto doporučuje vztah 1:N, který „snižuje množství opakujících se údajů v tabulce“ \zdroj{P29}{1}.}
+
+\otazka{Je každé opakování hodnoty redundance?}{
+\pojem{Ne.} Vadí jen takové opakování, které jde odvodit z jiného řádku nebo tabulky.
+\begin{itemize}
+  \item Cizí klíč 5 u deseti knih redundance není. Každý z těch řádků říká něco nového: tahle kniha patří autorovi 5.
+  \item Jméno autora u deseti knih redundance je. Stačí ho vědět jednou.
+  \item Dva čtenáři z Jihlavy redundance nejsou. Každý tam bydlí nezávisle na druhém a jeden se může odstěhovat \dopl.
+\end{itemize}
+Pomůže otázka: \pojem{když tuhle hodnotu změním na jednom řádku, musím ji změnit i jinde?} Když ano, je to redundance.}
+
+\otazka{Jaké anomálie způsobuje špatný návrh? Ukaž je na příkladu.}{
+Tři: \pojem{při vkládání, mazání a změně} \zdroj{W02d}{7--10}. V téhle tabulce jsou smíchané dvě entity, kurz a lektor:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{\underline{kurz}} & \textbf{lektor} & \textbf{telefon} & \textbf{cena} \\
+\midrule
+Word & Sova & 111 111 111 & 1500 \\
+Excel & Sova & 111 111 111 & 2000 \\
+Access & Malá & 222 222 222 & 2500 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \pojem{Vkládání:} nového lektora nemáš kam zapsat, dokud nemá kurz.
+  \item \pojem{Mazání:} když zrušíš kurz Access, zmizí i lektorka Malá a její telefon.
+  \item \pojem{Změna:} opravíš telefon jen u Wordu a Sova má najednou dva různé telefony.
+\end{itemize}
+Oprava: lektor dostane vlastní tabulku a u kurzu zbude jen cizí klíč. Všechny tři potíže tím zmizí najednou \dopl.}
+
+\otazka{Co je normalizace a k čemu slouží?}{
+\pojem{Úprava návrhu tabulek podle daných pravidel} tak, aby se omezila redundance a data si neodporovala \zdroj{W02c}{1}. Pravidla jsou seřazená do normálních forem. Vyšší forma vždy vyžaduje i splnění všech nižších.
+
+Probíhá rozdělováním tabulek. Nic se při tom neztratí: spojením přes klíče dostaneš zpátky původní data. Pro většinu aplikací stačí \pojem{třetí normální forma} \zdroj{W02j}{}.}
+
+\otazka{Co znamená, že sloupec B závisí na sloupci A?}{
+Že \pojem{ke každé hodnotě A patří právě jedna hodnota B} \zdroj{W02c}{2}. Zapisuje se A → B a říká se tomu funkční závislost.
+
+Příklad: číslo čtenáře → město. Když znáš číslo, město je dané. Obráceně to neplatí, z Jihlavy je čtenářů víc. Závislosti přitom neurčíš jen pohledem na data. Musíš vědět, \pojem{jaké pravidlo platí ve skutečnosti} \dopl. Na druhé a třetí normální formě je hledání závislostí to hlavní.}
+
+\otazka{Kdy je tabulka v první normální formě?}{
+Když je \pojem{v každém políčku jen jedna, dál nedělitelná hodnota} a řádky jde od sebe rozlišit klíčem \zdroj{W02c}{8}. Absolvent školy to popisuje podobně: „V každém průsečíku řádku a sloupce je právě jen jedna hodnota a ne seznam hodnot“ \zdrojo{S25}{APV, 4. Teorie DB}.
+
+Porušení: sloupec telefony s hodnotou \textit{777\,111\,222, 777\,333\,444}. Podle druhého čísla se špatně hledá, nejde ohlídat jeho tvar a smazání jednoho čísla znamená přepisovat text. Oprava: tabulka telefonů s cizím klíčem na osobu.}
+
+\otazka{Proč není řešením přidat sloupce telefon1, telefon2 a telefon3?}{
+Protože se tím \pojem{seznam jen rozložil do šířky} a první normální forma je pořád porušená \zdroj{W02d}{13}.
+\begin{itemize}
+  \item Kdo má čtyři telefony, na toho nezbylo místo. Přidat sloupec znamená měnit tabulku i program \zdroj{W02j}{}.
+  \item Kdo má jeden, má dvě prázdná políčka.
+  \item Hledání čísla musí projít tři sloupce.
+\end{itemize}
+Počet řádků v podřízené tabulce omezený není, počet sloupců ano \dopl.}
+
+\otazka{Porušuje první normální formu, když je celé jméno v jednom sloupci?}{
+Záleží na tom, \pojem{jestli s částmi jména pracuješ zvlášť}. Když ho jen vypisuješ, je to pro tvou aplikaci jedna hodnota. Když řadíš podle příjmení nebo píšeš oslovení, rozděl ho na jméno a příjmení.
+
+Totéž platí pro adresu. Ulice s číslem může být jeden sloupec, ale město dej zvlášť, protože podle něj se obvykle filtruje \dopl. U zkoušky je bezpečnější údaje rozdělit. Spojit je při výpisu je snadné, rozdělit naopak ne.}
+
+\otazka{Kdy je tabulka ve druhé normální formě?}{
+Když je v první a \pojem{každý neklíčový sloupec závisí na celém primárním klíči}, ne jen na jeho části \zdroj{W02c}{12}\zdrojo{S25}{APV, 4. Teorie DB}.
+
+Příklad porušení: tabulka s klíčem (učitel, kurz) a sloupcem cena kurzu. Ke zjištění ceny stačí znát kurz. Cena se proto opakuje u každého učitele, který kurz absolvoval. Oprava: tabulka kurzů s cenou.}
+
+\otazka{Tabulka má jednosloupcový primární klíč a je v 1NF. Je i ve 2NF?}{
+\pojem{Obvykle ano.} Klíč z jediného sloupce nemá žádnou část, na které by šlo záviset. Automaticky to ale platí, jen když v tabulce není ani jiný složený kandidátní klíč \zdroj{W02c}{12}.
+
+Z toho plyne praktická zkratka: 2NF kontroluj u tabulek, kde řádek určuje několik sloupců dohromady. Pozor na umělé \kr{id} přidané do spojovací tabulky. Dvojice (učitel, kurz) řádek určuje dál, takže zůstává kandidátním klíčem. Cena kurzu závisí jen na jeho části a pořád se opakuje, druhá forma tedy splněná není. Umělé \kr{id} chybu neopraví, jen ji schová \dopl.}
+
+\otazka{Kdy je tabulka ve třetí normální formě?}{
+Když je ve druhé a \pojem{žádný neklíčový sloupec nezávisí na jiném neklíčovém sloupci} \zdroj{W02c}{16}. Zakázané je tedy řetězení klíč → A → B, kterému se říká tranzitivní (přenesená) závislost.
+
+Příklad: žák (\underline{id}, příjmení, třída, třídní učitel). Třídní závisí na třídě, a ne na žákovi. Změna třídního by se musela opravit u třiceti žáků. Cvičení DSE 12 to má rozdělené správně: tabulka tříd se zkratkou a třídním, u žáka jen třída \zdroj{P35}{6--7}.}
+
+\otazka{Jaký je rozdíl mezi druhou a třetí normální formou?}{
+V tom, \pojem{na čem sloupec závisí místo na celém klíči}:
+\begin{itemize}
+  \item 2NF hlídá závislost na \pojem{části klíče},
+  \item 3NF hlídá závislost na \pojem{sloupci, který v klíči vůbec není}.
+\end{itemize}
+Oprava je v obou případech stejná: závislý sloupec odejde do vlastní tabulky společně s tím, co ho určuje. Výsledkem jsou tabulky, z nichž každá popisuje jedinou věc \dopl.}
+
+\otazka{V jaké normální formě jsou tyhle čtyři tabulky?}{
+Podtržený je primární klíč.
+\begin{enumerate}
+  \item objednavka (\underline{id}, zakaznik, polozky), kde polozky je text \textit{2× káva, 1× čaj}: \pojem{není ani v 1NF}, v políčku je seznam.
+  \item znamka (\underline{id\_zak, id\_predmet}, nazev\_predmetu, znamka): \pojem{1NF}. Název předmětu závisí jen na části klíče.
+  \item zak (\underline{id}, prijmeni, trida, tridni): \pojem{2NF}. Třídní závisí na třídě.
+  \item trida (\underline{zkratka}, tridni): \pojem{3NF}. Jediný neklíčový sloupec závisí na klíči.
+\end{enumerate}
+Vždycky jmenuj nejvyšší splněnou formu a sloupec, který brání té další \dopl.}
+
+\otazka{Patří do tabulky sloupec celkem, když je v ní cena a počet kusů?}{
+\pojem{Nepatří.} Dá se spočítat z ceny a počtu, tedy závisí na dvou neklíčových sloupcích a porušuje třetí normální formu \zdroj{W02c}{17--19}. Při změně počtu by na něj šlo zapomenout.
+
+Spočítej ho až v dotazu: \kr{cena * pocet AS celkem}. Stejně zacházej s věkem. Ulož datum narození, protože věk se mění sám od sebe \dopl.}
+
+\otazka{Město a PSČ v jedné tabulce s adresou: musí se rozdělit?}{
+Podle učebnicového výkladu 3NF ano, protože město a PSČ spolu souvisejí. \pojem{V praxi se to obvykle nedělá.} Přednáška UPOL u stejného příkladu sama připouští, že rozdělení nemusí být nejvýhodnější \zdroj{W02d}{20}, a Microsoft uvádí totéž u měst a PSČ zákazníků \zdroj{W02j}{}.
+
+Důvod: PSČ se skoro nemění a na výpis adresy by bylo potřeba další spojení tabulek. Když se tě na to zkoušející zeptá, ukaž, že o závislosti víš, a zdůvodni, proč ji necháváš \dopl.}
+
+\otazka{Co je denormalizace a kdy dává smysl?}{
+\pojem{Záměrné uložení údaje navíc,} aby se výsledek nemusel pokaždé skládat nebo počítat. Používá se na souhrny a předpřipravená data pro sestavy, protože hodně spojování zpomaluje výpis \zdroj{W02b}{5}.
+
+Platíš za to tím, že kopii musíš udržovat ve shodě s originálem. Nejdřív proto navrhni tabulky do 3NF a až potom, když je k tomu důvod, něco vrať. Nepořádek v tabulkách denormalizace není \dopl.}

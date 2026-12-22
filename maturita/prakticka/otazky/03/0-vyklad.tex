@@ -1,0 +1,56 @@
+% Výklad k tématu 03
+\section{Výklad}\label{sec:03-vyklad}
+
+\subsection*{Co je SQL a co je MySQL}
+
+\pojem{SQL} je jazyk, kterým se mluví s databází. \pojem{MySQL} je program, který data ukládá a na příkazy v SQL odpovídá. Stejný jazyk používají i jiné databázové servery, každý ale s drobnými odchylkami. Těm se říká \pojem{dialekty}. MySQL je jeden z nich a MariaDB, kterou dnes často najdeš v instalačních balíčcích místo něj, je jeho velmi blízký příbuzný.
+
+Důležitý je způsob, jakým se v SQL přemýšlí. V Javě popisuješ, \textit{jak} výsledek spočítat: projdi pole, porovnej, zapamatuj si maximum. V SQL popíšeš, \textit{co} chceš dostat, a cestu si server najde sám. Výsledkem každého dotazu je zase tabulka. Proto se dotazy dají skládat: výsledek jednoho může posloužit jako vstup druhého.
+
+\subsection*{Tři části jazyka}
+
+Vyučující dělí jazyk na tři části. \pojem{DDL} pracuje se strukturou, tedy se samotnými tabulkami: vytvoří je, změní a zruší. \pojem{DML} pracuje s obsahem, tedy s řádky: přidá je, upraví a smaže. Část nazvaná prostě \pojem{SQL} data jen čte a patří do ní jediný příkaz, \kr{SELECT}. Ten má ze všech nejbohatší syntaxi, protože vyhledávání je to, co po databázi chce uživatel nejčastěji.
+
+\subsection*{Tabulka není jen seznam sloupců}
+
+Když tabulku zakládáš, každému sloupci určíš \pojem{datový typ}. Ten rozhodne, co se do něj vejde a co se s hodnotou dá dělat. Datum uložené jako datum se dá odečíst od jiného data a správně seřadit. Datum uložené jako text ne. Pro počet kusů je celé číslo \kr{INT}, pro cenu přesné desetinné \kr{DECIMAL}, pro jméno text s proměnnou délkou \kr{VARCHAR} a pro den \kr{DATE}.
+
+K typu přidáš \pojem{omezení}, tedy pravidla, která server hlídá za tebe. \pojem{Primární klíč} jednoznačně určuje řádek a obvykle ho čísluje server sám. \kr{NOT NULL} znamená, že hodnota nesmí chybět, a \kr{UNIQUE}, že se nesmí opakovat. \pojem{Cizí klíč} říká, že číslo v jednom sloupci musí existovat jako klíč v jiné tabulce. Díky němu nejde zapsat výpůjčku neexistující knihy ani smazat autora, na kterého ještě ukazují jeho knihy.
+
+\subsection*{SELECT jako postupné zužování}
+
+Dotaz si představ jako výrobní linku. Na začátku stojí \kr{FROM} a určí tabulku, ze které se berou řádky. \kr{WHERE} projde řádky jeden po druhém a nechá jen ty, pro které podmínka platí. Vyučující tomu říká filtrování. Část za slovem \kr{SELECT} pak vybere sloupce, čemuž se odborně říká \pojem{projekce}. \kr{ORDER BY} výsledek seřadí a \kr{LIMIT} z něj ukrojí prvních několik řádků.
+
+Zádrhel je v tom, že se dotaz \pojem{píše v jiném pořadí, než v jakém se vyhodnocuje}. Slovo \kr{SELECT} stojí první, ale přijde na řadu až skoro nakonec. Vysvětluje to spoustu zdánlivě záhadných chyb. Přejmenuješ-li například sloupec přímo v části \kr{SELECT}, podmínka ve \kr{WHERE} nové jméno nezná, protože proběhla dřív, než vzniklo.
+
+\subsection*{Data z více tabulek}
+
+Informace bývají rozdělené, aby se neopakovaly. Kniha si nepamatuje jméno autora, jen jeho číslo. Když chceš vypsat obojí, musíš tabulky \pojem{spojit} pomocí \kr{JOIN} a za slovo \kr{ON} napsat, podle čeho k sobě řádky patří. Skoro vždycky je to cizí klíč na jedné straně a primární klíč na druhé. Podmínku nesmíš vynechat, jinak se každý řádek spojí s každým.
+
+Obyčejný, tedy \pojem{vnitřní JOIN} nechá jen řádky, které svůj protějšek našly. Kniha bez autora z výsledku tiše zmizí. Když ji tam chceš mít, použij \pojem{LEFT JOIN}. Ten zachová všechny řádky levé tabulky a chybějící údaje doplní prázdnou hodnotou \kr{NULL}. Volba mezi nimi je tedy otázka na zadání: mají ve výpisu být i ti, kteří nic nemají?
+
+Něco jiného je složit výsledky \pojem{pod sebe}. Seznam všech měst, kde bydlí domácnosti nebo sídlí firmy, leží ve dvou tabulkách, které spolu nijak nesouvisejí. Napíšeš dva samostatné dotazy se stejným počtem sloupců a mezi ně \kr{UNION}. Zapamatuj si to takhle: \kr{JOIN} přidává sloupce, \kr{UNION} přidává řádky.
+
+\subsection*{Souhrny a skupiny}
+
+Často tě nezajímají jednotlivé řádky, ale počet, součet nebo průměr. K tomu slouží \pojem{agregační funkce} \kr{COUNT}, \kr{SUM}, \kr{MIN}, \kr{MAX} a \kr{AVG}. Z mnoha řádků udělají jediné číslo. Přidáš-li \kr{GROUP BY}, řádky se nejdřív roztřídí na hromádky podle zvoleného sloupce a funkce se spočítá pro každou hromádku zvlášť. V zadání to poznáš podle slov \textit{pro každé město} nebo \textit{podle žánru}.
+
+Z hromádky vznikne jeden řádek. Vypsat proto smíš jen to, co je pro celou hromádku společné, a výsledky agregačních funkcí. Chceš-li vyřadit některé hromádky, třeba ty s jediným záznamem, nepomůže \kr{WHERE}, protože to pracuje ještě před tříděním. Slouží k tomu \kr{HAVING}, které se vyhodnotí až po spočítání.
+
+\subsection*{NULL znamená nevím}
+
+Hodnota \kr{NULL} není nula ani prázdný text. Znamená, že údaj neznáme nebo neexistuje. Z toho plyne zvláštní chování: porovnání s neznámou hodnotou nedá ani pravdu, ani nepravdu, ale zase \textit{nevím}. A protože \kr{WHERE} pustí dál jen řádky, kde vyšla pravda, takové řádky vypadnou. Na chybějící hodnotu se proto ptáš výhradně pomocí \kr{IS NULL}. Rovnítko nikdy nic nenajde.
+
+\subsection*{Dotaz v dotazu}
+
+Někdy potřebuješ k odpovědi nejdřív zjistit něco jiného. Které knihy jsou dražší než průměr? Napřed musíš znát průměr. Místo dvou dotazů napíšeš jeden a druhý do něj vložíš v závorce. Říká se mu \pojem{vnořený dotaz} nebo poddotaz. Může vrátit jedno číslo, se kterým porovnáváš, nebo celý seznam hodnot, ve kterém pomocí \kr{IN} hledáš. Záporem, tedy \kr{NOT IN}, najdeš záznamy, které protějšek nemají, například knihy, které si nikdo nepůjčil.
+
+\subsection*{Změna dat se nedá vzít zpátky}
+
+\kr{INSERT} přidává řádky, \kr{UPDATE} je přepisuje a \kr{DELETE} maže. U posledních dvou je nejdůležitější částí příkazu podmínka. Když ji zapomeneš, server ji nebude postrádat a změní nebo smaže úplně všechno. Žádný koš tu není. Bezpečná cesta je napsat stejnou podmínku nejdřív do \kr{SELECT}, podívat se, koho vybere, a teprve potom ji přenést. Další pojistkou je \pojem{transakce}, která několik změn spojí v jeden celek a dovolí je vrátit, dokud je nepotvrdíš.
+
+\subsection*{Jak to využiješ u zkoušky}
+
+Dochovaná úloha za 10 bodů byla sada dotazů nad hotovou databází, kterou student dostal jako soubor a naimportoval. Podobu úlohy za 25 bodů škola nezveřejnila, počítej proto i s tím, že si tabulky nejdřív sám navrhneš a vytvoříš. Pokaždé postupuj stejně. Větu ze zadání rozlož na to, co se má vypsat, odkud, za jakých podmínek a jestli se má něco počítat. Dotaz skládej po kouscích a po každém přidání ho spusť. A výsledek porovnej s daty v tabulce, protože dotaz, který nehlásí chybu, ještě nemusí odpovídat na položenou otázku.
+
+\poznamky{\textbf{Zdroje:} dialekt a dělení na DDL, DML a SQL \zdroj{P10}{11}; typy a omezení \zdroj{P10}{20}\zdroj{SV21}{2}; SELECT, projekce, WHERE, ORDER BY, JOIN, GROUP BY a agregační funkce \zdroj{P14}{16--50}; INSERT, DELETE a UPDATE \zdroj{P11}{28}\zdroj{P12}{28}\zdroj{P13}{29}; pořadí vyhodnocení, aliasy a HAVING \zdrojo{W03b}{Aliases in GROUP BY and HAVING}; NULL \zdrojo{W03c}{Comparison Operators}; cizí klíč \zdrojo{W03e}{Constraints}; transakce \zdrojo{W03i}{autocommit}; podoba krátké úlohy \zdrojo{H2}{zadani.jpg}. Přirovnání a příklady jsou doplněné \dopl.}

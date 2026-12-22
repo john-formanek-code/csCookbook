@@ -1,0 +1,56 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Návrh do větší hloubky}\label{sec:02-dopl-navrh}
+
+\otazka{Co přidává Boyce-Coddova normální forma ke třetí?}{
+Vyžaduje, aby \pojem{každý sloupec nebo skupina sloupců, na kterých závisí jiný sloupec, byly kandidátním klíčem} \zdroj{W02d}{23}. Třetí forma se dívá jen na neklíčové sloupce, tahle i na ty, které jsou součástí klíče.
+
+Příklad: tabulka (\underline{student, kurz}, instruktor), kde každý instruktor učí jen jeden kurz \zdroj{W02d}{24}. Kurz tedy závisí na instruktorovi. Třetí normální forma porušená není, protože kurz je součástí klíče. Přesto se u každého studenta opakuje, co instruktor učí. Oprava: tabulka (\underline{instruktor}, kurz) a tabulka (\underline{student, instruktor}) \zdroj{W02d}{25}. V běžných úlohách na to skoro nenarazíš.}
+
+\otazka{Jak se čtou vraní nohy v ER diagramu?}{
+Je to jiný zápis kardinality než jednička a ∞. \pojem{Rozvětvený konec čáry} znamená víc, jednoduchý konec s čárkou jeden. Druhá značka blíž ke středu čáry říká nejmenší počet: \pojem{kroužek nula, čárka jedna}.
+\begin{schema}{Čtenář a výpůjčka: jeden čtenář má nula až mnoho výpůjček, výpůjčka má právě jednoho čtenáře}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[draw, minimum width=22mm, minimum height=9mm] (c) {ctenar};
+  \node[draw, minimum width=22mm, minimum height=9mm, right=42mm of c] (v) {vypujcka};
+  \draw (c.east) -- ($(v.west)+(-5.6mm,0)$);
+  \draw ($(v.west)+(-3.6mm,0)$) -- (v.west);
+  \draw ($(v.west)+(-3.6mm,0)$) -- ($(v.west)+(0,2.4mm)$);
+  \draw ($(v.west)+(-3.6mm,0)$) -- ($(v.west)+(0,-2.4mm)$);
+  \draw ($(v.west)+(-4.6mm,0)$) circle (1mm);
+  \draw ($(c.east)+(2mm,-1.8mm)$) -- ($(c.east)+(2mm,1.8mm)$);
+  \draw ($(c.east)+(3.4mm,-1.8mm)$) -- ($(c.east)+(3.4mm,1.8mm)$);
+\end{tikzpicture}
+\end{schema}
+Výhoda proti jedničce a nekonečnu je, že na první pohled vidíš i povinnost vztahu. Takhle kreslí schémata většina nástrojů pro návrh databází \dopl.}
+
+\otazka{Jak do tabulky uložit strom, například kategorie a podkategorie?}{
+Tabulka \pojem{ukáže sama na sebe}. Kategorie dostane sloupec \kr{id_nadrazena}, který je cizím klíčem do téže tabulky. Kořen má \kr{NULL}. Srovnání se stromem hierarchické databáze ukazuje přednáška VŠE \zdroj{W02a}{8}.
+
+Je to obyčejný vztah 1:N, jen na obou koncích stojí stejná entita. Stejně se uloží zaměstnanec a jeho nadřízený nebo odpověď na odpověď ve fóru. Relační databáze tak zvládne i to, kvůli čemu vznikl hierarchický model, a přitom nezakazuje další vztahy \dopl.}
+
+\otazka{Co se stane při zápisu, když databáze hlídá cizí klíč? Zpomaluje to?}{
+Při vložení se \pojem{podívá, jestli hlavní záznam existuje}. Při smazání hlavního naopak hledá, jestli na něj něco neukazuje. Aby kvůli tomu nečetla celou tabulku, musí mít sloupec s cizím klíčem index \zdroj{W02f}{}. MariaDB ho při založení klíče vytvořila sama, bez dalšího příkazu.
+
+Zápis je tedy o něco pomalejší. Index ale zároveň zrychlí spojování tabulek, které se děje mnohem častěji. V běžné aplikaci se to vyplatí vždycky \dopl.}
+
+\otazka{Proč se záznamy často jen označí jako smazané?}{
+Protože na ně ukazují jiné záznamy, \pojem{které smazat nechceš}. Zboží se přestalo prodávat, ale staré objednávky je mají v položkách.
+
+Přidá se sloupec \kr{aktivni} nebo \kr{smazano_kdy} a výpisy ukazují jen aktivní záznamy. Cizí klíče zůstanou v pořádku a omyl jde vrátit. Cena je, že na podmínku nesmíš v žádném dotazu zapomenout. U osobních údajů to navíc nemusí stačit, ty je někdy nutné smazat opravdu \dopl.}
+
+\section{Za hranicí relačního modelu}\label{sec:02-dopl-modely}
+
+\otazka{Co jsou NoSQL databáze a kdy dávají smysl?}{
+Společné jméno pro databáze, které \pojem{neukládají data do propojených tabulek}. Nejjednodušší ukládají dvojice klíč a hodnota, jiné celé dokumenty ve formátu JSON nebo grafy \zdroj{W02a}{30}\zdroj{W02a}{34--36}.
+
+Vznikly kvůli obrovským objemům dat rozloženým na mnoho serverů a kvůli struktuře, která se často mění \zdroj{W02a}{29}. V dokumentu máš objednávku i s položkami pohromadě, takže ji načteš naráz. Je to návrat k hierarchické myšlence i s její slabinou: název zboží se opakuje v každé objednávce. Pro eshop, rezervace nebo fórum je relační databáze přirozená volba \dopl.}
+
+\otazka{Jak souvisí relační algebra s dotazy SQL?}{
+Relační algebra popisuje \pojem{operace, které z tabulek udělají zase tabulku} \zdroj{SA10}{4}. SQL na ní stojí:
+\begin{itemize}
+  \item \pojem{selekce} vybírá řádky: podmínka za \kr{WHERE},
+  \item \pojem{projekce} vybírá sloupce: seznam za \kr{SELECT},
+  \item \pojem{spojení} skládá tabulky podle společné hodnoty: \kr{JOIN},
+  \item \pojem{sjednocení} dá dva výsledky pod sebe: \kr{UNION}.
+\end{itemize}
+Proto jde výsledek jednoho dotazu použít uvnitř druhého. Pozor na matoucí název: selekce není příkaz \kr{SELECT}, ale \kr{WHERE} \dopl.}

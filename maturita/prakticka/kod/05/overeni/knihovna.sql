@@ -1,0 +1,21 @@
+-- kontrola výsledků, které kapitola uvádí nad společným příkladem knihovna
+SELECT kn.nazev, c.prijmeni, v.pujceno FROM vypujcka v JOIN kniha kn USING(id_kniha) JOIN ctenar c USING(id_ctenar) WHERE v.vraceno IS NULL ORDER BY v.pujceno;
+SELECT COUNT(*) AS zaznamu, COUNT(email) AS s_emailem FROM ctenar;
+SELECT kn.nazev, COUNT(v.id_vypujcka) AS pocet FROM kniha kn LEFT JOIN vypujcka v USING(id_kniha) GROUP BY kn.id_kniha, kn.nazev ORDER BY kn.id_kniha;
+SELECT kn.nazev, COUNT(*) AS spatne FROM kniha kn LEFT JOIN vypujcka v USING(id_kniha) GROUP BY kn.id_kniha, kn.nazev ORDER BY kn.id_kniha;
+SELECT kn.nazev FROM kniha kn LEFT JOIN vypujcka v USING(id_kniha) WHERE v.id_kniha IS NULL ORDER BY kn.id_kniha;
+SELECT nazev, cena FROM kniha WHERE cena BETWEEN 150 AND 250 ORDER BY cena;
+SELECT nazev, cena FROM kniha WHERE cena > 100 AND cena < 200 ORDER BY cena;
+SELECT c.mesto, SUM(MONTH(v.pujceno)=9) AS m9, SUM(MONTH(v.pujceno)=10) AS m10, SUM(MONTH(v.pujceno)=11) AS m11, COUNT(*) AS celkem FROM vypujcka v JOIN ctenar c USING(id_ctenar) GROUP BY c.mesto;
+SELECT id_vypujcka, DATEDIFF(vraceno,pujceno) AS dni FROM vypujcka WHERE vraceno IS NOT NULL ORDER BY id_vypujcka;
+SELECT COUNT(*) AS vsech, SUM(vraceno IS NULL) AS nevracenych FROM vypujcka;
+SELECT a.prijmeni, COUNT(*) AS knih, ROUND(AVG(k.cena),2) AS prumer FROM kniha k JOIN autor a USING(id_autor) GROUP BY a.id_autor, a.prijmeni;
+SELECT COUNT(*) AS kombinaci FROM kniha, autor;
+SELECT COUNT(*) AS vnitrni FROM kniha JOIN autor USING(id_autor);
+SELECT COUNT(*) AS leve FROM kniha LEFT JOIN autor USING(id_autor);
+SELECT c.prijmeni, COUNT(v.id_vypujcka) AS vypujcek FROM ctenar c LEFT JOIN vypujcka v USING(id_ctenar) GROUP BY c.id_ctenar, c.prijmeni;
+SELECT COUNT(DISTINCT id_ctenar) AS ruznych_ctenaru FROM vypujcka;
+SELECT nazev, cena, ROUND(cena/25,2) AS eur FROM kniha ORDER BY id_kniha;
+SELECT DISTINCT mesto FROM ctenar ORDER BY mesto;
+SELECT SUM(cena) AS knihy FROM kniha;
+SELECT SUM(k.cena) AS po_spojeni FROM kniha k JOIN vypujcka v USING(id_kniha);

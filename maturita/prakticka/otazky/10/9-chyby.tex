@@ -1,0 +1,48 @@
+% Časté chyby, z velké části ze skutečných žákovských řešení
+\section{Časté chyby}\label{sec:10-chyby}
+
+Většina těchto chyb je ze skutečných řešení úloh za 25 bodů. Některé se projeví hned, jiné až při nečekaném použití, a ty jsou horší.
+
+\subsection*{Bezpečnost a oprávnění}
+
+\pojem{Mazání bez kontroly přihlášení.} Odkaz smazat vidí jen přihlášený, ale \kr{smazat.php} se na nic neptá. Kdokoli napíše adresu s id a záznam zmizí. Kontrola patří do každého skriptu, který něco mění. \zdrojo{H1}{2015, 05\_25b\_TelefonniSeznam}
+
+\pojem{Mazání cizí položky.} Skript maže z košíku podle id, aniž by ověřil, čí položka je. Stačí změnit číslo v adrese. Přidej \kr{AND uziv_id = ?} s hodnotou ze session. \zdrojo{H1}{2015, 01\_25b\_Eshop}
+
+\pojem{Počítadlo u špatného řádku.} Při hlasování se příznak, že uživatel hlasoval, zapsal k id kandidáta místo k id uživatele. Hlasovat pak šlo opakovaně. Pojmenuj proměnné tak, aby se nedaly splést, například \kr{$idKandidata} a \kr{$idUzivatele}. \zdrojo{H8}{06\_25b\_Prezident}
+
+\pojem{Výpis bez htmlspecialchars.} Příspěvek ve fóru se značkou \kr{<script>} se provede každému čtenáři. Naopak použít tuto funkci na heslo před uložením je také chyba, heslo se znakem \kr{&} pak nemusí souhlasit. \dopl
+
+\subsection*{Data, která si odporují}
+
+\pojem{Dva příkazy bez transakce a bez kontroly počtu.} Půjčení vložilo výpůjčku a ubralo kus, aniž by ověřilo, že nějaký zbývá. Počet tak může klesnout pod nulu. Dej podmínku do \kr{UPDATE}, zkontroluj \kr{rowCount} a oba příkazy spoj transakcí. \zdrojo{H8}{05\_25b\_Knihovna\_Pujcovna}
+
+\pojem{Vrácení, které nesedí s počtem.} Skript smazal všechny výpůjčky dané knihy, které uživatel měl, ale přidal jen jeden kus. Maž podle id výpůjčky, ne podle knihy. \zdrojo{H8}{05\_25b\_Knihovna\_Pujcovna}
+
+\pojem{Obsazené místo jde obsadit znovu.} V rezervacích chybí omezení i kontrola. V mřížce se to neprojeví, v tabulce jsou ale dva řádky. Pomůže \kr{UNIQUE}. \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel}
+
+\pojem{Špatně zvolený primární klíč.} Tabulka odpovědí měla jako primární klíč id příspěvku. Druhá odpověď na stejný příspěvek proto skončí chybou. Odpověď potřebuje vlastní id, odkaz na příspěvek je obyčejný cizí klíč. \zdrojo{H1}{2015, 02\_25b\_Forum}
+
+\pojem{Špatná podmínka spojení.} Zboží se spojilo s uživatelem přes id zboží místo přes id majitele. Takový dotaz proběhne bez chyby, jen ukazuje nesmysly. U každého \kr{JOIN} si řekni větou, co se čemu rovná. \zdrojo{H1}{2015, 08\_25b\_AukcniPortal}
+
+\subsection*{Formuláře a přesměrování}
+
+\pojem{Špatný atribut} \kr{<form type="POST">}\pojem{.} Atribut se jmenuje \kr{method}. S chybným názvem formulář odejde metodou GET, hodnoty jsou vidět v adrese a \kr{$_POST} je prázdné. \zdrojo{H1}{2015, 05\_25b\_TelefonniSeznam}
+
+\pojem{Dvě pole se stejným jménem.} Formulář pro firmu měl dvakrát \kr{name="mesto"} a žádné \kr{ico}. Do PHP dorazí jen poslední z nich a IČO chybí. Když pole zkopíruješ, hned změň jeho \kr{name}. \zdrojo{H1}{2015, 05\_25b\_TelefonniSeznam}
+
+\pojem{Header bez exit.} Skript po přesměrování pokračuje a provede i to, co neměl. \zdrojo{H8}{06\_25b\_Prezident}
+
+\pojem{Přidání do košíku odkazem.} Adresa s \kr{?pridat=3} zůstane v prohlížeči a každé obnovení přidá další kus. Použij POST a přesměrování. \zdrojo{VP2}{06\_domaci\_cviceni/09\_kosik}
+
+\subsection*{Drobnosti, které zastaví celou stránku}
+
+\pojem{Překlepy v názvech konstant a tříd.} Konstanta \kr{PDO::FET} neexistuje a skript spadne. Horší je překlep ve jménu výjimky, například \kr{PDOExeption}. PHP ho neohlásí, jen blok \kr{catch} nikdy nic nezachytí. \zdrojo{H8}{05\_25b\_Knihovna\_Pujcovna}\zdrojo{H1}{2015, 02\_25b\_Forum}
+
+\pojem{Porovnání místo hledání.} Podmínka \kr{WHERE jmeno = ?} najde jen celé přesné jméno. Pro část textu je \kr{LIKE} s procenty v hodnotě. \zdrojo{H1}{2015, 05\_25b\_TelefonniSeznam}
+
+\pojem{Velikost písmen v názvu souboru.} Přesměrování na \kr{kosik.php} při souboru \kr{Kosik.php} funguje na Windows a na Linuxu skončí chybou 404. \zdrojo{H1}{2015, 01\_25b\_Eshop}
+
+\pojem{Zkrácená značka} \kr{<?}\pojem{.} Na některých serverech je vypnutá a kód se místo spuštění pošle do prohlížeče. Piš vždy \kr{<?php}. \zdrojo{H1}{2015, 02\_25b\_Forum}
+
+\pojem{Zapomenutý export databáze.} Bez něj se aplikace jinde nespustí. Ukládej ho po každé větší změně tabulek, ne až na konci. \dopl

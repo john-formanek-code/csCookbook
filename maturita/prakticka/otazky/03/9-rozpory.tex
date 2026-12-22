@@ -1,0 +1,36 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:03-rozpory}
+
+Poznámky absolventů a jiných škol se v některých věcech liší od vyučujících nebo od toho, jak MySQL skutečně funguje. Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+SELECT patří do DML \zdroj{SV23}{1}\zdroj{L15}{1}. & Obojí se používá. Vyučující i zadání ústní zkoušky dávají výběr dat do samostatné části SQL \zdroj{P14}{11}\zdroj{Z2}{2}, u zkoušky se drž toho. \\
+LIKE je uvedené jako samostatná část vedle WHERE \zdroj{SV23}{1}. & Je to operátor uvnitř podmínky WHERE, náhrada za rovnítko \zdrojo{W03h}{Description}. \\
+VARCHAR(n) má délku 0 až 255 \zdroj{SV21}{2}. & Dnes až 65\,532 znaků, omezuje ho velikost řádku a kódování \zdrojo{W03m}{Description}. \\
+Názvy databází a tabulek jsou v apostrofech, \kr{DROP DATABASE 'knihovna'} \zdroj{SV21}{2}. & Apostrofy patří kolem hodnot. Název se píše bez ničeho, nebo ve zpětných apostrofech. Takhle zapsaný příkaz skončí chybou 1064. \\
+Cizí klíč „Je to primární klíč v cizí tabulce“ \zdrojo{S25}{5.SQL}. & Je to sloupec v této tabulce, který na primární klíč jiné tabulky ukazuje \zdrojo{W03e}{Overview}. \\
+FULL OUTER JOIN je uvedený mezi běžnými spojeními \zdrojo{L32}{Spojení (Joins)}. & MySQL ani MariaDB ho nemají, dotaz skončí chybou 1064. Nahradí ho UNION dvou spojení \viz{sec:03-dopl-dotazy}. \\
+Text v podmínce je na snímku v typografických uvozovkách \zdroj{P14}{31}. & Způsobila to sazba prezentace. Do příkazu patří rovné apostrofy: \kr{(rezie = 'Menzel')}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Poznámky z roku 2025 používají v jedné části dialekt SQL Serveru, ne MySQL \zdrojo{S25}{Praktická maturita, SQL}. Stejné věci se v MySQL píšou takhle:
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{SQL Server (v poznámkách)} & \textbf{MySQL} \\
+\midrule
+\kr{ID int identity(1,1) primary key} & \kr{id INT AUTO_INCREMENT PRIMARY KEY} \\
+\kr{getdate()} & \kr{NOW()} \\
+\kr{DATEADD(m,10,dateCreated)} & \kr{DATE_ADD(dateCreated, INTERVAL 10 MONTH)} \\
+\kr{DATEDIFF(dd,dateCreated,GETDATE())} & \kr{DATEDIFF(NOW(), dateCreated)}, novější datum je první \\
+\kr{select * into dbo.UsersBackup from dbo.Users} & \kr{CREATE TABLE UsersBackup AS SELECT * FROM Users} \\
+\kr{go}, předpona \kr{dbo.} & nepíše se \\
+\bottomrule
+\end{tabular}
+\end{center}

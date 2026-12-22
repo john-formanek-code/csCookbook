@@ -1,0 +1,72 @@
+% Banka otázek: softwarové inženýrství
+\section{Softwarové inženýrství}\label{sec:15-inzenyrstvi}
+
+\otazka{Co je softwarové inženýrství?}{
+\pojem{Systematický a řízený přístup k vývoji, provozu a údržbě softwaru} \zdroj{SR25}{1}\zdrojo{W15k}{definice}. Zabývá se tím, jak software vyrobit ve více lidech, včas a tak, aby ho šlo později opravovat.
+
+Vzniklo jako odpověď na softwarovou krizi. Programy byly \pojem{příliš velké pro jednoho člověka} a pořád se v nich opakovaly stejné chyby \zdroj{SR25}{1}. Z první příčiny plyne týmová práce a společná řeč, například diagramy. Z druhé plynou ověřená řešení, tedy návrhové vzory \zdroj{SR25}{1--2}. Samotné programování je jen jedna část oboru \dopl.}
+
+\otazka{Jaké fáze má životní cyklus softwaru?}{
+\begin{enumerate}
+  \item \pojem{Analýza:} co má program umět, jaká jsou rizika a jestli je to proveditelné.
+  \item \pojem{Návrh:} z jakých částí se bude skládat a jak spolu budou mluvit.
+  \item \pojem{Implementace:} napsání kódu.
+  \item \pojem{Testování:} ověření, že dělá to, co má.
+  \item \pojem{Nasazení:} uvedení do provozu u zákazníka.
+  \item \pojem{Údržba:} opravy a úpravy po celou dobu používání \zdrojo{L30}{faze\_vyvoje.md}.
+\end{enumerate}
+Každá metodika tyto fáze obsahuje, liší se jen pořadím a tím, jak často se opakují. Údržba bývá delší a dražší než samotný vývoj \zdroj{W15d}{15}. Proto se vyplatí psát čitelný kód.}
+
+\otazka{Jak funguje vodopádový model?}{
+Fáze jdou \pojem{jedna po druhé a další začne, až když je předchozí hotová} a zdokumentovaná \zdroj{W15d}{17}.
+\begin{itemize}
+  \item \pojem{Výhoda:} jasný plán, úplná dokumentace a dobře měřitelný postup.
+  \item \pojem{Nevýhoda:} zákazník uvidí první verzi až na konci. Když se na začátku něco špatně pochopilo, zjistí se to pozdě a oprava je drahá \zdroj{W15d}{17}.
+\end{itemize}
+Hodí se, když jsou požadavky známé předem a nebudou se měnit \dopl.}
+
+\otazka{Co je agilní vývoj?}{
+Vývoj po \pojem{malých částech, které se často předávají zákazníkovi}, a plán se průběžně upravuje podle jeho připomínek \zdroj{W15d}{35}.
+
+Zásady shrnuje Manifest agilního vývoje. Přednost mají \textit{jednotlivci a interakce} před procesy, \textit{fungující software} před vyčerpávající dokumentací, \textit{spolupráce se zákazníkem} před vyjednáváním o smlouvě a \textit{reagování na změny} před dodržováním plánu \zdrojo{W15j}{hodnoty}. Neznamená to práci bez plánu a bez dokumentace, jen jiné pořadí důležitosti.}
+
+\otazka{Porovnej vodopádový model a agilní vývoj.}{
+\pojem{Vodopád předá hotový celek na konci, agilní vývoj ho předává průběžně po částech.}
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+& \textbf{vodopád} & \textbf{agilní vývoj} \\
+\midrule
+požadavky & pevné od začátku & upřesňují se průběžně \\
+předání & jednou na konci & po malých částech \\
+zákazník & na začátku a na konci & po celou dobu \\
+změna & drahá, vrací se několik fází & počítá se s ní \\
+testování & samostatná fáze & v každém kole \\
+vhodné pro & jasně dané zadání & nové věci, kde se cíl hledá \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tvoje práce u zkoušky připomíná vodopád: zadání je pevné, mění se jen tvoje řešení. Zkoušení po malých částech si ale vezmi z agilního přístupu. Vlastnosti modelů \zdroj{W15d}{17}\zdroj{W15d}{35}, srovnání \dopl.}
+
+\otazka{Jaký je rozdíl mezi validací a verifikací?}{
+\begin{itemize}
+  \item \pojem{Validace:} děláme ten správný produkt? Odpovídá tomu, co zákazník potřebuje?
+  \item \pojem{Verifikace:} děláme ten produkt správně? Odpovídá specifikaci? \zdroj{W15e}{3}
+\end{itemize}
+Příklad: program podle zadání seřadí studenty podle příjmení, verifikace tedy projde. Zákazník ale potřeboval řazení podle průměru a zapomněl to říct. Validace neprojde \dopl.}
+
+\otazka{K čemu slouží UML?}{
+Je to \pojem{společný jazyk diagramů}, kterým se vývojáři domlouvají na podobě programu bez ohledu na programovací jazyk \zdroj{SR25}{1}. Nejčastěji potkáš tři druhy:
+\begin{itemize}
+  \item \pojem{diagram případů užití:} co může uživatel se systémem dělat,
+  \item \pojem{diagram tříd:} z jakých tříd se program skládá, viz téma 12,
+  \item \pojem{diagram aktivit:} jaké kroky proběhnou, než se akce dokončí \zdroj{SR25}{2}.
+\end{itemize}}
+
+\otazka{Co je návrhový vzor? Uveď dva příklady.}{
+\pojem{Popsané a ověřené řešení problému, který se v programech opakuje} \zdroj{SR25}{2}. Není to hotový kód, ale nápad, jak uspořádat třídy.
+\begin{itemize}
+  \item \pojem{Singleton (jedináček):} od třídy existuje jediná instance, například společné nastavení programu.
+  \item \pojem{Observer (pozorovatel):} objekt oznámí změnu všem, kdo se přihlásili. Na tom stojí obsluha událostí v oknech, viz téma 20.
+\end{itemize}
+Větší měřítko mají architektonické vzory. \pojem{MVC} odděluje data, zobrazení a řízení, \pojem{klient–server} dělí program na dvě části, které spolu mluví po síti \zdroj{SR25}{2--3}. Příklady použití \dopl.}

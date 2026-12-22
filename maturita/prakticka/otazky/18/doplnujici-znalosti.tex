@@ -1,0 +1,58 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak čísla fungují uvnitř počítače}\label{sec:18-dopl-cisla}
+
+\otazka{Proč se 0,1 nedá v počítači uložit přesně, ale 0,5 ano?}{
+Protože dvojková soustava umí konečným rozvojem zapsat jen \pojem{zlomky, které mají ve jmenovateli mocninu dvou}. Číslo 0,5 je 1/2, číslo 0,625 je 5/8, dvojkově 0,101.
+
+Desetina je 1/10 a v desítce je schovaná pětka. Vyjde nekonečný rozvoj 0,000110011001100\dots, který se někde musí utnout. V \kr{double} je proto uložené číslo o málo větší než desetina \zdrojo{W18d}{BigDecimal(double)}. Stejně v desítkové soustavě nezapíšeš přesně třetinu.}
+
+\otazka{Kdy místo \kr{double} použít \kr{BigDecimal}?}{
+Když musí desetinná místa \pojem{sedět přesně}, typicky u peněz \zdrojo{W18c}{double}. Čísla ukládá v desítkové soustavě a zaokrouhlení určuješ sám.
+
+Vytvářej ho z textu: \kr{new BigDecimal("0.1")} je přesně desetina, kdežto \kr{new BigDecimal(0.1)} převezme už zkažené číslo \zdrojo{W18d}{BigDecimal(double)}. Pro hledání kořenů se nehodí. Je pomalejší, zápis je delší a výsledek je stejně jen přibližný.}
+
+\otazka{Může se výsledek zkazit, i když má \kr{double} šestnáct číslic?}{
+Ano, hlavně při \pojem{odčítání dvou skoro stejných čísel} \zdroj{W18a}{12}. Shodné číslice na začátku se odečtou a zbudou ty poslední, zaokrouhlené.
+
+Příklad: \(x^2 - 10^8 x + 1 = 0\) má menší kořen téměř přesně \(10^{-8}\). Běžný vzorec s diskriminantem dá v Javě \(7{,}45 \cdot 10^{-9}\), tedy chybu přes 25\,\%. Pomůže jiný postup: větší kořen vyjde vzorcem dobře a menší získáš z toho, že součin obou kořenů je 1. Vyjde \(1{,}0 \cdot 10^{-8}\) \dopl.}
+
+\section{Newtonova metoda a půlení do hloubky}\label{sec:18-dopl-metody}
+
+\otazka{Jak se obejít bez ručně počítané derivace?}{
+Spočítej ji \pojem{numericky} jako sklon sečny přes dva velmi blízké body:
+\[ f'(x) \doteq \frac{f(x + h) - f(x - h)}{2h} \]
+Pro \(2^x + 4x - 3\) v bodě 1 a \(h = 0{,}00001\) vyjde 5,38629436, správných je všech devět číslic. Menší \textit{h} ale neznamená lepší výsledek: s \(h = 10^{-15}\) vyjde 5,33, protože se odečítají skoro stejná čísla.
+
+Hodí se to i jako kontrola derivace, kterou jsi počítal na papíře \dopl.}
+
+\otazka{Proč Newtonova metoda u některých kořenů zpomalí?}{
+Protože je kořen \pojem{násobný}: graf se osy jen dotkne a derivace tam je také nula. Tečna u kořene je skoro vodorovná a krok neodhadne dobře.
+
+U \((x - 1)^2\) ze startu 2 jdou odhady 1,5, 1,25, 1,125, 1,0625. Chyba se jen půlí, podobně jako délka intervalu u metody půlení. Když se rozdíly odhadů pravidelně zmenšují na polovinu, je to příznak dvojnásobného kořene \dopl.}
+
+\otazka{Proč bývá regula falsi pomalá, když je chytřejší než půlení?}{
+Protože \pojem{jeden kraj intervalu může zůstat stát}. Průsečík sečny pak ke kořeni postupuje jen z jedné strany a po malých krocích.
+
+Funkce \(x^{10} - 1\) na intervalu od 0 do 1,3 je dlouho skoro vodorovná a pak prudce vyletí. S přesností 0,0001 udělá regula falsi 39 průchodů, půlení jen 14. A po těch 39 průchodech je odhad 0,99969, tedy s chybou 0,0003. Rozdíl dvou odhadů klesl pod epsilon, skutečná chyba ne \dopl.}
+
+\otazka{Jak napsat metodu, která přijme libovolnou funkci?}{
+Funkci předej jako \pojem{parametr}. Java na to má rozhraní \kr{DoubleUnaryOperator}, tedy \textit{vezmi double, vrať double}, a zavolá se metodou \kr{applyAsDouble}:
+\kod[firstline=4, lastline=16, gobble=4]{18/FunkceParametrem.java}
+Zápis \kr{x -> x * x - 2} je lambda, krátká funkce bez jména. Kód výš vypíše odmocninu ze dvou a kořen rovnice \(\cos x = x\) a metoda půlení se kvůli tomu nezměnila \dopl.}
+
+\section{Kde se s tím ještě potkáš}\label{sec:18-dopl-praxe}
+
+\otazka{Umí hledat kořen i Excel?}{
+Ano, nástrojem \pojem{Hledání řešení} na kartě Data pod tlačítkem Citlivostní analýza. Do jedné buňky dáš \textit{x}, do druhé vzorec funkce. V okně zvolíš buňku se vzorcem, cílovou hodnotu 0 a měněnou buňku s \textit{x} \zdrojo{W18e}{postup}.
+
+Pracuje s jednou neznámou a najde jeden kořen, ten blízko počáteční hodnoty. Výsledek je jen přibližný, takže ho ber jako kontrolu svého programu, ne jako přesné číslo \dopl.}
+
+\otazka{Jak se numericky počítá plocha pod grafem?}{
+Rozdělíš ji na \pojem{úzké obdélníky} a sečteš jejich obsahy. Výška obdélníku je hodnota funkce uprostřed proužku.
+
+Plocha pod \(x^2\) od 0 do 2 je přesně \(8 : 3 \doteq 2{,}6667\). Čtyři obdélníky šířky 0,5 dají \(0{,}5 \cdot (0{,}0625 + 0{,}5625 + 1{,}5625 + 3{,}0625) = 2{,}625\), tisíc obdélníků už 2,666666. Princip je stejný jako u kořenů: víc kroků, menší chyba \dopl.}
+
+\otazka{Jak může plochu spočítat náhoda?}{
+\pojem{Metodou Monte Carlo.} Kolem grafu nakreslíš obdélník a náhodně do něj házíš body. Podíl bodů pod křivkou je zhruba stejný jako podíl ploch \zdroj{W2}{35--37}.
+
+Pro \(x^2\) od 0 do 2 má obdélník obsah \(2 \cdot 4 = 8\). Zkušební běh se 100\,000 body dal 2,675 místo 2,667. Na takhle jednoduchou funkci je to zbytečně nepřesné, vyplatí se to u složitých tvarů, na které jiný postup nemáš. Náhodná čísla řeší téma 16.}

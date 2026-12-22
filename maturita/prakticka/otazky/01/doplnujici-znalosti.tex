@@ -1,0 +1,68 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Proč to funguje}\label{sec:01-dopl-proc}
+
+\otazka{Proč stačí jen sekvence, větvení a cyklus?}{
+Protože jde dokázat, že \pojem{každý program se skoky lze přepsat} na program jen z těchto tří konstrukcí. Někdy k tomu přibude pomocná proměnná, která si pamatuje, kudy se šlo.
+
+Přesně to dělá příznak NALEZENO: nahrazuje skok ven z cyklu. Praktický důsledek je, že když tě diagram láká k čáře doprostřed jiného cyklu, existuje i řešení bez ní. Obvykle stačí přidat příznak nebo část vytáhnout do podprogramu \dopl.}
+
+\otazka{Jak zdůvodnit, že je cyklus správně, a ne jen že na jednom příkladu vyšel?}{
+Najdi větu, která \pojem{platí před každým průchodem i po něm}. U maxima zní: \textit{MAX je největší z prvků, které už jsem viděl}.
+\begin{enumerate}
+  \item Platí na začátku: viděl jsem jen Pole[0] a MAX je Pole[0].
+  \item Průchod ji zachová: nový prvek je buď větší a uloží se, nebo není a MAX zůstává.
+  \item Na konci jsem viděl všechny prvky, takže MAX je maximum celého pole.
+\end{enumerate}
+Taková věta se jmenuje invariant cyklu. Krokování ověří jeden vstup, tahle úvaha všechny. Navíc ukáže, proč nesmí MAX začínat nulou: věta by hned na začátku neplatila \dopl.}
+
+\otazka{Skončí Collatzův algoritmus pro každé číslo?}{
+\pojem{Neví se.} Pro všechna vyzkoušená čísla dojde k jedničce, ale obecný důkaz nikdo nemá. Hodnota totiž chvílemi klesá a chvílemi roste, takže v ní není nic, co by se v každém kroku zmenšovalo.
+
+Porovnej to s ciferným součtem, kde se C po každém dělení deseti prokazatelně zmenší. U Collatze jde o hezkou ukázku, že konečnost algoritmu nemusí být vidět ani u takhle krátkého diagramu \dopl.}
+
+\section{Diagram a skutečný kód}\label{sec:01-dopl-kod}
+
+\otazka{Proč záleží na pořadí částí podmínky \kr{I < N && Pole[I] != X}?}{
+Java vyhodnocuje \kr{&&} zleva a když první část neplatí, \pojem{druhou už nezkouší}. Pro I = N tedy na Pole[N] vůbec nesáhne. V opačném pořadí by program spadl dřív, než by se na mez podíval.
+
+VBA to tak nedělá, \kr{And} vyhodnotí obě strany vždycky. Podmínku tam musíš rozdělit: v cyklu testuj jen mez a příznak, na prvek se ptej až uvnitř těla. Právě tak jsou nakreslené diagramy vyhledávání u vyučujících, takže fungují v obou jazycích \zdrojo{P1}{BEZ\_ZARAZKY.pdf}\dopl.}
+
+\otazka{Kolik testů potřebuješ, aby se prošly všechny větve?}{
+Aspoň tolik, aby každý kosočtverec \pojem{vyšel jednou plus a jednou minus}. U slevy podle trvanlivosti jsou dva kosočtverce v řetězu a tři různé cesty, stačí tedy tři vstupy: 4, 8 a 20 dní.
+
+Kosočtverce za sebou počet cest násobí: tři nezávislé podmínky dají 2~·~2 · 2 = 8 cest. Všechny se testovat nemusí, větve ano. K nim přidej hodnoty přímo na hranicích, protože tam se plete \kr{<} a \kr{<=} \dopl.}
+
+\otazka{Dá se diagram nakreslit tak, aby nestrukturovaný být ani nemohl?}{
+Ano, \pojem{strukturogramem}. Je to obdélník rozdělený na menší obdélníky a žádné čáry v něm nejsou, takže není čím skočit jinam. Patří ke grafickým zápisům algoritmu vedle vývojových diagramů \zdroj{W01b}{220}.
+\begin{schema}{Maximum v poli jako strukturogram}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \draw (0,0) rectangle (9,-5.0);
+  \draw (0,-0.7) -- (9,-0.7) (0,-1.4) -- (9,-1.4) (0,-4.3) -- (9,-4.3);
+  \draw (1,-2.1) -- (9,-2.1) (1,-2.1) -- (1,-4.3);
+  \draw (1,-3.4) -- (9,-3.4) (1,-2.1) -- (5,-3.4) -- (9,-2.1) (5,-3.4) -- (5,-4.3);
+  \node at (4.5,-0.35) {Načti vektor Pole[N]};
+  \node at (4.5,-1.05) {MAX = Pole[0]};
+  \node[anchor=west] at (0.2,-1.75) {pro I = 1 až N $-$ 1};
+  \node at (5,-2.4) {Pole[I] > MAX};
+  \node at (1.45,-3.1) {\textbf{+}}; \node at (8.55,-3.1) {\textbf{−}};
+  \node at (3,-3.85) {MAX = Pole[I]}; \node at (7,-3.85) {nic};
+  \node at (4.5,-4.65) {Piš MAX};
+\end{tikzpicture}
+\end{schema}
+Cyklus je obdélník s odsazeným tělem, větvení se dělí šikmými čarami na dvě poloviny. Vypadá to skoro jako odsazený kód, a proto se z něj snadno programuje. Úpravy jsou ale pracnější.}
+
+\otazka{Jaký je rozdíl mezi vývojovým diagramem a diagramem toku dat?}{
+Vývojový diagram sleduje \pojem{pořadí kroků}, diagram toku dat (DFD) sleduje, \pojem{odkud kam putují data}. V DFD jsou uzly činnosti a na šipkách jsou názvy dat. Podmínky ani cykly v něm nejsou \zdroj{W01a}{3}.
+
+U e-shopu by DFD ukázal, že objednávka jde od zákazníka do skladu a do účtárny. Vývojový diagram by popsal, jak se spočítá cena jedné objednávky.}
+
+\otazka{Je diagram aktivit v UML totéž co vývojový diagram?}{
+Je mu \pojem{hodně podobný a umí i něco navíc}: popsat činnosti, které běží souběžně, a rozdělit je mezi osoby nebo části systému. Rozhodování je také kosočtverec, začátek je plný kruh a konec kruh v kroužku.
+
+Používá se spíš na popis celého děje, například vyřízení objednávky, než na výpočet v jedné metodě. Patří k diagramům chování v UML \zdroj{SR25}{2}\dopl.}
+
+\otazka{K čemu je diagram v praxi, když programátoři píšou rovnou kód?}{
+Na jednoduchý cyklus ho nikdo nekreslí. Vyplatí se tam, kde se má na postupu \pojem{shodnout víc lidí}, nebo kde je hodně rozhodování: vyřízení reklamace, přihlašování s více pokusy, postup při výpadku serveru.
+
+Druhé použití je porozumění cizímu kódu. Nakreslíš si jen větvení a návraty a nepřehledná metoda se rozpadne na pár částí, které jde dát do podprogramů \dopl.}
+\shorthandon{-}

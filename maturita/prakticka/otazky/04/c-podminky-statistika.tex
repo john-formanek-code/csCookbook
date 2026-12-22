@@ -1,0 +1,89 @@
+% Banka otázek: podmínky, podmíněné součty, statistika
+\section{Podmínky a statistické funkce}\label{sec:04-podminky}
+
+\otazka{Jaké argumenty má funkce KDYŽ a co smí být podmínkou?}{
+Tři: \kr{KDYŽ(podmínka;ano;ne)}. Podmínka je cokoli, co skončí jako \pojem{PRAVDA nebo NEPRAVDA}, nejčastěji porovnání dvou hodnot znaky \kr{=}, \kr{<>}, \kr{<}, \kr{<=}, \kr{>}, \kr{>=} \zdroj{W04h}{}.
+
+Text se píše do uvozovek a na velikosti písmen při porovnání nezáleží. Výsledkem může být číslo, text, prázdný text \kr{""} nebo další vzorec. Když třetí argument vynecháš a podmínka neplatí, objeví se v buňce slovo NEPRAVDA.}
+
+\otazka{Jak napíšeš vzorec pro tři možnosti a proč záleží na pořadí?}{
+Jedno KDYŽ vložíš \pojem{na místo třetího argumentu} druhého. Pro hodnotu v C31, která má být nad 200 velká, pod 100 malá a jinak mezi:
+
+\kr{=KDYŽ(C31>200;"velké";KDYŽ(C31<100;"malé";"mezi"))}
+
+Excel jde zleva a \pojem{skončí u první splněné podmínky}. U hranic do 5 a do 10 dní musí být pětka první. Číslo 4 totiž splňuje obě podmínky a v opačném pořadí by se k té přísnější nedostalo \zdrojo{P43}{list slevy}.}
+
+\otazka{Kdy použiješ A, kdy NEBO, a jak se zapisují?}{
+\pojem{A} vrátí PRAVDA, když platí všechny podmínky. \pojem{NEBO}, když platí aspoň jedna. Obě jsou funkce, píšou se před závorku a vkládají se do první části KDYŽ.
+
+Úloha na narozeniny porovnává den i měsíc, a protože musí sedět obojí, je tam A \zdroj{P42}{4}:
+
+\kr{=KDYŽ(A(B2=DEN(DNES());C2=MĚSÍC(DNES()));"MÁ";"NEMÁ")}
+
+Kdo slaví 1. května, tomu by s NEBO blahopřání vyskočilo každého prvního v měsíci a k tomu po celý květen.
+
+Interval od 10 do 20 je také A: \kr{=KDYŽ(A(B2>=10;B2<=20);"ano";"ne")}. Každá mez je samostatné porovnání, zápis \kr{10<=B2<=20} z matematiky dá vždy NEPRAVDA \dopl.}
+
+\otazka{Co dělají COUNTIF a SUMIF a v čem se liší?}{
+\pojem{COUNTIF} spočítá buňky, které splňují podmínku, \pojem{SUMIF} sečte hodnoty v řádcích, kde podmínka platí. Nápověda v zadání je popisuje slovy „vrátí počet buněk splňujících kritérium“ a „sečte buňky vybrané podle zadaných kritérií“ \zdroj{P40}{1}.
+\begin{itemize}
+  \item \kr{=COUNTIF(C2:C31;"elektro")} vrátí 10, tolik lidí pracuje v oddělení elektro.
+  \item \kr{=SUMIF(C2:C31;"elektro";G2:G31)} vrátí 150\,600, součet jejich platů.
+\end{itemize}
+SUMIF má oblasti dvě: kde se testuje a co se sčítá. Mají být stejně velké a začínat na stejném řádku. Z druhé oblasti si totiž Excel vezme jen první buňku a velikost převezme z té první \zdroj{W04y}{}. Posunutý začátek proto sečte jiné hodnoty.}
+
+\otazka{Jak se píše kritérium ve funkcích COUNTIF a SUMIF?}{
+Porovnání se píše \pojem{do uvozovek jako text}: \kr{">55"}, \kr{"<>75"}. Když je mez v buňce, spojíš znak s odkazem: \kr{">"&B4}. Zápis \kr{">B4"} by hodnoty porovnával s textem B4, ne s obsahem buňky \zdroj{P41}{1}.
+
+Prostá rovnost operátor nepotřebuje, stačí \kr{"jablka"}, číslo nebo odkaz na buňku. Hvězdička zastupuje libovolný počet znaků a otazník právě jeden, takže \kr{"jab*"} najde vše, co začíná na jab.}
+
+\otazka{Kolik vrátí následující vzorce? V A2:A5 jsou jablka, pomeranče, broskve, jablka a v B2:B5 čísla 32, 54, 75, 86.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.44\textwidth}lp{0.34\textwidth}@{}}
+\toprule
+\textbf{vzorec} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+\kr{=COUNTIF(A2:A5;"jablka")} & 2 & první a čtvrtý záznam \\
+\kr{=COUNTIF(B2:B5;">55")} & 2 & 75 a 86 \\
+\kr{=COUNTIF(B2:B5;"<>"&B4)} & 3 & vše kromě 75 \\
+\kr{=COUNTIFS(B2:B5;">=32";B2:B5;"<=85")} & 3 & 32, 54 a 75 \\
+\kr{=COUNTIF(A2:A5;"*")} & 4 & jakýkoli text \\
+\kr{=SUMIF(A2:A5;"jablka";B2:B5)} & 118 & 32 + 86 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Data jsou z nápovědy k funkci COUNTIF \zdroj{P41}{1}. Interval tam řeší rozdílem dvou COUNTIF: od počtu čísel aspoň 32 odečte počet čísel nad 85. Vyjde také 3.}
+
+\otazka{Čím se liší SUMIF a SUMIFS?}{
+SUMIFS zvládne \pojem{víc podmínek najednou}, spojených jako A. Pozor na pořadí argumentů: SUMIF má sčítanou oblast poslední, SUMIFS \pojem{první}. Dvojici tvoří i COUNTIF a COUNTIFS nebo AVERAGEIF a AVERAGEIFS.
+
+Součet platů dělníků z oddělení elektro:
+
+\kr{=SUMIFS(G2:G31;C2:C31;"elektro";F2:F31;"dělník")} vrátí 92\,100.
+
+Podmínku typu NEBO spočítáš součtem dvou SUMIF, pokud žádný řádek nevyhoví oběma \dopl.}
+
+\otazka{Jak spočítáš průměr jen z vybraných řádků?}{
+Funkcí \pojem{AVERAGEIF} se stejnými argumenty jako SUMIF:
+
+\kr{=AVERAGEIF(F2:F31;"dělník";G2:G31)} vrátí 13\,214,29, průměrný plat dělníka.
+
+Je to totéž co SUMIF děleno COUNTIF, tedy 185\,000 / 14. Když podmínce nevyhoví ani jeden řádek, funkce skončí chybou \texttt{\#DĚLENÍ\_NULOU!}, protože dělí nulovým počtem \dopl.}
+
+\otazka{Jaký je rozdíl mezi POČET, POČET2 a COUNTIF?}{
+\pojem{POČET} spočítá jen buňky s čísly, \pojem{POČET2} všechny neprázdné, COUNTIF ty, které splňují podmínku. Na sloupci se jmény vrátí POČET nulu.
+
+Buňka se vzorcem, který vrátil prázdný text \kr{""}, vypadá prázdně, ale POČET2 ji započítá, protože v ní něco je \dopl.}
+
+\otazka{K čemu je funkce ČETNOSTI a jak se zadává?}{
+Spočítá, \pojem{kolik hodnot padne do kterého intervalu}. Výsledkem je víc čísel najednou, proto se zadává jako maticový vzorec: označíš výsledný sloupec, napíšeš \kr{=ČETNOSTI(B15:G24;B27:B31)} a potvrdíš Ctrl+Shift+Enter.
+
+Druhý argument jsou \pojem{horní meze} intervalů. V úloze jsou v datech celá čísla 1 až 5, takže interval je přímo číslo. Z 60 hodnot vyjde 9, 10, 15, 12 a 14 \zdroj{P40}{1}. Součet je 60, což je zároveň kontrola. Funkce vrací vždy o jeden výsledek víc, než je mezí. Ten poslední počítá hodnoty nad nejvyšší mezí \zdroj{W04i}{}, a když pro něj buňku neoznačíš, jen se nezobrazí.}
+
+\otazka{Jak zjistíš nejvyšší hodnotu, druhou nejvyšší a pořadí?}{
+\begin{itemize}
+  \item \kr{=MAX(G2:G31)} největší hodnota, \kr{=MIN(G2:G31)} nejmenší,
+  \item \kr{=LARGE(G2:G31;2)} \pojem{druhá největší}, SMALL totéž odspodu,
+  \item \kr{=RANK(G2;$G$2:$G$31)} \pojem{pořadí} hodnoty v oblasti.
+\end{itemize}
+V tabulce zaměstnanců vyjde 35\,000, 12\,000 a 22\,000. U pořadí je oblast ukotvená, jinak by se po zkopírování dolů posunula a výsledky by nesouhlasily. LARGE se hodí na úlohy typu pět největších odběratelů \dopl.}

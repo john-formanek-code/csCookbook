@@ -1,0 +1,106 @@
+% Banka otázek: klíče, vztahy, ERD
+\section{Klíče, vztahy a ER diagram}\label{sec:02-vztahy}
+
+\otazka{Co je primární klíč?}{
+Sloupec nebo skupina sloupců, která \pojem{jednoznačně určí každý záznam} \zdroj{SA10}{4}. Hodnota se nesmí opakovat a nesmí být \kr{NULL} \zdroj{W02b}{6}.
+
+Bez něj bys neuměl ukázat na jeden konkrétní řádek. Kdyby v tabulce byli dva Janové Novákové, nešlo by opravit jen jednoho. Přes primární klíč na záznam ukazují i ostatní tabulky.}
+
+\otazka{Proč se jako primární klíč obvykle volí umělé číslo, a ne e-mail nebo telefon?}{
+Protože klíč se \pojem{nemá nikdy změnit} a musí ho mít každý. E-mail i telefon člověk mění a někdo žádný nemá. Kdyby byl klíčem e-mail, musel by se při změně přepsat i ve všech tabulkách, které na něj odkazují.
+
+Číslo přidělí sama databáze: v MySQL slovem \kr{AUTO_INCREMENT} \zdroj{P10}{20}, v Accessu typem Automatické číslo \zdroj{P30}{3}. Údaj ze života, který se nesmí opakovat, dostane vedle toho \kr{UNIQUE}. Stejně je to ve vzorové tabulce vyučujícího: \kr{Id} je klíč a \kr{Login} je \kr{UNIQUE} \zdroj{P10}{20}.}
+
+\otazka{Kdy se bez umělého čísla obejdeš?}{
+Když má záznam \pojem{přirozený identifikátor, který je krátký, stálý a jedinečný}. Ve cvičení DSE 12 je klíčem tabulky tříd přímo zkratka třídy \zdroj{P35}{6}. V tabulce žáků pak vidíš rovnou \textit{1.D} a ne nic neříkající číslo.
+
+Druhý případ je spojovací tabulka, kde klíč tvoří dvojice cizích klíčů \dopl.}
+
+\otazka{Co je kandidátní klíč?}{
+Každý sloupec nebo nejmenší skupina sloupců, která \pojem{by mohla být primárním klíčem}, protože řádek jednoznačně určí. Jeden kandidátní klíč vybereš jako primární, ostatním se říká alternativní \zdroj{L13}{1}.
+
+Příklad: uživatel má \kr{id} a jedinečný \kr{login}. Oba sloupce ho určí, primární bude \kr{id} a na \kr{login} dáš \kr{UNIQUE}. Slovo nejmenší je důležité: dvojice (\kr{id}, \kr{login}) také určí řádek, ale \kr{login} v ní je zbytečný.}
+
+\otazka{Jaký je rozdíl mezi \kr{PRIMARY KEY} a \kr{UNIQUE}?}{
+Oba zakazují opakování. Primární klíč je ale \pojem{v tabulce jen jeden a nesmí být prázdný}. Omezení \kr{UNIQUE} můžeš dát na víc sloupců \zdroj{SA10}{4} a prázdné hodnoty dovolí, pokud nepřidáš \kr{NOT NULL} \dopl.
+
+Primární klíč říká, kdo záznam je. \kr{UNIQUE} říká, že se tenhle údaj nesmí opakovat, třeba login nebo číslo pokoje.}
+
+\otazka{Co je složený primární klíč a kdy ho použiješ?}{
+Klíč, který \pojem{tvoří víc sloupců dohromady}. Jednotlivé hodnoty se opakovat smějí, celá kombinace ne.
+
+Typicky je ve spojovací tabulce. V košíku se opakuje uživatel i zboží, ale stejná dvojice jen jednou. Kdyby si uživatel přidal totéž zboží znovu, zvýší se počet kusů a nový řádek nevznikne \dopl.}
+
+\otazka{Má mít spojovací tabulka složený klíč, nebo vlastní \kr{id}?}{
+Rozhodne otázka, \pojem{jestli se stejná dvojice smí opakovat}.
+\begin{itemize}
+  \item \pojem{Nesmí:} přihláška na zkoušku nebo zboží v košíku. Stačí složený klíč a duplicitu ohlídá databáze.
+  \item \pojem{Smí:} výpůjčky. Čtenář si stejnou knihu půjčí v září i v prosinci. Se složeným klíčem by druhá výpůjčka skončila chybou \kr{Duplicate entry '1-1' for key 'PRIMARY'}. Tabulka proto potřebuje vlastní \kr{id} \dopl.
+\end{itemize}
+Vlastní \kr{id} mají spojovací tabulky i v dochovaných zadáních, například \kr{kino_rezervace_id} \zdrojo{H1}{07\_25b\_Kino\_RezervaceSedadel}. Snadno se na jeden řádek odkáže v tlačítku Zrušit. Zákaz opakování pak ale musíš přidat zvlášť přes \kr{UNIQUE}.}
+
+\otazka{Co je cizí klíč?}{
+Sloupec, ve kterém je \pojem{hodnota primárního klíče z jiné tabulky} a který tak na její záznam ukazuje. Díky němu tabulky drží pohromadě \zdroj{W02b}{6}.
+
+Hodnoty se v něm opakovat smějí, protože jeden autor může mít víc knih. Prázdný být může, když protějšek není povinný, třeba u sborníku bez autora. Jmenovat se nemusí stejně jako primární klíč: ve cvičení DSE 12 patří ke sloupci Zkratka v tabulce tříd sloupec Trida u žáků \zdroj{P35}{7}. Typ hodnoty ale stejný být musí.}
+
+\otazka{Co je kardinalita vztahu?}{
+Údaj, \pojem{kolik záznamů jedné tabulky může být ve vztahu s kolika záznamy druhé}. Rozlišují se tři druhy: 1:1, 1:N a M:N \zdroj{P29}{1}\zdroj{SA10}{4}.
+
+Rozhoduje, kolik jich být \textit{může}, ne kolik jich zrovna je. Autor, který má zatím jedinou knihu, na vztahu 1:N nic nemění. Kardinalitu určíš dvěma otázkami, z každé strany jednou \viz{sec:02-postupy}.}
+
+\otazka{Vysvětli vztah 1:N a řekni, na které straně je cizí klíč.}{
+„Jednomu záznamu v první tabulce může odpovídat více záznamů v tabulce druhé. Opačně však platí, že jednomu záznamu v tabulce druhé odpovídá jeden záznam v tabulce první“ \zdroj{P29}{1}. Je to nejčastější vztah.
+
+Cizí klíč je \pojem{na straně N}. Každý žák patří do jediné třídy, takže mu na ni stačí jedno políčko. Kdyby byl odkaz u třídy, musela by v jednom políčku mít třicet čísel žáků, nebo být v tabulce třicetkrát. Pomůcka: \textit{dítě si pamatuje rodiče} \dopl.
+
+Školní materiál zdůvodňuje vztah úsporou: „snižuje množství opakujících se údajů v tabulce“ \zdroj{P29}{1}.}
+
+\otazka{Vysvětli vztah M:N. Proč potřebuje třetí tabulku?}{
+Jeden záznam z první tabulky může mít víc protějšků ve druhé \pojem{a naopak}. Příklad ze školního materiálu jsou čtenáři a knihy s tabulkou výpůjčky \zdroj{P29}{1}.
+
+Do dvou tabulek se takový vztah nevejde, protože seznam by musel být na obou stranách a v políčku má být jen jedna hodnota. „Spojená tabulka obsahuje primární klíče ostatních dvou tabulek, které v ní představují cizí klíče“ \zdroj{P29}{1}. Vzniknou z toho \pojem{dva vztahy 1:N}, spojovací tabulka je v obou na straně N. Častěji se jí říká spojovací nebo vazební.}
+
+\otazka{Jaké údaje patří do spojovací tabulky kromě obou klíčů?}{
+Ty, které \pojem{nepatří ani jedné straně, ale až jejich dvojici}. Poznáš je tak, že k určení hodnoty potřebuješ znát obě strany.
+\begin{itemize}
+  \item výpůjčka: datum půjčení a vrácení,
+  \item košík: počet kusů,
+  \item žák a předmět: známka.
+\end{itemize}
+Datum výpůjčky nemůže být u knihy, protože kniha má výpůjček víc, a ze stejného důvodu ani u čtenáře \dopl. V obrázku vyučujícího je Datum výpůjčky také ve spojovací tabulce \zdroj{P29}{1}.}
+
+\otazka{Vysvětli vztah 1:1. K čemu je, když by stačila jedna tabulka?}{
+Každému záznamu odpovídá nejvýš jeden záznam ve druhé tabulce. Obě mají \pojem{stejnou hodnotu primárního klíče} \zdroj{P29}{1}.
+
+Význam má u širokých tabulek, „kdy druhá tabulka slouží jako odlehčení první, zejména pro hodnoty, se kterými se pracuje méně často“ \zdroj{P29}{1}. Dá se jím také oddělit, co nesmí vidět každý, například platy \dopl. V SQL je klíč druhé tabulky zároveň cizí:
+\kod[firstline=8, lastline=13]{02/vztah11/1tabulky.sql}
+Adresa schválně nemá \kr{AUTO_INCREMENT}. Číslo přebírá od člověka, ke kterému patří. Kdyby se přidělovalo v obou tabulkách zvlášť, po prvním smazaném řádku by se čísla rozešla \dopl.}
+
+\otazka{Co je povinnost vztahu a jak se zapíše v tabulce?}{
+Říká, \pojem{jestli záznam může existovat bez protějšku}. Odborně se tomu říká parcialita \zdroj{L13}{2}. Ptej se: musí, nebo může?
+\begin{itemize}
+  \item Rezervace \textit{musí} mít uživatele: cizí klíč \kr{NOT NULL}.
+  \item Kniha \textit{může} být bez autora, třeba sborník: cizí klíč smí být \kr{NULL}.
+\end{itemize}
+Opačný směr takhle zapsat nejde. Že má mít každý autor aspoň jednu knihu, databáze obyčejným cizím klíčem neohlídá \dopl.}
+
+\otazka{Co je ER diagram a jak se čte?}{
+Obrázek, který ukazuje \pojem{entity, jejich atributy a vztahy mezi nimi} \zdroj{W02b}{2}. Obdélník je entita, čára vztah a u jejích konců je kardinalita. Access ji značí jedničkou a znakem ∞ \zdroj{P35}{7}.
+\begin{schema}{Knihovna: autor má knihy (1:N), čtenáři si půjčují knihy (M:N přes tabulku vypujcka)}{\zdroj{P29}{1} \dopl}
+\begin{tikzpicture}[zaklad]
+  \node[draw] (a) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{autor}}\\\hline PK & id\_autor\\ & jmeno\\ & prijmeni\end{tabular}};
+  \node[draw, right=12mm of a] (k) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{kniha}}\\\hline PK & id\_kniha\\ & nazev\\ & rok\\ & cena\\ FK & id\_autor\end{tabular}};
+  \node[draw, right=12mm of k] (v) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{vypujcka}}\\\hline PK & id\_vypujcka\\ FK & id\_kniha\\ FK & id\_ctenar\\ & pujceno\\ & vraceno\end{tabular}};
+  \node[draw, right=12mm of v] (c) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{ctenar}}\\\hline PK & id\_ctenar\\ & jmeno\\ & prijmeni\\ & mesto\\ & email\end{tabular}};
+  \draw (a) -- node[above, pos=0.2]{1} node[above, pos=0.8]{∞} (k);
+  \draw (k) -- node[above, pos=0.2]{1} node[above, pos=0.8]{∞} (v);
+  \draw (v) -- node[above, pos=0.2]{∞} node[above, pos=0.8]{1} (c);
+\end{tikzpicture}
+\end{schema}
+Čti ho po čarách a z obou stran: jeden autor má víc knih, jedna kniha má nejvýš jednoho autora. Znak ∞ je vždycky u cizího klíče. Tuhle databázi používají i témata 03, 05 a 10.}
+
+\otazka{Můžou být mezi stejnými dvěma tabulkami dva vztahy?}{
+Ano, když \pojem{znamenají něco jiného}. V úloze Rezervace stanů je uživatel jednou vlastník stanu (1:N, sloupec \kr{vlastnikId} u stanu) a podruhé člověk, který si v něm rezervoval místo (M:N, tabulka rezervací) \zdrojo{H1}{09\_25b\_RezervaceStanu}.
+
+Sloupce proto pojmenuj podle role. Ve fotbalovém zápase budou \kr{id_domaci} a \kr{id_hoste}, obojí cizí klíč do tabulky týmů \dopl.}

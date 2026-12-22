@@ -1,0 +1,5 @@
+PARAMETERS [Cena od] Currency, [Cena do] Currency;
+SELECT typ & "-" & znacka AS [Typ-Značka], cena, cena * 1.19 AS [Cena s DPH]
+INTO CENY
+FROM bazar
+WHERE cena Between [Cena od] And [Cena do];

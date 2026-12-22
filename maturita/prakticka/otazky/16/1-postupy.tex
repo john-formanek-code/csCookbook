@@ -1,0 +1,128 @@
+% Standardní postupy k tématu 16
+\section{Postupy}\label{sec:16-postupy}
+
+\postup{jak převést text znak po znaku podle tabulky}{
+Hodí se na morseovku, šifry i kódování kláves telefonu.
+\begin{enumerate}
+  \item \pojem{Rozhodni, co s ostatními znaky.} Mezera, číslice, tečka, písmeno s háčkem: ponechat, vynechat, nebo nahlásit? Když to zadání neříká, zvol jedno a napiš to do komentáře.
+  \item \pojem{Sjednoť velikost písmen} přes \kr{toUpperCase()}, pokud výsledek nemá velikost zachovat.
+  \item \pojem{Ulož tabulku do pole} seřazeného podle abecedy, index 0 je A.
+  \item \pojem{Projdi text cyklem} přes \kr{charAt(i)}. Podmínkou \kr{c >= 'A' && c <= 'Z'} ověř, že jde o písmeno.
+  \item \pojem{Spočítej index} \kr{c - 'A'} a z pole vezmi výsledek.
+  \item \pojem{Přidávej do StringBuilderu,} včetně oddělovače.
+  \item \pojem{Zkontroluj} první a poslední písmeno abecedy, mezeru a prázdný řetězec. Pak převeď výsledek zpátky.
+\end{enumerate}}
+
+\postup{jak dekódovat Morseovu abecedu}{
+\begin{enumerate}
+  \item \pojem{Rozděl vstup podle oddělovače} na jednotlivé kódy: \kr{morse.split("/")}.
+  \item \pojem{Prázdný kousek} mezi dvěma lomítky znamená konec slova, přidej mezeru.
+  \item \pojem{Kód převeď na znak.} Buď ho najdi v mapě, nebo spočítej pozici ve stromu: začni na 1, za tečku vynásob dvěma, za čárku vynásob dvěma a přičti jedna.
+  \item \pojem{Neznámý kód} nahraď otazníkem, ať program nespadne.
+  \item \pojem{Zkontroluj} na slově, které umíš z hlavy, třeba \kr{.../---/...} je SOS.
+\end{enumerate}}
+
+\postup{jak zašifrovat a dešifrovat Caesarovou šifrou}{
+\begin{enumerate}
+  \item \pojem{Pořadí písmene} \(x\) v abecedě od nuly: \kr{c - 'A'}.
+  \item \pojem{Posuň:} při šifrování \(x + k\), při dešifrování \(x - k\).
+  \item \pojem{Vrať se do rozsahu 0 až 25.} V Javě \kr{Math.floorMod(x + k, 26)}, na papíře přičítej nebo odečítej 26.
+  \item \pojem{Zpátky na znak:} přičti \kr{'A'} a přetypuj na \kr{char}.
+  \item \pojem{Malá písmena} počítej zvlášť od \kr{'a'}, ostatní znaky vrať beze změny.
+  \item \pojem{Zkontroluj} konec abecedy (Z při posunu 3 dá C) a cestu tam a zpět.
+\end{enumerate}}
+
+\postup{jak Caesarovu šifru prolomit}{
+\begin{enumerate}
+  \item \pojem{Krátký text: hrubá síla.} Dešifruj ho všemi posuny 1 až 25 a vyber řádek, který dává smysl.
+  \item \pojem{Delší text: četnosti.} Spočítej výskyty písmen v poli o 26 prvcích.
+  \item Předpokládej, že nejčastější písmeno šifry je v textu E. Posun je rozdíl jejich pořadí, modulo 26.
+  \item Dešifruj. Když výsledek nedává smysl, zkus místo E další častá písmena, v češtině hlavně A a O.
+\end{enumerate}}
+
+\postup{jak šifrovat tabulkou VIC}{
+\begin{enumerate}
+  \item \pojem{Napiš hlavičku:} číslice 0 až 9 v domluveném pořadí.
+  \item \pojem{Pod ni klíč:} deset znaků, z toho osm různých písmen a dvě mezery.
+  \item \pojem{Označ řádky.} Číslice nad první mezerou označí druhý řádek, nad druhou mezerou třetí.
+  \item \pojem{Doplň zbytek abecedy} po řadě do druhého a třetího řádku. Na poslední dvě místa přijde znak pro mezeru a značka začátku a konce.
+  \item \pojem{Šifruj:} písmeno z prvního řádku je jedna číslice (sloupec), ostatní dvě (řádek, sloupec).
+  \item \pojem{Dešifruj zleva.} Je číslice označením řádku? Přečti i následující. Není? Hned ji převeď.
+  \item \pojem{Zkontroluj,} že na začátku i na konci vyšla domluvená značka a že nezbyla žádná číslice.
+\end{enumerate}}
+
+\postup{jak převést číslo mezi soustavami}{
+\begin{enumerate}
+  \item \pojem{Z desítkové:} děl základem a zapisuj zbytky, dokud podíl není nula. Zbytky přečti \pojem{odspodu}.
+  \item \pojem{Do desítkové:} začni s nulou. Pro každou číslici zleva vynásob výsledek základem a číslici přičti.
+  \item \pojem{Mezi dvojkovou a šestnáctkovou:} rozděl zápis \pojem{zprava} po čtyřech bitech, každá čtveřice je jedna číslice.
+  \item \pojem{Mezi jinými dvěma soustavami} jdi přes desítkovou.
+  \item \pojem{Zkontroluj} převodem zpět. V Javě na to stačí metody \kr{Integer.toString} a \kr{Integer.parseInt}, obě se základem jako druhým parametrem.
+\end{enumerate}}
+
+\postup{jak vylosovat číslo v zadaném rozsahu}{
+\begin{enumerate}
+  \item Zapiš nejmenší hodnotu \(a\) a největší \(b\), obě mají padat.
+  \item Spočítej, kolik jich je: \(b - a + 1\).
+  \item Losuj \kr{rnd.nextInt(b - a + 1) + a}.
+  \item \pojem{Desetinná místa:} losuj celé desetiny a vyděl deseti. Pro 5,0 až 45,0 je to \kr{(rnd.nextInt(401) + 50) / 10.0}.
+  \item \pojem{Prvek pole:} index je \kr{rnd.nextInt(pole.length)}.
+  \item \pojem{Zkontroluj meze:} dosaď za \kr{nextInt} nejmenší hodnotu 0 a největší, tedy o jednu menší než číslo v závorce. Musí vyjít \(a\) a \(b\).
+\end{enumerate}
+Generátor \kr{Random} vytvoř jednou před cyklem, ne při každém losování.}
+
+\postup{jak vytvořit náhodnou permutaci}{
+\begin{enumerate}
+  \item Naplň pole hodnotami 1 až \textit{n} po řadě.
+  \item Pro \kr{i} od posledního indexu do 1 vylosuj \kr{j = rnd.nextInt(i + 1)}.
+  \item Prohoď \kr{pole[i]} a \kr{pole[j]}. Prvek na pozici \kr{i} už je hotový.
+  \item \pojem{Zkontroluj,} že v poli zůstalo každé číslo právě jednou. Míchání jen prohazuje, takže se nic nesmí ztratit.
+\end{enumerate}
+Se seznamem místo pole stačí \kr{Collections.shuffle(seznam)}.}
+
+\postup{jak najít další permutaci v pořadí}{
+\begin{enumerate}
+  \item \pojem{Zprava} hledej první prvek, který je menší než jeho pravý soused. Když žádný není, je to poslední permutace.
+  \item \pojem{Zprava} najdi první prvek, který je větší než on.
+  \item \pojem{Prohoď} je.
+  \item \pojem{Obrať pořadí} všeho za původní pozicí z kroku 1.
+  \item \pojem{Zkontroluj,} že nová permutace je větší a že se levá část před změněným místem nezměnila.
+\end{enumerate}
+Když začneš seřazeným polem a krok opakuješ, projdeš všechny permutace.}
+
+\postup{jak zjistit, jestli je číslo prvočíslo}{
+\begin{enumerate}
+  \item Menší než 2 není prvočíslo.
+  \item Dvojka je, ostatní sudá čísla ne.
+  \item Zkoušej liché dělitele 3, 5, 7 a tak dál, \pojem{dokud je jejich druhá mocnina nejvýš} \(n\).
+  \item Jakmile některý dělí beze zbytku, skonči: číslo je složené.
+  \item Když nedělil žádný, je to prvočíslo. Tohle smíš říct \pojem{až po skončení cyklu}.
+  \item \pojem{Zkontroluj} na hodnotách 1, 2, 4, 9 a 25. Právě na nich se pozná chyba v mezích.
+\end{enumerate}}
+
+\postup{jak použít Eratosthenovo síto}{
+\begin{enumerate}
+  \item Vytvoř pole \kr{boolean} o velikosti \(n + 1\), aby index odpovídal číslu.
+  \item Vezmi nejmenší neškrtnuté číslo \(i\), začni dvojkou.
+  \item Škrtni jeho násobky od \(i^2\) po krocích \(i\) až do \(n\).
+  \item Přejdi na další neškrtnuté číslo a opakuj, dokud \(i^2 \le n\).
+  \item Všechna neškrtnutá čísla od dvou jsou prvočísla.
+  \item \pojem{Zkontroluj počet:} do 50 jich je 15, do 100 je jich 25.
+\end{enumerate}}
+
+\postup{jak rozložit číslo na prvočinitele}{
+\begin{enumerate}
+  \item Začni dělitelem 2.
+  \item \pojem{Dokud} dělí beze zbytku, zapiš ho a číslo jím vyděl.
+  \item Zvyš dělitele o jedna a pokračuj, dokud je jeho druhá mocnina nejvýš rovna \pojem{zbylému} číslu.
+  \item Když nakonec zbylo číslo větší než 1, je to poslední prvočinitel.
+  \item \pojem{Zkontroluj} vynásobením všech činitelů.
+\end{enumerate}}
+
+\postup{jak najít největšího společného dělitele}{
+\begin{enumerate}
+  \item Vyděl \(a\) číslem \(b\) a zapiš zbytek.
+  \item Na místo \(a\) dej \(b\), na místo \(b\) zbytek.
+  \item Opakuj, dokud zbytek není nula. NSD je \pojem{poslední nenulový zbytek}. Když nula vyjde hned napoprvé, je to samo \(b\).
+  \item \pojem{Zkontroluj,} že výsledek dělí obě původní čísla. Nejmenší společný násobek je \(a : \mathrm{NSD} \cdot b\).
+\end{enumerate}}

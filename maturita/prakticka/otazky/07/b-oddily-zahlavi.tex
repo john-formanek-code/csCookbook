@@ -1,0 +1,84 @@
+% Banka otázek: oddíly, záhlaví a zápatí, čísla stran
+\section{Oddíly, záhlaví a čísla stran}\label{sec:07-oddily}
+
+\otazka{Co je oddíl a kdy ho potřebuješ?}{
+Část dokumentu, která má \pojem{vlastní nastavení stránky}: okraje, orientaci, sloupce, záhlaví a zápatí a číslování. Nový dokument má jeden oddíl.
+
+Další potřebuješ ve chvíli, kdy se některá z těchto věcí má uprostřed dokumentu změnit. Příklady ze zadání: jedna stránka na šířku, jiné záhlaví pro každou kapitolu \zdroj{P68}{1}, seznam ve dvou sloupcích \zdroj{H3}{2}.}
+
+\otazka{Jaký je rozdíl mezi koncem stránky a koncem oddílu?}{
+Konec stránky (Ctrl+Enter) jen \pojem{přesune text na další list}. Konec oddílu začne část, která \pojem{může mít jiné vlastnosti stránky}. Další stránku může a nemusí začít.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & \textbf{konec stránky} & \textbf{konec oddílu} \\
+\midrule
+jiné záhlaví & ne & ano \\
+stránka na šířku & ne & ano \\
+použití & kapitola na nové straně & část s jiným vzhledem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na obrazovce vypadají stejně. Rozdíl uvidíš po zapnutí neviditelných znaků, kde je u čáry napsáno Konec oddílu \zdrojo{W07h}{Důležité}.}
+
+\otazka{Jaké typy konců oddílů Word nabízí?}{
+\begin{itemize}
+  \item \pojem{Další stránka:} nový oddíl začne na nové stránce. Nejběžnější, například pro jinou kapitolu.
+  \item \pojem{Průběžně} (v nápovědě Nepřetržitý): začne na stejné stránce. Používá se při změně počtu sloupců.
+  \item \pojem{Sudá stránka} a \pojem{lichá stránka:} začne na nejbližší takové, případně jednu vynechá. Hodí se u knihy, kde kapitoly začínají vpravo \zdrojo{W07d}{typy}.
+\end{itemize}
+Zadání žádá typ slovy „konec oddílu s pokračováním na další stránce“ \zdroj{P62}{1}.}
+
+\otazka{Co dělá volba Propojit s předchozím a proč se po změně jednoho záhlaví změní i druhé?}{
+Zajistí, že záhlaví nebo zápatí oddílu \pojem{ukazuje totéž co v předchozím oddílu}. Nově vytvořený oddíl ji má zapnutou.
+
+Dokud je zapnutá, měníš oba oddíly najednou. Když ji vypneš, dostane oddíl vlastní kopii, kterou můžeš přepsat. Záhlaví a zápatí se vypínají \pojem{zvlášť} \zdrojo{W07e}{Poznámka}.
+
+Když jsi záhlaví třetí kapitoly přepsal a změnila se i druhá, psal jsi do společného. Tlačítkem Zpět vrať změnu, vypni \textit{Propojit s předchozím} a teprve pak piš. Když je tlačítko šedé, mezi kapitolami není konec oddílu, ale jen konec stránky \zdrojo{W07f}{postup}.}
+
+\otazka{Jak uděláš záhlaví na všech stránkách kromě první?}{
+V záhlaví zapneš \pojem{Jiné na první stránce}. První stránka tím dostane vlastní, prázdné záhlaví a na ostatní napíšeš text \zdrojo{W07h}{První stránka}.
+
+V přípravné úloze má být takhle uprostřed napsáno Novinky ve Wordu 2000 \zdroj{H3}{5}. Konec oddílu k tomu není potřeba. Volba platí pro první stránku každého oddílu, takže ji v dalších oddílech zkontroluj.}
+
+\otazka{Jaká pole potřebuješ na Stranu X z Y?}{
+\kr{PAGE} pro číslo aktuální strany a \kr{NUMPAGES} pro počet stran celého dokumentu \zdrojo{W07j}{NumPages}. Slova mezi nimi píšeš sám:
+
+\kr{Strana { PAGE } z { NUMPAGES }}
+
+Zadání takové zápatí chce slovy „Strana č. \# z \# stran“ \zdroj{P68}{1}.
+
+Číslo nikdy nepiš ručně. Zápatí je společné, ručně napsaná jednička by byla na všech stranách.
+
+Když číslování v oddílu začíná znovu od 1, použij místo celkového počtu pole \kr{SECTIONPAGES}, které počítá jen strany oddílu \zdrojo{W07j}{SectionPages}. Výpočet je v příkladu o číslech stran \viz{sec:07-priklady}.}
+
+\otazka{Jak vložíš jednu stránku na šířku?}{
+Potřebuješ \pojem{konec oddílu před ní i za ní}. Pak klikni na tu stránku a zvol \textit{Rozložení > Orientace > Na šířku}.
+
+Rychlejší cesta: označ obsah, otevři okno Vzhled stránky, zvol Na šířku a \textit{Použít na: Vybraný text}. Word konce oddílů přidá sám \zdrojo{W07i}{část dokumentu}. Bez nich by se otočil celý dokument. Školní zadání tak chce vložit širokou tabulku jako stranu 3 \zdroj{P68}{1}.}
+
+\otazka{Jak dostaneš část textu do dvou sloupců?}{
+Označ jen tuto část a zvol \textit{Rozložení > Sloupce > Dva}. Word před ni i za ni vloží \pojem{průběžné konce oddílů}, takže zbytek stránky zůstane v jednom sloupci.
+
+V přípravné úloze jde o pět odstavců s odrážkami \zdroj{H3}{2}. Nestejně široké sloupce a čáru mezi nimi, jaké chce školní test \zdroj{P72}{1}, nastavíš v okně \textit{Další sloupce}. Do nového sloupce přejdeš klávesami Ctrl+Shift+Enter \zdrojo{W07o}{speciální znaky}.}
+
+\otazka{Co se stane, když smažeš konec oddílu?}{
+Oba oddíly se spojí a převezmou vzhled \pojem{toho následujícího} \zdrojo{W07g}{Varování}. Nastavení stránky je totiž uložené v konci oddílu, za textem, kterého se týká.
+
+Prakticky: smažeš konec za stránkou na šířku a na výšku se otočí i ona, protože dál pokračuje oddíl na výšku. Nejdřív proto sjednoť nastavení a až potom maž \dopl.}
+
+\otazka{Jak dáš do zápatí tři údaje vlevo, doprostřed a vpravo?}{
+Pomocí \pojem{tabulátorů}. Zápatí má připravenou zarážku na střed a na pravý okraj. Napiš levý údaj, stiskni Tab, prostřední údaj, Tab, pravý údaj.
+
+V přípravné úloze je vlevo slovo tisk: s datem a časem, uprostřed smajlík a vpravo číslo strany \zdroj{H3}{4}. Zarovnání odstavce vpravo by posunulo celý řádek. Když máš jiné okraje než výchozí, zarážky posuň \dopl.}
+
+\otazka{Jak vložíš datum, které se samo mění?}{
+\textit{Vložení > Datum a čas}, vyber formát a zaškrtni \pojem{Aktualizovat automaticky}. Do textu se vloží pole, ne obyčejné číslice.
+
+Bez zaškrtnutí zůstane datum navždy takové, jaké bylo při vložení. V zápatí tisku chceš aktuální datum a čas \zdroj{P62}{1}, v dopise naopak pevné, protože za rok by se změnilo i datum, kdy byl odeslán \dopl.}
+
+\otazka{Jak zarovnáš text první strany svisle na střed?}{
+V okně Vzhled stránky na kartě \textit{Rozložení} nastavíš \pojem{Svislé zarovnání: na střed} a použiješ to jen na tento oddíl. Zadání to chce pro úvodní stranu \zdroj{H3}{6}.
+
+Funguje to jen tehdy, když za první stranou následuje konec oddílu. Jinak by se uprostřed ocitl text na všech stranách. Prázdné řádky nad názvem nejsou správné řešení, po změně písma se posunou \dopl.}

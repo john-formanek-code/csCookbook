@@ -1,0 +1,57 @@
+% Doplňující znalosti k tématu 04
+\section{Souvislosti a nové možnosti}\label{sec:04-doplneni}
+
+\otazka{V jakém pořadí Excel počítá a proč je \kr{=-2^2} rovno 4?}{
+Pořadí je: \pojem{záporné znaménko, procenta, mocnina, násobení a dělení, sčítání a odčítání, spojení textů, porovnání} \zdroj{W04e}{}. Minus před číslem má tedy přednost před mocninou, počítá se (-2) · (-2) = 4.
+
+V matematice i ve většině programovacích jazyků je to naopak a vyšlo by -4. Totéž platí pro \kr{=-A1^2}, ale ne pro \kr{=5-A1^2}, tam je minus odčítání. Když si nejsi jistý, závorky nic nestojí.}
+
+\otazka{Proč \kr{=1*(0,5-0,4-0,1)} nevyjde nula?}{
+Protože počítač ukládá čísla ve dvojkové soustavě a \pojem{0,4 ani 0,1 v ní nejdou zapsat přesně}. Vznikne nepatrný zbytek, asi -2,8 · 10\textsuperscript{-17} \zdroj{W04u}{}.
+
+Praktický důsledek: výsledky výpočtů neporovnávej rovnítkem na přesnou shodu. Buď je předem zaokrouhli, \kr{=ZAOKROUHLIT(A1;2)=ZAOKROUHLIT(B1;2)}, nebo zkoumej, jestli je rozdíl menší než malá hodnota. Stejný problém mají i reálná čísla v Javě.}
+
+\otazka{Co je excelová tabulka (Ctrl+T) a čím se liší od obyčejné oblasti?}{
+Je to oblast, o které Excel ví, že je to \pojem{jeden celek se záhlavím}. Nový řádek se k ní přidá sám, vzorec se vyplní v celém sloupci a grafy i kontingenční tabulky vidí nová data.
+
+Ve vzorcích se používají názvy sloupců: \kr{=SUMA(Prostredky[cena])}. Školní sešit s databázovými funkcemi takhle odkazuje na celou tabulku zápisem \texttt{Prostredky[\#Vše]} \zdrojo{P56}{databázové funkce, list zdroj}. Nevýhoda: příkaz Souhrn v ní nejde použít \zdroj{W04d}{}.}
+
+\otazka{Čím nahrazuje XLOOKUP starší SVYHLEDAT?}{
+Hledá a vrací ve \pojem{dvou samostatných oblastech}: \kr{XLOOKUP(co;kde_hledat;co_vrátit)}. Umí proto hledat i doleva, nevadí mu vložený sloupec, výchozí je přesná shoda a hlášku pro nenalezeno má jako další argument \zdroj{W04v}{}.
+
+V Excelu 2016 a 2019 ale není. Sešit s ním tam ukáže chybu. Na zkoušku proto uměj SVYHLEDAT a INDEX s POZVYHLEDAT, fungují všude.}
+
+\otazka{Jak se změnily maticové vzorce v novém Excelu?}{
+Výsledek se sám \pojem{rozlije} do sousedních buněk a stačí Enter, složené závorky nejsou potřeba. Vzorec je jen v první buňce. Když mu v cestě něco leží, ohlásí \texttt{\#PŘESAH!} \zdroj{W04w}{}.
+
+Zápis přes Ctrl+Shift+Enter funguje dál, takže školní postup neselže v žádné verzi. Přibyly i funkce, které vracejí celé seznamy, například UNIQUE pro hodnoty bez opakování.}
+
+\otazka{Čím se liší ZAOKROUHLIT, ROUNDUP, ROUNDDOWN a CELÁ.ČÁST?}{
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{vzorec} & \textbf{pro 14,2} & \textbf{pro -14,2} \\
+\midrule
+\kr{ZAOKROUHLIT(x;0)} nejbližší & 14 & -14 \\
+\kr{ROUNDUP(x;0)} od nuly & 15 & -15 \\
+\kr{ROUNDDOWN(x;0)} k nule & 14 & -14 \\
+\kr{CELÁ.ČÁST(x)} vždy dolů & 14 & -15 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Druhý argument je počet desetinných míst. \pojem{Záporný zaokrouhluje na desítky a stovky}, takže \kr{=ZAOKROUHLIT(1284;-2)} dá 1300. Počet balení nebo let zaokrouhluj nahoru, celé kusy, které stihneš vyrobit, dolů \dopl.}
+
+\otazka{Dá se zjistit, jaká sazba nebo cena vede k požadovanému výsledku, i bez finanční funkce?}{
+Ano, nástrojem \pojem{Hledání řešení} (Data, Citlivostní analýza). Zadáš buňku se vzorcem, cílovou hodnotu a buňku, kterou smí Excel měnit. Ten pak zkouší hodnoty, dokud se výsledek netrefí.
+
+Hodí se tam, kde by se rovnice špatně obracela: kolik kusů prodat, aby byl zisk nula, nebo jaký vklad vede k cílové částce. Mění jen jedinou buňku a najde nejvýš jedno řešení \dopl.}
+
+\otazka{Kdy už Excel nestačí a patří tam databáze?}{
+Když stejný údaj \pojem{opakuješ na mnoha řádcích}, píše do něj víc lidí naráz nebo má platit pravidlo mezi tabulkami. Excel nezabrání tomu, aby objednávka ukazovala na neexistujícího zákazníka. Databáze to pohlídá referenční integritou.
+
+Excel je naopak silnější v jednorázových výpočtech, v grafech a v rozboru toho, co z databáze přijde. Proto se kombinují: data v Accessu, rozbor v Excelu. Návrh tabulek vysvětluje téma 02, Access téma 05 \dopl.}
+
+\otazka{Proč může graf nebo průměr klamat, i když jsou čísla správně?}{
+\pojem{Průměr skryje rozložení.} Průměrný plat 16\,963~Kč v tabulce zaměstnanců zvedá jeden ředitel s 35\,000. Polovina lidí přitom nemá víc než 15\,000 a prostřední hodnota, kterou vrátí funkce MEDIAN, je 16\,300.
+
+U grafu klame osa, která nezačíná nulou, prostorový efekt, kde bližší sloupec vypadá větší, a dvě osy se zvolenými rozsahy. Posunutím vedlejší osy jde vyrobit dojem souvislosti, která v datech není. Proto osy vždy popiš a jejich rozsah vždy zdůvodni \dopl.}

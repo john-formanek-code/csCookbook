@@ -1,0 +1,57 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak to funguje uvnitř}\label{sec:12-dopl-uvnitr}
+
+\otazka{Kde leží proměnné a kde objekty?}{
+Lokální proměnné a parametry leží na \pojem{zásobníku volání}, objekty na \pojem{haldě}. Každé volání metody dostane na zásobníku vlastní kousek a při návratu zmizí. Halda je společná a objekty na ní přežívají, dokud na ně vede cesta.
+
+Z toho se dá odvodit skoro celé téma. Parametr je nová proměnná na zásobníku, proto kopie. Objekt je na haldě jednou, proto změnu vidí všichni. A garbage collector uklízí jen haldu, zásobník se čistí sám \dopl.}
+
+\otazka{Co se stane, když konstruktor předka zavolá metodu, kterou potomek přepsal?}{
+Spustí se verze potomka, \pojem{dřív než jsou vyplněné jeho atributy}:
+\kod[firstline=1, lastline=9]{12/dopl/Predek.java}
+\kod[firstline=1, lastline=13]{12/dopl/Potomek.java}
+Při vytvoření potomka se vypíše \textit{číslo 0}, teprve potom se do atributu uloží 7. Z pořadí kroků při \kr{new} to plyne přesně \zdrojo{W12d}{12.5}. Proto se z konstruktoru doporučuje volat jen metody označené \kr{final}, které potomek změnit nemůže \zdrojo{W12b}{Final Classes and Methods}.}
+
+\otazka{Může někdo změnit soukromý atribut, i když třída nemá setter?}{
+Ano, když getter \pojem{vydá referenci na měnitelný objekt}, třeba pole nebo seznam:
+\kod[firstline=4, lastline=12, gobble=4]{12/dopl/Znamky.java}
+Příkaz \kr{z.getZnamky()[0] = 5} změní známku přímo uvnitř objektu. Soukromá je totiž jen proměnná, ne pole, na které ukazuje. S \kr{getKopie()} se změní jen kopie a originál zůstane 1, 2, 2 \dopl.
+
+U textů a čísel to nehrozí. \kr{String} se změnit nedá a číslo se vrací jako hodnota.}
+
+\section{Návrh, který vydrží změny}\label{sec:12-dopl-navrh}
+
+\otazka{Co je neměnný objekt a k čemu je dobrý?}{
+Objekt, jehož \pojem{hodnoty se po vytvoření už nezmění}. Napíšeš ho tak, že atributy jsou \kr{private final}, settery chybí a metoda, která má něco změnit, vrátí nový objekt. Tak se chová \kr{String}.
+
+Výhoda: nemusíš řešit, kdo všechno na objekt ukazuje, protože ho nikdo nepokazí. Kontrola v konstruktoru stačí jednou navždy. Hodí se pro údaje ze souboru, které se jen čtou a vyhodnocují \dopl.}
+
+\otazka{Je čtverec obdélník? Proč to v programu nemusí platit?}{
+V geometrii ano, v programu \pojem{záleží na metodách}. Když má obdélník \kr{setSirka} a \kr{setVyska}, volající čeká, že změna šířky výšku nezmění. U čtverce by se musely změnit obě. Kód, který s obdélníkem fungoval, by s čtvercem počítal špatně.
+
+Potomek má tedy umět zastoupit předka \pojem{bez překvapení}, nestačí, že věta s \textit{je} zní dobře. Kdyby obdélník settery neměl, problém zmizí a dědičnost je v pořádku \dopl.}
+
+\otazka{Proč se často radí skládat objekty místo dědění?}{
+Dědičnost je \pojem{pevná}: potomek má předka napsaného v kódu a za běhu ho nezmění. Atribut vyměnit jde. Kdyby se voják s mečem a voják s lukem lišili jen zbraní, přezbrojení by u dvou tříd znamenalo vytvořit nového vojáka.
+
+S atributem \kr{private Zbran zbran} stačí zavolat setter. Zbraň může být rozhraní s metodou \kr{poskozeni()} a každý druh ji splní po svém. Polymorfismus tedy zůstal, jen se přestěhoval do atributu \dopl.}
+
+\section{Kratší zápisy, které najdeš v cizím kódu}\label{sec:12-dopl-zapisy}
+
+\otazka{Co má lambda společného s rozhraním?}{
+Lambda je \pojem{zkrácený zápis objektu, který plní rozhraní s jedinou metodou}. Obě volání níže udělají totéž:
+\kod[firstline=2, lastline=15, gobble=4]{12/dopl/Lambda.java}
+\kod[firstline=18, lastline=19, gobble=8]{12/dopl/Lambda.java}
+Jméno metody psát nemusíš, protože je v rozhraní jen jedna. V ukázkách JavaFX se starším způsobem píše \kr{new ChangeListener<Number>()} a za ním rovnou tělo, tedy bezejmenná třída přímo na místě \zdrojo{P20}{03\_ColorMixer}. Lambda ji nahradí jedním řádkem \dopl.}
+
+\otazka{Dá se vyhnout psaní getterů, \kr{equals} a \kr{toString}?}{
+Dvěma způsoby. Vývojové prostředí je umí \pojem{vygenerovat} z atributů, stačí je zkontrolovat. A od Javy 16 existuje \pojem{\kr{record}}, neměnná třída na data \zdrojo{W12d}{8.10}. Atributy se vypíšou do závorky za jméno a tělo může zůstat prázdné:
+
+\kr{public record ZaznamTeploty(String mesto, double teplota) { }}
+
+Konstruktor, čtecí metody \kr{mesto()} a \kr{teplota()}, \kr{equals}, \kr{hashCode} i \kr{toString} doplní překladač. Výpis vypadá takto: \kr{ZaznamTeploty[mesto=Praha, teplota=12.5]}. Kterou verzi Javy budeš mít u zkoušky, škola nezveřejnila, proto měj jistou i obyčejnou třídu \dopl.}
+
+\otazka{Co znamená \kr{if (a instanceof Pes p)}?}{
+Test a přetypování \pojem{v jednom}. Když je v \kr{a} pes, vznikne rovnou proměnná \kr{p} typu \kr{Pes} a řádek \kr{Pes p = (Pes) a;} odpadne. Funguje od Javy 16.
+
+Ve starším prostředí se nepřeloží, takže ho ber jako pohodlí, ne jako nutnost. Smysl je stejný jako u dvouřádkového zápisu z otázek \dopl.}

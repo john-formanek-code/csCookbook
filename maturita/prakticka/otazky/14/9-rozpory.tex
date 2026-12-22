@@ -1,0 +1,32 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:14-rozpory}
+
+Kód a prezentace vyučujících řadí i hledají správně. Na několika místech se ale liší mezi sebou a poznámky absolventů obsahují chyby. Počty a chování kódu v pravém sloupci ověřil program \dopl.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Co zdroj uvádí} & \textbf{Jak to je} \\
+\midrule
+Bubble sort má nejvýš \(\frac{1}{2}(n^2-n)\) přesunů \zdroj{P2}{11}, Select sort \(3(n-1)\) \zdroj{P2}{20}. & Slovo přesun tu znamená dvě věci. U Bubble sortu jsou to \pojem{výměny}, u Select sortu \pojem{přiřazení}, tedy tři na výměnu. Stejnou mírou má Bubble sort až \(\frac{3}{2}(n^2-n)\) přesunů. \\
+\midrule
+Insert sort má nejvýš \(\frac{1}{2}(n^2+n-2)\) přesunů, nejméně \(2(n-1)\) \zdroj{P2}{29}. & Minimum počítá odložení do \kr{key} i vrácení, maximum jen jedno z nich. Stejnou mírou vyjde maximum \(\frac{1}{2}(n^2+3n-4)\), pro 10 prvků 63 místo 54. Na kvadratické složitosti to nic nemění. \\
+\midrule
+Insert sort má prý přibližně \(\frac{1}{2}(n^2-n-2)\) přesunů \zdroj{SV19}{3}. & Ve vzorci je obrácené znaménko u \textit{n}, prezentace má \(\frac{1}{2}(n^2+n-2)\) \zdroj{P2}{29}. Pozná se to dosazením: pro jeden prvek by poznámky dávaly \(-1\) přesun. \\
+\midrule
+Na snímku se ukazatele Quick sortu překříží a vzniknou části 0 až 4 a 5 až 9 \zdroj{P2}{36}. & Kód na dalším snímku končí při \kr{i} = \kr{j} \zdroj{P2}{37}, takže vyjdou části 0 až 5 a 5 až 9. Obojí seřadí správně. Přesně podle snímku pracuje cyklus s podmínkou \kr{while (i <= j)}. \\
+\midrule
+V levé části jsou prvky menší než pivot, v pravé větší \zdroj{P2}{36}. & Přesněji: \pojem{ne větší} a \pojem{ne menší}. Prvky rovné pivotovi mohou být v obou částech. \\
+\midrule
+Při neúspěchu kód vypíše \textit{Nenalezeno po 4 krocich}, hledá-li v poli o 7 prvcích \zdrojo{P1}{Search.java}. & Proběhly jen tři pohledy doprostřed. Počítadlo začíná na jedničce a zvyšuje se i po posledním kroku. Při nálezu je číslo správně. \\
+\midrule
+Prezentace mluví o Bubble sortu \textit{se zarážkou} \zdroj{P2}{12}. & S vyhledáváním se zarážkou to nemá nic společného. U řazení jde o příznak, jestli došlo k výměně, žádný prvek se nepřidává. \\
+\midrule
+V diagramu Bubble sortu je v kosočtverci \textit{ZM := 0} a čísluje se od jedné \zdrojo{P3}{BUBBLE}. & Do podmínky patří porovnání, ne přiřazení, tedy ZM~=~0, v Javě \kr{zm == 0}. Pro kód v Javě posuň indexy, první prvek má index 0. \\
+\midrule
+Binární vyhledávání je prý „Pouze pro číselné datové typy“ \zdroj{SV18}{4}. & Funguje na všem, co jde porovnat a seřadit, tedy i na textech a objektech. \\
+\midrule
+Select sort má prý paměťovou složitost \(O(N)\) \zdrojo{S25}{4. Řadící algoritmy}. & Navíc potřebuje jen pár proměnných, tedy \(O(1)\). Hodnota \(O(N)\) by platila, jen kdyby se započítalo i samotné vstupní pole. \\
+\bottomrule
+\end{tabular}
+\end{center}

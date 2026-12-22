@@ -1,0 +1,159 @@
+% Banka otázek: testování, JUnit a ladění
+\section{Testování, JUnit a ladění}\label{sec:15-testovani}
+
+\otazka{Co je testování softwaru a co se jím dá dokázat?}{
+\pojem{Spuštění programu se známým vstupem a porovnání výsledku s očekávaným.} Slouží k nalezení chyb a k jejich prevenci \zdroj{L25}{1}.
+
+Testem dokážeš, že chyba v programu je. \pojem{Nedokážeš, že tam žádná není}, protože všechny vstupy nikdy nevyzkoušíš \zdroj{W15e}{13}. Proto záleží na tom, jaké vstupy si vybereš.}
+
+\otazka{Jaké úrovně testování se rozlišují?}{
+\begin{enumerate}
+  \item \pojem{Jednotkové:} jedna metoda nebo třída samostatně.
+  \item \pojem{Integrační:} jestli spolu části správně komunikují.
+  \item \pojem{Systémové:} celá aplikace.
+  \item \pojem{Akceptační:} zákazník zkouší, jestli dostal, co chtěl.
+  \item \pojem{Pilotní:} zkušební provoz před ostrým nasazením \zdroj{L25}{1}.
+\end{enumerate}
+Jdou od nejmenšího celku k největšímu. Čím dřív se chyba najde, tím snazší je oprava \zdroj{W15d}{11}. Příklad: výpočet průměru je v pořádku (jednotkový test), ale čtení souboru mu předává známky jako text (integrační) \dopl.}
+
+\otazka{Co je jednotkový test?}{
+Krátká metoda, která \pojem{automaticky ověří chování jedné malé části programu}, obvykle jedné metody. Píše ji programátor sám \zdroj{W15e}{23}.
+
+Dobrý jednotkový test je rychlý, nezávisí na souborech ani na ostatních testech a pokaždé dopadne stejně. Když selže, víš přesně, kde hledat \dopl.}
+
+\otazka{Co je JUnit?}{
+\pojem{Knihovna pro psaní a spouštění jednotkových testů v Javě.} Testovací metody označíš anotací, výsledek ověříš tvrzením a prostředí ukáže, které testy prošly.
+
+Zadání ústní zkoušky JUnit jmenuje \zdroj{Z2}{3}, dostupné materiály vyučujících ho ale neukazují. Vysvětlení i ukázky jsou proto podle dokumentace JUnit 5 \zdrojo{W15f}{2}. Jakou verzi škola používá, není známo. U starší verze 4 se liší hlavně importy a některé názvy: místo \kr{@BeforeEach} je tam \kr{@Before} \zdrojo{W15f}{2.1}. Testovací třída i metody v ní navíc musí být \kr{public} \dopl.}
+
+\otazka{Vyučující zkouší třídy vlastní třídou s metodou main. Čím se to liší od JUnit?}{
+Třída \kr{TestKoule} vytvoří koule, zavolá metody a výsledky vypíše \zdrojo{P5}{koule/TestKoule.java}. Je to také test, i s nesmyslným poloměrem −4. \pojem{Vyhodnocuje ho ale člověk.}
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+\toprule
+& \textbf{třída s \kr{main}} & \textbf{JUnit} \\
+\midrule
+výsledek & čteš výpis a porovnáváš & zelená, nebo červená \\
+po úpravě programu & číst všechno znovu & spustit jedním kliknutím \\
+když něco spadne & zbytek se neprovede & ostatní testy běží dál \\
+potřebuje & nic navíc & knihovnu \\
+\bottomrule
+\end{tabular}
+\end{center}
+U zkoušky je krátký \kr{main} často rychlejší. JUnit se vyplatí, když metodu měníš opakovaně \dopl.}
+
+\otazka{Z čeho se skládá testovací metoda?}{
+Ze tří kroků: \pojem{připrav, proveď, porovnej}.
+\begin{enumerate}
+  \item Připrav objekt a vstupy.
+  \item Zavolej testovanou metodu.
+  \item Porovnej výsledek tvrzením, například \kr{assertEquals(120, faktorial(5))}.
+\end{enumerate}
+Nad metodou je anotace \kr{@Test}. Metoda nevrací hodnotu a nesmí být soukromá, slovo \kr{public} být nemusí \zdrojo{W15f}{2.3}. V jednom testu ověřuj jednu věc, název pak přesně řekne, co se pokazilo \dopl.}
+
+\otazka{Která tvrzení (assert) budeš potřebovat?}{
+Vystačíš si s \pojem{šesti druhy}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.43\textwidth}p{0.47\textwidth}@{}}
+\toprule
+\textbf{tvrzení} & \textbf{platí, když} \\
+\midrule
+\kr{assertEquals(ocekavane, skutecne)} & hodnoty jsou stejné (podle \kr{equals}) \\
+\kr{assertEquals(ocek, skut, tolerance)} & desetinná čísla se liší nejvýš o toleranci \\
+\kr{assertTrue(podm)}, \kr{assertFalse(podm)} & podmínka platí, neplatí \\
+\kr{assertNull(x)}, \kr{assertNotNull(x)} & \textit{x} je, není \kr{null} \\
+\kr{assertArrayEquals(a, b)} & pole mají stejné prvky ve stejném pořadí \\
+\kr{assertThrows(Typ.class, () -> kod)} & kód vyhodí výjimku tohoto typu nebo jeho potomka \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechna jsou statické metody třídy \kr{Assertions} \zdrojo{W15l}{přehled metod}. Když tvrzení neplatí, test se v tom místě ukončí a označí jako neúspěšný.}
+
+\otazka{Proč se u assertEquals píše očekávaná hodnota první?}{
+Kvůli \pojem{hlášce při neúspěchu}. JUnit vypíše \textit{expected: <120> but was: <24>} a první parametr bere jako očekávanou hodnotu \zdrojo{W15l}{assertEquals}.
+
+Když je prohodíš, test dopadne stejně, ale hláška tvrdí opak. Budeš hledat chybu tam, kde není \dopl.}
+
+\otazka{Jak otestuješ, že metoda vyhodí výjimku?}{
+Tvrzením \pojem{\kr{assertThrows}}. Dostane typ výjimky a kód zabalený v lambda výrazu \zdrojo{W15f}{2.5}:
+\kod[firstline=16, lastline=19, gobble=4]{15/VypoctyTest.java}
+Zápis \kr{() ->} je potřeba, aby kód spustil až JUnit a výjimku zachytil. Kdybys metodu zavolal přímo, výjimka by vznikla dřív, než se \kr{assertThrows} vůbec spustí, a test by spadl. Test selže i tehdy, když výjimka nepřijde \dopl.}
+
+\otazka{K čemu je @BeforeEach?}{
+Označí metodu, která proběhne \pojem{před každým testem} \zdrojo{W15f}{2.1}. Připraví v ní objekt, který potřebují všechny testy, takže se to neopakuje:
+\kod[firstline=5, lastline=16, gobble=0]{15/KouleTest.java}
+Každý test dostane čerstvý objekt, a co jeden pokazí, neovlivní další. Podobně \kr{@AfterEach} běží po každém testu, \kr{@BeforeAll} jednou před všemi.
+
+Třída \kr{Koule} vychází z ukázky vyučujících \zdrojo{P5}{koule/Koule.java}. Nesmyslný poloměr v ní nahradí jednička, i to je chování, které má mít svůj test:
+\kod[firstline=4, lastline=6, gobble=4]{15/Koule.java}}
+
+\otazka{Proč se desetinná čísla porovnávají s tolerancí?}{
+Protože \kr{double} většinu desetinných čísel \pojem{ukládá jen přibližně}. \kr{0.1 + 0.2} dá 0.30000000000000004, takže \kr{assertEquals(0.3, 0.1 + 0.2)} selže.
+
+Třetí parametr řekne, jak velký rozdíl ještě nevadí \zdrojo{W15l}{assertEquals}: \kr{assertEquals(2.5, x, 0.01)}. Toleranci zvol podle zadání, u peněz například půl haléře. Proč zaokrouhlovací chyby vznikají, vysvětluje téma 18 \dopl.}
+
+\otazka{Co jsou hraniční hodnoty a proč se testují?}{
+Vstupy \pojem{na okraji mezi dvěma chováními} a těsně vedle něj. Pro známku 1 až 5 jsou to 0, 1, 5 a 6.
+
+Chyby se tam drží proto, že se snadno splete \texttt{<} a \texttt{<=} nebo první a poslední index. Uvnitř skupiny se program chová stejně, stačí tedy jeden zástupce \zdroj{W15e}{27}. Skutečný příklad: test prvočísla ze sbírky funguje pro 15 i 997, ale 9 prohlásí za prvočíslo \zdrojo{H7}{Numbers}.}
+
+\otazka{Navrhni testovací případy pro metodu, která vrátí index největšího prvku pole.}{
+Kromě běžného pole vyzkoušej \pojem{oba kraje, jediný prvek, shodu a prázdné pole}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{případ} & \textbf{vstup} & \textbf{očekávám} \\
+\midrule
+běžné pole & 3, 9, 4 & 1 \\
+největší je první & 9, 3, 4 & 0 \\
+největší je poslední & 3, 4, 9 & 2 \\
+jediný prvek & 7 & 0 \\
+samá záporná & −5, −2, −8 & 1 \\
+dvakrát totéž maximum & 9, 1, 9 & podle zadání, obvykle 0 \\
+prázdné pole & nic & výjimka, nebo −1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Samá záporná čísla} odhalí chybu, kdy se maximum na začátku nastaví na nulu místo na první prvek. U shody a prázdného pole si výsledek domluv podle zadání dřív, než test napíšeš \dopl.}
+
+\otazka{Jaký je rozdíl mezi testováním černé a bílé skříňky?}{
+\begin{itemize}
+  \item \pojem{Černá skříňka (black box):} kód nevidíš, zkoušíš jen vstupy a výstupy podle zadání.
+  \item \pojem{Bílá skříňka (white box):} kód vidíš a testy navrhuješ podle jeho větví a podmínek \zdroj{W15e}{15--16}.
+\end{itemize}
+Doplňují se. Podle zadání zjistíš, že něco chybí. Podle kódu najdeš větev, kterou nikdo nevyzkoušel. Kdo tvůj program spustí s vlastním vstupním souborem, testuje ho jako černou skříňku \dopl.}
+
+\otazka{Co je regresní testování?}{
+\pojem{Opakované spuštění starých testů po každé změně}, aby se zjistilo, že úprava nerozbila něco, co už fungovalo \zdroj{W15e}{15}.
+
+Ručně to nikdo dělat nechce, proto se testy automatizují. Přesně na to je JUnit. Když najdeš chybu, přidej na ni test, a už se nevrátí nepozorovaně \dopl.}
+
+\otazka{Jaké druhy chyb rozlišuješ podle toho, kdy se projeví?}{
+\begin{itemize}
+  \item \pojem{Syntaktická:} chyba v zápisu, například chybějící středník. Program se nepřeloží a prostředí ji podtrhne \zdroj{L25}{1}.
+  \item \pojem{Běhová:} program se spustí, ale skončí výjimkou, například dělením nulou \zdrojo{P5}{vyjimky/Vyjimky1.java}.
+  \item \pojem{Sémantická (logická):} program doběhne, jen dá jiný výsledek, než se čekalo \zdroj{L25}{1}.
+\end{itemize}
+Nejhorší je poslední, protože na ni nic neupozorní. Právě kvůli ní se píšou testy. Výjimky rozebírá téma~11.}
+
+\otazka{Co je ladění a jaké nástroje k němu máš?}{
+\pojem{Hledání místa, kde chyba vzniká, a její oprava} \zdroj{L25}{1}. Test řekne, že je něco špatně, ladění zjistí proč.
+\begin{itemize}
+  \item \pojem{Breakpoint (zarážka)} zastaví program na zvoleném řádku.
+  \item \pojem{Krokování} provádí řádky po jednom.
+  \item \pojem{Náhled proměnných} ukáže jejich okamžité hodnoty.
+  \item \pojem{Výpis (logování)} do konzole nebo do souboru, když se program zastavit nedá \zdroj{L25}{1}.
+\end{itemize}}
+
+\otazka{Co znamenají příkazy Step Over, Step Into a Step Out?}{
+\begin{itemize}
+  \item \pojem{Step Over:} provede celý řádek i s voláním metody a zastaví na dalším.
+  \item \pojem{Step Into:} vstoupí dovnitř volané metody.
+  \item \pojem{Step Out:} doběhne do konce metody a vrátí se k volajícímu.
+\end{itemize}
+Metodě, které věříš, dej Over. Tu, kterou podezíráš, prohlédni přes Into. U rekurze je dobré mít otevřené okno se zásobníkem volání (Call Stack nebo Frames): vidíš všechna rozpracovaná volání a hodnotu \textit{n} v každém z nich \dopl.}
+
+\otazka{Jak přečteš výpis výjimky?}{
+\pojem{Shora:} první řádek říká typ a zprávu, pod ním je cesta voláními od místa pádu k metodě \kr{main}. Najdi první řádek s názvem tvé třídy, v závorce je soubor a číslo řádku.
+\kod{15/overeni/VypisVyjimky.out}
+Tady spadl řádek 3 v metodě \kr{dil} a zavolal ji řádek 7 v \kr{main}. Řádky z knihoven nad ním přeskoč, chyba bývá v tom, co jsi jim předal. Když je ve výpisu i \textit{Caused by}, původní příčina je až ta poslední \dopl.}

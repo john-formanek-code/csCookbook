@@ -1,0 +1,8 @@
++-----------+-------+------------+-----------+-----------------+
+| id_ctenar | jmeno | prijmeni   | mesto     | email           |
++-----------+-------+------------+-----------+-----------------+
+|         1 | Adam  | Dvořák     | Jihlava   | adam@example.cz |
+|         2 | Eva   | Malá       | Třebíč    | eva@example.cz  |
+|         3 | Petr  | Novák      | Jihlava   | petr@example.cz |
+|         4 | Jana  | Nováková   | Telč      | NULL            |
++-----------+-------+------------+-----------+-----------------+

@@ -1,0 +1,3 @@
+hledám 3 v [1, 2, 3, 4, 5]
+hledám 4 v [1, 5, 7]
+chyba: čekám 4 čísel, je jich 2

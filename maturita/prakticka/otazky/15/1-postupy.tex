@@ -1,0 +1,108 @@
+% Standardní postupy k tématu 15
+\section{Postupy}\label{sec:15-postupy}
+
+\postup{jak rozložit úlohu shora dolů}{
+\begin{enumerate}
+  \item \pojem{Napiš vstup a výstup.} Co přesně dostaneš, co přesně máš odevzdat a v jakém tvaru.
+  \item \pojem{Rozděl práci na tři až pět kroků} jednou větou česky. Každý krok bude jedna metoda.
+  \item \pojem{Urči hlavičky metod:} co metoda dostane a co vrátí. Tím je dané, jak na sebe navazují.
+  \item \pojem{Napiš \kr{main}} jen z volání těchto metod. Těla nech prozatím prázdná nebo ať vracejí pevnou hodnotu, aby šel program přeložit.
+  \item \pojem{Krok, který je pořád moc velký, rozděl znovu.} Dost malý je ten, který popíšeš jednou větou bez slova \textit{a}.
+  \item \pojem{Doplňuj těla zdola,} od metod, které na žádné další nečekají, a každou hned vyzkoušej.
+  \item \pojem{Zkontroluj.} Projdi zadání větu po větě a ukaž u každé, která metoda ji plní.
+\end{enumerate}}
+
+\postup{jak vybrat strategii řešení}{
+Ptej se v tomhle pořadí a zastav se u první odpovědi ano:
+\begin{enumerate}
+  \item \pojem{Stačí jeden průchod daty} s čítačem, součtem nebo maximem? Pak žádnou strategii nepotřebuješ.
+  \item \pojem{Dá se úloha rozdělit na menší stejné a nezávislé části?} Rozděl a panuj, obvykle rekurzí.
+  \item \pojem{Opakují se při dělení stejné menší úlohy?} Dynamické programování: ulož výsledky do tabulky.
+  \item \pojem{Umíš zdůvodnit, že nejlepší volba teď nezkazí nic později?} Hladový algoritmus.
+  \item \pojem{Skládá se řešení po částech a jde poznat, že rozdělané řešení už nevyjde?} Backtracking.
+  \item \pojem{Je možností málo?} Hrubá síla. Kolik jich je, spočítej násobením a porovnej s časem, který máš.
+  \item \pojem{Zkontroluj} na malém vstupu proti hrubé síle. Když se výsledky liší, je špatně chytřejší postup.
+\end{enumerate}}
+
+\postup{jak napsat rekurzivní metodu}{
+\begin{enumerate}
+  \item \pojem{Řekni větou, co metoda vrací,} například \textit{vrátí součet prvků od indexu i do konce}.
+  \item \pojem{Najdi nejmenší vstup,} u kterého odpověď znáš bez počítání: 0, 1, prázdný text, prázdné pole. To je ukončovací podmínka a patří na začátek metody.
+  \item \pojem{Zmenši úlohu} o jeden krok: \(n - 1\), \(n / 2\), text bez prvního znaku.
+  \item \pojem{Předpokládej, že pro menší vstup metoda už funguje,} a napiš, jak z jejího výsledku dostaneš svůj.
+  \item \pojem{Vrať výsledek} příkazem \kr{return}. Samotné volání bez použití výsledku je častá chyba.
+  \item \pojem{Zkontroluj zastavení:} přibližuje se každé volání k ukončovací podmínce, nebo ji může přeskočit? Zkus 0, 1, 2 a zápornou hodnotu.
+\end{enumerate}}
+
+\postup{jak krokovat rekurzi na papíře}{
+\begin{enumerate}
+  \item \pojem{Volá se metoda jednou?} Kresli tabulku: jeden řádek na volání, odshora dolů, sloupce \textit{parametry}, \textit{co čeká na výpočet} a \textit{vrácená hodnota}.
+  \item \pojem{Piš řádky, dokud nenarazíš na ukončovací podmínku.} Sloupec s vrácenou hodnotou nech prázdný.
+  \item \pojem{Do posledního řádku zapiš hodnotu z podmínky} a postupuj odspodu nahoru. Každý řádek dopočítáš z hodnoty pod ním.
+  \item \pojem{Volá se metoda vícekrát?} Kresli strom: volání je uzel, jeho vnitřní volání jsou větve pod ním zleva doprava.
+  \item \pojem{Strom procházej do hloubky:} celá levá větev, potom teprve pravá. V tomhle pořadí vznikají výpisy.
+  \item \pojem{Zkontroluj} výsledek v horním řádku nebo v kořeni stromu jiným způsobem, například cyklem.
+\end{enumerate}}
+
+\postup{jak přepsat rekurzi na cyklus}{
+\begin{enumerate}
+  \item Ověř, že se metoda volá \pojem{jen jednou}. Když víckrát, budeš potřebovat vlastní zásobník nebo tabulku.
+  \item Parametry, které se ve volání mění, udělej \pojem{proměnnými}.
+  \item Ukončovací podmínku \pojem{otoč} a dej ji do \kr{while}. Z \kr{b == 0} bude \kr{b != 0}.
+  \item V těle cyklu spočítej \pojem{nové hodnoty parametrů}. Pozor na pořadí, starou hodnotu si případně schovej do pomocné proměnné.
+  \item Když se s výsledkem po návratu ještě počítá, přidej proměnnou na \pojem{mezivýsledek} a začni hodnotou z ukončovací podmínky.
+  \item Zkontroluj obě verze na stejných vstupech včetně nejmenšího.
+\end{enumerate}}
+
+\postup{jak zrychlit rekurzi tabulkou}{
+\begin{enumerate}
+  \item \pojem{Napiš vztah:} jak se výsledek pro \textit{n} skládá z výsledků pro menší hodnoty.
+  \item \pojem{Urči, co je index tabulky} a co přesně znamená číslo v políčku. Napiš si to větou.
+  \item \pojem{Vyplň začátek,} tedy hodnoty z ukončovací podmínky.
+  \item \pojem{Zvol pořadí} od nejmenšího indexu tak, aby políčka, ze kterých čteš, už byla hotová.
+  \item \pojem{Projdi tabulku cyklem} a do každého políčka spočítej hodnotu podle vztahu.
+  \item \pojem{Výsledek přečti} z posledního políčka. Zkontroluj první tři hodnoty ručně.
+\end{enumerate}}
+
+\postup{jak napsat backtracking}{
+\begin{enumerate}
+  \item \pojem{Rozděl řešení na pozice,} které se obsazují jedna po druhé, a pro každou urči seznam možností.
+  \item \pojem{Metoda dostane číslo pozice.} Když jsou všechny obsazené, řešení vypiš a skonči.
+  \item \pojem{Cyklem zkus každou možnost:} zapiš ji na pozici a zkontroluj, jestli neporušuje pravidla vůči už obsazeným.
+  \item \pojem{Vyhovuje?} Zavolej metodu pro další pozici.
+  \item \pojem{Po návratu volbu zruš.} Zapisuješ-li do pole na stejné místo, přepíše se sama. Příznak, že je něco použité, musíš vrátit ručně.
+  \item \pojem{Zkontroluj} na malém zadání počet řešení proti hrubé síle.
+\end{enumerate}}
+
+\postup{jak vymyslet testovací případy}{
+\begin{enumerate}
+  \item \pojem{Rozděl vstupy do skupin,} ve kterých se má program chovat stejně: kladné, záporné, neplatné.
+  \item Z každé skupiny vezmi \pojem{jednoho běžného zástupce}.
+  \item Na každé hranici mezi skupinami vezmi \pojem{hodnotu na hranici a hodnotu těsně vedle}.
+  \item Přidej \pojem{nejmenší možný vstup:} 0, 1, prázdný text, prázdný soubor, jeden prvek.
+  \item Přidej \pojem{nesmyslný vstup} a napiš, co má program udělat: vyhodit výjimku, vypsat hlášku, řádek přeskočit.
+  \item Ke každému případu \pojem{předem spočítej očekávaný výsledek} jinak než testovaným programem.
+  \item Zkontroluj, že každá větev každého \kr{if} proběhla aspoň v jednom případu.
+\end{enumerate}}
+
+\postup{jak napsat test v JUnit}{
+\begin{enumerate}
+  \item Metodu, kterou chceš testovat, uprav tak, aby výsledek \pojem{vracela}, ne vypisovala. Vypsaný text se porovnává špatně.
+  \item Vytvoř třídu pojmenovanou podle testované třídy se slovem \kr{Test} na konci, například \kr{VypoctyTest}.
+  \item Přidej importy anotace \kr{Test} a tvrzení z třídy \kr{Assertions}.
+  \item Pro každý testovací případ napiš metodu bez parametrů a bez návratové hodnoty s anotací \kr{@Test}. Název ať říká, co má platit.
+  \item Uvnitř dodrž pořadí \pojem{připrav, proveď, porovnej}. Očekávaná hodnota je první parametr, skutečná druhý.
+  \item Spusť celou třídu. Zelená znamená, že všechna tvrzení platila. U červené si přečti řádek \textit{expected} a \textit{was}.
+  \item Zkontroluj samotný test: schválně změň očekávanou hodnotu a ověř, že selže. Potom ji vrať.
+\end{enumerate}}
+
+\postup{jak najít chybu laděním}{
+\begin{enumerate}
+  \item \pojem{Zopakuj chybu} na co nejmenším vstupu. Dokud nejde vyvolat, nejde ani opravit.
+  \item \pojem{Přečti hlášku.} U výjimky vezmi první řádek a potom první řádek výpisu, na kterém je tvoje třída.
+  \item \pojem{Dej breakpoint} před podezřelé místo a spusť program v režimu ladění.
+  \item \pojem{Krokuj} a po každém řádku porovnej proměnné s tím, co vyjde na papíře.
+  \item První řádek, kde se hodnota liší, je \pojem{místo vzniku}. Program přitom často spadne až o kus dál.
+  \item Oprav jednu věc a spusť znovu \pojem{všechny} testy.
+  \item Chybný vstup přidej mezi testy, aby se chyba nemohla vrátit.
+\end{enumerate}}

@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:09-rozpory}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Cookie jde zrušit i přes \kr{unset($_COOKIE[...])} \zdroj{P17}{32}. & Odebere se jen položka v poli, v prohlížeči cookie zůstane. Zruší ji až \kr{setcookie} \zdroj{W09f}{}. Ověřeno na serveru. \\
+Tlačítko submit se odesílá vždy \zdroj{P15}{61}, podle poznámek vždy, když má \kr{name} \zdroj{SV24}{2}. & Odešle se jen to, na které se kliklo, a jen když má \kr{name} \zdroj{W09p}{}. S jedním pojmenovaným tlačítkem je výsledek stejný. \\
+Hodnota \kr{value} u zaškrtávacího políčka je zbytečná \zdroj{P15}{41}. & U samostatného políčka ano, bez ní přijde \kr{on} \zdroj{W09q}{}. U skupiny \kr{typ[]} je nutná, jinak nepoznáš, co bylo zaškrtnuté. \\
+Session je permanentní síťové spojení mezi klientem a serverem \zdroj{SV25}{1}. & Není to spojení, ale data na serveru. K požadavku se najdou podle identifikátoru \zdroj{P18}{21--22}. \\
+Nezrušená session zanikne zavřením prohlížeče \zdroj{SV25}{1}. & Zmizí jen cookie s identifikátorem. Data na serveru se uklidí později podle doby nečinnosti \zdroj{P18}{31}. \\
+Značka \kr{option} je nepárová \zdroj{SV24}{1}. & Je párová, text možnosti stojí uvnitř \zdroj{P15}{55}. \\
+Ping-pong začíná od 1 \zdroj{P16}{26}, v jiné ukázce od 0 \zdrojo{P9}{cv3}. & Obojí je možné. Rozhoduje zadání, a když mlčí, první návštěva je číslo 1. \\
+Číslo 1 školní aplikace nevypíše \zdrojo{H1}{2016, 03 Perfect, snímek 10}. & Podle definice je deficientní, protože součet jeho vlastních dělitelů je 0. Řiď se vzorovým výstupem v zadání. \\
+\bottomrule
+\end{tabular}
+\end{center}

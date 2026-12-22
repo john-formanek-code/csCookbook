@@ -1,0 +1,103 @@
+% Banka otázek: datové typy a převody
+\section{Datové typy a převody}\label{sec:11-typy}
+
+\otazka{Jaký je rozdíl mezi primitivním a referenčním typem?}{
+Proměnná \pojem{primitivního} typu obsahuje přímo hodnotu, proměnná \pojem{referenčního} typu odkaz na objekt v paměti \zdroj{SR11}{1--2}.
+
+Plyne z toho, co se stane při přiřazení a porovnání. U \kr{int} se zkopíruje číslo a \kr{==} porovná čísla. U objektu, například \kr{String} nebo pole, se zkopíruje jen odkaz a \kr{==} porovná, jestli jde o tentýž objekt. Referenční proměnná může být \kr{null}, primitivní nikdy.}
+
+\otazka{Vyjmenuj primitivní typy v Javě a jejich rozsahy.}{
+Je jich \pojem{osm}:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{typ} & \textbf{velikost} & \textbf{rozsah} & \textbf{obalová třída} & \textbf{použití} \\
+\midrule
+\kr{byte} & 1 B & −128 až 127 & \kr{Byte} & binární data \\
+\kr{short} & 2 B & −32\,768 až 32\,767 & \kr{Short} & výjimečně \\
+\kr{int} & 4 B & asi ±2,1 miliardy & \kr{Integer} & běžná celá čísla \\
+\kr{long} & 8 B & asi ±9,2 · 10\textsuperscript{18} & \kr{Long} & velké součty, faktoriály \\
+\kr{float} & 4 B & asi 7 platných číslic & \kr{Float} & úspora paměti \\
+\kr{double} & 8 B & asi 15 platných číslic & \kr{Double} & běžná desetinná čísla \\
+\kr{char} & 2 B & 0 až 65\,535 & \kr{Character} & jeden znak \\
+\kr{boolean} & není určena & \kr{true}, \kr{false} & \kr{Boolean} & podmínky \\
+\bottomrule
+\end{tabular}
+\end{center}
+Velikosti a rozsahy \zdroj{SR11}{2}\zdrojo{W11b}{Primitive Data Types}, přesnost \zdrojo{L31}{Datové typy Javy}.
+
+Rozsah si odvodíš: typ s \textit{n} bity má hodnoty od \(-2^{n-1}\) do \(2^{n-1}-1\). O jedna méně nahoře proto, že mezi nezáporná čísla patří i nula.}
+
+\otazka{Co je přetečení a jak se mu vyhnout?}{
+Výsledek se \pojem{nevejde do rozsahu typu a začne od druhého konce}. Java přitom žádnou chybu neohlásí.
+\kod[firstline=8, lastline=10, gobble=8]{11/Typy.java}
+Vypíše se \kr{-294967296}, \kr{4000000000} a \kr{-1794967296}. Ve druhém řádku má jedno číslo příponu \kr{L}, takže se celý výpočet provede v typu \kr{long}.
+
+Rozhoduje typ \pojem{operandů}, ne proměnné, do které výsledek ukládáš. Zápis \kr{long x = 50_000 * 50_000} přeteče taky. Součty z velkého souboru proto ukládej do \kr{long} \dopl.}
+
+\otazka{Co vypíšou tyto čtyři řádky?}{
+\kod[firstline=3, lastline=6, gobble=8]{11/Typy.java}
+\kr{3}, \kr{3.5}, \kr{3.0} a \kr{3.5}. Dělení dvou celých čísel dá \pojem{celé číslo a desetinnou část zahodí}. Stačí, aby byl jeden operand \kr{double}, a dělí se desetinně.
+
+Ve třetím řádku se nejdřív celočíselně vydělí a teprve hotová trojka se převede, takže je pozdě. Přetypování ve čtvrtém řádku platí jen pro sedmičku, a to stačí. Průměr proto piš jako \kr{(double) soucet / pocet} \dopl.}
+
+\otazka{Proč \kr{0.1 + 0.2} není přesně 0.3?}{
+Protože \kr{double} ukládá čísla \pojem{ve dvojkové soustavě s omezeným počtem číslic} a jedna desetina tam má nekonečný rozvoj, podobně jako třetina v desítkové. Vypíše se \kr{0.30000000000000004}.
+
+Důsledky: desetinná čísla neporovnávej pomocí \kr{==}, ale podmínkou \kr{Math.abs(a - b) < 0.000001}. Dokumentace varuje i před použitím pro peníze \zdrojo{W11b}{Primitive Data Types}. Jednoduché řešení je počítat v haléřích jako \kr{long}. Víc o chybách výpočtu je v tématu~18.}
+
+\otazka{Co se stane při dělení nulou?}{
+U celých čísel se vyhodí \pojem{ArithmeticException}. U desetinných žádná výjimka nepřijde: \kr{5.0 / 0} je \kr{Infinity} a \kr{0.0 / 0} je \kr{NaN}, tedy není číslo \zdroj{SR11}{3}.
+
+Pro výpočet průměru je to zrádné. S prázdným souborem program nespadne, ale do výstupu zapíše \kr{NaN}. Počet proto otestuj, než začneš dělit \dopl.}
+
+\otazka{Kdy se typ převede sám a kdy musíš přetypovat?}{
+Sám se převede \pojem{menší typ na větší}: \kr{int} na \kr{long} nebo \kr{double} \zdrojo{L31}{Datové typy Javy}. Obráceně hrozí ztráta, proto ji musíš potvrdit přetypováním v závorce.
+\begin{itemize}
+  \item \kr{(int) 3.99} je 3. Přetypování \pojem{usekne} desetinnou část, nezaokrouhlí.
+  \item \kr{Math.round(3.99)} je 4.
+  \item \kr{(byte) 200} je −56, protože zůstanou jen dolní bity.
+\end{itemize}
+Text na číslo se přetypovat nedá vůbec. Na to jsou metody \kr{parse}.}
+
+\otazka{Co jsou obalové třídy a k čemu jsou potřeba?}{
+Ke každému primitivnímu typu existuje \pojem{třída, která hodnotu zabalí do objektu}: \kr{int} a \kr{Integer}, \kr{double} a \kr{Double} \zdroj{SR11}{2}. Slouží ke dvěma věcem:
+\begin{itemize}
+  \item Mají užitečné metody a konstanty: \kr{Integer.parseInt}, \kr{Integer.MAX_VALUE}, \kr{Character.isDigit}.
+  \item Kolekce umí ukládat jen objekty, proto se píše \kr{List<Integer>}, ne \kr{List<int>}.
+\end{itemize}
+Převod tam a zpátky dělá Java sama. Pozor na dvě věci. Rozbalení hodnoty \kr{null} skončí výjimkou \kr{NullPointerException} a dva objekty \kr{Integer} se porovnávají metodou \kr{equals}, ne \kr{==} \dopl.}
+
+\otazka{Co přijme \kr{Integer.parseInt} a \kr{Double.parseDouble}?}{
+\kr{parseInt} chce \pojem{jen číslice a případné znaménko}, \kr{parseDouble} je mírnější, ale trvá na desetinné tečce \zdrojo{W11a}{Integer, Double}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{text} & \textbf{parseInt} & \textbf{parseDouble} \\
+\midrule
+\kr{42}, \kr{-7}, \kr{+5} & v pořádku & v pořádku \\
+\kr{007} & 7 & 7.0 \\
+\texttt{\ 5} (mezera na začátku) & výjimka & 5.0 \\
+\kr{5.0} & výjimka & 5.0 \\
+\kr{3,5} & výjimka & výjimka \\
+prázdný text & výjimka & výjimka \\
+\kr{3000000000} & výjimka, větší než \kr{int} & v pořádku \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výjimka je vždycky \kr{NumberFormatException}. Metodu \kr{trim} proto před \kr{parseInt} nevynechávej. Metoda \kr{valueOf} převádí stejně, jen vrátí objekt \kr{Integer}.}
+
+\otazka{Proč se se znakem \kr{char} dá počítat jako s číslem?}{
+Protože \kr{char} je uvnitř \pojem{číslo, kód znaku v Unicode}. Písmena a číslice jdou v tabulce za sebou, a proto:
+\begin{itemize}
+  \item \kr{'7' - '0'} je 7, tedy převod číslice na její hodnotu,
+  \item \kr{'A' + 1} je 66, protože výsledek je \kr{int},
+  \item \kr{(char) ('A' + 1)} je \kr{B},
+  \item \kr{znak >= 'a' && znak <= 'z'} pozná malé písmeno bez diakritiky.
+\end{itemize}
+Písmena s háčky leží v tabulce jinde, takže je tahle podmínka nezachytí. Pozná je metoda \kr{Character.isLetter} \dopl. Šifrování posunem znaků je v tématu~16.}
+
+\otazka{Jaký typ zvolíš pro teplotu, počet obyvatel, PSČ a telefon?}{
+Teplotu jako \kr{double}, počet obyvatel jako \kr{int} (pro celý svět \kr{long}). PSČ a telefon jako \pojem{String}.
+
+Pomůže otázka, jestli má smysl s hodnotou počítat. Součet dvou telefonů nikdo nechce. Jako číslo by navíc přišel o úvodní nuly, mezery a znak \kr{+} \dopl.}

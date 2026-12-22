@@ -1,0 +1,92 @@
+% Banka otázek: role proměnných a pole
+\section{Čítač, sčítač, příznak a pole}\label{sec:01-promenne}
+
+\otazka{Jaký je rozdíl mezi čítačem a sčítačem?}{
+\pojem{Čítač} se mění o pevný krok, obvykle o jedničku: \kr{POCET = POCET + 1}. \pojem{Sčítač} se mění o proměnnou hodnotu: \kr{SOUCET = SOUCET + X}. Čítač říká kolik jich bylo, sčítač kolik daly dohromady.
+
+Pro průměr potřebuješ oba, pokud předem nevíš, kolik čísel přijde. Slovo čítač používá i prezentace o VBA, a to pro řídicí proměnnou cyklu \kr{For} \zdroj{P21}{27}.}
+
+\otazka{Na jakou hodnotu proměnnou před cyklem nastavit?}{
+Na takovou, která \pojem{výsledek neovlivní, i kdyby cyklus neproběhl}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{role} & \textbf{začátek} & \textbf{proč} \\
+\midrule
+čítač, sčítač & 0 & přičtení nuly nic nezmění \\
+součin & 1 & násobení jedničkou nic nezmění \\
+příznak nalezeno & 0 & zatím jsme nic nenašli \\
+příznak platí pro všechny & 1 & zatím nic nevyvrátilo opak \\
+maximum, minimum & první prvek & musí to být hodnota, která v datech je \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bez počáteční hodnoty nemá první průchod z čeho počítat. V Javě to u lokální proměnné ohlásí už překladač \dopl.}
+
+\otazka{Co je příznak a jak se s ním pracuje?}{
+Proměnná, která si pamatuje, \pojem{jestli se něco stalo}. Vyučující ji zapisují jako 0 a 1: \kr{NALEZENO = 0} před cyklem, \kr{NALEZENO = 1} při shodě, výpis až za cyklem \zdrojo{P1}{NAIVNI.pdf}. V Javě se použije typ \kr{boolean}.
+
+Příznak se v cyklu mění \pojem{jen jedním směrem}. Kdyby se ve větvi \textbf{−} vracel na 0, zapomněl by předchozí nález a na konci by říkal jen to, jestli se shodoval poslední prvek \dopl.}
+
+\otazka{Jaký je rozdíl mezi otázkami existuje aspoň jeden a platí to pro všechny?}{
+Liší se začátkem příznaku a tím, co ho překlopí.
+\begin{itemize}
+  \item \pojem{Existuje aspoň jeden:} začni na 0, první vyhovující prvek nastaví 1. Příklad: je v poli číslo 5?
+  \item \pojem{Platí pro všechny:} začni na 1, první nevyhovující prvek nastaví 0. Příklad: je pole seřazené? Není číslo dělitelné žádným D?
+\end{itemize}
+V obou případech stačí jediný prvek, aby bylo rozhodnuto, a cyklus může skončit \dopl.}
+
+\otazka{Jak prohodit hodnoty dvou proměnných?}{
+Přes \pojem{pomocnou proměnnou} třemi přiřazeními: \kr{POM = A}, \kr{A = B}, \kr{B = POM} \zdrojo{P3}{SELECT.pdf}.
+
+Dvě nestačí. Po \kr{A = B} je původní hodnota A nenávratně přepsaná, takže \kr{B = A} už jen uloží B do B. Představ si dvě sklenice s různým pitím: bez třetí prázdné je nevyměníš.}
+
+\otazka{Jaké indexy má pole o N prvcích?}{
+\pojem{0 až N~−~1.} Prvků je N, ale počítá se od nuly. Průchod celým polem je proto \kr{I = 0, N-1, 1}, nebo \kr{I = 0, <N, I++} \zdrojo{P1}{NAIVNI.pdf}.
+
+Naskenované starší diagramy vyučujících počítají od 1 do N \zdrojo{P3}{BUBBLE.pdf}. Při přepisu do Javy od každé meze odečti jedničku. Kdybys nechal I = N, sáhneš za konec pole a program skončí výjimkou \kr{ArrayIndexOutOfBoundsException}.}
+
+\otazka{Co obsahuje podprogram Načti vektor Pole[N]?}{
+Načtení počtu a cyklus: \kr{Čti N}, pak \kr{I = 0, N-1, 1}, uvnitř \kr{Čti Pole[I]} a \kr{Konec cyklu I}. Čte se do \pojem{Pole[I]}, takže každá hodnota skončí na jiném místě. S \kr{Čti X} by zůstala jen ta poslední.
+
+Obdobně Tiskni vektor vypíše v cyklu \kr{Piš Pole[I]} \dopl.}
+
+\otazka{Kdy pole vůbec nepotřebuješ?}{
+Když každou hodnotu použiješ \pojem{jen jednou a hned}. Součet, průměr, maximum i počet záporných čísel spočítáš průběžně s jedinou proměnnou X.
+
+Pole potřebuješ, když se k hodnotám vracíš: řazení, výpis pozpátku, hledání opakovaně, nebo porovnání s průměrem, který znáš až na konci \dopl.}
+
+\otazka{Čím se liší naivní vyhledávání, bez zarážky a se zarážkou?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.22\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+ & \textbf{naivní} & \textbf{bez zarážky} & \textbf{se zarážkou} \\
+\midrule
+cyklus & pevný počet & podmínka na začátku & podmínka na začátku \\
+skončí při nálezu & ne, projde celé pole & ano & ano \\
+testy v podmínce cyklu & jen mez & dva: příznak a mez & jeden: příznak \\
+cena navíc & žádná & žádná & kopie pole o N~+~1 prvcích \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podle diagramů vyučujících \zdrojo{P1}{NAIVNI.pdf}\zdrojo{P1}{BEZ\_ZARAZKY.pdf}\zdrojo{P1}{SE\_ZARAZKOU.pdf}. Žádné z nich nepotřebuje seřazené pole. Kód a složitost všech čtyř způsobů včetně binárního jsou v tématu 14.}
+
+\otazka{Jak najít pozici největšího prvku?}{
+Pamatuj si místo hodnoty \pojem{index}: \kr{IMAX = 0}, v cyklu porovnávej \kr{Pole[I] > Pole[IMAX]} a při \textbf{+} ulož \kr{IMAX = I}. Hodnotu dostaneš kdykoli jako \kr{Pole[IMAX]}, naopak to nejde.
+
+Vyučující to používají u řazení výběrem \zdrojo{P3}{SELECT.pdf}. Ostrá nerovnost vrátí při shodě první výskyt, s \kr{>=} by to byl poslední.}
+
+\otazka{Jak v diagramu spočítat, kolik prvků něco splňuje?}{
+Čítač před cyklem na 0 a v cyklu \pojem{neúplné větvení}: při \textbf{+} \kr{POCET = POCET + 1}, při \textbf{−} nic. Výpis je za cyklem.
+
+Změníš jen podmínku a máš jinou úlohu: \kr{Pole[I] < 0} počítá záporné, \texttt{Pole[I] \% 2 == 0} sudé, \kr{Pole[I] == HLEDANE} výskyty hledaného čísla. Na tohle se hodí naivní průchod, protože se nesmí skončit u prvního nálezu \dopl.}
+
+\otazka{Jak v diagramu poznat sudé číslo, poslední číslici nebo dělitelnost?}{
+Vždycky \pojem{zbytkem po dělení}, v Javě \texttt{\%}, ve VBA \kr{Mod} \zdroj{P25}{1}:
+\begin{itemize}
+  \item sudé: \texttt{A \% 2 == 0},
+  \item dělitelné D: \texttt{A \% D == 0},
+  \item poslední číslice: \texttt{A \% 10},
+  \item zahození poslední číslice: celočíselné dělení, v Javě \kr{A / 10} pro \kr{int}, ve VBA \texttt{A \textbackslash{} 10}.
+\end{itemize}
+Liché číslo testuj jako \texttt{A \% 2 != 0}. Podmínka \texttt{A \% 2 == 1} v Javě selže u záporných čísel, protože \texttt{-7 \% 2} je \(-1\) \dopl.}

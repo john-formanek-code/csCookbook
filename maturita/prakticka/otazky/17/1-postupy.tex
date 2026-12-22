@@ -1,0 +1,129 @@
+% Standardní postupy k tématu 17
+\section{Postupy}\label{sec:17-postupy}
+
+\postup{jak ze slovního zadání udělat graf}{
+\begin{enumerate}
+  \item \pojem{Najdi uzly.} Co jsou ty věci, mezi kterými něco vede? Města, políčka, lidé, činnosti.
+  \item \pojem{Najdi hrany.} Kdy jsou dva uzly spojené? Silnice, průchod, přátelství, závislost.
+  \item \pojem{Urči směr.} Platí vztah oběma směry? Když ne, kresli šipky.
+  \item \pojem{Urči váhu.} Je u spojení číslo, které se má sčítat? Vzdálenost, cena, čas.
+  \item \pojem{Nakresli graf} a uzly označ písmeny nebo čísly od nuly.
+  \item \pojem{Přelož otázku.} Co se hledá: průchod, nejkratší cesta, propojení všech, pořadí, nebo jeden tah? Podle toho vyber algoritmus \viz{sec:17-zadani}.
+  \item \pojem{Zkontroluj} počet hran v obrázku proti zadání.
+\end{enumerate}}
+
+\postup{jak sestavit matici sousednosti a seznam sousedů}{
+\begin{enumerate}
+  \item Nakresli čtvercovou tabulku, řádky i sloupce jsou uzly ve stejném pořadí.
+  \item Pro každou hranu mezi \textit{u} a \textit{v} zapiš její váhu (u neohodnoceného grafu 1) do řádku \textit{u} a sloupce \textit{v}.
+  \item Je-li graf neorientovaný, zapiš totéž i do řádku \textit{v} a sloupce \textit{u}.
+  \item Ostatní políčka jsou 0, tedy hrana není.
+  \item \pojem{Seznam sousedů} z matice: projdi řádek \textit{u} a vypiš názvy sloupců, kde není nula.
+  \item \pojem{Seznam hran} z matice: vypiš nenulová políčka jen nad úhlopříčkou, jinak bys každou hranu neorientovaného grafu měl dvakrát.
+  \item \pojem{Zkontroluj:} matice neorientovaného grafu je souměrná podle úhlopříčky a nenulových políček je dvakrát tolik co hran.
+\end{enumerate}}
+
+\postup{jak krokovat BFS na papíře}{
+\begin{enumerate}
+  \item Připrav si tabulku se sloupci krok, uzel z fronty, noví sousedé, fronta po kroku. Vedle si piš u každého uzlu vzdálenost a předchůdce.
+  \item Do fronty dej start. Vzdálenost má 0, předchůdce nemá. Označ ho.
+  \item Vezmi uzel ze \pojem{začátku} fronty.
+  \item Projdi jeho sousedy v domluveném pořadí, obvykle podle abecedy. Každého, který ještě není označený, \pojem{hned označ}, dej na konec fronty, zapiš mu předchůdce a vzdálenost o 1 větší.
+  \item Opakuj kroky 3 a 4, dokud fronta není prázdná.
+  \item \pojem{Zkontroluj:} každý dosažitelný uzel byl ve frontě právě jednou a vzdálenosti v pořadí odebírání nikdy neklesají.
+\end{enumerate}}
+
+\postup{jak vypsat nejkratší cestu z předchůdců}{
+\begin{enumerate}
+  \item Podívej se, jestli cíl vůbec dostal vzdálenost. Když ne, cesta neexistuje a končíš.
+  \item Začni v \pojem{cíli} a zapiš ho.
+  \item Přejdi na jeho předchůdce a zapiš ho \pojem{před} to, co už máš.
+  \item Opakuj, dokud nejsi na startu.
+  \item \pojem{Zkontroluj:} sečti hrany podél cesty. U BFS musí vyjít vzdálenost v počtu hran, u Dijkstrova algoritmu v součtu vah.
+\end{enumerate}}
+
+\postup{jak krokovat DFS na papíře}{
+\begin{enumerate}
+  \item Připrav si tabulku se sloupci krok, co se děje, zásobník volání.
+  \item Vstup do startu, označ ho a zapiš na zásobník.
+  \item Podívej se na uzel na \pojem{vrcholu} zásobníku a najdi jeho prvního neoznačeného souseda.
+  \item Když existuje, vstup do něj: označ ho a připiš na zásobník.
+  \item Když neexistuje, uzel ze zásobníku škrtni. Tím se vracíš o krok zpátky a hledáš dalšího souseda předchozího uzlu.
+  \item Opakuj od kroku 3, dokud není zásobník prázdný.
+  \item \pojem{Zkontroluj:} každý uzel má právě jeden vstup a právě jeden návrat.
+\end{enumerate}}
+
+\postup{jak zjistit souvislost a najít komponenty}{
+\begin{enumerate}
+  \item Všem uzlům dej číslo komponenty 0, tedy nezařazeno.
+  \item Procházej uzly od prvního. Když má uzel 0, zvyš počítadlo komponent a spusť z něj BFS nebo DFS.
+  \item Všem uzlům, na které průchod narazí, zapiš číslo z počítadla.
+  \item Pokračuj dalším uzlem s nulou.
+  \item Počítadlo na konci je počet komponent. \pojem{Souvislý graf má právě jednu.}
+  \item \pojem{Zkontroluj,} že žádná hrana nespojuje uzly s různým číslem.
+\end{enumerate}}
+
+\postup{jak krokovat Dijkstrův algoritmus}{
+\begin{enumerate}
+  \item Ověř, že žádná hrana nemá zápornou váhu.
+  \item Připrav si tabulku: řádek je krok, sloupec je uzel. V políčku bude zatím nejkratší vzdálenost a malým písmem předchůdce.
+  \item Start má 0, všechny ostatní nekonečno.
+  \item Z \pojem{nehotových} uzlů vyber ten s nejmenší vzdáleností a prohlas ho za hotový. Do jeho sloupce už nepiš.
+  \item Pro každého jeho nehotového souseda spočítej: vzdálenost hotového uzlu + váha hrany.
+  \item Když je výsledek \pojem{menší} než to, co má soused zapsané, přepiš vzdálenost i předchůdce. Jinak hodnotu jen opiš.
+  \item Opakuj kroky 4 až 6, dokud nejsou všechny uzly hotové. Když zbydou jen uzly s nekonečnem, skonči také, ze startu se do nich nedá dojít.
+  \item \pojem{Zkontroluj:} vzdálenosti hotových uzlů v pořadí, jak přibývaly, nesmí klesat.
+\end{enumerate}}
+
+\postup{jak najít minimální kostru Kruskalovým algoritmem}{
+\begin{enumerate}
+  \item Vypiš všechny hrany a seřaď je od nejlehčí.
+  \item Každý uzel je na začátku ve své vlastní skupině.
+  \item Vezmi další hranu. Leží její konce v \pojem{různých skupinách}?
+  \item Když ano, hranu přijmi a obě skupiny spoj do jedné. Když ne, vynech ji, uzavřela by kružnici.
+  \item Skonči, jakmile máš \pojem{o jednu hranu méně, než je uzlů}.
+  \item Sečti váhy přijatých hran.
+  \item \pojem{Zkontroluj:} všechny uzly jsou v jedné skupině a v obrázku není kružnice.
+\end{enumerate}}
+
+\postup{jak najít minimální kostru Jarníkovým (Primovým) algoritmem}{
+\begin{enumerate}
+  \item Zvol libovolný uzel, je to začátek kostry.
+  \item Vypiš všechny hrany, které mají \pojem{jeden konec v kostře a druhý mimo ni}.
+  \item Vyber z nich nejlehčí a přidej ji i s novým uzlem.
+  \item Seznam oprav: přidej hrany nového uzlu a škrtni ty, které už mají oba konce v kostře.
+  \item Opakuj, dokud v kostře nejsou všechny uzly.
+  \item \pojem{Zkontroluj} počet hran a součet. Kruskalův algoritmus musí dát stejný součet.
+\end{enumerate}}
+
+\postup{jak najít topologické uspořádání}{
+\begin{enumerate}
+  \item Nakresli šipku od toho, co musí být dřív, k tomu, co na to čeká.
+  \item U každého uzlu spočítej \pojem{vstupní stupeň}, tedy kolik šipek do něj vede.
+  \item Všechny uzly s nulou dej do fronty.
+  \item Vezmi uzel z fronty a zapiš ho do výsledku.
+  \item Všem uzlům, do kterých z něj vede šipka, sniž vstupní stupeň o 1. Kdo klesl na nulu, jde do fronty.
+  \item Opakuj, dokud fronta není prázdná.
+  \item \pojem{Zkontroluj} počet zapsaných uzlů. Když některé chybí, je v grafu cyklus a uspořádání neexistuje.
+\end{enumerate}}
+
+\postup{jak poznat a najít eulerovský tah}{
+\begin{enumerate}
+  \item Ověř, že je graf souvislý.
+  \item Spočítej stupně a vypiš uzly s \pojem{lichým stupněm}.
+  \item Žádný lichý: tah existuje a vrátí se na začátek, začni kdekoli. Dva liché: tah existuje, začíná v jednom z nich a končí ve druhém. Víc lichých: jedním tahem to nejde.
+  \item Jdi po hranách a každou použitou škrtni, dokud se nezastavíš.
+  \item Zbyly nepoužité hrany? Najdi na dosavadní trase uzel, ze kterého některá vede, projdi od něj okruh a vlož ho na to místo do trasy.
+  \item \pojem{Zkontroluj:} každá hrana je v trase právě jednou, uzlů je v zápisu o jeden víc než hran.
+\end{enumerate}}
+
+\postup{jak napsat grafový program v Javě}{
+\begin{enumerate}
+  \item Urči, kolik je uzlů, a převeď jejich názvy na \pojem{indexy od nuly}. Písmeno převede \kr{znak - 'A'}, zpátky \kr{(char) ('A' + index)}.
+  \item Načti graf do matice nebo do seznamu sousedů. U neorientovaného grafu zapiš hranu oběma směry.
+  \item Graf \pojem{vypiš} a porovnej se zadáním.
+  \item Připrav pole pomocných údajů: navštíveno, vzdálenost, předchůdce. Nastav počáteční hodnoty.
+  \item Napiš samotný algoritmus jako metodu, která dostane graf a start.
+  \item Vypiš výsledek včetně případu, kdy cesta neexistuje.
+  \item \pojem{Vyzkoušej} graf s jedním uzlem, nesouvislý graf a graf s kružnicí.
+\end{enumerate}}

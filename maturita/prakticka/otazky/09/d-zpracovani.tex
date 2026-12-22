@@ -1,0 +1,108 @@
+% Banka otázek: zpracování a kontrola dat
+\section{Zpracování a kontrola dat}\label{sec:09-zpracovani}
+
+\otazka{Co je superglobální pole a která potřebuješ?}{
+Je to \pojem{pole, které PHP naplní samo} a které je dostupné kdekoli ve skriptu, i uvnitř funkce \zdroj{P15}{64--75}.
+\begin{itemize}
+  \item \kr{$_GET} a \kr{$_POST}: data z formuláře nebo z adresy,
+  \item \kr{$_COOKIE}: cookies, které poslal prohlížeč,
+  \item \kr{$_SESSION}: data uložená na serveru pro tohoto návštěvníka,
+  \item \kr{$_SERVER}: údaje o požadavku, třeba \kr{$_SERVER["REQUEST_METHOD"]},
+  \item \kr{$_FILES}: nahrané soubory.
+\end{itemize}
+Klíčem v \kr{$_GET} a \kr{$_POST} je vždycky \kr{name} políčka.}
+
+\otazka{Co je \kr{$_REQUEST} a proč je lepší použít \kr{$_POST} nebo \kr{$_GET}?}{
+\pojem{\kr{$_REQUEST} spojuje víc zdrojů dohromady}, podle nastavení serveru GET, POST a případně cookies \zdroj{P15}{74}\zdroj{W09ab}{}. Ukázky z hodin ho používají, protože funguje s oběma metodami \zdroj{P16}{25--26}.
+
+Nevýhoda: nepoznáš, odkud hodnota přišla. Když se v adrese i ve formuláři sejde stejné jméno, jedna hodnota přepíše druhou. U \kr{$_POST} je to jednoznačné \dopl.}
+
+\otazka{Jaký je rozdíl mezi \kr{isset} a \kr{empty}?}{
+\pojem{\kr{isset}} zjistí, jestli proměnná nebo klíč \pojem{existuje} a není \kr{null}. \pojem{\kr{empty}} zjistí, jestli je hodnota \pojem{prázdná nebo chybí} \zdroj{W09i}{}. Pro čtyři různá políčka vyjde:
+\kod[firstline=2, lastline=8]{09/prazdne.php}
+\kod{09/prazdne.out}
+Jméno bylo prázdné, věk nula, město vyplněné a PSČ vůbec nepřišlo. Dva závěry:
+\begin{itemize}
+  \item \kr{isset} nestačí na kontrolu vyplnění, prázdné textové pole projde.
+  \item \kr{empty} považuje za prázdnou i \pojem{nulu}. U čísel proto porovnávej s prázdným textem: \kr{trim($x) === ""}.
+\end{itemize}}
+
+\otazka{Jak skript pozná, že se stránka otevřela poprvé?}{
+Podle toho, že \pojem{v poli chybí klíč, který formulář vždycky posílá}: \kr{if (isset($_POST["mez"]))}. Při prvním otevření se podmínka nesplní a zobrazí se jen formulář.
+
+Ptej se na textové pole nebo na pojmenované tlačítko. Zaškrtávací políčko se nehodí, protože chybí i po odeslání, když ho uživatel nezaškrtl. Bez téhle podmínky vypíše PHP 8 varování „Undefined array key“ \dopl.}
+
+\otazka{Jaký datový typ má číslo, které uživatel zadal?}{
+\pojem{Text.} Protokol přenáší znaky, takže \kr{$_POST["vek"]} je \kr{"18"}, ne 18 \zdroj{W09o}{}.
+
+PHP si ho při počítání převede samo, \kr{"18" + 1} je 19. Spoléhat na to ale nejde. Prázdný text nebo \kr{abc} při sčítání ukončí skript v PHP 8 chybou TypeError. Text \kr{12abc} projde jen s varováním a počítá se s 12 \zdroj{W09c}{}.}
+
+\otazka{Jaký je rozdíl mezi validací a převodem typu?}{
+\pojem{Validace se ptá, jestli je vstup v pořádku. Převod ho na číslo udělá za každou cenu.} \kr{(int)"abc"} je 0 a \kr{(int)"12abc"} je 12, bez jediného varování.
+
+Když jen převedeš, dostane uživatel výsledek pro nulu a neví proč. Pořadí je proto vždycky stejné: nejdřív zkontroluj, potom převeď \dopl.}
+
+\otazka{Jak ověříš, že přišlo celé číslo v povoleném rozsahu?}{
+Funkcí \pojem{\kr{filter_var}} s \kr{FILTER_VALIDATE_INT}. Vrátí číslo, nebo \kr{false}:
+\kod[firstline=2, lastline=9]{09/funkce.php}
+Tři rovnítka jsou nutná. Platná nula by se při \kr{== false} vyhodnotila jako chyba. Mezery kolem čísla funkce odstraní sama \zdroj{W09h}{}. Vlastní \kr{null} místo \kr{false} je jen dohoda, ať volající pozná neplatný vstup.}
+
+\otazka{Jak dopadnou různé vstupy při různých kontrolách?}{
+Porovnání pro rozsah celého čísla 0 až 100:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{vstup} & \kr{is_numeric} & \kr{(int)} & \kr{nactiCele} & \kr{nactiDesetinne} \\
+\midrule
+\kr{12} & ano & 12 & 12 & 12 \\
+\kr{12abc} & ne & \pojem{12} & null & null \\
+prázdný & ne & \pojem{0} & null & null \\
+\kr{3.5} & ano & 3 & null & 3,5 \\
+\kr{3,5} & ne & 3 & null & 3,5 \\
+\kr{-4} & ano & −4 & null & −4 \\
+\kr{1e3} & \pojem{ano} & 1000 & null & 1000 \\
+\kr{0} & ano & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zrádné jsou tři zvýrazněné hodnoty: \kr{(int)} vyrobí číslo i z nesmyslu a \kr{is_numeric} uzná i zápis s exponentem. Výsledky jsou z opravdového běhu v PHP 8 \dopl.}
+
+\otazka{Uživatel napíše 2,5 s čárkou. Co se stane a jak to ošetříš?}{
+PHP zná jen desetinnou \pojem{tečku}. \kr{(float)"2,5"} je 2 a \kr{is_numeric("2,5")} je nepravda.
+
+Čárku proto nejdřív nahraď:
+\kod[firstline=11, lastline=15]{09/funkce.php}
+Funkce \kr{trim} odstraní mezery na krajích, \kr{str_replace} vymění čárku za tečku. Ve výpisu ji naopak vrátí \kr{number_format} \dopl.}
+
+\otazka{Proč nestačí \kr{required}, \kr{min} a \kr{max} v HTML?}{
+Protože je kontroluje \pojem{prohlížeč, a ten je pod kontrolou uživatele}. Atribut jde v nástrojích prohlížeče smazat a požadavek může poslat i jiný program. S metodou GET stačí přepsat adresu \zdroj{W09d}{}\zdroj{W09a}{}.
+
+Kontrola v prohlížeči má smysl kvůli pohodlí: chyba se ukáže hned, bez čekání na server. Správné jsou proto \pojem{obě}, ale ta na serveru je povinná.}
+
+\otazka{Co dělá \kr{htmlspecialchars} a co se stane bez něj?}{
+Převede znaky, které mají v HTML zvláštní význam, na \pojem{entity}, takže se jen zobrazí. Převádí \kr{<}, \kr{>}, \kr{&} a oba druhy uvozovek \zdroj{W09g}{}. Před verzí PHP 8.1 jednoduché uvozovky bez volby \kr{ENT_QUOTES} nechával být, hodnoty atributů proto piš do dvojitých.
+\kod[firstline=2, lastline=5]{09/escapovani.php}
+\kod{09/escapovani.out}
+V prvním řádku prohlížeč značku provedl a jméno bude tučné. V druhém uvidí uživatel přesně to, co napsal. Bez ošetření by stejně prošel i \kr{<script>}, tedy cizí kód spuštěný na tvojí stránce. Tomuhle útoku se říká \pojem{XSS} \zdroj{W09a}{}.}
+
+\otazka{Kdy se text ošetřuje: při načtení, nebo při výpisu?}{
+\pojem{Až při výpisu do HTML.} Uvnitř skriptu pracuj s původním textem, jinak bude jeho délka i porovnávání špatně: z jednoho znaku \kr{<} se stanou čtyři.
+
+Platí to pro výpis do odstavce i do atributu \kr{value}. V atributu navíc uvozovka v textu ukončí hodnotu předčasně a zbytek zmizí. Číslo po validaci ošetřovat nemusíš \dopl.}
+
+\otazka{Jak zařídíš, aby po odeslání zůstaly hodnoty vyplněné?}{
+Stránka se vytváří znovu, takže hodnoty musíš \pojem{vypsat zpátky do formuláře}. Text patří do \kr{value}. U výběru se porovná každá možnost s odeslanou hodnotou:
+\kod[firstline=2, lastline=13]{09/zachovat.php}
+Když uživatel vybral zelenou a zaškrtl políčko, vznikne:
+\kod{09/zachovat.out}
+Stejná podmínka, jen se slovem \kr{checked}, funguje u přepínačů \dopl.}
+
+\otazka{Jak dostaneš z formuláře víc hodnot pod jedním jménem?}{
+Do \kr{name} napiš na konec \pojem{hranaté závorky}: \kr{name="znamka[]"}. PHP pak z hodnot vytvoří pole s klíči 0, 1, 2 \zdroj{W09o}{}.
+
+Zapsat jde i vlastní klíč: \kr{name="vaha[3]"} přijde jako \kr{$_POST["vaha"][3]}. Hodí se, když ke každé známce patří váha a obě pole musí mít stejné klíče. V PHP se ptáš na jméno \pojem{bez závorek}: \kr{$_POST["znamka"]} \dopl.}
+
+\otazka{Formulář má dvě tlačítka. Jak poznáš, na které uživatel klikl?}{
+Dej každému jiné \kr{name}. \pojem{Odešle se jen to stisknuté}, takže stačí \kr{isset($_POST["smazat"])} \zdroj{W09p}{}.
+
+Druhá možnost je společné jméno a různé \kr{value}: \kr{name="operace"} s hodnotami plus, minus atd. Kalkulačka z hodin to řeší jinak, má jediné tlačítko a operaci vybíráš ze seznamu \kr{select} \zdrojo{P9}{cv3}. Po stisku klávesy Enter se použije první tlačítko ve formuláři \zdroj{W09p}{}.}

@@ -1,0 +1,94 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:11-zadani}
+
+\otazka{Jaké úlohy se souborem se na škole objevily?}{
+Oficiální zadání za 25 bodů pro Javu v dostupných zdrojích \pojem{není}. Dochovaly se školní písemky (P) a úlohy z archivu maturity 2016 (H). U nich zůstala jen žákovská řešení, zadání se odvodilo z kódu a není potvrzené, že šlo o ostré úlohy ani za kolik bodů.
+
+Ber je tedy jako vzorek toho, co se zkouší, ne jako předpověď.
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.3\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{vstup} & \textbf{co zkouší} \\
+\midrule
+body v rovině \zdrojo{P6}{pisemnka 1.pol} & \kr{-7,-10} na řádku & výpočet z řádku, zápis, maximum \\
+teploty měst \zdrojo{P6}{prvni pololetí - závěr} & žádný, výstup \kr{Sydney;22,5} & formát výstupu, náhodná data \\
+vyhledávání \zdrojo{P7}{zadani.txt} & dvojice řádků: počet a data & načtení pole, kontrola vstupu, algoritmus \\
+šachovnice \zdrojo{H7}{Chess} & \kr{Tower:a8} na řádku & kontrola dat, převod na indexy, pole 8~×~8 \\
+Josephův problém \zdrojo{H7}{Josephus} & tři řádky s čísly & kontrola vztahů, simulace \\
+generátor textu \zdrojo{H7}{LoremIpsum} & slovník, slovo na řádku & seznam, náhodný výběr, skládání textu \\
+četnost znaků \zdrojo{H7}{CetnostZnaku} & věta z klávesnice & mapa nebo pole, řazení, tabulátory \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Podle čeho poznáš, který postup úloha chce?}{
+Podle \pojem{slovesa a podstatného jména} v zadání:
+\begin{itemize}
+  \item \textit{pro každý řádek vypočti}: jeden průchod, metoda na řádek,
+  \item \textit{najdi největší, nejbližší, nejdelší}: proměnná s dosavadním nejlepším,
+  \item \textit{kolikrát, četnost, histogram}: pole nebo mapa,
+  \item \textit{pro každé město, třídu, žáka}: mapa se souhrnem,
+  \item \textit{seřaď, vypiš prvních deset}: seznam a řazení,
+  \item \textit{zašifruj, převeď text}: čtení po znacích, viz téma~16,
+  \item \textit{vykresli do souboru}: dvourozměrné pole a až na konci zápis \dopl.
+\end{itemize}}
+
+\otazka{Jak rozebrat úlohu s body v rovině?}{
+Znění: „vstupní textový soubor obsahuje na každém řádku souřadnice bodů v rovině“ \zdrojo{P6}{pisemnka 1.pol}. Program má spočítat vzdálenost od počátku, zapsat ji do výstupního souboru a najít nejvzdálenější bod.
+\begin{enumerate}
+  \item Stačí jeden průchod. Každý řádek dá jeden řádek výstupu a zároveň se porovná s maximem.
+  \item Oddělovač je čárka a souřadnice jsou celé, i záporné.
+  \item Tvar výstupního řádku zadání neurčuje. Zvol čitelný, například bod a vzdálenost na dvě desetinná místa, a drž ho všude.
+  \item Nejvzdálenější bod vypiš i se vzdáleností.
+\end{enumerate}
+Jednotlivé kroky a kontrolní výsledky najdeš \viz{sec:11-priklady}. \pojem{Obměny:} nejbližší bod, vzdálenost dvou zadaných bodů, počet bodů v každém kvadrantu, obvod lomené čáry \dopl.}
+
+\otazka{Na co si dát pozor u generování teplot do souboru?}{
+Formát je \kr{Sydney;22,5}, tedy \pojem{středník mezi položkami a čárka jako desetinná} \zdrojo{P6}{prvni pololetí - závěr}.
+\begin{itemize}
+  \item V prvním úkolu má být 100 \pojem{různých} měření. Není jasné, jestli to znamená i bez opakování. Zeptej se, nebo to pro jistotu splň: od 5,0 do 45,0 po desetině je 401 možných hodnot, takže si jen pamatuj už použité.
+  \item Pohodlné je počítat v desetinách jako s celým číslem: 50 až 450. Hodnoty pak jdou porovnávat přesně a krajní meze vyjdou stejně často jako ostatní.
+  \item Desetinnou čárku zajistí české Locale.
+  \item Druhý úkol má čtyři města s různými mezemi. Dej jména i meze do polí, ať se kód neopakuje \dopl.
+\end{itemize}
+Náhodná čísla v rozsahu vysvětluje téma~16. \pojem{Obměna:} takový soubor přečíst a pro každé město spočítat průměr.}
+
+\otazka{Jak rozebrat úlohu na vyhledávání se vstupem ze souboru?}{
+Zkouší čtyři věci: \pojem{načtení, kontrolu, volbu algoritmu a přesný výstup} \zdrojo{P7}{zadani.txt}.
+\begin{enumerate}
+  \item Čti opakovaně: počet a hledané číslo, potom tolik čísel, kolik říká počet.
+  \item Pokyn „ošetřete možné problémy se vstupním souborem“ \zdrojo{P7}{zadani.txt} znamená víc než jeden \kr{try}: chybějící soubor, záporný počet, málo čísel, text místo čísla.
+  \item Zjisti, jestli je pole seřazené, a podle toho zavolej binární, nebo postupné vyhledávání.
+  \item Vypiš řádek přesně podle vzoru, například \kr{RUN 1 - Binary : 3 -> true}. Chyby jdou na \kr{System.err}.
+\end{enumerate}
+Pozor na třetí blok vzorového vstupu. Čísla \kr{11 2 3 4 5 6 7 8 9 10} vypadají seřazeně, ale první do pořadí nepatří. Proto je ve vzorovém výstupu \kr{Bruteforce}. Algoritmy popisuje téma~14.}
+
+\otazka{Jak rozebrat úlohu se šachovnicí?}{
+Každý řádek je figura a pole, například \kr{Tower:a8} \zdrojo{H7}{Chess\_SachovnicePozice}. Program má data zkontrolovat a vykreslit šachovnici na obrazovku i do souboru.
+\begin{enumerate}
+  \item Rozděl podle dvojtečky, zkontroluj dvě části a pole dlouhé přesně dva znaky.
+  \item Převeď pole na indexy: sloupec \kr{pole.charAt(0) - 'a'}, řádek \kr{'8' - pole.charAt(1)}. Řada 8 je nahoře, proto se odčítá obráceně. Pole \kr{a8} dá sloupec 0 a řádek 0.
+  \item Oba indexy musí být 0 až 7. Tím zároveň odhalíš písmena mimo rozsah.
+  \item Zkontroluj název figury a jestli je pole volné.
+  \item Přeskoč prázdné řádky. Přiložený soubor jich má na konci několik a \kr{split} by na nich vrátil jedinou část.
+  \item Vykresluj až po načtení všeho. Prázdná pole naplň předem tečkou.
+\end{enumerate}
+Dochované řešení má prohozený řádek a sloupec, takže šachovnice leží na boku, a na prázdných polích píše \kr{null}. \pojem{Obměny:} piškvorky, bludiště, plán sedadel \dopl.}
+
+\otazka{Jak rozebrat úlohu s Josephovým problémem?}{
+Vstup jsou tři čísla na třech řádcích: počet vojáků, kolikátý vypadává a pozice hráče. Výstupem je, jestli hráč přežije \zdrojo{H7}{Josephus}.
+
+Zpracování souboru je tu krátké, o to víc záleží na \pojem{kontrole}: soubor má právě tři čísla, počet i krok jsou kladné a pozice leží mezi 1 a počtem. Tady nemá smysl vadný řádek přeskočit, protože bez kteréhokoli čísla se počítat nedá. Vypiš hlášení a skonči.
+
+Kontrolní hodnota: pro 41 vojáků a krok 3 přežije pozice \pojem{31}. Dochované řešení po hlášce o chybějícím souboru pokračuje s nulami a spadne.}
+
+\otazka{Jaké obměny zadání čekat?}{
+\begin{itemize}
+  \item \pojem{Jiný oddělovač:} tabulátor, svislá čára, víc mezer. Změní se jen \kr{split}.
+  \item \pojem{Hlavička nebo počet záznamů} na prvním řádku.
+  \item \pojem{Jména souborů} zadá uživatel, nebo přijdou v \kr{args}.
+  \item \pojem{Dva vstupní soubory,} například žáci a známky. První ulož do mapy podle ID, druhý čti po řádcích a dohledávej.
+  \item \pojem{Dva výstupy:} platná data do jednoho, vadné řádky do druhého souboru.
+  \item \pojem{Připisování} na konec místo přepsání.
+\end{itemize}
+Kostra zůstává pokaždé stejná. Než začneš psát, zeptej se, která z jejích částí se mění \dopl.}

@@ -1,0 +1,58 @@
+private z jiné třídy: jmeno has private access in Z
+private z potomka: jmeno has private access in Z
+private cizí instance téže třídy: přeloží se
+potomek bez super: constructor Z in class Z cannot be applied to given types;
+potomek bez konstruktoru: constructor Z in class Z cannot be applied to given types;
+new bez parametrů, když je jen konstruktor s parametrem: constructor Z in class Z cannot be applied to given types;
+super až na druhém řádku: call to super must be first statement in constructor
+instanční metoda z main: non-static method f() cannot be referenced from a static context
+instanční atribut z main: non-static variable x cannot be referenced from a static context
+this ve statické metodě: non-static variable this cannot be referenced from a static context
+new abstraktní třídy: A is abstract; cannot be instantiated
+new rozhraní: I is abstract; cannot be instantiated
+abstraktní třída bez abstraktní metody: přeloží se
+abstraktní metoda v obyčejné třídě: T is not abstract and does not override abstract method f() in T
+nedoplněná abstraktní metoda: T is not abstract and does not override abstract method obsah() in A
+překlep u @Override: method does not override or implement a method from a supertype
+překlep bez @Override: přeloží se
+metoda potomka přes typ předka: cannot find symbol
+předek do potomka bez přetypování: incompatible types: Z cannot be converted to P
+přetypování mezi nesouvisejícími třídami: incompatible types: A cannot be converted to B
+implementace rozhraní bez public: f() in T cannot implement f() in I
+užší viditelnost při přepsání: toString() in T cannot override toString() in java.lang.Object
+změna final atributu: cannot assign a value to final variable a
+změna atributu rozhraní: cannot assign a value to final variable A
+private atribut v rozhraní: modifier private not allowed here
+default metoda v rozhraní: přeloží se
+tělo bez default v rozhraní: interface abstract methods cannot have body
+přepsání final metody: f() in T cannot override f() in A
+potomek final třídy: cannot inherit from final java.lang.String
+dva předci: '{' expected
+dvě rozhraní: přeloží se
+stejná signatura, jiný návratový typ: method f(int) is already defined in class T
+signatura se liší jen pořadím typů: přeloží se
+nejednoznačné přetížení: reference to f is ambiguous
+double do int parametru: incompatible types: possible lossy conversion from double to int
+new enum: enum types may not be instantiated
+veřejný konstruktor enum: modifier public not allowed here
+konstruktor enum bez modifikátoru: přeloží se
+case s názvem typu: an enum switch case label must be the unqualified name of an enumeration constant
+přiřazení čísla do enum: incompatible types: int cannot be converted to D
+potomek enum: cannot inherit from final D
+hodnoty enum bez středníku před metodou: ',', '}', or ';' expected
+lokální proměnná bez hodnoty: variable a might not have been initialized
+atribut bez hodnoty: přeloží se
+proměnná z cyklu po cyklu: cannot find symbol
+konstruktor s void: constructor T in class T cannot be applied to given types;
+jmeno = jmeno místo this: přeloží se
+protected z jiného balíčku: p has protected access in a.A
+protected z potomka v jiném balíčku: přeloží se
+bez modifikátoru z jiného balíčku: b is not public in a.A; cannot be accessed from outside package
+bez modifikátoru z potomka v jiném balíčku: b is not public in a.A; cannot be accessed from outside package
+protected z téhož balíčku: přeloží se
+public z jiného balíčku: přeloží se
+neveřejná třída z jiného balíčku: a.B is not public in a; cannot be accessed from outside package
+soukromá metoda s tělem v rozhraní: přeloží se
+instanceof s proměnnou (Java 16+): přeloží se
+equals(Pozice) s @Override: method does not override or implement a method from a supertype
+public třída v jinak pojmenovaném souboru: class T is public, should be declared in a file named T.java

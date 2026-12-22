@@ -1,0 +1,18 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:15-rozpory}
+
+Poznámky absolventů a dochovaná řešení jsou práce studentů, ne výroky vyučujících. Některá tvrzení v nich neplatí.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.38\textwidth}p{0.55\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Rekurzi „Lze ji použít, pokud počet rekurzivních volání roste lineárně“ \zdroj{SR08}{1}. & Použít ji jde i jinak. Hanojské věže, které tentýž text uvádí jako příklad, potřebují \(2^n - 1\) tahů \zdroj{W15c}{245}. Omezuje tě hloubka, protože zabírá zásobník, a celkový počet volání, protože zabírá čas. \\
+Bez zjednodušení problému v každém kroku „je postup neefektivní“ \zdroj{SR08}{1}. & Je to horší: bez přibližování k podmínce rekurze vůbec neskončí a program spadne na \kr{StackOverflowError} \zdrojo{W15g}{2.5.2}. \\
+Faktoriál pro záporné číslo vrací −1 \zdroj{SR08}{1}\zdrojo{H7}{Numbers}. & Funguje to, ale volající si toho nemusí všimnout a počítá s −1 dál. Lepší je výjimka \kr{IllegalArgumentException} \dopl. \\
+Test prvočísla s cyklem do \kr{index < Math.sqrt(value)} \zdrojo{H7}{Numbers}. & Čísla 4, 9, 25 a další druhé mocniny prvočísel vyjdou jako prvočísla. Správně je \texttt{<=}, ověřeno programem. \\
+Softwarové inženýrství je „kvalifikovaný přístup“ \zdroj{SR25}{1}. & V původní definici je \textit{quantifiable}, tedy měřitelný (kvantifikovatelný) přístup \zdrojo{W15k}{definice}. \\
+\bottomrule
+\end{tabular}
+\end{center}

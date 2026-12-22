@@ -1,0 +1,3 @@
+Dotaz:      SELECT * FROM uziv WHERE uziv_login = 'admin' -- ' AND uziv_heslo = 'cokoliv'
+Slepený:    1 řádek
+Připravený: 0 řádků

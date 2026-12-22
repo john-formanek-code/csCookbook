@@ -1,0 +1,58 @@
+% Banka otázek: formuláře
+\section{Formuláře}\label{sec:05-formulare}
+
+\otazka{Jakými způsoby formulář vytvoříš a kdy který použít?}{
+Podle materiálů třemi \zdroj{P32}{1}:
+\begin{itemize}
+  \item \pojem{automatický formulář}: označ tabulku a klepni na Formulář, hotovo se všemi poli,
+  \item \pojem{průvodce}: vybereš pole, rozvržení a název, nejlepší výchozí bod pro úlohu,
+  \item \pojem{návrhové zobrazení}: prázdná plocha, všechno umístíš sám.
+\end{itemize}
+V praxi se první dva kombinují s třetím: průvodce udělá základ a v návrhu doplníš nadpis, tlačítka a výpočty.}
+
+\otazka{Co je zdroj záznamů a zdroj ovládacího prvku?}{
+\pojem{Zdroj záznamů} patří celému formuláři a určuje tabulku nebo dotaz. \pojem{Zdroj ovládacího prvku} patří jednomu poli a určuje, který sloupec ukazuje.
+
+Bez zdroje záznamů formulář data nezobrazí, materiály to připomínají hned v úvodu: „je vždy potřeba, aby byl formulář připojen k tabulce nebo dotazu“ \zdroj{P32}{1}. Najdeš ho v Seznamu vlastností na kartě Datové \zdroj{P32}{7}. Hláška \texttt{\#Název?} v poli znamená, že zdroj prvku ve zdroji záznamů není.}
+
+\otazka{Jaký je rozdíl mezi vázaným, nevázaným a vypočítaným prvkem?}{
+Liší se tím, \pojem{odkud berou hodnotu} a jestli ji ukládají.
+\begin{itemize}
+  \item \pojem{Vázaný} má jako zdroj pole. Co napíšeš, uloží se do tabulky.
+  \item \pojem{Nevázaný} zdroj nemá, například popisek nebo pole pro hledání. Nic neukládá.
+  \item \pojem{Vypočítaný} má jako zdroj výraz s rovnítkem na začátku. Počet aut v zápatí formuláře je \texttt{=Count([čísloauta])} \zdroj{P32}{14}. Přepsat se nedá.
+\end{itemize}
+Rovnítko je důležité. Bez něj Access hledá pole, které se jmenuje jako celý výraz.}
+
+\otazka{Jak udělat z textového pole rozbalovací seznam existujících hodnot?}{
+V návrhu klepni pravým tlačítkem na pole, zvol \pojem{Změnit na} a \pojem{Pole se seznamem}. Pak nastav \pojem{Zdroj řádků}, tedy odkud se nabídka bere \zdroj{P32}{10--12}.
+
+Zdrojem je dotaz s jedním polem, u druhu koně například pole druh. Protože se v tabulce hodnoty opakují, musí mít dotaz vlastnost \pojem{Jedinečné hodnoty} Ano. Seznam se pak vyplatí i seřadit. Nabídka odpovídá datům, a tak když nikdo nemá barvu ryzák, v seznamu nebude.}
+
+\otazka{Co je podformulář a jak ví, co má ukázat?}{
+\pojem{Formulář vložený do jiného formuláře}, obvykle strana N vztahu. Spojení drží dvě vlastnosti \zdroj{W05f}{}:
+\begin{itemize}
+  \item \pojem{Řídicí propojovací pole}: klíč v hlavním formuláři, například Zkratka,
+  \item \pojem{Podřízené propojovací pole}: cizí klíč v podformuláři, například Trida.
+\end{itemize}
+Podformulář ukáže jen záznamy, kde se obě hodnoty rovnají. U nového záznamu hodnotu klíče sám doplní, proto v něm cizí klíč nemusí být vidět. Když vlastnosti zůstanou prázdné, podformulář ukazuje pořád všechny záznamy.}
+
+\otazka{Jak formulář nastavit, aby se v něm dalo jen přidávat?}{
+Ve vlastnostech formuláře na kartě Datové nastav \pojem{Povolit úpravy: Ne} a \pojem{Povolit odstranění: Ne}, přidávání nech povolené.
+
+Takhle to chce zadání přihlášky do kurzu. Pole se jménem, aprobací a cenou mají navíc vlastnost \pojem{Uzamknout: Ano}, takže jsou vidět, ale přepsat je nejde \zdroj{P35}{9}. Jsou to údaje z jiných tabulek a jejich změna by je změnila všem.}
+
+\otazka{Jak přidat tlačítko bez programování?}{
+Ovládací prvek \pojem{Tlačítko se zapnutým průvodcem}. Po nakreslení nabídne hotové akce: přidat záznam, odstranit záznam, zavřít formulář, vytisknout.
+
+Průvodce vloží k tlačítku makro nebo kód za tebe. Školní zadání chce tlačítka pro přidání a odstranění záznamu, zavření a tisk \zdroj{P32}{7--9, 13--14}. Když se průvodce neobjeví, je v nástrojích vypnutá volba Použít průvodce ovládacích prvků. Vlastní kód k tlačítku řeší téma 06.}
+
+\otazka{Jak nastavit, aby se po otevření databáze ukázal rozcestník?}{
+Vytvoř formulář s tlačítky pro ostatní objekty, pak v Možnostech aplikace zvol \pojem{Aktuální databáze} a u položky \pojem{Zobrazit formulář} ho vyber.
+
+Podle zadání má navigace otevírat dva formuláře a tiskovou sestavu \zdroj{P35}{11}. Materiály upozorňují, že se nastavení projeví až po zavření a novém otevření databáze \zdroj{P35}{12}, takže to před odevzdáním vyzkoušej.}
+
+\otazka{Jak barevně odlišit hodnoty ve formuláři?}{
+\pojem{Podmíněným formátováním} ovládacího prvku. Označ pole, zvol Podmíněné formátování a pro každou hodnotu přidej pravidlo s barvou.
+
+Příklad ze zadání: vzdělání zelená, červená, modrá a hnědá podle hodnoty, splátky podle četnosti \zdroj{P32}{13--14}. Pravidla se zkouší shora a použije se první platné. Barva nastavená přímo ve vlastnostech pole by platila pro všechny záznamy stejně.}

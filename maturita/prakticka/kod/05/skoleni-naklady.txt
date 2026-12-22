@@ -1,0 +1,7 @@
+SELECT UCITELE.Id_Ucitele,
+       Count(VZDELAVANI.Id_Zaznamu) AS [Počet kurzů],
+       Nz(Sum(KURZY.Cena_Kurzu), 0) AS [Náklady celkem]
+FROM (UCITELE
+  LEFT JOIN VZDELAVANI ON UCITELE.Id_Ucitele = VZDELAVANI.Id_Ucitele)
+  LEFT JOIN KURZY ON VZDELAVANI.Kurz = KURZY.Zkratka
+GROUP BY UCITELE.Id_Ucitele;

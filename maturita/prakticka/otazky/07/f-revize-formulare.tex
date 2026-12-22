@@ -1,0 +1,91 @@
+% Banka otázek: revize, komentáře a formuláře
+\section{Revize a formuláře}\label{sec:07-revize}
+
+\otazka{Co dělá sledování změn?}{
+Od zapnutí Word \pojem{každou úpravu zaznamená jako návrh}. Smazaný text zůstane přeškrtnutý, přidaný je podtržený a u změny je autor \zdrojo{W07y}{zapnutí}.
+
+Autor dokumentu pak vidí, co se změnilo, a rozhodne o každé úpravě zvlášť. Změny provedené před zapnutím zaznamenané nejsou, proto se zapíná jako první \dopl.}
+
+\otazka{Jaké nastavení revizí chce školní zadání?}{
+Zapnout \pojem{Sledovat změny}, zobrazení \pojem{Všechny revize} a v nabídce Zobrazit revize volbu \pojem{Bubliny}, Zobrazovat revize v bublinách. Potom udělat deset změn a deset komentářů \zdroj{P65}{1}.
+
+Bubliny jsou na okraji stránky, takže text zůstane čitelný.
+\obr[0.6\textwidth]{07/revize}{Nastavení na kartě Revize}{\zdroj{P65}{1}}}
+
+\otazka{Čím se liší zobrazení Jednoduchá revize, Všechny revize, Žádné a Původní?}{
+\begin{itemize}
+  \item \pojem{Všechny revize:} text i s vyznačenými změnami.
+  \item \pojem{Jednoduchá:} výsledný text, změnu prozradí jen čára na okraji.
+  \item \pojem{Žádné revize:} jak bude dokument vypadat po přijetí všeho.
+  \item \pojem{Původní:} jak vypadal před změnami \zdrojo{W07y}{zobrazení}.
+\end{itemize}
+Všechny čtyři jen \pojem{zobrazují}. Obsah souboru se přepnutím nezmění.
+
+Před odesláním proto nestačí přepnout na Žádné revize. Změny jsou jen skryté a příjemce si je jedním klepnutím zobrazí. Musíš je \pojem{přijmout}, čímž se stanou součástí textu, nebo \pojem{odmítnout}, čímž se vrátí původní stav. Nakonec smaž i komentáře \dopl.}
+
+\otazka{Kdy použít revizi a kdy komentář?}{
+Revizi, když víš, \pojem{jak to má být}, a rovnou text opravíš. Komentář, když chceš \pojem{vysvětlit nebo se zeptat} a opravu nechat na autorovi.
+
+Školní úloha trénuje obojí. V první polovině dokumentu změny, ve druhé „10 různých komentářů tak, aby podle nich bylo možné dokument správně naformátovat“ \zdroj{P65}{1}. Komentář Špatně je k ničemu. Dobrý zní \textit{Nadpis dej do stylu Nadpis 2} \dopl.}
+
+\otazka{Zadání chce revize svým jménem. Co s tím?}{
+Jméno bere Word z \pojem{nastavení uživatele}: \textit{Soubor > Možnosti > Obecné > Uživatelské jméno}. Změň ho \pojem{před} první úpravou, u hotových změn zůstane původní autor \dopl.
+
+Na školním počítači může být vyplněné jiné jméno. V přípravné úloze jde o body s revizí i s komentářem \zdroj{H3}{4--5}.}
+
+\otazka{Z jakých prvků se skládá formulář?}{
+Ze stálého textu a z polí pro vyplnění \zdroj{P66}{1}:
+\begin{itemize}
+  \item \pojem{Textové pole:} píše se do něj text, číslo nebo datum, umí i výpočet.
+  \item \pojem{Pole se seznamem:} výběr z předem daných položek.
+  \item \pojem{Zaškrtávací políčko:} ano, nebo ne.
+\end{itemize}
+Jsou na kartě Vývojář pod tlačítkem Nástroje starší verze.
+\obr[0.7\textwidth]{07/starsi-verze}{Tři základní pole formuláře}{\zdroj{P66}{1}}}
+
+\otazka{Jaké pole zvolit, aby uživatel nemohl zadat nesmysl?}{
+Takové, které mu dá \pojem{co nejmenší volnost}. Pro pár známých možností seznam, pro ano a ne políčko, pro datum a číslo textové pole s nastaveným typem. Volný text jen tam, kde odpověď neznáš předem.
+
+Příklad: předmět PM\_351, PM\_352 nebo PM\_353 je rozbalovací pole \zdroj{H3}{7}. Kdyby se psal ručně, dostaneš deset různých zápisů téhož a data půjdou špatně zpracovat \dopl.}
+
+\otazka{Co nastavíš u textového pole?}{
+Poklepáním otevřeš vlastnosti. Hlavní jsou \pojem{typ} a \pojem{formát}:
+\begin{itemize}
+  \item Číslo s formátem \texttt{\# \#\#0,00} zapíše 12500 jako 12~500,00,
+  \item Datum s formátem \kr{dd.MM.yyyy} zapíše 02.02.2011,
+  \item Aktuální datum s formátem \kr{d.M.yyyy} doplní 2.2.2011 samo \zdroj{P66}{2}.
+\end{itemize}
+Dál jde omezit délku a předvyplnit výchozí text. Před nastavováním musí být pole prázdné \zdroj{P66}{1}. Ve formátu znamená 0 číslici, která se zapíše vždycky, a \# jen místo pro číslici, bez doplněné nuly \zdrojo{W07t}{čísla}.}
+
+\otazka{Proč se formulář musí zamknout?}{
+Protože bez zámku jsou pole \pojem{jen vložené objekty v obyčejném textu}. Uživatel by mohl přepsat otázky a políčko by se klepnutím nezaškrtlo, jen označilo. Zámek teprve přepne dokument do režimu vyplňování.
+
+Školní materiál to má jako varování: „Zamknutí formuláře, důležité, nezapomenout!“ \zdroj{P66}{1}
+\obr[0.65\textwidth]{07/zamek}{Panel Omezit úpravy}{\zdroj{P66}{1}}}
+
+\otazka{Formulář je zamčený a potřebuješ ho opravit. Co uděláš?}{
+\textit{Vývojář > Omezit úpravy > Zastavit ochranu}, opravíš pole a \pojem{znovu zamkneš}. Je-li nastavené heslo, bez něj se dovnitř nedostaneš, proto starší materiál píše „!!!NEZAPOMENOUT!!!“ \zdroj{P69}{2}.
+
+Hodně lidí po opravě zapomene na druhý zámek. Vždycky proto na konci zkus přepsat nadpis \dopl.}
+
+\otazka{Jaký je rozdíl mezi poli starší verze a ovládacími prvky obsahu?}{
+Obojí tvoří formulář, ale jinak se chová:
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.34\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{starší verze} & \textbf{ovládací prvky obsahu} \\
+\midrule
+bez zámku & nefungují & fungují \\
+kontrola čísla a data & typ a formát pole & datum vybíráš z kalendáře, číslo se nekontroluje \\
+ve škole & používají se \zdroj{P66}{1} & jsou na stejné kartě vedle \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nabízejí text, seznam, datum, obrázek i zaškrtávací políčko \zdrojo{W07x}{obsah formuláře}. Když zadání neříká, které použít, drž se jednoho druhu v celém formuláři \dopl.
+
+Pozor na název \pojem{pole se seznamem}. U starší verze se z něj dá jen vybírat, takže přesně splní požadavek na rozbalovací pole \zdroj{H3}{7}. U ovládacích prvků obsahu dovolí i vlastní odpověď a jen k výběru slouží \pojem{rozevírací seznam} \zdrojo{W07x}{seznamy}.}
+
+\otazka{Jak uložíš vyplněné údaje do textového souboru?}{
+Přes \textit{Soubor > Uložit jako} a typ \pojem{Prostý text}. Přípravná úloha chce obsah polí v souboru Form.txt \zdroj{H3}{7}. Uloží se i nadpisy, formátování zmizí. V okně převodu vyber kódování UTF-8, jinak se rozbije čeština.
+
+Word umí uložit i \pojem{jen samotné údaje} jako jeden řádek oddělený tabulátory, který se dá načíst do databáze \zdrojo{W07zf}{SaveFormsData}. Zapíná se v možnostech ukládání, přesný název v české verzi ověř na místě.}

@@ -1,0 +1,83 @@
+% Banka otázek: finanční funkce a matice
+\section{Finanční funkce a matice}\label{sec:04-finance}
+
+\otazka{Které finanční funkce znáš a co je u každé neznámá?}{
+Všechny popisují stejné spoření nebo půjčku a každá dopočítá \pojem{jednu chybějící veličinu} \zdrojo{P44}{list Finanční}:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.4\textwidth}l@{}}
+\toprule
+\textbf{funkce} & \textbf{co vrátí} & \textbf{první argumenty} \\
+\midrule
+BUDHODNOTA & kolik bude na konci & sazba; počet období; splátka \\
+SOUČHODNOTA & kolik vložit na začátku & sazba; počet období; splátka \\
+POČET.OBDOBÍ & jak dlouho to potrvá & sazba; splátka; současná hodnota \\
+ÚROKOVÁ.MÍRA & jaká sazba je potřeba & počet období; splátka; současná hodnota \\
+PLATBA & pravidelná splátka \zdroj{W04c}{} & sazba; počet období; současná hodnota \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pořadí argumentů se liší, proto se řiď názvy v průvodci funkcí, ne pamětí.}
+
+\otazka{Co znamenají argumenty Sazba, Pper, Splátka, Souč\_hod, Bud\_hod a Typ?}{
+Nápověda ve školním sešitu je vysvětluje takto \zdrojo{P44}{list Finanční}:
+\begin{itemize}
+  \item \pojem{Sazba}: úrok za jedno období.
+  \item \pojem{Pper}: počet období, tedy kolikrát se připíše úrok nebo zaplatí.
+  \item \pojem{Splátka}: pravidelná platba v každém období. Když žádná není, 0.
+  \item \pojem{Souč\_hod}: jednorázová částka na začátku.
+  \item \pojem{Bud\_hod}: výsledná částka na konci.
+  \item \pojem{Typ}: platba na začátku období = 1, na konci = 0 nebo vynechat.
+\end{itemize}}
+
+\otazka{Proč finanční funkce vrací záporné číslo?}{
+Protože znaménko ukazuje \pojem{směr peněz z tvého pohledu}. Co z ruky dáváš (vklad, splátka), je záporné, co dostáváš (půjčka, vybraná částka), kladné.
+
+Vložíš-li -100\,000, vrátí BUDHODNOTA kladnou částku, kterou si vybereš. Půjčíš-li si +100\,000, vrátí PLATBA zápornou splátku. Když má být výsledek v tabulce kladný, otoč znaménko u vstupu nebo před celým vzorcem \zdrojo{P44}{list Finanční}. U funkcí POČET.OBDOBÍ a ÚROKOVÁ.MÍRA musí mít vklad a výběr opačná znaménka, jinak skončí chybou \texttt{\#ČÍSLO!}.}
+
+\otazka{Roční sazba je 6~\% a úročí se měsíčně. Co se do vzorce napíše?}{
+Sazba \texttt{6\%/12} a počet období \pojem{v měsících}, tedy dva roky jako 24. Obě veličiny musí mluvit o stejně dlouhém období \zdrojo{P44}{list Finanční}.
+
+Se sazbou 6~\% a 24 obdobími by Excel počítal 24 let. Z jednorázového vkladu 10\,000~Kč by bylo 40\,489~Kč místo správných 11\,272~Kč.}
+
+\otazka{Jaký je rozdíl mezi jednoduchým a složeným úročením?}{
+U \pojem{jednoduchého} se úrok počítá pořád z původního vkladu, u \pojem{složeného} i z dříve připsaných úroků. Finanční funkce Excelu počítají složené.
+
+Vklad 100\,000~Kč, 7,5~\% ročně, 12 let: jednoduše 100\,000 + 12 · 7\,500 = 190\,000~Kč, složeně 100\,000 · 1,075\textsuperscript{12} = 238\,177,96~Kč. Druhý výsledek dá i BUDHODNOTA \zdrojo{P44}{list Finanční, příklad 1}\dopl.}
+
+\otazka{Jak sestavíš splátkový kalendář půjčky?}{
+Do každého řádku patří \pojem{úrok, úmor a zbývající dluh}. Úmor je ta část splátky, která opravdu snižuje dluh.
+\begin{enumerate}
+  \item Splátka je pro všechny měsíce stejná, spočítá ji PLATBA.
+  \item Úrok = zbývající dluh z předchozího řádku · měsíční sazba.
+  \item Úmor = splátka -- úrok.
+  \item Nový dluh = předchozí dluh -- úmor.
+\end{enumerate}
+\pojem{Kontrola:} po poslední splátce musí zbýt 0. Úrok postupně klesá a úmor roste, protože se úročí stále menší dluh. Pro jedno zvolené období to spočítají i funkce PLATBA.ÚROK a PLATBA.ZÁKLAD \dopl.}
+
+\otazka{Co je maticový vzorec a jak se zadává?}{
+Vzorec, který pracuje s celými oblastmi a může \pojem{vrátit víc hodnot najednou}. Postup podle zadání: určit rozměr výsledku, označit oblast, zadat vzorec a u matice dokončit klávesami \pojem{Ctrl+Shift+Enter}. Skalár, tedy jediné číslo, stačí potvrdit klávesou Enter \zdroj{P51}{1}.
+
+Excel vzorec obalí složenými závorkami. Sám je nepiš, vznikl by obyčejný text. Podle těchto závorek poznáš, že je vzorec zadaný správně.}
+
+\otazka{Kdy se dají dvě matice vynásobit a jak velký bude výsledek?}{
+Když má první matice \pojem{tolik sloupců, kolik má druhá řádků}. „Rozměr výsledné matice pak bude RA x SB“ \zdroj{P51}{1}, tedy řádky první a sloupce druhé.
+
+Matici 3 × 3 s maticí 2 × 3 vynásobit nejde, v opačném pořadí ano: 2 × 3 krát 3 × 3 dá 2 × 3. Na pořadí tedy záleží. Špatný rozměr ohlásí SOUČIN.MATIC chybou \texttt{\#HODNOTA!}.}
+
+\otazka{Jaký je rozdíl mezi SOUČIN.MATIC, SOUČIN.SKALÁRNÍ a obyčejným násobením oblastí?}{
+\begin{itemize}
+  \item \pojem{SOUČIN.MATIC}: každý řádek první matice krát každý sloupec druhé, výsledkem je matice.
+  \item \pojem{SOUČIN.SKALÁRNÍ}: vynásobí odpovídající si prvky a vše sečte, výsledkem je jedno číslo.
+  \item \kr{=D3:D5*C3} jako maticový vzorec vynásobí každý prvek zvlášť, výsledkem je zase vektor. Z vektoru (6; 3; 8) a čísla 3 vznikne (18; 9; 24) \zdroj{P51}{3}.
+\end{itemize}
+Zadání upozorňuje: „Nelze napsat prosté násobení, to není součin matic“ \zdroj{P51}{3}.}
+
+\otazka{Jak spočítáš cenu celého skladu jedním vzorcem bez pomocného sloupce?}{
+Funkcí \pojem{SOUČIN.SKALÁRNÍ}: \kr{=SOUČIN.SKALÁRNÍ(B6:B12;C6:C12)}, kde B jsou kusy a C cena za kus. Vynásobí kusy s cenou v každém řádku a výsledky sečte.
+
+Školní úloha to chce výslovně bez pomocných výpočtů \zdroj{P51}{1}. Pro sedm druhů ovoce vyjde 64 · 4 + 32 · 6 + 1024 · 1 + 2048 · 1 + 512 · 2 + 256 · 4 + 128 · 8 = \pojem{6\,592}. Potvrdíš jen klávesou Enter, protože výsledkem je jediné číslo.}
+
+\otazka{Co ti řekne determinant a kdy inverzní matice neexistuje?}{
+Determinant je číslo spočítané ze \pojem{čtvercové} matice. Když je nula, inverzní matice \pojem{neexistuje} a soustava rovnic s touto maticí nemá právě jedno řešení. INVERZE pak vrátí \texttt{\#ČÍSLO!}.
+
+Inverzní matice je taková, která po vynásobení s původní dá jednotkovou matici (na úhlopříčce jedničky, jinde nuly). To je zároveň nejrychlejší kontrola výsledku \zdroj{P51}{1}\dopl.}

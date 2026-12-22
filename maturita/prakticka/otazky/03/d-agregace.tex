@@ -1,0 +1,72 @@
+% Banka otázek: agregace a skupiny
+\section{Souhrny: agregační funkce, GROUP BY a HAVING}\label{sec:03-agregace}
+
+\otazka{Co je agregační funkce a které znáš?}{
+Funkce, která \pojem{z více řádků udělá jednu hodnotu}: \kr{COUNT} počet, \kr{SUM} součet, \kr{MIN} minimum, \kr{MAX} maximum, \kr{AVG} průměr \zdroj{P14}{49}.
+\kod{03/souhrn.sql}
+\kod{03/souhrn.out}
+Bez \kr{GROUP BY} tvoří jednu skupinu celá tabulka, výsledkem je proto jediný řádek. \kr{ROUND(..., 2)} zaokrouhlí průměr na dvě místa.}
+
+\otazka{Jaký je rozdíl mezi COUNT(*), COUNT(sloupec) a COUNT(DISTINCT sloupec)?}{
+\begin{itemize}
+  \item \kr{COUNT(*)} počítá \pojem{řádky},
+  \item \kr{COUNT(vraceno)} počítá řádky, kde hodnota \pojem{není NULL},
+  \item \kr{COUNT(DISTINCT id_ctenar)} počítá \pojem{různé hodnoty} \zdrojo{W03l}{Description}.
+\end{itemize}
+\kod{03/count.sql}
+\kod{03/count.out}
+Tři čísla odpovídají na tři otázky: kolik bylo výpůjček, kolik se jich vrátilo a kolik lidí si něco půjčilo. Na slovo \textit{kolik lidí} si dej pozor, obvykle znamená třetí možnost.}
+
+\otazka{Co agregační funkce dělají s hodnotou NULL?}{
+\pojem{Přeskočí ji.} Výjimkou je \kr{COUNT(*)}, které hodnoty nezkoumá a počítá řádky \zdrojo{W03c}{Functions}.
+
+Důležité je to u průměru. Ze známek 1, 3 a \kr{NULL} vyjde \kr{AVG} 2, ne 1,33, protože se dělí dvěma. Má-li se chybějící hodnota brát jako nula, napiš \kr{AVG(IFNULL(znamka, 0))}. Nad žádnými řádky vrátí \kr{COUNT} nulu, ale \kr{SUM} i \kr{AVG} dají \kr{NULL} \dopl.}
+
+\otazka{Jak funguje GROUP BY?}{
+\pojem{Roztřídí řádky do skupin podle stejné hodnoty} zvoleného sloupce. Každá skupina dá ve výsledku jeden řádek a agregační funkce se počítá zvlášť pro každou z nich \zdroj{P14}{42}.
+\kod{03/skupiny.sql}
+\kod{03/skupiny.out}
+Ze čtyř čtenářů jsou tři řádky, protože města jsou tři. Skupin je vždy tolik, kolik je různých hodnot. Prázdná skupina nevznikne: město bez čtenáře by dotaz nevypsal, protože o něm neví.}
+
+\otazka{Které sloupce smíš vypsat v dotazu s GROUP BY?}{
+Jen ty, které jsou \pojem{v \kr{GROUP BY}, nebo uvnitř agregační funkce}. Ostatní nemají pro celou skupinu jednu hodnotu.
+
+Kdybys u skupin podle autora chtěl vypsat i název knihy, server by nevěděl, který z názvů má použít. MariaDB ve výchozím nastavení některý z nich vezme a není dané který. Se zapnutým režimem \kr{ONLY_FULL_GROUP_BY} takový dotaz odmítne \zdrojo{W03b}{GROUP BY}. V novějších verzích MySQL je tento režim zapnutý, takže stejný dotaz může doma projít a ve škole skončit chybou 1055 \dopl.}
+
+\otazka{Čím se liší WHERE a HAVING?}{
+\pojem{WHERE filtruje řádky před seskupením, HAVING skupiny po něm} \zdrojo{W03b}{GROUP BY}. Agregační funkci proto do \kr{WHERE} napsat nejde, tam ještě žádné skupiny nejsou (chyba 1111).
+\kod{03/having.sql}
+\kod{03/having.out}
+Knihu bez autora vyřadí \kr{WHERE}, autorku s celkovou cenou 199 až \kr{HAVING}. Co jde napsat do \kr{WHERE}, patří tam: server pak seskupuje míň řádků.}
+
+\otazka{V jakém pořadí se části dotazu vyhodnocují?}{
+Řádky se nejdřív \pojem{sestaví a vyfiltrují}, potom seskupí a teprve nakonec vypíšou a seřadí:
+\begin{center}\small
+\begin{tabular}{@{}rlp{0.62\textwidth}@{}}
+\toprule
+& \textbf{část} & \textbf{co se stane} \\
+\midrule
+1 & FROM, JOIN, ON & sestaví se řádky ze všech tabulek \\
+2 & WHERE & vypadnou řádky, které nesplní podmínku \\
+3 & GROUP BY & zbylé řádky se rozdělí do skupin \\
+4 & HAVING & vypadnou celé skupiny \\
+5 & SELECT & spočítají se sloupce a vzniknou aliasy \\
+6 & DISTINCT & odstraní se opakované řádky \\
+7 & ORDER BY & výsledek se seřadí \\
+8 & LIMIT & zůstane jen začátek \\
+\bottomrule
+\end{tabular}
+\end{center}
+Z tabulky plyne skoro všechno, co se plete: proč alias nefunguje ve \kr{WHERE} a v \kr{ORDER BY} ano, proč agregační funkce patří do \kr{HAVING} a proč \kr{LIMIT} bere řádky až po seřazení. Jde o logické pořadí. Server smí postupovat jinak, když dojde ke stejnému výsledku. \kr{HAVING} v MySQL navíc aliasy zná, i když stojí před \kr{SELECT} \zdrojo{W03b}{Aliases in GROUP BY and HAVING}\dopl.}
+
+\otazka{Který z dotazů správně najde nejdražší knihu?}{
+\kod{03/group_chyba.sql}
+\kod{03/group_chyba.out}
+\pojem{Druhý.} První sice vypíše správnou cenu 299, ale vedle ní název jiné knihy. Funkce \kr{MAX} vrátí číslo, ne řádek, ze kterého pochází, a název se vezme odkudkoli.
+
+Správně se nejdřív zjistí maximum a pak se hledá kniha, která ho má. Druhý dotaz navíc vypíše všechny, když je nejdražších víc \dopl.}
+
+\otazka{Jak zjistit, kolik autorů má v databázi přesně dvě knihy?}{
+Souhrn ze souhrnu vyžaduje \pojem{poddotaz ve FROM}. Vnitřní dotaz najde autory se dvěma knihami, vnější je spočítá. Ukázka běží nad cvičnou databází, kde je autor přímo sloupcem tabulky \kr{kniha}:
+\kod{03/cvicna/4_autori.sql}
+Na zkušebních datech vyjde 2. Poddotaz ve \kr{FROM} se chová jako tabulka a musí mít alias, tady \kr{vybrani}. Stejně vypadala otázka na autory se sedmi knihami ve školním testu \zdrojo{VP3}{test\_krouzky\_knihovna.sql}.}

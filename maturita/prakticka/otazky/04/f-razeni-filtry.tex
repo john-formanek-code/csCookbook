@@ -1,0 +1,58 @@
+% Banka otázek: řazení a filtry
+\section{Řazení a filtry}\label{sec:04-filtry}
+
+\otazka{Jak má vypadat tabulka, aby šla řadit, filtrovat a shrnout?}{
+Jako seznam záznamů: \pojem{jeden řádek záhlaví, pod ním jeden záznam na řádek, v každém sloupci jeden druh údaje}. „Data by neměla obsahovat prázdné řádky ani sloupce. Musí mít jenom jeden řádek záhlaví“ \zdroj{P48}{1}.
+
+Excel si totiž rozsah tabulky odhadne podle okolí aktivní buňky a u prázdného řádku skončí. Zbytek dat pak zůstane neseřazený nebo mimo filtr. Vadí i sloučené buňky a součtový řádek nalepený hned pod daty \dopl.}
+
+\otazka{Jak seřadíš tabulku podle příjmení a při shodě podle jména?}{
+Data, Seřadit, v okně nastavíš \pojem{první úroveň} Příjmení a tlačítkem Přidat úroveň \pojem{druhou} Jméno. U každé zvolíš vzestupně, nebo sestupně. Úloha to chce sestupně, tedy od Z k A \zdroj{P46}{1}.
+
+Rychlá tlačítka A→Z řadí jen podle jednoho sloupce. Před řazením klikni do jediné buňky tabulky. Když označíš jen jeden sloupec a potvrdíš řazení bez rozšíření výběru, promíchají se údaje mezi lidmi.}
+
+\otazka{Co dělá automatický filtr a co se děje se skrytými řádky?}{
+\pojem{Skryje řádky}, které nevyhovují, ale nesmaže je. Zapneš ho příkazem Data, Filtr a vybíráš v šipkách v záhlaví. Filtr na funkci referent nechá v tabulce 30 zaměstnanců 5 řádků \zdroj{P46}{1}.
+
+Podmínky v různých sloupcích se spojují jako A. Uvnitř jednoho sloupce jde zadat dvě podmínky s A i NEBO, například plat větší než 13\,000 a menší než 20\,000. Podle modrých čísel řádků poznáš, že je filtr zapnutý.}
+
+\otazka{Proč po filtrování nesedí součet funkcí SUMA?}{
+Protože SUMA sečte \pojem{i skryté řádky}. Pro viditelné použij \kr{=SUBTOTAL(9;G2:G31)}. Devítka znamená součet, jednička průměr, trojka počet neprázdných \zdroj{W04l}{}.
+
+Vyfiltrované řádky vynechá SUBTOTAL vždy. Řádky skryté ručně příkazem Skrýt vynechá jen s číslem o sto vyšším, tedy 109 \zdroj{W04l}{}. Po zapnutí filtru na dělníky vrátí SUBTOTAL 185\,000, SUMA pořád 508\,900.}
+
+\otazka{Kdy automatický filtr nestačí a musíš použít rozšířený?}{
+Když je mezi podmínkami \pojem{NEBO v různých sloupcích}, například plat nad 13\,000 nebo praxe pod 15 let \zdroj{P46}{1}. Automatický filtr sloupce vždy spojí přes A.
+
+Rozšířený filtr se hodí i tehdy, když chceš výsledek \pojem{zkopírovat jinam}, vypsat jen jedinečné záznamy nebo mít podmínky viditelně zapsané na listu a snadno je měnit.}
+
+\otazka{Jak se v rozšířeném filtru zapisuje A a jak NEBO?}{
+\pojem{Na jednom řádku je A, na různých řádcích NEBO} \zdroj{W04m}{}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{chci} & \textbf{záhlaví kritérií} & \textbf{řádky pod ním} \\
+\midrule
+dělník a zároveň plat nad 13\,000 & Funkce, Plat & jeden: dělník, \texttt{>13000} \\
+dělník nebo mistr & Funkce & dva: dělník; mistr \\
+plat mezi 13\,000 a 20\,000 & Plat, Plat & jeden: \texttt{>13000}, \texttt{<20000} \\
+\bottomrule
+\end{tabular}
+\end{center}
+U intervalu se záhlaví sloupce \pojem{napíše dvakrát vedle sebe}. Pod sebou by to bylo NEBO a vyhověl by každý plat.
+
+Textovému kritériu vyhoví všechno, co \pojem{na dělník začíná}, tedy i dělník montér. Přesnou shodu zapíšeš do buňky jako \kr{="=dělník"} \zdroj{W04m}{}. Stejně se píšou kritéria databázových funkcí.}
+
+\otazka{Rozšířený filtr vrátil všechny řádky, nebo naopak žádný. Kde je chyba?}{
+\begin{itemize}
+  \item \pojem{Všechny:} v oblasti kritérií je navíc prázdný řádek. Ten znamená podmínku bez omezení.
+  \item \pojem{Žádný:} dvě podmínky, které měly být pod sebou, jsou na jednom řádku, nebo je v kritériu mezera navíc.
+  \item \pojem{Jiný počet, než čekáš:} záhlaví kritéria se neshoduje se záhlavím dat. V jednom dochovaném řešení stálo \textit{Fukce praxe} místo \textit{Délka praxe}, druhý řádek podmínek nevybral nikoho a z 12 lidí jich zůstalo 8. Proto záhlaví \pojem{kopíruj}.
+  \item \pojem{Starý výsledek:} data nebo kritéria se změnila, ale filtr se znovu nespustil.
+\end{itemize}
+Správný počet si vždy ověř nezávisle, třeba funkcí COUNTIFS \dopl.}
+
+\otazka{Jak dostaneš seznam bez opakujících se hodnot?}{
+Dvě cesty. \pojem{Odebrat duplicity} na kartě Data opakované řádky skutečně smaže, pracuj proto na kopii. \pojem{Rozšířený filtr} s volbou Bez duplicitních záznamů a s kopírováním jinam nechá původní data v pořádku.
+
+Školní úloha potřebuje takové seznamy funkcí a středisek \zdrojo{P56}{Zadani1, list Zadání} jako zdroj pro rozevírací seznam. Duplicity jen k zobrazení najde podmíněné formátování nebo COUNTIF větší než 1.}

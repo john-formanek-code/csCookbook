@@ -1,0 +1,89 @@
+% Standardní postupy k tématu 12
+\section{Postupy}\label{sec:12-postupy}
+
+\postup{jak ze slovního zadání udělat třídy}{
+\begin{enumerate}
+  \item \pojem{Podtrhni podstatná jména.} Věc, která má víc údajů (zaměstnanec, bod, měření), bude třída. Jediný údaj (věk, teplota) bude atribut.
+  \item \pojem{Urči atributy a jejich typy.} Vyjdi z formátu vstupního řádku. Co se dá spočítat z ostatních, jako obsah nebo vzdálenost, neukládej, na to bude metoda.
+  \item \pojem{Podtrhni slovesa.} Z nich jsou metody. Metoda patří do té třídy, jejíž atributy potřebuje.
+  \item \pojem{Vypiš pravidla pro hodnoty.} Slova \textit{nesmí být}, \textit{od 0 do 100} nebo \textit{kladné číslo} znamenají kontrolu v konstruktoru a v setteru.
+  \item \pojem{Pojmenuj vztahy jedním slovem:} \textit{je} znamená předka, \textit{má} atribut, \textit{umí} rozhraní, \textit{je jedno z} výčet.
+  \item \pojem{Nakresli třídu} jako obdélník se třemi přihrádkami: název, atributy, metody.
+  \item \pojem{Zkontroluj.} Dá se z atributů získat všechno, co chce výstup? Je v obrázku atribut, který nikdo nepotřebuje? Ten škrtni.
+\end{enumerate}}
+
+\postup{jak napsat třídu}{
+Pořadí je stejné jako ve třídách z hodin \zdrojo{P5}{koule/Koule.java}:
+\begin{enumerate}
+  \item Soubor pojmenuj přesně jako třídu, s velkým písmenem na začátku.
+  \item Napiš \pojem{atributy}, všechny \kr{private}.
+  \item Napiš \pojem{konstruktor}. Parametry odpovídají atributům, přiřazuj přes \kr{this}. Neplatnou hodnotu odmítni dřív, než cokoli uložíš.
+  \item Přidej \pojem{gettery} pro to, co má být vidět, a \pojem{settery} jen pro to, co se smí měnit. Setter hlídá totéž co konstruktor.
+  \item Přepiš \kr{toString} s \kr{@Override}. Text jen vrátí, nic nevypisuje.
+  \item Dopiš \pojem{další metody}.
+  \item \pojem{Vyzkoušej ji v jiné třídě} s metodou \kr{main}: vytvoř běžný objekt a vypiš ho, zavolej každou metodu, změň hodnotu setterem a zkus jednu neplatnou.
+\end{enumerate}}
+
+\postup{jak přidat potomka}{
+\begin{enumerate}
+  \item Řekni větu \textit{potomek je předek}. Když nedává smysl, dědičnost nepoužívej.
+  \item Napiš hlavičku \kr{public class Potomek extends Predek}.
+  \item Přidej \pojem{jen nové atributy}. Atributy předka znovu nepiš.
+  \item Konstruktor bere parametry předka i svoje. \pojem{První příkaz} je \kr{super(...)}, potom ulož a zkontroluj jen to nové.
+  \item Metodu, která se má chovat jinak, přepiš se stejnou hlavičkou a s \kr{@Override}. Když má jen něco přidat, začni voláním \kr{super.metoda()}.
+  \item Soukromé atributy předka čti přes jeho gettery.
+  \item \pojem{Zkontroluj:} ulož potomka do proměnné typu předek a zavolej přepsanou metodu. Musí se ozvat verze potomka.
+\end{enumerate}}
+
+\postup{jak vybrat mezi atributem, dědičností, rozhraním a výčtem}{
+Ptej se v tomto pořadí a zastav se u prvního ano:
+\begin{enumerate}
+  \item Je to jedna hodnota ze seznamu, který znáš předem? \pojem{Výčet} \kr{enum}.
+  \item Liší se objekty jen hodnotou a chovají se stejně? Stačí jim \pojem{atribut}. Červené a modré auto nejsou dvě třídy.
+  \item Je jedna věc součástí druhé (auto má motor)? Zase \pojem{atribut}, tentokrát typu jiná třída.
+  \item Mají umět totéž třídy, které spolu nesouvisejí? \pojem{Rozhraní}.
+  \item Je to druh téže věci a obecný předek sám o sobě nemá smysl nebo neumí některou metodu napsat? \pojem{Abstraktní třída}.
+  \item Je to druh téže věci a předek je použitelný i samostatně? Obyčejná třída a \kr{extends}.
+\end{enumerate}
+Kontrola: měl by potomek přepsat nebo přidat aspoň jednu věc. Když nepřidává nic, je zbytečný.}
+
+\postup{jak krokovat program s objekty na papíře}{
+\begin{enumerate}
+  \item Rozděl papír na dvě části: \pojem{proměnné} a \pojem{objekty}.
+  \item Za každé provedené \kr{new} přidej do objektů nový řádek s označením O1, O2 a s hodnotami atributů.
+  \item Do proměnné primitivního typu piš hodnotu, do ostatních \pojem{jen označení objektu}. Při \kr{b = a} se opisuje označení, žádný řádek nepřibude.
+  \item Při volání metody založ její parametry jako nové proměnné a hodnoty nebo označení do nich \pojem{opiš}. \kr{this} je objekt před tečkou.
+  \item Změnu atributu zapiš do řádku objektu. Uvidí ji každý, kdo na něj ukazuje.
+  \item Při návratu z metody její proměnné škrtni.
+  \item \pojem{Zkontroluj:} objektů musí být tolik, kolikrát se provedlo \kr{new}.
+\end{enumerate}}
+
+\postup{jak určit, která metoda se zavolá}{
+\begin{enumerate}
+  \item \pojem{Typ proměnné} před tečkou rozhoduje, jestli to vůbec půjde přeložit. Metoda musí být v něm nebo v jeho předcích.
+  \item Je-li metod stejného jména víc, vyber podle typů v závorce. Přednost má přesná shoda, potom rozšíření (\kr{int} na \kr{double}).
+  \item \pojem{Skutečný objekt} zjistíš tak, že dohledáš jeho \kr{new}.
+  \item Začni v jeho třídě a hledej metodu směrem nahoru k předkům. \pojem{První nalezená} se provede.
+  \item Volání \kr{super.metoda()} začíná hledat až u předka třídy, ve které je napsané.
+  \item Statická metoda se takhle nehledá, u ní rozhoduje jen typ.
+  \item \pojem{Zkontroluj} se: krok 1 a 2 řeší typ proměnné, krok 3 a 4 objekt. Nejvíc chyb vzniká, když se to prohodí.
+\end{enumerate}}
+
+\postup{jak převést text ze souboru na hodnotu výčtu}{
+\begin{enumerate}
+  \item Vypiš ze zadání všechny povolené hodnoty.
+  \item Zapiš je do \kr{enum} velkými písmeny. Patří-li k nim číslo nebo znak, přidej atribut, soukromý konstruktor a getter.
+  \item Napiš statickou metodu, která text ořízne přes \kr{trim()}, projde \kr{values()} a porovná ho s \kr{name()} bez ohledu na velikost písmen.
+  \item Když nic nenajde, vrátí \kr{null}. Hlavní program podle toho řádek ohlásí jako chybný a pokračuje dalším.
+  \item \pojem{Zkontroluj} pět vstupů: správný, malými písmeny, s mezerou, neznámý a prázdný.
+\end{enumerate}}
+
+\postup{jak napsat equals a hashCode}{
+\begin{enumerate}
+  \item Rozhodni, \pojem{které atributy dělají dva objekty stejnými}. U pozice na šachovnici řádek a sloupec, u studenta třeba číslo průkazu.
+  \item Hlavička je vždy \kr{public boolean equals(Object o)}, parametr typu \kr{Object}.
+  \item Tentýž objekt vrátí \kr{true}. Hodnota \kr{null} nebo jiná třída vrátí \kr{false}. Třídu ověříš přes \kr{getClass()} nebo \kr{instanceof}. Druhý způsob odmítne i \kr{null}, ale pustí potomky \dopl.
+  \item Přetypuj parametr a porovnej vybrané atributy: čísla a znaky přes \kr{==}, texty a jiné objekty přes \kr{equals}.
+  \item V \kr{hashCode} vrať \kr{Objects.hash(...)} \pojem{ze stejných atributů}.
+  \item \pojem{Zkontroluj:} dva objekty se stejnými hodnotami se rovnají a mají stejný \kr{hashCode}. Po změně jedné hodnoty se nerovnají a porovnání s \kr{null} nespadne.
+\end{enumerate}}

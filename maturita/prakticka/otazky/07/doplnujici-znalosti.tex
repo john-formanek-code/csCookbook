@@ -1,0 +1,61 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak Word uvnitř funguje}\label{sec:07-doplnky-uvnitr}
+
+\otazka{Co je vlastně soubor .docx?}{
+\pojem{Zabalená složka}, stejná jako .zip. Uvnitř jsou textové soubory XML: jeden s textem dokumentu, jeden se styly, další se záhlavím, poznámkami a komentáři. Obrázky leží vedle ve vlastní složce.
+
+Zkus kopii souboru přejmenovat na .zip a otevřít. Hned pochopíš, proč styly fungují: v textu je u odstavce jen odkaz na jméno stylu a jeho vzhled je zapsaný jednou, v jiném souboru. Podobně web odděluje HTML a CSS \dopl.}
+
+\otazka{V jakém pořadí se skládá výsledný vzhled textu?}{
+Od obecného ke konkrétnímu a \pojem{poslední vyhrává}:
+\begin{enumerate}
+  \item výchozí nastavení dokumentu,
+  \item styl odstavce i se vším, co zdědil,
+  \item styl znaku,
+  \item ruční formát.
+\end{enumerate}
+Proto ruční modrá barva přebije styl a proto ji úprava stylu neodstraní. Když smažeš ruční vrstvu klávesami Ctrl+mezerník, objeví se ta pod ní \dopl.}
+
+\otazka{Proč se pole neaktualizují pořád sama?}{
+Protože by to bylo \pojem{pomalé a kruhové}. Obsah závisí na číslech stránek a ta závisí na délce celého dokumentu, tedy i obsahu. Kdyby se přepočítával po každém písmenu, Word by u dlouhého textu nestíhal.
+
+Některá pole se obnovují sama při zobrazení, například číslo strany v zápatí. Ostatní čekají na F9, otevření nebo tisk. Aktualizaci před tiskem zapneš v \textit{Možnosti > Zobrazení} \zdrojo{W07n}{Tip}.}
+
+\section{Méně práce s dlouhým dokumentem}\label{sec:07-doplnky-dlouhy}
+
+\otazka{Jde mít v záhlaví název kapitoly bez dělení na oddíly?}{
+Ano, polem \pojem{STYLEREF}. Do záhlaví vložíš \kr{{ STYLEREF "Nadpis 1" }} a Word na každé stránce vypíše text nadpisu, který na ní platí \zdrojo{W07zc}{Příklady}.
+
+Příručka s trojím záhlavím by tak vystačila s jedním záhlavím pro celý dokument. Podmínky jsou dvě: kapitoly mají nadpisový styl a v záhlaví má být přesně text nadpisu. Když zadání chce jiný text nebo výslovně oddíly, udělej oddíly \dopl.}
+
+\otazka{Jak dostaneš titulky typu Obrázek 2-1?}{
+V okně Titulek zvol \textit{Číslování} a zaškrtni \pojem{Včetně čísla kapitoly} \zdrojo{W07ze}{Krok 2}. Kapitoly musí být číslované víceúrovňovým seznamem propojeným se stylem Nadpis 1, jinak Word číslo nemá odkud vzít.
+
+Výhoda u dlouhé práce: nový obrázek ve druhé kapitole přečísluje jen druhou kapitolu, ostatní zůstanou \dopl.}
+
+\otazka{Kolega upravil dokument bez sledování změn. Jak zjistíš, co změnil?}{
+Příkazem \textit{Revize > Porovnat}. Vybereš původní a upravenou verzi a Word vytvoří \pojem{třetí dokument, kde jsou rozdíly vyznačené jako revize}. Původní soubory zůstanou beze změny \zdrojo{W07zd}{porovnání}.
+
+Rozdíly pak přijímáš a odmítáš jako obyčejné revize. Potřebuješ k tomu starou verzi, proto si před odesláním vždycky nech kopii \dopl.}
+
+\section{Předávání dokumentu dál}\label{sec:07-doplnky-predani}
+
+\otazka{Je zamčený formulář opravdu bezpečný?}{
+Ne, zámek je \pojem{ochrana před omylem, ne před útočníkem}. Bez hesla ho vypne kdokoli jedním tlačítkem. I s heslem se text dá zkopírovat do nového dokumentu.
+
+Kdo nemá obsah vůbec vidět, pro toho je šifrování: \textit{Soubor > Informace > Zabezpečit dokument > Zašifrovat pomocí hesla}. To chrání otevření souboru, omezení úprav jen změny v něm \dopl.}
+
+\otazka{Proč dokument na jiném počítači vypadá jinak?}{
+Nejčastěji proto, že tam \pojem{chybí použité písmo}. Word ho nahradí jiným, řádky se zalomí jinde a posunou se stránky. Obsah pak neodpovídá, dokud ho někdo neaktualizuje.
+
+Pomůže běžné písmo, vložení písem do souboru v možnostech ukládání, nebo odevzdání také v PDF. Ručně dělané mezery a konce stránek se rozsypou víc než styly a konce oddílů \dopl.}
+
+\otazka{Kdy odevzdat PDF a kdy .docx?}{
+\pojem{PDF}, když má dokument všude vypadat stejně a nikdo ho nemá měnit. \pojem{.docx}, když ho má někdo upravit nebo zkontrolovat, jak vznikl.
+
+V PDF už nejsou styly, pole ani revize, jen výsledek. Hodnotitel by v něm nepoznal, jestli je obsah automatický. Proto školní zadání chce u dopisů obojí \zdroj{P64}{1}. Před uložením do PDF pole aktualizuj a revize vyřiď, jinak v něm zůstanou natrvalo \dopl.}
+
+\otazka{Proč se makro z dokumentu po uložení ztratí?}{
+Protože formát .docx makra \pojem{uložit neumí}. Dokument s makrem musí mít příponu .docm a šablona .dotm.
+
+Je to záměr. Podle přípony poznáš, že soubor může spouštět program, a Word ho při otevření zablokuje, dokud ho nepovolíš. Přípravná úloha chce makro v dokumentu s příponou .docx \zdroj{H3}{6}, v dnešním Wordu ho proto ulož jako .docm a rozdíl v názvu uveď. Samotná makra vysvětluje téma 06 \dopl.}

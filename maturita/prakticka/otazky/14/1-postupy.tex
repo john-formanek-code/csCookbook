@@ -1,0 +1,101 @@
+% Standardní postupy k tématu 14
+\section{Postupy}\label{sec:14-postupy}
+
+\postup{jak vybrat vyhledávací algoritmus}{
+\begin{enumerate}
+  \item \pojem{Je pole seřazené?} Buď to zaručuje zadání, nebo to ověř jedním průchodem: každý prvek musí být menší nebo roven následujícímu.
+  \item Je seřazené: použij \pojem{binární vyhledávání}.
+  \item Není seřazené a hledáš jednou: použij \pojem{vyhledávání bez zarážky}, případně se zarážkou.
+  \item Není seřazené a hledáš mnohokrát: pole jednou seřaď a pak hledej binárně.
+  \item Potřebuješ všechny výskyty nebo jejich počet: použij \pojem{naivní} průchod celým polem, ostatní skončí u prvního nálezu.
+  \item Rozhodni, co má metoda vrátit: \kr{boolean} (je tam?), nebo index a \kr{-1}, když tam není.
+  \item Zkontroluj na čtyřech vstupech: prvek první, poslední, chybějící a prázdné pole.
+\end{enumerate}}
+
+\postup{jak krokovat binární vyhledávání}{
+\begin{enumerate}
+  \item Napiš si pole s \pojem{indexy od nuly} a ověř, že je seřazené.
+  \item Založ tabulku se sloupci L, R, STRED, hodnota uprostřed, rozhodnutí. Začni s L = 0, R = \textit{n} \(-\) 1.
+  \item Spočítej STRED = (L + R) / 2. Dělení je celočíselné, desetinná část se zahodí.
+  \item Porovnej prostřední hodnotu s hledanou:
+  \begin{itemize}
+    \item stejná: nalezeno, konec,
+    \item větší než hledaná: R = STRED \(-\) 1,
+    \item menší než hledaná: L = STRED + 1.
+  \end{itemize}
+  \item Platí-li L \(\leq\) R, opakuj od kroku 3 na dalším řádku. Jinak prvek v poli není.
+  \item Zkontroluj počet řádků. Nesmí jich být víc než \(\lfloor\log_2 n\rfloor + 1\), tedy pro 10 prvků čtyři.
+\end{enumerate}}
+
+\postup{jak krokovat Bubble sort}{
+\begin{enumerate}
+  \item Nahoru napiš původní pole. Každý další řádek bude \pojem{stav po jednom průchodu}.
+  \item Jdi zleva a porovnej první dvojici sousedů. Je-li levý \pojem{větší}, prohoď je. Pokračuj dvojicí o jedno místo dál, i s prvkem, který jsi právě přesunul.
+  \item Na konci průchodu označ poslední neoznačený prvek jako hotový. Příští průchod končí před ním.
+  \item Zapiš počet porovnání (o jedno méně než v minulém průchodu) a počet výměn.
+  \item U verze s kontrolou skonči po průchodu \pojem{bez výměny}. U základní verze udělej všech \textit{n} \(-\) 1 průchodů.
+  \item Zkontroluj: označené prvky tvoří seřazený konec pole a součet porovnání základní verze je \(\frac{1}{2}(n^2-n)\).
+\end{enumerate}}
+
+\postup{jak krokovat Select sort}{
+\begin{enumerate}
+  \item Zjisti z kódu, kterou variantu máš: \pojem{minimum na začátek}, nebo \pojem{maximum na konec}.
+  \item V neseřazené části najdi minimum (maximum) a zapiš si jeho \pojem{index}.
+  \item Prohoď ho s prvním (posledním) prvkem neseřazené části. Ostatní prvky se nehnou.
+  \item Označ prvek, který je na svém místě, a neseřazenou část o něj zkrať.
+  \item Opakuj (\textit{n} \(-\) 1)krát. Poslední prvek zbude správně sám.
+  \item Zkontroluj: v každém řádku se proti předchozímu změnily nejvýš \pojem{dva} prvky.
+\end{enumerate}}
+
+\postup{jak krokovat Insert sort}{
+\begin{enumerate}
+  \item První prvek označ jako seřazenou část.
+  \item Vezmi další prvek a zapiš ho stranou jako \pojem{key} (vkládaný prvek).
+  \item Porovnávej ho s prvky seřazené části \pojem{zprava doleva}. Každý větší posuň o místo doprava.
+  \item Zastav se u prvního prvku, který není větší, nebo na začátku pole. Do mezery vlož \kr{key}.
+  \item Prodluž seřazenou část o jeden prvek a opakuj, dokud nějaký zbývá.
+  \item Zkontroluj: seřazená část je po každém kroku seřazená, ale prvky v ní ještě \pojem{nemusí být na konečném místě}.
+\end{enumerate}}
+
+\postup{jak krokovat Quick sort}{
+\begin{enumerate}
+  \item Zapiš meze části \kr{left} a \kr{right}. Je-li v ní nejvýš jeden prvek, je hotová.
+  \item Urči pivota: prvek na indexu \kr{(left + right) / 2}. Zapiš si jeho \pojem{hodnotu}, protože prvek se může během dělení přesunout.
+  \item Nastav \kr{i = left} a \kr{j = right}.
+  \item Posouvej \kr{i} doprava, dokud je prvek menší než pivot. Posouvej \kr{j} doleva, dokud je prvek větší než pivot.
+  \item Je-li \kr{i <= j}, prvky prohoď a oba ukazatele posuň o jedno dál.
+  \item Opakuj kroky 4 a 5, dokud se ukazatele nepřekříží.
+  \item Pole se rozpadlo na části \kr{left} až \kr{j} a \kr{i} až \kr{right}. Obě vyřeš stejným postupem.
+  \item Zkontroluj po každém dělení: nic vlevo není větší než pivot a nic vpravo není menší.
+\end{enumerate}}
+
+\postup{jak napsat řazení z hlavy a neudělat chybu v mezích}{
+\begin{enumerate}
+  \item Řekni si jednou větou, \pojem{co platí po jednom průchodu vnějšího cyklu}. Bubble: na konci je dalších pár největších. Select: na začátku jsou nejmenší. Insert: začátek je seřazený.
+  \item Podle věty napiš vnější cyklus. U Bubble a Select proběhne (\textit{n} \(-\) 1)krát, u Insert začíná od indexu 1.
+  \item Napiš vnitřní cyklus jen přes neseřazenou část. Zeptej se: \pojem{jaký největší index použiju?} Když v těle čteš \kr{data[j + 1]}, musí \kr{j} skončit o jedno dřív.
+  \item Doplň podmínku porovnání. Pro vzestupné pořadí se prohazuje, když je levý prvek větší.
+  \item Napiš výměnu přes pomocnou proměnnou: \kr{pom = a}, \kr{a = b}, \kr{b = pom}.
+  \item Projdi v duchu pole o dvou prvcích \texttt{\{2, 1\}} a pole s jediným prvkem. Tyhle dva vstupy odhalí většinu chyb v mezích.
+\end{enumerate}}
+
+\postup{jak seřadit objekty podle atributu}{
+\begin{enumerate}
+  \item Urči \pojem{klíč}, tedy atribut, podle kterého se řadí, a směr (vzestupně, sestupně).
+  \item Urči, co se stane při \pojem{shodě klíče}: druhé kritérium, nebo zachování původního pořadí.
+  \item Má-li třída jedno přirozené pořadí, implementuj \kr{Comparable} a napiš \kr{compareTo}. Pro další pořadí vytvoř \kr{Comparator}.
+  \item Čísla porovnej metodou \kr{Integer.compare} nebo \kr{Double.compare}, texty metodou \kr{compareTo}.
+  \item Seřaď: pole \kr{Arrays.sort}, seznam \kr{Collections.sort} nebo \kr{list.sort}. Musíš-li psát vlastní algoritmus, nahraď v něm \kr{a > b} za \kr{a.compareTo(b) > 0}.
+  \item Zkontroluj výpisem na datech, kde mají aspoň dva objekty stejný klíč.
+\end{enumerate}}
+
+\postup{jak ověřit, že řazení funguje}{
+\begin{enumerate}
+  \item Připrav testy: prázdné pole, jeden prvek, už seřazené, pozpátku, s opakovanými hodnotami, se zápornými čísly.
+  \item Před řazením si pole \pojem{zkopíruj} (\kr{pole.clone()}), řadicí metoda původní přepíše.
+  \item Seřaď pole svojí metodou a kopii metodou \kr{Arrays.sort}.
+  \item Porovnej obě pole pomocí \kr{Arrays.equals}. Tím zkontroluješ nejen pořadí, ale i to, že se žádný prvek neztratil ani nezdvojil.
+  \item Přidej jeden velký náhodný vstup. Odhalí, co malé testy nezachytí.
+\end{enumerate}
+Kroky 2 až 4 v Javě:
+\kod[firstline=5, lastline=9, gobble=4]{14/Kontrola.java}}

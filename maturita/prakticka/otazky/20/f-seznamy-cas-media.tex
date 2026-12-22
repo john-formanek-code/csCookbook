@@ -1,0 +1,79 @@
+% Banka otázek: seznamy, čas, obrázky a zvuk
+\section{Seznamy, čas, obrázky a zvuk}\label{sec:20-seznamy}
+
+\otazka{Jak naplníš ComboBox a jak z něj přečteš volbu?}{
+Naplní se v \kr{initialize}, a to buď po jedné hodnotě přes \pojem{getItems().add}, nebo celým polem přes \pojem{getItems().addAll}. Výchozí volbu nastaví \kr{setValue}, zvolenou hodnotu vrátí \kr{getValue} \zdrojo{P20}{07\_KNP/KNPController.java}.
+
+Bez výchozí volby vrátí \kr{getValue()} hodnotu \pojem{null} a příkaz \kr{switch} pak skončí výjimkou. Proto hra hned na začátku vybere první položku. Typ v závorkách, \kr{ComboBox<String>}, říká, co seznam obsahuje \dopl.}
+
+\otazka{Čím se liší ObservableList od ArrayListu?}{
+Umí \pojem{ohlásit, že se změnil}. Prvek v okně ho sleduje, takže po \kr{add} nebo \kr{remove} se seznam na obrazovce sám překreslí. S obyčejným \kr{ArrayList} by okno o změně nevědělo.
+
+Je to také \kr{List}, takže se s ním jinak pracuje stejně. K prvku ho připojí metoda \kr{setItems} \zdrojo{W20h}{Creating a TableView}. Seznam, který vrací \kr{getItems()} u ComboBoxu, je také \kr{ObservableList}. Celý zápis ukazuje příklad s kontakty \viz{sec:20-priklady} \dopl.}
+
+\otazka{Jak zjistíš vybranou položku v ListView a co když žádná není?}{
+Přes model výběru: \kr{lv.getSelectionModel().getSelectedItem()}. Když uživatel nic nevybral, vrátí \pojem{null} a ten musíš ošetřit dřív, než s položkou něco uděláš.
+
+Potřebuješ-li pozici, použij \kr{getSelectedIndex()}, ta bez výběru vrátí −1. Mazání podle vybrané položky je bezpečnější než podle čísla, které mohlo mezitím přestat platit \dopl.}
+
+\otazka{Z čeho se skládá Timeline?}{
+Z klíčového snímku, který říká co a za jak dlouho, a z počtu opakování:
+\kod[firstline=23, lastline=24, gobble=8]{20/gui/OdpocetController.java}
+\begin{itemize}
+  \item \pojem{KeyFrame} je klíčový snímek: za jak dlouho a co se má provést.
+  \item \pojem{Duration} je délka, například \kr{Duration.seconds(1)} nebo \kr{Duration.millis(200)}.
+  \item \pojem{setCycleCount} určuje počet opakování. \kr{Animation.INDEFINITE} znamená, dokud ji nezastavíš.
+  \item \pojem{play} osu spustí \zdrojo{P20}{08\_VideoStop, 11\_Shooter}.
+\end{itemize}
+Samotné vytvoření nic nespustí. Zapomenuté \kr{play} je častý důvod, proč čas stojí \dopl.}
+
+\otazka{Kdy přijde první tik a proč na tom záleží?}{
+\pojem{Až po uplynutí intervalu}, u sekundové osy tedy po jedné sekundě. Do té doby okno ukazuje to, co mělo před spuštěním.
+
+Ve hře VideoStop to znamená, že když hráč stiskne PLAY a do sekundy STOP, čísla se vůbec nezměnila. Program proto porovnává trojici s minulou a stejnou nehodnotí. V kódu je to označené jako anti-cheat, jinak by si hráč opakovaným zastavením téže dvojice skóre zdvojnásoboval pořád dokola \zdrojo{P20}{08\_VideoStop/VideoStopController.java}.}
+
+\otazka{Čím se liší play, playFromStart, pause a stop?}{
+\begin{itemize}
+  \item \pojem{pause} osu pozastaví a \kr{play} pak naváže tam, kde byla.
+  \item \pojem{stop} ji zastaví a vrátí na začátek.
+  \item \pojem{playFromStart} ji pustí vždy od začátku, hodí se pro novou hru.
+\end{itemize}
+Rychlost mění \kr{setRate}: 2 je dvojnásobná. VideoStop tak zrychluje podle skóre \zdrojo{P20}{08\_VideoStop}. Počet opakování se u běžící osy nezmění, dokud ji nezastavíš a znovu nespustíš \zdrojo{W20e}{Animation, cycleCount}.
+
+Žádná z metod se nedotkne tvých proměnných. Odpočet nebo skóre musíš vrátit na začátek sám \dopl.}
+
+\otazka{Proč \kr{Thread.sleep} v obsluze tlačítka zmrazí okno?}{
+Obsluhu, vykreslování i časové osy vyřizuje \pojem{jedno vlákno aplikace} \zdrojo{W20b}{Threading}. Když ho uspíš, nemá kdo okno překreslit ani reagovat na myš.
+
+Je tu i druhý, méně nápadný následek. Změny popisků se projeví, až když metoda skončí. Cyklus, který desetkrát změní text a vždy sekundu spí, proto deset sekund neukáže nic a pak rovnou poslední hodnotu. Místo cyklu použij \kr{Timeline} \dopl.}
+
+\otazka{Kdy omezit počet opakování a kdy nechat osu běžet bez konce?}{
+Omezený počet zvol, když \pojem{konec znáš předem}: odpočet deseti sekund má deset tiků. Osa se zastaví sama \zdrojo{P20}{11\_Shooter}.
+
+Bez omezení nech běžet děj, který \pojem{ukončí uživatel nebo výsledek hry}. Pak musíš \kr{stop} zavolat sám, jinak osa běží dál i po skončení hry a mění popisky pod rukama \zdrojo{P20}{08\_VideoStop}.}
+
+\otazka{Jak zobrazíš obrázek a jaký je rozdíl mezi Image a ImageView?}{
+\pojem{Image} jsou data obrázku načtená ze souboru. \pojem{ImageView} je prvek v okně, který obrázek ukazuje. Výměna obrázku je \kr{imgv.setImage(img)}.
+
+Jeden \kr{Image} můžeš dát do víc prvků najednou, nemusíš ho načítat devětkrát. Střílečka z hodin tak naplní všechny terče v jednom cyklu \zdrojo{P20}{11\_Shooter}\zdrojo{W20m}{popis třídy}.}
+
+\otazka{Jak správně zapsat cestu k obrázku nebo zvuku?}{
+Přes metodu \kr{getResource}:
+\kod[firstline=17, lastline=18, gobble=8]{20/gui/ObrazekZvuk.java}
+\pojem{getResource} hledá soubor vedle třídy, stejně jako u FXML. Funguje, ať program spustíš odkudkoli.
+
+Ukázky z hodin používají \kr{new File("src/sipky/left.png")} a převod \kr{toURI().toString()} \zdrojo{P20}{09\_Sipky}. Taková cesta se počítá \pojem{od složky, ze které program běží}. V Eclipse je to kořen projektu, takže tam funguje, jinde ne. Oba zápisy jsou použitelné, jen u druhého nepřesouvej projekt mimo Eclipse \dopl.}
+
+\otazka{Proč dávat stejné prvky do pole?}{
+Aby šly projít \pojem{cyklem} místo devíti skoro stejných řádků. Pole se naplní v \kr{initialize}, dřív jsou proměnné ještě \kr{null}: \kr{imgs = new ImageView[]{imgv_0, imgv_1, imgv_2};} \zdrojo{P20}{11\_Shooter}.
+
+Souběžně se vede druhé pole s čísly, které drží stav. Index v obou polích znamená tutéž pozici a vykreslení jen převádí číslo na obrázek \zdrojo{P20}{09\_Sipky}. Stejný princip použiješ na piškvorky nebo pexeso \dopl.}
+
+\otazka{Jak přehraješ zvuk?}{
+Soubor popisuje \pojem{Media}, přehrává ho \pojem{MediaPlayer}:
+\kod[firstline=23, lastline=26, gobble=8]{20/gui/ObrazekZvuk.java}
+\begin{itemize}
+  \item Před novým zvukem zastav ten předchozí, jinak hrají přes sebe.
+  \item Přehrávač drž v proměnné controlleru. Z lokální proměnné ho nezastavíš a může zmizet dřív, než dohraje.
+  \item V \kr{module-info.java} musí být \kr{requires javafx.media} \zdrojo{P20}{10\_Lakatos}.
+\end{itemize}}

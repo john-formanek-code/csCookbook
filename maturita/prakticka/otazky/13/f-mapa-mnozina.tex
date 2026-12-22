@@ -1,0 +1,94 @@
+% Banka otázek: mapa a množina
+\section{Mapa a množina}\label{sec:13-mapa}
+
+\otazka{Co je HashMap?}{
+Kolekce dvojic \pojem{klíč a hodnota}. Podle klíče najde hodnotu v průměru stejně rychle, ať je dvojic deset, nebo milion \zdrojo{W13a}{HashMap}.
+
+Každý klíč je v mapě jen jednou, hodnoty se opakovat můžou. Příklady: jméno a telefon, slovo a počet výskytů, písmeno a jeho kód v morseovce, zavírací závorka a k ní otevírací \zdrojo{VP1}{KontrolaZavorekMapa.java}.}
+
+\otazka{Které metody mapy potřebuješ?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.6\textwidth}@{}}
+\toprule
+\textbf{metoda} & \textbf{co udělá} \\
+\midrule
+\kr{put(klic, hodnota)} & uloží dvojici; když klíč existuje, hodnotu přepíše \\
+\kr{get(klic)} & vrátí hodnotu, nebo \kr{null}, když klíč chybí \\
+\kr{getOrDefault(klic, x)} & vrátí hodnotu, nebo \textit{x}, když klíč chybí \\
+\kr{containsKey(klic)} & zjistí, jestli klíč existuje \\
+\kr{remove(klic)} & smaže dvojici \\
+\kr{size()} & počet dvojic \\
+\kr{keySet()}, \kr{values()} & jen klíče, jen hodnoty \\
+\kr{entrySet()} & dvojice, pro průchod cyklem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Chování popisuje dokumentace \zdrojo{W13a}{Map}. Metoda \kr{containsValue} existuje také, ale musí projít celou mapu. \pojem{Rychle se hledá jen podle klíče.}}
+
+\otazka{Jak HashMap najde hodnotu, aniž by prošla všechny?}{
+Z klíče spočítá číslo, \pojem{hash}, a z něj číslo přihrádky v poli. Dvojici tam uloží a při hledání se podívá rovnou do ní \zdroj{W1}{88}.
+\begin{schema}{Klíče 47, 12, 90 a 32 v deseti přihrádkách, přihrádka = klíč mod 10}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=8mm, minimum height=6mm}, polozka/.style={draw, minimum width=9mm, minimum height=6mm}]
+  \foreach \i in {0,...,9} {
+    \node[bunka] (p\i) at (\i*0.8, 0) {};
+    \node[above=0.5mm of p\i] {\i};
+  }
+  \node[polozka, below=5mm of p0] (a) {90};
+  \node[polozka, below=5mm of p2] (b) {12};
+  \node[polozka, below=4mm of b] (c) {32};
+  \node[polozka, below=5mm of p7] (d) {47};
+  \draw[->] (p0.center) -- (a);
+  \draw[->] (p2.center) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (p7.center) -- (d);
+\end{tikzpicture}
+\end{schema}
+Hledáš 47? Zbytek po dělení deseti je 7, stačí otevřít přihrádku 7. V Javě výpočet dělá metoda \kr{hashCode()} klíče a přihrádek přibývá, když je mapa plná.}
+
+\otazka{Co je kolize a co se při ní stane?}{
+Dva různé klíče vyjdou do \pojem{stejné přihrádky}, na obrázku 12 a 32. V přihrádce pak leží víc dvojic a správná se najde porovnáním klíčů přes \kr{equals} \zdroj{W1}{89}.
+
+Krátké přihrádky nevadí. Kdyby ale všechny klíče padly do jedné, hledání by procházelo všechno \zdroj{W1}{90}. Proto se mapa při zaplnění ze tří čtvrtin zvětší a dvojice rozdělí znovu \zdrojo{W13a}{HashMap}.}
+
+\otazka{Proč musí mít klíč správně equals i hashCode? Co vypíše tento kód?}{
+Protože \pojem{hashCode vybere přihrádku a equals v ní porovná}. Když jedno chybí, stejný klíč se nenajde.
+\kod[firstline=5, lastline=31, gobble=4]{13/KlicObjekt.java}
+Vypíše:
+\kod{13/KlicObjekt.out}
+První třída \kr{hashCode} nemá, dva stejné znaky proto dostanou různá čísla. \kr{HashSet} volá \kr{equals} jen u prvků se stejným číslem, takže na porovnání vůbec nedojde a množina drží oba.
+
+Pravidlo zní: stejné objekty musí mít stejný \kr{hashCode} \zdrojo{W13g}{hashCode}. Jen \kr{equals} přepisuje i třída \kr{Znaky} v dochované úloze, tam to ale nevadí, protože se používá v \kr{ArrayList} \zdrojo{H7}{CetnostZnaku}. Jak obě metody napsat, je v tématu 12.}
+
+\otazka{Jak projít mapu?}{
+Přes dvojice, metodou \kr{entrySet()}. Každá dvojice je typu \kr{Map.Entry} a má \kr{getKey()} a \kr{getValue()}:
+\kod[firstline=13, lastline=23, gobble=4]{13/CetnostSlov.java}
+Když stačí klíče, projdi \kr{keySet()}. Volat v něm \kr{get(klic)} funguje také, jen se každá hodnota hledá zvlášť. \pojem{Na pořadí se nespoléhej}, \kr{HashMap} žádné nezaručuje \zdrojo{W13a}{HashMap}.}
+
+\otazka{HashMap, TreeMap, nebo LinkedHashMap?}{
+Liší se \pojem{pořadím při výpisu}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{třída} & \textbf{pořadí klíčů} & \textbf{hledání} \\
+\midrule
+\kr{HashMap} & žádné zaručené & v průměru \(O(1)\) \\
+\kr{LinkedHashMap} & v jakém se vkládaly & v průměru \(O(1)\) \\
+\kr{TreeMap} & seřazené & \(O(\log n)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vlastnosti uvádí dokumentace \zdrojo{W13a}{HashMap, LinkedHashMap, TreeMap}. Stejně se liší i \kr{HashSet}, \kr{LinkedHashSet} a \kr{TreeSet}. Změnit pořadí výpisu tak znamená přepsat jediné slovo.}
+
+\otazka{Co je Set a k čemu se hodí?}{
+Množina, ve které je \pojem{každý prvek nejvýš jednou}. Používá se na odstranění duplicit a na rychlou otázku \textit{už to tam je?}
+\kod[firstline=9, lastline=18, gobble=8]{13/Mnozina.java}
+Vypíše:
+\kod{13/Mnozina.out}
+Metoda \kr{add} vrací false, když prvek v množině už byl \zdrojo{W13c}{The Set Interface}. Na jednom řádku tak zjistíš i první opakování. Duplicity hlídá \kr{HashSet} stejně jako \kr{HashMap}, přes \kr{hashCode} a \kr{equals}. \kr{TreeSet} rozhoduje podle pořadí, tedy přes \kr{compareTo} nebo \kr{Comparator}. Vlastní třída, která pořadí nemá, v něm skončí výjimkou \kr{ClassCastException} \zdrojo{W13a}{TreeSet}.}
+
+\otazka{Kdy na četnosti stačí pole a kdy je lepší mapa?}{
+\begin{itemize}
+  \item \pojem{Pole počítadel}, když je počítaná věc malé nezáporné číslo nebo se na něj snadno převede: součet kostek, známka, písmeno A až Z. Je kratší i rychlejší a výpis je rovnou seřazený.
+  \item \pojem{Mapa}, když je klíčem text, záporné či velké číslo, nebo předem nevíš, jaké hodnoty přijdou.
+\end{itemize}
+Rozhoduj podle rozsahu. Kvůli třem různým poštovním směrovacím číslům by pole mělo sto tisíc míst a skoro všechna prázdná \dopl.}

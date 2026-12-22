@@ -1,0 +1,81 @@
+% Standardní postupy k tématu 02
+\section{Postupy}\label{sec:02-postupy}
+
+\postup{jak ze zadání udělat tabulky}{
+\begin{enumerate}
+  \item \pojem{Vypiš podstatná jména} ze zadání a ze všech obrazovek: nadpisy, hlavičky tabulek, popisky polí. To jsou kandidáti.
+  \item \pojem{Rozděl je na entity a atributy.} Má věc víc vlastností, nebo se na ni odkazuje z více míst? Je to entita, bude z ní tabulka. Je to jediná hodnota, která něco popisuje? Je to atribut, bude z něj sloupec.
+  \item \pojem{Škrtni, co se dá spočítat:} součet košíku, počet odpovědí, věk.
+  \item \pojem{Dej každé tabulce primární klíč.} Obvykle umělé číslo \kr{id_…}.
+  \item \pojem{Vypiš vztahy.} Poznáš je podle sloves: uživatel \textit{rezervuje} učebnu, zboží \textit{patří} do kategorie.
+  \item \pojem{Urči kardinalitu} každého vztahu a převeď ho na cizí klíč nebo spojovací tabulku (další dva postupy).
+  \item \pojem{Projdi 1NF, 2NF a 3NF.}
+  \item \pojem{Zvol datové typy} a označ, co je povinné a co se nesmí opakovat.
+  \item \pojem{Zkontroluj návrh obrazovkami.} U každého údaje na obrázku ukaž sloupec, ze kterého se vezme, nebo výpočet. Co ukázat nejde, v návrhu chybí.
+\end{enumerate}}
+
+\postup{jak určit kardinalitu vztahu}{
+\begin{enumerate}
+  \item Vezmi dvě entity, třeba A a B.
+  \item Zeptej se: \pojem{Kolik B může patřit k jednomu A?} Jedno, nebo víc?
+  \item Otoč to: \pojem{Kolik A může patřit k jednomu B?} Jedno, nebo víc?
+  \item Spoj odpovědi:
+  \begin{itemize}
+    \item jedno a jedno: 1:1,
+    \item jednou víc, jednou jedno: 1:N, strana N je ta, které může být víc,
+    \item dvakrát víc: M:N.
+  \end{itemize}
+  \item Zeptej se na \pojem{povinnost}: může záznam existovat i bez protějšku? Podle toho bude cizí klíč \kr{NULL}, nebo \kr{NOT NULL}.
+  \item Ověř výsledek na konkrétním příkladu a \pojem{mysli na delší dobu}. Knihu má teď jeden čtenář, ale za rok jich bylo deset. Pokud si chceš pamatovat historii, je to M:N.
+\end{enumerate}}
+
+\postup{jak vztah převést do tabulek}{
+\begin{itemize}
+  \item \pojem{1:N:} do tabulky na straně N přidej sloupec s cizím klíčem. Druhé tabulky se nedotýkej.
+  \item \pojem{M:N:} vytvoř třetí tabulku se dvěma cizími klíči. Přidej sloupce, které popisují dvojici (datum, počet kusů). Pak rozhodni o primárním klíči: smí se dvojice opakovat? Když ne, klíčem je dvojice. Když ano, dej tabulce vlastní \kr{id}.
+  \item \pojem{1:1:} nejdřív zvaž, jestli nestačí jedna tabulka. Když ne, dej druhé tabulce stejný primární klíč a udělej z něj zároveň cizí klíč.
+\end{itemize}
+Kontrola: spočítej tabulky. Má jich být tolik, kolik je entit, plus jedna za každý vztah M:N.}
+
+\postup{jak tabulku znormalizovat do 3NF}{
+\begin{enumerate}
+  \item \pojem{Najdi primární klíč.} Bez něj normální formy posoudit nejde.
+  \item \pojem{1NF:} hledej políčka s více hodnotami a očíslované sloupce (telefon1, telefon2). Každou hodnotu dej na vlastní řádek, zpravidla do nové tabulky.
+  \item \pojem{Vypiš závislosti.} U každého sloupce, který není v klíči, napiš, co stačí znát, abys jeho hodnotu určil.
+  \item \pojem{2NF:} jen když je klíč složený. Umělé \kr{id} přitom nepočítej, rozhodují sloupce, které by řádek určily bez něj. Sloupce, kterým stačí část klíče, přesuň do nové tabulky. Jejím klíčem bude právě ta část.
+  \item \pojem{3NF:} sloupce, kterým stačí jiný neklíčový sloupec, přesuň do nové tabulky. Ten určující sloupec bude v nové tabulce primárním klíčem a v původní zůstane jako cizí.
+  \item \pojem{Zkontroluj:} spojením nových tabulek přes klíče musíš dostat přesně původní řádky. Žádné nesmí chybět ani přibýt.
+\end{enumerate}}
+
+\postup{jak vybrat datový typ sloupce}{
+\begin{enumerate}
+  \item \pojem{Budeš s hodnotou počítat?} Když ne, je to text, i kdyby se skládala jen z číslic (telefon, PSČ, IČO).
+  \item Celé číslo: \kr{INT}. Peníze: \kr{DECIMAL(10,2)}. Měření, kde malá nepřesnost nevadí: \kr{DOUBLE}.
+  \item Datum: \kr{DATE}. Datum i čas: \kr{DATETIME}.
+  \item Krátký text: \kr{VARCHAR(n)} a \textit{n} odhadni podle nejdelší hodnoty s rezervou. Dlouhý text, třeba příspěvek: \kr{TEXT}.
+  \item Několik pevných možností, které se nebudou měnit: \kr{ENUM}. Mění-li se, udělej tabulku.
+  \item Rozhodni, jestli smí hodnota chybět (\kr{NOT NULL}) a opakovat se (\kr{UNIQUE}).
+  \item Cizí klíč musí mít \pojem{stejný typ} jako primární klíč, na který ukazuje.
+\end{enumerate}
+Kontrola: zkus do návrhu zapsat nejdelší a nejmenší hodnotu ze zadání.}
+
+\postup{jak návrh přepsat do příkazů CREATE TABLE}{
+\begin{enumerate}
+  \item \pojem{Seřaď tabulky.} První jsou ty bez cizích klíčů. Další až ve chvíli, kdy už existují všechny, na které odkazují. Spojovací tabulky vyjdou poslední.
+  \item V každé napiš sloupce, typy a \kr{NOT NULL}, pak primární klíč, \kr{UNIQUE} a nakonec cizí klíče.
+  \item Ke každé připiš \kr{ENGINE = InnoDB}, jinak by se cizí klíče nemusely hlídat.
+  \item Vlož do každé tabulky dva až tři řádky, zase od těch bez cizích klíčů.
+  \item \pojem{Zkontroluj zákazy.} Zkus vložit duplicitní login a cizí klíč, který neexistuje. Obojí musí skončit chybou.
+\end{enumerate}
+Při mazání tabulek jdi opačně: nejdřív ta, která se odkazuje.}
+
+\postup{jak se vyznat v cizí databázi}{
+Hodí se, když tabulky dostaneš hotové a máš nad nimi psát dotazy.
+\begin{enumerate}
+  \item U každé tabulky řekni jednou větou, \pojem{co znamená jeden její řádek}.
+  \item Najdi primární klíče. Bývají označené \kr{PRIMARY KEY}, v Accessu ikonou klíče.
+  \item Najdi cizí klíče. Když nejsou označené, hledej sloupce pojmenované podle jiné tabulky, například \kr{idUzivatel}.
+  \item Najdi spojovací tabulky: mají dva cizí klíče a skoro nic dalšího.
+  \item Nakresli si schéma s jedničkami a nekonečny. Podle čar pak budeš psát spojení tabulek.
+  \item \pojem{Ověř na datech:} vyber jeden řádek a dohledej k němu protějšky ve všech tabulkách.
+\end{enumerate}}

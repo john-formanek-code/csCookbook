@@ -1,0 +1,56 @@
+% Banka otázek: DML
+\section{DML: vkládání, úprava a mazání}\label{sec:03-dml}
+
+\otazka{Jak se vloží nový řádek a proč vypisovat názvy sloupců?}{
+Příkazem \pojem{\kr{INSERT INTO tabulka (sloupce) VALUES (hodnoty);}} \zdroj{P11}{28}. Hodnot musí být stejně jako sloupců a musí být ve stejném pořadí.
+
+Seznam sloupců jde vynechat, pak ale musíš dodat hodnoty pro všechny sloupce v pořadí, v jakém jsou v tabulce. Stačí, aby někdo sloupec přidal, a příkaz přestane fungovat. S vypsanými názvy je zřejmé, co kam patří, a vynechané sloupce dostanou výchozí hodnotu, \kr{NULL} nebo číslo z \kr{AUTO_INCREMENT} \dopl.}
+
+\otazka{Jak vložit víc řádků jedním příkazem?}{
+Za \kr{VALUES} dej \pojem{víc závorek oddělených čárkou} \zdroj{P11}{28}:
+\kod[lastline=4]{03/dml/6_ignore.sql}
+Je to rychlejší než tři samostatné příkazy. Platí ale pro ně společný osud: když je jeden řádek chybný, nevloží se žádný.}
+
+\otazka{Co udělá přepínač IGNORE u INSERT?}{
+\pojem{Chybný řádek přeskočí a ostatní vloží} \zdroj{P11}{28}. V předchozí ukázce má Adam Dvořák e-mail, který už v tabulce je, a sloupec \kr{email} je \kr{UNIQUE}. Vloží se jen zbylí dva:
+\kod{03/dml/6_ignore.out}
+Bez \kr{IGNORE} by příkaz skončil chybou 1062 a nevložil by nikoho.
+
+Pozor na druhou stránku věci: \kr{IGNORE} potlačí i jiné chyby. Nepovolenou hodnotu server upraví na nejbližší povolenou a vloží ji jen s varováním \zdrojo{W03p}{Ignoring Errors}.}
+
+\otazka{Jak naplnit tabulku výsledkem dotazu?}{
+Místo \kr{VALUES} napiš \pojem{rovnou \kr{SELECT}} se stejným počtem sloupců \zdroj{L15}{1}:
+\kod[firstline=2, lastline=3]{03/dml/7_insert_select.sql}
+\kod{03/dml/7_insert_select.out}
+Hodí se na zálohu nebo archiv před hromadnou změnou.}
+
+\otazka{Jak funguje UPDATE?}{
+Ve všech řádcích, které splní podmínku, \pojem{přepíše vyjmenované sloupce} \zdroj{P13}{29}:
+\kod[firstline=2, lastline=2]{03/dml/2_vraceni.sql}
+Uvádíš jen sloupce, které se mají změnit, víc jich oddělíš čárkou. Nová hodnota může vycházet ze staré: \kr{SET cena = cena * 1.1} zdraží o deset procent.
+
+Podmínka podle primárního klíče zaručí, že se změní právě jeden řádek.}
+
+\otazka{Co se stane, když u UPDATE nebo DELETE chybí WHERE?}{
+Příkaz proběhne na \pojem{všech řádcích tabulky}. Část \kr{WHERE} totiž není povinná, protože někdy chceš opravdu upravit všechno \zdroj{P13}{29}\zdroj{P12}{28}.
+
+Server žádnou chybu nenahlásí a změnu sám nevrátí. Zachrání tě jen transakce, kterou jsi předtím zahájil, nebo záloha.}
+
+\otazka{Jak v UPDATE použít údaj z jiné tabulky?}{
+\pojem{Vnořeným dotazem} v podmínce nebo v \kr{SET}. Tady znáš jen příjmení autora, ne jeho číslo:
+\kod{03/dml/4_update_poddotaz.sql}
+\kod{03/dml/4_update_poddotaz.out}
+Rovnítko vyžaduje, aby poddotaz vrátil nejvýš jednu hodnotu. Kdyby bylo Orwellů víc, skončí to chybou 1242 a místo \kr{=} je potřeba \kr{IN} \dopl.}
+
+\otazka{V jakém pořadí mazat řádky, které spolu souvisejí?}{
+\pojem{Nejdřív ty, které ukazují, potom ty, na které se ukazuje.} Čtenáře s výpůjčkami smazat nejde, cizí klíč to zakáže. Smažeš tedy jeho výpůjčky a pak jeho samotného. Při vkládání je to obráceně: nejdřív čtenář, pak výpůjčka.
+\kod{03/dml/3_smazani.sql}
+Příkazy k sobě patří, proto jsou v transakci. Kdyby druhý selhal, dají se výpůjčky vrátit. Zkus odhadnout, co skript vypíše: nejdřív 3, protože uvnitř transakce už čtenář chybí, a po \kr{ROLLBACK} zase 4 \dopl.}
+
+\otazka{Co je transakce a kdy ji použiješ?}{
+Skupina příkazů, která \pojem{proběhne celá, nebo vůbec}. Začíná \kr{START TRANSACTION}, změny potvrdí \kr{COMMIT} a zruší \kr{ROLLBACK} \zdroj{L15}{1}.
+
+Typický příklad je převod peněz: jeden \kr{UPDATE} odečte, druhý přičte. Kdyby spojení spadlo mezi nimi, peníze by zmizely. Běžně totiž server každý příkaz ukládá hned, samostatně \zdrojo{W03i}{autocommit}. Pozor, příkazy DDL jako \kr{ALTER} nebo \kr{DROP} transakci samy ukončí a potvrdí, takže se vrátit nedají \zdrojo{W03i}{DDL Statements}.
+
+Vyzkoušej si to: po \kr{START TRANSACTION} smaž čtenáře, příkazem \kr{SELECT} ověř, že chybí, a zadej \kr{ROLLBACK}. V phpMyAdminu musí být všechny příkazy v jednom spuštění. Každé další spuštění je nové spojení a nedokončenou transakci server mezitím zrušil, takže by \kr{ROLLBACK} neměl co vracet a \kr{COMMIT} by nic neuložil \dopl.}
+

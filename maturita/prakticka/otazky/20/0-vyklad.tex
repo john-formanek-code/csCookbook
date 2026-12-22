@@ -1,0 +1,72 @@
+% Výklad k tématu 20
+\section{Výklad}\label{sec:20-vyklad}
+
+\subsection*{Čím se okenní program liší od konzolového}
+
+Program v konzoli jede shora dolů. Sám se zeptá na vstup, spočítá výsledek a skončí. Okenní program funguje obráceně: ukáže okno a \pojem{čeká, co udělá uživatel}. Ten může kliknout na kterékoli tlačítko, v libovolném pořadí a kolikrát chce. Každé kliknutí je \pojem{událost} a program má pro ni připravenou metodu. Říká se tomu \pojem{programování řízené událostmi}.
+
+Z toho plyne, jak se taková úloha píše. Nevymýšlíš jeden dlouhý postup, ale okno, několik proměnných, které si program pamatuje, a krátké metody. Každá metoda odpovídá na jedinou otázku: co se má stát, když uživatel udělá tohle?
+
+\subsection*{Z čeho se okno skládá}
+
+\pojem{JavaFX} je knihovna pro okenní aplikace v Javě. Slova si půjčuje z divadla. \pojem{Stage}, česky jeviště, je samotné okno s rámem a křížkem. Do něj se vloží \pojem{Scene}, scéna, tedy obsah okna. A na scéně jsou jednotlivé prvky: popisky, tlačítka, posuvníky. Každý takový prvek je \pojem{Node}, uzel.
+
+Uzly netvoří hromadu, ale strom. Na vrcholu je kořen a tím bývá \pojem{kontejner}, například \kr{AnchorPane}. Kontejner je uzel, který v sobě drží další uzly a určuje, kde budou stát. Může v něm být tlačítko i další kontejner. Celému stromu se říká \pojem{graf scény}. O jeho vykreslení se stará JavaFX: když změníš text popisku, okno se překreslí samo.
+
+\subsection*{Tři soubory a každý má svou práci}
+
+Aplikace z hodin má pokaždé stejné tři soubory. \pojem{FXML} je textový soubor podobný HTML a popisuje, jak okno vypadá. Můžeš ho psát ručně, nebo si okno naklikat v programu Scene Builder. \pojem{Controller} je obyčejná třída v Javě a říká, co okno dělá. Třída \pojem{Main} jen všechno spustí: načte FXML, vloží ho do scény, scénu do okna a okno ukáže.
+
+Rozdělení má praktický důvod. Vzhled předěláš, aniž bys sáhl do výpočtů, a výpočet opravíš, aniž bys hledal mezi souřadnicemi tlačítek.
+
+\subsection*{Jak se FXML a controller najdou}
+
+Soubory o sobě vědí jen díky jménům. Kořen ve FXML má atribut \kr{fx:controller} s celým názvem třídy i s balíčkem. Prvek, se kterým chce program pracovat, dostane \kr{fx:id} a v controlleru má proměnnou stejného jména a typu. Tlačítko má navíc \kr{onAction} s názvem metody, která se má zavolat.
+
+Spojení obstará \pojem{FXMLLoader}. Vytvoří controller, do jeho proměnných vloží odkazy na hotové prvky a k tlačítkům připojí metody. Proměnné i metody bývají \kr{private}, a proto u nich musí být značka \kr{@FXML}, která mu přístup povolí.
+
+Vezmi si počítadlo se třemi tlačítky. Popisek s číslem se ve FXML jmenuje \kr{lbl_pocet} a stejně se jmenuje proměnná v controlleru. Když v jednom z nich uděláš překlep, překladač mlčí, protože FXML je pro něj cizí text a nečte ho. Chyba se ukáže až po spuštění: proměnná zůstane prázdná a první pokus změnit popisek skončí výjimkou. Proto se okenní program spouští po každé malé úpravě.
+
+Důležité je pořadí. Nejdřív proběhne konstruktor controlleru, jenže v tu chvíli jsou proměnné ještě prázdné. Teprve potom se naplní a zavolá se metoda \kr{initialize}. Cokoli chceš s prvky udělat hned na začátku, patří proto do \kr{initialize}, ne do konstruktoru.
+
+\subsection*{Co se stane po kliknutí}
+
+Kliknutí na tlačítko vytvoří objekt události, \pojem{ActionEvent}. JavaFX zavolá metodu z \kr{onAction} a událost jí předá. Událost ví, odkud přišla: \kr{getSource} vrátí prvek, který ji vyvolal. Díky tomu může mít víc tlačítek jednu společnou metodu a ta podle \kr{getId} pozná, které z nich to bylo.
+
+Uvnitř metody se opakuje pořád totéž: \pojem{přečti vstup, uprav stav, ukaž ho}. Stav jsou proměnné controlleru, například aktuální počet nebo skóre. Popisek v okně je jen jejich obraz. Číslo z proměnné nemusíš znovu vytahovat z textu. A když všechno kreslení dáš do jedné metody, třeba \kr{prekresli}, nezůstane po resetu na okně stará hodnota.
+
+U počítadla to vypadá takhle. V proměnné je trojka a ty klikneš na Přidat. Metoda zjistí, že událost přišla od tlačítka \kr{btn_pridej}, a zvýší proměnnou na čtyři. Potom zavolá \kr{prekresli} a ta do popisku napíše čtyřku a obarví ji. Barvu nemusí řešit žádné z tlačítek, protože závisí jen na čísle.
+
+\subsection*{Uživatel napíše cokoli}
+
+Textové pole vrací vždycky text, i když je v něm číslo. Převede ho \kr{Double.parseDouble}. Jenže uživatel nechá pole prázdné nebo napíše písmena a převod pak vyhodí výjimku \pojem{NumberFormatException}. Bez ošetření se v okně nestane nic a chyba se jen vypíše do konzole. Vypadá to, jako by tlačítko nefungovalo. Výjimku proto zachyť, vadné pole zvýrazni a napiš, co je špatně.
+
+\subsection*{Když se hodnota mění plynule}
+
+Na posuvník se nekliká, posuvník se táhne a okno má reagovat hned. K tomu slouží \pojem{property}, vlastnost. Je to hodnota, kterou jde sledovat. Připojíš k ní posluchače, anglicky \pojem{listener}, a ten se zavolá při každé změně. Dostane starou i novou hodnotu. V ukázkách z hodin takhle tři posuvníky míchají barvu.
+
+Když má jedna hodnota jen kopírovat druhou, stačí je svázat metodou \kr{bind}. Od té chvíle se cílová hodnota mění sama a posluchače psát nemusíš.
+
+\subsection*{Když se vybírá ze seznamu}
+
+Někdy je lepší nenechat uživatele psát vůbec. Rozbalovací seznam \pojem{ComboBox} nabídne jen platné možnosti, takže odpadne celé ověřování. Zbývá jediná past: dokud uživatel nic nevybral, vrací seznam \kr{null}. Nastav mu proto výchozí volbu.
+
+Seznam, který se za běhu mění, ukazuje \kr{ListView}. Data pro něj drží \pojem{ObservableList}. Od obyčejného seznamu se liší tím, že umí ohlásit změnu, a okno se po přidání nebo smazání položky obnoví samo.
+
+\subsection*{Čas a proč nesmíš program uspat}
+
+Hra s odpočtem potřebuje, aby se něco dělo i bez uživatele. Nabízí se cyklus, který mezi kroky program uspí, jenže okno by zamrzlo. Kliknutí, kreslení i tvoje metody totiž obsluhuje \pojem{jediné vlákno}, a to umí jen jednu věc najednou. Vlákno si představ jako jednoho pracovníka: dokud tvoje metoda neskončí, k ničemu dalšímu se nedostane.
+
+Správné řešení je \pojem{Timeline}, časová osa. Řekneš jí, co se má dít, jak často a kolikrát, a metoda hned skončí. JavaFX pak tvůj kód zavolá v pravý čas sama, mezi ostatními událostmi.
+
+\subsection*{Kam prvky umístit}
+
+V kontejneru \kr{AnchorPane}, který používají ukázky z hodin, má každý prvek pevnou pozici. Okno rychle naklikáš, ale když ho uživatel zvětší, prvky zůstanou, kde byly. Kontejnery \kr{HBox} a \kr{VBox} naopak řadí prvky vedle sebe a pod sebe, \kr{GridPane} do mřížky a \kr{BorderPane} k okrajům a doprostřed. Můžeš je vkládat do sebe, takže i složité okno je jen několik jednoduchých řad.
+
+\subsection*{Jak k úloze přistoupit u zkoušky}
+
+Nejdřív rozběhni prázdné okno. Na papír si nakresli prvky, každému dej jméno a vedle sepiš, co si program musí pamatovat. Prvky naklikej, propoj jediné tlačítko a ověř, že reaguje. Až pak přidávej další. Kdo napíše všechno najednou a spustí to až na konci, hledá chybu ve třech souborech zároveň.
+
+Výpočet drž zvlášť od okna. Metoda, která dostane tři čísla a vrátí nové skóre, se dá vyzkoušet hned v konzoli, bez jediného kliknutí. V okně pak zbyde jen přečíst vstup a ukázat výsledek.
+
+\poznamky{\textbf{Zdroje:} tři soubory a jejich propojení \zdrojo{P20}{01\_HelloWorld}\zdrojo{W20a}{Controllers, @FXML}; společná metoda tlačítek a stav \zdrojo{P20}{02\_Counter}; ověření vstupu \zdrojo{P20}{06\_Calculator}; posluchač posuvníku \zdrojo{P20}{03\_ColorMixer}; výběr ze seznamu \zdrojo{P20}{07\_KNP}; sledovaný seznam \zdrojo{W20h}{Creating a TableView}; časová osa \zdrojo{P20}{08, 11}; vlákno okna \zdrojo{W20b}{Threading}; události a sekvenční program \zdrojo{L30}{tvorba\_gui.md}; kontejnery \zdrojo{W20j}{Using Built-in Layout Panes}. Přirovnání a postup práce jsou doplněné \dopl.}

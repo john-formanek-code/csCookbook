@@ -1,0 +1,107 @@
+% Řešené příklady k tématu 10
+\section{Řešené příklady}\label{sec:10-priklady}
+
+Všechny ukázky opravdu běžely nad databází knihovna. Pro toto téma k ní přibyly tabulky \kr{uziv} (účty), \kr{studovna}, \kr{rezervace}, \kr{kosik}, \kr{objednavka}, \kr{polozka} a sloupec \kr{kniha.kusu}. Tabulka \kr{rezervace} je tady pro místa ve studovně, ne pro knihy jako v tématu 03. Máš-li ji v databázi odtamtud, nejdřív ji smaž. Každý skript začíná vložením souboru \kr{db_connect.php} z postupu, ve výpisech je tento řádek vynechaný.
+\kod[firstline=2, lastline=9]{10/rozsireni.sql}
+
+\priklad{výpis knih i s autorem}
+{Vypiš do tabulky název, autora a cenu všech knih, seřazené podle názvu. Kniha bez autora se nesmí ztratit.}
+{Autor je v jiné tabulce, potřebuješ spojení. Protože sborník autora nemá, použij \kr{LEFT JOIN}, jinak by z výpisu zmizel. Chybějící autor přijde jako \kr{NULL}, operátor \kr{??} místo něj dosadí náhradní text.
+\kod[firstline=4]{10/02_vypis.php}
+Výstup je hotové HTML, tady jeho začátek:
+\kod[lastline=5]{10/02_vypis.out}
+Čtyři místa, kde se nejčastěji chybuje: nadpis tabulky je před cyklem, \kr{</table>} až za ním, v podmínce cyklu je jedno rovnítko a každý text prošel přes \kr{htmlspecialchars}.}
+
+\priklad{vložení knihy s kontrolou a přesměrováním}
+{Napiš stránku s formulářem na název a cenu. Prázdný název ani nečíselnou cenu nepřijmi a uživateli nech ve formuláři, co už napsal.}
+{Zpracování je nahoře, formulář dole. Po úspěchu se dolů vůbec nedojde, protože skript skončí na \kr{exit}.
+\kod[firstline=4]{10/04_vlozit.php}
+Pro název Krakatit a cenu \texttt{abc} skript nic nevloží a vrátí formulář s hláškou i s původními hodnotami:
+\kod{10/04_vlozit.out}
+Desetinnou čárku kód mění na tečku, protože databáze čeká tečku. Zkouška přes webový server: platná data vrátila přesměrování a kniha přibyla jednou.}
+
+\priklad{úprava knihy s výběrem autora}
+{Po kliknutí na odkaz s id zobraz formulář předvyplněný názvem knihy. Autora ať uživatel vybírá ze seznamu jmen, současný autor má být předem vybraný.}
+{Skript má dvě části. První běží po odeslání, druhá při otevření odkazu.
+\kod[firstline=4, lastline=22]{10/05_upravit.php}
+Seznam autorů se vypíše cyklem. Do \kr{value} patří id, mezi značky jméno. Atribut \kr{selected} dostane jen ten, jehož id je v upravované knize.
+\kod[firstline=24]{10/05_upravit.php}
+Pro adresu s \kr{id=3} vznikne:
+\kod[firstline=5, lastline=11]{10/05_upravit.out}
+Když uživatel vybere položku neznámý, odešle se prázdný text. Výraz \kr{?: null} ho změní na \kr{NULL}, protože prázdný text není platné id autora. Kontrolu prázdného názvu doplň před \kr{UPDATE} stejně jako u vložení.}
+
+\priklad{smazání knihy, na kterou něco navazuje}
+{Smaž knihu podle id. Když je na ni zapsaná výpůjčka, vypiš srozumitelnou hlášku.}
+{Databáze smazání odmítne sama, protože tabulka \kr{vypujcka} má cizí klíč. Skript jen pozná číslo chyby. Jinou chybu nezatajuje a pošle ji dál.
+\kod[firstline=4]{10/06_smazat.php}
+Pro knihu 1 se vypíše:
+\kod{10/06_smazat.out}
+Kniha 5 výpůjčku nemá, ta se smaže a skript přesměruje. V aplikaci s účty sem na začátek patří ještě kontrola oprávnění.}
+
+\priklad{přihlášení bez hesla přes SQL injection}
+{Ukaž, co se stane, když se login z formuláře vlepí do dotazu a uživatel napíše \kr{admin' -- }. Potom to oprav.}
+{Apostrof ukončí text v dotazu a dvě pomlčky udělají ze zbytku komentář. Kontrola hesla tím zmizí.
+\kod[firstline=4]{10/07_injection.php}
+\kod{10/07_injection.out}
+Slepený dotaz našel správce, i když heslo nikdo neznal. Připravený dotaz hledal uživatele, který se doslova jmenuje \kr{admin' -- }, a nikoho nenašel. Kdyby se kontrolovalo jen to, jestli dotaz něco vrátil, útočník je přihlášený jako správce.}
+
+\priklad{ověření hesla a ochrana stránek}
+{Napiš funkci, která přihlásí uživatele, a funkce, které nepustí dál nepřihlášeného a uživatele bez správné role.}
+{Heslo se nedá hledat v dotazu, protože každý hash obsahuje jinou náhodnou sůl. Najdi tedy uživatele podle loginu a heslo ověř až v PHP.
+\kod[firstline=2, lastline=15]{10/funkce.php}
+Stránka funkci zavolá po odeslání formuláře. Při úspěchu přesměruje, jinak připraví hlášku.
+\kod[firstline=13, lastline=19]{10/prihlaseni.php}
+Hlídací funkce se volají na začátku chráněného skriptu, hned po \kr{session_start}.
+\kod[firstline=17, lastline=34]{10/funkce.php}
+Vyzkoušeno přes webový server: bez přihlášení přesměrování na přihlášení, se špatným heslem hláška, po přihlášení nové id session, čtenář na stránce pro správce dostal odpověď 403.}
+
+\priklad{mřížka míst ve studovně}
+{Vypiš pro každou studovnu všechna místa. U volného zobraz Rezervovat (nepřihlášenému Volno), u vlastního Zrušit, u cizího Obsazeno.}
+{Nejdřív jedním dotazem načti všechny rezervace do pole. Potom už se v cyklech databáze na nic neptáš. V proměnné \kr{$ja} je id ze session, nebo \kr{null}.
+\kod[firstline=7]{10/08_mrizka.php}
+Tichá studovna má 5 míst, místo 2 je moje a místo 4 cizí:
+\kod[lastline=8]{10/08_mrizka.out}
+V hotové aplikaci budou slova Rezervovat a Zrušit odkazy nebo tlačítka, která nesou číslo studovny a místa.}
+
+\priklad{rezervace, kterou nejde udělat dvakrát}
+{Napiš funkci, která zarezervuje místo, a funkci, která rezervaci zruší. Obsazené místo nesmí jít zabrat a cizí rezervaci nesmí jít zrušit.}
+{Tabulka \kr{rezervace} má omezení \kr{UNIQUE (id_studovna, misto)}. Druhý zápis stejného místa proto databáze odmítne chybou 1062, i kdyby oba uživatelé klikli ve stejnou chvíli. U rušení rozhoduje podmínka na id uživatele přímo v dotazu.
+\kod[firstline=4]{10/09_rezervace.php}
+\kod{10/09_rezervace.out}}
+
+\priklad{půjčení knihy jako transakce}
+{Půjčení má ubrat jeden kus a zapsat výpůjčku. Když není co půjčit nebo druhý krok selže, nesmí se změnit nic.}
+{Podmínka \kr{AND kusu > 0} je součástí příkazu \kr{UPDATE}. Když kus není, nezmění se žádný řádek a \kr{rowCount} vrátí nulu.
+\kod[firstline=4, lastline=23]{10/12_pujcit.php}
+Každá kniha má na začátku jeden kus. Čtenář 999 neexistuje:
+\kod{10/12_pujcit.out}
+Poslední řádek je důležitý. Kus se nejdřív ubral, zápis výpůjčky selhal na cizím klíči a \kr{rollBack} kus vrátil.}
+
+\priklad{košík a jeho součet}
+{Přidej knihu do košíku přihlášeného uživatele. Když tam už je, zvyš počet. Vypiš položky s cenou za všechny kusy a celkovou částku.}
+{Primární klíč košíku je dvojice uživatel a kniha. Vložení stejné dvojice by skončilo chybou, dovětek \kr{ON DUPLICATE KEY UPDATE} místo ní zvýší počet. Cenu za položku spočítá databáze, součet cyklus.
+\kod[firstline=4]{10/13_kosik.php}
+\kod{10/13_kosik.out}
+Kontrola: $5 \cdot 199 + 2 \cdot 249 = 995 + 498 = 1493$.}
+
+\priklad{z košíku objednávka}
+{Vytvoř z košíku objednávku s položkami a košík vyprázdni. Cena se má uložit taková, jaká platí teď. Prázdný košík objednat nejde.}
+{Hlavička objednávky vznikne první, protože položky potřebují její id. To vrátí \kr{lastInsertId}. Všechny tři kroky jsou v jedné transakci.
+\kod[firstline=4, lastline=26]{10/14_objednavka.php}
+\kod{10/14_objednavka.out}
+Druhý pokus už neměl co objednat. Hlavička se sice vložila, ale \kr{rollBack} ji zrušil, takže po něm nezůstala prázdná objednávka.}
+
+\priklad{hledání a řazení}
+{Vyhledej knihy, jejichž název obsahuje zadaný text, a nech uživatele vybrat řazení. Když se nic nenajde, napiš to.}
+{Procenta patří do hodnoty, ne do dotazu. Název sloupce pro řazení otazníkem předat nejde, proto se vybírá z pevného seznamu. Co v seznamu není, nahradí výchozí řazení.
+\kod[firstline=4]{10/10_hledani.php}
+Pro adresu s \kr{?hledej=a&razeni=nejnovejsi}:
+\kod{10/10_hledani.out}}
+
+\priklad{stránkování}
+{Vypisuj knihy po čtyřech na stránku a pod ně dej čísla stránek.}
+{Počet stránek je počet řádků dělený velikostí stránky, zaokrouhlený nahoru: $\lceil 6 : 4 \rceil = 2$. Na stránce $s$ se přeskočí $(s-1) \cdot 4$ řádků. Funkce \kr{min} a \kr{max} opraví nesmyslné číslo stránky z adresy.
+\kod[firstline=4]{10/11_stranky.php}
+Druhá stránka:
+\kod{10/11_stranky.out}
+Hodnoty pro \kr{LIMIT} musí být předané jako celá čísla přes \kr{bindValue}. Přes \kr{execute} by odešly jako text a dotaz by skončil chybou syntaxe.}

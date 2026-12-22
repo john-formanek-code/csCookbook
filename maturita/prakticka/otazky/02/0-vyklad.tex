@@ -1,0 +1,64 @@
+% Výklad k tématu 02
+\section{Výklad}\label{sec:02-vyklad}
+
+\subsection*{Proč nestačí jedna velká tabulka}
+
+Představ si, že knihovna vede výpůjčky v jednom listu Excelu. Na každém řádku je jméno čtenáře, jeho e-mail, název knihy, autor a datum. Vypadá to přehledně, dokud si Adam nepůjčí desátou knihu. Jeho e-mail je pak v listu desetkrát. Zbytečnému opakování stejného údaje se říká \pojem{redundance}.
+
+Místo na disku přitom skoro nestojí. Horší je, co následuje. Adam změní e-mail a ty ho opravíš jen na devíti řádcích. Od té chvíle jsou v datech dvě různé odpovědi na jednu otázku a nikdo neví, která platí. Smažeš jedinou výpůjčku Jany a zmizí i to, že Jana do knihovny chodí. A novou knihu, kterou si ještě nikdo nepůjčil, nemáš kam zapsat. Těmhle potížím při změně, mazání a vkládání se říká \pojem{anomálie}.
+
+Návrh databáze je postup, jak se jim vyhnout. Stojí na jedné myšlence: \pojem{každý údaj se ukládá jen jednou, a to tam, kam patří}.
+
+\subsection*{Slova, která budeš potřebovat}
+
+\pojem{Databáze} je uspořádaný soubor dat, která spolu souvisejí. Stará se o ni program, kterému se říká \pojem{systém řízení báze dat}, zkráceně SŘBD. Patří sem MySQL, MariaDB i Microsoft Access. Ty mu řekneš, jaká data chceš, a on je najde, uloží a pohlídá, aby splňovala pravidla.
+
+Před návrhem se díváš na skutečný svět a hledáš v něm \pojem{entity}, tedy druhy věcí, o kterých si chceš něco pamatovat: čtenář, kniha, autor. Z každé entity se stane \pojem{tabulka}. Vlastnosti entity, třeba název a cena knihy, jsou \pojem{atributy} a v tabulce tvoří sloupce. Access jim říká pole. Jeden řádek je \pojem{záznam} a popisuje jednu konkrétní knihu.
+
+\subsection*{Proč zrovna tabulky}
+
+Způsobu, jakým databáze ukládá data a vazby mezi nimi, se říká \pojem{databázový model}. K nejstarším patří \pojem{hierarchický}. Data tvoří strom a každý záznam má nejvýš jednoho nadřízeného, podobně jako složky na disku. Jenže výpůjčka patří zároveň ke čtenáři i ke knize a to strom bez opakování nezapíše. \pojem{Síťový} model, stejně starý, dovoluje nadřízených víc a záznamy propojuje ukazateli. Program ale musel po ukazatelích chodit krok za krokem, a tak závisel na tom, jak přesně jsou data pospojovaná.
+
+\pojem{Relační} model ukazatele zrušil. Všechno jsou tabulky a vazba vzniká jen tím, že se v obou vyskytuje stejná hodnota. V dotazu popíšeš, co chceš, a cestu k datům si najde SŘBD sám. Proto se relační databáze prosadily a proto se učíš SQL. \pojem{Objektový} model ukládá celé objekty i s jejich metodami a odkazy na další objekty. Používá se jen pro zvláštní účely.
+
+\subsection*{Klíče: jak poznat záznam a jak na něj ukázat}
+
+\pojem{Primární klíč} je sloupec nebo skupina sloupců, jejichž hodnota jednoznačně určí záznam. Nesmí se opakovat a nesmí chybět. Jméno na to nestačí, protože dva lidé se mohou jmenovat stejně. E-mail se zase může změnit. Obvykle se proto přidá umělé číslo, které přiděluje sama databáze.
+
+\pojem{Cizí klíč} je sloupec, ve kterém je uložená hodnota primárního klíče jiné tabulky. U knihy tedy není jméno autora, ale jeho číslo. Když je ve jméně překlep, opravíš jediný řádek v tabulce autorů a u všech knih je to hned správně.
+
+\subsection*{Vztahy a jejich kardinalita}
+
+\pojem{Kardinalita} říká, kolik záznamů z jedné tabulky může patřit k jednomu záznamu z druhé. Zjistíš ji dvěma otázkami. Kolik knih může mít jeden autor? Víc. Kolik autorů může mít jedna kniha? V naší knihovně nejvýš jednoho. Vyšel vztah \pojem{1:N} a cizí klíč patří na stranu N, tedy ke knize. Naopak to nejde, autor by potřeboval do jednoho políčka celý seznam čísel.
+
+U čtenářů a knih vyjde na obě otázky víc. Čtenář si půjčí hodně knih a stejná kniha projde rukama mnoha čtenářů. Vztah \pojem{M:N} se do dvou tabulek uložit nedá, protože by seznam musel být na obou stranách. Přidá se proto třetí, \pojem{spojovací tabulka}. Každý její řádek spojuje jednoho čtenáře s jednou knihou, je to tedy jedna výpůjčka. Hodí se i na údaje, které patří až k té dvojici, třeba na datum půjčení. Z jednoho vztahu M:N tak vzniknou dva vztahy 1:N.
+
+Vztah \pojem{1:1} je vzácný. Vyplatí se, když z velké tabulky odděluješ údaje, se kterými se pracuje jen občas.
+
+\subsection*{Integrita: pravidla, která hlídá databáze}
+
+\pojem{Integrita} znamená, že jsou data správná a neodporují si. Má tři podoby. \pojem{Entitní} zaručuje, že každý záznam má jedinečný a vyplněný primární klíč. \pojem{Doménová} hlídá, aby ve sloupci byly jen přípustné hodnoty: v datu datum, v ceně číslo, povinný údaj vyplněný. \pojem{Referenční} se stará o to, aby cizí klíč vždy ukazoval na záznam, který existuje. Výpůjčku pro čtenáře číslo 99 databáze odmítne, když žádný takový čtenář není.
+
+Tohle všechno bys mohl kontrolovat i v PHP. Do databáze se ale dá zapsat i jinudy, třeba přes phpMyAdmin, a stačí jediná zapomenutá podmínka. Pravidlo uložené v databázi platí pro každého.
+
+\subsection*{Normalizace: je všechno na svém místě?}
+
+\pojem{Normalizace} je postup, kterým tabulky rozdělíš tak, aby se údaje zbytečně neopakovaly. Má stupně, kterým se říká \pojem{normální formy}. Každá další předpokládá, že jsou splněné ty předchozí.
+
+\pojem{První normální forma} chce v každém políčku jedinou hodnotu. Dva telefony oddělené čárkou jsou chyba a dvojice sloupců telefon1 a telefon2 také. Telefony patří do vlastní tabulky.
+
+\pojem{Druhá} se týká jen tabulek, které mají primární klíč složený z více sloupců. Každý další sloupec musí záviset na celém klíči. Když klíč tvoří učitel a kurz, datum absolvování závisí na obou. Cena kurzu závisí jen na kurzu, a proto patří do tabulky kurzů.
+
+\pojem{Třetí} zakazuje, aby sloupec závisel na jiném sloupci, který klíčem není. Má-li učitel uvedenou zkratku aprobace i její celý název, název závisí na zkratce, a ne na učiteli. Patří tedy do tabulky aprobací.
+
+Zapamatuješ si to jednou větou: \pojem{každý sloupec má vypovídat o klíči, o celém klíči a o ničem jiném než o klíči.} Pro běžné úlohy třetí forma stačí.
+
+\subsection*{Jak to použiješ u zkoušky}
+
+Úlohu „navrhni databázi“ v seznamu variant nenajdeš, ale bez návrhu žádnou větší nezačneš. Z dřívějších zadání webových aplikací se dochovaly hlavně obrázky hotových stránek. Jaké tabulky pod nimi jsou, musíš umět vyčíst z toho, co je na nich vidět.
+
+Postup je pokaždé stejný. Z podstatných jmen uděláš tabulky a ze sloves vztahy. Ke každému vztahu určíš kardinalitu a podle ní umístíš cizí klíč, nebo přidáš spojovací tabulku. Potom projdeš tři normální formy, zvolíš datové typy a napíšeš příkazy \kr{CREATE TABLE}. Nejdřív vzniknou tabulky, na které se odkazuje, až po nich ty, které se odkazují samy.
+
+Čas s tužkou v ruce se vyplatí. Přidat zapomenutou tabulku do hotové aplikace totiž znamená předělat dotazy, formuláře i výpisy.
+
+\poznamky{\textbf{Zdroje:} základní pojmy \zdroj{P30}{1}\zdroj{SA10}{1}\zdroj{SA10}{3}; databázové modely \zdroj{W02a}{2--17}\zdroj{W02b}{1}\zdroj{SA10}{1}; klíče a vztahy \zdroj{P29}{1}\zdroj{SA10}{4}; integrita \zdroj{W02b}{6}\zdroj{P35}{6--7}; redundance a anomálie \zdroj{W02d}{7--10}; normální formy \zdroj{W02c}{8--19}\zdroj{W02d}{12--20}\zdrojo{S25}{APV, 4. Teorie DB}; zadání s obrázky stránek \zdrojo{H1}{složky 25b}. Příklad se seznamem v Excelu a věta o klíči jsou doplněné \dopl.}

@@ -1,0 +1,58 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:14-chyby}
+
+\otazka{Binární vyhledávání tvrdí, že prvek v poli není, a ty ho tam vidíš. Kde hledat chybu?}{
+\begin{itemize}
+  \item \pojem{Pole není seřazené.} Nejčastější příčina. Program nic neohlásí, jen odpoví špatně.
+  \item \pojem{Prohozené poloviny.} Ve vlastním cvičení stálo \kr{if (data[middle] < hledane) right = middle - 1} \zdrojo{VP1}{09\_vyhledavani/BinarniVyhledavani.java}. Je-li prostřední prvek menší, musí se posunout \kr{left}. Program v poli 1 až 9 našel jen pětku, která je přesně uprostřed, a protože se testovalo právě na ní, vypadal správně.
+  \item \pojem{Podmínka} \kr{left < right} místo \kr{left <= right}. V témže poli by nenašel čísla 1, 4, 6 a 9.
+\end{itemize}
+Testuj proto první, poslední a chybějící prvek, ne jen ten uprostřed.}
+
+\otazka{Program spadl na \kr{ArrayIndexOutOfBoundsException} uvnitř řazení. Co zkontrolovat?}{
+Číslo v hlášce je \pojem{index, na který program sáhl}. Podle něj příčinu poznáš:
+\begin{itemize}
+  \item \pojem{Index rovný délce pole:} v Bubble sortu chybí \kr{- 1} v mezi vnitřního cyklu, takže \kr{data[j + 1]} ukazuje za konec.
+  \item \pojem{Index \(-1\):} v Insert sortu je podmínka napsaná obráceně, \kr{data[j] > key} před \kr{j >= 0}.
+  \item \pojem{Quick sort hned na začátku:} volání \kr{quickSort(data, 0, data.length)} místo \kr{data.length - 1}, nebo výběr pivota z prázdného pole dřív, než se otestují meze \dopl.
+\end{itemize}}
+
+\otazka{Quick sort skončil chybou \kr{StackOverflowError}. Proč?}{
+Rekurze je \pojem{příliš hluboká, nebo nekonečná}. Možné příčiny:
+\begin{itemize}
+  \item chybí ukončovací podmínka pro úsek s nejvýš jedním prvkem,
+  \item po výměně se neposunuly \kr{i} a \kr{j},
+  \item pivot je první prvek a pole je velké a seřazené, takže pater je tolik co prvků.
+\end{itemize}
+První dvě příčiny jsou chyby v kódu, třetí je nevhodná volba pivota. Pomůže brát prostřední prvek \dopl.}
+
+\otazka{Metoda hledá správně, ale program vypisuje pořád stejný výsledek. Co je špatně?}{
+Výsledek volání se \pojem{nikam neuložil}. Skutečný příklad z cvičení: \kr{seZarazkou(data, 4);} a hned potom výpis proměnné \kr{vysledek}. V té je ale pořád odpověď na předchozí hledání \zdrojo{VP1}{09\_vyhledavani, lineární}.
+
+Metoda s návratovou hodnotou nic nezmění sama. Správně je \kr{vysledek = seZarazkou(data, 4);}. Překladač tuhle chybu neohlásí.}
+
+\otazka{Seřadil jsi čísla ze souboru a vyšlo 100, 15, 23, 40, 7. Co se stalo?}{
+Čísla zůstala \pojem{texty}. Metoda \kr{split} vrací pole řetězců a ty se porovnávají znak po znaku, takže 100 je před 15 a 7 je poslední.
+
+Nejdřív převeď každý prvek na číslo metodou \kr{Integer.parseInt} a teprve potom řaď. Pokud řadíš objekty, musí mít číselný atribut typ \kr{int} nebo \kr{double}, ne \kr{String} \dopl.}
+
+\otazka{Jména a body máš ve dvou polích. Po seřazení bodů k sobě nepatří. Jak to opravit?}{
+Seřadilo se \pojem{jen jedno pole}, druhé zůstalo v původním pořadí a dvojice se rozpadly.
+
+Nouzově jde v řadicím algoritmu prohazovat oba prvky zároveň, tedy při každé výměně v jednom poli udělat stejnou i ve druhém. Správné řešení je třída s oběma atributy a řazení \pojem{objektů}. Pak se k sobě patřící údaje stěhují spolu \dopl.}
+
+\otazka{Potřebuješ původní i seřazené pole, ale obě jsou seřazená. Proč?}{
+Řadicí metoda pracuje \pojem{přímo v předaném poli}. Metody z hodin sice pole i vracejí, například \kr{int[] serazeno = bubbleSort(data)} \zdrojo{P4}{Sorts.java}, ale je to tentýž objekt. Proměnné \kr{serazeno} i \kr{data} ukazují na jedno pole.
+
+Kopii si musíš udělat před řazením: \kr{int[] kopie = data.clone()} \dopl.}
+
+\otazka{Bubble sort s kontrolou neskončí nikdy dřív, nebo naopak běží donekonečna. Kde je chyba?}{
+\begin{itemize}
+  \item \pojem{Neskončí dřív:} \kr{swapped = false} je jen jednou před vnějším cyklem. Po první výměně už zůstane \kr{true} navždy. Patří na začátek každého průchodu.
+  \item \pojem{Běží donekonečna:} v podmínce je \kr{>=} a vnější cyklus je \kr{while (swapped)}. Dva stejné sousední prvky se prohazují pořád dokola. Navíc by tím řazení přestalo být stabilní \dopl.
+\end{itemize}}
+
+\otazka{Proč nestačí u načítání polí obalit všechno do \kr{try} a \kr{catch}?}{
+Protože řada chyb \pojem{výjimku vůbec nevyhodí}. Když je na řádku o číslo méně, než slibuje první řádek, \kr{Scanner} si klidně vezme první číslo z dalšího řádku. Od té chvíle je všechno posunuté a program počítá s nesmysly.
+
+Čti proto po řádcích, rozděl je a \pojem{porovnej počet hodnot se zadaným počtem}. Podrobně to řeší téma 11 \dopl.}

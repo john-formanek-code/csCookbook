@@ -1,0 +1,193 @@
+% Řešené příklady k tématu 03
+\section{Řešené příklady}\label{sec:03-priklady}
+
+\priklad{jak server vyhodnotí dotaz}{Vypiš příjmení čtenářů, kteří si od 1. října 2026 půjčili aspoň dvě knihy, a jejich počet. Seřaď podle příjmení sestupně. Ukaž, co vznikne po každém kroku.}{
+\kod{03/kroky.sql}
+\pojem{1. FROM a JOIN.} Ke každému čtenáři se připojí jeho výpůjčky. Vznikne 6 řádků. Nováková nemá žádnou, takže ve výsledku chybí.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{prijmeni} & \textbf{id\_vypujcka} & \textbf{pujceno} & \textbf{projde WHERE?} \\
+\midrule
+Dvořák & 1 & 2026-09-10 & ne \\
+Dvořák & 2 & 2026-10-01 & ano \\
+Dvořák & 6 & 2026-11-20 & ano \\
+Malá & 3 & 2026-10-05 & ano \\
+Novák & 4 & 2026-10-12 & ano \\
+Novák & 5 & 2026-11-02 & ano \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{2. WHERE} vyřadí výpůjčku 1. Zbude 5 řádků.
+
+\pojem{3. GROUP BY} je roztřídí podle čtenáře na tři skupiny: Dvořák (2, 6), Malá (3), Novák (4, 5).
+
+\pojem{4. HAVING} spočítá velikost skupin 2, 1, 2 a skupinu Malá zahodí.
+
+\pojem{5. SELECT} z každé skupiny vypíše příjmení a počet. Teprve teď vzniká jméno \kr{pocet}.
+
+\pojem{6. ORDER BY} seřadí dva zbylé řádky sestupně:
+\kod{03/kroky.out}
+Kontrola: součet počtů je 4. S vyřazenou výpůjčkou Malé je to 5, tedy přesně tolik, kolik řádků pustilo \kr{WHERE} \dopl.}
+
+\priklad{Telefonní seznam, dotazy 1 a 2}{Databáze má tabulky \kr{telefony_domacnosti} (jméno, město, telefon) a \kr{telefony_firmy} (název, IČO, město, telefon). „Vypiš jména, města a telefonní čísla všech domácností, které jsou z Prahy.“ a „Pro každé město spočítej počet domácností, které jsou v něm evidováni.“ \zdrojo{H2}{zadani.jpg}}{
+V dochovaném exportu databáze jsou tyto domácnosti a firmy \zdrojo{H2}{db\_z\_reseni\_telefony.sql}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{\hskip 3em}llll@{}}
+\toprule
+\textbf{domácnost} & \textbf{město} & \textbf{telefon} & \textbf{firma} & \textbf{IČO} & \textbf{město} & \textbf{telefon} \\
+\midrule
+Jmeno 1 & Praha & 456987 & Firma 2 & 456 & Jihlava & 666668 \\
+Jmeno 2 & Brno & 222222222 & Firma 3 & 789 & Brno & 777777777 \\
+Jmeno 3 & Praha & 333333333 & Firma 4 & 147 & Liberec & 888888888 \\
+Pokus1 & Ritka & 987456 & & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Dotaz 1:} tři sloupce, jedna tabulka, jedna podmínka na řádky. Aliasy za \kr{AS} zadání nežádá, jen zkrátí hlavičku.
+\kod{03/telefony/1_praha.sql}
+\kod{03/telefony/1_praha.out}
+\pojem{Dotaz 2:} slova \textit{pro každé město} znamenají \kr{GROUP BY}, \textit{spočítej počet} znamená \kr{COUNT(*)}.
+\kod{03/telefony/2_pocty.sql}
+\kod{03/telefony/2_pocty.out}
+Kontrola: 1 + 2 + 1 = 4 domácnosti, stejně jako v tabulce.}
+
+\priklad{Telefonní seznam, dotaz 3}{„Vypiš název, ičo a telefonní číslo všech firem, které jsou z měst, ve kterých nemáme evidovánu žádnou domácnost.“ \zdrojo{H2}{zadani.jpg}}{
+Je to hledání záznamů bez protějšku. Tabulka A jsou firmy, tabulka B domácnosti, porovnává se město.
+\begin{enumerate}
+  \item Poddotaz vrátí města domácností: Praha, Brno, Praha, Ritka. Opakování nevadí.
+  \item Hlavní dotaz projde firmy: Jihlava v seznamu není (ano), Brno je (ne), Liberec není (ano).
+\end{enumerate}
+\kod{03/telefony/3_firmy.sql}
+\kod{03/telefony/3_firmy.out}
+Sloupec s městem je v obou tabulkách \kr{NOT NULL}, takže \kr{NOT IN} je tu bezpečné.
+
+\pojem{Popis do dokumentace} může znít: \textit{Vnořený dotaz vrátí seznam měst, ve kterých je aspoň jedna domácnost. Hlavní dotaz vypíše firmy, jejichž město v tomto seznamu není.}}
+
+\priklad{Telefonní seznam, dotaz 4}{„Vypiš názvy všech měst bez opakování, ve kterých evidujeme nějaké domácnosti, nebo firmy.“ \zdrojo{H2}{zadani.jpg}}{
+Města jsou ve dvou různých tabulkách a chceš je pod sebou v jednom sloupci. To není \kr{JOIN}, ten přidává sloupce vedle sebe. Výsledky dvou dotazů skládá pod sebe \pojem{UNION} a opakování přitom samo odstraní.
+\kod{03/telefony/4_mesta.sql}
+\kod{03/telefony/4_mesta.out}
+Kontrola: domácnosti mají 3 různá města, firmy také 3, Brno je společné. 3 + 3 - 1 = 5.
+
+V dochovaném žákovském řešení je kolem \kr{UNION} ještě \kr{SELECT DISTINCT} \zdrojo{H2}{Q\_4.sql}. Výsledek je správný, ale \kr{DISTINCT} je tam zbytečné. Chybou by naopak bylo \kr{UNION ALL}, které opakování nechává.}
+
+\priklad{Telefonní seznam, dotaz 5}{„Sestavte aktualizační dotaz, který změní název města na: Jihlava u všech domácností, nebo firem, které jsou z města: Praha.“ \zdrojo{H2}{zadani.jpg}}{
+Aktualizační dotaz je \kr{UPDATE}. Mění se dvě nezávislé tabulky, proto stačí dva příkazy. Do \kr{SET} patří nová hodnota, do \kr{WHERE} stará.
+\kod[lastline=5]{03/telefony/5_zmena.sql}
+Před spuštěním zjisti dotazem \kr{SELECT}, kolik řádků se má změnit. V těchto datech jsou to dvě domácnosti a žádná firma. Domácnosti potom vypadají takto:
+\kod{03/telefony/5_zmena.out}
+Po tomto dotazu už dotaz 1 nevrátí nic. Měnící úlohu proto dělej jako poslední, nebo si databázi před dalším zkoušením naimportuj znovu.}
+
+\priklad{kdo má právě co půjčeno}{Vypiš příjmení čtenáře, název knihy, příjmení autora a datum půjčení u všech nevrácených výpůjček, od nejstarší.}{
+\begin{enumerate}
+  \item Sloupce leží ve čtyřech tabulkách. Středem je \kr{vypujcka}, od ní vedou cizí klíče k čtenáři a ke knize, od knihy k autorovi. Budou tři podmínky \kr{ON}.
+  \item Čtenáře i knihu má výpůjčka vždycky, stačí \kr{JOIN}. Autor u knihy chybět může, proto \kr{LEFT JOIN}. Jinak by se půjčený sborník ve výpisu ztratil.
+  \item Nevrácená znamená, že \kr{vraceno} chybí: \kr{IS NULL}.
+\end{enumerate}
+\kod{03/nevracene.sql}
+\kod{03/nevracene.out}
+Kontrola: v tabulce \kr{vypujcka} mají prázdné \kr{vraceno} řádky 2, 4 a 6. Výpis má také tři řádky \dopl.}
+
+\priklad{kolikrát se která kniha půjčila, včetně nuly}{Ke každé knize vypiš počet výpůjček. Knihy, které si nikdo nepůjčil, mají mít nulu.}{
+\begin{enumerate}
+  \item \textit{Ke každé knize} znamená začít tabulkou \kr{kniha} a připojit výpůjčky přes \kr{LEFT JOIN}, aby nezmizely nepůjčené.
+  \item Skupinu tvoří kniha: \kr{GROUP BY} podle klíče i názvu.
+  \item Nepůjčená kniha má po spojení jeden řádek, ve kterém jsou údaje o výpůjčce \kr{NULL}. \kr{COUNT(*)} by napočítalo tento řádek a vyšla by jednička. \kr{COUNT(v.id_vypujcka)} hodnoty \kr{NULL} nepočítá, a dá proto nulu.
+\end{enumerate}
+\kod{03/pocet_vypujcek.sql}
+\kod{03/pocet_vypujcek.out}
+Kontrola: 2 + 2 + 1 + 1 + 0 + 0 = 6 výpůjček \dopl.}
+
+\priklad{knihy, které si nikdo nepůjčil, třemi způsoby}{Vypiš názvy knih bez jediné výpůjčky.}{
+\pojem{Poddotaz s NOT IN.} Číslo knihy není v seznamu půjčených:
+\kod{03/nepujcene_notin.sql}
+\pojem{LEFT JOIN a IS NULL.} Připoj výpůjčky a nech jen řádky, kde se nic nepřipojilo:
+\kod{03/nepujcene_left.sql}
+\pojem{NOT EXISTS.} Pro každou knihu se zeptej, jestli její výpůjčka existuje:
+\kod{03/nepujcene_exists.sql}
+Všechny tři vrátí totéž:
+\kod{03/nepujcene_notin.out}
+U zkoušky stačí jeden způsob. Druhým si výsledek ověř \dopl.}
+
+\priklad{porovnání s průměrem a nejdražší kniha každého autora}{a) Které knihy jsou dražší než průměr? b) Jaká je nejdražší kniha každého autora?}{
+\pojem{a)} Ve \kr{WHERE} nejde napsat \kr{cena > AVG(cena)}, protože průměr se počítá až ze skupin. Spočítá ho vnořený dotaz. Vyjde 1184 / 6 = 197,33 a hlavní dotaz s ním porovná každou knihu.
+\kod{03/nad_prumerem.sql}
+\kod{03/nad_prumerem.out}
+\pojem{b)} Tady potřebuješ jiné maximum pro každého autora. Vnořený dotaz se proto odkazuje na autora z hlavního dotazu (\kr{a.id_autor}) a myšlenkově se vyhodnotí pro každý řádek znovu.
+\kod{03/nejdrazsi_autora.sql}
+\kod{03/nejdrazsi_autora.out}
+Kontrola: Čapek má knihy za 149 a 249, Orwell za 299 a 189. Hašek ve výpisu není, protože žádnou knihu nemá \dopl.}
+
+\priklad{výpůjčky po termínu}{Kniha se půjčuje na 30 dní. Kdo ji ke dni 1. prosince 2026 měl už vrátit a nevrátil?}{
+Termín vrácení v tabulce není, spočítá se: datum půjčení plus 30 dní. K tomu slouží \kr{DATE_ADD}.
+\kod{03/po_terminu.sql}
+\kod{03/po_terminu.out}
+Třetí nevrácená výpůjčka je z 20. listopadu, termín má až 20. prosince, a proto ve výpisu není.
+
+Ve skutečné aplikaci napíšeš místo pevného data \kr{CURDATE()}, tedy dnešek. Podmínku se vzorcem musíš ve \kr{WHERE} zopakovat, alias \kr{vratit_do} tam ještě neexistuje \dopl.}
+
+\priklad{nová tabulka s cizími klíči}{Přidej do knihovny rezervace: který čtenář si kdy rezervoval kterou knihu a jestli je to vyřízené. Nová rezervace čeká. Když se čtenář zruší, jeho rezervace zmizí s ním.}{
+\begin{enumerate}
+  \item Vlastní klíč \kr{id_rezervace} s automatickým číslováním.
+  \item Cizí klíče \kr{id_kniha} a \kr{id_ctenar} typu \kr{INT}, stejně jako klíče, na které ukazují.
+  \item Stav má jen dvě hodnoty, proto výčet \kr{ENUM} s výchozí hodnotou.
+  \item Smazání čtenáře má smazat i rezervace: \kr{ON DELETE CASCADE}. U knihy nic nepíšeš, takže server smazání rezervované knihy odmítne.
+\end{enumerate}
+\kod[lastline=9]{03/ddl/1_rezervace.sql}
+\pojem{Kontrola.} Vlož dvě rezervace. Stav ani číslo neuvádíš, doplní se samy:
+\kod[firstline=11, lastline=13]{03/ddl/1_rezervace.sql}
+\kod[lastline=6]{03/ddl/1_rezervace.out}
+Potom smaž čtenářku 4. Její rezervace zmizí také:
+\kod[firstline=15]{03/ddl/1_rezervace.sql}
+\kod[firstline=7]{03/ddl/1_rezervace.out}
+Rezervaci neexistující knihy server odmítne chybou 1452 \dopl.}
+
+\priklad{nová kniha od nového autora}{Přidej autora Karla Poláčka a jeho knihu Bylo nás pět (1946, 229 Kč).}{
+Kniha potřebuje číslo autora, a to vznikne až jeho vložením. Pořadí je tedy dané: \pojem{nejdřív autor, potom kniha}. Číslo, které server právě přidělil, vrátí funkce \kr{LAST_INSERT_ID()}.
+\kod{03/dml/1_vlozeni.sql}
+\kod{03/dml/1_vlozeni.out}
+Sloupec \kr{id_kniha} v příkazu chybí schválně, doplní ho \kr{AUTO_INCREMENT}. Rok a cena jsou čísla, píšou se bez apostrofů a cena s desetinnou tečkou \dopl.}
+
+\priklad{osoby a jejich auta přes vazební tabulku}{Cvičná databáze má tabulky \kr{osoba}, \kr{auto} a \kr{je_ridicem}. „Zobrazte jméno a přijmení všech osob, které řídí auto značky Skoda“ \zdrojo{H6}{07 Spojování tabulek}}{
+Jedna osoba může řídit víc aut a jedno auto víc osob. Vazbu proto drží tabulka \kr{je_ridicem}, ve které je na každém řádku číslo osoby a číslo auta. Cesta vede přes ni, i když z ní nic nevypisuješ.
+\kod{03/cvicna/1_ridici.sql}
+Na malých zkušebních datech, kde má Jan Cermak dvě škodovky, vyjde:
+\kod{03/cvicna/1_ridici.out}
+Bez sloupce se SPZ by v seznamu osob byl Jan dvakrát. Otázka ale zní na osoby, takže přidej \kr{DISTINCT}. Klíč \kr{osoba_id} ve výpisu brání tomu, aby se sloučili dva různí lidé stejného jména.
+\kod[lastline=1]{03/cvicna/2_ridici_distinct.sql}
+\kod{03/cvicna/2_ridici_distinct.out}
+Žákovská odpověď v sadě \kr{DISTINCT} nemá \zdrojo{H6}{07 Spojování tabulek}.}
+
+\priklad{najdi chybu v cizí odpovědi}{Sada cvičných úloh má u každého zadání žákovskou odpověď \zdrojo{H6}{01 až 10}. Které z nich neodpovídají na otázku?}{
+Všechny tyto dotazy proběhnou bez chybové hlášky. O to víc se na nich ztrácí:
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.33\textwidth}p{0.27\textwidth}@{}}
+\toprule
+\textbf{Co chce zadání} & \textbf{Co dělá odpověď} & \textbf{Oprava} \\
+\midrule
+filmy na DVD z roku 2012 & chybí podmínka na médium, vypíše i CD & \kr{film_medium = 'DVD' AND} \\
+ženy s e-mailem na gmail.com & chybí podmínka na pohlaví & \kr{osoba_pohlavi = 'Zena' AND} \\
+rok výroby 2010 a nižší & \kr{< 2010} vynechá rok 2010 & \kr{<= 2010} \\
+narozené od 1. 1. 2000 & dolní mez opsaná jako \kr{2000-02-02} & \kr{'2000-01-01'} \\
+seřadit podle příjmení & \kr{GROUP BY} místo řazení sloučí lidi stejného příjmení & \kr{ORDER BY osoba_prijmeni} \\
+autům z roku 2007 nastavit rok 2009 & hodnoty v \kr{SET} a \kr{WHERE} jsou prohozené, změní auta z roku 2009 & \kr{SET ... = 2009 WHERE ... = 2007} \\
+smazat auto 0B1 32-25 & v podmínce je 0B1 32-35 & opsat SPZ ze zadání \\
+SPZ, značka a rok výroby & značka ve výpisu chybí & přidat \kr{auto_znacka} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Co udělá \kr{GROUP BY} místo řazení, je vidět na datech, kde mají dva lidé příjmení Cermak. Eva se z výpisu ztratila:
+\kod[lastline=3]{03/cvicna/3_razeni_chyba.sql}
+\kod[lastline=6]{03/cvicna/3_razeni_chyba.out}
+Se správným řazením jsou ve výpisu oba:
+\kod[firstline=5]{03/cvicna/3_razeni_chyba.sql}
+\kod[firstline=7]{03/cvicna/3_razeni_chyba.out}
+\pojem{Poučení:} po napsání dotazu projdi zadání slovo po slovu a ke každému požadavku najdi část dotazu, která ho plní.}
+
+\priklad{od založení tabulky po její zrušení}{Založ tabulku kroužků s číslem, názvem a počtem studentů. Vlož tři řádky, keramice změň počet na 14, tabulku vyprázdni a nakonec zruš. Úloha odpovídá vlastnímu školnímu testu z SQL \zdrojo{VP3}{test\_krouzky\_knihovna.sql}.}{
+\kod{03/ddl/5_krouzky.sql}
+\kod{03/ddl/5_krouzky.out}
+Řádky byly vložené v pořadí 5, 1, 2, vypsaly se ale podle klíče. Na pořadí bez \kr{ORDER BY} se přesto nespoléhej.
+
+Rozdíl posledních dvou příkazů: \pojem{TRUNCATE} smaže řádky a tabulka zůstane prázdná, \pojem{DROP} odstraní i samotnou tabulku.}

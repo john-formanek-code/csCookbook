@@ -1,0 +1,57 @@
+% Připravené dotazy, SQL injection, čtení a výpis výsledků
+\section{Dotazy a výpis dat}\label{sec:10-dotazy}
+
+\otazka{Co je připravený dotaz?}{
+\pojem{Šablona příkazu SQL, do které se hodnoty dosadí až při spuštění.} Místo hodnot jsou otazníky.
+\kod[firstline=6, lastline=8, gobble=8]{10/09_rezervace.php}
+Příkazem \kr{prepare} se dotaz připraví, příkazem \kr{execute} se spustí s polem hodnot. Kolik otazníků, tolik hodnot, a ve stejném pořadí. Kolem otazníku \pojem{se nepíšou apostrofy}, ani když je hodnota text. \zdroj{P11}{31--32}\zdroj{W10a}{}}
+
+\otazka{Co je SQL injection?}{
+\pojem{Útok, při kterém uživatel vloží do vstupu kus příkazu SQL a databáze ho provede.} Je možný tam, kde se hodnota přilepí do textu dotazu. Pro login \texttt{admin' -- } vznikne dotaz, ve kterém je kontrola hesla jen komentář. Podobně text \kr{' OR '1'='1} udělá z podmínky vždy pravdivou, takže \kr{DELETE} smaže všechno. Vyzkoušená ukázka je mezi příklady \viz{sec:10-priklady}. \zdroj{W10b}{}}
+
+\otazka{Proč připravený dotaz před SQL injection chrání?}{
+Protože \pojem{hodnota se nikdy nečte jako součást příkazu}. Databáze ví, že na místě otazníku je jedna hodnota, ať obsahuje cokoli. Ochrana ale platí jen pro části předané otazníkem. Když v tomtéž dotazu něco přilepíš tečkou, je tam díra dál. \zdroj{W10a}{}}
+
+\otazka{Stačí místo toho kontrola v JavaScriptu nebo atribut required?}{
+\pojem{Nestačí.} Kontrola v prohlížeči pomáhá poctivému uživateli, útočník ji obejde, protože požadavek může poslat bez tvého formuláře. Stejně tak může změnit skryté pole nebo adresu. Proto se všechno ověřuje znovu v PHP a do databáze jde jen přes připravený dotaz. \dopl}
+
+\otazka{Které části dotazu nejde nahradit otazníkem?}{
+\pojem{Názvy tabulek a sloupců, směr řazení a klíčová slova.} Otazník zastupuje jen hodnotu. Zápis \kr{ORDER BY ?} proto podle sloupce neřadí. Když si má uživatel sloupec vybrat, porovnej jeho volbu se seznamem povolených a do dotazu vlož text ze svého seznamu. \zdroj{W10b}{}}
+
+\otazka{Jak se zapíšou pojmenované parametry?}{
+\pojem{Místo otazníku dvojtečka a jméno}, hodnoty pak v poli s klíči. Do dotazu napíšeš \kr{WHERE id_kniha = :id} a předáš \kr{["id" => $id]}. Hodí se u dotazů s mnoha hodnotami, protože nezáleží na pořadí. V jednom dotazu nemíchej otazníky se jmény. \zdroj{W10a}{}}
+
+\otazka{Kdy použít query, exec a kdy prepare?}{
+\pojem{Jakmile je v dotazu hodnota z proměnné, použij prepare.} Metoda \kr{query} spustí hotový dotaz bez hodnot a vrátí výsledek, hodí se na \kr{SELECT * FROM autor}. Metoda \kr{exec} je pro příkazy bez výsledku a vrací počet změněných řádků. Když si nejsi jistý, \kr{prepare} s \kr{execute} funguje vždycky. \dopl}
+
+\otazka{Jaký je rozdíl mezi fetch, fetchAll a fetchColumn?}{
+\pojem{Liší se tím, kolik toho najednou vrátí.}
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Metoda} & \textbf{Vrátí} & \textbf{Hodí se na}\\
+\midrule
+\kr{fetch()} & jeden řádek, na konci \kr{false} & cyklus \kr{while}, detail podle id\\
+\kr{fetchAll()} & pole všech řádků & \kr{foreach}, seznam pro select\\
+\kr{fetchColumn()} & jednu hodnotu z řádku & \kr{COUNT(*)}, \kr{SUM}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek jde projít jen jednou. Když ho potřebuješ dvakrát, ulož si ho přes \kr{fetchAll}. \dopl}
+
+\otazka{Co znamená FETCH\_ASSOC?}{
+\pojem{Řádek přijde jako pole, jehož klíče jsou názvy sloupců}, například \kr{$row["nazev"]}. Bez tohoto nastavení PDO vrací každou hodnotu dvakrát, pod jménem i pod číslem. Klíčem je název z výsledku dotazu, takže u výrazu \kr{COUNT(*) AS pocet} píšeš \kr{$row["pocet"]}. \zdroj{SV26}{1--2} \dopl}
+
+\otazka{Jak poznáš, že dotaz nic nenašel?}{
+U \kr{fetch} vrátí metoda \pojem{false}, u \kr{fetchAll} \pojem{prázdné pole}. U detailu podle id je to potřeba ověřit hned, protože id v adrese může být smyšlené:
+\kod[firstline=4]{10/03_detail.php}
+Pro seznam stačí \kr{if(count($knihy) == 0)} a hláška pro uživatele. \dopl}
+
+\otazka{K čemu je rowCount?}{
+Vrátí \pojem{počet řádků, které změnil INSERT, UPDATE nebo DELETE}. Poznáš podle něj, že podmínka nikoho nenašla. Pro \kr{SELECT} se na něj nespoléhej, ten si spočítej přes \kr{COUNT(*)}. Pozor u \kr{UPDATE}: když nová hodnota je stejná jako stará, výsledek je nula, i když řádek existuje. \zdroj{W10l}{} \dopl}
+
+\otazka{Kde přesně použít htmlspecialchars?}{
+\pojem{Při výpisu do HTML}, těsně před vypsáním. Týká se to textu v buňce i hodnoty v atributu \kr{value}. Funkce změní znaky \kr{<}, \kr{>}, \kr{&} a uvozovky na bezpečné zápisy, takže se vložená značka jen zobrazí. Do databáze ukládej text původní. Kdybys ho upravil už při ukládání, zobrazily by se zápisy zdvojené a hledání by nefungovalo. \zdrojo{P9}{ukázky z hodin} \dopl}
+
+\otazka{Proč neposílat dotaz do databáze uvnitř cyklu?}{
+Protože \pojem{počet dotazů roste s počtem řádků}. Mřížka 4 sálů po 10 sedadlech by se ptala čtyřicetkrát. Místo toho načti data jedním dotazem, buď spojením tabulek, nebo do pole, a v cyklu už jen čti. Žákovská řešení kina to dělala dotazem na každé sedadlo. \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel}}

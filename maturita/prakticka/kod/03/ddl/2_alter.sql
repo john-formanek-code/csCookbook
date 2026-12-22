@@ -1,0 +1,5 @@
+ALTER TABLE ctenar ADD telefon INT NULL;
+ALTER TABLE ctenar MODIFY telefon VARCHAR(16) NULL;
+ALTER TABLE ctenar CHANGE telefon mobil VARCHAR(16) NULL;
+DESCRIBE ctenar;
+ALTER TABLE ctenar DROP mobil;

@@ -1,0 +1,99 @@
+% Banka otázek: vyhledávání, text a datum
+\section{Vyhledávání, text a datum}\label{sec:04-vyhledavani}
+
+\otazka{Jaké argumenty má SVYHLEDAT a co přesně dělá?}{
+\kr{SVYHLEDAT(hledat;tabulka;sloupec;[typ])}. Vezme hledanou hodnotu, najde ji \pojem{v prvním sloupci} zadané tabulky a z nalezeného řádku vrátí buňku ve sloupci, jehož pořadí zadáš \zdroj{W04b}{}.
+
+Pořadí se počítá \pojem{od začátku označené oblasti}, ne od sloupce A. V oblasti \kr{B2:D77} má sloupec B číslo 1. Písmeno S v názvu znamená svisle, VVYHLEDAT dělá totéž vodorovně: hledá v prvním řádku a vrací hodnotu z řádku pod ním.}
+
+\otazka{Jaký je rozdíl mezi přesnou a přibližnou shodou?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.34\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{NEPRAVDA (0)} & \textbf{PRAVDA (1) nebo vynecháno} \\
+\midrule
+co najde & jen totožnou hodnotu & největší hodnotu, která není větší než hledaná \\
+řazení tabulky & nezáleží & první sloupec vzestupně \\
+když nenajde & \texttt{\#NENÍ\_K\_DISPOZICI} & chyba jen pod nejmenší hodnotou, jinak vrátí nejbližší nižší \\
+použití & kód, jméno, rodné číslo & pásma: sleva podle kusů, známka podle bodů \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výchozí je přibližná shoda \zdroj{W04b}{}. Když argument zapomeneš, vzorec často něco vrátí, ale z jiného řádku. Takovou chybu Excel neohlásí.
+
+Stejně tiše selže špatné číslo sloupce, třeba po vložení nového sloupce do ceníku. Číslo ve vzorci se na rozdíl od odkazů samo nezvětší. Aspoň jeden výsledek proto zkontroluj ručně.}
+
+\otazka{Jak nahradíš dlouhé vnořené KDYŽ tabulkou?}{
+Napiš \pojem{dolní meze pásem vzestupně} do pomocné tabulky a použij přibližnou shodu. Skupiny praxe z úlohy na kontingenční tabulku: do L2:L8 meze 0, 2, 5, 10, 20, 30, 40, do M2:M8 písmena A až G. Potom stačí
+
+\kr{=SVYHLEDAT(I2;$L$2:$M$8;2;PRAVDA)}
+
+Pro 35 let najde mez 30 a vrátí F. Výsledek je stejný jako u šesti vnořených KDYŽ, ale hranici změníš v jedné buňce a nikdo nemusí počítat závorky \zdroj{P47}{3}\dopl.}
+
+\otazka{Co uděláš, když je hledaný údaj až za sloupcem s výsledkem?}{
+SVYHLEDAT doleva neumí. Buď sloupce přehodíš, nebo použiješ dvojici \pojem{INDEX a POZVYHLEDAT}. POZVYHLEDAT zjistí, na kolikátém místě hodnota je, INDEX vrátí hodnotu na tomto místě z jiného sloupce.
+
+Číslo výrobku podle názvu na listu Sklad (název ve sloupci C, číslo v A):
+
+\kr{=INDEX(Sklad!A2:A77;POZVYHLEDAT("NOHA";Sklad!C2:C77;0))} vrátí 10.
+
+Nula na konci znamená přesnou shodu \zdroj{W04j}{}. Když je název v seznamu víckrát, třeba MATICE, dostaneš jen první nález. Obě oblasti musí začínat na stejném řádku, jinak se výsledek posune.}
+
+\otazka{Proč SVYHLEDAT hlásí, že hodnota není k dispozici, i když ji v tabulce vidíš?}{
+Nejčastěji je na jedné straně \pojem{číslo a na druhé text}, který jako číslo jen vypadá. Vzniká to po importu nebo po použití ZLEVA a ČÁST. Pomůže HODNOTA, případně převod celého sloupce.
+
+Další příčiny:
+\begin{itemize}
+  \item mezera na konci textu, odstraní ji PROČISTIT,
+  \item hledaný údaj není v prvním sloupci oblasti,
+  \item oblast nemá dolary a po zkopírování dolů odjela,
+  \item jde o přibližnou shodu a hodnota je menší než nejmenší mez \zdroj{W04b}{}.
+\end{itemize}}
+
+\otazka{Jak rozebereš text na části?}{
+Funkcemi \pojem{ZLEVA, ZPRAVA a ČÁST}. První dvě berou počet znaků od kraje, ČÁST navíc pozici prvního znaku. Text v A5 je \textit{Dnes je pěkný den.}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{vzorec} & \textbf{výsledek} & \textbf{poznámka} \\
+\midrule
+\kr{=DÉLKA(A5)} & 18 & počítá i mezery a tečku \\
+\kr{=ZLEVA(A5;7)} & Dnes je & \\
+\kr{=ZPRAVA(A5;4)} & den. & \\
+\kr{=ČÁST(A5;9;5)} & pěkný & od devátého znaku pět znaků \\
+\kr{=VELKÁ(A5)} & DNES JE PĚKNÝ DEN. & MALÁ dělá opak \\
+\bottomrule
+\end{tabular}
+\end{center}
+Věta je ze školního sešitu na práci s textem \dopl. Výsledkem je vždycky text. Když ho chceš porovnávat s číslem nebo sčítat, obal ho funkcí HODNOTA.}
+
+\otazka{Proč vzorec \kr{=KDYŽ(ČÁST(A2;3;2)>50;"žena";"muž")} vždycky vrátí žena?}{
+Protože ČÁST vrátí \pojem{text} a Excel při porovnání řadí \pojem{každý text za každé číslo}. Text \kr{"06"} je proto větší než 50 a podmínka platí vždy.
+
+Oprava: \kr{=KDYŽ(HODNOTA(ČÁST(A2;3;2))>50;"žena";"muž")}. Pro \kr{050622/3223} vyjde muž, pro \kr{736028/5163} žena \dopl.}
+
+\otazka{Jak spojíš text s číslem nebo datem?}{
+Operátorem \pojem{\&}, nebo funkcí CONCATENATE: \kr{="Celkem "&E9&" t"}. Pevný text patří do uvozovek i s mezerou.
+
+Číslo se tím přenese bez formátu a z data by zbylo jen pořadové číslo. Pomůže funkce \pojem{HODNOTA.NA.TEXT}, která použije stejné kódy jako vlastní formát \zdrojo{S25}{Praktická část, Excel}. Pro datum 10. 8. 2009 v buňce A2 vrátí následující vzorec text \textit{Den: pondělí}:
+
+\kr{="Den: "&HODNOTA.NA.TEXT(A2;"dddd")}}
+
+\otazka{Jak je v Excelu uložené datum a co z toho plyne?}{
+Jako \pojem{pořadové číslo dne}, 1 je 1. 1. 1900. Čas je desetinná část, poledne je 0,5. Formát z toho jen udělá čitelné datum.
+
+Proto funguje \kr{=C11-$L$4}, které dá počet dní do konce trvanlivosti \zdrojo{P43}{list slevy}, a \kr{=C11+14} posune datum o dva týdny. Když se místo počtu dní ukáže třeba 10.1.1900, je výsledek správně, jen má buňka formát data. Přepni ji na Obecný \dopl.}
+
+\otazka{Které funkce pro datum potřebuješ nejčastěji?}{
+\begin{itemize}
+  \item \kr{=DNES()} dnešní datum, každý den se samo změní.
+  \item \pojem{DEN, MĚSÍC, ROK} vytáhnou část data jako číslo.
+  \item \kr{=DATUM(1973;10;28)} datum složí. Pořadí je rok, měsíc, den.
+  \item \kr{=DENTÝDNE(A2;2)} vrátí 1 pro pondělí až 7 pro neděli. Bez dvojky začíná týden \pojem{nedělí} \zdroj{W04k}{}.
+\end{itemize}
+Datum odevzdání nebo rozvahy nepiš funkcí DNES. Zítra by se celý výpočet změnil. Školní úloha na slevy proto den rozvahy zadává v buňce \zdrojo{P43}{list slevy}.}
+
+\otazka{Jak spočítáš věk z data narození?}{
+\kr{=DATEDIF(A2;B2;"Y")} vrátí počet \pojem{celých dokončených let} mezi datem narození v A2 a datem v B2. Funkci průvodce nenabídne, musíš ji napsat ručně.
+
+Prostý rozdíl roků \kr{=ROK(B2)-ROK(A2)} přidá rok každému, kdo ještě letos neměl narozeniny. Pro narozeného 22. 6. 2005 dá k 1. 3. 2026 číslo 21, ale skutečně mu je 20 \dopl.}

@@ -1,0 +1,5 @@
+    <form action="" method="post">
+        login: <input type="text" name="login">
+        heslo: <input type="password" name="heslo">
+        <input type="submit" name="prihlasit" value="Přihlásit"> Neplatný login nebo heslo.
+    </form>

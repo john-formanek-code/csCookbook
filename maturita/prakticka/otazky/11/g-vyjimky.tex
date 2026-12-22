@@ -1,0 +1,124 @@
+% Banka otázek: chyby a výjimky
+\section{Chyby a výjimky}\label{sec:11-vyjimky}
+
+\otazka{Jaké druhy chyb v programu rozlišujeme?}{
+Podle toho, \pojem{kdy a kdo na ně přijde} \zdroj{SR18}{1}:
+\begin{itemize}
+  \item \pojem{Syntaktická:} zápis neodpovídá pravidlům jazyka, chybí středník nebo závorka. Najde ji překladač a program se vůbec nespustí.
+  \item \pojem{Sémantická (logická):} program běží, ale počítá něco jiného. Nenajde ji nikdo jiný než ty, porovnáním s ručním výpočtem.
+  \item \pojem{Běhová:} program skončí výjimkou, třeba při dělení nulou. Objeví se jen pro některá data.
+\end{itemize}
+Nejhorší je ta logická, protože se sama neozve. Špatný průměr vypadá stejně důvěryhodně jako správný \dopl.}
+
+\otazka{Co je výjimka a co se děje, když nastane?}{
+Je to \pojem{objekt s informacemi o problému}, který přeruší normální běh programu \zdrojo{W11b}{Exceptions}. Průběh:
+\begin{enumerate}
+  \item Běh metody se v místě chyby přeruší, další řádky se přeskočí.
+  \item Java hledá odpovídající \kr{catch}, nejdřív v té samé metodě, potom v té, která ji zavolala, a tak dál.
+  \item Když ho najde, provede ho a pokračuje za celým blokem \kr{try}. Zpátky na místo chyby se nevrací.
+  \item Když ho nenajde ani v \kr{main}, program skončí a vypíše typ výjimky a seznam volání.
+\end{enumerate}
+Příkazy za místem chyby se tedy neprovedou. Přesně to ukazuje první příklad vyučujícího s dělením nulou \zdrojo{P5}{vyjimky/Vyjimky1.java}.}
+
+\otazka{Jak jsou výjimky uspořádané?}{
+Do \pojem{stromu dědičnosti}. Na vrcholu je \kr{Throwable} a kdo zachytí předka, zachytí i všechny potomky.
+\begin{schema}{Výjimky, které potkáš v úloze se souborem (některé stupně chybí)}{\zdrojo{W11b}{Exceptions}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=20mm] (t) at (0,0) {Throwable};
+  \node[proces, minimum width=20mm] (e) at (3.2,1.7) {Error};
+  \node[proces, minimum width=20mm] (x) at (3.2,0) {Exception};
+  \node[proces, minimum width=32mm] (io) at (7.3,1.15) {IOException};
+  \node[proces, minimum width=32mm] (r) at (7.3,-1.15) {RuntimeException};
+  \node[anchor=west] (a) at (10.4,1.5) {FileNotFoundException};
+  \node[anchor=west] (b) at (10.4,0.8) {NoSuchFileException};
+  \node[anchor=west] (c) at (10.4,-0.1) {NumberFormatException};
+  \node[anchor=west] (d) at (10.4,-0.8) {ArrayIndexOutOfBoundsException};
+  \node[anchor=west] (f) at (10.4,-1.5) {NullPointerException};
+  \node[anchor=west] (g) at (10.4,-2.2) {ArithmeticException};
+  \foreach \p/\q in {t/e,t/x,x/io,x/r,io/a,io/b,r/c,r/d,r/f,r/g} \draw (\p.east) -- (\q.west);
+  \node[znak] at (7.3,2.05) {kontrolované};
+  \node[znak] at (7.3,-2.05) {nekontrolované};
+\end{tikzpicture}
+\end{schema}
+\kr{Error} znamená vážnou poruchu, například nedostatek paměti. Tu obvykle nemá smysl ošetřovat.}
+
+\otazka{Jaký je rozdíl mezi kontrolovanou a nekontrolovanou výjimkou?}{
+U \pojem{kontrolované} (checked) tě překladač donutí něco udělat, u \pojem{nekontrolované} (unchecked) ne \zdrojo{W11b}{Exceptions}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+& \textbf{kontrolovaná} & \textbf{nekontrolovaná} \\
+\midrule
+předek & \kr{Exception} (ale ne \kr{RuntimeException}) & \kr{RuntimeException} nebo \kr{Error} \\
+příčina & okolí programu: chybí soubor, plný disk & chyba v programu nebo v datech \\
+povinnost & zachytit, nebo uvést v \kr{throws} & žádná \\
+příklad & \kr{IOException} & \kr{NumberFormatException} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na \kr{parseInt} tě proto překladač neupozorní. Že může selhat, si musíš pamatovat sám.}
+
+\otazka{K čemu jsou bloky \kr{try}, \kr{catch} a \kr{finally}?}{
+\begin{itemize}
+  \item \kr{try} obsahuje \pojem{nebezpečný kód}.
+  \item \kr{catch} se provede, \pojem{jen když nastane výjimka uvedeného typu} nebo jeho potomek.
+  \item \kr{finally} se provede \pojem{vždycky}, s výjimkou i bez ní.
+\end{itemize}
+K bloku \kr{try} musí patřit aspoň jeden \kr{catch} nebo \kr{finally} \zdroj{SR18}{2}. Bez nich se obejde jen \kr{try} s proudem v závorce, protože úklid má v sobě \dopl. Vyučující ukazuje i dvojici \kr{try} a \kr{finally} bez \kr{catch}. Výjimka se tam nezachytí, jen se před pádem ještě provede úklid \zdrojo{P5}{vyjimky/Vyjimky6.java}.}
+
+\otazka{Co vypíše \kr{podil(6, 2)} a co \kr{podil(6, 0)}?}{
+\kod[firstline=2, lastline=14, gobble=4]{11/Vyjimky.java}
+\kr{podil(6, 2)} vypíše \pojem{A B D} a vrátí 3. \kr{podil(6, 0)} vypíše \pojem{A C D} a vrátí −1.
+
+Při dělení nulou se B přeskočí, protože výjimka blok \kr{try} hned opustí. D se vypíše v obou případech: blok \kr{finally} se provede i tehdy, když před ním stojí \kr{return}. Metoda se vrátí až po něm \dopl.}
+
+\otazka{V jakém pořadí musí být bloky \kr{catch}?}{
+\pojem{Od nejpřesnějšího po nejobecnější}. Vyučující to má jako komentář v kódu: „vzdy od nejpresnejsi po nejobecnejsi“ \zdrojo{P5}{vyjimky/Vyjimky4.java}.
+
+Java bere první blok, který vyhovuje. Kdyby byl \kr{catch (Exception e)} nahoře, zachytil by všechno a k dalším by se nikdy nedošlo. Překladač takový zápis odmítne. Když mají dvě nesouvisející výjimky dostat stejnou obsluhu, spoj je svislou čarou: \kr{catch (IOException | NumberFormatException e)} \dopl.}
+
+\otazka{Jaký je rozdíl mezi \kr{throw} a \kr{throws}?}{
+\kr{throw} výjimku \pojem{vyhodí}, \kr{throws} v hlavičce metody jen \pojem{oznamuje, že z ní může vylétnout}.
+\begin{itemize}
+  \item \kr{throw new IllegalArgumentException("zaporny vek");} je příkaz a provede se.
+  \item \kr{static void nacti() throws IOException} je upozornění pro překladač a pro toho, kdo metodu volá.
+\end{itemize}
+Připsat \kr{throws IOException} k metodě \kr{main} je nejrychlejší způsob, jak uklidnit překladač. Uživatel ale místo srozumitelné zprávy uvidí výpis výjimky \zdroj{SR18}{1}.}
+
+\otazka{Kdy výjimku vyhodit a kdy ji ošetřit?}{
+\pojem{Vyhodí ji ten, kdo problém pozná, zachytí ten, kdo ví, co s ním.} Metoda na rozebrání řádku pozná, že chybí položka, ale neví, jestli se má řádek přeskočit, nebo program ukončit. To rozhoduje cyklus, který ji volá.
+
+Vyučující vyhazuje \kr{IllegalArgumentException} v konstruktoru, když dostane zápornou hodnotu \zdrojo{P5}{vyjimky/Vyjimky7.java}. Objekt se tak s nesmyslnými daty vůbec nevytvoří.}
+
+\otazka{Jak se napíše vlastní výjimka a kdy se vyplatí?}{
+Jako třída, která \pojem{dědí z Exception nebo RuntimeException} a předá zprávu předkovi přes \kr{super} \zdrojo{L30}{vyjimky.md}.
+\kod[firstline=2, lastline=20, gobble=4]{11/VlastniVyjimka.java}
+Potomek \kr{Exception} je kontrolovaný, takže volající ho musí ošetřit. Vlastní typ se vyplatí, když chceš chybu v datech odlišit od ostatních nebo k ní přidat údaj, tady číslo řádku. V malé úloze obvykle stačí \kr{IllegalArgumentException} s dobrou zprávou \dopl.}
+
+\otazka{Kdy problém řešit podmínkou a kdy výjimkou?}{
+Podmínkou to, co se dá \pojem{levně zjistit předem}: počet částí, prázdný řádek, dělení nulou, rozsah hodnoty. Výjimkou to, co předem zjistit nejde nebo by to bylo složitější než samotná akce: otevření souboru, převod textu na číslo.
+
+Výjimku \kr{ArrayIndexOutOfBoundsException} obvykle nechytej. Zachytit jde, dělá to i ukázka vyučujícího \zdrojo{P5}{vyjimky/Vyjimky3.java}, ale většinou znamená, že v programu chybí kontrola délky, a tu je lepší doplnit \dopl.}
+
+\otazka{Které výjimky v úloze se souborem čekat a co znamenají?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.39\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{výjimka} & \textbf{obvyklá příčina} \\
+\midrule
+\kr{FileNotFoundException} & špatná cesta, chybějící složka, výstup otevřený v Excelu \\
+\kr{NumberFormatException} & text, mezera, desetinná čárka nebo příliš velké číslo \\
+\kr{ArrayIndexOutOfBoundsException} & řádek má méně položek, než čekáš \\
+\kr{NullPointerException} & \kr{null} z \kr{readLine} nebo z mapy, nevytvořený objekt \\
+\kr{InputMismatchException} & Scanner narazil na jiný typ hodnoty \\
+\kr{NoSuchElementException} & Scanner čte za koncem souboru \\
+\kr{MalformedInputException} & jiné kódování, než metoda čeká \\
+\bottomrule
+\end{tabular}
+\end{center}
+Význam podle dokumentace \zdrojo{W11a}{BufferedReader, Integer, Scanner, Files}, příčiny podle pokusů s chybnými soubory \dopl.}
+
+\otazka{Čím se liší \kr{e.getMessage()} a \kr{e.printStackTrace()}?}{
+\kr{getMessage} vrátí jen \pojem{krátký text}, \kr{printStackTrace} vypíše na chybový výstup \pojem{typ výjimky a celý seznam volání} s čísly řádků.
+
+Při ladění chceš to druhé, protože ukáže místo chyby. V hotovém programu první, doplněné vlastními slovy. Samotná zpráva totiž bývá příliš stručná: u chybějícího souboru obsahuje hlavně jeho jméno, u dělení nulou jen \kr{/ by zero} \dopl.}

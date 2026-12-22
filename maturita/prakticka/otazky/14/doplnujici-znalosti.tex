@@ -1,0 +1,58 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Proč to nejde rychleji a jak se řadí v praxi}\label{sec:14-dopl-praxe}
+
+\otazka{Dá se řadit rychleji než \(n \log n\)?}{
+Porovnáváním \pojem{v nejhorším případě ne}. Každé porovnání má dvě možné odpovědi, takže po \textit{k} porovnáních program rozliší nejvýš \(2^k\) situací. Různých pořadí \textit{n} prvků je ale \(n!\) a každé vyžaduje jiné přerovnání. Musí tedy platit \(2^k \geq n!\), a z toho vyjde \textit{k} řádově \(n \log n\) \zdroj{W1}{20--21}.
+
+Příklad: čtyři prvky mají 24 pořadí. Čtyři porovnání rozliší jen 16 situací, takže na některá pořadí nestačí. Pět jich rozliší 32.
+
+Counting sort tuhle hranici obejde, protože prvky neporovnává. Zaplatí za to omezením: hodnoty musí být celá čísla z malého rozsahu.}
+
+\otazka{Proč se Quick sort kombinuje s Insert sortem?}{
+Rekurze má režii: každé volání si založí proměnné a vybere pivota. U úseku s deseti prvky je to \pojem{víc práce než samotné řazení}. Takových malých úseků je přitom na konci rekurze většina.
+
+Hybridní verze proto řadí Quick sortem jen velké úseky a jakmile je úsek kratší než zvolená mez, dokončí ho Insert sortem. Ten je na malém poli rychlý a nic nevolá. Mez se hledá měřením. Vlastní cvičení s tímto postupem je v archivu, mez tam je 10 \zdrojo{VP1}{10\_razeni/RazeniPrehled.java}\dopl.}
+
+\otazka{Jde Quick sort napsat bez rekurze?}{
+Ano, \pojem{s vlastním zásobníkem}. Rekurze si na zásobníku volání jen pamatuje, které úseky ještě zbývá seřadit. Stačí si tedy dvojice mezí ukládat sám:
+\begin{enumerate}
+  \item Vlož na zásobník meze celého pole.
+  \item Dokud není prázdný, vyjmi jednu dvojici a úsek rozděl.
+  \item Meze obou vzniklých částí vlož zpátky, pokud mají víc než jeden prvek.
+\end{enumerate}
+Na pořadí částí nezáleží, protože se navzájem neovlivňují. Výhodou je, že vlastní zásobník v paměti nepřeteče tak snadno jako zásobník volání \dopl.}
+
+\otazka{Co se stane s Quick sortem, když je v poli tisíckrát stejná hodnota?}{
+Záleží na variantě. \pojem{Hoareova} se zastavuje i na prvcích rovných pivotovi a prohazuje je. Vypadá to zbytečně, ale oba ukazatele se tak potkají uprostřed a pole se dělí na poloviny.
+
+\pojem{Lomutova} varianta dá všechny stejné prvky na jednu stranu, takže ukrojí vždy jen jeden. Pokus s tisícem sedmiček: Hoare 10\,104 porovnání, Lomuto 499\,500, tedy nejhorší možný případ. Data s malým počtem různých hodnot, jako jsou známky, přitom nejsou nic výjimečného \dopl.}
+
+\section{Java pod povrchem}\label{sec:14-dopl-java}
+
+\otazka{Který algoritmus používá \kr{Arrays.sort}?}{
+Dva různé podle toho, co řadí \zdroj{W14a}{}:
+\begin{itemize}
+  \item \pojem{Čísla} řadí vylepšený Quick sort se dvěma pivoty.
+  \item \pojem{Objekty} řadí Merge sort, který využívá už seřazené úseky.
+\end{itemize}
+Důvod je stabilita. U čísel nezáleží na tom, která ze dvou stejných pětek je první, takže se použije rychlejší nestabilní metoda. U objektů by se rozdíl poznal, a dokumentace proto stabilitu výslovně zaručuje.}
+
+\otazka{Jak seřadíš podle dvou kritérií, když máš jen stabilní řazení a žádný \kr{thenComparing}?}{
+Seřaď dvakrát, a to \pojem{nejdřív podle vedlejšího} kritéria, potom podle hlavního. Stabilní řazení při druhém průchodu nechá stejně drahé knihy v pořadí, ve kterém je našlo, tedy podle abecedy \zdrojo{W14e}{Stabilita řazení}.
+
+Opačné pořadí nefunguje, druhé řazení by to první rozbilo. Stejně se to dělá v tabulkovém procesoru, který umí řadit jen podle jednoho sloupce \dopl.}
+
+\otazka{Proč je zápis \kr{return this.cena - jina.cena} v \kr{compareTo} nebezpečný?}{
+Protože rozdíl dvou velkých čísel se \pojem{nemusí vejít do typu int}. Pro 2\,000\,000\,000 a \(-\)2\,000\,000\,000 vyjde \(-\)294\,967\,296, tedy záporné číslo, a větší hodnota by se zařadila před menší.
+
+U cen nebo věku se to nestane, ale chyba je neviditelná a na obecných datech nečekaná. Metoda \kr{Integer.compare} funguje vždycky \dopl.}
+
+\otazka{Co je špatně na výpočtu středu \kr{(left + right) / 2}?}{
+U běžných polí nic. Kdyby ale součet indexů přesáhl 2\,147\,483\,647, \pojem{přeteče} a střed vyjde záporný. Pro 1\,500\,000\,000 a 2\,000\,000\,000 dá výraz \(-\)397\,483\,648.
+
+Bezpečný tvar je \kr{left + (right - left) / 2}. Znamená totéž: začni vlevo a přidej polovinu vzdálenosti. Na zkoušce je v pořádku i první zápis, pole s více než miliardou prvků nepotkáš \dopl.}
+
+\otazka{Jak v Javě seřadíš česká slova správně podle abecedy?}{
+Třídou \pojem{Collator}, která porovnává texty podle pravidel jazyka \zdroj{W14f}{}. Je to komparátor, takže ho stačí předat řazení: \kr{Arrays.sort(slova, Collator.getInstance(new Locale("cs", "CZ")))}.
+
+Pro slova auto, Cena, Černá, Hora, Chrpa, Zelená, žlutá dá přesně tohle pořadí, včetně CH za H. Obyčejný \kr{compareTo} by dal Cena, Chrpa, Hora, Zelená, auto, Černá, žlutá \dopl.}

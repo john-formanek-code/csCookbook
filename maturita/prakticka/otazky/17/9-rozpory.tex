@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:17-rozpory}
+
+Poznámky absolventa školy \zdroj{SR23}{1--3} jsou stručný přehled BFS a DFS, některá místa ale potřebují upřesnit. Nejsou to výroky vyučujících. Poslední tři řádky tabulky opravují kuchařku KSP a vlastní cvičení.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+BFS i DFS jsou zařazené pod backtracking \zdroj{SR23}{1}. & Návrat dělá jen DFS. BFS se nevrací, postupuje po vlnách \zdroj{W1}{39}. \\
+Příkladem na BFS je navigace \zdroj{SR23}{2}. & Silnice mají různou délku, takže je potřeba Dijkstrův algoritmus nebo jeho vylepšení \zdroj{W17a}{156--160}. BFS najde jen nejméně úseků. \\
+BFS vždy najde nejkratší cestu \zdroj{SR23}{2}. & Ano, ale v počtu hran. S vahami to neplatí \zdroj{W17a}{143}. \\
+DFS řešení najde, „ovšem ne to nejkratší“ \zdroj{SR23}{1}. & Přesněji: nemusí být nejkratší. Náhodou být může. \\
+DFS se zásobníkem značí uzel při vložení \zdroj{W1}{36}. & Navštíví správné uzly, ale v jiném pořadí než rekurze na další straně. Na grafu z výkladu dá A C F G D E B místo A B C F D E G \dopl. \\
+Ukázka Dijkstrova algoritmu má nekonečno jako \(-1\) \zdroj{W1}{47}. & Podmínky v ukázce s hodnotou \(-1\) nepočítají, takže by z ní vyšly nesmysly. Použij velké číslo jako tady v příkladu \dopl. \\
+Program pro obchodního cestujícího nejde přeložit \zdrojo{VP1}{ObchodniCestujici.java}. & Veřejná třída se jmenuje \kr{TSPPerm}, soubor jinak. V Javě se obě jména musí shodovat. \\
+\bottomrule
+\end{tabular}
+\end{center}

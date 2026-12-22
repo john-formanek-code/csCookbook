@@ -1,0 +1,270 @@
+% Řešené příklady k tématu 07
+\section{Řešené příklady}\label{sec:07-priklady}
+
+\priklad{styly z přípravné úlohy na maturitu}{
+Připrav styl odstavce Běžný text (do bloku, první řádek odsazený o 1,2 cm, písmo 11), styl znaku Výrazné (tučně, zkratka Alt+B) a uprav Nadpis 1 (16, tučné, před 6 bodů, za 3 body) a Nadpis 2 (14, tučné, před i za 3 body, odsazení zleva 0 cm). Po nadpisu má následovat Běžný text \zdroj{H3}{2}.}{
+Nejdřív si zadání rozepiš do tabulky. Uvidíš, co patří písmu, co odstavci a který styl musí vzniknout dřív.
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.1\textwidth}p{0.17\textwidth}p{0.29\textwidth}p{0.17\textwidth}@{}}
+\toprule
+\textbf{styl} & \textbf{typ} & \textbf{písmo} & \textbf{odstavec} & \textbf{další odstavec} \\
+\midrule
+Běžný text & odstavec & 11 & do bloku, první řádek 1,2 cm & Běžný text \\
+Výrazné & znak & tučné & nemá & nemá \\
+Nadpis 1 & odstavec & 16, tučné & před 6 b, za 3 b & Běžný text \\
+Nadpis 2 & odstavec & 14, tučné & před 3 b, za 3 b, zleva 0 cm & Běžný text \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Vytvoř \pojem{Běžný text jako první}. Oba nadpisy se na něj odkazují, takže už musí být v nabídce.
+  \item Vytvoř Výrazné. V okně hned přepni typ na znak, jinak by tučné písmo dostal celý odstavec.
+  \item U Výrazné zvol \textit{Formát > Klávesová zkratka}, stiskni Alt+B a potvrď \textit{Přiřadit}.
+  \item Uprav Nadpis 1 a Nadpis 2: pravé tlačítko na stylu, \textit{Upravit}.
+  \item Přiřaď styly. Pro Výrazné označ jen slova \textit{hlavního panelu systému Windows}, ne celou větu.
+\end{enumerate}
+\pojem{Kontrola:} za nadpisem stiskni Enter. Nový odstavec musí být rovnou Běžný text. Pak označ jiné slovo a stiskni Alt+B.}
+
+\priklad{jak se přečíslují kapitoly po přesunu}{
+Dokument má kapitoly 1 Usnadnění práce (1.1 Použití individuálních nabídek, 1.2 Zobrazení otevřených dokumentů, 1.3 Snadnější přístup pomocí zástupců) a 2 Úpravy. Podle zadání se má podkapitola 1.1 přesunout za 1.3 \zdroj{H3}{5}. Co se stane s čísly, obsahem a odkazy?}{
+Čísla nadpisů se opraví sama, obsah a odkazy až po aktualizaci.
+\begin{enumerate}
+  \item Přepni na \textit{Zobrazení > Osnova}, nebo zapni \textit{Zobrazení > Navigační podokno}.
+  \item Chyť nadpis Použití individuálních nabídek a přetáhni ho za poslední podkapitolu. Přesune se \pojem{i s textem pod ním}, protože ten k nadpisu patří.
+  \item Čísla se změní hned:
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{podkapitola} & \textbf{před} & \textbf{po} \\
+\midrule
+Použití individuálních nabídek & 1.1 & 1.3 \\
+Zobrazení otevřených dokumentů & 1.2 & 1.1 \\
+Snadnější přístup pomocí zástupců & 1.3 & 1.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Obsah a křížové odkazy ale ještě ukazují starý stav, protože jsou to pole. Stiskni Ctrl+A, F9 a u obsahu zvol \textit{Celá tabulka}. Volba jen čísla stránek by nechala staré pořadí kapitol \zdrojo{W07k}{Aktualizace}.
+
+\pojem{Kontrola:} první podkapitola v obsahu je Zobrazení otevřených dokumentů a má číslo 1.1.}
+
+\priklad{příručka s trojím záhlavím a jednou stránkou na šířku}{
+Příručka pro účetní má mít na stranách 1 až 4 v záhlaví vpravo text pojmy, na stranách 5 až 7 statut a název jednotky, od strany 8 opravné položky. Strana 3 je na šířku. Zápatí je všude stejné: Strana č. X z Y stran \zdroj{P68}{1}. Kolik oddílů potřebuješ a co s propojením?}{
+Nový oddíl začíná všude tam, kde se mění \pojem{záhlaví nebo orientace papíru}. Stránka na šířku potřebuje konec oddílu před sebou i za sebou. Celkem to je pět oddílů:
+\begin{center}\small
+\begin{tabular}{@{}p{0.07\textwidth}p{0.1\textwidth}p{0.12\textwidth}p{0.27\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{oddíl} & \textbf{strany} & \textbf{papír} & \textbf{záhlaví vpravo} & \textbf{Propojit s předchozím} \\
+\midrule
+1 & 1--2 & na výšku & pojmy & není s čím \\
+2 & 3 & na šířku & pojmy & nech zapnuté \\
+3 & 4 & na výšku & pojmy & nech zapnuté \\
+4 & 5--7 & na výšku & statut a název jednotky & \pojem{vypni} u záhlaví \\
+5 & 8 a dál & na výšku & opravné položky & \pojem{vypni} u záhlaví \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Vlož čtyři konce oddílů typu Další stránka. Tím zároveň splníš, že kapitoly Statut a Tvorba opravných položek začnou na nové stránce. Konec stránky k tomu už nepřidávej, vznikla by prázdná strana.
+  \item Klikni do oddílu 2 a zvol \textit{Rozložení > Orientace > Na šířku}.
+  \item Napiš záhlaví a zápatí v oddílu 1. Díky propojení se objeví všude.
+  \item V oddílu 4 vypni propojení \pojem{jen u záhlaví} a přepiš text. Oddíl 5 je zatím propojený s oddílem 4, takže ukáže totéž.
+  \item V oddílu 5 vypni propojení a přepiš text.
+\end{enumerate}
+Zápatí tvoří text a dvě pole: \kr{Strana č. { PAGE } z { NUMPAGES } stran}. Propojené zůstává všude, takže ho píšeš jednou.
+
+\pojem{Pozor na stránku na šířku.} S okraji 2,5 cm je na ní text široký 24,7 cm místo 16 cm. Tabulátor zůstal na 16 cm, takže pravý údaj skončí 8,7 cm před okrajem. Pomůže \textit{Vložit zarážku zarovnání} na kartě Záhlaví a zápatí, která se řídí okrajem stránky \dopl.
+
+\pojem{Kontrola:} záhlaví na straně 4 a 5 se liší, strany 3 a 4 mají stejné. Čísla stran v zadání platí až po naformátování, proto hranice urči podle nadpisů kapitol.}
+
+\begin{schema}{Oddíly příručky: záhlaví se přebírá zleva, dokud propojení nevypneš}{\zdroj{P68}{1}}
+\begin{tikzpicture}[zaklad]
+  \foreach \i/\x/\w/\h/\t/\s in {1/0/15mm/21mm/pojmy/1--2, 2/29mm/21mm/15mm/pojmy/3, 3/58mm/15mm/21mm/pojmy/4, 4/87mm/15mm/21mm/statut/5--7, 5/116mm/15mm/21mm/opravné/8 a dál} {
+    \node[draw, minimum width=\w, minimum height=\h] (o\i) at (\x,0) {};
+    \node[anchor=north, inner sep=2pt] (z\i) at ($(o\i.north)-(0,1.2mm)$) {\t};
+    \node[anchor=north] at (\x,-12mm) {oddíl \i};
+    \node[anchor=north, text=citace] at (\x,-16.5mm) {strany \s};
+  }
+  \draw[->] (o1.east) -- node[above]{ano} (o2.west);
+  \draw[->] (o2.east) -- node[above]{ano} (o3.west);
+  \draw[->, dashed, vybrany] (o3.east) -- node[above, text=akcent]{vypnuto} (o4.west);
+  \draw[->, dashed, vybrany] (o4.east) -- node[above, text=akcent]{vypnuto} (o5.west);
+\end{tikzpicture}
+\end{schema}
+
+\priklad{čísla stran v dokumentu s titulním listem}{
+Práce má titulní list, dvě strany obsahu, deset stran textu a tři strany příloh. Titulní list je bez čísla, obsah má i a ii, text začíná od 1 a přílohy pokračují. Co ukážou pole \kr{PAGE}, \kr{SECTIONPAGES} a \kr{NUMPAGES}?}{
+Potřebuješ čtyři oddíly. Formát se nastavuje v \textit{Číslo stránky > Formát číslování stránek}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.1\textwidth}p{0.09\textwidth}p{0.27\textwidth}p{0.11\textwidth}p{0.15\textwidth}p{0.12\textwidth}@{}}
+\toprule
+\textbf{oddíl} & \textbf{listy} & \textbf{nastavení} & \textbf{PAGE} & \textbf{SECTIONPAGES} & \textbf{NUMPAGES} \\
+\midrule
+titulní list & 1 & zápatí prázdné & (1) & 1 & 16 \\
+obsah & 2--3 & i, ii, iii; začít od i & i--ii & 2 & 16 \\
+text & 4--13 & 1, 2, 3; začít od 1 & 1--10 & 10 & 16 \\
+přílohy & 14--16 & pokračovat z předchozího & 11--13 & 3 & 16 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zápis \textit{strana X z Y} by na posledním listu ukázal \textit{13 z 16}, protože \kr{NUMPAGES} počítá \pojem{všechny listy} včetně titulního. Buď proto celkový počet vynech, nebo odečti první tři listy vnořeným polem \mbox{\kr{{ = { NUMPAGES } - 3 }}}, které dá 13. Složené závorky polí vkládá Ctrl+F9, z klávesnice nefungují \zdrojo{W07j}{NumPages}\dopl.
+
+\pojem{Kontrola:} titulní list je bez čísla, první strana textu má 1 a první strana příloh 11.}
+
+\priklad{ze seznamu zkratek tabulka}{
+Seznam klávesových zkratek zarovnaný tabulátory převeď na tabulku, přidej řádek s nadpisy Akce a Zkratka, před něj sloupec se svislým textem MS Word a nastav ohraničení podle vzoru \zdroj{H3}{3--4}.}{
+Podívej se nejdřív na výsledek a spočítej řádky a sloupce: 8 řádků, 3 sloupce, jedna sloučená buňka.
+\obr[0.55\textwidth]{07/tabulka-zkratky}{Výsledná tabulka z přípravné úlohy}{\zdroj{H3}{4}}
+\begin{enumerate}
+  \item Se zapnutými značkami vypadá řádek takto: \textit{Odstranit slovo} \(\rightarrow\) \textit{CTRL+BACKSPACE} ¶. Dvě šipky za sebou by daly tři sloupce, proto nech jednu.
+  \item Označ sedm řádků a převeď je na tabulku. Vyjde \pojem{7 řádků a 2 sloupce}.
+  \item \textit{Přizpůsobit obsahu}.
+  \item Klikni do prvního řádku, \textit{Vložit nad}. Napiš Akce a Zkratka, tučně, šedé stínování. Teď je řádků 8.
+  \item Klikni do prvního sloupce, \textit{Vložit vlevo}. Označ v něm řádky 2 až 8 a zvol \textit{Sloučit buňky}. První buňka zůstane samostatná.
+  \item Napiš MS Word, \textit{Směr textu} a zarovnání na střed.
+  \item Celou tabulku označ křížkem v rohu a zarovnej na střed stránky.
+  \item Ohraničení: nejdřív všude tenká čára, potom silná na obrys, pod první řádek a za první sloupec. \pojem{Od celku k detailu}, jinak si silné čáry přepíšeš.
+\end{enumerate}
+\pojem{Kontrola:} klikni za tabulku. Je na středu tabulka, nebo jen text v ní? Na středu má být tabulka.}
+
+\priklad{součty výnosů vzorcem}{
+V testu z formátování je tabulka výnosů čtyř provozů po čtvrtletích s řádkem CELKEM \zdroj{P72}{1}. První řádek má sloučené buňky s textem Výnosy za rok 2002, druhý písmena provozů. Doplň součty tak, aby šly po změně přepočítat.}{
+Buňky se označují jako v Excelu: sloupec písmenem, řádek číslem. Provoz A je druhý sloupec, čtvrtletí jsou řádky 3 až 6. Vzorec pro A je tedy \kr{=SUM(B3:B6)}, vedle \kr{=SUM(C3:C6)} a tak dál.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} \\
+\midrule
+1. čtvrtletí & 25,6 & 100,2 & 56 & 105,2 \\
+2. čtvrtletí & 89,95 & 25,6 & 89,3 & 99,9 \\
+3. čtvrtletí & 105,1 & 105 & 78,6 & 45,2 \\
+4. čtvrtletí & 57,22 & 45,63 & 123,01 & 58 \\
+\textbf{CELKEM} & \textbf{277,87} & \textbf{276,43} & \textbf{346,91} & \textbf{308,3} \\
+průměr & 69,47 & 69,11 & 86,73 & 77,08 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Průměr v zadání není, spočítal by ho vzorec \kr{=AVERAGE(B3:B6)}. Kratší zápis \kr{=SUM(ABOVE)} bere čísla nad buňkou. V záhlaví je tu ale letopočet 2002, a kdyby se do součtu dostal, vyšlo by 2279,87. \pojem{Přesná oblast} tuhle past obejde.
+
+\pojem{Kontrola:} změň 25,6 na 35,6, označ tabulku a stiskni F9. Součet se musí zvýšit o 10 na 287,87. Bez F9 zůstane starý.}
+
+\priklad{titulek Tab. 1 a křížový odkaz}{
+Nad tabulku vlož titulek \textit{Tab. 1: Klávesové zkratky} na střed. Pod nadpis Úpravy napiš větu \textit{Práci ve Wordu usnadňují klávesové zkratky (viz Tab. 1: Klávesové zkratky)}, kde text v závorce je odkaz \zdroj{P62}{2}.}{
+Nejdřív musí vzniknout titulek, teprve potom na něj jde odkázat.
+\begin{enumerate}
+  \item Klikni do tabulky, \textit{Reference > Vložit titulek}. V nabídce popisků Tab. není, přidej ho tlačítkem \textit{Nový popisek}. Napiš \pojem{jen Tab.} bez dvojtečky.
+  \item Word nabídne \textit{Tab. 1}. Do pole titulku za číslo dopiš \textit{: Klávesové zkratky}, umístění nad vybranou položkou.
+  \item Titulek zarovnej na střed. Lepší je upravit styl Titulek, změní se tak všechny.
+  \item Napiš větu až po \textit{(viz~} a vlož \textit{Křížový odkaz}. Typ odkazu Tab., vložit celý titulek, vyber položku.
+  \item Dopiš závorku a tečku.
+\end{enumerate}
+Po stisku Alt+F9 uvidíš, co Word opravdu uložil:
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{kód pole} & \textbf{význam} \\
+\midrule
+\kr{Tab. { SEQ Tab. \* ARABIC }: Klávesové zkratky} & Pořadové číslo v řadě Tab., zobrazené arabskou číslicí. \\
+\kr{{ REF _Ref442672283 \h }} & Text ze skryté záložky, kterou Word udělal kolem titulku. Přepínač h z něj dělá odkaz. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Kontrola:} před tabulku zkusmo vlož další titulek Tab. a stiskni Ctrl+A, F9. Titulek i odkaz se musí změnit na Tab. 2. Potom vrať změny zpět \dopl.}
+
+\priklad{rejstřík s vnořenou položkou}{
+Sestav rejstřík ze slov: zástupce souborů, úchyt, klávesová zkratka (jen odkaz na užitečné klávesové zkratky) a dvouúrovňově tabulky a pod nimi vnořené tabulky \zdroj{P62}{3}.}{
+V okně \textit{Označit položku rejstříku} vyplníš a Word vloží:
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.17\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Hlavní položka} & \textbf{Vnořená položka} & \textbf{pole v textu} \\
+\midrule
+zástupce souborů & & \kr{{ XE "zástupce souborů" }} \\
+úchyt & & \kr{{ XE "úchyt" }} \\
+tabulky & vnořené tabulky & \kr{{ XE "tabulky:vnořené tabulky" }} \\
+klávesová zkratka & & \kr{{ XE "klávesová zkratka" \t "viz užitečné klávesové zkratky" }} \\
+užitečné klávesové zkratky & & \kr{{ XE "užitečné klávesové zkratky" }} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Hlavní položku vždycky přepiš do \pojem{základního tvaru}. V textu může stát \textit{zástupce} i \textit{zástupců}, v rejstříku má být první pád.
+  \item U klávesové zkratky přepni na \textit{Křížový odkaz}. Místo čísla strany se vypíše text.
+  \item Poslední řádek nezapomeň. Bez něj by čtenář hledal položku, která v rejstříku není.
+  \item Na stránku s nadpisem Rejstřík vlož rejstřík a pak aktualizuj obsah, nadpis Rejstřík v něm přibude.
+\end{enumerate}
+\obr[0.62\textwidth]{07/rejstrik}{Hotový rejstřík: písmena, vnořená položka a odkaz viz}{\zdroj{P62}{3}}
+\pojem{Kontrola:} v rejstříku je pět pojmů a pod slovem tabulky je odsazená druhá úroveň.}
+
+\priklad{průvodní dopis pro tři zákazníky}{
+Dopis má mít nahoře adresu a v textu datum objednávky. Data jsou v tabulce se sloupci Jméno, Ulice, Město, PSČ a Objednávka \zdroj{P64}{1}.}{
+Ze vzoru vyčti, co je společné a co se mění.
+\obr[0.6\textwidth]{07/dopis}{Vzor dopisu, šedá místa se mění}{\zdroj{P64}{1}}
+Pět šedých míst znamená \pojem{pět slučovacích polí}. V hlavním dokumentu po Alt+F9 vypadají takto:
+\begin{itemize}
+  \item první řádek adresy: \kr{{ MERGEFIELD Jméno }},
+  \item druhý: \kr{{ MERGEFIELD Ulice }},
+  \item třetí: \kr{{ MERGEFIELD PSČ }} a \kr{{ MERGEFIELD Město }},
+  \item věta: \textit{Na základě Vaší objednávky ze dne} \kr{{ MERGEFIELD Objednávka }} \textit{Vám zasíláme propagační materiály naší firmy.}
+\end{itemize}
+Po sloučení vznikne jeden dokument se třemi dopisy:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{dopis} & \textbf{jméno} & \textbf{adresa} & \textbf{ze dne} \\
+\midrule
+1 & Alice Novotná & Pod Pekařkou 2, 643 01 Brno & 15.3. \\
+2 & Jan Holý & Mečislavova 15, 148 00 Praha 4 & 5.6. \\
+3 & Jaroslav Nový & Jakubská 9, 775 00 Olomouc & 18.4. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Pozor na tečku.} V datech je 15.3. i s tečkou na konci, v dopise ji proto za pole nepiš. Datum bez tečky oprav v datech, ne v textu.
+
+Kdyby data byla v Excelu jako skutečné datum, zobrazí se v cizím tvaru. Oprava je v poli: \mbox{\kr{{ MERGEFIELD Objednávka \@ "d. M." }}} \zdrojo{W07zg}{Metoda 2}.
+
+\pojem{Kontrola:} odevzdáváš tři soubory: hlavní dokument, zdroj dat a sloučené dopisy.}
+
+\priklad{smlouva jako zamčený formulář}{
+Smlouva o vkladovém účtu má šedá místa pro údaje klienta, dobu vkladu, úrok, částku, data a způsob doručení výpisu \zdroj{P66}{2}. Jaká pole vložíš a jak je nastavíš?}{
+Ke každému místu si polož otázku: píše se volně, vybírá se ze seznamu, nebo se jen zaškrtává?
+\begin{center}\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.23\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{údaj} & \textbf{pole} & \textbf{nastavení} \\
+\midrule
+jméno, adresa, IČ, částka slovy & textové & typ Obyčejný text \\
+číslo účtu & textové & typ Číslo podle vzoru \\
+částka & textové & typ Číslo, formát \texttt{\# \#\#0,00} \\
+sjednaný termín & textové & typ Datum, formát \kr{dd.MM.yyyy} \\
+dnešní datum & textové & typ Aktuální datum, formát \kr{d.M.yyyy} \\
+doba vkladu & se seznamem & 6 měsíců, 9 měsíců, 1 rok, 2 roky, 3 roky \\
+úroková míra & se seznamem & 1,5; 2,2; 3; 3,2; 4,2 \\
+poštou, osobně, elektronicky & zaškrtávací, třikrát & výchozí stav nezaškrtnuto \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po zamčení pole ověř chybným vstupem. Do částky napiš 12500 a stiskni Tab, má se změnit na 12~500,00. Do termínu napiš slovo, Word ho má odmítnout.
+
+U čísla účtu drž vzor. Mimo zkoušku je lepší Obyčejný text, protože číslo ztratí nuly na začátku \dopl.
+
+Typ Aktuální datum doplní Word sám, uživatel ho nevyplňuje. Proto je u podpisu vhodnější než prázdné pole \dopl.
+
+\pojem{Kontrola:} klávesa Tab projde pole v pořadí shora dolů, stálý text nejde změnit.}
+
+\priklad{harmonický a kvadratický průměr v editoru rovnic}{
+Do nového dokumentu zapiš oba vzorce \zdroj{P67}{1}:
+\[ \bar{x}_H = \dfrac{n}{\displaystyle\sum_{i=1}^{n}\dfrac{1}{x_i}} \qquad\qquad \bar{x}_K = \sqrt{\dfrac{\displaystyle\sum_{i=1}^{n} x_i^2}{n}} \]}{
+Vzorec skládej od největší struktury k nejmenší. Harmonický průměr je \pojem{zlomek, který má ve jmenovateli sumu}:
+\begin{enumerate}
+  \item Vlož \textit{Dolní index}. Do základu dej \textit{Diakritika > pruh} a pod něj x, do indexu H.
+  \item Šipkou vyjdi z indexu ven a napiš rovnítko.
+  \item Vlož \textit{Zlomek}, nahoru napiš n.
+  \item Dolů vlož \textit{Velký operátor > suma s mezemi}: dole i=1, nahoře n.
+  \item Do rámečku za sumou vlož další zlomek: nahoře 1, dole dolní index x a i.
+\end{enumerate}
+Kvadratický průměr je odmocnina, v ní zlomek a v čitateli suma. Člen \(x_i^2\) má oba indexy najednou, proto použij strukturu \textit{Dolní a horní index}, ne dvě za sebou.
+
+Rychlejší je psát lineárně. Po Alt+= zadej \texttt{\textbackslash sqrt((\textbackslash sum\_(i=1)\textasciicircum n x\_i\textasciicircum 2)/n)} a po každé části stiskni mezerník, Word ji převede na značku \zdrojo{W07za}{UnicodeMath}.
+
+\pojem{Kontrola:} index i je i u posledního x. Bez něj by se sčítalo n stejných čísel a vzorec by nedával průměr různých hodnot.}

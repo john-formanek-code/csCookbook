@@ -1,0 +1,4 @@
+10 -> 20 -> 30 -> 40 -> null, obsahuje 30: true
+true  10 -> 20 -> 40 -> null
+true  20 -> 40 -> null
+false 20 -> 40 -> null

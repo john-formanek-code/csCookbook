@@ -1,0 +1,55 @@
+% Banka otázek: permutace
+\section{Permutace}\label{sec:16-permutace}
+
+\otazka{Co je permutace a kolik jich je?}{
+\pojem{Jedno konkrétní pořadí všech prvků}, bez opakování. Pro \textit{n} různých prvků jich je \(n!\), tedy součin všech čísel od 1 do \textit{n} \zdroj{SR22}{1}.
+
+Důvod: na první místo můžeš dát kterýkoli z \textit{n} prvků, na druhé už jen \(n - 1\) zbylých a tak dál. Možnosti se násobí. Tři písmena mají \(3 \cdot 2 \cdot 1 = 6\) pořadí.}
+
+\otazka{Od kolika prvků už všechny permutace projít nejde?}{
+Zhruba \pojem{od patnácti}. Deset prvků má 3\,628\,800 permutací, to je hned hotové. Patnáct jich má asi 1,3 bilionu, při miliardě za sekundu přes dvacet minut, a dvacet prvků by trvalo desítky let.
+
+Pozor i na počítání: 13! už se nevejde do typu \kr{int} a 21! ani do \kr{long} \dopl.}
+
+\otazka{Jaké jsou tři způsoby, jak vyrobit náhodnou permutaci?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.19\textwidth}p{0.4\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{jak funguje} & \textbf{nevýhoda} \\
+\midrule
+hrubá síla (Brutal Force) & losuje číslo a prohledá, jestli už v poli není & prohledávání i opakované losování \\
+pole výskytů (Memory Force) & použité číslo si označí v poli \kr{boolean} & ke konci se hodně losuje zbytečně \\
+dva průchody (míchání) & naplní pole po řadě a potom prvky prohazuje & žádná podstatná \\
+\bottomrule
+\end{tabular}
+\end{center}
+První dva jsou podle absolventa „ke konci“ pomalé, třetí je „pořád stejně rychlý“ \zdroj{SR22}{1}. Stejné tři postupy porovnává i cvičná úloha \zdrojo{H7}{PermutationGenerator}. Efektivní je tedy \pojem{třetí}.}
+
+\otazka{Proč se losování s polem výskytů ke konci zpomaluje?}{
+Protože \pojem{ubývá volných čísel, ale losuje se pořád ze všech}. U posledního z deseti čísel je volné jediné, takže se v průměru trefíš až na desátý pokus.
+\kod[firstline=17, lastline=24, gobble=8]{16/Michani.java}
+Dohromady je potřeba v průměru \(n \cdot (1 + \frac{1}{2} + \frac{1}{3} + \dots + \frac{1}{n})\) losování. Pro 10 prvků asi 29, pro 100 asi 519. Míchání vystačí s 9 a 99 \dopl.}
+
+\otazka{Proč se při míchání losuje jen z ještě nehotové části?}{
+Aby měla \pojem{každá permutace stejnou šanci}. Tři prvky mají v krocích \(3 \cdot 2 = 6\) možností a permutací je také 6, takže na každou připadne právě jedna \zdroj{W16l}{}.
+
+Když se prohazuje s kteroukoli pozicí, je možností \(3 \cdot 3 \cdot 3 = 27\). Ty se mezi šest permutací rovným dílem rozdělit nedají: tři z nich vyjdou pětkrát a tři jen čtyřikrát. Zamíchané to vypadá, ale některá pořadí padají častěji.
+
+Prvek přitom musí mít možnost prohodit se \pojem{sám se sebou}, proto \kr{nextInt(i + 1)}, a ne \kr{nextInt(i)}. Jinak by nikdy nevzniklo pořadí, ve kterém zůstal na svém místě \dopl.}
+
+\otazka{Co udělá \kr{Collections.shuffle} a jde použít na pole?}{
+Zamíchá \pojem{seznam} na místě. Uvnitř běží stejný algoritmus: jde se od konce a prvek se prohodí s náhodným z části od začátku po aktuální pozici. Trvá to lineárně dlouho a jako druhý parametr jde předat vlastní \kr{Random} \zdrojo{W16f}{shuffle}.
+
+Pole typu \kr{int[]} přímo předat nejde. Čísla dej do \kr{ArrayList<Integer>}, nebo míchej pole vlastním cyklem o čtyřech řádcích \dopl.}
+
+\otazka{Kdy vypsat permutace rekurzí a kdy hledáním další v pořadí?}{
+\begin{itemize}
+  \item \pojem{Rekurze} se snáz napíše a dá se cestou zastavit. Když už začátek nevyhovuje, celou větev přeskočíš. Tomu se říká backtracking, viz téma 15.
+  \item \pojem{Další permutace} pracuje v jednom poli bez rekurze a umí začít kdekoli. Hodí se, když je potřeba právě ta následující, a sama nevypíše stejné pořadí dvakrát, ani když se prvky opakují.
+\end{itemize}
+Pro 1, 1, 2 dá další permutace jen tři různá pořadí, jednoduchá rekurze by jich vypsala šest \dopl.}
+
+\otazka{Co vrátí metoda \kr{dalsi} pro pole 3 2 1?}{
+\pojem{false} a pole nezmění. Zprava není žádný prvek menší než jeho pravý soused, index \kr{i} proto dojede na \(-1\). Pole je seřazené sestupně a to je poslední permutace.
+
+Díky tomu jde všechny projít cyklem \kr{do { ... } while (dalsi(p))}. Cyklus s podmínkou na konci je tu nutný, jinak by se vynechala první permutace \dopl.}

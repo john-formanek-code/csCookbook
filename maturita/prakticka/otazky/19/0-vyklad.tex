@@ -1,0 +1,62 @@
+% Výklad k tématu 19
+\section{Výklad}\label{sec:19-vyklad}
+
+\subsection*{Na jakou otázku tohle téma odpovídá}
+
+Než začneš programovat, vyplatí se zeptat na dvě věci. Dá se úloha počítačem vůbec vyřešit? A když ano, jak dlouho to bude trvat pro velký vstup? Na první otázku odpovídají \pojem{výpočetní modely}, na druhou \pojem{složitost algoritmu}.
+
+Výpočetní model je zjednodušený, vymyšlený počítač. Nemá displej, síť ani operační systém. Zůstalo jen to, co je pro výpočet podstatné, a proto se o něm dá něco přesně říct. Dva nejdůležitější jsou \pojem{konečný automat}, který si pamatuje jen málo, a \pojem{Turingův stroj}, který si může zapisovat bez omezení.
+
+\subsection*{Složitost: jak roste práce s velikostí vstupu}
+
+Měřit rychlost v sekundách nemá smysl, protože stejný program poběží na každém počítači jinak dlouho. Počítají se proto \pojem{kroky}, například porovnání dvou prvků. Zajímá nás, kolik jich bude pro vstup o velikosti \textit{n}, tedy třeba pro pole s \textit{n} prvky.
+
+Vezmi si hledání čísla v neseřazeném poli. V nejhorším případě se podíváš na všechny prvky. Když pole zdvojnásobíš, zdvojnásobí se i práce. To je \pojem{lineární složitost}. Bubble sort porovnává sousední prvky a pole prochází znovu a znovu, skoro tolikrát, kolik má prvků. Jsou to dva vnořené cykly. Dvakrát delší pole tam znamená čtyřikrát víc práce, tedy \pojem{kvadratickou složitost}. A když v seřazeném poli pokaždé zahodíš polovinu, přidá dvojnásobné pole jediný krok navíc. To je \pojem{logaritmická složitost}.
+
+Zapisuje se to velkým O, například \(O(n^2)\). Zápis schválně zanedbává konstanty a menší členy. Neříká, kolik přesně kroků proběhne, ale \pojem{jak rychle jejich počet poroste}. Právě to rozhodne, jestli program zvládne milion řádků ze souboru, nebo se nedočkáš.
+
+Stejně dlouhý vstup přitom může dát různě práce. Hledané číslo může být hned první, nebo až poslední. Proto se rozlišuje \pojem{nejlepší, průměrný a nejhorší případ}. Když nikdo neřekne jinak, myslí se nejhorší, protože ten dává jistotu, že to hůř nedopadne.
+
+\subsection*{Konečný automat: paměť jen na to, ve kterém je stavu}
+
+Představ si turniket. Je buď zamčený, nebo odemčený. Vhození mince ho odemkne, průchod ho zase zamkne. Co udělá, závisí jen na dvou věcech: v jakém je právě \pojem{stavu} a co přišlo na \pojem{vstup}. Přesně tak funguje konečný automat.
+
+Automat tvoří konečná množina stavů, seznam povolených vstupů, kterému se říká \pojem{abeceda}, jeden počáteční stav, jeden nebo více \pojem{přijímajících stavů} a \pojem{přechodová funkce}. Ta pro každou dvojici stav a vstup určí, do kterého stavu se má přejít. Dá se nakreslit jako diagram s kroužky a šipkami, nebo zapsat jako tabulka. Obojí říká totéž.
+
+Automat čte vstup znak po znaku a už se k němu nevrací. Když vstup skončí, podívá se, kde stojí. Je-li to přijímající stav, vstup je v pořádku. Slovo \pojem{konečný} znamená, že stavů je pevně daný počet. Jinou paměť automat nemá, takže si nedokáže zapamatovat libovolně velké číslo.
+
+Popsaný automat je \pojem{deterministický}: v každé situaci je další krok jen jeden. Existuje i \pojem{nedeterministický}, u kterého může ze stavu vést pro stejný znak víc šipek. Snáz se kreslí, ale umí přesně totéž a vždycky se dá převést na deterministický. Program se píše podle toho deterministického.
+
+\subsection*{Proč to stačí na sčítání dvojkových čísel}
+
+Nejznámější ukázka je sčítačka. Při sčítání pod sebou jdeš zprava a u každé dvojice číslic potřebuješ vědět jedinou věc: jestli z minulé pozice něco přešlo. Všechno předchozí můžeš zapomenout. Automatu proto stačí dva pracovní stavy, \pojem{bez přenosu} a \pojem{s přenosem}, a k nim stav pro konec a pro chybu.
+
+Přečte dvojici jedniček ve stavu bez přenosu? Zapíše nulu a přejde do stavu s přenosem. Přečte tam dvě nuly? Zapíše jedničku a vrátí se. Čísla mohou mít milion číslic a automatu to nevadí, protože velikost čísel si nepamatuje.
+
+Tady je vidět hlavní trik celého návrhu. \pojem{Stav je odpověď na otázku, co si musím z minulosti pamatovat.} Jakmile na ni odpovíš, máš stavy hotové a zbývá jen dopsat přechody.
+
+Číslice přitom vznikají od nejnižšího řádu, tedy odzadu. Program je proto musí skládat do textu a na konci ho obrátit, jinak vypíše výsledek pozpátku.
+
+\subsection*{Jak se automat napíše v Javě}
+
+Stavy se zapíšou jako výčtový typ \kr{enum} a aktuální stav drží jedna proměnná. Cyklus prochází vstup po znacích a příkaz \kr{switch} podle stavu a znaku určí, co bude dál. Druhá možnost je uložit tabulku přechodů do dvourozměrného pole a jen v ní číst.
+
+Výhoda proti hromadě vnořených podmínek je v tom, že každý případ má své místo. Snadno zkontroluješ, že jsi na žádnou kombinaci nezapomněl, a neplatný vstup zachytí stav pro chybu.
+
+\subsection*{Turingův stroj: přidej neomezený papír}
+
+Konečný automat narazí ve chvíli, kdy je potřeba počítat bez omezení. Nepozná například, jestli je v textu stejně levých a pravých závorek, protože jich může být libovolně mnoho a stavů má konečně.
+
+Alan Turing proto přidal \pojem{nekonečnou pásku} rozdělenou na políčka a \pojem{hlavu}, která umí políčko přečíst, přepsat a posunout se o jedno doleva nebo doprava. Řídí ji konečný automat. Jeden krok vypadá pořád stejně: podle stavu a znaku pod hlavou zapiš znak, posuň hlavu a přejdi do dalšího stavu.
+
+Vypadá to primitivně, ale stačí to na cokoli, co umí dnešní počítač. Tím se zabývá \pojem{Church-Turingova teze}: každý algoritmus, tedy každý přesný mechanický postup, lze provést na Turingově stroji. Je to teze, ne dokázaná věta, protože slovo algoritmus samo přesnou matematickou definici nemá. Nikdo ale zatím nenašel příklad, který by ji vyvrátil.
+
+\subsection*{Co nespočítá žádný počítač}
+
+Díky takovému modelu jde dokázat i to, že něco možné není. Nejznámější je \pojem{problém zastavení}: napiš program, který dostane libovolný program s jeho vstupem a vždy správně řekne, jestli skončí, nebo poběží navěky. Turing dokázal, že takový program neexistuje. Není to otázka výkonu, nepomůže ani rychlejší počítač.
+
+\subsection*{K čemu to využiješ u zkoušky}
+
+V úloze s textovým souborem často kontroluješ, jestli má řádek správný tvar, nebo rozebíráš text znak po znaku. Když se podmínky začnou zamotávat, nakresli si stavy a přepiš je do \kr{switch}. A když máš zdůvodnit, proč sis vybral zrovna tenhle algoritmus, odpovídáš složitostí: řekneš, jak poroste počet kroků s velikostí vstupu a co tvůj postup potřebuje, například seřazená data.
+
+\poznamky{\textbf{Zdroje:} složitost \zdroj{P2}{4}\zdroj{P2}{11}\zdroj{W1}{8--12}; konečný automat a sčítačka \zdroj{SR19}{1}\zdrojo{H7}{BinarySum}\zdroj{W19a}{4}; Turingův stroj, Church-Turingova teze a problém zastavení \zdroj{SR19}{2}\zdroj{W19a}{51--52}\zdroj{W19a}{66}\zdroj{W19b}{2}. Příklad s turniketem a závorkami je doplněný \dopl.}

@@ -1,0 +1,79 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:09-zadani}
+
+\otazka{Jak rozebrat úlohu na výpočet výsledného odporu?}{
+Zkouší \pojem{dvoukrokový formulář a pole hodnot} \zdrojo{H1}{2016, 02 Odpory}.
+\obr[0.8\textwidth]{09/odpory}{Průběh školní aplikace: počet, hodnoty se zapojením, výsledek}{\zdrojo{H1}{2016, 02 Odpory, snímky 2, 3 a 7}}
+\begin{enumerate}
+  \item První formulář pošle počet. Po zadání 25 se zobrazí jen 5 polí, takže maximum hlídá server.
+  \item Druhý formulář vznikne cyklem. Popisky mají tvar 001 a sériové zapojení je předvolené.
+  \item Výpočet jsou dvě krátké funkce \viz{sec:09-priklady}.
+\end{enumerate}
+Snadno se tu ztrácí na nulovém odporu v paralelním zapojení, prázdném políčku a na neomezeném počtu. Podobu chybových hlášek snímky neukazují, zvol si tedy vlastní.}
+
+\otazka{Jak rozebrat úlohu na převod komplexních čísel?}{
+Zkouší \pojem{volbu přepínačem, podle které se změní další formulář}, a práci s úhly \zdrojo{H1}{2016, 01 Komplexní čísla}.
+\begin{enumerate}
+  \item Krok 1: přepínač směru převodu, první možnost je předvolená.
+  \item Krok 2: podle volby buď reálná a imaginární část, nebo absolutní hodnota a úhel.
+  \item Krok 3: výsledek jako rovnost se zadáním na levé straně, na tři desetinná místa.
+\end{enumerate}
+Zvolený směr musíš přenést do třetího kroku: skrytým polem, session, nebo ho poznáš podle jmen přijatých polí. Chyby bývají v radiánech místo stupňů a ve ztraceném znaménku úhlu.}
+
+\otazka{Jak rozebrat úlohu na perfektní, abundantní a deficientní čísla?}{
+Zkouší \pojem{zaškrtávací políčka, cyklus a třídění výsledků do polí} \zdrojo{H1}{2016, 03 Perfect}.
+\begin{enumerate}
+  \item Formulář má horní mez a tři zaškrtávací políčka. Vypíšou se jen zvolené skupiny.
+  \item Mez se počítá včetně, takže podmínka cyklu je \kr{<=}.
+  \item Součet dělitelů patří do funkce, výsledky do tří polí.
+\end{enumerate}
+Ošetři stav, kdy není zaškrtnuté nic. Výpočet i výpis zvolených skupin jsou rozepsané v příkladech \viz{sec:09-priklady}.}
+
+\otazka{Jak rozebrat vážený průměr známek?}{
+Je to stejný typ jako odpory, jen se v každém řádku zadává \pojem{dvojice hodnot}, známka a váha \zdrojo{H8}{vážený průměr}.
+
+Obě pole musí mít stejné klíče: \kr{znamka[0]} patří k \kr{vaha[0]}. Vynásob dvojice, sečti je a vyděl součtem vah. Pro známky 1, 3, 2 s vahami 2, 1, 5:
+\[ \frac{1\cdot 2 + 3\cdot 1 + 2\cdot 5}{2+1+5} = \frac{15}{8} = 1{,}875 \]
+Ošetři nulový součet vah, jinak skript skončí dělením nulou. Kontrola: výsledek leží mezi nejlepší a nejhorší známkou.}
+
+\otazka{Jak rozebrat ping-pong a úlohy s počítadlem?}{
+Zkouší jedinou věc: \pojem{předání dat mezi požadavky} \zdroj{P16}{17--18}\zdrojo{H8}{ping-pong}. V zadání ho poznáš podle slov počet návštěv, historie, posledních pět, pokračuj, reset.
+
+Nejdřív si v zadání ověř tři věci: jakým způsobem se má údaj předávat, od kolika se počítá a co přesně dělá reset. Kód drž v pořadí reset, načtení, změna, uložení, výpis. Tři řešení vedle sebe ukazuje příklad na ping-pong \viz{sec:09-priklady}.}
+
+\otazka{Jaké jednostránkové úlohy se cvičí a co je v nich hlavní?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{jádro řešení} \\
+\midrule
+ciferný součet & \texttt{\% 10} dá číslici, \kr{intdiv} ji odřízne \\
+vracení peněz & od největší hodnoty podíl a zbytek \\
+NSD (Euklid) & dělitel a zbytek, dokud zbytek není 0 \\
+dvojková soustava & zbytky po dělení dvěma, čti pozpátku \\
+Eratosthenovo síto & pole příznaků, škrtání násobků \\
+faktoriál, Fibonacci & jeden cyklus, pomocné proměnné \\
+palindrom & porovnání s textem otočeným přes \kr{strrev} \\
+kvadratická rovnice & tři větve podle diskriminantu, zvlášť \(a = 0\) \\
+tabulka řádky × sloupce & dva vnořené cykly \\
+text s barvou a velikostí & zachování voleb, styl složený ze vstupů \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny jsou v cvičných úlohách \zdrojo{H8}{jednostránkové úlohy}. Web okolo je pořád stejný, mění se jen funkce s výpočtem. Algoritmy podrobně vysvětlují témata 15, 16 a 18.}
+
+\otazka{Jaké obměny známých úloh můžou přijít?}{
+\begin{itemize}
+  \item \pojem{Jiný výstup:} místo textu tabulka, seznam nebo zvýraznění podmínkou.
+  \item \pojem{Jiný vstup:} místo počtu polí jeden text oddělený středníkem, rozdělí ho \kr{explode}.
+  \item \pojem{Zachování hodnot:} formulář zůstane vyplněný i s výsledkem.
+  \item \pojem{Historie:} posledních několik výsledků v session.
+  \item \pojem{Trvalé uložení:} výsledky do souboru.
+  \item \pojem{Více stránek:} zadání, výpočet a výsledek zvlášť.
+\end{itemize}
+Každá obměna přidává k základu jeden mechanismus z téhle kapitoly. Najdi ho v zadání dřív, než začneš psát \dopl.}
+
+\otazka{Co víš o hodnocení a o tom, co smíš u zkoušky používat?}{
+Jisté je jen to, že formulářová aplikace má \pojem{15 bodů} \zdroj{Z1}{1--3}. Rozdělení bodů mezi formulář, kontrolu, výpočet a vzhled škola nezveřejnila. Stejně tak verzi PHP, server ani povolené pomůcky.
+
+Připrav se proto tak, abys základ napsal zpaměti: kostru stránky, formulář, \kr{isset}, kontrolu čísla, cyklus s výpisem a \kr{session_start}. Na pomůcky se zeptej předem.}

@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:13-rozpory}
+
+Poznámky absolventa školy o poli, zásobníku a frontě jsou stručné a dobře použitelné. Některá místa v nich ale neplatí nebo se liší mezi sebou. Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Prvky nového pole „se automaticky inicializují na nulu“ \zdroj{SR12}{1}. & Platí jen pro čísla. Logické hodnoty jsou false a objekty \kr{null}, jak správně uvádí \zdroj{SV17}{2}. \\
+Matice se plní cyklem do \kr{matice.length + 1} \zdroj{SR12}{2}. & Vyjde to jen náhodou, protože matice má o sloupec víc než řádků. Správně je \kr{matice[i].length}. Ukázka navíc nejde přeložit: generátor se jmenuje \kr{rd}, ale volá se \kr{random}. \\
+Nevýhoda zásobníku: „Zabere delší čas na vyhledávání, oproti poli, které má konstantní rychlost“ \zdroj{SR15}{2}. & Konstantní je v poli jen čtení podle indexu. Hledání hodnoty je lineární v obou. \\
+Zásobník i fronta jsou „Nekonečný“ \zdroj{SR15}{2}\zdroj{SR16}{1}. & Nemají předem danou velikost, omezuje je paměť. \\
+Odebrání z prázdného zásobníku vrátí \kr{null} \zdroj{SR15}{3}, z prázdné fronty vyhodí \kr{NullPointerException} \zdroj{SR16}{3}. & Obojí jde, ale mělo by být jednotné. Srozumitelnější je vlastní výjimka nebo \kr{IllegalStateException} s hláškou. \\
+„Přímo na samotné instanci pole“ se dají volat metody Min, Average nebo Concat \zdroj{SV17}{3}. & Pole v Javě má jen \kr{length} (bez závorek) a \kr{clone()}. Popsané metody patří jinému jazyku, v Javě pomáhá třída \kr{Arrays}. \\
+\bottomrule
+\end{tabular}
+\end{center}

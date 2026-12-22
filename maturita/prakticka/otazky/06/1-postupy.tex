@@ -1,0 +1,135 @@
+% Standardní postupy k tématu 06
+\section{Postupy}\label{sec:06-postupy}
+
+\postup{od zadání k hotovému tlačítku}{
+Platí pro každou úlohu ve VBA, ať je v Accessu, nebo v Excelu.
+\begin{enumerate}
+  \item \pojem{Vypiš si vstupy a výstupy.} Co uživatel zadá, jakého je to typu a co má program ukázat?
+  \item \pojem{Vyřeš úlohu na papíře} s malým číslem. Zapiš kroky, případně nakresli vývojový diagram.
+  \item \pojem{Polož prvky na formulář}: popisek, textové pole, tlačítko a popisek na výsledek. Hned je pojmenuj (\kr{txtCislo}, \kr{tlSude}, \kr{lblVysledek}).
+  \item \pojem{Založ událostní proceduru} tlačítka a na začátek modulu napiš \kr{Option Explicit}.
+  \item \pojem{Přečti a ověř vstup.} Když je špatně, ohlas to a skonči přes \kr{Exit Sub}.
+  \item \pojem{Spočítej výsledek}, nejlíp zvláštní funkcí.
+  \item \pojem{Ukaž výsledek} v popisku nebo přes \kr{MsgBox}.
+  \item \pojem{Vyzkoušej} běžnou hodnotu se známým výsledkem, nulu, záporné číslo, prázdné pole a písmeno.
+\end{enumerate}}
+
+\postup{jak v Accessu připojit kód k tlačítku}{
+\begin{enumerate}
+  \item Karta \textit{Vytvořit}, \textit{Návrh formuláře}. Vlož textové pole a tlačítko. Když se otevře průvodce tlačítkem, zruš ho.
+  \item Klepni na prvek a otevři \textit{Seznam vlastností}. Na kartě \textit{Jiné} vyplň \textit{Název}, na kartě \textit{Formátové} titulek.
+  \item U tlačítka přejdi na kartu \textit{Událostní} a najdi řádek \textit{Při klepnutí} (v novějších verzích \textit{Při kliknutí}).
+  \item Klepni na tlačítko se třemi tečkami a zvol tvůrce kódu. Access založí prázdnou proceduru \kr{Private Sub tlSude_Click()} a otevře editor \zdroj{P21}{5}\zdroj{P21}{8}.
+  \item Kód napiš mezi \kr{Private Sub} a \kr{End Sub}.
+  \item Vrať se do Accessu, přepni na \textit{Formulářové zobrazení} a tlačítko vyzkoušej.
+\end{enumerate}
+Kontrola: v řádku \textit{Při klepnutí} stojí text \textit{[událostní procedura]}. Když tam není, kód s tlačítkem spojený není.}
+
+\postup{jak v Excelu vytvořit vlastní formulář}{
+\begin{enumerate}
+  \item Ulož sešit jako \textit{Sešit Excelu s podporou maker} (\kr{.xlsm}). V běžném \kr{.xlsx} se kód neuloží.
+  \item Klávesami Alt+F11 otevři editor a zvol \textit{Insert}, \textit{UserForm}.
+  \item Z panelu \textit{Toolbox} přetáhni prvky. V okně \textit{Properties} nastav \kr{(Name)} a \kr{Caption}.
+  \item Poklepej na tlačítko. Editor založí proceduru jeho klepnutí.
+  \item Výchozí stav, třeba položky seznamu, nastav v proceduře \kr{UserForm_Initialize}.
+  \item Přes \textit{Insert}, \textit{Module} přidej standardní modul a v něm proceduru s příkazem \kr{UserForm1.Show}.
+  \item Na list vlož tlačítko nebo obrazec a pravým tlačítkem myši mu přes \textit{Přiřadit makro} tuto proceduru přiřaď \zdroj{W06s}{}.
+\end{enumerate}
+Tlačítko pro zavření má jediný příkaz \kr{Unload Me} \zdrojo{P57}{Klasifikace.xlsm}.}
+
+\postup{jak bezpečně načíst číslo}{
+\begin{enumerate}
+  \item Vezmi hodnotu z pole nebo z \kr{InputBox}. Ber ji jako text.
+  \item Otestuj ji funkcí \kr{IsNumeric}. Když vrátí False, vypiš, co má uživatel zadat, a skonči. Prázdné pole tím zachytíš taky.
+  \item Převeď ji: \kr{CDbl} pro desetinné číslo, \kr{CLng} pro celé, \kr{CCur} pro peníze.
+  \item Zkontroluj rozsah, který dává smysl: celé číslo, kladná délka, nenulový dělitel.
+  \item Teprve teď počítej.
+\end{enumerate}
+Stejné pořadí má kontrola v ukázkovém sešitu: prázdný text, \kr{IsNumeric}, převod, test na kladné číslo \zdrojo{P57}{Dinosaur form.xlsm}. Protože se to opakuje u každého tlačítka, vyplatí se jedna funkce pro celý formulář:
+\kod{06/NactiCele.bas}
+Vrací True, když je všechno v pořádku, a samotné číslo předá parametrem \kr{cislo}. Proto je u něj \kr{ByRef} \dopl.}
+
+\postup{jak vybrat cyklus}{
+\begin{enumerate}
+  \item Víš předem, kolikrát má proběhnout? Použij \kr{For} s čítačem.
+  \item Procházíš všechny prvky kolekce, třeba buňky oblasti nebo prvky formuláře? Použij \kr{For Each}.
+  \item Počet neznáš a cyklus \pojem{nemusí proběhnout vůbec}? Dej podmínku na začátek: \kr{Do While} nebo \kr{Do Until}.
+  \item Musí proběhnout \pojem{aspoň jednou}, třeba dotaz na uživatele? Dej podmínku na konec: \kr{Loop While} nebo \kr{Loop Until}.
+  \item Zkontroluj, že se v těle mění něco, na čem podmínka závisí. Jinak cyklus neskončí.
+  \item Projdi v hlavě první a poslední průchod. Tam bývá chyba o jedničku.
+\end{enumerate}}
+
+\postup{jak rozebrat celé číslo operátory \textbackslash{} a Mod}{
+\begin{enumerate}
+  \item Urči, na jaké části číslo dělíš: na číslice (10), na týdny (7), na minuty (60).
+  \item \kr{n Mod 10} je poslední číslice. Zpracuj ji: přičti, vypiš, porovnej.
+  \item \kr{n = n \ 10} ji z čísla odřízne.
+  \item Opakuj, dokud je n větší než nula.
+  \item U jednotek s různými poměry postupuj od největší: nejdřív \texttt{\textbackslash}, potom si nech zbytek a pokračuj menší jednotkou.
+  \item Kontrola: z částí slož původní číslo zpátky.
+\end{enumerate}}
+
+\postup{jak napsat vlastní funkci a vyzkoušet ji}{
+\begin{enumerate}
+  \item Napiš hlavičku: jméno, parametry s typy a za závorkou typ výsledku.
+  \item Parametry, které funkce uvnitř mění, označ \kr{ByVal}.
+  \item Na konci přiřaď výsledek jménu funkce. Když se výsledek zná dřív, přiřaď ho a skonči přes \kr{Exit Function}.
+  \item Vyzkoušej ji v okně \textit{Immediate} (Ctrl+G): napiš \kr{? CifernySoucet(5273)} a stiskni Enter.
+  \item V Excelu funkci ze standardního modulu zavolej i z buňky, třeba \kr{=CifernySoucet(A2)} \zdroj{W06t}{}.
+  \item Teprve pak ji zavolej z tlačítka.
+\end{enumerate}}
+
+\postup{jak zpracovat tabulku na listu řádek po řádku}{
+\begin{enumerate}
+  \item List si ulož do proměnné: \kr{Set ws = Worksheets("List1")}.
+  \item Najdi poslední vyplněný řádek: \kr{ws.Cells(ws.Rows.Count, 1).End(xlUp).Row}. Od úplně posledního řádku listu se jde nahoru k prvnímu vyplněnému.
+  \item Projdi řádky cyklem \kr{For r = 2 To posledni}. První řádek je záhlaví.
+  \item Čti přes \kr{ws.Cells(r, sloupec).Value}, výsledek zapiš do volného sloupce stejného řádku.
+  \item Zkontroluj první a poslední řádek dat a zkus tabulku, která má jen záhlaví.
+\end{enumerate}}
+
+\postup{jak zaznamenat makro a udělat z něj použitelný kód}{
+\begin{enumerate}
+  \item Postup si nejdřív jednou vyzkoušej, ať nenahraješ chyby.
+  \item Karta \textit{Vývojář}, \textit{Zaznamenat makro}. Jméno je bez mezer a začíná písmenem.
+  \item Proveď kroky a zvol \textit{Zastavit záznam} \zdroj{W06s}{}.
+  \item Klávesami Alt+F11 otevři kód a najdi řádky, které dělají to podstatné. Přebytečné kroky smaž.
+  \item Pevné adresy nahraď proměnnou nebo posledním řádkem. Zaznamenané makro totiž pracuje pořád se stejnými buňkami.
+  \item Doplň podmínku nebo cyklus, ty zaznamenat nejde.
+  \item Před spuštěním sešit ulož. Makro nejde vzít zpět \zdroj{W06s}{}.
+\end{enumerate}}
+
+\postup{jak najít chybu krokováním}{
+\begin{enumerate}
+  \item Zvol vstup, u kterého výsledek spočítáš na papíře.
+  \item Klepni do šedého pruhu vlevo od řádku, kde má program zastavit. Objeví se \pojem{zarážka} (breakpoint).
+  \item Spusť program obvyklým způsobem. Na zarážce se zastaví. Klávesa F5 ho pustí dál k další zarážce.
+  \item Klávesou F8 pouštěj po jednom řádku. Najetím myší na proměnnou uvidíš její hodnotu, všechny najednou ukáže okno \textit{Locals}.
+  \item Hodnoty porovnávej s papírem. Chyba je na řádku, po kterém se poprvé rozejdou.
+  \item Oprav ji, zarážku zruš a vyzkoušej i ostatní vstupy.
+\end{enumerate}
+Místo zarážky můžeš do cyklu vložit \kr{Debug.Print n, soucet}. Hodnoty se vypíšou do okna \textit{Immediate} \dopl.}
+
+\postup{jak přidat zachycení chyb}{
+\begin{enumerate}
+  \item Na začátek procedury napiš \kr{On Error GoTo Chyba}.
+  \item Za poslední běžný příkaz dej \kr{Exit Sub}. Bez něj by program do obsluhy chyb spadl pokaždé.
+  \item Pod něj napiš návěští \kr{Chyba:} a za ním hlášení. Očekávané chyby rozliš podle \kr{Err.Number}, u ostatních vypiš \kr{Err.Description}.
+  \item Chybu schválně vyvolej: nula, písmeno, prázdné pole.
+\end{enumerate}
+\kod{06/Podil.bas}
+Číslo 11 je dělení nulou, 13 nesouhlasící typ a 94 nepřípustné použití Null \zdroj{W06w}{}. Poslední dostaneš v Accessu z prázdného pole.
+
+Zkoušej to s nulou jen ve druhém poli. Když jsou nuly v obou, VBA podíl 0 / 0 nehlásí jako dělení nulou, ale jako přetečení, \pojem{číslo 6} \dopl.}
+
+\postup{jak ke kódu nakreslit vývojový diagram}{
+Cvičení z VBA ho chce ke každému programu zvlášť \zdroj{P26}{1}.
+\begin{enumerate}
+  \item Začátek a konec procedury jsou zaoblené značky \textit{Z} a \textit{K}.
+  \item Čtení pole, \kr{InputBox}, \kr{MsgBox} a zápis do popisku jsou kosodélníky.
+  \item Přiřazení a výpočet jsou obdélníky, i několik najednou.
+  \item \kr{If} a podmínka cyklu jsou kosočtverce s větvemi + a −. U cyklu se šipka vrací před podmínku.
+  \item Volání vlastní funkce je obdélník s dvojitými svislými stranami.
+  \item Do diagramu nepiš příkazy VBA, ale co se děje. Projdi ho prstem se stejným vstupem jako program.
+\end{enumerate}
+Pravidla kreslení podrobně viz téma 01.}

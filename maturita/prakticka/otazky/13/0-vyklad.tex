@@ -1,0 +1,66 @@
+% Výklad k tématu 13
+\section{Výklad}\label{sec:13-vyklad}
+
+\subsection*{Kam s daty}
+
+Úloha skoro vždycky začíná stejně: ze souboru přijdou stovky hodnot a program s nimi má něco udělat. Do samostatných proměnných je neuložíš, potřebuješ strukturu, která je drží pohromadě. Programovací jazyk jich nabízí víc a liší se tím, \pojem{co jde rychle a co pomalu}. Celé tohle téma je o tom, jak struktury fungují uvnitř, protože z toho plyne, kterou kdy vybrat.
+
+\subsection*{Pole: řada očíslovaných míst}
+
+Nejjednodušší strukturou je \pojem{pole}. Je to pevný počet míst stejného typu, která leží v paměti hned za sebou. Každé má pořadové číslo, \pojem{index}, a počítá se od nuly. Pole o deseti prvcích má tedy indexy 0 až 9.
+
+Díky tomu, že jsou místa stejně velká a leží vedle sebe, počítač polohu prvku rovnou spočítá: začátek plus index krát velikost. Přečíst miliontý prvek trvá stejně dlouho jako první. To je hlavní síla pole.
+
+Stejná vlastnost je i jeho slabinou. Délka se určí při vytvoření a pak se nezmění. Když chceš vložit prvek doprostřed, musíš všechny za ním posunout o jedno místo. A když se index splete a míří mimo pole, Java program zastaví výjimkou \kr{ArrayIndexOutOfBoundsException}.
+
+\subsection*{Proměnná pole je jen odkaz}
+
+V proměnné pole není samotná řada hodnot, ale \pojem{odkaz} na ni, tedy informace, kde v paměti leží. Příkaz \kr{b = a} proto pole nezkopíruje. Vznikne druhá proměnná, která ukazuje na totéž pole, a změna přes jednu je vidět i přes druhou. Skutečnou kopii vytvoří až \kr{Arrays.copyOf}.
+
+Z téhož důvodu \kr{a == b} neporovnává obsah. Ptá se jen, jestli obě proměnné ukazují na stejné místo. Tohle pravidlo platí v Javě pro všechny objekty, tedy i pro kolekce.
+
+Prvkem pole může být i další pole. Tak vzniká \pojem{dvourozměrné pole}, například tabulka nebo šachovnice. První index vybere řádek, druhý místo v něm.
+
+\subsection*{Spojový seznam: prvky na přeskáčku}
+
+Představ si hledání pokladu, kde na každém stanovišti najdeš věc a lístek s adresou dalšího. Přesně tak vypadá \pojem{spojový seznam}. Každý prvek, kterému se říká \pojem{uzel}, nese hodnotu a odkaz na následující uzel. Poslední ukazuje na \kr{null}, tedy nikam. Program si pamatuje jen první.
+
+Uzly můžou ležet v paměti kdekoli, takže seznam roste bez stěhování. Vložit nebo vyjmout uzel znamená přepsat jeden či dva odkazy. Ztratila se ale rychlá cesta podle indexu: na stý prvek se dostaneš jen přes devadesát devět předchozích. Pole a spojový seznam jsou tak přesné opaky a každá další struktura stojí na jednom z nich.
+
+\subsection*{Abstraktní datový typ: co to umí, ne jak je to udělané}
+
+\pojem{Abstraktní datový typ}, zkratkou ADT, popisuje jen operace a jejich chování. Jak jsou data uložená uvnitř, neříká. Kdo ho používá, to vědět nemusí, a programátor může vnitřek vyměnit.
+
+\pojem{Zásobník} se chová jako stoh talířů. Operace push položí prvek navrch, pop vezme ten vrchní. Poslední přidaný odchází první, anglicky \textit{last in, first out}, tedy LIFO. Hodí se všude, kde se potřebuješ vracet v opačném pořadí: krok zpět v editoru, kontrola závorek, návraty z volaných metod.
+
+\pojem{Fronta} se chová jako lidé u pokladny. Přidává se na konec, odebírá ze začátku, takže první příchozí odejde první, tedy FIFO. Použiješ ji, když se má čekat ve spravedlivém pořadí, a také při procházení grafu do šířky.
+
+Oba typy jdou postavit z pole i ze spojového seznamu. U zásobníku stačí pamatovat si vrchol. Fronta potřebuje dva odkazy, na první a na poslední prvek, jinak by se při každém přidání musela projít celá.
+
+\subsection*{Binární strom: každý krok zahodí polovinu}
+
+Když uzel dostane místo jednoho odkazu dva, vznikne \pojem{binární strom}. Nahoře je kořen, pod každým uzlem je nejvýš levý a pravý potomek. Uzlu bez potomků se říká list.
+
+Užitečný je hlavně \pojem{binární vyhledávací strom}. Platí v něm pravidlo: vlevo od uzlu jsou všechny menší hodnoty, vpravo všechny větší. Při hledání porovnáš hodnotu s kořenem, vydáš se správným směrem a druhou část vůbec neřešíš. Funguje to jako půlení intervalu, jen se do stromu dá snadno přidávat. Má to podmínku: strom musí být rozložený do šířky. Když do něj vkládáš už seřazená čísla, natáhne se do jediné dlouhé větve a chová se jako obyčejný seznam.
+
+\subsection*{Kolekce: hotové struktury v Javě}
+
+Nic z toho nemusíš psát sám. Balíček \kr{java.util} obsahuje \pojem{kolekce}, hotové třídy s ověřeným kódem. Vlastní zásobník po tobě může chtít zadání, v běžné úloze sáhneš po hotovém. Rozdělují se podle toho, jak o datech přemýšlíš.
+
+\pojem{List} je seznam s pořadím, stejná hodnota v něm může být vícekrát. Nejčastěji použiješ \kr{ArrayList}. Uvnitř je obyčejné pole, a když se naplní, třída vyrobí větší a prvky do něj přestěhuje. \pojem{Set} je množina, ve které je každá hodnota jen jednou. \pojem{Map} neboli mapa ukládá dvojice klíč a hodnota: podle jména najdeš telefon, podle slova počet jeho výskytů.
+
+Do špičatých závorek se píše typ prvků, například \kr{List<String>}. Této vlastnosti se říká \pojem{generika} a překladač díky ní pohlídá, že do seznamu textů nepřidáš číslo. Uvnitř můžou být jen objekty, proto se místo \kr{int} píše obalový typ \kr{Integer}. Převod mezi nimi dělá Java sama.
+
+\subsection*{Jak HashMap najde klíč bez hledání}
+
+\pojem{HashMap} spojuje sílu pole s libovolným klíčem. Z klíče spočítá metodou \kr{hashCode} číslo a z něj číslo přihrádky v poli. Tam dvojici uloží a při hledání se podívá rovnou tam. Neprochází tedy všechny záznamy, a proto hledání v průměru nezávisí na jejich počtu.
+
+Občas dva klíče vyjdou do stejné přihrádky. Tomu se říká \pojem{kolize} a uvnitř přihrádky se pak klíče porovnají metodou \kr{equals}. Cenou za rychlost je pořadí. Data leží podle vypočtených čísel, takže při výpisu vypadají zpřeházeně. Když je potřebuješ seřazené podle klíče, vezmi \kr{TreeMap}, která má uvnitř vyhledávací strom.
+
+\subsection*{Jak struktury využiješ v úloze}
+
+Úloha s textovým souborem má skoro vždy tři kroky: načíst řádky do vhodné kolekce, něco nad nimi spočítat a výsledek vypsat. Kolik řádků přijde, předem nevíš, proto obvykle začínáš s \kr{ArrayList}. Slova \textit{kolikrát}, \textit{četnost} nebo \textit{pro každé město} ukazují na mapu, slova \textit{různé} a \textit{bez opakování} na množinu. A pole nech na případy, kdy délku znáš, nebo kdy je hodnota sama malým číslem a může posloužit jako index.
+
+Na jedno si dej pozor. Ze seznamu, který právě procházíš cyklem \textit{for-each}, nesmíš mazat, protože by se prvky posunuly procházení pod rukama. Java to většinou pozná a program zastaví výjimkou. Maže se přes iterátor, metodou \kr{removeIf} nebo odzadu.
+
+\poznamky{\textbf{Zdroje:} pole \zdroj{SR12}{1--2}\zdroj{SV17}{1--2}\zdrojo{W13b}{Arrays}\zdrojo{W13f}{10.4}; spojový seznam a strom \zdroj{L4}{1--2}\zdroj{W1}{75--76}; zásobník a fronta \zdroj{SR15}{1--2}\zdroj{SR16}{1}\zdroj{W1}{36}; kolekce \zdrojo{W13c}{Interfaces, Implementations}\zdrojo{W13a}{ArrayList, HashMap, TreeMap}\zdrojo{W13d}{Why Use Generics?}; hešování \zdroj{W1}{88--90}. Přirovnání a doporučení podle slov v zadání jsou doplněné \dopl.}

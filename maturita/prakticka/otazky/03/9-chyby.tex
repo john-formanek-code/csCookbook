@@ -1,0 +1,80 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:03-chyby}
+
+\otazka{Co znamenají nejčastější chybové hlášky?}{
+Řiď se \pojem{číslem chyby}. Je stejné v MySQL i MariaDB, znění se podle verze mírně liší. Všechny tyhle hlášky vznikly spuštěním chybného příkazu nad ukázkovou databází \dopl:
+\begin{center}\small
+\begin{tabular}{@{}rp{0.31\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{číslo} & \textbf{hláška} & \textbf{obvyklá příčina} \\
+\midrule
+1064 & syntax error near … & překlep, chybějící nebo přebývající čárka, špatné pořadí částí \\
+1054 & Unknown column & překlep v názvu, text bez apostrofů, alias ve WHERE \\
+1146 & Table doesn't exist & jiná databáze nebo překlep v názvu tabulky \\
+1052 & Column is ambiguous & stejný sloupec ve dvou tabulkách, chybí název tabulky před tečkou \\
+1111 & Invalid use of group function & agregační funkce ve WHERE \\
+1242 & Subquery returns more than 1 row & za rovnítkem poddotaz s více hodnotami \\
+1062 & Duplicate entry & opakovaná hodnota v PRIMARY KEY nebo UNIQUE \\
+1451 & Cannot delete a parent row & na řádek ukazuje cizí klíč \\
+1452 & Cannot add a child row & cizí klíč ukazuje na neexistující řádek \\
+1292 & Incorrect date value & datum není ve tvaru rok-měsíc-den \\
+1136 & Column count doesn't match & jiný počet hodnot než sloupců \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Proč server hlásí, že nezná sloupec Babička?}{
+Protože text není v apostrofech. Slovo bez nich bere server jako \pojem{název sloupce}:
+\kr{WHERE nazev = Babička} skončí chybou 1054, správně je \kr{WHERE nazev = 'Babička'}.
+
+Opačná chyba je horší, protože projde: \kr{'cena'} v apostrofech není sloupec, ale text \dopl.}
+
+\otazka{Dotaz má řadit, ale pořadí je pořád stejné. Čím to je?}{
+Název sloupce nebo aliasu je \pojem{v apostrofech}. Řadí se pak podle pevného textu, který je pro všechny řádky stejný, takže se nestane nic.
+\kod{03/order_retezec.sql}
+\kod{03/order_retezec.out}
+První dotaz měl začínat knihou za 299. Stejnou chybu v MySQL způsobí zápis \kr{order by 'Pocet uzivatelu ve skupine' DESC} z poznámek absolventa \zdrojo{S25}{Praktická maturita, SQL}. Alias piš jedním slovem bez diakritiky a apostrofy nebudeš potřebovat.}
+
+\otazka{Zadání chce čtenáře z Jihlavy a z Telče. Který dotaz je správně?}{
+\kod{03/or_chyba.sql}
+\pojem{Třetí.} České \textit{a} tady znamená \kr{OR}: jeden čtenář nemůže být z obou měst najednou.
+\begin{itemize}
+  \item První nevrátí nic, podmínky se vylučují.
+  \item Druhý vrátí jen Dvořáka a Nováka. Samotný text \kr{'Telč'} za \kr{OR} není porovnání. Server ho převede na číslo 0, tedy na nepravdu.
+  \item Třetí vrátí Dvořáka, Nováka i Novákovou. Kratší je \kr{mesto IN ('Jihlava', 'Telč')} \dopl.
+\end{itemize}}
+
+\otazka{Součet cen vyšel po spojení tabulek moc velký. Proč?}{
+Protože \pojem{JOIN řádky znásobil}. Úkolem bylo sečíst ceny knih, které si někdo půjčil:
+\kod{03/soucet_chyba.sql}
+První dotaz dá 1344, druhý správných 896. Knihy R.U.R. a 1984 mají dvě výpůjčky, po spojení je tedy každá ve dvou řádcích a její cena se přičte dvakrát.
+
+Pravidlo: když sčítáš údaj z tabulky na straně 1 vztahu 1:N, nepřipojuj stranu N. Použij poddotaz s \kr{IN} \dopl.}
+
+\otazka{Co je špatně na UPDATE se slovem AND mezi hodnotami?}{
+Změny se v \kr{SET} oddělují \pojem{čárkou}, ne slovem \kr{AND}. Příkaz
+\kr{UPDATE kniha SET rok = 1950 AND cena = 100 WHERE id_kniha = 1} se přečte jako jediná změna: \kr{rok} dostane výsledek výrazu \kr{1950 AND (cena = 100)}, tedy 0. Cena se nezmění a server nic nehlásí.
+
+Správně: \kr{SET rok = 1950, cena = 100} \dopl.}
+
+\otazka{Proč skončí chybou násobení číslem 1,3?}{
+V SQL se píše \pojem{desetinná tečka}. Čárka odděluje další položku, takže server za ní čeká název dalšího sloupce. Zápis \kr{Set plat=plat*1,3} mají i poznámky absolventa \zdrojo{S25}{5.SQL}, skončí chybou 1064. Správně je \kr{SET plat = plat * 1.3}.}
+
+\otazka{Cizí klíč nejde vytvořit, hláška mluví o errno 150. Co zkontrolovat?}{
+\begin{enumerate}
+  \item Existuje už tabulka, na kterou se odkazuješ? Musí být vytvořená \pojem{dřív}.
+  \item Mají oba sloupce \pojem{stejný typ}? \kr{INT} a \kr{VARCHAR} spojit nejde.
+  \item Je cílový sloupec primární klíč nebo má aspoň index \zdrojo{W03e}{Requirements and Limitations}?
+  \item Existují-li už v tabulkách data, má každá hodnota protějšek? To hlásí chyba 1452.
+\end{enumerate}
+První dvě příčiny dají v MariaDB chybu 1005 s poznámkou errno 150. Nové verze MySQL místo toho hlásí rovnou, že chybí odkazovaná tabulka nebo že si sloupce neodpovídají \dopl.}
+
+\otazka{Co chybí tabulkám v tomhle exportu?}{
+Vlastní cvičení s databází kurzů má v tabulce \kr{kurz} sloupec \kr{id} jen s \kr{UNIQUE KEY} a sloupec \kr{id_ucitel} bez dalšího popisu \zdrojo{VP3}{kurzy.sql}.
+
+Chybí \pojem{primární a cizí klíč}. Server proto dovolí kurz s učitelem, který neexistuje, i smazání učitele, který učí. Oprava:
+\begin{itemize}
+  \item \kr{ALTER TABLE kurz ADD PRIMARY KEY (id);}
+  \item \kr{ALTER TABLE kurz ADD FOREIGN KEY (id_ucitel) REFERENCES ucitel(id);}
+\end{itemize}
+V návrhovém zobrazení phpMyAdminu se dá místo klíče PRIMARY snadno vybrat UNIQUE. Po vytvoření tabulky proto zkontroluj její strukturu.}

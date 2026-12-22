@@ -1,0 +1,54 @@
+% Banka otázek: číselné soustavy a cifry
+\section{Číselné soustavy a práce s ciframi}\label{sec:16-soustavy}
+
+\otazka{Co znamená, že je soustava poziční?}{
+Že hodnota číslice závisí na \pojem{místě, kde stojí}. Pozice určuje mocninu základu \zdrojo{S25}{Číselné soustavy}. V čísle 156 má jednička hodnotu \(1 \cdot 10^2\), ve dvojkovém zápisu 100 má hodnotu \(1 \cdot 2^2 = 4\).
+
+Základ zároveň říká, kolik číslic soustava má: dvojková 0 a 1, šestnáctková 0 až 9 a A až F.}
+
+\otazka{Proč se při převodu z desítkové čtou zbytky odspodu?}{
+Protože první zbytek je \pojem{číslice na místě jednotek}, tedy ta poslední. Zbytek po dělení dvěma říká, jestli je číslo liché. A o tom rozhoduje právě poslední bit.
+
+Program číslice přidává v pořadí, v jakém vznikly, a proto se výsledek musí na konci otočit: \kr{sb.reverse()} \dopl.}
+
+\otazka{Proč při převodu do desítkové stačí násobit výsledek základem?}{
+Připsání další číslice \pojem{posune všechny předchozí o jedno místo doleva}, takže jejich hodnota vzroste tolikrát, kolik je základ. Vynásobením se tedy uvolní místo jednotek a nová číslice se na něj přičte.
+
+Dvojkové 1101: 0, 1, 3, 6, \pojem{13}. Mocniny se vůbec nepočítají. Je to Hornerovo schéma, viz téma 18 \dopl.}
+
+\otazka{Proč jde mezi dvojkovou a šestnáctkovou převádět po čtveřicích?}{
+Protože \(16 = 2^4\), jedna šestnáctková číslice tedy odpovídá \pojem{přesně čtyřem bitům}. U osmičkové soustavy jsou to tři \zdrojo{S25}{Číselné soustavy}.
+
+Skupiny se dělají zprava a vlevo se doplní nuly: 101111 je 0010 1111, tedy 2F. Mezi dvojkovou a desítkovou to nejde, protože deset není mocninou dvou \dopl.}
+
+\otazka{Které hotové metody má Java na převod soustav?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{volání} & \textbf{výsledek} & \textbf{k čemu} \\
+\midrule
+\kr{Integer.toString(156, 2)} & \kr{10011100} & číslo do libovolné soustavy \\
+\kr{Integer.toBinaryString(156)} & \kr{10011100} & do dvojkové \\
+\kr{Integer.toHexString(156)} & \kr{9c} & do šestnáctkové, malými písmeny \\
+\kr{Integer.parseInt("9C", 16)} & 156 & text z libovolné soustavy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metody popisuje dokumentace \zdroj{W16h}{}. Než je použiješ, přečti si zadání: když má převod naprogramovat student sám, slouží jen ke \pojem{kontrole}.}
+
+\otazka{Proč \kr{Integer.toBinaryString(-5)} vrátí 32 číslic?}{
+Protože ukáže, \pojem{jak je číslo uložené v paměti}. Zápornému číslu se přičte \(2^{32}\) \zdrojo{W16h}{toBinaryString}, takže vyjdou samé jedničky a na konci 011. Tomuto uložení se říká dvojkový doplněk.
+
+Když chceš zápis se znaménkem, použij \kr{Integer.toString(-5, 2)}, vrátí \kr{-101}. Vlastní metoda s cyklem \kr{while (n > 0)} by pro záporné číslo vrátila prázdný text, znaménko proto zpracuj zvlášť \dopl.}
+
+\otazka{Jak poznáš, že zápis do dané soustavy nepatří?}{
+Každá číslice musí být \pojem{menší než základ}. Ve dvojkové soustavě je tedy 1021 chyba. Metoda \kr{parseInt} v takovém případě vyhodí \kr{NumberFormatException}, stejně jako pro prázdný text nebo číslo větší než rozsah \kr{int} \zdrojo{W16h}{parseInt}.
+
+Ve vlastní metodě vrátí \kr{indexOf} pro neznámý znak \(-1\) a pro příliš velkou číslici hodnotu aspoň jako základ. Obojí zachytí jedna podmínka:
+\kod[firstline=14, lastline=24, gobble=4]{16/Soustavy.java}
+}
+
+\otazka{Co mají společného převod soustav a ciferný součet?}{
+Obojí rozebírá číslo \pojem{opakovaným dělením základem}. Zbytek po dělení deseti je poslední cifra, podíl je číslo bez ní. Cifry se pak sečtou, porovnají nebo spočítají. Rozklad na cifry je v názvu jedné písemky \zdrojo{P6}{Písemka na cykly} a ciferný součet i v úlohách VBA \zdroj{P26}{1}.
+
+Číslo 565 dá postupně cifry 5, 6, 5. Jestli je trojciferné číslo symetrické, poznáš i bez cyklu: podíl po dělení stem se musí rovnat zbytku po dělení deseti \dopl.}

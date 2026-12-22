@@ -1,0 +1,86 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:03-zadani}
+
+\otazka{Jak vypadala skutečná úloha MySQL za 10 bodů?}{
+Dochovala se fotka zadání, podle složky zřejmě z roku 2016 \zdrojo{H2}{zadani.jpg}. Ke skriptu s databází Telefonní seznam bylo \pojem{pět dotazů}, každý na jinou část jazyka:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+& \textbf{co se zkouší} & \textbf{podle čeho to poznáš} \\
+\midrule
+1 & SELECT a WHERE & které jsou z Prahy \\
+2 & GROUP BY a COUNT & pro každé město spočítej \\
+3 & NOT IN s poddotazem & ve kterých nemáme žádnou \\
+4 & UNION & bez opakování, ze dvou tabulek \\
+5 & UPDATE & aktualizační dotaz, změní \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ke každému dotazu patřilo do dokumentace číslo, samotný SQL a stručný popis. Kolik bodů má který dotaz, škola nezveřejnila. Všech pět je vyřešených \viz{sec:03-priklady}.}
+
+\otazka{Jaké druhy dotazů se v přípravě procvičovaly?}{
+Cvičná sada má asi sto krátkých úloh v deseti skupinách \zdrojo{H6}{01 až 10}: \pojem{jednoduché WHERE, složitější WHERE, negace, BETWEEN, LIKE, agregační funkce, spojování tabulek, vkládání, mazání a úprava}.
+
+Většina má jeden nebo dva požadavky, například vypsat určité sloupce lidí z určitého města. Žádná nevyžaduje \kr{HAVING} ani \kr{UNION}. Ostré zadání z Telefonního seznamu tedy bylo těžší než příprava. Procvič si navíc skupiny, poddotazy a záznamy bez protějšku.}
+
+\otazka{Co bývá ve školním testu z SQL navíc?}{
+Podle dochovaného vlastního řešení testu \zdrojo{VP3}{test\_krouzky\_knihovna.sql} přibývají \pojem{založení a zrušení tabulky, pořadí s omezením počtu a souhrn ze souhrnu}:
+\begin{itemize}
+  \item vytvořit tabulku, vložit tři řádky, změnit jeden, vyprázdnit, zrušit,
+  \item čtyři filmová studia s největším počtem filmů: \kr{GROUP BY}, \kr{ORDER BY ... DESC}, \kr{LIMIT 4},
+  \item kolik autorů má přesně sedm knih: poddotaz ve \kr{FROM},
+  \item kolik různých lidí má něco půjčeno: \kr{COUNT(DISTINCT ...)}.
+\end{itemize}
+Ke každému dotazu se zapisoval i výsledek, takže se dotaz musel opravdu spustit.}
+
+\otazka{Co čekat od varianty za 25 bodů?}{
+Škola zveřejnila jen název „My SQL (PVA 25 b)“ \zdroj{Z1}{1}, takže přesná podoba je \pojem{neznámá}. Rozumná příprava vychází z ústního okruhu, který jmenuje DDL s typy a omezeními, DML i výběr dat \zdroj{Z2}{2}. Měl bys proto umět celý řetězec:
+\begin{enumerate}
+  \item ze slovního zadání navrhnout tabulky a vztahy (téma 02),
+  \item vytvořit je s klíči a omezeními,
+  \item naplnit je zkušebními daty,
+  \item napsat nad nimi jednoduché i složitější dotazy,
+  \item databázi exportovat a popsat.
+\end{enumerate}
+Zkušební data si připrav schválně tak, aby obsahovala i záznam bez protějšku, chybějící hodnotu a shodu na prvním místě. Jinak chybu v dotazu nepoznáš \dopl.}
+
+\otazka{Jaké tabulky měly školní úlohy s databází a co se na nich dá ptát?}{
+Webové úlohy za 25 bodů jsou dobrý zdroj témat i pro samotné SQL \zdrojo{H1}{složky 25b}:
+\begin{itemize}
+  \item \pojem{Kino:} sály, uživatelé a rezervace křesel. Kolik míst je v kterém sále obsazeno? Do kterého sálu si nikdo nic nerezervoval?
+  \item \pojem{Eshop:} zboží, uživatelé a košík s počtem kusů. Kolik zaplatí každý uživatel? To je \kr{SUM(cena * pocet)} po skupinách.
+  \item \pojem{Hotel:} pokoje a rezervace podle dne. Které pokoje jsou v daný den volné?
+\end{itemize}
+Tvar je pořád stejný: dvě hlavní tabulky a mezi nimi třetí s čísly z obou. Dotazy z knihovny na ně přeneseš jen výměnou názvů. Dochované databáze ale nemají nastavený ani jeden \kr{FOREIGN KEY}, takže správnost odkazů nehlídá nikdo. Ve vlastním návrhu ho doplň.}
+
+\otazka{Která slova v zadání prozradí, co použít?}{
+Většina zadání se drží \pojem{ustálených obratů}, které mají v SQL jednoznačný protějšek \dopl:
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.48\textwidth}@{}}
+\toprule
+\textbf{v zadání stojí} & \textbf{použij} \\
+\midrule
+pro každé, podle, u jednotlivých & GROUP BY \\
+aspoň tři, více než, u spočítaného čísla & HAVING \\
+kolik různých, kolik lidí & COUNT(DISTINCT …) \\
+i ti, kteří nemají; včetně nuly & LEFT JOIN \\
+které žádný, nikdo, dosud ne & NOT IN nebo LEFT JOIN a IS NULL \\
+bez opakování & DISTINCT, u dvou tabulek UNION \\
+nejvyšší, nejdražší a název & porovnání s poddotazem MAX \\
+prvních pět, tři největší & ORDER BY a LIMIT \\
+začíná na, obsahuje, má e-mail na & LIKE \\
+dražší než průměr & poddotaz s AVG \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Za co se u dotazů zbytečně ztrácí?}{
+Bodování kroků není známé, ale dochované odpovědi ukazují, kde výsledek nesouhlasí se zadáním \zdrojo{H6}{01 až 10}:
+\begin{itemize}
+  \item \pojem{chybí požadovaný sloupec} nebo je tam jiný,
+  \item splněná je jen jedna ze dvou podmínek,
+  \item krajní hodnota je vynechaná,
+  \item název nebo číslo jsou opsané s překlepem,
+  \item v dokumentaci chybí popis, i když ho zadání chce \zdrojo{H2}{zadani.jpg}.
+\end{itemize}
+Všechno jsou to chyby čtení, ne neznalosti. Dvě minuty kontroly na konci každého dotazu se vyplatí.}

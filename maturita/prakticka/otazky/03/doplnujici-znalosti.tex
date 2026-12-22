@@ -1,0 +1,84 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak server dotaz provádí}\label{sec:03-dopl-server}
+
+\otazka{Jak poznáš, že dotaz používá index?}{
+Dej před něj slovo \pojem{\kr{EXPLAIN}}. Server dotaz neprovede, ale vypíše plán. Sleduj sloupec \kr{type}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{podmínka} & \textbf{type} & \textbf{co to znamená} \\
+\midrule
+\kr{email = 'adam@example.cz'} & const & jeden řádek našel přes index \\
+\kr{mesto = 'Jihlava'} & ALL & přečetl celou tabulku \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sloupec \kr{email} má index díky \kr{UNIQUE}, \kr{mesto} ne. \kr{ALL} vadí hlavně u velkých tabulek a u spojení, kde se čte opakovaně \zdrojo{W03o}{Type Column}. U čtyř čtenářů na tom nezáleží.}
+
+\otazka{Proč může být podmínka s funkcí pomalá, i když sloupec index má?}{
+Index je seřazený podle hodnot sloupce, ne podle výsledku funkce. U \kr{MONTH(pujceno) = 10} musí server funkci spočítat \pojem{pro každý řádek} a rejstřík mu nepomůže. Když ti jde o říjen jednoho roku, napiš \kr{pujceno BETWEEN '2026-10-01' AND '2026-10-31'}. U rozsahu se dá v indexu najít začátek a konec.
+
+Podobně \texttt{LIKE 'Nov\%'} index využije, protože zná začátek slova, a \texttt{LIKE '\%ova'} ne. Je to jako hledat v abecedním seznamu někoho, od koho znáš jen konec příjmení \dopl. Výjimkou je celý rok: \kr{YEAR(pujceno) = 2026} si novější MariaDB převede na rozsah sama \zdroj{W03r}{}.}
+
+\otazka{Proč se cena ukládá jako DECIMAL, a ne FLOAT?}{
+\kr{FLOAT} ukládá číslo ve dvojkové soustavě a většinu desetinných zlomků v ní přesně zapsat nejde. \kr{DECIMAL} je \pojem{přesný} \zdrojo{W03q}{Description}. Součet 0,10 a 0,20 v obou typech:
+\kod[firstline=3]{03/dopl/1_float.sql}
+\kod{03/dopl/1_float.out}
+U jedné položky rozdíl neuvidíš. U součtu tisíců řádků nebo u podmínky \kr{= 0.3} už ano. Stejně se chová \kr{double} v Javě, víc o tom říká téma 18 \dopl.}
+
+\otazka{Jak přesně funguje logika s hodnotou NULL?}{
+Vedle pravdy a nepravdy existuje třetí stav, \pojem{neznámo}. Výsledek je známý jen tehdy, když na chybějící hodnotě nezáleží:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{výraz} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+pravda AND NULL & NULL & rozhodla by neznámá hodnota \\
+nepravda AND NULL & nepravda & jedna nepravda stačí \\
+pravda OR NULL & pravda & jedna pravda stačí \\
+nepravda OR NULL & NULL & rozhodla by neznámá hodnota \\
+NOT NULL & NULL & opak neznámého je neznámý \\
+\bottomrule
+\end{tabular}
+\end{center}
+Z toho plyne i chování \kr{NOT IN}. Je to řada nerovností spojených slovem \kr{AND}. Jediné neznámo v ní znamená, že nikdy nevyjde pravda \dopl.}
+
+\otazka{Proč server někdy cizí klíč tiše ignoruje?}{
+Protože tabulka je typu \pojem{MyISAM}, který cizí klíče ani transakce nepodporuje. Příkaz projde, ale kontrola se neprovádí:
+\kod{03/dopl/3_myisam.sql}
+\kod{03/dopl/3_myisam.out}
+Rezervace neexistujícího sálu 99 se uložila. Tabulky zboží a košíku v dochované databázi eshopu jsou právě \kr{MyISAM} \zdrojo{H1}{01\_25b\_Eshop}. Proto vyučující v \kr{CREATE TABLE} píše \kr{ENGINE = InnoDB} \zdroj{P10}{20}. Starou tabulku převede \kr{ALTER TABLE zbozi ENGINE = InnoDB;} \dopl.}
+
+\otazka{Proč může tentýž dotaz doma projít a jinde skončit chybou?}{
+Servery se liší verzí a hlavně \pojem{režimem \kr{sql_mode}}. Ten určuje, jestli se příliš dlouhý text odmítne, nebo zkrátí, a jestli projde neúplné \kr{GROUP BY} \zdrojo{W03j}{SQL Modes}.
+
+Nastavení zjistíš dotazem \kr{SELECT VERSION(), @@sql_mode;}. Kterou verzi má školní server, zveřejněné není. Piš proto dotazy, které projdou i v přísném režimu: v \kr{GROUP BY} všechny vypsané sloupce, texty v apostrofech a data ve správném tvaru \dopl.}
+
+\section{Chytřejší dotazy}\label{sec:03-dopl-dotazy}
+
+\otazka{Jak nahradit FULL OUTER JOIN, který MySQL nemá?}{
+Úplné spojení ponechá řádky bez protějšku \pojem{z obou stran}. Složíš ho z levého a pravého spojení, opakované dvojice odstraní \kr{UNION}:
+\kod{03/join_full.sql}
+\kod{03/join_full.out}
+Je tu Hašek bez knihy i sborník bez autora. Pozor, \kr{UNION} by sloučilo i dva skutečně různé, ale stejně vypadající řádky. Když to hrozí, přidej do výpisu klíče \dopl.}
+
+\otazka{Jak v jednom dotazu spočítat dvě různé věci vedle sebe?}{
+Podmíněným součtem. Výraz \pojem{\kr{CASE}} dá pro každý řádek jedničku nebo nulu a \kr{SUM} je sečte:
+\kod{03/dopl/4_case_soucet.sql}
+\kod{03/dopl/4_case_soucet.out}
+\kr{WHERE} by tu nepomohlo, protože by jednu ze skupin řádků zahodilo pro oba sloupce. \kr{CASE} se hodí i na slovní hodnocení, například levná, střední a drahá kniha podle ceny \dopl.}
+
+\otazka{Jak zpřehlednit dotaz se dvěma stejnými poddotazy?}{
+Pojmenuj poddotaz předem slovem \pojem{\kr{WITH}} a dál ho používej jako tabulku. Kdo má nejvíc výpůjček:
+\kod{03/dopl/2_with.sql}
+\kod{03/dopl/2_with.out}
+Čte se to shora dolů: nejdřív počty, potom kdo má nejvyšší. Na rozdíl od \kr{LIMIT 1} se vypíšou všichni, kdo se o první místo dělí. Starší verze serveru \kr{WITH} neznají, pak je nutné poddotaz napsat dvakrát \dopl.}
+
+\otazka{Co znamenají zkratky DCL a TCL?}{
+Další dvě části jazyka, které materiály vyučujících nerozlišují \zdroj{L15}{1}:
+\begin{itemize}
+  \item \pojem{DCL} řídí přístup: \kr{GRANT} oprávnění dá, \kr{REVOKE} odebere.
+  \item \pojem{TCL} řídí transakce: \kr{COMMIT} potvrdí, \kr{ROLLBACK} vrátí.
+\end{itemize}
+Oprávnění mají praktický smysl i u webu. Aplikace, která jen čte zboží, nemá mít právo mazat tabulky. Když ji někdo napadne, nadělá menší škodu \dopl.}
+\shorthandon{-}

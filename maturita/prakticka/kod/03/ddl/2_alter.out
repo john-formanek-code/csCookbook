@@ -1,0 +1,10 @@
++-----------+-------------+------+-----+---------+----------------+
+| Field     | Type        | Null | Key | Default | Extra          |
++-----------+-------------+------+-----+---------+----------------+
+| id_ctenar | int(11)     | NO   | PRI | NULL    | auto_increment |
+| jmeno     | varchar(30) | NO   |     | NULL    |                |
+| prijmeni  | varchar(30) | NO   |     | NULL    |                |
+| mesto     | varchar(40) | YES  |     | NULL    |                |
+| email     | varchar(60) | YES  | UNI | NULL    |                |
+| mobil     | varchar(16) | YES  |     | NULL    |                |
++-----------+-------------+------+-----+---------+----------------+

@@ -1,0 +1,70 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:01-chyby}
+
+\otazka{Jaké chyby má typický první náčrt?}{
+Dobře je vidí na žákovském náčrtu Collatzova problému. Logika v něm sedí, ale forma ne \zdrojo{P8}{diagram.png, řešení uložené u zadání}:
+\begin{itemize}
+  \item výpočty jsou v \pojem{elipsách} místo v obdélnících a výpis není v kosodélníku,
+  \item šipky vedou šikmo a volně mezi značkami, takže není jasné, odkud vycházejí,
+  \item zpětná čára končí v prostoru vedle podmínky, ne \pojem{nad ní}.
+\end{itemize}
+Oprava je mechanická: každému kroku dej značku podle toho, co dělá, a čáry veď jen svisle a vodorovně od okraje k okraji.}
+
+\otazka{Z kosočtverce vede jen jedna čára. Proč je to chyba?}{
+Protože diagram \pojem{neříká, co se stane v opačném případě}. Počítač přitom někam pokračovat musí.
+
+Nejčastěji chybí větev \textbf{−} u neúplného větvení: \textit{když je větší, ulož ho} a pro menší nic. Prázdnou větev nakresli jako čáru, která obejde příkaz a připojí se za ním \dopl.}
+
+\otazka{Cyklus nikdy neskončí. Kde hledat?}{
+V tomto pořadí:
+\begin{enumerate}
+  \item Je v těle příkaz, který mění proměnnou z podmínky?
+  \item Provede se \pojem{v obou větvích}? Když je \kr{I = I + 1} jen ve větvi \textbf{−}, po prvním nálezu se I zastaví.
+  \item Vede zpětná čára nad podmínku, a ne až nad \kr{I = 0}?
+  \item Blíží se hodnota k mezi, nebo se od ní vzdaluje?
+\end{enumerate}
+U hledání bez zarážky proto vyučující mají zvýšení I až za spojením obou větví \zdrojo{P1}{BEZ\_ZARAZKY.pdf}.}
+
+\otazka{Součet vyjde vždycky jen jako poslední číslo. Co je špatně?}{
+Příprava proměnné \kr{SOUCET = 0} je \pojem{uvnitř cyklu}. V každém průchodu se vynuluje, přičte se jedno X a v dalším průchodu zase všechno zmizí.
+
+Příprava patří nad cyklus a výpis pod něj. Opačná chyba je výpis uvnitř cyklu: místo jednoho výsledku se vypíšou všechny mezisoučty \dopl.}
+
+\otazka{Proč nesmí maximum začínat na nule?}{
+Protože u samých záporných čísel žádné z nich není větší než 0 a jako maximum vyjde \pojem{nula, která v datech není}. U pole −7, −3, −9, −2, −12 je správně −2.
+
+Začni prvním prvkem. Stejná chyba u minima se projeví mnohem dřív: u kladných čísel vyjde minimum vždycky 0 \dopl.}
+
+\otazka{Průchod polem vynechá prvek, nebo program spadne. Čím to je?}{
+\pojem{Posunem meze o jedničku.} Pro pole indexované od nuly:
+\begin{itemize}
+  \item \kr{I = 1, N, 1} vynechá Pole[0] a na konci sáhne na neexistující Pole[N],
+  \item \kr{I = 0, N, 1} projde všechno a pak také sáhne na Pole[N],
+  \item \kr{I = 0, N-1, 1} je správně, ale když v těle použiješ Pole[I+1], mez musí být N~−~2.
+\end{itemize}
+Bývá to při opisování diagramů, které počítají od jedničky, třeba naskenovaného Bubble sortu \zdrojo{P3}{BUBBLE.pdf}. Pomůže dosadit nejmenší a největší I.}
+
+\otazka{Proč program tvrdí, že 9 je prvočíslo?}{
+Protože cyklus skončí \pojem{těsně před odmocninou}. S podmínkou \kr{D * D < N} se pro 9 dělitel 3 nezkusí, protože 9 není menší než 9. Správně je \kr{D * D <= N}.
+
+Chyba se projeví jen u druhých mocnin prvočísel: 4, 9, 25, 49, 121. Na jiných číslech vypadá program v pořádku. Přesně tuhle chybu má jedno dochované žákovské řešení \zdrojo{H7}{Numbers}. Proto patří mezi zkušební vstupy i 9.}
+
+\otazka{Proč hledání najde číslo jen tehdy, když je poslední?}{
+Protože se příznak ve větvi \textbf{−} \pojem{vrací na nulu}. Prvek se najde, příznak je 1, a hned další neshoda ho zase přepíše.
+
+Větev \textbf{−} nesmí s příznakem nic dělat. Podobná chyba je vypsat \textit{nenalezeno} přímo ve větvi \textbf{−}: text se objeví u každého prvku, který se neshoduje. O tom, že něco v poli není, jde rozhodnout až po projití celého pole \dopl.}
+
+\otazka{Sleva 40 \% se nikdy nepoužije. Kde je chyba?}{
+\pojem{V pořadí podmínek.} Když je první \kr{DNI <= 10}, splní ji i výrobek se 4 dny, dostane 20\,\% a na přísnější podmínku se už nedostane.
+
+Na školní tabulce výrobků to dá špatný výsledek u 4 z 20 řádků, takže se to dá snadno přehlédnout \zdrojo{P43}{list vzor slevy}. Pravidlo: u podmínek se stejným směrem nerovnosti začni \pojem{nejpřísnější}.}
+
+\otazka{V kosočtverci je napsáno \kr{ZM = 0}. Vadí to?}{
+Záleží na zápisu, který používáš. Když v obdélnících značí \kr{=} přiřazení, musí být v kosočtverci \pojem{porovnání}, tedy \kr{==}. Jinak není jasné, jestli se ptáš, nebo ukládáš.
+
+V programu je to vážnější. Java by \kr{if (zm = 0)} vůbec nepřeložila. U proměnné typu \kr{boolean} ale \kr{if (nalezeno = false)} projde, příznak přepíše a podmínka neplatí nikdy \dopl.}
+
+\otazka{Průměr vychází celý, i když má být desetinný. Proč?}{
+Protože se \pojem{dělí dvě celá čísla}. V Javě dá \kr{22 / 4} výsledek 5 a uložení do typu \kr{double} už nic nezachrání, vznikne 5.0.
+
+V diagramu to vidět není, proto si k dělení připiš, jestli má být celočíselné. V programu stačí, aby aspoň jedno z čísel bylo desetinné, třeba SOUCET typu \kr{double}. Ve VBA tenhle problém není, tam operátor \kr{/} dělí vždy desetinně \zdroj{P25}{1}.}

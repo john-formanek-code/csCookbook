@@ -1,0 +1,75 @@
+% Banka otázek: konečný automat
+\section{Konečný automat}\label{sec:19-automat}
+
+\otazka{Co je konečný automat?}{
+Matematický model výpočtu, který je vždy \pojem{v jednom z konečně mnoha stavů} a podle přečteného znaku přechází do dalšího. Kromě aktuálního stavu si nic nepamatuje.
+
+Na konci vstupu řekne ano, nebo ne podle toho, jestli skončil v přijímajícím stavu \zdroj{W19a}{4--5}. Může také při každém přechodu něco vypisovat, jako binární sčítačka \zdrojo{H7}{BinarySum}.}
+
+\otazka{Z čeho se konečný automat skládá?}{
+Z pěti částí \zdroj{W19a}{4}:
+\begin{enumerate}
+  \item konečná množina \pojem{stavů} (Q),
+  \item \pojem{abeceda}, tedy konečná množina znaků na vstupu (Σ),
+  \item \pojem{přechodová funkce} (δ): pro stav a znak určí další stav,
+  \item \pojem{počáteční stav} (q\textsubscript{0}),
+  \item množina \pojem{přijímajících} (koncových) stavů (F).
+\end{enumerate}
+V poznámkách absolventa školy je totéž řečeno programátorsky: proměnná s aktuálním stavem, vstup a funkce, tedy metoda nebo tabulka, která rozhoduje o dalším kroku \zdroj{SR19}{1}.}
+
+\otazka{Jaký je rozdíl mezi stavem a vstupem?}{
+\pojem{Stav} je to, co si automat nese z minulosti. \pojem{Vstup} je to, co právě přišlo. Další krok určují oba dohromady.
+
+Příklad ze sčítačky: stejná dvojice 11 dá ve stavu bez přenosu nulu, ve stavu s přenosem jedničku \zdrojo{H7}{BinarySum}. Kdyby stačil samotný vstup, automat bys nepotřeboval a vystačil bys s obyčejnou podmínkou.}
+
+\otazka{Jak se automat zapisuje?}{
+Dvěma způsoby, které říkají totéž:
+\begin{itemize}
+  \item \pojem{Diagram:} stavy jsou kroužky, přechody šipky popsané znakem. Do počátečního stavu vede šipka odnikud, přijímající stav má dvojitý okraj.
+  \item \pojem{Tabulka přechodů:} řádky jsou stavy, sloupce znaky, v políčku je nový stav.
+\end{itemize}
+Diagram se lépe vysvětluje. V tabulce zase hned vidíš, že nějaké políčko chybí, a snadno ji přepíšeš do programu \dopl.}
+
+\otazka{Kdy automat slovo přijme?}{
+Když po přečtení \pojem{celého} vstupu stojí v přijímajícím stavu \zdroj{W19a}{5}. Nestačí, že jím cestou prošel.
+
+Příklad: kontrola čísla na textu \kr{4a2} projde po první číslici přijímajícím stavem CISLO. Písmeno ji ale přesune do chyby, a protože tam skončí, text se odmítne \dopl.}
+
+\otazka{K čemu je stav pro chybu?}{
+Zachytí \pojem{každý vstup, který nedává smysl}, a už z něj nevede cesta ven. Program tak nemusí uprostřed řešit, co s nesmyslem. Dočte vstup a na konci ohlásí chybu.
+
+V binární sčítačce do něj vede každá neplatná dvojice znaků. Když automat neskončí ve stavu konec, program vypíše „Chyba na vstupu“ \zdrojo{H7}{BinarySum}.}
+
+\otazka{Proč binární sčítačce stačí tak málo stavů?}{
+Protože součet na jedné pozici závisí jen na dvou číslicích a na tom, \pojem{jestli z minulé pozice přešla jednička}. Přenos je buď 0, nebo 1, nic jiného nastat nemůže: nejvíc je 1 + 1 + 1 = 3, tedy dvojkově 11.
+
+Stačí proto dva pracovní stavy a k nim konec a chyba \zdrojo{H7}{BinarySum}. Délka čísel nehraje roli.}
+
+\otazka{Co konečný automat neumí a proč?}{
+\pojem{Neumí počítat bez omezení.} Nepozná, jestli má text stejně nul jako jedniček za nimi \zdroj{W19a}{7}, ani jestli jsou v pořádku libovolně hluboko vnořené závorky.
+
+Důvod: pro každý počet, který by si měl zapamatovat, by potřeboval jiný stav. Počet může být libovolně velký, stavů je ale konečně. S předem daným omezením, například nejvýš tři úrovně závorek, by to šlo \dopl.}
+
+\otazka{Čím se liší deterministický a nedeterministický automat?}{
+\begin{itemize}
+  \item \pojem{Deterministický} (DKA) má pro každý stav a znak právě jeden další stav.
+  \item \pojem{Nedeterministický} (NKA) jich může mít víc, nebo žádný. Vstup přijme, když ho do přijímajícího stavu dovede aspoň jedna z možných cest \zdroj{W19a}{11--12}.
+\end{itemize}
+NKA se často snáz navrhuje a má méně stavů. Umí ale \pojem{přesně totéž} co DKA. Každý nedeterministický automat lze převést na deterministický, jehož stavy jsou množiny stavů původního \zdroj{W19a}{13}.}
+
+\otazka{Kde se konečné automaty používají?}{
+Všude, kde se text nebo události zpracovávají postupně. Absolvent školy uvádí \pojem{binární sčítačku} a \pojem{lexikální analyzátory} v překladačích \zdroj{SR19}{1}.
+
+Lexikální analyzátor čte zdrojový kód po znacích a skládá z nich slova jazyka: tady končí název proměnné, tady začíná číslo. Stejně funguje kontrola tvaru e-mailu, automat na nápoje nebo hra se stavy menu, běží, konec \dopl.}
+
+\otazka{Jaké jsou dva způsoby, jak automat naprogramovat, a kdy zvolit který?}{
+\begin{itemize}
+  \item \pojem{Příkaz switch} podle stavu a uvnitř podle znaku. Hodí se pro málo stavů a když přechody dělají různé věci, například vypisují. Takhle je napsaná sčítačka z přípravy na maturitu \zdrojo{H7}{BinarySum}.
+  \item \pojem{Tabulka v poli} a jediný řádek \kr{stav = prechod[stav][znak]}. Hodí se pro hodně stavů. Změna pravidel je pak změna dat, ne programu \dopl.
+\end{itemize}
+V obou případech drží stav jediná proměnná a výsledek se posuzuje až po skončení cyklu.}
+
+\otazka{Proč se na stavy hodí výčtový typ \kr{enum}?}{
+Protože stavů je pevný počet a \pojem{proměnná pak nemůže nabýt jiné hodnoty}, nanejvýš \kr{null}. U čísla by šlo omylem přiřadit 7, i když takový stav není. Překladač by si toho nevšiml.
+
+Kód se navíc čte sám: \kr{Stavy.sPrenosem} řekne víc než číslo 1. Stejná sčítačka používá \kr{enum Stavy} s hodnotami \kr{bezPrenosu}, \kr{sPrenosem}, \kr{konec} a \kr{chyba} \zdrojo{H7}{BinarySum}.}

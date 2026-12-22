@@ -1,0 +1,116 @@
+% Banka otázek: JOIN, poddotazy, UNION
+\section{Více tabulek: JOIN, vnořené dotazy a UNION}\label{sec:03-spojovani}
+
+\otazka{Co dělá JOIN a co se píše za ON?}{
+\pojem{Připojí k řádku jedné tabulky odpovídající řádek druhé.} Data z více tabulek se vybrat dají, ale tabulky se musí spojit \zdroj{P14}{26}. Za \kr{ON} je podmínka, podle které k sobě řádky patří, obvykle rovnost primárního a cizího klíče:
+\kod{03/join_inner.sql}
+\kod{03/join_inner.out}
+Autor se dvěma knihami je ve výsledku dvakrát. Řádků je tolik, kolik je nalezených dvojic, ne kolik je autorů. Samotné \kr{JOIN} znamená totéž co \kr{INNER JOIN}.}
+
+\otazka{Jak se liší INNER, LEFT a RIGHT JOIN?}{
+Tím, co udělají s řádkem, který \pojem{nemá v druhé tabulce protějšek} \zdroj{L16}{1}. V knihovně jsou takové dva: Hašek nemá knihu a Sborník povídek nemá autora.
+
+\begin{schema}{Které dvojice najde ON a kdo zůstane bez protějšku}{\dopl}
+\begin{tikzpicture}[zaklad, every node/.append style={minimum width=32mm}]
+  \node (at) at (0,0.75) {\textbf{autor} (levá)};
+  \node (kt) at (7,0.75) {\textbf{kniha} (pravá)};
+  \node[draw] (a1) at (0,-0.35) {Čapek};
+  \node[draw] (a2) at (0,-1.4) {Němcová};
+  \node[draw] (a3) at (0,-2.45) {Orwell};
+  \node[draw, dashed] (a4) at (0,-3.5) {Hašek};
+  \node[draw] (k1) at (7,0) {R.U.R.};
+  \node[draw] (k2) at (7,-0.7) {Válka s mloky};
+  \node[draw] (k3) at (7,-1.4) {Babička};
+  \node[draw] (k4) at (7,-2.1) {1984};
+  \node[draw] (k5) at (7,-2.8) {Farma zvířat};
+  \node[draw, dashed] (k6) at (7,-3.5) {Sborník povídek};
+  \draw (a1.east) -- (k1.west);
+  \draw (a1.east) -- (k2.west);
+  \draw (a2.east) -- (k3.west);
+  \draw (a3.east) -- (k4.west);
+  \draw (a3.east) -- (k5.west);
+\end{tikzpicture}
+\end{schema}
+
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{spojení} & \textbf{co je ve výsledku} & \textbf{řádků} \\
+\midrule
+INNER JOIN & jen spojené dvojice & 5 \\
+LEFT JOIN & dvojice a navíc Hašek, místo názvu NULL & 6 \\
+RIGHT JOIN & dvojice a navíc Sborník, místo autora NULL & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Levá je tabulka napsaná před slovem \kr{JOIN}. \kr{RIGHT JOIN} se používá málo, protože stačí tabulky prohodit a napsat \kr{LEFT JOIN}.}
+
+\otazka{Jak vypadá výsledek LEFT JOIN a jak v něm poznáš chybějící protějšek?}{
+\kod{03/join_left.sql}
+\kod{03/join_left.out}
+Podle \pojem{\kr{NULL} ve sloupcích pravé tabulky}. Podmínka \kr{WHERE kniha.id_kniha IS NULL} by nechala jen Haška, tedy autory bez knih. Testuj primární klíč připojené tabulky. Ten u skutečného řádku prázdný být nemůže, zatímco jiný sloupec by \kr{NULL} mohl mít i normálně \dopl.}
+
+\otazka{Co se stane, když podmínku ON vynecháš nebo tabulky napíšeš jen s čárkou?}{
+Každý řádek se spojí s každým. Vznikne \pojem{kartézský součin}: 4 autoři krát 6 knih je 24 řádků.
+\kod{03/join_bez_on.sql}
+Výsledky jsou 24 a 5. Druhý zápis s podmínkou ve \kr{WHERE} je starší forma vnitřního spojení a dává totéž co \kr{JOIN} s \kr{ON}. Podmínka se v něm ale snadno ztratí mezi ostatními.
+
+Příznak u zkoušky: podezřele mnoho řádků, ve kterých se všechno opakuje \dopl.}
+
+\otazka{Kdy dát podmínku do ON a kdy do WHERE?}{
+U vnitřního spojení je to jedno. U \kr{LEFT JOIN} ne: \pojem{\kr{ON} rozhoduje, co se připojí, \kr{WHERE} maže hotové řádky}.
+\kod{03/left_where.sql}
+\kod{03/left_where.out}
+První dotaz autory bez novější knihy zahodil. V jejich řádcích je rok menší nebo \kr{NULL} a podmínka neplatí, takže se z \kr{LEFT JOIN} stal obyčejný \kr{JOIN}. Druhý dotaz nechá všechny autory a knihu připojí, jen když je po roce 1940 \dopl.}
+
+\otazka{Jak spojit víc než dvě tabulky a jak vypadá vztah M:N?}{
+Další \kr{JOIN} se prostě \pojem{připíše za předchozí} a do \kr{ON} může použít kteroukoli tabulku, která už je připojená. Pro \textit{n} tabulek je potřeba \textit{n} minus jedna spojení.
+
+Vztah M:N, například čtenáři a knihy, je v databázi vždy rozdělený vazební tabulkou, tady \kr{vypujcka}. Cesta od čtenáře ke knize proto vede přes ni: \kr{ctenar} → \kr{vypujcka} → \kr{kniha}. V cvičné databázi mají stejnou roli tabulky \kr{je_ridicem}, \kr{videl} a \kr{ma_vypujcenu} \zdrojo{H6}{07 Spojování tabulek}. Jak vazební tabulka vznikne, vysvětluje téma 02.}
+
+\otazka{Co je USING a kdy ho použít místo ON?}{
+Kratší zápis pro případ, že se \pojem{spojovací sloupec jmenuje v obou tabulkách stejně} \zdroj{L16}{1}. Místo \kr{ON kniha.id_autor = autor.id_autor} stačí \kr{USING (id_autor)}.
+
+V knihovně to jde, protože cizí klíč nese stejné jméno jako primární. V databázi, kde se klíč jmenuje \kr{osoba_id} a odkaz \kr{jeRidicem_osoba_id}, musíš použít \kr{ON} \dopl.}
+
+\otazka{Jde spojit tabulku samu se sebou?}{
+Ano, jen musí dostat \pojem{dva různé aliasy}. Server s ní pracuje jako se dvěma tabulkami. Dvojice čtenářů ze stejného města:
+\kod{03/self_join.sql}
+\kod{03/self_join.out}
+Podmínka \kr{c1.id_ctenar < c2.id_ctenar} zařídí, aby se nikdo nespojil sám se sebou a dvojice nebyla ve výpisu dvakrát. V praxi se takhle hledá zaměstnanec a jeho nadřízený, když jsou oba v téže tabulce \dopl.}
+
+\otazka{Co je vnořený dotaz a kam všude se dá napsat?}{
+\kr{SELECT} v závorce \pojem{uvnitř jiného příkazu}. Kam patří, určuje to, co vrací:
+\begin{itemize}
+  \item jednu hodnotu: za porovnání, \kr{cena > (SELECT AVG(cena) FROM kniha)},
+  \item jeden sloupec hodnot: za \kr{IN} nebo \kr{NOT IN} \zdrojo{L30}{sql\_agre.md},
+  \item celou tabulku: do \kr{FROM}, kde musí mít alias.
+\end{itemize}
+Když za rovnítkem vrátí víc hodnot, skončí dotaz chybou 1242. Použije se i v \kr{UPDATE} a \kr{DELETE}. Poddotaz si nejdřív spusť samostatně, ať víš, co z něj leze.}
+
+\otazka{Kdy zvolit JOIN a kdy vnořený dotaz?}{
+Rozhoduje, \pojem{odkud jsou sloupce, které vypisuješ}. Potřebuješ-li údaje z obou tabulek, musí být \kr{JOIN}. Když druhá tabulka jen rozhoduje, kdo do výpisu patří, je čitelnější \kr{IN} s poddotazem.
+
+Rozdíl je i v opakování. \textit{Kteří čtenáři si něco půjčili} dá přes \kr{JOIN} Dvořáka třikrát, protože má tři výpůjčky, a potřebuješ \kr{DISTINCT}. Přes \kr{WHERE id_ctenar IN (SELECT id_ctenar FROM vypujcka)} vyjde každý jednou \dopl.}
+
+\otazka{Který autor nemá žádnou knihu? První dotaz nevrátil nic. Proč?}{
+\kod{03/not_in_null.sql}
+\kod{03/not_in_null.out}
+Vypsal se jen výsledek druhého dotazu. Poddotaz v prvním vrátí 1, 1, 2, 3, 3 a \pojem{\kr{NULL}} kvůli Sborníku povídek. \kr{NOT IN} se ptá, jestli je číslo 4 různé od všech hodnot v seznamu. U \kr{NULL} to nejde říct, takže výsledek je neznámý a řádek neprojde \zdrojo{W03d}{Examples}.
+
+Stačí jediné \kr{NULL} v poddotazu a \kr{NOT IN} nevrátí nikdy nic. Oprava: přidat \kr{IS NOT NULL}, nebo použít \kr{NOT EXISTS}.}
+
+\otazka{Co dělá UNION a jaké má podmínky?}{
+Složí výsledky dvou dotazů \pojem{pod sebe} a odstraní opakování. \kr{UNION ALL} opakování nechá \zdrojo{W03f}{ALL/DISTINCT}.
+\begin{itemize}
+  \item Oba dotazy musí mít stejný počet sloupců, jinak skončí chybou 1222.
+  \item Názvy sloupců se vezmou z prvního dotazu.
+  \item \kr{ORDER BY} se píše jednou, úplně na konec, a řadí celek \zdrojo{W03f}{Description}.
+\end{itemize}
+\kod{03/union.sql}
+Vyjde osm příjmení, autoři i čtenáři v jednom abecedním seznamu.}
+
+\otazka{Čím se liší JOIN a UNION?}{
+\pojem{JOIN rozšiřuje řádky o další sloupce, UNION přidává další řádky.} JOIN potřebuje vztah mezi tabulkami, tedy klíče. UNION žádný vztah nepotřebuje, jen stejný tvar výsledků.
+
+V Telefonním seznamu nejsou domácnosti a firmy nijak propojené, jen mají obě město. Seznam všech měst proto dělá \kr{UNION} \zdrojo{H2}{Q\_4\_2.sql}. Kdybys je spojil přes město pomocí \kr{JOIN}, dostal bys jen města, kde je domácnost i firma.}

@@ -1,0 +1,291 @@
+% Řešené příklady k tématu 16
+\section{Řešené příklady}\label{sec:16-priklady}
+
+\priklad{převeď slovo do Morseovy abecedy}{Převeď slovo AHOJ. Za každým písmenem má být lomítko. Úloha vychází z cvičení, kde se text převádí tam i zpět \zdrojo{H7}{Morseovka}.}{
+Pořadí písmene v abecedě je zároveň index do pole s kódy:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{znak} & \textbf{číslo znaku} & \textbf{index \kr{c - 'A'}} & \textbf{kód z pole} \\
+\midrule
+A & 65 & 0 & \kr{.-} \\
+H & 72 & 7 & \kr{....} \\
+O & 79 & 14 & \kr{---} \\
+J & 74 & 9 & \kr{.---} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \kr{.-/..../---/.---/}. V programu to udělá cyklus nad polem \kr{PISMENA} s 26 kódy:
+\kod[firstline=10, lastline=20, gobble=4]{16/Morse.java}
+Mezera přidá druhé lomítko. První z nich už napsalo předchozí písmeno.}
+
+\priklad{dekóduj morseovku průchodem stromem}{Co znamená \kr{-.-/---/-..}? Použij binární strom uložený v poli.}{
+Začíná se na pozici 1. Tečka pozici zdvojnásobí, čárka ji zdvojnásobí a přičte jedna \zdroj{SR20}{4}.
+\begin{schema}{Horní část stromu Morseovy abecedy. Pod písmenem je pozice v poli, zvýrazněná je cesta ke K}{\zdroj{SR20}{4}}
+\begin{tikzpicture}[graf]
+  \foreach \n/\p/\x/\y in {1/ /0/0, 2/E/-3.6/-1.3, 4/I/-5.4/-2.6, 5/A/-1.8/-2.6, 7/M/5.4/-2.6,
+    8/S/-6.3/-3.9, 9/U/-4.5/-3.9, 10/R/-2.7/-3.9, 11/W/-0.9/-3.9, 12/D/0.9/-3.9, 14/G/4.5/-3.9, 15/O/6.3/-3.9}
+    \node[uzel, label={[font=\scriptsize, inner sep=1pt]below:\n}] (n\n) at (\x,\y) {\p};
+  \foreach \n/\p/\x/\y in {3/T/3.6/-1.3, 6/N/1.8/-2.6, 13/K/2.7/-3.9}
+    \node[uzel, vybrany, label={[font=\scriptsize, inner sep=1pt]below:\n}] (n\n) at (\x,\y) {\p};
+  \foreach \a/\b in {1/2, 2/4, 2/5, 3/7, 4/8, 4/9, 5/10, 5/11, 6/12, 7/14, 7/15} \draw (n\a) -- (n\b);
+  \foreach \a/\b in {1/3, 3/6, 6/13} \draw[vybrany] (n\a) -- (n\b);
+\end{tikzpicture}
+\end{schema}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{kód} & \textbf{pozice} & \textbf{znak} \\
+\midrule
+\kr{-.-} & 1 → 3 → 6 → 13 & K \\
+\kr{---} & 1 → 3 → 7 → 15 & O \\
+\kr{-..} & 1 → 3 → 6 → 12 & D \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vyšlo slovo \pojem{KOD}. Výpočet pozice je jedna krátká metoda:
+\kod[firstline=4, lastline=11, gobble=4]{16/MorseStrom.java}
+Strom se nemusí opisovat ručně. Naplní se cyklem z téže tabulky, která slouží ke kódování: \kr{STROM[pozice(kod)] = znak} \dopl.}
+
+\priklad{zašifruj a dešifruj Caesarovou šifrou}{Zašifruj text ZITRA V OSM s posunem 3 a pak dešifruj první písmeno výsledku.}{
+U každého písmene urči pořadí od nuly, přičti 3 a vezmi zbytek po dělení 26:
+\begin{center}\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+písmeno & Z & I & T & R & A & V & O & S & M \\
+\midrule
+pořadí \(x\) & 25 & 8 & 19 & 17 & 0 & 21 & 14 & 18 & 12 \\
+\(x + 3\) & 28 & 11 & 22 & 20 & 3 & 24 & 17 & 21 & 15 \\
+po dělení 26 & 2 & 11 & 22 & 20 & 3 & 24 & 17 & 21 & 15 \\
+výsledek & C & L & W & U & D & Y & R & V & P \\
+\bottomrule
+\end{tabular}
+\end{center}
+Šifra zní \pojem{CLWUD Y RVP}, mezery zůstaly. Zbytek po dělení změnil jen Z, ostatní součty byly menší než 26.
+
+Dešifrování písmene C: pořadí je 2, po odečtení 3 vyjde \(-1\). To je mimo abecedu, proto se přičte 26: \(-1 + 26 = 25\), tedy Z. V Javě to zařídí \kr{Math.floorMod}:
+\kod[firstline=2, lastline=16, gobble=4]{16/Caesar.java}
+Kontrola: posun 100 tam a zpátky vrátí původní text. S obyčejným \texttt{\%} by dešifrování při tak velkém posunu selhalo \dopl.}
+
+\priklad{prolom Caesarovu šifru}{Zachytil jsi text ZYHG QL C WHYRB. Posun neznáš.}{
+Text je krátký, takže se vyplatí hrubá síla. Program vypíše všech 25 možností, tady jsou čtyři z nich:
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+\textbf{posun} & \textbf{dešifrovaný text} \\
+\midrule
+5 & UTCB LG X RCTMW \\
+6 & TSBA KF W QBSLV \\
+7 & \pojem{SRAZ JE V PARKU} \\
+8 & RQZY ID U OZQJT \\
+\bottomrule
+\end{tabular}
+\end{center}
+Smysl dává jen posun \pojem{7}. Druhý způsob se hodí pro delší text, například:
+
+\kr{FO CDBONE YNZYVONXO CO COTNOWO E CDKBORY WVIXK}
+
+Nejčastější je O, objeví se devětkrát. Jeho pořadí je 14. Pořadí předpokládaného E je 4, posun tedy vychází \(14 - 4 = 10\). Dešifrováním vyjde \textit{VE STREDU ODPOLEDNE SE SEJDEME U STAREHO MLYNA}. Četnosti spočítá jediný průchod:
+\kod[firstline=2, lastline=8, gobble=4]{16/Prolomeni.java}
+Na krátkém textu by odhad podle četností mohl selhat, protože se E nemusí vyskytnout nejčastěji \dopl.}
+
+\priklad{zašifruj a dešifruj tabulkou VIC}{Hlavička je 4719036285, klíč KDO JE TAM. Zašifruj AHOJ SVETE. Na začátek i konec patří značka α.}{
+\pojem{Tabulka.} Klíč má osm různých písmen a dvě mezery. Nad mezerami stojí 9 a 6, proto jsou to čísla dalších řádků. Do nich se po řadě doplní zbylá písmena, mezera a značka \zdroj{SR21}{2}:
+\begin{center}\small
+\begin{tabular}{@{}c|cccccccccc@{}}
+\toprule
+& \textbf{4} & \textbf{7} & \textbf{1} & \textbf{9} & \textbf{0} & \textbf{3} & \textbf{6} & \textbf{2} & \textbf{8} & \textbf{5} \\
+\midrule
+& K & D & O & & J & E & & T & A & M \\
+\textbf{9} & B & C & F & G & H & I & L & N & P & Q \\
+\textbf{6} & R & S & U & V & W & X & Y & Z & mezera & α \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Šifrování.} Horní řádek má jednu číslici, ostatní dvě (řádek, sloupec):
+\begin{center}\small
+\begin{tabular}{@{}cccccccccccc@{}}
+\toprule
+α & A & H & O & J & mezera & S & V & E & T & E & α \\
+\midrule
+65 & 8 & 90 & 1 & 0 & 68 & 67 & 69 & 3 & 2 & 3 & 65 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Šifra je \pojem{658901068676932365}.
+
+\pojem{Dešifrování} téhož čísla zleva. První číslice je 6, to je označení řádku, proto patří k další: 65 je α. Osmička řádek neoznačuje, je to rovnou A. Devítka ano, tedy 90 je H. Pak 1 je O, 0 je J, 68 mezera a tak dál. Program rozhoduje stejně:
+\kod[firstline=33, lastline=44, gobble=4]{16/Vic.java}
+Kontrola: zpátky vyšel stejný text a čtení skončilo přesně na poslední číslici. V kódu zastupuje značku α hvězdička \dopl.}
+
+\priklad{převeď 156 do dvojkové a šestnáctkové soustavy}{Převeď číslo tam, výsledek zkontroluj převodem zpátky. Stejné otázky skládá generátor testů pro Moodle dochovaný mezi cvičnými úlohami, výsledek se zapisuje bez nevýznamných nul \zdrojo{H7}{MersPrimeJar, Generator}.}{
+\pojem{Do dvojkové} se dělí dvěma, zbytky se čtou odspodu:
+\begin{center}\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+číslo & 156 & 78 & 39 & 19 & 9 & 4 & 2 & 1 \\
+\midrule
+podíl & 78 & 39 & 19 & 9 & 4 & 2 & 1 & 0 \\
+zbytek & 0 & 0 & 1 & 1 & 1 & 0 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední zbytek je první číslice, výsledek je \pojem{10011100}.
+
+\pojem{Do šestnáctkové:} \(156 : 16 = 9\), zbytek 12, a \(9 : 16 = 0\), zbytek 9. Dvanáctka se píše C, výsledek je \pojem{9C}. Rychlejší cesta vede přes čtveřice bitů: 1001 je 9, 1100 je C.
+
+\pojem{Kontrola zpátky.} Výsledek vždy vynásob dvěma a přičti další číslici: 1, 2, 4, 9, 19, 39, 78, \pojem{156}. U šestnáctkové \(9 \cdot 16 + 12 = 156\).
+\kod[firstline=4, lastline=12, gobble=4]{16/Soustavy.java}
+Stejná metoda zvládne každý základ od 2 do 16. Místo \kr{reverse()} by šlo číslici připisovat na začátek řetězce \dopl.}
+
+\priklad{vylosuj náhodné datum z roku 2025}{Písemka radí nejdřív vygenerovat měsíc a podle něj den \zdrojo{P6}{Písemka na cykly}.}{
+\pojem{Měsíc} je 1 až 12, tedy \kr{nextInt(12) + 1}. \pojem{Den} závisí na měsíci. Počty dní proto patří do pole, rok 2025 není přestupný:
+\kod[firstline=4, lastline=10, gobble=4]{16/Datum.java}
+Pole se indexuje od nuly, ale měsíce od jedničky, proto \kr{mesic - 1}. Kontrola mezí: pro leden je největší den \(30 + 1 = 31\), pro únor \(27 + 1 = 28\), nejmenší vždy \(0 + 1 = 1\).
+
+Místo pole jde použít i \kr{switch} podle měsíce, písemka ho má v názvu. Přesně vzato má při tomto postupu každý únorový den o něco větší šanci než lednový, protože všechny měsíce padají stejně často a únor je kratší. Úplně stejnou šanci dá vylosování dne v roce: \kr{LocalDate.ofYearDay(2025, rnd.nextInt(365) + 1)} \dopl.}
+
+\priklad{tisíckrát hoď třemi kostkami a spočítej součty}{Zjisti, kolikrát padl který součet od 3 do 18, a vypiš nejčastější. Když je jich víc, vypiš všechny \zdrojo{P6}{pisemnka 1.pol}.}{
+Četnosti patří do pole, ve kterém \pojem{index je přímo součet}. Největší index má být 18, pole tedy potřebuje délku 19:
+\kod[firstline=4, lastline=12, gobble=4]{16/Kostky.java}
+Všechny nejčastější součty najdeš dvěma průchody: první zjistí maximum, druhý vypíše každý součet, který se mu rovná. Jediný průchod by si pamatoval jen jeden z nich.
+
+\pojem{Dává výsledek smysl?} Tři kostky mohou padnout \(6 \cdot 6 \cdot 6 = 216\) způsoby. Součet 3 dá jen jeden z nich, součet 10 jich dá 27:
+\begin{center}\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+součet & 3, 18 & 4, 17 & 5, 16 & 6, 15 & 7, 14 & 8, 13 & 9, 12 & 10, 11 \\
+\midrule
+způsobů z 216 & 1 & 3 & 6 & 10 & 15 & 21 & 25 & 27 \\
+čekáš z 1000 & 4,6 & 13,9 & 27,8 & 46,3 & 69,4 & 97,2 & 115,7 & 125 \\
+vyšlo & 4, 4 & 13, 9 & 27, 28 & 44, 43 & 69, 77 & 91, 89 & 126, 122 & 117, 137 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Program byl spuštěn s pevným seedem 5. Nejčastější byl součet 11. Bez pevného seedu vyjdou jiná čísla, nejvyšší ale skoro jistě zůstanou uprostřed \dopl.}
+
+\priklad{zamíchej pole Fisherovým-Yatesovým algoritmem}{Pole 1, 2, 3, 4, 5. Generátor postupně vrátil 1, 3, 0, 0.}{
+Prochází se od posledního indexu. V každém kroku se losuje z pozic 0 až \(i\):
+\begin{center}\small
+\begin{tabular}{@{}cclll@{}}
+\toprule
+\textbf{i} & \textbf{losuje se z} & \textbf{j} & \textbf{prohodí se} & \textbf{pole po kroku} \\
+\midrule
+4 & 0 až 4 & 1 & 5 a 2 & 1 5 3 4 \textbf{2} \\
+3 & 0 až 3 & 3 & 4 sama se sebou & 1 5 3 \textbf{4 2} \\
+2 & 0 až 2 & 0 & 3 a 1 & 3 5 \textbf{1 4 2} \\
+1 & 0 až 1 & 0 & 5 a 3 & 5 \textbf{3 1 4 2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tučná část je hotová a už se nemění. Výsledek je \pojem{5 3 1 4 2}, každé číslo je tam jednou.
+\kod[firstline=5, lastline=12, gobble=4]{16/Michani.java}
+Počet možností v krocích je \(5 \cdot 4 \cdot 3 \cdot 2 = 120\), přesně tolik, kolik je permutací pěti prvků. Každá tedy vznikne právě jedním způsobem a všechny mají stejnou šanci \dopl.}
+
+\priklad{najdi další permutaci}{Jaká permutace následuje po 2 4 5 3 1, když jsou seřazené jako slova ve slovníku?}{
+\begin{enumerate}
+  \item Zprava: 3 je větší než 1, 5 je větší než 3, ale \pojem{4 je menší než 5}. Mění se čtyřka na druhém místě.
+  \item Zprava první větší než 4 je \pojem{5}.
+  \item Po prohození: 2 \textbf{5} \textbf{4} 3 1.
+  \item Konec 4 3 1 se obrátí na 1 3 4.
+\end{enumerate}
+Další permutace je \pojem{2 5 1 3 4}. Proč obracet? Konec byl seřazený sestupně, tedy největší možný. Obrácením je vzestupný, nejmenší možný, a žádná permutace se nepřeskočí.
+\kod[firstline=10, lastline=21, gobble=4]{16/DalsiPermutace.java}
+Postup odpovídá popisu v \zdroj{W16m}{}, zdůvodnění je doplněné \dopl.}
+
+\priklad{vypiš všechny permutace písmen ABC}{Kolik jich je a v jakém pořadí je vypíše rekurzivní metoda?}{
+Na první místo jde dát tři písmena, na druhé zbylá dvě a na třetí poslední: \(3 \cdot 2 \cdot 1 = 6\).
+\begin{schema}{Postupné skládání permutací písmen A, B, C. Každý list je jedna permutace}{\dopl}
+\begin{tikzpicture}[graf, every node/.append style={font=\footnotesize}]
+  \node (r) at (0,0) {prázdné};
+  \foreach \n/\x in {A/-4.4, B/0, C/4.4} { \node (\n) at (\x,-1.1) {\n}; \draw (r) -- (\n); }
+  \foreach \p/\n/\x in {A/AB/-5.5, A/AC/-3.3, B/BA/-1.1, B/BC/1.1, C/CA/3.3, C/CB/5.5} { \node (\n) at (\x,-2.2) {\n}; \draw (\p) -- (\n); }
+  \foreach \p/\n/\x in {AB/ABC/-5.5, AC/ACB/-3.3, BA/BAC/-1.1, BC/BCA/1.1, CA/CAB/3.3, CB/CBA/5.5} { \node[text=akcent] (\n) at (\x,-3.3) {\n}; \draw (\p) -- (\n); }
+\end{tikzpicture}
+\end{schema}
+Metoda prochází tenhle strom. V parametru \kr{hotovo} je začátek permutace, v \kr{zbyva} dosud nepoužitá písmena:
+\kod[firstline=2, lastline=11, gobble=4]{16/VsechnyPermutace.java}
+Vypíše ABC ACB BAC BCA CAB CBA. Rekurzi samotnou vysvětluje téma 15.}
+
+\priklad{rozhodni, jestli jsou 97 a 91 prvočísla}{Počítej na papíře a použij co nejmíň dělení.}{
+Obě čísla jsou lichá. Odmocnina z 97 je asi 9,8, takže stačí zkoušet 3, 5, 7 a 9:
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+dělitel & 3 & 5 & 7 & 9 \\
+\midrule
+zbytek z 97 & 1 & 2 & 6 & 7 \\
+zbytek z 91 & 1 & 1 & \pojem{0} & dál se nezkouší \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{97 je prvočíslo}, další lichý dělitel 11 má druhou mocninu 121, a to už je víc než 97. \pojem{91 prvočíslo není}, protože \(91 = 7 \cdot 13\).
+\kod[firstline=13, lastline=21, gobble=4]{16/Prvocislo.java}
+O kolik je to lepší: pro prvočíslo 1\,000\,003 udělá hrubá síla 1\,000\,001 dělení, tahle metoda 499 a jednu kontrolu sudosti \dopl.}
+
+\priklad{najdi prvočísla do 50 Eratosthenovým sítem}{Zapiš, co se v kterém kroku škrtne.}{
+Pro každé neškrtnuté \textit{i} začni na \(i^2\) a postupuj po \textit{i}:
+\begin{center}\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{i} & \textbf{začíná se od} & \textbf{nově škrtnutá čísla} \\
+\midrule
+2 & 4 & 4, 6, 8 a další sudá až do 50 (24 čísel) \\
+3 & 9 & 9, 15, 21, 27, 33, 39, 45 \\
+4 & & je škrtnuté, přeskočí se \\
+5 & 25 & 25, 35 \\
+6 & & je škrtnuté, přeskočí se \\
+7 & 49 & 49 \\
+8 & & \(8 \cdot 8 = 64\) je víc než 50, konec \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zbylo: \pojem{2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47}. Kontrola počtem: od 2 do 50 je 49 čísel, škrtlo se \(24 + 7 + 2 + 1 = 34\), zůstalo 15.
+\kod[firstline=2, lastline=11, gobble=4]{16/Sito.java}
+Pro škrtání od \(i^2\) je důvod: menší násobky, třeba \(5 \cdot 3\), už škrtl menší činitel \zdroj{W16q}{}.}
+
+\priklad{rozlož 360 a najdi NSD čísel 778 a 84}{Obojí jsou metody z cvičné třídy pro práci s čísly \zdrojo{H7}{Numbers}.}{
+\pojem{Rozklad:} dělí se nejmenším možným číslem, dokud to jde.
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+číslo & 360 & 180 & 90 & 45 & 15 & 5 \\
+\midrule
+dělitel & 2 & 2 & 2 & 3 & 3 & zbylo 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\(360 = 2^3 \cdot 3^2 \cdot 5\). Po poslední trojce zbylo 5 a \(3 \cdot 3\) je víc než 5, cyklus tedy končí a pětka se připíše jako poslední činitel.
+\kod[firstline=2, lastline=13, gobble=4]{16/Rozklad.java}
+
+\pojem{NSD} Eukleidovým algoritmem:
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\(a\) & 778 & 84 & 22 & 18 & 4 \\
+\(b\) & 84 & 22 & 18 & 4 & 2 \\
+\midrule
+zbytek & 22 & 18 & 4 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední nenulový zbytek je \pojem{2}. Nejmenší společný násobek je \(778 : 2 \cdot 84 = 32\,676\).
+\kod[firstline=15, lastline=22, gobble=4]{16/Rozklad.java}}
+
+\priklad{zakóduj text jako na tlačítkovém telefonu}{Písmeno se píše opakovaným stiskem klávesy, AHOJ má dát 2446665 \zdrojo{P6}{prvni pololetí - závěr}.}{
+Na klávese 2 jsou písmena ABC, na klávese 3 DEF a tak dál. Číslo klávesy určí \pojem{skupinu}, počet stisků \pojem{pořadí ve skupině}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{písmeno} & \textbf{skupina} & \textbf{pořadí} & \textbf{zápis} \\
+\midrule
+A & ABC, klávesa 2 & první & 2 \\
+H & GHI, klávesa 4 & druhé & 44 \\
+O & MNO, klávesa 6 & třetí & 666 \\
+J & JKL, klávesa 5 & první & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V programu jsou skupiny v poli \kr{KLAVESY}, na indexu 0 leží ABC:
+\kod[firstline=4, lastline=15, gobble=4]{16/Telefon.java}
+Výstup sedí se zadáním: \pojem{2446665}. Druhá možnost je pole s 26 hotovými řetězci a index \kr{c - 'A'}. Pozor na skupiny: klávesy 7 a 9 mají písmena čtyři \zdrojo{VP1}{14\_sifry\_a\_kodovani}.}

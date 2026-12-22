@@ -1,0 +1,73 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:18-chyby}
+
+\otazka{Program běží pořád dokola a nic nevypíše. Kde je chyba?}{
+Nejčastěji podmínka cyklu \pojem{testuje špatnou veličinu}. V rozepsaném souboru \kr{newton.java} je to vidět:
+\begin{center}
+\kr{while (Math.abs(x0) >= EPSILON) { }}
+\end{center}
+Kontroluje se velikost samotného odhadu, ne jeho změna \zdrojo{VP1}{07\_matematicke\_ulohy/newton.java}. Odmocnina ze dvou je 1,41 a pod milióntinu neklesne nikdy, takže cyklus neskončí, ani kdyby jeho tělo bylo hotové. To je navíc prázdné a \kr{x0} se nemění.
+
+Správně se testuje rozdíl dvou po sobě jdoucích odhadů, \kr{Math.abs(x1 - x0)}. Druhá příčina bývá příliš malý epsilon.}
+
+\otazka{Newtonova metoda skončí po prvním průchodu s nesmyslným výsledkem. Proč?}{
+V podmínce chybí \pojem{absolutní hodnota}. Zápis \kr{dalsi - x < PRESNOST} splní každý záporný rozdíl.
+
+Rovnice z písemky ze startu 4 udělá první krok do 2,078. Rozdíl je −1,92, to je menší než 0,0001, a program vrátí 2,078 místo 0,416. Zrádné je, že při kroku doprava funguje správně, takže chybu na jiném startu nepoznáš \dopl.}
+
+\otazka{Výsledek vyšel správně, ale průchodů je podezřele moc. Co zkontrolovat?}{
+\pojem{Derivaci.} S mírně špatnou derivací metoda často ke kořeni dojde, jen pomalu.
+
+Oblíbená chyba je derivovat \(2^x\) jako \(x^2\), tedy na \(x \cdot 2^{x - 1}\). Rovnice z písemky pak ze startu 4 potřebuje 8 průchodů místo 5 a ze startu 88 přes 1900 místo 63. Správná derivace je \(2^x \ln 2\), protože proměnná je v exponentu, ne v základu.
+
+Ověření: \((f(1{,}001) - f(0{,}999)) : 0{,}002\) se musí skoro rovnat \(f'(1)\) \dopl.}
+
+\otazka{Proč v Javě nefunguje zápis \kr{2 ^ x}?}{
+Protože \pojem{stříška v Javě není mocnina}, ale bitová operace XOR. \kr{2 ^ 3} je 1, ne 8. S proměnnou typu \kr{double} se kód ani nepřeloží.
+
+Mocninu počítá \kr{Math.pow(2, x)}. Druhou mocninu stačí napsat jako násobení \kr{x * x}. V Excelu a ve VBA stříška mocninu znamená, proto se to snadno splete \dopl.}
+
+\otazka{Půlení vrací pořád kraj intervalu. Proč?}{
+Dvě obvyklé příčiny:
+\begin{itemize}
+  \item \pojem{Celá čísla.} S proměnnými \kr{int} je \kr{(0 + 1) / 2} nula a střed se nepohne. Kraje i střed musí být \kr{double}.
+  \item \pojem{Posouvá se špatný kraj.} Pravidlo zní: nech tu polovinu, kde se znaménko mění. Při prohození podmínky se kořen hned v prvním kroku zahodí a interval se sevře kolem bodu, který s kořenem nesouvisí.
+\end{itemize}
+Druhou chybu odhalí výpis \(f(a)\) a \(f(b)\) v každém průchodu. Znaménka musí zůstat opačná až do konce \dopl.}
+
+\otazka{Metoda se spustila bez kontroly intervalu. Co se stane?}{
+Když jsou na krajích stejná znaménka, půlení \pojem{nic nenahlásí a vydá číslo, které kořenem není}. Součin \(f(a) \cdot f(s)\) vychází kladný, pokud střed netrefí opačné znaménko, a interval se posouvá stále k pravému kraji.
+
+Proto na začátek metody patří kontrola \(f(a) \cdot f(b) > 0\) s výjimkou nebo hlášením. A na konec dosazení výsledku zpátky do funkce \dopl.}
+
+\otazka{Hornerovo schéma dává jiný výsledek než přímé dosazení. Co je špatně?}{
+Projdi to v tomto pořadí:
+\begin{enumerate}
+  \item Není v poli \pojem{vynechaná nula} za chybějící mocninu?
+  \item Souhlasí \pojem{pořadí} koeficientů se směrem cyklu?
+  \item Nezačíná cyklus od nuly? První koeficient by se započítal dvakrát.
+  \item Násobí se dřív, než se přičítá? Správně je \kr{s * x0 + a[i]}, ne \kr{(s + a[i]) * x0}.
+  \item Na papíře: nespletlo se \pojem{znaménko} u záporného bodu?
+\end{enumerate}
+Rychlý test je bod 1, ve kterém musí vyjít součet koeficientů, a bod 0, kde vyjde poslední z nich \dopl.}
+
+\otazka{U metody sečen nebo u derivace Hornerem vychází nesmysl, i když jsou vzorce správně. Čím to může být?}{
+\pojem{Pořadím přiřazení.} V obou případech potřebuješ starou hodnotu, kterou si předchozí řádek přepsal.
+\begin{itemize}
+  \item Sečny: \kr{x1 = x2; x0 = x1;} nastaví oba body na totéž číslo. Ve jmenovateli je pak nula. Správně nejdřív \kr{x0 = x1;} a potom \kr{x1 = x2;}.
+  \item Horner s derivací: nejdřív se mění \kr{derivace}, až potom \kr{hodnota}, protože derivace počítá s hodnotou před změnou \dopl.
+\end{itemize}}
+
+\otazka{Proč nepsat podmínku \kr{f(x) == 0}?}{
+Protože se zaokrouhlenými čísly \pojem{nemusí nula vyjít nikdy}. U \(x^2 - 2\) žádné číslo typu \kr{double} nulu nedá: nejbližší nad odmocninou vrátí \(4 \cdot 10^{-16}\), nejbližší pod ní \(-4 \cdot 10^{-16}\). Cyklus s touto podmínkou by běžel donekonečna.
+
+U jiné rovnice nula vyjít může, předem to ale nepoznáš. Jako doplněk k epsilonu podmínka nevadí, spolehnout se na ni nejde \dopl.}
+
+\otazka{Co všechno udělat, aby odevzdaný výsledek nebyl jen číslo?}{
+\begin{itemize}
+  \item Napiš, \pojem{jaká funkce a derivace} se počítá, a v komentáři zvolenou metodu.
+  \item Vypiš \pojem{přesnost, start nebo interval a počet průchodů}.
+  \item Přidej kontrolu \(f(x)\) v nalezeném kořeni.
+  \item Když se kořen nenajde, vypiš srozumitelnou zprávu místo \kr{NaN}.
+\end{itemize}
+Vyučující v písemce výslovně chtěl i počet průchodů \zdrojo{P6}{pisemnka 1.pol}.}

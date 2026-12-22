@@ -1,0 +1,5 @@
+insert: [Válka s mloky 150, Kytice 200, Babička 200, Saturnin 300]
+select: [Válka s mloky 150, Babička 200, Kytice 200, Saturnin 300]
+sort:   [Válka s mloky 150, Kytice 200, Babička 200, Saturnin 300]
+název:  [Babička 200, Kytice 200, Saturnin 300, Válka s mloky 150]
+cena:   [Saturnin 300, Babička 200, Kytice 200, Válka s mloky 150]

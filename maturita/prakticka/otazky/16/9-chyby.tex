@@ -1,0 +1,62 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:16-chyby}
+
+\otazka{Program vypisuje místo písmen čísla. Proč?}{
+Chybí \pojem{přetypování na char}. Výsledek výrazu \kr{c - 'A' + 3 + 'A'} je \kr{int}, takže \kr{print} pro A vypíše 68 místo D. Oprava: \kr{(char) (c + 3)}, se závorkou kolem celého součtu.
+
+Zápis \kr{(char) c + 3} nepomůže. Přetypuje se jen samotné \kr{c}, sečtením vznikne znovu \kr{int} \dopl.}
+
+\otazka{Dešifrování vypisuje divné znaky, třeba rovnítko místo písmene. Čím to je?}{
+Posun je \pojem{větší než 26} a zbytek vyšel záporný. Dochovaná metoda přičítá k pořadí písmene rozdíl 26 a posunu. Pro písmeno A a posun 30 je to \(0 + 26 - 30 = -4\), tedy znak čtyři místa před písmenem A, a tím je \kr{=} \zdrojo{H7}{CaesarovaSifra}. Při šifrování udělá totéž záporný posun.
+
+Oprava: \kr{Math.floorMod(x - posun, 26)}, nebo hned na začátku posun zmenšit zbytkem po dělení 26.}
+
+\otazka{Šifra změnila jen mezery a písmena nechala být. Co se stalo?}{
+Text má \pojem{jinou velikost písmen než abeceda v programu}. Ve cvičné úloze byla abeceda \kr{ABC...Z .,} a vstup \textit{prm je nejlepsi}. Výsledek zněl prmGjeGnejlepsi: malá písmena v abecedě nejsou, takže prošla beze změny, zašifrovala se jen mezera \zdrojo{VP1}{AfinniSifra.java}.
+
+Oprava: řádek nejdřív převeď přes \kr{toUpperCase()}, nebo do abecedy přidej i malá písmena.}
+
+\otazka{Dekodér morseovky spadne na číslici. Proč?}{
+Tabulka obsahuje jen \pojem{písmena se čtyřmi symboly}. Pole znaků v dochovaném řešení má 30 míst. Dvojka \kr{..---} ale vede na pozici 39, a vznikne \kr{ArrayIndexOutOfBoundsException} \zdrojo{H7}{Morseovka}.
+
+Oprava: pole o délce 64 a doplněné číslice. Kontroluj navíc, že je pozice menší než délka pole. Dlouhá řada teček z něj jinak vypadne vždycky \dopl.}
+
+\otazka{Metoda \kr{split} rozdělila text úplně špatně. Kde je chyba?}{
+Parametr metody \kr{split} je \pojem{regulární výraz}, ne obyčejný text. Tečka v něm znamená libovolný znak, takže \kr{split(".")} vrátí prázdné pole. Svislá čára znamená nebo a rozseká text po znacích.
+
+Oprava: zpětná lomítka, \kr{split("\\.")} a \kr{split("\\|")}. Lomítko, středník a čárka zvláštní význam nemají a fungují přímo \dopl.}
+
+\otazka{Program losuje pořád jedničku. Co je na výrazu \kr{(int) Math.random() * 9 + 1} špatně?}{
+Přetypování má \pojem{přednost před násobením}. Nejdřív se tedy číslo menší než jedna ořízne na nulu, a teprve pak se násobí devíti. Vždy vyjde 1.
+
+Oprava: závorky kolem součinu, \kr{(int) (Math.random() * 9) + 1}. Takhle správně je to ve cvičení na hesla \zdrojo{VP1}{Ukol4.java}.}
+
+\otazka{Program vylosuje v cyklu pokaždé stejné číslo. Proč?}{
+Generátor s pevným seedem se vytváří \pojem{uvnitř cyklu}. Každý průchod začne ve stejném počátečním stavu a \kr{new Random(5).nextInt(100)} vrátí vždy 87.
+
+Oprava: objekt \kr{Random} vytvoř jednou před cyklem. Platí to i bez seedu. Tam se sice čísla mění, ale zbytečně se zakládá objekt pro každé losování \dopl.}
+
+\otazka{Metoda označí 4, 9 a 25 za prvočísla. Kde je chyba?}{
+V \pojem{ostré nerovnosti}: \kr{i < Math.sqrt(value)}. Pro 9 je odmocnina přesně 3 a trojka se už nezkusí. Chybu má dochovaná metoda na prvočísla \zdrojo{H7}{Numbers}. Oprava: \kr{<=}.
+
+Podobná je mez \kr{i < n / 2} \zdrojo{VP1}{PrvocisloRozpracovane.java}. Ta selže jen u čtyřky: cyklus by začal na 2, a dvojka není menší než 2.}
+
+\otazka{Metoda tvrdí, že 9 je prvočíslo, i když jsou meze v pořádku. Čím to může být?}{
+\pojem{Příkaz \kr{return true} je uvnitř cyklu}, typicky ve větvi \kr{else}. Devítku nedělí dvojka, metoda hned odpoví ano a k trojce se nedostane.
+
+Pravidlo: jediný dělitel stačí na odpověď ne, proto smí být \kr{return false} v cyklu. Na odpověď ano musí projít \pojem{všichni}, takže patří až za cyklus \dopl.}
+
+\otazka{Test prvočísla je pro velké číslo velmi pomalý a vrátí nesmysl. Proč?}{
+Podmínka \kr{i * i <= n} \pojem{přetekla}. Pro \kr{i = 46341} se druhá mocnina do typu \kr{int} nevejde a vyjde \(-2147479015\). To je menší než \textit{n}, takže cyklus běží dál. Pro největší \kr{int}, který je prvočíslem, metoda po dvou miliardách kroků odpoví, že prvočíslo není.
+
+Oprava: \kr{i <= n / i}, nebo \kr{(long) i * i <= n} \dopl.}
+
+\otazka{Rozklad čísla 8 vypíše \kr{2 * 2 * 2 * }. Jak se zbavit hvězdičky na konci?}{
+Řetězec se skládá s oddělovačem \pojem{za každým činitelem}, i když další už nepřijde. U 12 to vidět není, protože se na konec připíše zbylá trojka. Chybu má dochované řešení \zdrojo{H7}{Numbers}.
+
+Oprava: na konci oddělovač umaž, nebo činitele ukládej jako texty do seznamu a spoj je metodou \kr{String.join}, která dává oddělovač jen mezi prvky. Stejný problém mívá výpis pole s čárkami \dopl.}
+
+\otazka{Síto skončí výjimkou \kr{ArrayIndexOutOfBoundsException}, nebo vynechá poslední číslo. Proč?}{
+Pole má délku \kr{n} místo \pojem{\kr{n + 1}}. Indexy pak končí na \(n - 1\). Podmínka \kr{j <= n} skočí za konec pole, podmínka \kr{j < pole.length} zase číslo \textit{n} vůbec nezkontroluje.
+
+Dochovaná metoda má druhou možnost, prvočísla tedy hledá jen do \(n - 1\) \zdrojo{H7}{Numbers}. Kdo to neví, u meze 97 poslední prvočíslo postrádá.}

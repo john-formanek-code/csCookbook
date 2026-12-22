@@ -1,0 +1,73 @@
+% Architektura aplikace a připojení k databázi
+\section{Architektura a připojení}\label{sec:10-pripojeni}
+
+\otazka{Jak probíhá typická komunikace webové aplikace s databází?}{
+\pojem{Prohlížeč požádá server, PHP se zeptá databáze a z odpovědi složí stránku.} Prohlížeč sám s databází nikdy nemluví.
+\begin{schema}{Cesta jednoho požadavku}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[proces, minimum width=26mm] (b) {prohlížeč};
+  \node[proces, minimum width=26mm, right=34mm of b] (p) {server s PHP};
+  \node[proces, minimum width=26mm, right=34mm of p] (d) {databáze};
+  \draw[tok] ([yshift=2mm]b.east) -- node[above]{1. požadavek} ([yshift=2mm]p.west);
+  \draw[tok] ([yshift=2mm]p.east) -- node[above]{2. dotaz SQL} ([yshift=2mm]d.west);
+  \draw[tok] ([yshift=1.5mm]d.south west) -- node[below]{3. řádky} ([yshift=1.5mm]p.south east);
+  \draw[tok] ([yshift=1.5mm]p.south west) -- node[below]{4. hotové HTML} ([yshift=1.5mm]b.south east);
+\end{tikzpicture}
+\end{schema}
+Příklad: otevřeš seznam knih, PHP pošle \kr{SELECT}, dostane řádky, každý zabalí do \kr{<tr>} a pošle celou tabulku. Zdrojový kód PHP ani heslo k databázi se do prohlížeče nedostanou. \dopl}
+
+\otazka{Proč aplikace vůbec potřebuje databázi, když umí session a cookies?}{
+Protože \pojem{databáze drží data trvale a pro všechny uživatele}. Session patří jednomu návštěvníkovi a po čase zmizí, cookie je uložená v jeho prohlížeči. Rezervaci místa ale musí vidět i ostatní a zítra musí pořád platit. V session má být jen to, kdo je přihlášen, případně rozdělaná práce. Podrobně viz téma 09. \zdroj{P18}{21--31}}
+
+\otazka{Co pro aplikaci znamená, že je HTTP bezestavový protokol?}{
+\pojem{Server si mezi dvěma požadavky nic nepamatuje.} Každé spuštění skriptu začíná s prázdnými proměnnými a s novým připojením k databázi. Proto přihlášení nestačí uložit do proměnné, musí být v session, a id upravované knihy musí přijít znovu s každým požadavkem. \zdroj{P16}{5--10}}
+
+\otazka{Co je PDO?}{
+\pojem{Objektové rozhraní PHP pro práci s databází}, zkratka PHP Data Objects. Vytvoříš objekt připojení a na něm voláš metody \kr{prepare}, \kr{query} nebo \kr{beginTransaction}. Stejné metody fungují pro různé databáze, mění se jen připojovací řetězec a případně SQL. Školní prezentace používají v ukázkách právě PDO. \zdroj{SV26}{1}\zdroj{P11}{31--32}}
+
+\otazka{Co všechno je v připojovacím řetězci?}{
+\pojem{Druh databáze, adresa serveru, název databáze a znaková sada.} Uživatel a heslo jsou až další dva parametry.
+\kod[firstline=2, lastline=2]{10/db_connect.php}
+\kod[firstline=5, lastline=5, gobble=4]{10/db_connect.php}
+Část \kr{host=localhost} říká, že databáze běží na stejném počítači. Když běží na jiném portu, přidá se \kr{port=3307}. Mezi částmi jsou středníky a kolem rovnítek \pojem{nejsou mezery}. \zdroj{W10j}{}}
+
+\otazka{Který uživatel a heslo se používá ve školním prostředí?}{
+V ukázkách je to \pojem{uživatel root s prázdným heslem}, což je výchozí nastavení balíku XAMPP. U maturity použij údaje, které dostaneš. Na skutečném serveru by měla mít aplikace vlastní účet jen s potřebnými právy, protože root smí smazat všechno. \zdroj{SV26}{1} \dopl}
+
+\otazka{Čím se liší PDO a mysqli?}{
+\pojem{PDO umí více druhů databází a jen objekty, mysqli jen MySQL a MariaDB, zato i funkcemi.} Rychlost je podobná a obě umí připravené dotazy.
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+ & \textbf{PDO} & \textbf{mysqli}\\
+\midrule
+hodnoty do dotazu & pole v \kr{execute} & \kr{bind_param} s typy\\
+pojmenované parametry & ano, \kr{:id} & ne\\
+načtení řádku & \kr{$query->fetch()} & \kr{$result->fetch_assoc()}\\
+pole všech řádků & \kr{fetchAll()} & \kr{fetch_all(MYSQLI_ASSOC)}\\
+poslední id & \kr{$db->lastInsertId()} & \kr{$db->insert_id}\\
+změněné řádky & \kr{$query->rowCount()} & \kr{$query->affected_rows}\\
+\bottomrule
+\end{tabular}
+\end{center}
+V jedné aplikaci je nemíchej, objekt jednoho nemá metody druhého. \zdroj{W10n}{}\zdroj{W10m}{}}
+
+\otazka{Jak vypadá stejný výpis v mysqli?}{
+\pojem{Přibude krok s typy hodnot a krok s převzetím výsledku.}
+\kod[firstline=2]{10/15_mysqli.php}
+Písmena v \kr{bind_param} odpovídají otazníkům: pro text a celé číslo by to bylo \kr{"si"}. Parametry musí být proměnné, ne přímo napsané hodnoty. \zdroj{W10m}{}}
+
+\otazka{Proč se nemají používat funkce mysql\_connect a mysql\_query?}{
+Protože \pojem{v současném PHP neexistují}. Patřily ke starému rozhraní, které bylo odstraněno ve verzi 7.0, a neuměly připravené dotazy. Na internetu je v návodech pořád najdeš. Poznáš je podle toho, že mezi \kr{mysql} a podtržítkem chybí písmeno \kr{i}. \zdroj{SV26}{1} \dopl}
+
+\otazka{Proč je připojení ve zvláštním souboru?}{
+Aby se \pojem{psalo a opravovalo jen jednou}. Do ostatních skriptů ho vložíš příkazem \kr{require_once}. Slovo \kr{require} znamená, že bez souboru skript skončí, což je správně, protože bez databáze nemá co dělat. Slovo \kr{once} zabrání tomu, aby se soubor vložil dvakrát. \zdroj{SV26}{1} \dopl}
+
+\otazka{Proč je připojení v bloku try a catch?}{
+Protože \pojem{neúspěšné připojení vyhodí výjimku} \kr{PDOException}. Bez zachycení skončí skript chybou, která může ukázat cestu k souboru nebo název uživatele. V bloku \kr{catch} skript ukončíš přes \kr{die} s hláškou. Při vývoji do ní přidej \kr{$e->getMessage()}, ve skutečném provozu ne, text je pro programátora, ne pro návštěvníka. \zdroj{P11}{31--32}\zdroj{W10i}{}}
+
+\otazka{Co dělá nastavení ERRMODE\_EXCEPTION?}{
+Říká, že \pojem{každá chyba v dotazu má vyhodit výjimku}. Od PHP 8.0 je to výchozí stav, ve starších verzích PDO chybu tiše přešlo a metoda jen vrátila \kr{false}. Když si nejsi jistý verzí na školním počítači, řádek nech, nic nepokazí. \zdroj{W10i}{}}
+
+\otazka{K čemu je v připojení charset=utf8mb4?}{
+Aby \pojem{se čeština přenášela bez rozbitých znaků}. Když se kódování spojení a databáze liší, objeví se místo háčků otazníky nebo dvojice podivných znaků. Shodovat se musí tři věci: databáze (při vytvoření zvol \kr{utf8mb4_czech_ci}), spojení a stránka (\kr{<meta charset="utf-8">}). Porovnávání podle \kr{czech_ci} navíc správně řadí česká písmena. \zdroj{W10j}{} \dopl}

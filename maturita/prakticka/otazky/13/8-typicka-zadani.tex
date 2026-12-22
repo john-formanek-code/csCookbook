@@ -1,0 +1,67 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:13-zadani}
+
+\otazka{V jakých úlohách se struktury objevily?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.33\textwidth}p{0.29\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{co zkouší} & \textbf{struktura} \\
+\midrule
+součet čísel na zásobníku \zdrojo{P6}{zasobnik} & push, pop, podmínka konce & zásobník \\
+druhé a třetí největší číslo \zdrojo{P6}{zasobnik} & průchod, duplicity & pole \\
+minimum a maximum s pozicí \zdrojo{P6}{Závěrečná písemka} & práce s indexem & pole \\
+četnost součtů tří kostek \zdrojo{P6}{pisemnka 1.pol} & hodnota jako index & pole počítadel \\
+zásobník a fronta vlastní třídou \zdrojo{H7}{ZasobnikFronta} & uzly a odkazy & spojový seznam, pole \\
+četnost znaků ve větě \zdrojo{H7}{CetnostZnaku} & klíč a hodnota, řazení & mapa \\
+Josephův problém \zdrojo{H7}{Josephus} & simulace kruhu & fronta nebo pole \\
+matice \zdrojo{H7}{Matrix} & indexy, rozměry & dvourozměrné pole \\
+šachovnice ze souboru \zdrojo{H7}{Chess\_SachovnicePozice} & převod souřadnic, kontrola vstupu & mapa a pole 8 × 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Úlohy P6 jsou z písemek. Zadání H7 jsou odvozená z dochovaných žákovských řešení, body u nich nejsou uvedené. \pojem{Struktura skoro nikdy není cílem úlohy}, jen prostředkem. Vybrat ji musíš sám.}
+
+\otazka{Jak rozebrat úlohu na implementaci zásobníku a fronty?}{
+Cvičení chce \pojem{zásobník a frontu ze spojového seznamu, zásobník v poli a obousměrnou frontu}, prázdná struktura má vyhodit výjimku s hláškou \zdrojo{H7}{ZasobnikFronta}.
+\begin{enumerate}
+  \item Napiš nejdřív třídu uzlu a hned ji použij pro obě struktury.
+  \item Začni zásobníkem, má jen jeden odkaz.
+  \item Každou metodu vyzkoušej na prázdné struktuře a na jednom prvku.
+  \item Zásobník v poli: urči, co znamená počítadlo (počet, nebo index vrcholu), a drž se toho ve všech metodách.
+  \item Obousměrná fronta: u každé operace nastav \pojem{oba} odkazy, \kr{next} i \kr{prev}.
+\end{enumerate}
+Obměny: přidej \kr{search}, vlož prvek na začátek fronty, vypiš obsah bez vybrání, udělej třídu obecnou pomocí \kr{<T>}.}
+
+\otazka{Jak se dá obměnit úloha se součtem na zásobníku?}{
+\begin{itemize}
+  \item \pojem{Jiná operace:} součin (pozor na přetečení, viz téma 11) nebo rozdíl. U rozdílu záleží na pořadí, první \kr{pop} vrátí později vložené číslo.
+  \item \pojem{Místo zásobníku fronta:} součet vyjde stejně, mezivýsledky budou jiné.
+  \item \pojem{Čísla ze souboru} místo náhodných. Prázdný soubor znamená prázdný zásobník a poslední \kr{pop} musíš ošetřit.
+  \item \pojem{Výpočet zápisu 3 4 + 5 *:} číslo ulož, při operátoru vyber dvě, spočítej a výsledek vrať. Vyjde (3 + 4) · 5 = 35 \dopl.
+\end{itemize}
+Původní zadání je v písemce \zdrojo{P6}{zasobnik}, krok za krokem je vyřešené v příkladu \viz{sec:13-priklady}.}
+
+\otazka{Jak rozebrat úlohu na četnost znaků?}{
+Vstupem je věta, výstupem soubor se znaky a jejich počty, seřazený podle znaku. Mezera se vypisuje slovem \zdrojo{H7}{CetnostZnaku}.
+\begin{enumerate}
+  \item Klíč je znak, hodnota počet: \kr{Map<Character, Integer>}. Výpis má být seřazený, proto rovnou \kr{TreeMap}.
+  \item Projdi větu po znacích a zvyšuj počty.
+  \item Projdi dvojice a zapiš je. Pro mezeru vypiš slovo \textit{mezera}.
+\end{enumerate}
+Dochované řešení má místo mapy seznam vlastních objektů a pro každý znak ho celý prochází. Funguje, ale je delší. Obměny: jen písmena, velká a malá dohromady (\kr{Character.toLowerCase}), procenta, prvních pět nejčastějších.}
+
+\otazka{Podle čeho poznáš, že úloha chce vlastní strukturu, a ne hotovou kolekci?}{
+Podle sloves \pojem{implementuj, naprogramuj, vytvoř třídu}. Pak se hodnotí uzel, odkazy a práce s prázdnou strukturou a \kr{ArrayList} by úlohu obešel.
+
+Věta \textit{vlož čísla na zásobník} vlastní třídu nevyžaduje, stačí hotová. Písemka to neupřesňuje \zdrojo{P6}{zasobnik}. V takové chvíli se zeptej, nebo rozhodnutí napiš do komentáře \dopl.}
+
+\otazka{Kde se v těchto úlohách nejčastěji chybuje?}{
+Bodování kroků škola nezveřejňuje. Podle dochovaných řešení a cvičení se ale opakuje tohle:
+\begin{itemize}
+  \item \pojem{krajní případy:} prázdná fronta, jediný prvek, první a poslední index,
+  \item \pojem{shoda:} víc maxim, duplicitní hodnoty, stejný počet výskytů,
+  \item \pojem{prohozené indexy} u dvourozměrného pole \zdrojo{H7}{Chess\_SachovnicePozice},
+  \item \pojem{pevná velikost} pole tam, kde může přijít víc řádků \zdrojo{H7}{Josephus},
+  \item \pojem{pořadí výpisu} spoléhající na \kr{HashMap}.
+\end{itemize}
+Než odevzdáš, vyzkoušej prázdný vstup, jeden řádek a data se shodou. Zabere to dvě minuty \dopl.}

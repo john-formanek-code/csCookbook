@@ -1,0 +1,70 @@
+% Banka otázek: řazení objektů a knihovní metody
+\section{Řazení objektů a knihovní metody v Javě}\label{sec:14-objekty}
+
+\otazka{Proč nejde objekty porovnat operátorem \kr{>} a co s tím?}{
+Protože Java neví, \pojem{podle čeho} mají být seřazené. Kniha může být větší cenou, názvem nebo rokem vydání. Operátor \kr{>} funguje jen pro čísla a znaky.
+
+Pravidlo proto napíšeš jako metodu, která vezme dva objekty a řekne, který patří dřív. Přesně to požaduje i prezentace: stačí „jakákoliv funkce, která pro dva prvky určí jejich pořadí“ \zdroj{P2}{3}.}
+
+\otazka{Co vrací metoda \kr{compareTo} a jak ji napíšeš?}{
+\pojem{Celé číslo, ze kterého rozhoduje jen znaménko} \zdroj{W14c}{}:
+\begin{itemize}
+  \item záporné: tento objekt patří \pojem{před} druhý,
+  \item nula: na pořadí nezáleží,
+  \item kladné: patří \pojem{za} něj.
+\end{itemize}
+Třída musí oznámit \kr{implements Comparable<Kniha>}. Porovnání čísel přenech hotové metodě:
+\kod[firstline=13, lastline=17, gobble=4]{14/Kniha.java}
+Pro sestupné pořadí stačí prohodit parametry: \kr{Integer.compare(jina.cena, this.cena)}.}
+
+\otazka{Jaký je rozdíl mezi \kr{Comparable} a \kr{Comparator}?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{Comparable} & \textbf{Comparator} \\
+\midrule
+kde je pravidlo & uvnitř třídy, kterou řadíš & mimo ni, samostatný objekt \\
+metoda & \kr{compareTo(jiny)} & \kr{compare(prvni, druhy)} \\
+kolik pravidel & jedno, takzvané přirozené pořadí & kolik chceš \\
+použití & \kr{Collections.sort(seznam)} & \kr{seznam.sort(komparator)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Obě metody vracejí záporné číslo, nulu, nebo kladné číslo \zdroj{W14b}{}\zdroj{W14c}{}. \kr{Comparable} zvol pro \pojem{jedno hlavní pořadí}, \kr{Comparator} pro ostatní nebo když třídu nemůžeš upravit.}
+
+\otazka{Jak přepíšeš Insert sort, aby řadil objekty?}{
+Změní se \pojem{typ a jediná podmínka}. Místo \kr{data[j] > key} se zavolá \kr{compareTo} a výsledek se porovná s nulou:
+\kod[firstline=8, lastline=18, gobble=4]{14/RazeniObjektu.java}
+Čti to tak, že \kr{a.compareTo(b) > 0} znamená totéž co \textit{a je větší než b}. Přesouvají se jen odkazy, samotné objekty zůstávají v paměti na místě \dopl.}
+
+\otazka{Jak seřadíš pole nebo seznam bez vlastního algoritmu?}{
+\begin{itemize}
+  \item Pole čísel: \kr{Arrays.sort(pole)} \zdroj{W14a}{}.
+  \item Seznam objektů s \kr{Comparable}: \kr{Collections.sort(seznam)} \zdroj{W14c}{}.
+  \item Seznam podle jiného pravidla: \kr{seznam.sort(komparator)}. Komparátor podle názvu je
+
+    \kr{Comparator.comparing(Kniha::getNazev)}
+
+    Zápis s dvojtečkami odkazuje na metodu, která vrátí klíč.
+\end{itemize}
+Všechny tři \pojem{mění původní data} a nic nevracejí. Zápis \kr{int[] nove = Arrays.sort(pole)} se nepřeloží. V úlohách z přípravy na maturitu se takhle řadí třeba seznam znaků a jejich četností \zdrojo{H7}{CetnostZnaku}.}
+
+\otazka{Jak seřadíš podle dvou kritérií, třeba podle ceny a při shodě podle názvu?}{
+Druhé kritérium se použije, \pojem{jen když první vyjde nastejno}. S komparátorem to zařídí \kr{thenComparing} \zdroj{W14b}{}, použití ukazuje řešený příklad \viz{sec:14-priklady}.
+
+Ve vlastní metodě \kr{compareTo} je to jedna podmínka: spočítej rozdíl podle ceny, a když není nula, vrať ho. Jinak vrať porovnání názvů \dopl.}
+
+\otazka{Co vypíše tento program?}{
+\kod[firstline=8, lastline=15, gobble=8]{14/KnihovniRazeni.java}
+Pole \kr{cisla} obsahuje na začátku 40, 7, 15, 100, 23. Výpis:
+\kod[firstline=2]{14/KnihovniRazeni.out}
+\begin{itemize}
+  \item Číslo 23 je v seřazeném poli na indexu \pojem{2}.
+  \item Číslo 20 tam není, výsledek je proto \pojem{záporný}. Patřilo by na index 2 a metoda vrací \(-2 - 1 = -3\) \zdroj{W14a}{}. Testuj vždy \kr{>= 0}, ne \kr{!= -1}.
+  \item Texty se řadí \pojem{znak po znaku}. Jednička je před čtyřkou, proto je 100 první a 7 poslední.
+\end{itemize}}
+
+\otazka{Jak se řadí texty a proč nejsou česká písmena na svém místě?}{
+Metoda \kr{compareTo} porovnává texty \pojem{podle číselných kódů znaků}. Velká písmena mají menší kódy než malá a písmena s háčkem a čárkou jsou až za celou abecedou.
+
+Slova auto, Brno, Černá, Hora se proto seřadí jako Brno, Hora, auto, Černá. Velikost písmen vyřeší \kr{String.CASE_INSENSITIVE_ORDER}, češtinu až třída \kr{Collator} \viz{sec:14-dopl-java} \dopl.}

@@ -1,0 +1,83 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Silnější šifry}\label{sec:16-dopl-sifry}
+
+\otazka{Jak se dá Caesarova šifra vylepšit, aby četnosti nepomohly?}{
+Každé písmeno posunout \pojem{o jiný počet míst} podle klíčového slova, které se pořád opakuje. To je Vigenèrova šifra \zdroj{W16b}{40}. S klíčem KLIC se první písmeno posune o 10, druhé o 11, třetí o 8, čtvrté o 2 a páté zase o 10. AHOJ se změní na KSWL.
+
+Stejné písmeno pak má na různých místech různou náhradu. Slabinou je opakování klíče: písmena vzdálená o jeho délku mají stejný posun, takže se text dá rozdělit na několik Caesarových šifer. Proto ani tahle šifra bezpečná není \zdroj{W16b}{41}.}
+
+\otazka{Je šifra bezpečná, když má obrovský počet klíčů?}{
+\pojem{Sama o sobě ne.} Když se abeceda libovolně zpřehází, existuje 26! klíčů, asi \(4 \cdot 10^{26}\) \zdroj{W16b}{39}. Hrubou silou je projít nejde.
+
+Každé písmeno má ale pořád jednu náhradu, takže ji prozradí četnosti písmen a dvojic. Velký počet klíčů je tedy podmínka nutná, ne dostačující. Útočník si vždy vybere nejslabší místo, ne to, které jsi pohlídal \dopl.}
+
+\otazka{Co je afinní šifra a proč v ní nejde zvolit libovolné číslo?}{
+Pořadí písmene se nejdřív \pojem{vynásobí a teprve pak posune}: \(a \cdot x + b\), zbytek po dělení délkou abecedy \(m\). Číslo \(a\) musí být s \(m\) nesoudělné, jinak by dvě písmena dostala stejnou náhradu a zpráva by nešla přečíst \zdroj{W16b}{35--37}.
+
+Ve cvičení je \(15x + 22\) a abeceda má 29 znaků \zdrojo{VP1}{AfinniSifra.java}. Dešifruje se \(2 \cdot (y - 22)\), protože \(15 \cdot 2 = 30\) dává zbytek 1. Délka 29 je prvočíslo, takže se hodí každé \(a\) od 1 do 28.}
+
+\otazka{Jak VIC číslice zpřeházela?}{
+\pojem{Sloupcovou transpozicí.} Číslice se zapíšou do tabulky po řádcích a přečtou po sloupcích v pořadí daném klíčem \zdroj{W16c}{6}. Příklad: 658901068676 a klíč 3 1 4 2.
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{3} & \textbf{1} & \textbf{4} & \textbf{2} \\
+\midrule
+6 & 5 & 8 & 9 \\
+0 & 1 & 0 & 6 \\
+8 & 6 & 7 & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejdřív sloupec 1, pak 2, 3 a 4: \pojem{516 966 608 807}. Číslice zůstaly stejné, ale dvojice se roztrhly. Útočník tak nemá co počítat, dokud nesloží sloupce zpátky.}
+
+\section{Náhoda a kombinatorika}\label{sec:16-dopl-nahoda}
+
+\otazka{Kde vezme počítač skutečnou náhodu?}{
+\pojem{Zvenčí.} Měří jevy, které program neovlivní: elektrický šum, časy stisků kláves nebo příchodů síťových paketů. Z nich vznikne nepředvídatelný seed a z něj už další čísla počítá generátor.
+
+Takhle funguje i \kr{SecureRandom}: uvnitř bývá obyčejný výpočet, ale začátek musí být nepředvídatelný \zdrojo{W16j}{popis třídy}. Kdo by použil jako seed aktuální čas, nechal by útočníkovi jen málo možností k vyzkoušení \dopl.}
+
+\otazka{Jak vygenerovat hodnoty, které se drží kolem průměru?}{
+Metodou \kr{nextGaussian()}. Vrací čísla s \pojem{normálním rozdělením}: nejčastěji kolem nuly, daleko od ní jen vzácně. Teplotu kolem 18 stupňů s běžnou odchylkou 5 dá \kr{18 + 5 * rnd.nextGaussian()}.
+
+Skutečná měření, výšky lidí nebo chyby měření se chovají podobně. Rovnoměrné rozdělení by vyrobilo stejně mrazivých dnů jako příjemných. Pozor, normální rozdělení nemá pevné meze, extrémní hodnoty je třeba ošetřit \dopl.}
+
+\otazka{Čím se liší permutace, variace a kombinace?}{
+Dvěma otázkami: \pojem{bereš všechny prvky} a \pojem{záleží na pořadí}?
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{bere se} & \textbf{pořadí} & \textbf{příklad pro 5 lidí} \\
+\midrule
+permutace & všech \textit{n} & záleží & pořadí v cíli: \(5! = 120\) \\
+variace & jen \textit{k} & záleží & zlatá, stříbrná a bronzová: \(5 \cdot 4 \cdot 3 = 60\) \\
+kombinace & jen \textit{k} & nezáleží & tříčlenný tým: \(60 : 6 = 10\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tým tří lidí se dá seřadit \(3! = 6\) způsoby, proto se u kombinací dělí šesti. V programu zamícháním a vybráním prvních tří dostaneš variaci. Když pořadí ignoruješ, je to kombinace \dopl.}
+
+\section{Prvočísla v praxi}\label{sec:16-dopl-prvocisla}
+
+\otazka{Jde z testu prvočísla ubrat ještě víc dělení?}{
+Ano, vynecháním násobků tří. Každé prvočíslo větší než 3 má tvar \pojem{\(6k - 1\) nebo \(6k + 1\)}. Ostatní čísla jsou dělitelná dvěma nebo třemi: \(6k\), \(6k + 2\), \(6k + 3\) a \(6k + 4\).
+
+Zkouší se tedy 5, 7, 11, 13, 17, 19 a tak dál, střídavě po dvou a po čtyřech. Ušetří se tím další třetina práce, ale růst zůstává stejný, pořád je to odmocnina z \textit{n}. Pozor, obráceně to neplatí: 25 má tvar \(6k + 1\), a prvočíslo není \dopl.}
+
+\otazka{Jak se testují prvočísla o stovkách číslic?}{
+\pojem{Pravděpodobnostními testy.} Dělením by to nešlo: stomístné číslo by při miliardě dělení za sekundu trvalo asi \(10^{33}\) let \zdrojo{W16n}{snímek 6}. Místo dělení se náhodně vybere číslo a ověří se vlastnost, kterou má každé prvočíslo. Když neplatí, je číslo určitě složené. Když projde mnohokrát, je pravděpodobnost omylu zanedbatelná \zdrojo{W16n}{snímky 6 a 7}.
+
+V Javě to umí \kr{BigInteger} metodou \kr{isProbablePrime(50)} \dopl.}
+
+\otazka{Proč na prvočíslech stojí šifrování na internetu?}{
+Protože \pojem{násobit je snadné, rozkládat těžké}. Dvě velká prvočísla vynásobí počítač okamžitě. Z jejich součinu je zpátky nikdo v rozumném čase nenajde, když mají stovky číslic.
+
+Šifra RSA na tom staví dvojici klíčů. Součin prvočísel je součástí veřejného klíče, kterým zprávu zašifruje kdokoli. Dešifruje ji jen ten, kdo zná původní prvočísla. Odpadá tím předávání tajného klíče, hlavní potíž Caesarovy šifry i VIC \dopl.}
+
+\otazka{Jak v Javě zbavit text háčků a čárek?}{
+Rozložit každé písmeno na \pojem{základní písmeno a znaménko} a znaménka smazat:
+
+\kr{Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "")}
+
+Z textu \textit{Příliš žluťoučký kůň} vznikne \textit{Prilis zlutoucky kun}. Teprve potom ho dává smysl převádět do morseovky nebo šifrovat tabulkou s 26 písmeny. Třída \kr{Normalizer} je v balíčku \kr{java.text}. Zpátky se diakritika doplnit nedá \dopl.}

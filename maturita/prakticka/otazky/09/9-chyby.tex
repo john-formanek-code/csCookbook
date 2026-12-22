@@ -1,0 +1,51 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:09-chyby}
+
+\otazka{Při prvním otevření stránka vypíše „Undefined array key“. Proč?}{
+Skript čte \kr{$_POST} nebo \kr{$_GET} \pojem{dřív, než někdo něco odeslal}. Stejně dopadne i překlep v \kr{name}, jiná velikost písmen nebo čtení z \kr{$_POST} u formuláře s metodou GET.
+
+Oprava: čtení i výpočet dej dovnitř \kr{if (isset(...))} a zkontroluj shodu jména a metody \dopl.}
+
+\otazka{Aplikace skončí chybou, když uživatel nechá pole prázdné. Proč?}{
+Do výpočtu se dostal \pojem{prázdný text}. V PHP 8 je sčítání nebo násobení s ním chyba TypeError a skript v tom místě skončí. Dělení prázdným textem končí stejně. Převedeš-li ho nejdřív přes \kr{(int)}, vznikne nula a dělení nulou vyhodí DivisionByZeroError.
+
+Dochovaná řešení školních úloh na tom při vyzkoušení padají, protože se spoléhají jen na \kr{required} a \kr{min} v HTML. Oprava je kontrola na serveru \viz{sec:09-postupy} \dopl.}
+
+\otazka{Výsledek nezahrnuje zadanou horní mez. Kde je chyba?}{
+V podmínce cyklu: \kr{$i < $mez} poslední číslo \pojem{vynechá}, správně je \kr{$i <= $mez}. Pro mez 6 pak chybí zrovna perfektní číslo 6.
+
+Vyzkoušej proto vždycky krajní hodnotu, u které víš, že do výsledku patří \dopl.}
+
+\otazka{Proč se výsledek objevil mimo stránku nebo nad nadpisem?}{
+Skript ho vypsal \pojem{na jiném místě souboru, než kam v HTML patří}. Výpis za \kr{</html>} nebo před \kr{<!DOCTYPE html>} prohlížeč většinou nějak zobrazí, ale stránka není správně sestavená.
+
+Oprava: nahoře jen spočítej a ulož do proměnné, \kr{echo} dej dovnitř \kr{body} na místo, kde má výsledek být \dopl.}
+
+\otazka{Počítadlo nebo barva z cookie je vždycky o krok pozadu. Proč?}{
+Skript nastaví novou cookie, ale vypíše \pojem{starou hodnotu z \kr{$_COOKIE}}. Nová se tam objeví až s dalším požadavkem \zdroj{W09f}{}.
+
+Přesně to dělá ukázka s barevnou diodou z hodin: po výběru zelené se ještě jednou zobrazí předchozí barva \zdrojo{P9}{cv5}. Oprava: vypisuj proměnnou, kterou jsi do cookie ukládal.}
+
+\otazka{Tlačítko Reset funguje jen chvíli a pak se stará data vrátí. Proč?}{
+Cookie se zrušila jen pomocí \kr{unset($_COOKIE[...])}. To změní pole v běžícím skriptu, ale \pojem{v prohlížeči cookie zůstala} a příště zase přijde. V ukázce postupného dělení se tak po resetu a novém otevření objeví původní čísla \zdrojo{P9}{cv6}.
+
+Oprava: \kr{setcookie} s časem v minulosti. U session \kr{unset} stačí, tam jsou data na serveru.}
+
+\otazka{Po resetu odkazem \kr{?reset=1} se s každým odesláním ztratí předchozí data. Proč?}{
+Prázdné \kr{action} odešle formulář na současnou adresu \pojem{i s tím, co je za otazníkem}. Reset se tedy spustí znovu při každém odeslání.
+
+Oprava: do \kr{action} napiš název souboru, třeba \kr{action="index.php"}, nebo po resetu přesměruj na čistou adresu \zdrojo{VP2}{06, README}.}
+
+\otazka{Plus v odkazu dorazí jako mezera. Proč?}{
+V adrese znak \kr{+} \pojem{znamená mezeru}. Odkaz \kr{?operace=+} tak pošle mezeru a žádná větev výpočtu nesedí. Formulář znak před odesláním převede sám, v ručně psaném odkazu to musíš udělat ty.
+
+Oprava: \kr{urlencode("+")} vrátí \texttt{\%2B}. Ještě jednodušší je posílat slova, třeba \kr{plus} \dopl.}
+
+\otazka{Které drobnosti v kódu rozbijí formulář, i když stránka vypadá dobře?}{
+\begin{itemize}
+  \item \pojem{Překlep v atributu}, například \kr{minlenght} místo \kr{minlength} \zdrojo{VP2}{03, cv3}. Prohlížeč neznámý atribut mlčky ignoruje.
+  \item \pojem{Chybějící uvozovka} za hodnotou, která spolkne následující atribut.
+  \item \pojem{Zapomenutý dolar} u proměnné nebo tečka mezi texty.
+  \item \pojem{Dvakrát stejná podmínka}: kontrola počtu řádků zkopírovaná místo počtu sloupců.
+\end{itemize}
+Na první dvě pomůže validátor HTML a zdrojový kód stránky, na třetí hláška PHP. Na čtvrtou jen vyzkoušení každého pole zvlášť \dopl.}

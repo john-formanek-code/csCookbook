@@ -1,0 +1,86 @@
+% Soubory projektu, export databáze, ladění a odevzdání
+\section{Projekt, ladění a odevzdání}\label{sec:10-projekt}
+
+\otazka{Jak rozdělit aplikaci do souborů?}{
+\pojem{Jeden soubor na stránku nebo akci a společné části zvlášť.} Pro menší úlohu stačí:
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Soubor} & \textbf{Obsah}\\
+\midrule
+\kr{db_connect.php} & připojení k databázi\\
+\kr{funkce.php} & přihlášení, kontrola oprávnění\\
+\kr{index.php} & hlavní výpis a panel s přihlášením\\
+\kr{pridat.php}, \kr{upravit.php}, \kr{smazat.php} & jednotlivé akce\\
+\kr{moje.php} & záznamy přihlášeného uživatele\\
+\kr{styl.css} & vzhled\\
+\kr{databaze.sql} & export databáze\\
+\bottomrule
+\end{tabular}
+\end{center}
+Názvy piš malými písmeny a bez diakritiky. Windows velikost písmen nerozlišují, Linux ano, a odkaz na \kr{kosik.php} pak soubor \kr{Kosik.php} nenajde. \dopl}
+
+\otazka{Jaké tabulky potřebuje typická rezervační aplikace?}{
+\pojem{Tři: účty, to, co se rezervuje, a rezervace mezi nimi.} V rezervaci je cizí klíč na uživatele, cizí klíč na věc a určení místa nebo času. Na dvojici věc a místo (nebo čas) patří \kr{UNIQUE}.
+\kod[firstline=11, lastline=25]{10/rozsireni.sql}
+Volná místa se neukládají, volné je to, co v tabulce rezervací není. Návrh tabulek je v tématu 02. \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel} \dopl}
+
+\otazka{Jak vyexportovat databázi?}{
+V phpMyAdminu \pojem{vyber databázi, záložka Export, formát SQL, Provést}. Databáze musí být vybraná vlevo, jinak vyexportuješ všechny. V příkazové řádce udělá totéž \kr{mysqldump -u root knihovna > knihovna.sql}, v novějších verzích MariaDB se program jmenuje \kr{mariadb-dump}. Soubor si otevři a ověř, že obsahuje \kr{CREATE TABLE} i \kr{INSERT}. \zdroj{W10q}{} \dopl}
+
+\otazka{Jak databázi ze souboru zase nahrát?}{
+\pojem{Vytvoř prázdnou databázi se správným názvem, vyber ji a použij Import.} Export jedné databáze většinou příkaz \kr{CREATE DATABASE} neobsahuje, proto ji založ předem. Název musí souhlasit s \kr{db_connect.php}. Import si vyzkoušej do jiné databáze, je to jediný způsob, jak zjistit, že je export v pořádku. \zdroj{W10q}{} \dopl}
+
+\otazka{Co zkontrolovat před odevzdáním?}{
+\pojem{Projdi aplikaci jako cizí člověk, třikrát:} nepřihlášený, první uživatel, druhý uživatel.
+\begin{itemize}
+  \item Výpis funguje bez přihlášení a odpovídá vzoru.
+  \item Špatné heslo vypíše hlášku, správné přihlásí, odhlášení odhlásí.
+  \item Po každé akci je změna vidět a F5 ji nezopakuje.
+  \item Druhý uživatel nemůže změnit nic, co patří prvnímu, ani ruční adresou.
+  \item Prázdný formulář a nesmyslné id nezpůsobí chybu.
+  \item Text s apostrofem a se značkou \kr{<b>} se uloží i zobrazí tak, jak byl napsán.
+  \item Ve složce je export databáze a údaje ke zkušebním účtům.
+\end{itemize}
+\dopl}
+
+\otazka{Stránka je úplně bílá. Co s tím?}{
+Skript nejspíš \pojem{skončil chybou, která se nezobrazuje}. Na začátek dej při ladění tyto dva příkazy:\par
+\kr{ini_set("display_errors", 1);}\\
+\kr{error_reporting(E_ALL);}\par
+Když jde o chybu syntaxe, tyto řádky nepomohou, protože se skript vůbec nespustí. Pak použij \kr{php -l soubor.php} nebo editor, který ji podtrhne. Podívej se i na zdrojový kód stránky, chybu může skrývat neuzavřená značka. \dopl}
+
+\otazka{Jak číst chybové hlášky databáze?}{
+\pojem{Důležité je čtyřmístné číslo a text za ním.}
+\begin{center}\small
+\begin{tabular}{lp{0.42\textwidth}p{0.36\textwidth}}
+\toprule
+\textbf{Číslo} & \textbf{Co se stalo} & \textbf{Kde hledat}\\
+\midrule
+2002 & server neběží nebo má jiný port & spusť MySQL v XAMPP\\
+1045 & špatný uživatel nebo heslo & \kr{db_connect.php}\\
+1049 & databáze neexistuje & název v připojení\\
+1146 & tabulka neexistuje & překlep, chybí import\\
+1054 & sloupec neexistuje & překlep v dotazu\\
+1064 & chyba v syntaxi SQL & těsně před textem za slovem near\\
+1062 & hodnota v UNIQUE už je & duplicitní záznam\\
+1451 & na řádek něco odkazuje & mazání nadřízeného záznamu\\
+1452 & odkaz na neexistující řádek & špatné id v cizím klíči\\
+1406 & text je delší než sloupec & typ sloupce, často hash\\
+HY093 & jiný počet hodnot než otazníků & pole v \kr{execute}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek není číslo databáze, ale kód PDO. \dopl}
+
+\otazka{Co znamená hláška \texttt{Call to a member function prepare() on null}?}{
+\pojem{Proměnná \$db je prázdná, připojení neexistuje.} Buď chybí \kr{require_once "db_connect.php"}, nebo je dotaz ve funkci, která proměnnou nevidí. Funkce má vlastní proměnné, takže jí připojení předej jako parametr, jako to dělá \kr{prihlas($db, ...)}. \dopl}
+
+\otazka{Co znamená hláška \texttt{headers already sent}?}{
+\pojem{Před header nebo session\_start se už něco vypsalo.} Hláška uvádí soubor a řádek, kde výpis začal. Bývá to HTML nad kódem, mezera před \kr{<?php} nebo zkušební \kr{echo}. Přesuň zpracování nad veškerý výstup. \zdroj{W10e}{} \dopl}
+
+\otazka{Jak ladit dotaz, který vrací něco jiného, než má?}{
+\pojem{Odděl chybu v SQL od chyby v PHP.} Vypiš si hodnoty přes \kr{var_dump($_POST)} a dotaz s nimi zkus v phpMyAdminu. Když tam funguje, chyba je v PHP: jiné jméno pole, špatné pořadí hodnot, zapomenuté \kr{execute}. Když nefunguje, oprav nejdřív SQL. Zkušební výpisy před odevzdáním smaž. \dopl}
+
+\otazka{Co ukázat při předvedení aplikace?}{
+\pojem{Projdi ji ve stejném pořadí, jako by ji použil uživatel:} výpis bez přihlášení, přihlášení, hlavní akce, vlastní záznamy, zrušení, odhlášení. Pak ukaž, že druhý uživatel vidí jiný stav. Buď připravený vysvětlit připravený dotaz, session a přesměrování, protože navazují na ústní okruh 12. Jak přesně hodnocení probíhá a za co se dávají jednotlivé body, veřejné zadání neříká. \zdroj{Z2}{2} \dopl}

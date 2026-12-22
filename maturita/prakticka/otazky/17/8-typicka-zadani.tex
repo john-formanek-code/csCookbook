@@ -1,0 +1,85 @@
+% Typická zadání
+\section{Typická zadání}\label{sec:17-zadani}
+
+Mezi dochovanými zkušebními a cvičnými úlohami školy \pojem{žádná grafová není}. Bodování kroků, časový limit, povolené pomůcky ani to, zda se počítá na papíře, nebo píše program, škola v dostupných materiálech neuvádí. Následující zadání proto vycházejí z ústního okruhu, z poznámek absolventů a z úloh, které jsou v učebnicích nejběžnější \dopl.
+
+\otazka{Podle čeho poznám, který algoritmus použít?}{
+Podle otázky v zadání:
+\begin{center}\small
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{co se chce} & \textbf{algoritmus} \\
+\midrule
+kam všude se dá dojít, projít všechno & BFS nebo DFS \\
+nejméně kroků nebo tahů & BFS \\
+nejkratší nebo nejlevnější trasa, hrany mají váhu & Dijkstrův algoritmus \\
+kolik je oddělených částí, je to propojené? & BFS nebo DFS opakovaně \\
+propojit všechno co nejlevněji & Kruskalův nebo Jarníkův algoritmus \\
+v jakém pořadí, když na sobě věci závisí & topologické uspořádání \\
+použít každou hranu právě jednou & eulerovský tah \\
+rozmístit, doplnit, najít všechna řešení & backtracking \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tabulka shrnuje celou kapitolu \dopl.}
+
+\otazka{Zadání: Projdi zadaný graf do šířky a do hloubky z uzlu A a vypiš pořadí uzlů. Co odevzdat?}{
+\pojem{Dvě tabulky s mezikroky} a pod nimi dvě výsledná pořadí.
+\begin{enumerate}
+  \item Napiš \pojem{pravidlo pro pořadí sousedů}, třeba podle abecedy.
+  \item BFS: tabulka s frontou po každém kroku.
+  \item DFS: tabulka se zásobníkem a s vyznačenými návraty.
+  \item Pod každou tabulku výsledné pořadí.
+\end{enumerate}
+Mezikroky piš i tehdy, když je pořadí vidět na první pohled. Bez nich nikdo nepozná, jestli jsi postup pochopil, nebo hádal. Oba průchody jmenuje přímo ústní okruh \zdroj{Z2}{3}. Tabulky se vedou podle postupů \viz{sec:17-postupy}.}
+
+\otazka{Zadání: Obchodní zástupce má objet deset měst a vrátit se. Najdi nejkratší okruh.}{
+Graf je úplný a ohodnocený, hledá se \pojem{nejkratší kružnice přes všechny uzly}. Na to není Dijkstra ani kostra. U malého počtu měst se vyzkouší všechna pořadí.
+
+Vlastní cvičení má vzdálenosti v matici \kr{int[][] graf} a prochází všech 10! = 3\,628\,800 pořadí, nejkratší okruh má 1531~km \zdrojo{VP1}{ObchodniCestujici.java}. Stačí ale jedno město napevno jako začátek, okruh je pořád stejný. Zbude 9! = 362\,880 pořadí \dopl. Generování permutací je v tématu 16.}
+
+\otazka{Zadání: V textovém souboru je mapa bludiště. Vypiš, kolik kroků je od S k C.}{
+Všechny kroky jsou stejně dlouhé, takže stačí \pojem{BFS po políčkách}.
+\begin{enumerate}
+  \item Načti řádky do pole textů.
+  \item Dvěma cykly najdi souřadnice znaků S a C.
+  \item Spusť BFS z políčka S, čtyři směry přes pole posunů.
+  \item Vypiš vzdálenost políčka C, nebo zprávu, že cesta nevede.
+\end{enumerate}
+Celý algoritmus je v řešeném příkladu \viz{sec:17-priklady}. Bludiště na čtverečkovaném papíře je první příklad grafu i ve skriptech \zdroj{W17a}{107}. Když se má vypsat i cesta, ulož ke každému políčku předchůdce, nebo jdi od cíle vždy na souseda s číslem o jedna menším.}
+
+\otazka{Zadání: Silniční síť je v souboru. Najdi nejkratší trasu mezi dvěma městy.}{
+Ohodnocený neorientovaný graf, takže \pojem{Dijkstrův algoritmus}.
+\begin{itemize}
+  \item Jména měst převeď na indexy přes mapu.
+  \item Každou silnici zapiš do matice oběma směry.
+  \item Vypiš délku i seznam měst podle předchůdců.
+\end{itemize}
+Silnice s délkami jsou úvodní příklad v kuchařkách KSP \zdroj{W1}{32--33}. Kdyby zadání chtělo projet co nejméně měst, stačilo by BFS.}
+
+\otazka{Zadání: Které silnice v zimě udržovat, aby se dalo dojet všude a délka byla co nejmenší?}{
+\pojem{Minimální kostra} \zdroj{W1}{49}. Na papíře je nejpohodlnější Kruskalův algoritmus: seřazený seznam hran, u každé \textit{ano} nebo \textit{ne} s důvodem a průběžný součet.
+
+Do výsledku napiš seznam vybraných silnic, součet a kontrolu, že je jich o jednu méně než měst. Hrany kostry v obrázku zvýrazni.}
+
+\otazka{Zadání: Rozhodni, zda jde písmeno napsat jedním tahem. Co je uzel a co hrana?}{
+\pojem{Uzly jsou místa, kde se čáry setkávají nebo končí, hrany jsou čáry mezi nimi.} Stačí spočítat liché stupně. Jako úlohu na programování je psaní písmen v kuchařce KSP \zdroj{W1}{112--113}.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{písmeno} & \textbf{lichých uzlů} & \textbf{jedním tahem} \\
+\midrule
+L, M, N & 2, oba konce & ano \\
+O & 0 & ano \\
+P & 2 & ano, začni dole \\
+T, Y & 4, tři konce a křížení & ne \\
+\bottomrule
+\end{tabular}
+\end{center}
+Stupně v tabulce jsou spočítané pro tiskací písmena \dopl.}
+
+\otazka{Zadání chce vlastní frontu ze spojového seznamu. Co to změní na BFS?}{
+Na algoritmu \pojem{nic}. Vyměníš jen třídu, metody pro vložení, odebrání a dotaz na prázdnost zůstanou.
+
+Zásobník a fronta ze spojového seznamu jsou mezi cvičnými úlohami z přípravy na praktickou maturitu, včetně výjimky se zprávou při prázdné struktuře \zdrojo{H7}{06\_b-nezname\_ZasobnikFronta}. Napiš a vyzkoušej ji zvlášť, teprve pak ji použij v průchodu. Jak ji postavit, vysvětluje téma 13.}

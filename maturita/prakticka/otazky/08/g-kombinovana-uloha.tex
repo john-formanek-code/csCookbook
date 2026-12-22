@@ -1,0 +1,43 @@
+\section{Kombinovaná úloha: postup a kontrola}\label{sec:08-kombinace}
+
+\otazka{Co v kombinované úloze dělá která aplikace?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\textbf{aplikace} & \textbf{role} & \textbf{co do ní nepatří} \\
+\midrule
+Access & \pojem{uloží a vybere} data & grafy a dlouhé výpočty \\
+Excel & \pojem{spočítá a nakreslí} & souvislý text \\
+Word & \pojem{vysvětlí} a rozešle & ruční přepočítávání čísel \\
+PowerPoint & \pojem{předvede} výsledek & celé tabulky a odstavce \\
+\bottomrule
+\end{tabular}
+\end{center}
+Když nevíš, kde něco udělat, zeptej se, která z těchto rolí to je. Součty podle skupin umí Access i Excel. Udělej je tam, kde s nimi budeš dál pracovat. \dopl}
+
+\otazka{Jak ze zadání poznáš, co má být propojené?}{
+Podle toho, že mluví o \pojem{budoucí změně}. Vzorová úloha: „tak, aby v případě, že později změníte některé údaje v listu prodeje, se tyto změny promítly i na list TOP5“. \zdroj{H4}{3} Uvnitř sešitu to znamená vzorec s odkazem. Mezi aplikacemi totéž znamená propojený objekt.
+
+Další slova: \textit{aktualizovat}, \textit{propojte}, \textit{odkaz na sešit}. Když je v zadání jen \textit{vložte graf}, stačí obojí. Propojení je bezpečnější při opravách, ale musíš odevzdat i sešit. \dopl}
+
+\otazka{Co znamená, že soubory jsou konzistentní, a jak to zkontrolovat?}{
+\pojem{Konzistentní} znamená, že si soubory neodporují: stejná věc má všude stejnou hodnotu i název. \dopl
+\begin{enumerate}
+  \item \pojem{Počet záznamů} v dotazu = počet řádků v Excelu = počet dopisů.
+  \item \pojem{Celkový součet} v Accessu = v Excelu = ve zprávě = na snímku.
+  \item \pojem{Zaokrouhlení a jednotky} jsou všude stejné, ne jednou 47,9 \% a jinde 48 \%.
+  \item \pojem{Názvy} produktů a období se shodují, i v nadpisech grafů.
+  \item \pojem{Věty} odpovídají číslům, například \textit{nejvíc vynesl cukr}.
+  \item \pojem{Propojení žijí:} změna jedné hodnoty se po aktualizaci ukáže všude. Pak ji vrať zpátky.
+\end{enumerate}
+Poslední zkoušku chce i vzorová úloha uvnitř Excelu: „Přesvědčte se, zda se změna některé číselné hodnoty“ promítne do všech tabulek. \zdroj{H4}{4}}
+
+\otazka{Jak do zprávy psát čísla, aby nezastarala?}{
+\pojem{Co nejméně jich opisuj.} Ve větě odkaž na tabulku nebo graf a napiš, co z nich plyne: \textit{Podle grafu 1 tvoří cukr téměř polovinu tržeb}. Věta zůstane pravdivá i po malé opravě. \dopl
+
+Přesné číslo jde do Wordu vložit i jako propojenou buňku: v Excelu zkopíruj buňku a ve Wordu použij \textit{Vložit jinak → Vložit propojení → Neformátovaný text}. Hodnota se pak aktualizuje i uprostřed věty. \dopl}
+
+\otazka{Zasekneš se hned v Accessu. Jak nepřijít o zbytek úlohy?}{
+\pojem{Pracuj dál s náhradními daty.} Do Excelu zapiš pár věrohodných řádků se správnými sloupci a udělej na nich výpočty, graf, zprávu i prezentaci. \dopl
+
+Když bude graf propojený, stačí později nahradit data v sešitu správnými a zprávu i snímek aktualizovat. Náhradní data výrazně označ a do odevzdání se k nim vrať. Kolik bodů je za jednotlivé kroky, škola nezveřejnila.}

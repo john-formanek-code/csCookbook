@@ -1,0 +1,158 @@
+% Standardní postupy k tématu 18
+\section{Postupy}\label{sec:18-postupy}
+
+\postup{Hornerovo schéma na papíře}{
+\begin{enumerate}
+  \item \pojem{Seřaď polynom} od nejvyšší mocniny. Za každou chybějící mocninu napiš koeficient 0.
+  \item Do prvního řádku opiš koeficienty, vlevo stranou si napiš bod \(x_0\).
+  \item První koeficient opiš do třetího řádku.
+  \item \pojem{Vynásob} poslední číslo ve třetím řádku bodem \(x_0\) a výsledek napiš do druhého řádku o sloupec vpravo.
+  \item \pojem{Sečti} první a druhý řádek v tomto sloupci a výsledek zapiš do třetího řádku.
+  \item Opakuj kroky 4 a 5 až do posledního sloupce. Poslední číslo je hodnota polynomu v bodě \(x_0\).
+  \item \pojem{Zkontroluj:} první řádek má o jedno číslo víc, než je stupeň polynomu. Pro \(x_0 = 1\) musí vyjít prostý součet koeficientů.
+\end{enumerate}}
+
+\postup{Hornerovo schéma v Javě}{
+\begin{enumerate}
+  \item Koeficienty ulož do pole \kr{double[]} od nejvyšší mocniny, i s nulami.
+  \item Do proměnné \kr{s} dej první koeficient \kr{a[0]}.
+  \item Cyklem od indexu 1 do konce pole opakuj \kr{s = s * x0 + a[i]}.
+  \item Vrať \kr{s}. Když potřebuješ i podíl, ukládej mezivýsledky do druhého pole.
+  \item Zkontroluj program na polynomu, který máš spočítaný na papíře.
+\end{enumerate}}
+
+\postup{jak připravit rovnici a najít, kde leží kořen}{
+\begin{enumerate}
+  \item \pojem{Převeď všechno na jednu stranu,} ať vznikne \(f(x) = 0\). Výraz na levé straně je funkce \textit{f}.
+  \item Ověř, že je \textit{f} na zkoumaném úseku spojitá: nedělí se nulou, nemá skoky.
+  \item \pojem{Udělej tabulku} hodnot pro několik celých \textit{x} a zapiš hlavně znaménka.
+  \item Každé dva sousední body s opačným znaménkem vymezují interval, ve kterém leží aspoň jeden kořen.
+  \item Když se znaménko nikde nezmění, rozšiř rozsah nebo zmenši krok. Pomůže i náčrt: rovnici rozděl na dvě jednoduché funkce a hledej, kde se jejich grafy protnou.
+  \item Pro každý nalezený interval řeš kořen zvlášť.
+\end{enumerate}}
+
+\postup{půlení intervalu}{
+\begin{enumerate}
+  \item Zkontroluj, že \(f(a) \cdot f(b) < 0\). Když ne, metodu použít nejde.
+  \item Spočítej střed \(s = (a + b) : 2\) a hodnotu \(f(s)\).
+  \item \pojem{Vyber polovinu, kde se znaménko mění.} Je-li \(f(a) \cdot f(s) \le 0\), posuň pravý kraj: \(b = s\). Jinak posuň levý: \(a = s\).
+  \item Opakuj, dokud je \(b - a\) větší než požadovaná přesnost.
+  \item Jako výsledek vezmi střed posledního intervalu. Chyba je nejvýš polovina jeho délky.
+  \item \pojem{Zkontroluj,} že \(f(a)\) a \(f(b)\) mají pořád opačná znaménka a že dosazený výsledek dá číslo blízké nule.
+\end{enumerate}}
+
+\begin{schema}{Půlení intervalu jako vývojový diagram}{\dopl}
+\begin{tikzpicture}[vd, node distance=5mm and 12mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {a, b, přesnost};
+  \node[podm, below=of v] (p) {f(a) · f(b) > 0};
+  \node[vstup, right=of p] (e) {stejné znaménko};
+  \node[mezni, right=8mm of e] (k1) {K};
+  \node[podm, below=9mm of p] (c) {b − a > přesnost};
+  \node[vstup, right=of c] (o) {(a + b) / 2};
+  \node[mezni, right=8mm of o] (k2) {K};
+  \node[proces, below=of c] (s) {s = (a + b) / 2};
+  \node[podm, below=of s] (q) {f(a) · f(s) ≤ 0};
+  \node[proces, below left=6mm and 2mm of q] (l) {b = s};
+  \node[proces, below right=6mm and 2mm of q] (r) {a = s};
+  \draw[tok] (z) -- (v);
+  \draw[tok] (v) -- (p);
+  \draw[tok] (p) -- node[znak, above]{+} (e);
+  \draw[tok] (e) -- (k1);
+  \draw[tok] (p) -- node[znak, right, pos=0.3]{−} coordinate[pos=0.62] (m) (c);
+  \draw[tok] (c) -- node[znak, above]{−} (o);
+  \draw[tok] (o) -- (k2);
+  \draw[tok] (c) -- node[znak, right]{+} (s);
+  \draw[tok] (s) -- (q);
+  \draw[tok] (q) -| node[znak, above, pos=0.25]{+} (l);
+  \draw[tok] (q) -| node[znak, above, pos=0.25]{−} (r);
+  \coordinate (d) at ($(l.south)+(0,-5mm)$);
+  \draw (r.south) |- (d);
+  \draw (l.south) -- (d);
+  \draw[tok] (d) -- ($(d)+(-22mm,0)$) |- (m);
+\end{tikzpicture}
+\end{schema}
+
+\postup{kolik půlení bude potřeba}{
+\begin{enumerate}
+  \item Spočítej délku intervalu a vyděl ji přesností: \((b - a) : \varepsilon\).
+  \item Najdi nejmenší \textit{n}, pro které je \(2^n\) aspoň tak velké. Přesně je to \(\log_2\) z podílu, zaokrouhlený nahoru.
+  \item Na kalkulačce bez dvojkového logaritmu počítej \(\log(\text{podíl}) : \log 2\).
+  \item Zkontroluj odhadem: na jedno desetinné místo navíc připadají něco přes tři půlení.
+\end{enumerate}}
+
+\postup{Newtonova metoda na papíře}{
+\begin{enumerate}
+  \item Převeď rovnici na \(f(x) = 0\) a separuj kořen.
+  \item \pojem{Spočítej derivaci} \(f'(x)\) obecně, ještě bez dosazování.
+  \item \pojem{Zvol start.} Bezpečný je ten kraj intervalu, kde mají \(f(x)\) a druhá derivace stejné znaménko. Platí to, jen když první ani druhá derivace na intervalu znaménko nemění. Jinak ho nejdřív několikrát rozpůl.
+  \item Založ tabulku se sloupci průchod, \(x\), \(f(x)\), \(f'(x)\), nové \(x\), rozdíl.
+  \item V každém řádku spočítej nové \(x = x - f(x) : f'(x)\) a rozdíl starého a nového \textit{x}.
+  \item Je-li rozdíl menší než přesnost, skonči. Jinak nové \textit{x} přepiš na další řádek. Zaokrouhluj aspoň o dvě místa jemněji, než je požadovaná přesnost.
+  \item \pojem{Zkontroluj} dosazením do původní rovnice, že se levá strana rovná pravé.
+\end{enumerate}}
+
+\postup{Newtonova metoda v programu}{
+\begin{enumerate}
+  \item Napiš metodu \kr{f(x)} a metodu \kr{df(x)} pro derivaci.
+  \item Přesnost a největší počet průchodů dej do konstant.
+  \item Cyklus \kr{for} počítá průchody od 1 do maxima. V něm spočítej další odhad.
+  \item Když je \kr{Math.abs(dalsi - x)} menší než přesnost, zapamatuj si číslo průchodu a vrať výsledek.
+  \item Jinak do \kr{x} ulož nový odhad a pokračuj.
+  \item Za cyklem ohlas, že se kořen nenašel. Sem se program dostane jen tehdy, když došly průchody.
+  \item Zkontroluj dosazením a zkus jiný start. Vyjít má stejný kořen, nebo jiný skutečný kořen, ne nesmysl.
+\end{enumerate}}
+
+\begin{schema}{Newtonova metoda s pojistkou proti nekonečnému cyklu}{\dopl}
+\begin{tikzpicture}[vd, node distance=5mm and 13mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {x, přesnost, max};
+  \node[proces, below=of v] (i) {n = 0};
+  \node[proces, below=9mm of i] (d) {nové = x − f(x) / f′(x)\\rozdíl = |nové − x|\\x = nové,\quad n = n + 1};
+  \node[podm, below=of d] (p) {rozdíl < přesnost};
+  \node[vstup, right=of p] (o) {x, n};
+  \node[mezni, right=8mm of o] (k1) {K};
+  \node[podm, below=of p] (q) {n < max};
+  \node[vstup, right=of q] (e) {kořen nenalezen};
+  \node[mezni, right=8mm of e] (k2) {K};
+  \draw[tok] (z) -- (v);
+  \draw[tok] (v) -- (i);
+  \draw[tok] (i) -- coordinate[pos=0.45] (m) (d);
+  \draw[tok] (d) -- (p);
+  \draw[tok] (p) -- node[znak, above]{+} (o);
+  \draw[tok] (o) -- (k1);
+  \draw[tok] (p) -- node[znak, right]{−} (q);
+  \draw[tok] (q) -- node[znak, above]{−} (e);
+  \draw[tok] (e) -- (k2);
+  \draw[tok] (q.west) -- node[znak, above]{+} ($(q.west)+(-14mm,0)$) |- (m);
+\end{tikzpicture}
+\end{schema}
+
+\postup{metoda sečen}{
+\begin{enumerate}
+  \item Zvol \pojem{dva} startovací body \(x_0\) a \(x_1\) blízko kořene, třeba kraje intervalu ze separace.
+  \item Spočítej jejich funkční hodnoty.
+  \item Spočítej další bod:
+  \[ x_2 = x_1 - f(x_1) \cdot \frac{x_1 - x_0}{f(x_1) - f(x_0)} \]
+  \item Když je \(|x_2 - x_1|\) menší než přesnost, skonči.
+  \item Jinak zahoď nejstarší bod: \(x_0 = x_1\), \(x_1 = x_2\). Pozor na pořadí přiřazení.
+  \item Zkontroluj dosazením. I tady musí mít cyklus pojistku na počet průchodů.
+\end{enumerate}}
+
+\postup{co dělat, když Newtonova metoda nedá výsledek}{
+\begin{enumerate}
+  \item \pojem{Vypiš prvních pět průchodů:} \textit{x}, \(f(x)\) a \(f'(x)\).
+  \item Vyšlo \kr{NaN} nebo \kr{Infinity}? Derivace byla nula, nebo číslo přeteklo. Zvol jiný start, blíž ke kořeni.
+  \item Hodnoty se střídají? Metoda uvízla v cyklu. Zase pomůže jiný start.
+  \item Hodnoty skáčou a \(f(x)\) se nezmenšuje? Zkontroluj znaménka v derivaci. Potom ověř, že rovnice vůbec kořen má.
+  \item Hodnoty se pomalu blíží? Přidej povolené průchody, nebo začni blíž.
+  \item Když nic nepomůže, najdi interval se změnou znaménka a použij půlení. To dojde k výsledku vždycky.
+\end{enumerate}}
+
+\postup{jak zkontrolovat nalezený kořen}{
+\begin{enumerate}
+  \item Dosaď výsledek do \textit{f}. Má vyjít číslo blízké nule.
+  \item \pojem{Ověř znaménka v okolí:} spočítej \(f(x - \varepsilon)\) a \(f(x + \varepsilon)\). Jsou-li opačná, leží kořen mezi nimi a přesnost je opravdu splněná.
+  \item Porovnej výsledek s intervalem ze separace. Padl do něj?
+  \item Vypiš tolik desetinných míst, kolik odpovídá přesnosti, a připiš počet průchodů, když ho zadání chce.
+\end{enumerate}}

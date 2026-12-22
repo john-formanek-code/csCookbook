@@ -1,0 +1,75 @@
+% Banka otázek: krokování a čtení diagramu
+\section{Krokování a čtení}\label{sec:01-krokovani}
+
+\otazka{Co je krokování a k čemu slouží?}{
+\pojem{Ruční provádění algoritmu} po jednotlivých krocích se zápisem hodnot proměnných do tabulky. Ukáže, jestli postup dává správný výsledek, a hlavně \pojem{kde přesně} se začne lišit od očekávání.
+
+Totéž dělá v programu debugger: zastaví se na řádku a ukáže proměnné. U diagramu na papíře máš místo něj tabulku \dopl.}
+
+\otazka{Která data na krokování zvolit?}{
+Jeden běžný vstup a potom \pojem{krajní případy}, u kterých se mění cesta diagramem:
+\begin{itemize}
+  \item nejmenší povolený počet: jeden prvek, případně žádný,
+  \item hodnota přesně na hranici podmínky: u slevy 5 a 10 dní,
+  \item hledaný prvek na prvním místě, na posledním místě a vůbec,
+  \item nula a záporné číslo,
+  \item všechny hodnoty stejné.
+\end{itemize}
+Dobrá sada projde každou větví aspoň jednou. Větev, kterou nikdo neprošel, nikdo nezkontroloval \dopl.}
+
+\otazka{Co vypíše tento úsek?}{
+\kod[firstline=3, lastline=9, gobble=8]{01/CoVypise.java}
+Vypíše \pojem{15 16}. Po jednotlivých průchodech:
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{x na začátku} & \textbf{s} & \textbf{x na konci} \\
+\midrule
+1 & 1 & 2 \\
+2 & 3 & 4 \\
+4 & 7 & 8 \\
+8 & 15 & 16 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pro 16 už podmínka neplatí. Všimni si, že po cyklu je x \pojem{za} mezí, ne na ní. To platí skoro vždycky a často se na to ptá \dopl.}
+
+\otazka{Jakou hodnotu má počítadlo po cyklu \kr{While Pocitadlo <= 40}, když začalo na nule?}{
+\pojem{41.} Cyklus běží naposledy pro 40, v těle se hodnota zvýší na 41 a teprve potom podmínka přestane platit. Ověřeno spuštěním stejného cyklu v Javě:
+\kod[firstline=39, lastline=43, gobble=8]{01/CoVypise.java}
+Příklad je z prezentace o VBA. Komentář v ní uvádí 40, což by odpovídalo podmínce s ostrou nerovností \zdroj{P21}{29}.}
+
+\otazka{Kolikrát proběhne cyklus \kr{I = 1, 10, 3} a jakou má I hodnotu v těle?}{
+\pojem{Čtyřikrát}, pro I = 1, 4, 7 a 10. Další hodnota by byla 13 a ta je za mezí.
+
+Obecně: vezmi rozdíl konce a začátku, celočíselně ho vyděl krokem a přičti jedničku. Tady vyjde 9~/~3~+~1~=~4. Pro krok 1 z toho zbude konec − začátek + 1, takže od 0 do N~−~1 je to N průchodů \dopl.}
+
+\otazka{Kolik vypíšou tyto dva vnořené cykly?}{
+\kod[firstline=13, lastline=19, gobble=8]{01/CoVypise.java}
+\pojem{6.} Vnitřní cyklus začíná na aktuální hodnotě i: pro i = 1 proběhne třikrát, pro 2 dvakrát, pro 3 jednou. Dohromady 3~+~2~+~1~=~6. Kdyby začínal vždy od 1, bylo by to 3~·~3~=~9 \dopl.}
+
+\otazka{Co vypíše cyklus s podmínkou na konci?}{
+\kod[firstline=23, lastline=27, gobble=8]{01/CoVypise.java}
+\pojem{4.} Hodnoty jdou 10, 7, 4. Po první změně je x = 7 a podmínka platí, po druhé je x = 4 a cyklus skončí.
+
+Kdyby x začínalo na 2, tělo by přesto jednou proběhlo a vypsalo by se \(-1\). S podmínkou na začátku by zůstalo 2 \dopl.}
+
+\otazka{Proč se tady hodnoty neprohodí?}{
+\kod[firstline=31, lastline=35, gobble=8]{01/CoVypise.java}
+Vypíše se \pojem{8 8}. Po prvním přiřazení je v x osmička a trojka už nikde není uložená. Druhé přiřazení pak vrací do y jeho vlastní hodnotu. Chybí pomocná proměnná \dopl.}
+
+\otazka{Dvě podmínky pod sebou. Co se vypíše?}{
+\kod[firstline=47, lastline=54, gobble=8]{01/CoVypise.java}
+\pojem{\(-2\).} První podmínka platí, takže n je \(-3\). Druhá se testuje až potom a s \pojem{novou} hodnotou: \(-3\) je menší než 0, proto se přičte 1.
+
+Kdyby druhá podmínka visela na větvi \textbf{−} té první, tedy s \kr{else}, neprovedla by se a výsledek by byl \(-3\). V diagramu na to myslíš tím, kam vede čára z prvního obdélníku \dopl.}
+
+\otazka{Podle čeho poznáš, že algoritmus určitě skončí?}{
+Najdi v každém cyklu veličinu, která se \pojem{v každém průchodu přiblíží k mezi} a nemůže ji míjet donekonečna. U ciferného součtu je to C: každé dělení deseti ho zmenší, dokud nebude 0. U hledání v poli je to počet nezkontrolovaných prvků.
+
+Když takovou veličinu nenajdeš, cyklus je podezřelý \dopl.}
+
+\otazka{Jak rychle zjistit, co cizí diagram počítá?}{
+Podívej se na \pojem{vypisovanou proměnnou} a na to, jak se mění. Začíná na 0 a přičítá se k ní hodnota: součet. Přičítá se jednička: počet. Začíná na 1 a násobí se: součin. Ukládá se do ní jen při splněné podmínce s nerovností: maximum nebo minimum. Má jen hodnoty 0 a 1: odpověď ano, ne.
+
+Domněnku pak ověř krokováním. Takhle je rozebraný poslední příklad \viz{sec:01-priklady} \dopl.}

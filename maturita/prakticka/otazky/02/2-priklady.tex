@@ -1,0 +1,171 @@
+% Řešené příklady k tématu 02
+\section{Řešené příklady}\label{sec:02-priklady}
+
+\priklad{urči kardinalitu a umísti cizí klíč}{U každé věty rozhodni, jaký je to vztah a kde bude cizí klíč. Věty vycházejí ze cvičení na relace a z dřívějších zadání maturity.}{
+Ke každé dvojici se ptej dvakrát, pokaždé z jedné strany:
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.15\textwidth}p{0.15\textwidth}p{0.07\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{věta} & \textbf{kolik B k jednomu A} & \textbf{kolik A k jednomu B} & \textbf{vztah} & \textbf{cizí klíč} \\
+\midrule
+Třída (A) má žáky (B). \zdroj{P35}{6} & víc žáků & jedna třída & 1:N & v tabulce žáků \\
+Učitel (A) absolvuje kurzy (B). \zdroj{P35}{9} & víc kurzů & víc učitelů & M:N & spojovací tabulka s datem \\
+Pracovník (A) má adresu (B). \zdroj{P35}{2} & jedna & jeden & 1:1 & klíč adresy je zároveň cizí \\
+Příspěvek (A) má odpovědi (B). \zdrojo{H1}{02\_25b\_Forum} & víc odpovědí & jeden příspěvek & 1:N & v tabulce odpovědí \\
+Uživatel (A) má v košíku zboží (B). \zdrojo{H1}{01\_25b\_Eshop} & víc druhů & víc uživatelů & M:N & spojovací tabulka s počtem kusů \\
+Uživatel (A) vlastní stany (B). \zdrojo{H1}{09\_25b\_RezervaceStanu} & víc stanů & jeden vlastník & 1:N & v tabulce stanů \\
+Uživatel (A) si rezervuje místo ve stanu (B). \zdrojo{H1}{09\_25b\_RezervaceStanu} & víc stanů & víc uživatelů & M:N & spojovací tabulka rezervací \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední dva řádky ukazují, že mezi stejnými dvěma entitami mohou být dva různé vztahy. Každý se posuzuje a ukládá zvlášť.}
+
+\priklad{školení učitelů od jedné tabulky do 3NF}{Evidence školení je v jediné tabulce. Rozděl ji do třetí normální formy. Vychází ze cvičení s databází SKOLENI \zdroj{P35}{9--11}, sloupec s celým názvem aprobace a část dat jsou přidané.}{
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Id\_Ucitele} & \textbf{Prijmeni} & \textbf{Aprobace} & \textbf{Nazev\_aprobace} & \textbf{Kurzy (zkratka, datum, cena)} \\
+\midrule
+1 & Sova & EKO & ekonomika & Z 15. 3. 2010 2000 Kč; P 20. 4. 2010 1500 Kč \\
+5 & Vychitilová & AGJ & anglický jazyk & Z 15. 3. 2010 2000 Kč \\
+7 & Novotná & AGJ & anglický jazyk & P 20. 4. 2010 1500 Kč \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pojem{Krok 1, první normální forma.} V posledním sloupci je víc hodnot najednou. Každý absolvovaný kurz dostane vlastní řádek a zkratka, datum a cena vlastní sloupec:
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{Id\_Ucitele} & \textbf{Prijmeni} & \textbf{Aprobace} & \textbf{Nazev\_aprobace} & \textbf{Kurz} & \textbf{Datum} & \textbf{Cena} \\
+\midrule
+1 & Sova & EKO & ekonomika & Z & 15. 3. 2010 & 2000 \\
+1 & Sova & EKO & ekonomika & P & 20. 4. 2010 & 1500 \\
+5 & Vychitilová & AGJ & anglický jazyk & Z & 15. 3. 2010 & 2000 \\
+7 & Novotná & AGJ & anglický jazyk & P & 20. 4. 2010 & 1500 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Samotné Id\_Ucitele už řádek neurčí. Primárním klíčem je \pojem{dvojice (Id\_Ucitele, Kurz)}, pokud učitel absolvuje každý kurz nejvýš jednou.
+
+\pojem{Krok 2, závislosti.} Co stačí znát, aby šla hodnota určit?
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{sloupec} & \textbf{stačí znát} & \textbf{závěr} \\
+\midrule
+Prijmeni, Aprobace & Id\_Ucitele & část klíče, porušuje 2NF \\
+Cena & Kurz & část klíče, porušuje 2NF \\
+Datum & Id\_Ucitele i Kurz & celý klíč, v pořádku \\
+Nazev\_aprobace & Aprobace & neklíčový sloupec, porušuje 3NF \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pojem{Krok 3, druhá normální forma.} Sloupce závislé na části klíče odejdou i s tou částí do vlastních tabulek. Podtržený sloupec je primární klíč:
+\begin{itemize}
+  \item ucitele (\underline{id\_ucitele}, prijmeni, aprobace, nazev\_aprobace)
+  \item kurzy (\underline{zkratka}, cena\_kurzu)
+  \item vzdelavani (\underline{id\_ucitele, kurz}, datum)
+\end{itemize}
+Všechno mimo klíč teď závisí na celém klíči, takže druhá forma je splněná. Právě na tyhle tři tabulky je rozdělená i školní databáze SKOLENI \zdroj{P35}{11}.
+
+\pojem{Krok 4, třetí normální forma.} V tabulce ucitele zůstal název aprobace, který závisí na zkratce aprobace. Dostane vlastní tabulku a u učitele zbude jen zkratka jako cizí klíč:
+\begin{itemize}
+  \item aprobace (\underline{zkratka}, nazev)
+  \item ucitele (\underline{id\_ucitele}, prijmeni, aprobace)
+\end{itemize}
+
+\pojem{Krok 5, zápis v SQL.} Tabulka bez cizích klíčů je první, spojovací poslední. Sloupec \kr{jmeno} v tabulkách výše kvůli šířce chybí, školní databáze ho má \zdroj{P35}{9}:
+\kod[firstline=1, lastline=26]{02/skoleni/1tabulky.sql}
+
+\pojem{Kontrola.} Spojením čtyř tabulek musí vyjít původní řádky:
+\kod{02/skoleni/2kontrola.sql}
+Dotaz vrátil přesně čtyři řádky z kroku 1 se stejnými hodnotami. Cena kurzu Z je teď ale zapsaná jedinkrát, takže zdražení znamená opravu jednoho políčka.}
+
+\priklad{eshop z obrázku stránky}{Ze zadání z roku 2015 se dochoval snímek hotové aplikace. Je na něm tabulka zboží se sloupci Nazev, Kategorie a Cena, formulář pro login a heslo a u zboží text „musite se prihlasit“ \zdrojo{H1}{01\_25b\_Eshop}. Přihlášený uživatel si dává zboží do košíku s počtem kusů \zdrojo{H1}{2016/PVA/01\_25b\_Eshop}. Navrhni tabulky.}{
+\begin{enumerate}
+  \item \pojem{Podstatná jména:} zboží, název, kategorie, cena, uživatel, login, heslo, košík, počet, celkem.
+  \item \pojem{Entity:} uživatel a zboží mají víc vlastností. Kategorie se opakuje u mnoha kusů zboží, a proto z ní bude také tabulka. Login, heslo, název a cena jsou atributy.
+  \item \pojem{Škrtnout:} celkem. Je to součet cena × počet.
+  \item \pojem{Vztahy:} kategorie a zboží 1:N, uživatel a zboží M:N. Košík je spojovací tabulka a počet kusů patří k dvojici uživatel a zboží.
+\end{enumerate}
+\begin{schema}{Eshop: tabulky, primární klíče (PK), cizí klíče (FK) a vztahy}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[draw] (u) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{uzivatel}}\\\hline PK & id\_uzivatel\\ & login\\ & heslo\end{tabular}};
+  \node[draw, right=12mm of u] (k) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{kosik}}\\\hline PK, FK & id\_uzivatel\\ PK, FK & id\_zbozi\\ & pocet\end{tabular}};
+  \node[draw, right=12mm of k] (z) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{zbozi}}\\\hline PK & id\_zbozi\\ & nazev\\ & cena\\ FK & id\_kategorie\end{tabular}};
+  \node[draw, right=12mm of z] (c) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{kategorie}}\\\hline PK & id\_kategorie\\ & nazev\end{tabular}};
+  \draw (u) -- node[above, pos=0.2]{1} node[above, pos=0.8]{∞} (k);
+  \draw (k) -- node[above, pos=0.2]{∞} node[above, pos=0.8]{1} (z);
+  \draw (z) -- node[above, pos=0.2]{∞} node[above, pos=0.8]{1} (c);
+\end{tikzpicture}
+\end{schema}
+Dvě tabulky, na kterých je vidět nejvíc rozhodnutí:
+\kod[firstline=12, lastline=27]{02/eshop/1tabulky.sql}
+\begin{itemize}
+  \item Cena je \kr{DECIMAL}, protože se s ní počítá. Název má 100 znaků, protože nejdelší na obrázku jich má 50.
+  \item Primární klíč košíku je dvojice. Stejné zboží tam jeden uživatel nemůže mít dvakrát, jen se mu zvýší počet.
+\end{itemize}
+\pojem{Kontrola} na hodnotách z obrázku košíku, 10 kusů po 14\,000 a 15 kusů po 13\,200:
+\kod[firstline=5, lastline=7]{02/eshop/2kontrola.sql}
+\kod{02/eshop/2kontrola.out}
+Součet 338\,000 souhlasí se snímkem \zdrojo{H1}{2016/PVA/01\_25b\_Eshop}, i když ho databáze nikde neukládá.}
+
+\priklad{rezervace učeben bez dvojích rezervací}{Na snímku je tabulka učeben (označení, vybavení, kapacita) a u každé mřížka hodin od 8:00 do 16:00. Obsazená hodina má text „Obsazeno“ \zdrojo{H1}{03\_25b\_RezervaceUceben}. Navrhni tabulky tak, aby stejnou učebnu nešlo na stejnou hodinu rezervovat dvakrát.}{
+\begin{enumerate}
+  \item \pojem{Entity:} učebna (označení, vybavení, kapacita) a uživatel (login, heslo).
+  \item \pojem{Mřížka hodin není tabulka v databázi.} Devět sloupců \kr{h8} až \kr{h16} by porušilo 1NF. Ukládají se jen skutečné rezervace, volné hodiny dopočítá stránka.
+  \item \pojem{Vztah:} uživatel si rezervuje víc učeben a učebnu má během dne víc uživatelů, tedy M:N. Spojovací tabulka je rezervace a hodina patří k ní.
+  \item \pojem{Co se nesmí opakovat:} dvojice učebna a hodina. Jedna učebna se v tabulce opakovat smí a jedna hodina také, jen ne spolu.
+\end{enumerate}
+\kod[firstline=14, lastline=22]{02/ucebny/1tabulky.sql}
+Omezení \kr{UNIQUE} nad dvěma sloupci hlídá jejich kombinaci. \pojem{Kontrola:} učebna 1 už má hodinu 9 obsazenou, druhý uživatel ji zkusí také:
+\kod[firstline=8, lastline=8, gobble=2]{02/ucebny/2dvojitaRezervace.sql}
+\kod{02/ucebny/2dvojitaRezervace.out}
+Rezervaci odmítla sama databáze. Zabere to i tehdy, když dva lidé kliknou ve stejnou chvíli a kontrola v PHP oběma řekne, že je volno. Kdyby se rezervovalo na různé dny, přidal by se sloupec s datem a do \kr{UNIQUE} by patřil také \dopl.}
+
+\priklad{najdi chybu v návrhu fóra}{V dochovaném žákovském řešení fóra jsou příspěvky v tabulce zaznamy (\underline{idz}, nazevz, textz, login) a odpovědi v tabulce reply (\underline{idr}, id\_uz, text), kde idr je číslo příspěvku a id\_uz login autora \zdrojo{H1}{02\_25b\_Forum}. Na snímku ze zadání má Prispevek 1 dvě odpovědi. Půjdou uložit?}{
+\pojem{Nepůjdou.} Primární klíč se nesmí opakovat a tady je jím číslo příspěvku. K jednomu příspěvku se proto vejde jediná odpověď. Druhá skončí chybou \kr{Duplicate entry '1' for key 'PRIMARY'}. Autor návrhu zapsal vztah 1:N jako 1:1.
+
+Druhá chyba: v příspěvku i odpovědi je login místo čísla uživatele. Když si uživatel login změní, přestanou k němu jeho příspěvky patřit.
+
+\pojem{Oprava:} odpověď dostane vlastní primární klíč a číslo příspěvku i uživatele jsou cizí klíče.
+\kod[firstline=15, lastline=23]{02/forum/1tabulky.sql}
+Vztahy jsou tři a všechny 1:N: uživatel a příspěvky, uživatel a odpovědi, příspěvek a odpovědi.
+
+\pojem{Kontrola mazání.} Díky \kr{ON DELETE CASCADE} zmizí s příspěvkem i jeho odpovědi. Fórum má tři odpovědi, dvě z nich u příspěvku 1. Po jeho smazání zůstane jedna:
+\kod{02/forum/2kaskada.sql}
+\kod{02/forum/2kaskada.out}}
+
+\priklad{které příkazy databáze odmítne}{Tabulky knihovny: autor, kniha, ctenar a vypujcka. U knihy je \kr{id_autor} cizí klíč, který smí být prázdný. E-mail čtenáře je \kr{UNIQUE} a smí být prázdný. Autoři mají čísla 1 až 4, autor 4 nemá v knihovně žádnou knihu. Co se stane?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.13\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\textbf{pokus} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+vložit knihu s \kr{id_autor = 99} & chyba 1452 & referenční integrita, autor 99 není \\
+vložit knihu s \kr{id_autor = NULL} & projde & prázdný cizí klíč neukazuje nikam, a to je dovolené \\
+smazat autora 1 & chyba 1451 & ukazují na něj knihy \\
+smazat autora 4 & projde & nikdo na něj neukazuje \\
+vložit čtenáře s e-mailem, který už existuje & chyba 1062 & porušené \kr{UNIQUE} \\
+vložit druhého čtenáře bez e-mailu & projde & \kr{NULL} se za opakovanou hodnotu nepovažuje \\
+vložit čtenáře s \kr{id_ctenar = 1} & chyba 1062 & entitní integrita, klíč už existuje \\
+vložit čtenáře s \kr{jmeno = NULL} & chyba 1048 & \kr{jmeno} je \kr{NOT NULL} \\
+vložit výpůjčku s datem 2026-13-45 & chyba 1292 & doménová integrita, takové datum není \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čísla chyb se učit nemusíš. Důležité je poznat podle textu hlášky, které pravidlo zabralo: \textit{foreign key constraint fails} je cizí klíč, \textit{Duplicate entry} primární klíč nebo \kr{UNIQUE}, \textit{cannot be null} povinný sloupec. Všechny pokusy jsou vyzkoušené na MariaDB \dopl.}
+
+\priklad{přečti hotovou databázi kina}{K úloze Kino se dochoval SQL soubor s tabulkami kino\_saly (id, nazev, program), kino\_rezervace (id, idUzivatel, idSal, kreslo) a uziv (uziv\_id, uziv\_login, uziv\_heslo). U prvních dvou tabulek jsou názvy sloupců zkrácené o předponu, v souboru je celé kino\_rezervace\_idUzivatel \zdrojo{H1}{07\_25b\_Kino\_RezervaceSedadel}. Popiš vztahy a řekni, co by návrh měl hlídat navíc.}{
+\begin{enumerate}
+  \item \pojem{Jeden řádek:} sál i s promítaným filmem, jedna rezervace jednoho sedadla, jeden uživatel.
+  \item \pojem{Primární klíče:} v každé tabulce sloupec id.
+  \item \pojem{Cizí klíče:} v rezervaci jsou to podle jména idUzivatel a idSal. V souboru ale jako \kr{FOREIGN KEY} označené nejsou, databáze je tedy nehlídá.
+  \item \pojem{Vztahy:} uživatel a rezervace 1:N, sál a rezervace 1:N. Dohromady uživatel a sál M:N, rezervace je spojovací tabulka a kreslo její vlastní údaj.
+  \item \pojem{Ověření na datech:} řádek (1, 1, 1, 3) znamená, že uživatel uziv1 má v sále 1 sedadlo 3. Na snímku je tam opravdu „Obsazeno“.
+\end{enumerate}
+\pojem{Co chybí:} nic nebrání rezervaci pro uživatele, který neexistuje, ani druhé rezervaci stejného sedadla. Pomůže:
+\kod[firstline=11, lastline=11]{02/overeni/integrita/2zadani.sql}
+Nad původním souborem napiš celé názvy i s předponou. Příkaz projde, jen když tabulka žádná špatná data neobsahuje. Jinak je nejdřív uklid \dopl.}

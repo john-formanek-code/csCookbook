@@ -1,0 +1,147 @@
+% Standardní postupy k tématu 10
+\section{Postupy}\label{sec:10-postupy}
+
+\postup{jak vést celou úlohu za 25 bodů od zadání po odevzdání}{
+Zadání mívalo podobu hotové vzorové aplikace, kterou máš napodobit. Pořadí kroků je zvolené tak, aby po každém zbyla funkční stránka. Časy počítají se 180 minutami. To je polovina celkových 360, protože úloha je za polovinu bodů (viz úvodní kapitola o rozsahu zkoušky). Je to doporučení, ne školní pravidlo \dopl.
+\begin{enumerate}
+  \item \pojem{Rozeber zadání (15 minut).} Projdi všechny stránky. Vypiš si: jaké tabulky dat vidíš, co vidí nepřihlášený, co přihlášený, jaké akce jsou k dispozici a kam se po nich vrátíš.
+  \item \pojem{Navrhni a naplň databázi (20 minut).} Ke každé tabulce na stránce jedna tabulka v databázi, k tomu účty a vazební tabulka pro akce (rezervace, košík). Vlož zkušební řádky podle vzoru. Když databázi dostaneš hotovou, jen si přečti sloupce.
+  \item \pojem{Připojení a výpis pro nepřihlášeného (30 minut).} \kr{db_connect.php}, hlavní stránka, tabulka z databáze.
+  \item \pojem{Přihlášení a odhlášení (25 minut).} Formulář, ověření, session, pravý panel stránky.
+  \item \pojem{Rozlišení, kdo co vidí (15 minut).} V posledním sloupci tabulky podmínka podle přihlášení.
+  \item \pojem{Akce jedna po druhé (45 minut).} Nejdřív ta hlavní (přidat, rezervovat), pak zrušit, pak úprava. Každou hned vyzkoušej.
+  \item \pojem{Stránka s vlastními záznamy (10 minut).} Stejný výpis, navíc \kr{WHERE} s id přihlášeného.
+  \item \pojem{Kontrola a export databáze (20 minut).} Projdi seznam \viz{sec:10-projekt}, ulož projekt i soubor SQL.
+\end{enumerate}
+Když čas dochází, vynech vzhled a úpravu, ne přihlášení a hlavní akci \dopl.}
+
+\postup{jak připojit stránku k databázi}{
+\begin{enumerate}
+  \item Založ soubor \kr{db_connect.php}. Zkopíruj do něj připojení a změň jen \pojem{název databáze}, případně uživatele a heslo.
+  \item Zapni hlášení chyb jako výjimky a načítání řádků podle názvů sloupců.
+  \item Celé to obal do \kr{try} a \kr{catch}. V \kr{catch} skript ukonči přes \kr{die}.
+  \item Na začátek každé stránky dej \kr{require_once "db_connect.php";}
+  \item \pojem{Zkontroluj:} otevři stránku s jediným dotazem \kr{SELECT COUNT(*)}. Vypíše číslo, nebo chybu, podle které poznáš příčinu.
+\end{enumerate}
+\kod{10/db_connect.php}}
+
+\postup{jak vypsat tabulku z databáze}{
+\begin{enumerate}
+  \item Napiš dotaz a \pojem{vyzkoušej ho v phpMyAdminu}. Teprve když vrací správné řádky, přenes ho do PHP.
+  \item \kr{prepare} s dotazem, hodnoty od uživatele nahraď otazníky.
+  \item \kr{execute} s polem hodnot ve stejném pořadí jako otazníky.
+  \item Vypiš \kr{<table>} a řádek s nadpisy. To je \pojem{před} cyklem.
+  \item V cyklu \kr{while} načti řádek a vypiš \kr{<tr>} s buňkami. Každý text pusť přes \kr{htmlspecialchars}.
+  \item Za cyklem vypiš \kr{</table>}.
+  \item \pojem{Zkontroluj:} počet řádků na stránce se shoduje s phpMyAdminem a stránka vydrží i prázdný výsledek.
+\end{enumerate}}
+
+\postup{jak zpracovat formulář, který mění data}{
+\begin{enumerate}
+  \item Formuláři dej \kr{method="post"} a tlačítku \kr{name}.
+  \item Zpracování napiš \pojem{nahoru do souboru, nad veškeré HTML}. Začíná podmínkou \kr{isset} na jméno tlačítka, podle ní skript pozná, že byl formulář odeslán.
+  \item Načti hodnoty. Texty ořízni přes \kr{trim}, id převeď na \kr{(int)}.
+  \item Ověř je. Při chybě jen ulož hlášku do proměnné \kr{$chyba} a do databáze nic nezapisuj.
+  \item Když je všechno v pořádku, proveď připravený dotaz.
+  \item Přesměruj: \kr{header("Location: ...");} a hned za tím \kr{exit;}
+  \item Pod tím vypiš formulář s hláškou a s hodnotami, které uživatel už napsal.
+  \item \pojem{Zkontroluj:} prázdný formulář, nesmyslné číslo, správné hodnoty a potom klávesu F5. Řádek smí přibýt jen jednou.
+\end{enumerate}}
+\begin{schema}{Průchod skriptem, který zobrazuje i zpracovává formulář}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[podm, below=of z] (o) {odeslán\\formulář?};
+  \node[vstup, below=8mm of o] (n) {načti a ověř data};
+  \node[podm, below=of n] (v) {v pořádku?};
+  \node[proces, below=8mm of v] (d) {zapiš do databáze};
+  \node[proces, below=of d] (h) {přesměruj a skonči};
+  \node[mezni, below=of h] (k) {K};
+  \node[proces, right=24mm of v] (c) {nastav hlášku};
+  \node[vstup, right=20mm of h] (f) {zobraz formulář};
+  \coordinate[right=8mm of f] (p);
+  \draw[tok] (z) -- (o);
+  \draw[tok] (o) -- node[znak, right]{+} (n);
+  \draw[tok] (n) -- (v);
+  \draw[tok] (v) -- node[znak, right]{+} (d);
+  \draw[tok] (d) -- (h);
+  \draw[tok] (h) -- (k);
+  \draw[tok] (v) -- node[znak, above, pos=0.3]{$-$} (c);
+  \draw[tok] (c.south) -- (c.south |- f.north);
+  \draw[tok] (o.east) -- node[znak, above, pos=0.12]{$-$} (o.east -| p) -- (p) -- (f.east);
+  \draw[tok] (f.south) |- (k.east);
+\end{tikzpicture}
+\end{schema}
+
+\postup{jak udělat úpravu záznamu}{
+\begin{enumerate}
+  \item Ve výpisu přidej ke každému řádku odkaz s jeho id: \kr{upravit.php?id=3}.
+  \item V \kr{upravit.php} načti id z adresy a převeď ho na \kr{(int)}.
+  \item Dotazem \kr{SELECT} s podmínkou na id načti jeden řádek. Když \kr{fetch} vrátí \kr{false}, vypiš, že záznam neexistuje, a skonči.
+  \item Vypiš formulář. Do atributů \kr{value} dej načtené hodnoty, id dej do pole \kr{type="hidden"}.
+  \item Po odeslání proveď \kr{UPDATE} \pojem{s podmínkou} \kr{WHERE} na id a přesměruj.
+  \item \pojem{Zkontroluj:} změnil se jen jeden řádek a ostatní zůstaly.
+\end{enumerate}}
+
+\postup{jak bezpečně smazat nebo zrušit záznam}{
+\begin{enumerate}
+  \item K řádku přidej malý formulář se skrytým id a tlačítkem, případně odkaz, pokud ho tak má vzor.
+  \item Ve skriptu nejdřív ověř přihlášení, potom oprávnění.
+  \item Když uživatel smí mazat jen své, přidej to rovnou do dotazu: \kr{WHERE id = ? AND uziv_id = ?}. Druhou hodnotu vezmi ze session.
+  \item Po provedení se podívej na \kr{rowCount()}. Nula znamená, že záznam není, nebo není jeho.
+  \item Přesměruj zpět na výpis.
+  \item \pojem{Zkontroluj:} přihlas se jako druhý uživatel a zkus poslat id cizího záznamu ručně.
+\end{enumerate}}
+
+\postup{jak přidat přihlášení}{
+\begin{enumerate}
+  \item Tabulka účtů: id, login s omezením \kr{UNIQUE}, heslo jako \kr{VARCHAR(255)}, případně role.
+  \item Zkušební účty založ malým skriptem s \kr{password_hash}, který jednou spustíš. Hash ručně nenapíšeš. Účty pak budou i v exportu.
+\kod[firstline=8, lastline=17]{10/01_uzivatele.php}
+  \item Na \pojem{první řádek každé stránky} dej \kr{session_start();}
+  \item Po odeslání formuláře najdi uživatele podle loginu a heslo ověř přes \kr{password_verify}.
+  \item Při úspěchu zavolej \kr{session_regenerate_id}, ulož do session id, login a roli a přesměruj.
+  \item Při neúspěchu vypiš jednu společnou hlášku. Neříkej, jestli byl špatně login, nebo heslo.
+  \item V pravém panelu podle session zobraz buď formulář, nebo jméno s tlačítkem Odhlásit.
+  \item Na začátek každého skriptu, který něco mění, dej kontrolu přihlášení.
+  \item \pojem{Zkontroluj:} špatné heslo, správné heslo, odhlášení a potom přímou adresu chráněné stránky.
+\end{enumerate}}
+
+\postup{jak vykreslit mřížku rezervací}{
+Hodí se na sedadla, pokoje po dnech i učebny po hodinách.
+\begin{enumerate}
+  \item Jedním dotazem načti \pojem{všechny rezervace} a ulož je do pole \kr{$obsazeno[co][kdy]}, hodnotou je id uživatele.
+  \item Vnějším cyklem projdi řádky (sály, pokoje, učebny) z databáze.
+  \item Vnitřním cyklem \kr{for} projdi sloupce (sedadla 1 až 10, dny 1 až 7, hodiny 8 až 16).
+  \item V každém políčku zjisti z pole, čí je, a rozhodni podle schématu.
+  \item Odkazy Rezervovat a Zrušit nesou obě souřadnice, například \kr{rezervovat.php?sal=1&misto=3}.
+  \item \pojem{Zkontroluj} čtyři případy: nepřihlášený, volné, moje, cizí.
+\end{enumerate}}
+\begin{schema}{Co patří do políčka mřížky}{\zdrojo{H1}{2016, 03\_25b, 06\_25b a 07\_25b}}
+\begin{tikzpicture}[vd]
+  \node[podm] (o) at (0,0) {je obsazené?};
+  \node[podm] (p) at (-4,-1.7) {je někdo\\přihlášen?};
+  \node[podm] (m) at (4,-1.7) {je id moje?};
+  \node[proces, minimum width=24mm] (r) at (-6.4,-3.4) {Rezervovat};
+  \node[proces, minimum width=24mm] (v) at (-1.6,-3.4) {Volno};
+  \node[proces, minimum width=24mm] (z) at (1.6,-3.4) {Zrušit};
+  \node[proces, minimum width=24mm] (b) at (6.4,-3.4) {Obsazeno};
+  \draw[tok] (o.west) -| node[znak, above, pos=0.25]{$-$} (p.north);
+  \draw[tok] (o.east) -| node[znak, above, pos=0.25]{+} (m.north);
+  \draw[tok] (p.west) -| node[znak, left, pos=0.75]{+} (r.north);
+  \draw[tok] (p.east) -| node[znak, right, pos=0.75]{$-$} (v.north);
+  \draw[tok] (m.west) -| node[znak, left, pos=0.75]{+} (z.north);
+  \draw[tok] (m.east) -| node[znak, right, pos=0.75]{$-$} (b.north);
+\end{tikzpicture}
+\end{schema}
+Nepřihlášený v session žádné id nemá, takže u obsazeného místa vždycky skončí ve větvi Obsazeno.
+
+\postup{jak provést dvě změny najednou transakcí}{
+\begin{enumerate}
+  \item \kr{$db->beginTransaction();} jako první příkaz v bloku \kr{try}.
+  \item Proveď změnu, která může narazit na nedostatek, a podmínku dej do dotazu: \kr{AND kusu > 0}.
+  \item Podle \kr{rowCount()} zjisti, jestli se povedla. Když ne, zavolej \kr{rollBack()} a skonči.
+  \item Proveď ostatní změny.
+  \item \kr{$db->commit();} jako poslední.
+  \item V bloku \kr{catch} zavolej \kr{$db->rollBack();} a vypiš hlášku.
+  \item \pojem{Zkontroluj:} schválně pokaz druhý dotaz a podívej se, že první se vrátil.
+\end{enumerate}}

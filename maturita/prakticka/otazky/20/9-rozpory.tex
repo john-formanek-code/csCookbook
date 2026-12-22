@@ -1,0 +1,18 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:20-rozpory}
+
+Poznámky absolventa školy \zdroj{SR26}{1} a poznámky z jiné školy \zdrojo{L30}{tvorba\_gui.md, spravci.md} se hodí pro přehled, některá tvrzení v nich ale neplatí. Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+JavaFX je „Spíše pro grafiky než programátory“ \zdroj{SR26}{1}. & Je to běžná knihovna pro okenní aplikace a u této úlohy ji předepisuje zadání \zdroj{Z1}{2}. Grafik může upravit jen FXML a CSS. \\
+„Souřadnice se vždy nastavují vzhledem k pravému hornímu rohu rodiče.“ \zdrojo{L30}{spravci.md} & K levému hornímu rohu: \textit{x} roste doprava a \textit{y} dolů \zdrojo{W20n}{Coordinate System}. \\
+FlowPane: „Na nový řádek se nezalamuje“ \zdrojo{L30}{spravci.md}. & Zalamuje. Od HBoxu se liší právě tím, že prvky přesune na další řádek, když se nevejdou \zdrojo{W20j}{FlowPane}. \\
+„Konec přichází s voláním metody exit()“ \zdrojo{L30}{tvorba\_gui.md}. & Stačí i zavřít poslední okno, volat nic nemusíš \zdrojo{W20b}{Life-cycle}. \\
+Když aplikace nejde v JDK 17, „zkuste (staré) JDK 1.8“ \zdrojo{P20}{00\_Instalace/Instalace.html}. & Rada funguje, protože v Oracle JDK 8 JavaFX ještě byla. Příčina ale bývá v nepřidané knihovně nebo v \kr{module-info.java}. S JDK 17 a přidanou knihovnou jde přeložit všech jedenáct ukázek. \\
+\bottomrule
+\end{tabular}
+\end{center}

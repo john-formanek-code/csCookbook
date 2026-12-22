@@ -1,0 +1,28 @@
+špatné heslo: PDOException: SQLSTATE[HY000] [1045] Access denied for user 'root'@'localhost' (using password: YES)
+špatná databáze: PDOException: SQLSTATE[HY000] [1049] Unknown database 'knihovnna'
+server neběží: PDOException: SQLSTATE[HY000] [2002] Connection refused
+tabulka: PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'knihovna.knihy' doesn't exist
+sloupec: PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'nazef' in 'SELECT'
+syntaxe: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near 'kniha' at line 1
+málo hodnot: PDOException: SQLSTATE[HY093]: Invalid parameter number: number of bound variables does not match number of tokens
+LIMIT přes execute: PDOException: SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax; check the manual that corresponds to your MariaDB server version for the right syntax to use near ''4'' at line 1
+duplicita: PDOException: SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'eva@example.cz' for key 'email'
+mazání rodiče: PDOException: SQLSTATE[23000]: Integrity constraint violation: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`knihovna`.`vypujcka`, CONSTRAINT `1` FOREIGN KEY (`id_kniha`) REFERENCES `kniha` (`id_kniha`))
+neexistující rodič: PDOException: SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key constraint fails (`knihovna`.`vypujcka`, CONSTRAINT `2` FOREIGN KEY (`id_ctenar`) REFERENCES `ctenar` (`id_ctenar`))
+NULL: PDOException: SQLSTATE[23000]: Integrity constraint violation: 1048 Column 'nazev' cannot be null
+dlouhý hash: PDOException: SQLSTATE[22001]: String data, right truncated: 1406 Data too long for column 'h' at row 1
+neexistující spojení: Error: Call to a member function prepare() on null
+id bez dolaru: Error: Undefined constant "id"
+FETCH: Error: Undefined constant PDO::FET
+(null) fetch vrátil false: bez chyby
+LIKE v uvozovkách: PDOException: SQLSTATE[HY093]: Invalid parameter number: number of bound variables does not match number of tokens
+UPDATE na stejnou hodnotu, rowCount: 0
+text '3 OR 1=1' v parametru, řádků: 1
+prázdný text do cizího klíče: PDOException: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect integer value: '' for column `knihovna`.`kniha`.`id_autor` at row 1
+password_verify na MD5: false
+výchozí fetch, klíče: pocet, 0
+ORDER BY ?: R.U.R., Válka s mloky
+příhoz 150: 1, příhoz 120: 0
+pojmenovaný parametr: Babička
+(int)"3abc" = 3, (int)"abc" = 0
+MD5(uziv1) = be747d173d5d70c84372229465bb9d3d

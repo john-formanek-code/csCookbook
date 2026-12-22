@@ -1,0 +1,153 @@
+% Banka otázek: DDL, datové typy a integritní omezení
+\section{DDL: vytváření a změna tabulek}\label{sec:03-ddl}
+
+\otazka{Co je SQL a co je jeho dialekt?}{
+SQL (Structured Query Language) je \pojem{jazyk pro práci s relační databází}. Popisuješ v něm, jaký výsledek chceš, ne jak se k němu dojde.
+
+Dialekt je podoba jazyka v konkrétním databázovém serveru. MySQL je jeden z mnoha takových dialektů \zdroj{P10}{11}. Základní příkazy \kr{SELECT}, \kr{INSERT}, \kr{UPDATE} a \kr{DELETE} fungují všude, liší se hlavně uvozovky, názvy funkcí a automatické číslování \zdroj{L15}{1}.}
+
+\otazka{Na jaké části se SQL dělí a co do nich patří?}{
+Vyučující používá tři části \zdroj{P10}{11}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{část} & \textbf{pracuje s} & \textbf{příkazy} \\
+\midrule
+DDL (Data Definition Language) & strukturou & CREATE, ALTER, DROP \\
+DML (Data Manipulation Language) & obsahem & INSERT, UPDATE, DELETE \\
+SQL (Structured Query Language) & výběrem dat & SELECT \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůcka: DDL mění \pojem{sloupce}, DML mění \pojem{řádky}, SELECT nemění nic. Příkazy jednotlivých částí uvádějí prezentace \zdroj{P10}{17}\zdroj{P11}{16}\zdroj{P14}{15}.}
+
+\otazka{Jak se vytvoří databáze a tabulka?}{
+Databáze příkazem \kr{CREATE DATABASE test;}, tabulka příkazem \pojem{\kr{CREATE TABLE}} se seznamem sloupců v závorce \zdroj{P10}{20}. Každý sloupec má \pojem{název, datový typ a případná omezení} a od dalšího ho odděluje čárka. Za posledním sloupcem čárka není.
+
+Tabulka knih z ukázkové databáze:
+\kod[firstline=8, lastline=15]{knihovna.sql}
+Na konci je cizí klíč a typ úložiště. \kr{InnoDB} je potřeba, protože umí cizí klíče a transakce.}
+
+\otazka{Který datový typ zvolit pro který údaj?}{
+Rozhoduje, \pojem{co budeš s hodnotou dělat}: počítat, porovnávat podle data, nebo jen vypisovat.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.27\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{typ} & \textbf{pro co} & \textbf{proč} \\
+\midrule
+INT & počty, čísla klíčů & celá čísla asi do dvou miliard \\
+DECIMAL(7,2) & cena & přesná desetinná čísla, tady 7 číslic, z toho 2 za čárkou \\
+FLOAT, DOUBLE & naměřené hodnoty & velký rozsah, ale nepřesné \\
+VARCHAR(n) & jméno, e-mail & text do \textit{n} znaků, zabere jen skutečnou délku \\
+CHAR(n) & kód pevné délky & vždycky \textit{n} znaků \\
+TEXT & popis, článek & dlouhý text \\
+DATE & datum & dá se odečítat a správně řadit \\
+DATETIME & datum a čas & okamžik vložení příspěvku \\
+ENUM('a','b') & stav, pohlaví & povolí jen hodnoty ze seznamu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přehled typů a rozsahů mají poznámky absolventa \zdroj{SV21}{2}, \kr{INT}, \kr{VARCHAR} a \kr{ENUM} ukazuje i prezentace \zdroj{P10}{20}. \kr{DECIMAL} je doplněný \zdrojo{W03q}{Description}.}
+
+\otazka{Proč telefon a PSČ neukládat jako číslo?}{
+Protože to \pojem{nejsou množství, ale kódy}. Nikdy je nesčítáš, zato u nich záleží na zápisu. Číselný typ zahodí nuly na začátku a nevezme znak \kr{+} ani mezery.
+
+Telefon \kr{+420 777 123 456} patří do \kr{VARCHAR(16)}. V databázi Telefonní seznam jsou telefony i IČO typu \kr{int} \zdrojo{H2}{db\_z\_reseni\_telefony.sql}. Funguje to jen proto, že jsou tam čísla bez předvolby. IČO začínající nulou by se uložilo zkrácené \dopl.
+
+Platí to i obráceně. Dochovaná databáze eshopu má cenu jako \kr{varchar(20)} \zdrojo{H1}{01\_25b\_Eshop}. Text se řadí znak po znaku, takže 1000 je před 200.}
+
+\otazka{Co jsou integritní omezení a která znáš?}{
+Jsou to \pojem{pravidla, která hlídá sám server}. Vložení nebo změnu, která by je porušila, odmítne.
+\begin{itemize}
+  \item \kr{NOT NULL}: hodnota musí být vyplněná.
+  \item \kr{UNIQUE}: hodnota se ve sloupci nesmí opakovat.
+  \item \kr{PRIMARY KEY}: jednoznačně určuje řádek.
+  \item \kr{FOREIGN KEY}: hodnota musí existovat v jiné tabulce.
+  \item \kr{ENUM}: povolené jsou jen vyjmenované hodnoty.
+\end{itemize}
+Ukázkový \kr{CREATE TABLE} vyučujícího používá \kr{NOT NULL}, \kr{UNIQUE}, \kr{PRIMARY KEY} a \kr{ENUM} \zdroj{P10}{20}. Výhoda proti kontrole v programu: pravidlo platí, ať data vkládá kdokoli a odkudkoli \dopl.}
+
+\otazka{Jaký je rozdíl mezi PRIMARY KEY a UNIQUE?}{
+Oba zakazují opakování. Rozdíl je v tom, že primární klíč \pojem{nesmí být NULL a v tabulce je jen jeden} \zdrojo{W03n}{Primary Key}. Sloupců s \kr{UNIQUE} může být víc a chybějící hodnotu dovolují \zdrojo{W03n}{Index Types Overview}.
+
+V knihovně je klíčem \kr{id_ctenar} a \kr{email} má \kr{UNIQUE}. Dva čtenáři se stejným e-mailem projít nesmí, čtenářů bez e-mailu může být kolik chce.}
+
+\otazka{Co dělá AUTO\_INCREMENT?}{
+\pojem{Přidělí novému řádku další číslo v pořadí}, když hodnotu klíče neuvedeš nebo dáš \kr{NULL}. Patří ke klíči typu \kr{INT} \zdroj{P10}{20}.
+
+Čísla po smazaných řádcích se znovu nepoužijí. Mezera v číslování tedy není chyba. Klíč má řádek jen odlišit, neříká, kolik záznamů v tabulce je. Na to je \kr{COUNT(*)}.}
+
+\otazka{K čemu je cizí klíč a co přesně zakáže?}{
+Hlídá, aby \pojem{odkaz do jiné tabulky vždycky někam vedl}. Zakáže dvě věci \zdrojo{W03e}{Constraints}:
+\begin{itemize}
+  \item vložit nebo změnit řádek tak, že ukazuje na neexistující klíč (chyba 1452),
+  \item smazat řádek, na který ještě někdo ukazuje (chyba 1451).
+\end{itemize}
+Prázdná hodnota \kr{NULL} v cizím klíči dovolená je, znamená, že vazba není. V knihovně tak má Sborník povídek neznámého autora. Zapisuje se \kr{FOREIGN KEY (id_autor) REFERENCES autor(id_autor)}.}
+
+\otazka{Co se stane s knihami, když smažeš autora?}{
+Záleží na tom, \pojem{co je u cizího klíče za \kr{ON DELETE}} \zdrojo{W03e}{Constraints}:
+\begin{center}\small
+\begin{tabular}{@{}llp{0.4\textwidth}@{}}
+\toprule
+\textbf{nastavení} & \textbf{co server udělá} & \textbf{kdy se hodí} \\
+\midrule
+nic, RESTRICT & smazání odmítne & kniha s historií výpůjček \\
+CASCADE & smaže i závislé řádky & položky smazané objednávky \\
+SET NULL & do cizího klíče dá NULL & kniha má zůstat, jen bez autora \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{SET NULL} vyžaduje, aby sloupec \kr{NULL} dovoloval. V ukázce se po smazání autora 4 jeho článek zachoval:
+\kod[firstline=4, lastline=6]{03/ddl/3_cizi_klic.sql}
+\kod{03/ddl/3_cizi_klic.out}}
+
+\otazka{Jak se mění struktura hotové tabulky?}{
+Příkazem \pojem{\kr{ALTER TABLE}}. Slovem za názvem tabulky řekneš, co se má stát \zdroj{P10}{28}:
+\begin{itemize}
+  \item \kr{ADD}: přidá sloupec nebo cizí klíč,
+  \item \kr{DROP}: sloupec odstraní i s daty,
+  \item \kr{CHANGE}: změní název i typ, píše se starý a nový název,
+  \item \kr{MODIFY}: změní jen typ, název zůstává \dopl.
+\end{itemize}
+U \kr{CHANGE} a \kr{MODIFY} napiš znovu i \kr{NOT NULL}, \kr{DEFAULT} a \kr{AUTO_INCREMENT}. Co vynecháš, to sloupec ztratí \dopl.
+\kod[lastline=4]{03/ddl/2_alter.sql}
+\kod{03/ddl/2_alter.out}
+Strukturu vypíše \kr{DESCRIBE}. Sloupec Null říká, jestli hodnota smí chybět, a Key ukazuje primární klíč (PRI) a UNIQUE (UNI).}
+
+\otazka{Co ohrozí data při změně typu sloupce?}{
+Hodnoty, které se do nového typu nevejdou. Zkrátíš-li \kr{VARCHAR(50)} na \kr{VARCHAR(20)} jako v ukázce na snímku \zdroj{P10}{28}, jsou v ohrožení všechny delší texty.
+
+Ve \pojem{striktním režimu}, který je dnes výchozí, server takovou změnu odmítne. Bez něj hodnotu zkrátí a jen vypíše varování \zdrojo{W03j}{Strict Mode}. Před zkrácením si proto zjisti nejdelší hodnotu: \kr{SELECT MAX(CHAR_LENGTH(login)) FROM test;} \dopl}
+
+\otazka{Čím se liší DELETE, TRUNCATE a DROP?}{
+\kr{DELETE} maže \pojem{vybrané řádky}, \kr{TRUNCATE} \pojem{všechny řádky} a \kr{DROP} \pojem{celou tabulku} i s její strukturou.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \textbf{DELETE} & \textbf{TRUNCATE} & \textbf{DROP TABLE} \\
+\midrule
+smaže & vybrané řádky & všechny řádky & celou tabulku \\
+podmínka WHERE & ano & ne & ne \\
+tabulka zůstane & ano & ano, prázdná & ne \\
+číslování & pokračuje & začne od 1 & není \\
+část jazyka & DML & v praxi DDL & DDL \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{TRUNCATE} tabulku ve skutečnosti zruší a založí znovu, proto je rychlý a vynuluje číslování. Na tabulku, na kterou ukazuje cizí klíč, ho použít nejde \zdrojo{W03g}{Description}. \kr{DELETE} a \kr{DROP} popisují prezentace \zdroj{P12}{28}\zdroj{P10}{23}.
+
+Číslování si ověř na tabulce, ve které byly řádky 1, 2 a 3:
+\kod[firstline=4]{03/dml/5_pocitadlo.sql}
+\kod{03/dml/5_pocitadlo.out}}
+
+\otazka{Co je pohled (VIEW) a k čemu slouží?}{
+\pojem{Uložený dotaz, který se chová jako tabulka.} Data neobsahuje, při každém použití se dotaz spustí znovu, takže ukazuje aktuální stav. Mezi databázové objekty ho řadí i poznámky absolventa \zdroj{SV21}{1}.
+\kod{03/ddl/4_pohled.sql}
+\kod{03/ddl/4_pohled.out}
+Hodí se, když stejné složité spojení potřebuješ na více místech. Dotaz napíšeš jednou, pojmenuješ ho a dál pracuješ s krátkým \kr{SELECT} \dopl.}
+
+\otazka{Co je index a co za něj zaplatíš?}{
+Pomocná datová struktura, která \pojem{zrychlí hledání podle zvoleného sloupce}. Funguje jako rejstřík v knize: místo listování všemi stranami se podíváš, kde heslo je. Vytvoří se například \kr{CREATE INDEX i_mesto ON ctenar (mesto);} \zdrojo{L32}{create\_index}.
+
+Primární klíč a \kr{UNIQUE} mají index vždycky. Cena je místo na disku a pomalejší zápis, protože při každé změně se musí upravit i rejstřík. Přidává se proto jen na sloupce, podle kterých se často hledá nebo spojuje \dopl.}

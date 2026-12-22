@@ -1,0 +1,122 @@
+% Banka otázek: atributy, zapouzdření, viditelnost
+\section{Atributy, zapouzdření a viditelnost}\label{sec:12-atributy}
+
+\otazka{Co je zapouzdření a proč se dělá?}{
+Atributy jsou \pojem{soukromé} a zvenku se s nimi pracuje jen přes metody \zdroj{SR09}{2}. Přináší to dvě výhody:
+\begin{itemize}
+  \item \pojem{Kontrola:} neplatná hodnota se do objektu nedostane, protože setter ji zastaví.
+  \item \pojem{Volnost:} vnitřek třídy můžeš později změnit a ostatní kód to nepozná, protože volá pořád stejné metody \dopl.
+\end{itemize}}
+
+\otazka{Kdy k atributu napíšeš getter, kdy setter a kdy ani jedno?}{
+\pojem{Getter} tehdy, když hodnotu potřebuje vědět někdo zvenku. \pojem{Setter} jen tehdy, když se má hodnota po vytvoření měnit.
+
+Číslo objednávky nebo souřadnice bodu setter nepotřebují, nastaví je konstruktor a dál platí. Pomocný atribut, který slouží jen uvnitř, nepotřebuje ani getter. Setter ke všemu jen ze zvyku ruší to, kvůli čemu zapouzdření děláš \dopl.}
+
+\otazka{Co má setter nebo konstruktor udělat, když dostane neplatnou hodnotu?}{
+Ve třídách z hodin jsou tři řešení \zdrojo{P5}{beasts/EmberDragon.java}\zdrojo{P5}{koule/Koule.java}:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.33\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{řešení} & \textbf{jak} & \textbf{kdy se hodí} \\
+\midrule
+výjimka & \kr{throw new IllegalArgumentException(...)} & objekt by bez správné hodnoty neměl smysl; volající se o chybě musí dozvědět \\
+ignorovat & \kr{if} bez \kr{else}, stará hodnota zůstane & jen v setteru, když změna nic zásadního nepokazí \\
+výchozí hodnota & koule s poloměrem -4 dostane 1 & když to zadání výslovně chce \\
+\bottomrule
+\end{tabular}
+\end{center}
+U dat ze souboru je nejlepší \pojem{výjimka}. Hlavní program ji zachytí, řádek ohlásí a pokračuje. U zbylých dvou by se chybný řádek tvářil jako správný \dopl.}
+
+\otazka{Proč je lepší dopočítat hodnotu v getteru než přepisovat atribut?}{
+Protože \pojem{původní hodnota zůstane neporušená}. Drak v letu má poloviční sílu. První možnost je při vzletu atribut vydělit dvěma a při přistání vynásobit. Druhá je nechat atribut být a polovinu vrátit z getteru:
+\kod[firstline=9, lastline=14, gobble=4]{12/drak/Drak.java}
+Kód z hodiny označuje druhou možnost za lepší \zdrojo{P5}{beasts/EmberDragon.java}. Důvod uvidíš na síle 15: dělení celých čísel dá 7 a po přistání by vyšlo 14, takže drak by hned prvním letem natrvalo přišel o jeden bod síly \dopl.}
+
+\otazka{Jaký je rozdíl mezi statickým a instančním atributem?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{instanční} & \textbf{statický} (\kr{static}) \\
+\midrule
+patří & jednomu objektu & celé třídě \\
+kolikrát existuje & tolikrát, kolik je objektů & jednou \\
+zapisuje se & \kr{k1.getPolomer()} & \kr{Math.PI} \\
+existuje bez objektu & ne & ano \\
+příklad & jméno, poloměr, zůstatek & počítadlo objektů, konstanta \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidlo: může mít každý objekt jinou hodnotu? Pak nesmí být statický \zdroj{SR04}{1}\zdrojo{W12a}{Class Members}.}
+
+\otazka{Co vypíše tento kód a proč?}{
+\kod[firstline=2, lastline=8, gobble=4]{12/listek/Listek.java}
+\kod[firstline=19, lastline=24, gobble=8]{12/listek/Listek.java}
+Vypíše \pojem{0}, potom \pojem{1 2 3} a nakonec \pojem{3}. Atribut \kr{pocet} je jeden pro celou třídu, takže každý konstruktor zvýší tutéž hodnotu. Do \kr{cislo} se uloží její tehdejší stav a ten už zůstane, protože \kr{cislo} má každý lístek svoje.
+
+Metoda \kr{getPocet} se dá zavolat ještě před vznikem prvního lístku, protože je statická \dopl.}
+
+\otazka{Proč z metody \kr{main} nejde sáhnout na instanční atribut?}{
+Protože \kr{main} je statická a \pojem{nepatří žádnému objektu}. Program by nevěděl, čí atribut myslíš. Překladač hlásí, že proměnná \textit{cannot be referenced from a static context}.
+
+Řešení: vytvoř objekt a ptej se jeho, \kr{Koule k = new Koule(2);} a potom \kr{k.getPolomer()}. Přidat k atributu \kr{static} chybu umlčí, ale všechny objekty pak sdílejí jednu hodnotu \zdrojo{W12a}{Class Members}.}
+
+\otazka{Jak se v Javě zapíše konstanta?}{
+\kr{public static final int MAX = 10;} Slovo \pojem{\kr{final}} zakáže další přiřazení, \pojem{\kr{static}} zařídí, že je hodnota v paměti jen jednou.
+
+Jméno se píše velkými písmeny. Mimo třídu se používá i s jejím jménem, tedy \kr{TridaSKonstantou.MAX}, takže se dvě stejně pojmenované konstanty nepopletou \zdroj{SR04}{1}.}
+
+\otazka{Co znamená \kr{final} u atributu, který není statický?}{
+Hodnotu dostane \pojem{jednou}, nejpozději v konstruktoru, a potom už se nezmění. Hodí se na údaje, které objekt určují: v uzlu seznamu je \kr{private final int value} \zdrojo{VP1}{Node.java}.
+
+Pozor u objektů a polí. \kr{final} hlídá jen referenci, obsah pole se měnit dá dál \dopl.}
+
+\otazka{Čím se liší lokální proměnná od atributu?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{lokální proměnná} & \textbf{atribut} \\
+\midrule
+kde je zapsaná & v těle metody & ve třídě mimo metody \\
+kdo ji vidí & jen svůj blok & všechny metody třídy \\
+jak dlouho žije & do konce bloku & stejně dlouho jako objekt \\
+výchozí hodnota & žádná, bez přiřazení se program nepřeloží & 0, \kr{false} nebo \kr{null} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Lokální je i proměnná \kr{i} v hlavičce cyklu a parametry metody. Globální proměnné Java nemá \zdroj{SR05}{1}. Pravidlo o výchozí hodnotě ověřil překladač \dopl.}
+
+\otazka{Co je stínění?}{
+Lokální proměnná nebo parametr má \pojem{stejné jméno jako atribut a zakryje ho}. Samotné jméno pak znamená to bližší, tedy parametr. Na atribut se dostaneš přes \kr{this}, u statického přes jméno třídy \zdroj{SR05}{1}.
+
+V konstruktorech a setterech se to dělá schválně, aby parametr měl srozumitelné jméno. Jinde je stínění spíš chyba a nejlepší je proměnnou přejmenovat \zdrojo{W12a}{Passing Information}.}
+
+\otazka{Jaké jsou modifikátory přístupu a kdo přes ně vidí?}{
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{modifikátor} & \textbf{táž třída} & \textbf{týž balíček} & \textbf{potomek jinde} & \textbf{všichni} \\
+\midrule
+\kr{public} & ano & ano & ano & ano \\
+\kr{protected} & ano & ano & ano & ne \\
+(žádný) & ano & ano & ne & ne \\
+\kr{private} & ano & ne & ne & ne \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zapamatuj si to jako \pojem{schody}: každý řádek dolů ubere jednu skupinu. Málo známé je, že \kr{protected} pustí i celý balíček, nejen potomky \zdroj{SR09}{2}\zdrojo{W12a}{Controlling Access}.}
+
+\otazka{Který modifikátor zvolit?}{
+\pojem{Co nejpřísnější, který ještě stačí.} Atributy \kr{private}, konstanty a metody pro ostatní \kr{public}, pomocné metody, které volá jen třída sama, zase \kr{private} \zdrojo{W12a}{Controlling Access}.
+
+\kr{protected} použij, jen když k atributu opravdu potřebuje potomek. Ve třídě \kr{Soldier} je i tak \kr{private} a potomek používá gettery \zdrojo{P5}{dedicnost/Soldier.java}.}
+
+\otazka{Může metoda číst soukromý atribut jiného objektu téže třídy?}{
+Ano. \pojem{\kr{private} chrání před jinými třídami, ne před jinými objekty.} Proto v metodě \kr{equals} funguje \kr{jina.radek} a v souboji \kr{nepritel.zivoty}.
+
+Ve třídách z hodin se i tady volají gettery, \kr{enemy.getHp()} \zdrojo{P5}{dedicnost/Soldier.java}. Je to bezpečnější ve chvíli, kdy getter hodnotu dopočítává \dopl.}
+
+\otazka{Co je balíček a k čemu je příkaz \kr{import}?}{
+\pojem{Balíček} je pojmenovaná skupina tříd a zároveň složka na disku. Třída, která začíná řádkem \kr{package beasts;}, musí ležet ve složce \kr{beasts} \zdrojo{P5}{beasts/EmberDragon.java}. Dvě třídy stejného jména tak můžou existovat vedle sebe.
+
+\kr{import java.util.Scanner;} dovolí psát jen \kr{Scanner} místo celého \kr{java.util.Scanner}. Třídy ze stejného balíčku a z \kr{java.lang} (\kr{String}, \kr{Math}) se importovat nemusí. Z jiného balíčku jde použít jen třídu, která je \kr{public} \dopl.}

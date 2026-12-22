@@ -1,0 +1,98 @@
+% Banka otázek: minimální kostra
+\section{Minimální kostra}\label{sec:17-kostra}
+
+\otazka{K čemu je minimální kostra dobrá?}{
+Najde \pojem{nejlevnější způsob, jak propojit všechno se vším}. Učebnicový příklad je zimní údržba: které silnice odklízet, aby se dalo dojet do všech měst a celková délka byla co nejmenší \zdroj{W1}{49}.
+
+Stejně se navrhuje elektrické vedení, vodovod nebo kabely mezi budovami. V zadání ji poznáš podle slov \textit{propojit všechny} a \textit{co nejlevněji}.}
+
+\otazka{Jak funguje Kruskalův algoritmus?}{
+Bere hrany \pojem{od nejlehčí a přidá každou, která neuzavře kružnici} \zdroj{W17a}{174--175}.
+\begin{enumerate}
+  \item Seřaď hrany podle váhy.
+  \item Vezmi další v pořadí. Když spojuje dvě různé skupiny uzlů, přidej ji a skupiny spoj.
+  \item Skonči, až je přidaných hran o jednu méně než uzlů.
+\end{enumerate}
+Během výpočtu může mít rozestavěná kostra víc oddělených kousků. Spojí se až na konci.}
+
+\otazka{Jak funguje Jarníkův algoritmus a proč se mu říká i Primův?}{
+Začne v jednom uzlu a \pojem{pokaždé přidá nejlehčí hranu, která vede z kostry ven} \zdroj{W17a}{167--168}. Rozestavěná kostra je tak v každém okamžiku jeden souvislý strom.
+
+Popsal ho český matematik Vojtěch Jarník, později ho nezávisle objevili další, proto se ve světě uvádí jako Primův \zdroj{W17a}{168}. V odpovědi klidně použij obě jména.}
+
+\otazka{Čím se Kruskalův a Jarníkův algoritmus liší?}{
+Kruskal \pojem{spojuje kousky podle vah}, Jarník \pojem{rozšiřuje jeden strom}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.32\textwidth}p{0.32\textwidth}@{}}
+\toprule
+ & \textbf{Kruskal} & \textbf{Jarník (Prim)} \\
+\midrule
+vybírá z & všech hran grafu & hran, které vedou z kostry ven \\
+mezistav & víc oddělených kousků & jeden rostoucí strom \\
+hlídá & aby nevznikla kružnice & aby druhý konec byl mimo kostru \\
+hodí se & seznam hran, málo hran & matice, hodně hran \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledný součet je \pojem{vždy stejný}. Samotná kostra se může lišit jen tehdy, když mají některé hrany stejnou váhu \dopl.}
+
+\otazka{Proč jsou to hladové algoritmy a proč u nich hladovost funguje?}{
+Protože v každém kroku berou \pojem{nejlehčí použitelnou hranu a rozhodnutí nikdy nevrátí}. Hladový algoritmus obecně nejlepší výsledek nezaručuje, tady ano.
+
+Důvod: rozděl uzly na dvě části. Aby bylo všechno propojené, musí mezi nimi vést aspoň jedna hrana kostry. Kdybys místo nejlehčí takové hrany vzal těžší, stačí je vyměnit a kostra zlevní \zdroj{W17a}{170}. Nejlehčí hranou tedy nikdy nic nezkazíš.}
+
+\otazka{Je minimální kostra jen jedna?}{
+Když jsou všechny váhy různé, \pojem{ano} \zdroj{W17a}{170}. Se stejnými vahami jich může být víc, ale všechny mají \pojem{stejný součet} \zdroj{W1}{49}.
+
+Příklad: trojúhelník se třemi hranami váhy 1 má tři minimální kostry, každou se součtem 2. Když ti u zkoušky vyjde jiná kostra než spolužákovi, porovnejte součty, ne obrázky.}
+
+\otazka{Je minimální kostra totéž co nejkratší cesty z jednoho uzlu?}{
+\pojem{Není.} Kostra minimalizuje součet všech použitých hran. Dijkstra minimalizuje vzdálenost každého uzlu od startu. Obojí je strom přes všechny uzly, proto se to plete.
+
+V grafu z výkladu obsahuje strom nejkratších cest z A hranu AB s váhou 10, protože přímo je to do B nejblíž. Kostra ji nemá a B připojuje levnější hranou BE. Do B se pak z A jede přes C, F, D a E, dohromady 21. Srovnej obrázky:
+\begin{schema}{Silnými čarami vlevo minimální kostra se součtem 25, vpravo strom nejkratších cest z A}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (A) at (0.0,0.0) {A};
+  \node[uzel] (B) at (1.8,1.6) {B};
+  \node[uzel] (C) at (1.8,-1.6) {C};
+  \node[uzel] (D) at (4.1,0.0) {D};
+  \node[uzel] (E) at (4.1,1.6) {E};
+  \node[uzel] (F) at (4.1,-1.6) {F};
+  \node[uzel] (G) at (5.9,0.0) {G};
+  \draw (A) -- node[znak, midway, fill=white, text=black] {10} (B);
+  \draw[vybrany, line width=2pt] (A) -- node[znak, midway, fill=white, text=black] {9} (C);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {7} (C);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {11} (D);
+  \draw[vybrany, line width=2pt] (B) -- node[znak, midway, fill=white, text=black] {6} (E);
+  \draw[vybrany, line width=2pt] (C) -- node[znak, midway, fill=white, text=black] {3} (F);
+  \draw[vybrany, line width=2pt] (D) -- node[znak, midway, fill=white, text=black] {1} (E);
+  \draw[vybrany, line width=2pt] (D) -- node[znak, midway, fill=white, text=black] {2} (F);
+  \draw[vybrany, line width=2pt] (D) -- node[znak, midway, fill=white, text=black] {4} (G);
+  \draw (F) -- node[znak, midway, fill=white, text=black] {8} (G);
+\end{tikzpicture}\hspace{8mm}%
+\begin{tikzpicture}[graf]
+  \node[uzel] (A) at (0.0,0.0) {A};
+  \node[uzel] (B) at (1.8,1.6) {B};
+  \node[uzel] (C) at (1.8,-1.6) {C};
+  \node[uzel] (D) at (4.1,0.0) {D};
+  \node[uzel] (E) at (4.1,1.6) {E};
+  \node[uzel] (F) at (4.1,-1.6) {F};
+  \node[uzel] (G) at (5.9,0.0) {G};
+  \draw[vybrany, line width=2pt] (A) -- node[znak, midway, fill=white, text=black] {10} (B);
+  \draw[vybrany, line width=2pt] (A) -- node[znak, midway, fill=white, text=black] {9} (C);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {7} (C);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {11} (D);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {6} (E);
+  \draw[vybrany, line width=2pt] (C) -- node[znak, midway, fill=white, text=black] {3} (F);
+  \draw[vybrany, line width=2pt] (D) -- node[znak, midway, fill=white, text=black] {1} (E);
+  \draw[vybrany, line width=2pt] (D) -- node[znak, midway, fill=white, text=black] {2} (F);
+  \draw[vybrany, line width=2pt] (D) -- node[znak, midway, fill=white, text=black] {4} (G);
+  \draw (F) -- node[znak, midway, fill=white, text=black] {8} (G);
+\end{tikzpicture}
+\end{schema}
+}
+
+\otazka{Jak Kruskalův algoritmus pozná, že by hrana uzavřela kružnici?}{
+Podle skupin: když jsou \pojem{oba konce hrany ve stejné skupině}, cesta mezi nimi už existuje a nová hrana by ji uzavřela do kružnice.
+
+Nejjednodušší je pole, kde má každý uzel číslo své skupiny. Porovnání je pak jedna podmínka, spojení dvou skupin jeden průchod polem \zdroj{W17a}{176}. Rychlejší struktura se jmenuje Union-Find.}

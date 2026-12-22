@@ -1,0 +1,74 @@
+% Banka otázek: výčtový typ
+\section{Výčtový typ enum}\label{sec:12-enum}
+
+\otazka{Co je enum a k čemu je dobrý?}{
+Datový typ, u kterého \pojem{přímo vyjmenuješ všechny přípustné hodnoty}. Místo \kr{class} se píše \kr{enum} \zdroj{SR14}{1}. Typické použití: dny, měsíce, světové strany, stavy hry, druhy figurek.
+
+Do proměnné takového typu jde uložit jen některá z nich, nebo \kr{null}. Nesmyslnou hodnotu tak odmítne \pojem{už překladač}, ne až uživatel.}
+
+\otazka{Čím je enum lepší než čísla nebo texty?}{
+Kdyby byl den číslo, prošlo by i 99 a čtenář by nevěděl, jestli pondělí je 0, nebo 1. U textu projde překlep \kr{"pondeli"} místo \kr{"Pondělí"} a chyba se projeví až za běhu.
+
+Enum má \pojem{srozumitelná jména} a \pojem{hlídaný seznam}. Navíc ho jde projít cyklem a každé hodnotě přidat vlastní data \dopl.}
+
+\otazka{Jak se výčet deklaruje a použije?}{
+\kr{public enum Den { PO, UT, ST, CT, PA, SO, NE }}, potom \kr{Den d = Den.CT;}. Hodnoty odděluje čárka. Protože jsou to konstanty, píšou se zvykem velkými písmeny \zdrojo{W12a}{Enum Types}.
+
+Středník za poslední hodnotou je \pojem{povinný jen tehdy}, když za seznamem následují atributy nebo metody. Žádné \kr{new} se nepíše, hodnoty vzniknou samy při prvním použití výčtu.}
+
+\otazka{Které hotové metody má každý enum?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.42\textwidth}l@{}}
+\toprule
+\textbf{metoda} & \textbf{co vrátí} & \textbf{příklad} \\
+\midrule
+\kr{Den.values()} & \pojem{pole všech hodnot} v pořadí deklarace & 7 prvků \\
+\kr{d.ordinal()} & \pojem{pořadí hodnoty}, počítá se od nuly & \kr{Den.CT} dá 3 \\
+\kr{Den.valueOf("CT")} & hodnotu podle přesného jména & \kr{Den.CT} \\
+\kr{d.name()} & jméno hodnoty jako text & \kr{CT} \\
+\kr{d.compareTo(e)} & záporné číslo, když je \textit{d} v pořadí dřív, nulu u stejných, jinak kladné & \kr{CT} a \kr{PO}: kladné \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{values} a \kr{valueOf} se volají \pojem{na typu}, ostatní na hodnotě \zdrojo{W12c}{Enum}\zdrojo{W12a}{Enum Types}. Výsledky v posledním sloupci ověřil program.}
+
+\otazka{Co vypíše tento kód? Výčet \kr{Den} má hodnoty PO až NE a metodu \kr{jeVikend}.}{
+\kod[firstline=4, lastline=6, gobble=4]{12/vycet/Den.java}
+\kod[firstline=9, lastline=14, gobble=8]{12/vycet/Den.java}
+\kod[firstline=1, lastline=5]{12/vycet/Den.out}
+Čtvrtek má pořadí 3, protože se počítá od nuly. Druhý řádek je délka pole a jeho první prvek. \kr{valueOf} vrátila sobotu a ta víkend je. Čtvrtý řádek je \kr{true}, protože každá hodnota existuje \pojem{jen jednou}. Poslední je rozdíl pořadí 3 - 0 \dopl.}
+
+\otazka{Jak dát hodnotě výčtu vlastní údaj?}{
+Přidej \pojem{atribut, konstruktor a getter} a hodnotu napiš do závorky za jméno \zdroj{SR14}{2}\zdrojo{VP1}{EnumMesice.java}:
+\kod[firstline=1, lastline=12]{12/vycet/Figurka.java}
+\kr{Figurka.VEZ.getZnak()} vrátí V. Výhoda proti velkému \kr{switch}: údaj je napsaný \pojem{hned u hodnoty}, takže na něj u nové figurky nezapomeneš. Překladač to bez závorky nepustí.}
+
+\otazka{Proč je konstruktor výčtu soukromý a nejde zavolat \kr{new}?}{
+Aby nikdo \pojem{nevyrobil další hodnotu}. Seznam má být konečný a každá hodnota v paměti jediná. Konstruktor si volá Java sama, jednou pro každou položku \zdrojo{W12a}{Enum Types}.
+
+Slovo \kr{private} psát nemusíš, bez něj platí totéž. \kr{public} se ale nepřeloží a \kr{new Den()} také ne \dopl.}
+
+\otazka{Proč se hodnoty výčtu porovnávají přes \kr{==}?}{
+Protože \pojem{každá hodnota existuje jen jednou}. Dva odkazy na sobotu tedy vždy vedou na tentýž objekt a porovnání odkazů stačí. \kr{equals} dá stejný výsledek, v \kr{Enum} se ani přepsat nedá \zdrojo{W12c}{Enum}.
+
+Rozdíl je u prázdné hodnoty: \kr{d == Den.SO} vrátí pro \kr{null} prostě \kr{false}, \kr{d.equals(Den.SO)} skončí výjimkou \dopl.}
+
+\otazka{Jak se výčet používá ve \kr{switch}?}{
+Za \kr{case} se píše \pojem{jen jméno hodnoty}, bez názvu typu:
+\kod[firstline=16, lastline=23, gobble=8]{12/vycet/Den.java}
+Typ je jasný z proměnné v závorce. S \kr{case Den.SO:} hlásí Java 17 chybu \dopl. Dvě \kr{case} pod sebou bez \kr{break} znamenají společnou větev. Větev \kr{default} se hodí i u výčtu, zachytí hodnotu, kterou někdo přidá později.}
+
+\otazka{Co se stane při \kr{Den.valueOf("so")} a jak tomu předejít?}{
+Vyhodí se výjimka \kr{IllegalArgumentException} s textem \textit{No enum constant}. Jméno musí sedět \pojem{přesně, včetně velikosti písmen a mezer} \zdrojo{W12c}{Enum}.
+
+U dat ze souboru je bezpečnější vlastní metoda, která projde \kr{values()} a při neúspěchu vrátí \kr{null}. Druhá možnost je zavolat \kr{valueOf} v \kr{try} a výjimku zachytit. Celý převod má vlastní postup \viz{sec:12-postupy}.}
+
+\otazka{Proč nespoléhat na \kr{ordinal()}?}{
+Protože se změní, jakmile někdo \pojem{přehodí nebo vloží hodnotu}. Když máš pořadí uložené v souboru, najednou znamená něco jiného. Dokumentace říká, že většina programátorů metodu nepotřebuje \zdrojo{W12c}{Enum}.
+
+Číslo, na kterém záleží, dej do atributu. Výčet měsíců ve cvičení má proto \kr{LEDEN(1, "Jan")} a metodu \kr{getOrder()} \zdrojo{VP1}{EnumMesice.java}. Jako index do pole je \kr{ordinal()} v pořádku, v řešení šachovnice tak ze sloupce A vznikne 0 \zdrojo{H7}{Chess}.}
+
+\otazka{Může výčet dědit nebo plnit rozhraní?}{
+Dědit \pojem{nemůže}, protože už předka má: každý výčet je potomkem třídy \kr{Enum} \zdrojo{W12a}{Enum Types}. Nejde dědit ani z něj.
+
+Rozhraní plnit \pojem{může}. Sám rovnou plní \kr{Comparable}, takže se hodnoty dají seřadit podle pořadí v deklaraci, a \kr{Serializable}, takže jdou uložit do binárního souboru \zdroj{SR14}{1}.}

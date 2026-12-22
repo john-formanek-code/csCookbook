@@ -1,0 +1,228 @@
+% Řešené příklady k tématu 18
+\section{Řešené příklady}\label{sec:18-priklady}
+
+\priklad{hodnota polynomu Hornerovým schématem}{Spočítej hodnotu \(2x^3 - 6x^2 + 2x - 1\) v bodě 3. Příklad je z poznámek absolventa školy \zdroj{SR24}{1}.}{
+Všechny mocniny jsou přítomné, koeficienty stačí opsat.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \(x^3\) & \(x^2\) & \(x^1\) & \(x^0\) \\
+\midrule
+koeficienty & 2 & −6 & 2 & −1 \\
+součin s číslem 3 & & 6 & 0 & 6 \\
+\textbf{součet} & 2 & 0 & 2 & \textbf{5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po sloupcích: opíšu 2. Potom \(2 \cdot 3 = 6\) a \(-6 + 6 = 0\). Dál \(0 \cdot 3 = 0\) a \(2 + 0 = 2\). Nakonec \(2 \cdot 3 = 6\) a \(-1 + 6 = 5\).
+
+Hodnota je \pojem{5}. Kontrola přímým dosazením: \(2 \cdot 27 - 6 \cdot 9 + 2 \cdot 3 - 1 = 54 - 54 + 6 - 1 = 5\).
+
+Totéž v Javě. Pole \kr{a} obsahuje koeficienty od nejvyšší mocniny, i s případnými nulami.
+
+Proměnná \kr{s} postupně nabývá hodnot třetího řádku: 2, 0, 2, 5. Druhý řádek se nikam neukládá, součin vznikne přímo ve výpočtu.
+\kod[firstline=5, lastline=11, gobble=4]{18/Horner.java}}
+
+\priklad{záporný bod a chybějící člen}{V tvém rozepsaném projektu \kr{Hormer} je pole \kr{kp = {-3, 5, -11, 4, -2, 0}} \zdrojo{VP7}{App.java}. Vezmi ho jako koeficienty od nejvyšší mocniny a spočítej hodnotu v bodě −2.}{
+Šest čísel znamená stupeň 5. Jde o polynom \(-3x^5 + 5x^4 - 11x^3 + 4x^2 - 2x\). Volný člen v zápisu není vidět, v poli ale je jako poslední nula.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \(x^5\) & \(x^4\) & \(x^3\) & \(x^2\) & \(x^1\) & \(x^0\) \\
+\midrule
+koeficienty & −3 & 5 & −11 & 4 & −2 & 0 \\
+součin s číslem −2 & & 6 & −22 & 66 & −140 & 284 \\
+\textbf{součet} & −3 & 11 & −33 & 70 & −142 & \textbf{284} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znaménka hlídej v každém součinu zvlášť: \(-33 \cdot (-2) = +66\), ale \(70 \cdot (-2) = -140\).
+
+Kontrola: \(-3 \cdot (-32) + 5 \cdot 16 - 11 \cdot (-8) + 4 \cdot 4 - 2 \cdot (-2) = 96 + 80 + 88 + 16 + 4 = 284\). V bodě 2 vyjde stejným postupem −92 \dopl.}
+
+\priklad{rozlož polynom, když znáš jeden kořen}{Ověř, že 1 je kořen polynomu \(x^3 - 6x^2 + 11x - 6\), a najdi zbývající dva.}{
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+koeficienty & 1 & −6 & 11 & −6 \\
+\midrule
+součin s číslem 1 & & 1 & −5 & 6 \\
+\textbf{součet} & 1 & −5 & 6 & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední číslo je nula, takže 1 \pojem{je kořen}. Zbylá čísla 1, −5, 6 jsou koeficienty podílu \zdroj{W18b}{13}:
+\[ x^3 - 6x^2 + 11x - 6 = (x - 1)(x^2 - 5x + 6) \]
+Zbyla kvadratická rovnice \(x^2 - 5x + 6 = 0\) s diskriminantem \(25 - 24 = 1\). Kořeny jsou \((5 \pm 1) : 2\), tedy \pojem{2 a 3}.
+
+Kontrola druhým schématem s číslem 2 na podílu: 1, −3, 0. Zbytek je zase nula \dopl.
+
+Metoda, která vrátí celý třetí řádek, potřebuje místo jedné proměnné pole:
+\kod[firstline=13, lastline=21, gobble=4]{18/Horner.java}}
+
+\priklad{najdi, kde leží kořeny}{Kolik reálných kořenů má \(x^3 - 4x + 1\) a mezi kterými celými čísly leží?}{
+Koeficienty jsou 1, \pojem{0}, −4, 1. Hodnoty v celých číslech spočítáš Hornerovým schématem z hlavy.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textit{x} & −3 & −2 & −1 & 0 & 1 & 2 & 3 \\
+\midrule
+\(f(x)\) & −14 & 1 & 4 & 1 & −2 & 1 & 16 \\
+znaménko & − & + & + & + & − & + & + \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znaménko se mění třikrát, mezi −3 a −2, mezi 0 a 1 a mezi 1 a 2. Polynom třetího stupně víc než tři kořeny mít nemůže, takže jsou \pojem{právě tři} a v každém z intervalů leží jeden \dopl.
+
+Program dělá přesně tohle. Do intervalu, kde se znaménko změnilo, se pak pustí některá z metod.
+\kod[firstline=4, lastline=15, gobble=4]{18/Separace.java}}
+
+\priklad{půlení intervalu na papíře}{Najdi kořen \(x^3 - 4x + 1\) na intervalu od 1 do 2 s přesností 0,1.}{
+Na krajích je \(f(1) = -2\) a \(f(2) = 1\), znaménka jsou opačná. Délka je 1, přesnost 0,1, podíl 10. Protože \(2^3 = 8\) a \(2^4 = 16\), budou potřeba 4 půlení.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+\textbf{průchod} & \textbf{a} & \textbf{b} & \textbf{střed} & \textbf{f(střed)} & \textbf{co se posune} \\
+\midrule
+1 & 1 & 2 & 1,5 & −1,6250 & záporné jako \(f(a)\), posune se \textit{a} \\
+2 & 1,5 & 2 & 1,75 & −0,6406 & posune se \textit{a} \\
+3 & 1,75 & 2 & 1,875 & 0,0918 & kladné jako \(f(b)\), posune se \textit{b} \\
+4 & 1,75 & 1,875 & 1,8125 & −0,2957 & posune se \textit{a} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zbyl interval od 1,8125 do 1,875 s délkou 0,0625, což je méně než 0,1. Výsledek je jeho střed \pojem{1,84}. Chyba je nejvýš polovina délky, tedy asi 0,03. Přesný kořen je 1,8608 \dopl.}
+
+\priklad{stejný kořen Newtonovou metodou a Hornerovým schématem}{Najdi kořen \(x^3 - 4x + 1\) mezi 1 a 2 s přesností 0,0001.}{
+\pojem{Start.} První půlení z předchozího příkladu zúžilo interval na 1,5 až 2. Derivace \(3x^2 - 4\) tam nemění znaménko, druhá derivace \(6x\) je kladná. Kladná je i hodnota \(f(2) = 1\), začni tedy ve 2.
+
+\pojem{První průchod.} Hodnotu i derivaci dá dvakrát použité schéma. Podruhé se bere řádek součtů bez posledního čísla \zdroj{W18b}{16--17}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+koeficienty & 1 & 0 & −4 & 1 & \\
+\midrule
+součty, bod 2 & 1 & 2 & 0 & \textbf{1} & hodnota \(f(2) = 1\) \\
+součty podruhé & 1 & 4 & \textbf{8} & & derivace \(f'(2) = 8\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nové \(x = 2 - 1 : 8 = 1{,}875\). Derivaci si můžeš ověřit i vzorcem \(f'(x) = 3x^2 - 4\), v bodě 2 je to \(12 - 4 = 8\).
+
+\pojem{Celý výpočet:}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{x} & \textbf{f(x)} & \textbf{f′(x)} & \textbf{nové x} & \textbf{rozdíl} \\
+\midrule
+1 & 2 & 1 & 8 & 1,875000 & 0,125000 \\
+2 & 1,875000 & 0,091797 & 6,546875 & 1,860979 & 0,014021 \\
+3 & 1,860979 & 0,001103 & 6,389723 & 1,860806 & 0,000173 \\
+4 & 1,860806 & 0,000000 & 6,387796 & 1,860806 & 0,000000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ve třetím průchodu je rozdíl ještě větší než 0,0001, čtvrtý ho splní. Kořen je \pojem{1,8608}. Půlení by na stejnou přesnost potřebovalo 14 průchodů \dopl.
+
+Obě schémata zvládne jeden cyklus. Na pořadí řádků záleží: derivace musí použít hodnotu ještě před její změnou.
+\kod[firstline=6, lastline=16, gobble=4]{18/HornerDerivace.java}}
+
+\priklad{rovnice z písemky, půlení intervalu}{Najdi kořen rovnice \(2^x = -4x + 3\) s přesností 0,0001. Proč zrovna tahle rovnice, vysvětluje další příklad.}{
+\pojem{Převod:} \(f(x) = 2^x + 4x - 3\).
+
+\pojem{Separace} grafem: \(2^x\) roste, přímka \(-4x + 3\) klesá. Protnou se tedy jen jednou a kořen je jediný.
+
+\begin{schema}{Kořen je tam, kde se protnou grafy obou stran rovnice}{\dopl}
+\begin{tikzpicture}[zaklad, x=24mm, y=7mm]
+  \draw[->] (-1.4,0) -- (2.2,0) node[right]{x};
+  \draw[->] (0,-1.2) -- (0,4.8) node[above]{y};
+  \foreach \k in {-1,1,2} \draw (\k,0.12) -- (\k,-0.12) node[below]{\k};
+  \foreach \k in {1,3} \draw (0.03,\k) -- (-0.03,\k) node[left]{\k};
+  \draw[vybrany] plot[domain=-1.35:2.1, samples=50] (\x, {2^\x});
+  \draw[line width=1pt] (-0.4,4.6) -- (1,-1);
+  \node[anchor=west, text=akcent] at (1.62,2.7) {\(y = 2^x\)};
+  \node[anchor=east] at (-0.42,4.4) {\(y = -4x + 3\)};
+  \draw[dashed] (0.4164,1.3345) -- (0.4164,0) node[below]{0,4164};
+  \fill (0.4164,1.3345) circle[radius=1.6pt];
+\end{tikzpicture}
+\end{schema}
+
+Kontrola znamének: \(f(0) = 1 + 0 - 3 = -2\) a \(f(1) = 2 + 4 - 3 = 3\). Kořen leží mezi 0 a 1.
+
+\pojem{Metoda:}
+\kod[firstline=8, lastline=21, gobble=4]{18/Puleni.java}
+
+\pojem{Výpis.} Sloupce jsou průchod, \textit{a}, \textit{b}, střed a hodnota ve středu:
+\kod{18/Puleni.out}
+Průchodů je 14, jak předpověděl výpočet: \(1 : 0{,}0001 = 10\,000\) a \(2^{13} = 8192 < 10\,000 \le 2^{14} = 16\,384\). Hodnoty ve středu se nezmenšují pravidelně, desátý střed je horší než devátý a čtrnáctý horší než třináctý. Zaručeně se zkracuje jen interval, proto se zastavuje podle něj \dopl.}
+
+\priklad{rovnice z písemky, Newtonova metoda}{Vyučující zadal v pololetní písemce: „vypočti kořen rovnice Newtonovou metodou, 2x = -4x+3, přesnost 0,0001. Kolik potřebuje průchodů pro startovací body: 4,88, 500, -500,-40.“ \zdrojo{P6}{pisemnka 1.pol}}{
+\pojem{Nejdřív to nejisté.} Zadání se dochovalo jen jako prostý text a ten ztrácí horní indexy. Mohlo v něm stát \(2x\), ale i \(2^x\). Druhé možnosti nasvědčuje otázka na počet průchodů: u přímky je odpověď pro každý start stejná a nemělo by smysl se ptát. Jisté to není, proto jsou tu obě čtení. Zápis \textit{4,88} se tu čte jako dva starty, 4 a 88. Desetinné číslo 4,88 by při druhém čtení potřebovalo 6 průchodů.
+
+\pojem{Čtení první: \(2x = -4x + 3\).} Funkce je \(f(x) = 6x - 3\) a derivace \(f'(x) = 6\). Ze startu 4 vyjde \(4 - 21 : 6 = 0{,}5\), ze startu 500 je to \(500 - 2997 : 6 = 0{,}5\). Kořen je \pojem{0,5} hned po prvním průchodu, protože tečna k přímce je přímka sama. Druhý průchod jen potvrdí, že se už nic nemění.
+
+\pojem{Čtení druhé: \(2^x = -4x + 3\).} Funkce je \(f(x) = 2^x + 4x - 3\). Derivace \(2^x\) je \(2^x \cdot \ln 2\), takže \(f'(x) = 2^x \ln 2 + 4\). Tabulka ukazuje výpočet ze startu 4.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{x} & \textbf{f(x)} & \textbf{f′(x)} & \textbf{nové x} & \textbf{rozdíl} \\
+\midrule
+1 & 4 & 29 & 15,090355 & 2,078243 & 1,921757 \\
+2 & 2,078243 & 9,535896 & 6,927109 & 0,701637 & 1,376605 \\
+3 & 0,701637 & 1,432898 & 5,127299 & 0,422173 & 0,279464 \\
+4 & 0,422173 & 0,028635 & 4,928778 & 0,416363 & 0,005810 \\
+5 & 0,416363 & 0,000011 & 4,925046 & 0,416361 & 0,000002 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metoda v Javě, přirozený logaritmus je \kr{Math.log}:
+\kod[firstline=8, lastline=21, gobble=4]{18/Newton.java}
+
+\pojem{Odpověď na otázku} pro všechny starty:
+\kod{18/Newton.out}
+Vždy vyjde stejný kořen \pojem{0,4164}, liší se jen počet průchodů. Proč je jich od 500 tolik a od −500 tak málo, vysvětlují otázky k Newtonově metodě \viz{sec:18-newton}.
+
+Kontrola dosazením: \(2^{0{,}41636} \doteq 1{,}3346\) a \(-4 \cdot 0{,}41636 + 3 \doteq 1{,}3346\) \dopl.}
+
+\priklad{odmocnina ze dvou}{V souboru \kr{newton.java} máš připravenou funkci \(x^2 - 2\) a derivaci \(2x\), ale cyklus je prázdný \zdrojo{VP1}{07\_matematicke\_ulohy/newton.java}. Dokonči ho.}{
+Kladný kořen rovnice \(x^2 - 2 = 0\) je \(\sqrt{2}\). Cyklus potřebuje dvě čísla, starý odhad \kr{x0} a nový \kr{x1}, a běží, dokud se od sebe liší aspoň o epsilon. První nový odhad se počítá ještě před cyklem, aby podmínka měla co porovnat.
+\kod[firstline=6, lastline=17, gobble=4]{18/Odmocnina.java}
+Ze startu 8 vypíše:
+\kod{18/Odmocnina.out}
+Dokud je odhad daleko od kořene, každý další je zhruba poloviční. Jakmile se výpočet dostane ke kořeni, přibývají správné číslice rychle. Průchodů bylo celkem 7, poslední už jen potvrdil výsledek \dopl.}
+
+\priklad{tatáž rovnice bez derivace}{Najdi kořen \(f(x) = 2^x + 4x - 3\) s přesností 0,0001 metodou sečen ze startů 0 a 1.}{
+Hodnoty jsou \(f(0) = -2\) a \(f(1) = 3\). První krok:
+\[ x_2 = 1 - 3 \cdot \frac{1 - 0}{3 - (-2)} = 1 - \frac{3}{5} = 0{,}4 \]
+Další krok počítá z bodů 1 a 0,4, bod 0 se zahodí.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{starší bod} & \textbf{novější bod} & \textbf{další bod} & \textbf{f v dalším bodě} & \textbf{rozdíl} \\
+\midrule
+1 & 0 & 1 & 0,400000 & −0,080492 & 0,600000 \\
+2 & 1 & 0,400000 & 0,415678 & −0,003364 & 0,015678 \\
+3 & 0,400000 & 0,415678 & 0,416362 & 0,000004 & 0,000684 \\
+4 & 0,415678 & 0,416362 & 0,416361 & 0,000000 & 0,000001 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kořen je \pojem{0,4164} po čtyřech průchodech. Newtonova metoda ze startu 1 potřebuje tři, půlení čtrnáct \dopl.
+\kod[firstline=9, lastline=18, gobble=4]{18/Secny.java}}
+
+\priklad{převod do desítkové soustavy}{Převeď dvojkové číslo 11010 a šestnáctkové 2F do desítkové soustavy.}{
+Zápis čísla je polynom. Číslice jsou koeficienty a základ soustavy je bod, do kterého se dosazuje \zdroj{W18b}{15--16}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+číslice & 1 & 1 & 0 & 1 & 0 \\
+\midrule
+součin s číslem 2 & & 2 & 6 & 12 & 26 \\
+\textbf{součet} & 1 & 3 & 6 & 13 & \textbf{26} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dvojkové 11010 je \pojem{26}. U 2F je F patnáct: \(2 \cdot 16 + 15 = \) \pojem{47}. Další převody řeší téma 16.
+
+V programu je vidět stejný řádek jako u polynomu. Metoda \kr{Character.digit} převede znak na číslo, třeba F na 15:
+\kod[firstline=3, lastline=9, gobble=4]{18/Soustavy.java}}

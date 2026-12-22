@@ -1,0 +1,103 @@
+% Banka otázek: VBA, editor, události a objekty
+\section{Prostředí, události a objekty}\label{sec:06-prostredi}
+
+\otazka{Co je VBA a k čemu slouží?}{
+VBA je zkratka \pojem{Visual Basic for Applications} \zdroj{P21}{9}. Je to programovací jazyk zabudovaný v aplikacích Office. Doplňuje, co aplikace sama neumí: vlastní výpočty, kontrolu vstupu, reakce na tlačítka a opakovanou práci s mnoha řádky.
+
+Kód se ukládá přímo do databáze nebo sešitu a běží jen v aplikaci, které patří. Samostatný spustitelný program z něj nevznikne \dopl.}
+
+\otazka{Co znamená, že je VBA „zaměřený na události a objekty“?}{
+Vyučující ho popisuje jako „Programovací jazyk zaměřený na události a objekty“ \zdroj{P21}{9}.
+\begin{itemize}
+  \item \pojem{Na události:} kód neběží od začátku do konce, ale spouští se, když se něco stane. Uživatel klepne, otevře formulář, změní hodnotu.
+  \item \pojem{Na objekty:} program pracuje s hotovými prvky aplikace, tedy s formulářem, tlačítkem nebo buňkou. Mění jejich vlastnosti a volá jejich metody.
+\end{itemize}}
+
+\otazka{Jak Office pozná, kterou proceduru má po klepnutí spustit?}{
+\pojem{Podle jména.} Událostní procedura se jmenuje název prvku, podtržítko, název události. \kr{Private Sub Otevri_Click()} reaguje na klepnutí na tlačítko Otevri \zdroj{P21}{10}.
+
+V Accessu musí být navíc ve vlastnosti události nastavená událostní procedura. O to se postará tlačítko se třemi tečkami. Když proceduru jen napíšeš ručně, nemusí se s tlačítkem spojit \dopl.
+\obr[0.6\textwidth]{06/udalost}{Seznam vlastností, karta Událostní, tři tečky u řádku Při klepnutí}{\zdroj{P21}{8}}}
+
+\otazka{Jak otevřeš editor VBA a co v něm uvidíš?}{
+Klávesami \pojem{Alt+F11} \zdroj{W06s}{}, v Accessu i ikonou \textit{Kód} u formuláře nebo přes tlačítko se třemi tečkami u události \zdroj{P21}{5}.
+\obr[0.6\textwidth]{06/editor}{Editor VBA: vlevo moduly projektu, vpravo kód formuláře}{\zdroj{P21}{3}}
+Vlevo je seznam formulářů a modulů, vpravo kód. Dva rozbalovací seznamy nad kódem vybírají objekt a jeho událost. Dole si přes nabídku \textit{View} zapni okno \textit{Immediate}: zkoušíš v něm jednotlivé příkazy a vypisuje se do něj \kr{Debug.Print} \dopl.}
+
+\otazka{Jaké jsou druhy modulů a co do nich patří?}{
+Modul je místo, kde je kód uložený. Vyučující rozlišuje tři druhy \zdroj{P21}{4}:
+\begin{itemize}
+  \item \pojem{Standardní modul:} globální proměnné, konstanty a procedury. Patří sem funkce, které používá víc formulářů.
+  \item \pojem{Modul třídy:} také pro deklaraci globálních proměnných, konstant a procedur. Popisuje vlastní objekt.
+  \item \pojem{Modul procedury} (modul formuláře nebo sestavy): lokální proměnné a hlavně událostní procedury prvků.
+\end{itemize}
+Standardní moduly a moduly třídy jsou v databázi vidět jako samostatné objekty. Modul formuláře k němu patří: smažeš formulář a zmizí i kód.}
+
+\otazka{Čím se liší objekt, vlastnost, metoda a událost?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.12\textwidth}p{0.42\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{pojem} & \textbf{co to je} & \textbf{příklad} \\
+\midrule
+objekt & s čím se pracuje & formulář, tlačítko, buňka \\
+vlastnost & atribut nebo nastavení objektu & \kr{txtCislo.Value = 5} \\
+metoda & příkaz, který objekt umí vykonat & \kr{txtCislo.SetFocus} \\
+událost & něco, co se stane v aplikaci & \kr{Click}, \kr{Change} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůcka z prezentace: vlastnost je jako přídavné jméno, metoda jako sloveso \zdroj{P21}{37}. V zápisu je poznáš podle rovnítka. Vlastnosti se přiřazuje hodnota, metoda se jen zavolá, případně s parametry.}
+
+\otazka{Co je kolekce objektů?}{
+Kolekce je „objekt, který obsahuje další objekty stejného typu“ \zdroj{P21}{37}. Příkladem jsou otevřené dokumenty, listy sešitu nebo tabulky databáze.
+
+Na konkrétní prvek se dostaneš jménem nebo pořadím: \kr{Worksheets("List1")}, \kr{Worksheets(1)}. Všechny projdeš cyklem \kr{For Each}, aniž bys musel vědět, kolik jich je.}
+
+\otazka{Proč se u některých proměnných píše příkaz Set?}{
+Protože do proměnné typu objekt se neukládá hodnota, ale \pojem{odkaz na existující objekt} \zdroj{P21}{40}. Obyčejné rovnítko na to nestačí.
+\begin{itemize}
+  \item \kr{Set ws = Worksheets("List1")}: proměnná ukazuje na list.
+  \item \kr{x = Worksheets("List1").Range("A1").Value}: číslo nebo text, bez \kr{Set}.
+\end{itemize}
+Dokud objektové proměnné nic nepřiřadíš, má hodnotu Nothing \zdroj{W06j}{}. Když s ní přesto pracuješ, program skončí chybou 91 \zdroj{W06w}{}. Zapomenuté \kr{Set} je její nejčastější příčina \dopl.}
+
+\otazka{K čemu je v Accessu objekt DoCmd?}{
+Spouští z kódu \pojem{akce, které jinak dělají makra a nabídky} \zdroj{P21}{38}.
+\begin{itemize}
+  \item \kr{DoCmd.OpenForm "Barvy"} otevře formulář,
+  \item \kr{DoCmd.Close acForm, "Clen"} zavře konkrétní formulář, samotné \kr{DoCmd.Close} ten aktivní,
+  \item \kr{DoCmd.OpenQuery} spustí uložený dotaz a \kr{DoCmd.RunSQL} akční příkaz SQL,
+  \item \kr{DoCmd.Quit} zavře celý Access \zdroj{P21}{3}.
+\end{itemize}
+Otevření formuláře, zavření a ukončení databáze je samostatná cvičná úloha \zdrojo{H5}{úloha 9}. V prezentaci uživatel akci vybere ze seznamu a \kr{Select Case} ji podle textu položky provede \zdroj{P21}{3}. Text za \kr{Case} musí s položkou souhlasit přesně, včetně mezer a háčků. Excel tenhle objekt nemá.}
+
+\otazka{Jaký je rozdíl mezi makrem a kódem VBA?}{
+Záleží na aplikaci.
+\begin{itemize}
+  \item V \pojem{Accessu} je makro samostatný objekt databáze. Skládá se z akcí vybraných ze seznamu, nic se nepíše. Skoro každá akce má ve VBA protějšek, například \textit{OknoSeZprávou} je \kr{MsgBox} a \textit{NastavitHodnotu} obyčejné přiřazení \zdroj{P21}{39}.
+  \item V \pojem{Excelu} je makro procedura \kr{Sub} ve VBA. Můžeš ji napsat, nebo zaznamenat \zdroj{W06s}{}.
+\end{itemize}
+Kód VBA umí víc: podmínky, cykly, vlastní funkce a zachycení chyb \dopl.}
+
+\otazka{Které události u formulářů potřebuješ nejčastěji?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.67\textwidth}@{}}
+\toprule
+\textbf{událost} & \textbf{kdy nastane a k čemu je} \\
+\midrule
+\kr{Click} & klepnutí na tlačítko: výpočet, uložení, zavření \\
+\kr{Change} & změna hodnoty: posuvník, výběr ze seznamu \\
+\kr{AfterUpdate} & v Accessu po dokončení úpravy pole, tedy při jeho opuštění nebo Enteru \\
+\kr{Form_Load} & otevření formuláře v Accessu: výchozí hodnoty \\
+\kr{UserForm_Initialize} & před zobrazením formuláře v Excelu: naplnění seznamů \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na kontrolu textového pole v Accessu se hodí \kr{AfterUpdate} \zdroj{W06al}{}. \kr{Change} nastává po každém stisku klávesy, takže by se kontrolovalo rozepsané číslo. Ukázky všech jsou v poznámkách absolventa a v sešitu z hodin \zdrojo{S25}{Barvičky a slidery}\zdrojo{P57}{Dinosaur form.xlsm}\zdroj{W06q}{}.}
+
+\otazka{Co umí záznam makra a co ne?}{
+Zaznamená \pojem{kroky, které předvedeš}, a napíše k nim kód VBA: psaní do buněk, formátování, příkazy z karet \zdroj{W06s}{}.
+
+Neumí \pojem{rozhodovat ani opakovat}, takže v něm nebude podmínka ani cyklus \zdroj{W06s}{}. Běžně si pamatuje \pojem{přesné adresy buněk}, a proto přidaný řádek přeskočí. Když před nahráváním zapneš Použít relativní odkazy, uloží se výběr vzhledem k aktivní buňce \zdroj{W06ap}{}. Kde data končí, ale nepozná ani pak \dopl.
+
+V úloze se hodí jako nápověda. Nevíš, jak se v kódu nastaví barva buňky? Zaznamenej to a řádek opiš do své procedury \dopl.}

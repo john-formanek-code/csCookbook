@@ -1,0 +1,75 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:02-zadani}
+
+\otazka{Jak z obrázku stránky vyčteš tabulky?}{
+Všímej si, z čeho se stránka skládá:
+\begin{itemize}
+  \item \pojem{Hlavička výpisu} jsou atributy, jeden řádek výpisu bývá jeden záznam.
+  \item \pojem{Login a heslo:} tabulka uživatelů.
+  \item \pojem{Stránka „Moje…“:} cizí klíč na uživatele.
+  \item \pojem{Rozbalovací seznam:} vztah 1:N, vybíráš jeden záznam z jiné tabulky.
+  \item \pojem{Skupina zaškrtávacích políček:} často M:N, vybíráš jich víc.
+  \item \pojem{Mřížka} (dny, hodiny, sedadla): tabulka rezervací, ve které je den, hodina nebo číslo sedadla sloupcem.
+  \item \pojem{Součty a počty:} nic neukládej, spočítej je.
+\end{itemize}
+Nakonec si projdi všechny obrázky ještě jednou a u každého údaje řekni, odkud se vezme \dopl.}
+
+\otazka{K jakým úlohám se dřív navrhovala databáze a co na nich bylo zajímavé?}{
+Všechny jsou webové aplikace za 25 bodů z let 2015 a 2016 \zdrojo{H1}{složky 25b}, poslední dvě jsou cvičné \zdrojo{H8}{složky 05 a 06}. Tabulka uživatelů s loginem a heslem je skoro v každé, proto v přehledu chybí.
+\begin{center}\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.26\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{tabulky} & \textbf{na čem návrh stojí} \\
+\midrule
+Eshop & zboží, kategorie, košík & M:N s počtem kusů, součet se neukládá \\
+Fórum & příspěvek, odpověď & tři vztahy 1:N, víc odpovědí k příspěvku \\
+Rezervace učeben & učebna, rezervace & dvojice učebna a hodina se nesmí opakovat \\
+Rezervace pokojů & pokoj, rezervace & dvojice pokoj a den se nesmí opakovat \\
+Kino & sál, rezervace & dvojice sál a křeslo se nesmí opakovat \\
+Přihlašování na zkoušky & zkouška, přihláška & M:N, volná místa jdou spočítat z kapacity \\
+Rezervace stanů & stan, rezervace & dva různé vztahy k uživateli: vlastník a účastník \\
+Aukční portál & zboží, příhoz & stačí nejvyšší nabídka, nebo chceš všechny? \\
+Telefonní seznam & domácnosti, firmy & dvě podobné entity bez vztahu mezi sebou \\
+Půjčovna knih & kniha, výpůjčka & M:N, počet volných kusů \\
+Prezident & kandidát, hlas & každý uživatel hlasuje jednou \\
+\bottomrule
+\end{tabular}
+\end{center}
+Názvy tabulek jsou návrh, ne přepis zadání \dopl. Nejčastější vzor je \pojem{uživatel -- rezervace -- věc}. Kdo zvládne ten, má z větší části hotové čtyři úlohy.}
+
+\otazka{Jak se návrh změní, když zadání něco přidá?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{obměna} & \textbf{co s tabulkami} \\
+\midrule
+rezervace na konkrétní datum & sloupec s datem do rezervace a také do \kr{UNIQUE} \\
+kniha může mít víc autorů & z 1:N je M:N, přibude spojovací tabulka \\
+eshop si pamatuje dokončené nákupy & tabulky objednávka a položka, cena v položce \\
+zboží má víc fotografií & tabulka fotografií s cizím klíčem na zboží \\
+uživatel může mít víc rolí & tabulka rolí a spojovací tabulka \\
+evidují se autoři příhozů & tabulka příhozů: položka, uživatel, částka, čas \\
+\bottomrule
+\end{tabular}
+\end{center}
+Společný znak: jakmile se někde z \textit{jednoho} stane \pojem{víc}, sloupec se stěhuje do vlastní tabulky \dopl.}
+
+\otazka{K čemu je návrh v úloze MySQL, kde databázi dostaneš hotovou?}{
+Abys věděl, \pojem{co jeden řádek znamená a přes co se tabulky spojují}. V dochovaném zadání za 10 bodů byl přiložený skript s databází Telefonní seznam a úkolem bylo napsat pět dotazů \zdrojo{H2}{INFO.md}. Nic se nenavrhovalo.
+
+I tam ale návrh rozhodl o řešení. Domácnosti a firmy jsou dvě tabulky bez společného klíče, takže společný seznam měst nejde získat přes spojení, ale sloučením dvou výpisů. Na čtení cizí databáze je samostatný postup \viz{sec:02-postupy}, dotazy jsou v tématu 03.}
+
+\otazka{Co z návrhu potřebuje úloha v Accessu?}{
+Totéž: tabulky, klíče, typy polí a relace, jen \pojem{místo SQL je naklikáš}. Školní cvičení na relace zkouší přesně tyhle kroky: založ tabulku s primárním klíčem, propoj ji a zajisti referenční integritu, u databáze SKOLENI s nápovědou M:N \zdroj{P35}{6}\zdroj{P35}{9}.
+
+Relace nastav ještě před plněním dat a tvorbou formulářů. Referenční integritu Access nezapne, když už tabulky obsahují záznam bez protějšku \dopl.}
+
+\otazka{Za co se v návrhu dají ztratit body?}{
+Bodování jednotlivých kroků škola nezveřejnila. Z návrhu ale plyne, co pak \pojem{nejde naprogramovat vůbec nebo jen těžko}:
+\begin{itemize}
+  \item chybí tabulka pro vztah M:N, takže jde uložit jediná rezervace nebo jediná odpověď,
+  \item chybí cizí klíč na uživatele, takže nevypíšeš stránku „Moje rezervace“,
+  \item dvojí rezervaci nic nebrání,
+  \item cena nebo datum je text, takže nefunguje řazení a součty.
+\end{itemize}
+Proto se vyplatí projít kontrolu návrhu ještě před první stránkou aplikace \dopl.}

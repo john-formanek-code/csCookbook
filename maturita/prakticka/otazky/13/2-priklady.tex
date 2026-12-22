@@ -1,0 +1,248 @@
+% Řešené příklady k tématu 13
+\section{Řešené příklady}\label{sec:13-priklady}
+
+\priklad{kolikrát padl který součet}{Hází se třemi kostkami, sečtou se a sleduje se četnost součtů 3 až 18. Vypiš, který součet padl nejčastěji. Když je jich víc, vypiš všechny. Úloha je z písemky \zdrojo{P6}{pisemnka 1.pol}, místo tisíce hodů tu stačí deset: 10, 7, 11, 10, 14, 11, 9, 10, 11, 7.}{
+\begin{enumerate}
+  \item \pojem{Co se počítá?} Malá celá čísla 3 až 18, stačí tedy pole počítadel. Součet je index, počet výskytů hodnota.
+  \item \pojem{Délka pole:} největší součet je 18, potřebuješ index 18, délka je proto 19. Indexy 0 až 2 zůstanou nevyužité.
+  \item \pojem{Průchod:} každý součet zvýší své počítadlo o jedna.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{index} & 7 & 9 & 10 & 11 & 14 & ostatní \\
+\midrule
+\textbf{počet} & 2 & 1 & 3 & 3 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 2 + 1 + 3 + 3 + 1 = 10 hodů. Maximum je 3 a mají ho dva součty, \pojem{10 a 11}. Proto se hledá nadvakrát, nejdřív maximum a potom všechny, které se mu rovnají.
+\kod[firstline=2, lastline=18, gobble=4]{13/Cetnosti.java}}
+
+\priklad{třetí největší číslo v poli}{Najdi v poli třetí největší číslo \zdrojo{P6}{zasobnik}. Data jsou 12, 45, 7, 45, 30.}{
+\pojem{Nejdřív si ujasni zadání.} Číslo 45 je v poli dvakrát. Počítá se dvakrát, nebo jednou? Podle toho vyjde 30, nebo 12. Zadání to neříká, rozhodnutí proto napiš do komentáře.
+
+\pojem{Myšlenka:} pamatuj si tři nejlepší hodnoty. Když přijde nová, zařadí se a horší sestoupí o místo níž. Pole stačí projít jednou, řadit se nemusí.
+\kod[firstline=4, lastline=22, gobble=4]{13/TriNejvetsi.java}
+\pojem{Krokování} pro variantu, kde se stejné hodnoty počítají zvlášť (\textit{ruzne} je false). Pomlčka znamená, že proměnná má ještě počáteční hodnotu:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{x} & \textbf{která podmínka platí} & \textbf{max1} & \textbf{max2} & \textbf{max3} \\
+\midrule
+12 & x > max1 & 12 & -- & -- \\
+45 & x > max1 & 45 & 12 & -- \\
+7 & x > max3 & 45 & 12 & 7 \\
+45 & x > max2 & 45 & 45 & 12 \\
+30 & x > max3 & 45 & 45 & 30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Třetí je \pojem{30}. S \textit{ruzne} rovným true se druhá pětačtyřicítka přeskočí a výsledek je 45, 30, 12, tedy \pojem{12}.
+
+Kontrola krajních případů: samá záporná čísla vyjdou správně, protože se začíná nejmenším možným \kr{int}, ne nulou. S méně než třemi hodnotami zůstane v \textit{max3} počáteční hodnota a program to musí ohlásit \dopl.}
+
+\priklad{vlož číslo do seřazeného pole}{V poli délky 6 jsou obsazená čtyři místa: 4, 7, 9, 12. Vlož číslo 5 tak, aby pole zůstalo seřazené.}{
+Pětka patří na index 1. Prvky 7, 9 a 12 se musí posunout doprava. Začíná se od konce:
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{krok} & \textbf{[0]} & \textbf{[1]} & \textbf{[2]} & \textbf{[3]} & \textbf{[4]} & \textbf{[5]} \\
+\midrule
+na začátku & 4 & 7 & 9 & 12 & 0 & 0 \\
+i = 4: pole[4] = pole[3] & 4 & 7 & 9 & 12 & 12 & 0 \\
+i = 3: pole[3] = pole[2] & 4 & 7 & 9 & 9 & 12 & 0 \\
+i = 2: pole[2] = pole[1] & 4 & 7 & 7 & 9 & 12 & 0 \\
+pole[1] = 5 & 4 & 5 & 7 & 9 & 12 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=4, lastline=11, gobble=4]{13/Posun.java}
+\pojem{Proč odzadu?} Kdyby se začalo vpředu, sedmička by se zkopírovala na místo devítky, odtud na místo dvanáctky a tak dál. Zkouška programem dala 4, 7, 7, 7, 7, devítka i dvanáctka zmizely.
+
+Je tu vidět i to, proč je vkládání do pole pomalé: tři posuny kvůli jednomu číslu. Stejně to uvnitř dělá i \kr{ArrayList} \dopl.}
+
+\priklad{součin dvou matic}{Vynásob matice A (2 × 2) a B (2 × 3). Úloha odpovídá cvičení na třídu Matrix \zdrojo{H7}{Matrix}.
+\[
+A = \begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix} \qquad
+B = \begin{pmatrix} 5 & 6 & 7 \\ 8 & 9 & 10 \end{pmatrix}
+\]}{
+\begin{enumerate}
+  \item \pojem{Kontrola rozměrů:} počet sloupců A musí být stejný jako počet řádků B. Tady 2 = 2, násobit jde.
+  \item \pojem{Rozměr výsledku:} řádky z A, sloupce z B, tedy 2 × 3.
+  \item \pojem{Prvek na řádku r a sloupci s} je součet součinů: řádek r z A krát sloupec s z B.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{sloupec 0} & \textbf{sloupec 1} & \textbf{sloupec 2} \\
+\midrule
+\textbf{řádek 0} & 1·5 + 2·8 = 21 & 1·6 + 2·9 = 24 & 1·7 + 2·10 = 27 \\
+\textbf{řádek 1} & 3·5 + 4·8 = 47 & 3·6 + 4·9 = 54 & 3·7 + 4·10 = 61 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tři vnořené cykly odpovídají třem slovům z bodu 3: řádek, sloupec a pořadí součinu.
+\kod[firstline=4, lastline=17, gobble=4]{13/SoucinMatic.java}
+Součin B · A program odmítne, protože B má tři sloupce a A jen dva řádky. Dochované žákovské řešení kontroluje rozměry navíc i obráceně a odmítne tak i platný součin 2 × 2 krát 2 × 6 \zdrojo{H7}{Matrix}.}
+
+\priklad{součet čísel pomocí zásobníku}{Na zásobníku je 100 čísel. Odeber dvě, sečti je a výsledek vlož zpátky. Opakuj, dokud to jde, a vypiš celkový součet. Zadání je z písemky \zdrojo{P6}{zasobnik}. Vyřeš ho pro čísla vložená v pořadí 12, -4, 7, 20, -9.}{
+\begin{enumerate}
+  \item \pojem{Kdy skončit?} V zadání stojí „Postupuj tak dlouho dokud není zásobník prázdný“ \zdrojo{P6}{zasobnik}. Každé kolo ale odebere dvě čísla a jedno vrátí, takže prázdný nebude nikdy. Zůstane jedno číslo a to je výsledek.
+  \item \pojem{Podmínka} proto zní \kr{size() > 1}. S podmínkou \textit{dokud není prázdný} by program v posledním kole chtěl odebrat dvě čísla z jednoho a skončil by výjimkou.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}rllll@{}}
+\toprule
+\textbf{kolo} & \textbf{zásobník (vrchol vpravo)} & \textbf{první pop} & \textbf{druhý pop} & \textbf{push} \\
+\midrule
+1 & 12, -4, 7, 20, -9 & -9 & 20 & 11 \\
+2 & 12, -4, 7, 11 & 11 & 7 & 18 \\
+3 & 12, -4, 18 & 18 & -4 & 14 \\
+4 & 12, 14 & 14 & 12 & 26 \\
+konec & 26 & 26 & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=5, lastline=12, gobble=4]{13/SoucetZasobnikem.java}
+Kontrola: 12 - 4 + 7 + 20 - 9 = \pojem{26}. Sto čísel by potřebovalo 99 kol, protože každé ubere jedno.}
+
+\priklad{fronta ve spojovém seznamu krok za krokem}{Do prázdné fronty přijde 10 a 20, dvakrát se odebere a nakonec přijde 30. Kam ukazují \kr{qOut} a \kr{qIn} po každém kroku?}{
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{operace} & \textbf{qOut} & \textbf{qIn} & \textbf{obsah fronty} & \textbf{vráceno} \\
+\midrule
+na začátku & null & null & prázdná & \\
+add(10) & 10 & 10 & 10 & \\
+add(20) & 10 & 20 & 10 → 20 & \\
+remove() & 20 & 20 & 20 & 10 \\
+remove() & null & \pojem{null} & prázdná & 20 \\
+add(30) & 30 & 30 & 30 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejzajímavější je pátý řádek. Odkaz \kr{qOut} se na \kr{null} dostal sám, protože dvacítka žádný další uzel neměla. Na \kr{qIn} se musí myslet zvlášť. Jinak by dál ukazoval na odebraný uzel 20 a při kontrole prázdnosti přes \kr{qIn} by fronta tvrdila, že v ní něco je.
+
+Naopak u prvního přidání musí na nový uzel ukázat \pojem{oba} odkazy. Celý kód najdeš v bance otázek \viz{sec:13-zasobnik}.}
+
+\priklad{kontrola závorek}{Zjisti, jestli jsou v textu správně spárované závorky tří typů. Zkus \texttt{\{[a+b]*(c)\}} a \texttt{(()}. Vychází z vlastního cvičení \zdrojo{VP1}{KontrolaZavorek.java}.}{
+\pojem{Proč zásobník?} Zavřít se musí jako první ta závorka, která byla otevřená naposledy. To je přesně LIFO.
+\begin{enumerate}
+  \item Otevírací závorku ulož na zásobník. Ostatní znaky přeskoč.
+  \item U zavírací vezmi vrchol a porovnej typ. Prázdný zásobník nebo jiný typ znamená chybu.
+  \item Po přečtení textu musí být zásobník \pojem{prázdný}. Jinak něco zůstalo otevřené.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{znak} & \textbf{co se stane} & \textbf{zásobník (vrchol vpravo)} \\
+\midrule
+\texttt{\{} & push & \texttt{\{} \\
+\texttt{[} & push & \texttt{\{ [} \\
+a, +, b & nic & \texttt{\{ [} \\
+\texttt{]} & pop vrátí \texttt{[}, typ sedí & \texttt{\{} \\
+* & nic & \texttt{\{} \\
+\texttt{(} & push & \texttt{\{ (} \\
+c & nic & \texttt{\{ (} \\
+\texttt{)} & pop vrátí \texttt{(}, typ sedí & \texttt{\{} \\
+\texttt{\}} & pop vrátí \texttt{\{}, typ sedí & prázdný \\
+\bottomrule
+\end{tabular}
+\end{center}
+První text je v pořádku. U textu \texttt{(()} se uloží dvě otevírací a jen jedna se zavře. Na zásobníku jedna zbude, výsledek je \pojem{chyba}.
+\kod[firstline=5, lastline=19, gobble=4]{13/Zavorky.java}
+Metoda vrací výsledek hned, jakmile ho zná. Nemůže se proto stát, že by ohlásila chybu i správnost zároveň.}
+
+\priklad{Josephův problém s frontou}{V kruhu stojí \textit{n} vojáků a vypadává každý \textit{k}-tý, dokud nezbude jeden. Kdo to je? Úloha je mezi cvičeními k praktické maturitě \zdrojo{H7}{Josephus}. Rozepiš \textit{n} = 6, \textit{k} = 3.}{
+\pojem{Myšlenka:} kruh nahradí fronta. Kdo přežil odpočítání, odejde ze začátku a zařadí se na konec. Nemusíš hlídat konec pole ani přeskakovat ty, kdo už vypadli.
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{kolo} & \textbf{fronta na začátku} & \textbf{na konec jdou} & \textbf{vypadl} \\
+\midrule
+1 & 1, 2, 3, 4, 5, 6 & 1, 2 & 3 \\
+2 & 4, 5, 6, 1, 2 & 4, 5 & 6 \\
+3 & 1, 2, 4, 5 & 1, 2 & 4 \\
+4 & 5, 1, 2 & 5, 1 & 2 \\
+5 & 5, 1 & 5, 1 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přežije číslo \pojem{1}. V posledním kole zbývají dva: na konec jde pětka, po ní jednička a třetí v pořadí je znovu pětka.
+\kod[firstline=5, lastline=17, gobble=4]{13/Josephus.java}
+Pro vzorový vstup 41 a 3 vyjde \pojem{31}, stejně jako v popisu úlohy \zdrojo{H7}{Josephus}. Vnitřní cyklus běží do \textit{k} - 1, protože \textit{k}-tý se už nepřesouvá, ale vyřazuje.}
+
+\priklad{četnost slov seřazená od nejčastějšího}{Spočítej, kolikrát je které slovo v textu \textit{pes a kocka a pes a mys}, a vypiš slova od nejčastějšího. Při shodě rozhoduje abeceda.}{
+\pojem{Krok 1, počítání.} Klíč je slovo, hodnota počet. Mapa se po jednotlivých slovech mění takhle:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{slovo} & \textbf{getOrDefault vrátí} & \textbf{uloží se} & \textbf{obsah mapy} \\
+\midrule
+pes & 0 & 1 & pes 1 \\
+a & 0 & 1 & pes 1, a 1 \\
+kocka & 0 & 1 & pes 1, a 1, kocka 1 \\
+a & 1 & 2 & pes 1, a 2, kocka 1 \\
+pes & 1 & 2 & pes 2, a 2, kocka 1 \\
+a & 2 & 3 & pes 2, a 3, kocka 1 \\
+mys & 0 & 1 & pes 2, a 3, kocka 1, mys 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=5, lastline=11, gobble=4]{13/CetnostSlov.java}
+Kontrola: 2 + 3 + 1 + 1 = 7 slov.
+
+\pojem{Krok 2, řazení.} Mapa se podle hodnoty seřadit neumí. Její dvojice se proto přesypou do seznamu a seřadí se ten:
+\kod[firstline=7, lastline=16, gobble=4]{13/SerazenaMapa.java}
+Porovnávací pravidlo vrací záporné číslo, když má \textit{a} být dřív. U počtů je proto prohozené pořadí (b minus a), aby větší šel dopředu. Výsledek: \pojem{a 3, pes 2, kocka 1, mys 1}.}
+
+\priklad{průměrná teplota pro každé město}{Na řádcích je \textit{město;teplota} s desetinnou čárkou, jako v zadání z pololetní písemky \zdrojo{P6}{prvni pololetí - závěr}. Pro každé město vypiš počet měření a průměr, města podle abecedy. Data: Praha 4,5; Dakar 31,0; Praha -1,5; Nagano 2,0; Dakar 28,0.}{
+\begin{enumerate}
+  \item \pojem{Klíč} je město, \pojem{hodnota} seznam jeho teplot. Výpis má být podle abecedy, proto \kr{TreeMap}.
+  \item U každého řádku se ověří, jestli město v mapě už je. Když ne, vloží se k němu prázdný seznam.
+  \item Teplota se přidá do seznamu daného města.
+\end{enumerate}
+\kod[firstline=8, lastline=19, gobble=4]{13/MestaPrumery.java}
+Po načtení je v mapě Dakar [31.0, 28.0], Nagano [2.0] a Praha [4.5, -1.5]. Teď stačí projít dvojice a z každého seznamu spočítat průměr:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{město} & \textbf{počet} & \textbf{průměr} \\
+\midrule
+Dakar & 2 & (31,0 + 28,0) / 2 = 29,5 \\
+Nagano & 1 & 2,0 \\
+Praha & 2 & (4,5 - 1,5) / 2 = 1,5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 2 + 1 + 2 = 5 řádků. Kdyby stačil jen průměr, mohla by mapa držet součet a počet. Seznam se vyplatí, když zadání chce i maximum nebo medián, protože data máš pořád po ruce \dopl.}
+
+\priklad{binární vyhledávací strom}{Postav strom vkládáním čísel 50, 30, 70, 20, 40, 60. Vypiš ho seřazeně a najdi 40 a 65.}{
+\begin{enumerate}
+  \item 50 je kořen.
+  \item 30 < 50, vlevo je volno. 70 > 50, vpravo je volno.
+  \item 20: vlevo k 30, tam zase vlevo. 40: vlevo k 30, tam vpravo.
+  \item 60: vpravo k 70, tam vlevo.
+\end{enumerate}
+\begin{schema}{Strom po vložení všech šesti čísel}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (a) {50};
+  \node[uzel, below left=7mm and 16mm of a] (b) {30};
+  \node[uzel, below right=7mm and 16mm of a] (c) {70};
+  \node[uzel, below left=7mm and 5mm of b] (d) {20};
+  \node[uzel, below right=7mm and 5mm of b] (e) {40};
+  \node[uzel, below left=7mm and 5mm of c] (f) {60};
+  \draw (a) -- (b);
+  \draw (a) -- (c);
+  \draw (b) -- (d);
+  \draw (b) -- (e);
+  \draw (c) -- (f);
+\end{tikzpicture}
+\end{schema}
+\pojem{Hledání 40:} 40 < 50 vlevo, 40 > 30 vpravo, 40 = 40, nalezeno. Stačila tři porovnání.
+
+\pojem{Hledání 65:} 65 > 50 vpravo, 65 < 70 vlevo, 65 > 60 vpravo. Tam nic není, takže číslo ve stromu \pojem{není}.
+
+\pojem{Seřazený výpis} vznikne pravidlem levý podstrom, uzel, pravý podstrom: 20, 30, 40, 50, 60, 70. Metoda volá sama sebe na oba podstromy (rekurze, viz téma 15):
+\kod[firstline=27, lastline=40, gobble=4]{13/BinarniStrom.java}}

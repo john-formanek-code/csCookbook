@@ -1,0 +1,5 @@
+CREATE TABLE sal (id INT PRIMARY KEY) ENGINE = MyISAM;
+CREATE TABLE rezervace (id INT PRIMARY KEY, id_sal INT,
+  FOREIGN KEY (id_sal) REFERENCES sal(id)) ENGINE = MyISAM;
+INSERT INTO rezervace VALUES (1, 99);
+SELECT * FROM rezervace;

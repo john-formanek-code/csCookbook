@@ -1,0 +1,46 @@
+% Vložení, úprava a smazání záznamu
+\section{Vkládání, úpravy a mazání}\label{sec:10-zmeny}
+
+\otazka{Co znamená zkratka CRUD?}{
+\pojem{Čtyři základní operace s daty: vytvořit, číst, upravit, smazat} (create, read, update, delete). V SQL jim odpovídají \kr{INSERT}, \kr{SELECT}, \kr{UPDATE} a \kr{DELETE}. Ve webové aplikaci je to výpis, formulář pro přidání, předvyplněný formulář pro úpravu a tlačítko pro smazání. \zdroj{P11}{5--11}\zdroj{P12}{20--32}\zdroj{P13}{17--33} \dopl}
+
+\otazka{Jaký je společný průběh skriptu, který mění data?}{
+\pojem{Ověř přihlášení, načti vstup, zkontroluj ho, proveď dotaz, přesměruj, skonči.} Pořadí je důležité. Kontrola až po dotazu nic nezachrání a výpis před přesměrováním ho znemožní. Celý průchod je na schématu mezi postupy \viz{sec:10-postupy}. \zdroj{P11}{20--32} \dopl}
+
+\otazka{Proč se po uložení přesměrovává?}{
+Aby \pojem{obnovení stránky neposlalo formulář podruhé}. Bez přesměrování zůstane v prohlížeči odpověď na POST a klávesa F5 celý požadavek zopakuje, takže přibude druhý stejný záznam. Po přesměrování prohlížeč načte výpis obyčejným GET a obnovuje jen ten. Postupu se říká POST, redirect, GET. \zdroj{W10s}{} \dopl}
+
+\otazka{Proč musí za header být exit?}{
+Protože \pojem{header jen připraví hlavičku a skript běží dál}. Provede se i všechno pod ním. Při zkoušce skript po nesplněné kontrole nastavil přesměrování, ale bez \kr{exit} pokračoval a vložil knihu s prázdným názvem. U kontroly přihlášení by stejně tak pustil nepřihlášeného k mazání. \zdroj{W10e}{} \dopl}
+
+\otazka{Jak se skript dozví, který záznam má upravit?}{
+Z \pojem{id poslaného s požadavkem}. Do odkazu se přidá za otazník: \kr{upravit.php?id=3}. Ve formuláři je v poli \kr{<input type="hidden" name="id_kniha">}. Názvem nebo pořadím řádku se záznam neurčuje, protože se mohou opakovat a měnit. \zdroj{P12}{21}\zdroj{P13}{19--21}}
+
+\otazka{Je skryté pole bezpečné?}{
+\pojem{Není, jen není vidět.} Uživatel ho změní v nástrojích prohlížeče za pár sekund. Id záznamu v něm být může, ale server musí ověřit, že s ním uživatel smí pracovat. Cenu zboží, roli nebo id přihlášeného do skrytého pole nedávej nikdy, ty si server zjistí sám. \dopl}
+
+\otazka{Proč se id převádí na (int)?}{
+Aby \pojem{z něj bylo vždy číslo}. Text \kr{abc} se změní na 0 a takové id v tabulce není, takže dotaz nic nenajde. Není to náhrada připraveného dotazu, jen pojistka navíc. Bez převodu databáze vezme z textu \kr{3 OR 1=1} číslo na začátku a najde knihu 3. \zdroj{P12}{24} \dopl}
+
+\otazka{Jak se udělá výběr ze seznamu, třeba autor u knihy?}{
+\pojem{Načti druhou tabulku a pro každý řádek vypiš option.} V atributu \kr{value} je id, mezi značkami jméno. Do tabulky \kr{kniha} se pak uloží jen id autora. Uživatel nemůže napsat neexistujícího autora omylem. Kdyby poslal vymyšlené id, odmítne ho cizí klíč. \zdroj{P15}{53--55} \dopl}
+
+\otazka{Jak v úpravě předvyplnit select, radio a checkbox?}{
+\pojem{Select má u položky selected, radio a checkbox mají checked.} Při vypisování každé možnosti porovnej její hodnotu s hodnotou z databáze a atribut přidej jen při shodě. Atribut \kr{value} značka \kr{select} nemá, tam nic nepředvyplní. \dopl}
+
+\otazka{Co se stane při UPDATE nebo DELETE bez WHERE?}{
+\pojem{Změní se nebo smažou všechny řádky tabulky.} Databáze se na nic neptá, příkaz je platný. Podmínku proto napiš jako první, nebo si ji vyzkoušej v \kr{SELECT}. Zkušební data měj uložená v souboru SQL, ať je umíš rychle vrátit. \zdroj{P12}{28}\zdroj{P13}{27--29}}
+
+\otazka{Jak do databáze uložit nevyplněnou hodnotu?}{
+\pojem{Předej v poli hodnotu null}, ne prázdný text a ne slovo NULL v uvozovkách. Krátký zápis je \kr{$_POST["id_autor"] ?: null}. U cizího klíče je to nutné, prázdný text by databáze odmítla. Sloupec musí hodnotu \kr{NULL} dovolovat. \dopl}
+
+\otazka{Jak zjistit id právě vloženého řádku?}{
+Metodou \pojem{lastInsertId na objektu připojení}. Volá se hned po \kr{INSERT}. Potřebuješ ji, když k záznamu vkládáš podřízené, například položky k objednávce. Hledat ho přes \kr{MAX(id)} je špatně, mezitím mohl vložit někdo jiný. \dopl}
+
+\otazka{Jak ošetřit vložení hodnoty, která už existuje?}{
+\pojem{Sloupci dej UNIQUE a zachyť chybu 1062.} Dotaz předem, jestli login existuje, je zbytečný a mezi ním a vložením může někdo login obsadit.
+\kod[firstline=36, lastline=48]{10/funkce.php}
+\zdroj{P10}{20} \dopl}
+
+\otazka{Proč databáze odmítla smazat záznam?}{
+Protože \pojem{na něj odkazuje jiná tabulka cizím klíčem}. Chyba má číslo 1451. Máš tři možnosti: smazání nepovolit a vypsat hlášku, smazat nejdřív podřízené záznamy, nebo cizímu klíči nastavit \kr{ON DELETE CASCADE}, který je smaže sám. U výpůjček je správně první, u odpovědí ve fóru třetí. \zdroj{W10p}{} \dopl}

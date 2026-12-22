@@ -1,0 +1,56 @@
+% Banka otázek: kódování textu
+\section{Kódování češtiny}\label{sec:11-kodovani}
+
+\otazka{Co je bit, bajt a kódování znaků?}{
+\pojem{Bit} je nejmenší jednotka informace, 0 nebo 1. \pojem{Bajt} je 8 bitů, takže má 256 možných hodnot, 0 až 255 \zdroj{SA01}{1}. \pojem{Kódování znaků} je předpis, který znakům přiřazuje bajty a naopak. Bez něj je soubor jen řada čísel.}
+
+\otazka{Čím se liší ASCII, Windows-1250, Unicode a UTF-8?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.43\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{název} & \textbf{co to je} & \textbf{čeština} \\
+\midrule
+ASCII & základních 128 znaků: anglická písmena, číslice, znaménka & chybí \\
+Windows-1250 & jeden bajt na znak, horní polovina patří střední Evropě & ano, ale žádná azbuka ani emoji \\
+Unicode & seznam znaků všech abeced, každý má své číslo & ano, ale sám neříká, jak číslo uložit \\
+UTF-8 & způsob, jak čísla z Unicode uložit do 1 až 4 bajtů & ano, písmeno s diakritikou má 2 bajty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Unicode a UTF-8 tedy nejsou totéž: \pojem{Unicode čísluje, UTF-8 ukládá} \zdroj{SA01}{1}. Prvních 128 znaků UTF-8 je shodných s ASCII \zdrojo{S25}{1.Kódování dat}, takže starý anglický text je zároveň platné UTF-8.}
+
+\otazka{Jaké kódování použije Java, když ho neuvedeš?}{
+Záleží na \pojem{verzi Javy a na třídě}:
+\begin{itemize}
+  \item \kr{FileReader}, \kr{FileWriter} a \kr{Scanner} do verze 17 berou výchozí kódování operačního systému \zdrojo{W11a}{Charset}, na českých Windows obvykle Windows-1250.
+  \item Od verze 18 je výchozí UTF-8 \zdrojo{W11c}{Charset}.
+  \item Metody třídy \kr{Files} používají UTF-8 vždycky \zdrojo{W11a}{Files}.
+\end{itemize}
+Tentýž program tak může doma fungovat a ve škole komolit češtinu. Kterou verzi Javy škola u zkoušky použije, dostupné zdroje neříkají. Proto kódování vždycky napiš.}
+
+\otazka{Jak se kódování zadává?}{
+Jako \pojem{druhý parametr při otevření}:
+\begin{itemize}
+  \item UTF-8: \kr{new FileReader(cesta, StandardCharsets.UTF_8)}
+  \item Windows-1250: \kr{new FileReader(cesta, Charset.forName("windows-1250"))}
+  \item Scanner: \kr{new Scanner(soubor, "UTF-8")}
+\end{itemize}
+U \kr{FileReader} a \kr{FileWriter} tenhle parametr existuje od Javy 11 \zdrojo{W11a}{FileReader}. Když ho překladač nezná, máš starší verzi. Místo \kr{FileReader} pak použij \kr{InputStreamReader} nad \kr{FileInputStream}, který kódování přijímal odjakživa. Název \kr{windows-1250} je v seznamu podporovaných kódování \zdrojo{W11d}{Basic Encoding Set}.}
+
+\otazka{Jak z podoby rozbitého textu poznáš, co se stalo?}{
+\begin{itemize}
+  \item \pojem{Dva divné znaky místo jednoho} (\kr{ĹľĂˇk}): soubor je v UTF-8, ale čte se jako Windows-1250. Oprav kódování při čtení.
+  \item \pojem{Otazník v kosočtverci místo písmene:} soubor je ve Windows-1250, ale čte se jako UTF-8.
+  \item \pojem{Obyčejný otazník ve výstupním souboru:} zapisovalo se kódování, které ten znak vůbec nemá.
+\end{itemize}
+Třída \kr{Files} je přísnější. Místo náhradního znaku vyhodí při čtení \kr{MalformedInputException}. Taková výjimka tedy skoro vždycky znamená špatné kódování, ne poškozený soubor \dopl.}
+
+\otazka{První číslo v souboru nejde převést, i když vypadá správně. Co v něm může být?}{
+Neviditelný znak \pojem{BOM}, značka na začátku souboru, kterou některé editory přidávají k UTF-8. Jsou to bajty EF BB BF. Java ho při čtení neodstraní, takže první řádek nezačíná číslicí a \kr{parseInt} skončí výjimkou. Ve výpisu není nic vidět a \kr{trim} nepomůže.
+
+Oprava: ulož soubor jako UTF-8 bez BOM. Druhá možnost je znak z prvního řádku odstranit příkazem \texttt{radek = radek.replace("\textbackslash uFEFF", "");} \dopl.}
+
+\otazka{Čím se liší konec řádku ve Windows a v Linuxu a vadí to?}{
+Windows používá dva znaky, \pojem{CR a LF} (\texttt{\textbackslash r\textbackslash n}), Linux jen LF (\texttt{\textbackslash n}). Metoda \kr{readLine} pozná oba druhy a do výsledku je nedává \zdrojo{W11a}{BufferedReader}, takže při čtení po řádcích to nevadí. Soubor se souřadnicemi z písemky má konce CR LF \zdrojo{P6}{pisemnka 1.pol}.
+
+Vadí to, když načteš celý text a dělíš ho sám podle \texttt{\textbackslash n}. Na konci každého řádku pak zůstane neviditelné \texttt{\textbackslash r} a \kr{parseInt} na něm spadne. Odstraní ho \kr{trim} \dopl.}

@@ -1,0 +1,57 @@
+% Banka otázek: nejkratší cesty
+\section{Nejkratší cesty}\label{sec:17-cesty}
+
+\otazka{Co přesně znamená nejkratší cesta?}{
+Záleží na grafu. V \pojem{neohodnoceném} je to cesta s nejmenším počtem hran, v \pojem{ohodnoceném} cesta s nejmenším součtem vah \zdroj{W17a}{143}.
+
+Vyjít může pokaždé jiná. V grafu z výkladu vede z A do G nejméně hran přes B a D (3 hrany, délka 25). Nejkratší délku 18 má cesta A, C, F, D, G, ta má ale 4 hrany. Vždycky si proto ujasni, co se má sčítat.}
+
+\otazka{Jak funguje Dijkstrův algoritmus?}{
+Postupně prohlašuje uzly za hotové, \pojem{vždy ten s nejmenší známou vzdáleností od startu} \zdroj{W1}{45}.
+\begin{enumerate}
+  \item Start má vzdálenost 0, ostatní nekonečno.
+  \item Vyber nehotový uzel s nejmenší vzdáleností a označ ho jako hotový.
+  \item U každého souseda zkus, jestli cesta přes tento uzel není kratší. Když ano, přepiš vzdálenost i předchůdce.
+  \item Opakuj, dokud nějaký dosažitelný uzel zbývá.
+\end{enumerate}
+Výsledkem jsou vzdálenosti ze startu do \pojem{všech} uzlů, ne jen do jednoho cíle. Kroku 3 se říká relaxace \zdroj{W17a}{150}.}
+
+\otazka{Čím se Dijkstrův algoritmus liší od BFS?}{
+Jen tím, \pojem{podle čeho vybírá další uzel}. BFS bere nejdřív objevený, Dijkstra nejbližší podle součtu vah. Místo fronty proto prochází pole vzdáleností, nebo má prioritní frontu.
+
+Druhý rozdíl: u BFS je první nalezená vzdálenost konečná. U Dijkstry se může ještě zlepšit, dokud uzel není hotový. Kdyby měly všechny hrany váhu 1, oba dají stejné vzdálenosti \dopl.}
+
+\otazka{Proč Dijkstra nefunguje se zápornými hranami?}{
+Protože předpokládá, že \pojem{další hrana cestu nikdy nezkrátí} \zdroj{W1}{45--46}. Uzel prohlásí za hotový a už se k němu nevrátí.
+
+Příklad: ze S vede hrana do A s váhou 2 a do B s váhou 3, z B do A s váhou \(-2\), z A do C s váhou 4. Dijkstra uzavře A se vzdáleností 2 a z něj spočítá C = 6. Teprve potom z B zjistí, že do A to jde za 1, takže C by mělo být 5. Do C už se to ale nedostane \dopl.
+
+Se zápornými hranami si poradí Bellmanův-Fordův algoritmus \zdroj{W17a}{152--153}.}
+
+\otazka{Může se vzdálenost uzlu během Dijkstrova algoritmu zhoršit?}{
+Ne, \pojem{jen se zlepšuje, nebo zůstává}. Přepíše se pouze tehdy, když je nová hodnota menší.
+
+Když ti v tabulce některý sloupec směrem dolů roste, zapsal jsi horší hodnotu bez porovnání. Stejná kontrola platí po řádcích: vzdálenosti uzlů v pořadí, jak se stávaly hotovými, nesmí klesat. V příkladu jsou 0, 9, 10, 12, 14, 15, 18 \dopl.}
+
+\otazka{Jak se v programu zapíše nekonečno?}{
+Velkou konstantou, kterou \pojem{žádná skutečná cesta nemůže dosáhnout}. Nabízí se \kr{Integer.MAX_VALUE}, ale pozor na přetečení: \kr{Integer.MAX_VALUE + 9} je v Javě \(-2147483640\). Záporné číslo pak vypadá jako výborná cesta.
+
+Řešení jsou dvě. Buď s uzlem v nekonečnu vůbec nepočítej, jako program v příkladu, který v takové chvíli skončí. Nebo použij menší konstantu, třeba milion, když víš, že cesty jsou kratší \dopl.}
+
+\otazka{Dá se výpočet zastavit, když mě zajímá jen jeden cíl?}{
+Ano, ve chvíli, kdy se cíl stane \pojem{hotovým}, tedy kdy ho algoritmus vybere jako nejbližší \zdroj{W17a}{156}. Jeho vzdálenost už se nezmění.
+
+Nestačí, že cíl dostal nějakou hodnotu. V příkladu má G už po zpracování F vzdálenost 20, a přitom správně je 18. BFS se smí zastavit hned při objevení cíle, tam je první hodnota konečná.}
+
+\otazka{Jak rychlý je Dijkstrův algoritmus?}{
+S polem vzdáleností \(O(n^2)\): pro každý z \textit{n} uzlů se hledá minimum mezi všemi \zdroj{W1}{45}. S prioritní frontou a seznamem sousedů \(O((n + m) \cdot \log n)\), což je pro velké grafy s málo hranami mnohem lepší.
+
+Na úlohu s deseti nebo sto uzly stačí \pojem{jednodušší verze s maticí}. O zápisu \textit{O} je téma 19.}
+
+\otazka{Dá se poznat, že cíl není dosažitelný?}{
+Ano, \pojem{jeho vzdálenost zůstane nekonečno}, u BFS \(-1\), a předchůdce chybí. Program to musí ošetřit dřív, než začne vypisovat cestu.
+\begin{itemize}
+  \item Výpis: \textit{cesta neexistuje}, ne číslo 2147483647.
+  \item Hlavní cyklus skončí ve chvíli, kdy je nejmenší nehotová vzdálenost nekonečno.
+\end{itemize}
+Na papíře nech v tabulce znak nekonečna a napiš, že uzel leží v jiné komponentě \dopl.}

@@ -1,0 +1,145 @@
+% Banka otázek: proměnné, typy, operátory
+\section{Proměnné, typy a operátory}\label{sec:06-promenne}
+
+\otazka{Jak se deklaruje proměnná a co se stane, když typ vynecháš?}{
+Příkazem \pojem{Dim}, jménem a typem: \kr{Dim a As Integer} \zdroj{P21}{15}. Bez typu je proměnná \pojem{Variant}, stejně jako když deklaraci vynecháš úplně \zdroj{P23}{1--2}.
+
+Variant přijme cokoli a typ mění podle toho, co do něj uložíš. Platíš za to větší pamětí a hlavně nejistotou: číslo přečtené z formuláře v něm zůstane textem a plus pak spojuje místo sčítání \dopl.}
+
+\otazka{K čemu je Option Explicit?}{
+Vynutí \pojem{deklaraci každé proměnné v modulu}. Neznámé jméno ohlásí editor jako chybu při překladu, ještě než se program spustí \zdroj{W06c}{}.
+
+Bez něj překlep založí novou prázdnou proměnnou. Napíšeš \kr{soucet = soucte + 1} a součet je pořád 1, protože \kr{soucte} je prázdné. Program přitom žádnou chybu nehlásí.
+
+Řádek musí být nahoře v modulu, před první procedurou. Do nových modulů se vkládá sám, když v editoru v nabídce \textit{Tools}, \textit{Options} zapneš \textit{Require Variable Declaration} \dopl.}
+
+\otazka{Které datové typy VBA potřebuješ a na co?}{
+\begin{center}\small
+\begin{tabular}{@{}llp{0.33\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{typ} & \textbf{bajtů} & \textbf{rozsah} & \textbf{použití} \\
+\midrule
+Byte & 1 & 0 až 255 & složka barvy \\
+Integer & 2 & −32\,768 až 32\,767 & malé čítače \\
+Long & 4 & asi ±2,1 miliardy & celá čísla obecně \\
+Single & 4 & desetinná, menší přesnost & \\
+Double & 8 & desetinná, větší přesnost & výpočty \\
+Currency & 8 & čtyři desetinná místa přesně & peníze \\
+Boolean & 2 & True, False & příznak \\
+Date & 8 & 1. 1. 100 až 31. 12. 9999 & datum i čas \\
+String & 10 + délka & až 2 miliardy znaků & text \\
+Variant & 16 a víc & cokoli & neznámý typ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hodnoty jsou z tabulky vyučujícího \zdroj{P23}{1}. K řešení úloh stačí \pojem{Long, Double, Currency, String, Boolean a Date}.}
+
+\otazka{Kdy Integer nestačí a co se stane?}{
+Když hodnota překročí \pojem{32\,767}. Program se zastaví s chybou 6, přetečení (Overflow) \zdroj{W06v}{}.
+
+Zrádné je, že přetéct může i mezivýsledek. Výraz \kr{2000 * 365} skončí chybou, i když ho ukládáš do Long, protože obě čísla jsou Integer a počítá se v jejich rozsahu. Pomůže \kr{CLng(2000) * 365} \zdroj{W06v}{}.
+
+Prakticky: pro celá čísla používej rovnou Long. Číslo řádku v Excelu se do Integer nemusí vejít, list jich má přes milion \dopl.}
+
+\otazka{Proč se na peníze používá Currency, a ne Double?}{
+Protože Currency drží \pojem{čtyři desetinná místa přesně}. Double ukládá čísla ve dvojkové soustavě a většinu desetinných zlomků jen přibližně. Haléřové rozdíly se pak sčítají a porovnání \kr{0.1 + 0.2 = 0.3} vyjde False \dopl.
+
+Rozsah má Currency přes 900 bilionů \zdroj{P23}{1}. Na měření a geometrii patří naopak Double.}
+
+\otazka{Jak se zapisuje konstanta a proč ji používat?}{
+Příkazem \pojem{Const}: \kr{Const PI = 3.14} je lokální, \kr{Public Const A = 5} globální \zdroj{P21}{13}. Hodnota se za běhu změnit nedá.
+
+Výhody jsou dvě: číslo má jméno, takže je jasné, co znamená, a mění se na jediném místě. V úloze s DPH napiš \kr{Const SAZBA = 21} a výpočet zůstane čitelný. Desetinná čárka se v kódu píše vždycky jako tečka.}
+
+\otazka{Jaký je rozdíl mezi lokální a globální proměnnou?}{
+V tom, \pojem{kdo ji vidí a jak dlouho žije}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.3\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{kde ji zavedeš} & \textbf{kdo ji vidí} & \textbf{kdy zanikne} \\
+\midrule
+\kr{Dim} v proceduře & jen tahle procedura & na konci procedury \\
+\kr{Dim} na začátku modulu & procedury v modulu & se zavřením formuláře nebo projektu \\
+\kr{Public} ve standardním modulu & všechny moduly & se zavřením projektu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Lokální proměnné uvádí prezentace s příkazem \kr{Dim}, globální s \kr{Public} \zdroj{P21}{15--16}, úroveň modulu doplňuje dokumentace \zdroj{W06j}{}. Používej co nejužší. Globální proměnnou může změnit kdokoli a chyba se pak těžko hledá.}
+
+\otazka{Jak udělat počítadlo klepnutí na tlačítko?}{
+Proměnnou, která přežije konec procedury. Slouží k tomu \pojem{Static}:
+\kod{06/PocitadloKlepnuti.bas}
+S obyčejným \kr{Dim} by proměnná začínala při každém klepnutí znovu od nuly a popisek by pořád ukazoval 1. Statická proměnná si hodnotu drží, dokud se formulář nezavře \zdroj{W06aj}{}. V prezentaci je \kr{Static} uvedené u celé procedury a znamená totéž pro všechny její proměnné \zdroj{P21}{35}.}
+
+\otazka{Jakého typu jsou proměnné po \texttt{Dim a, b, c As Integer}?}{
+Jen \pojem{c je Integer}, a i b jsou Variant. Typ se vztahuje pouze k proměnné, za kterou stojí. Dokumentace proto chce \kr{As} u každé zvlášť \zdroj{W06j}{}.
+
+Správně je \kr{Dim a As Integer, b As Integer, c As Integer}. V Javě by \kr{int a, b, c;} platilo pro všechny, a proto se to plete. Stejná záměna je i v řešení matic od absolventa školy \zdrojo{S25}{Matice}.}
+
+\otazka{Jaký je rozdíl mezi operátory /, \textbackslash{} a Mod?}{
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{operátor} & \textbf{co dělá} & \textbf{17 a 5} & \textbf{100 a 3} \\
+\midrule
+\kr{/} & podíl s desetinnou částí & 3,4 & 33,33\dots \\
+\texttt{\textbackslash} & celočíselné dělení & 3 & 33 \\
+\kr{Mod} & zbytek po dělení & 2 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Platí, že \pojem{číslo = podíl · dělitel + zbytek}, tedy 17 = 3 · 5 + 2. Tím si výsledek ověříš.
+
+\texttt{\textbackslash} i \kr{Mod} čísla nejdřív zaokrouhlí na celá. Proto \kr{12.6 Mod 5} dá 3, počítá se totiž 13 Mod 5 \zdroj{P25}{1}. Na desetinná čísla je nepoužívej.}
+
+\otazka{Čím se liší operátory \& a +?}{
+\kr{&} \pojem{vždycky spojuje texty}. \kr{+} se rozhoduje podle toho, co dostane \zdroj{P25}{2}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{hodnoty} & \textbf{s \texttt{+}} & \textbf{s \texttt{\&}} \\
+\midrule
+text \kr{"34"} a číslo 6 & 40 & \kr{346} \\
+text \kr{"34"} a text \kr{"6"} & \kr{346} & \kr{346} \\
+číslo 34 a číslo 6 & 40 & \kr{346} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidlo: na texty vždy \kr{&}, na čísla \kr{+} až po převodu funkcí \kr{CDbl} nebo \kr{CLng}. Kolem \kr{&} piš mezery, protože těsně za jménem proměnné má jiný význam: označuje typ Long \dopl.}
+
+\otazka{Co vypíše tenhle kód?}{
+\kod[firstline=2, lastline=7, gobble=4]{06/PlusAmpersand.bas}
+Postupně \pojem{123, 123 a 15}. V proměnných jsou texty, takže \kr{+} je spojí stejně jako \kr{&}. Teprve po převodu na čísla se sčítá. Odčítání a násobení by fungovalo i bez převodu, protože s textem nic jiného udělat nejde. O to snáz chybu u sčítání přehlédneš. Přesně to se děje s hodnotami ze dvou textových polí \zdroj{P25}{2}\dopl.}
+
+\otazka{V jakém pořadí se výraz vyhodnotí?}{
+Nejdřív \pojem{aritmetické} operátory, potom \pojem{spojování textu}, pak \pojem{porovnání} a nakonec \pojem{logické} operátory \zdroj{W06y}{}. Aritmetické mají pořadí \kr{^}, znaménko minus, \kr{*} a \kr{/}, \texttt{\textbackslash}, \kr{Mod}, \kr{+} a \kr{-}. Z logických jde první \kr{Not}, pak \kr{And} a \kr{Or} \zdroj{P25}{3}.
+
+Příklad: \kr{2 + 3 * 4 Mod 5} je \pojem{4}. Nejdřív 3 · 4 = 12, potom 12 Mod 5 = 2, nakonec 2 + 2.
+
+Proti Javě je tu rozdíl. \kr{10 Mod 4 * 2} je ve VBA 10 Mod 8, tedy 2, protože násobení má přednost před zbytkem. V Javě mají přednost stejnou a vyšly by 4. Závorky nic nestojí, radši je napiš.}
+
+\otazka{Jak fungují logické operátory And, Or, Not a Xor?}{
+Pro x = 10, y = 6, z = 8 \zdroj{P25}{2}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{výraz} & \textbf{výsledek} & \textbf{pravidlo} \\
+\midrule
+\kr{x > y And y > z} & False & musí platit obě \\
+\kr{x > y Or y > z} & True & stačí jedna \\
+\kr{Not x > y} & False & opak \\
+\kr{x > y Xor y < z} & False & platí právě jedna, tady platí obě \\
+\bottomrule
+\end{tabular}
+\end{center}
+V podmínce úlohy si vystačíš s prvními třemi.}
+
+\otazka{K čemu je operátor Like?}{
+Porovná text se \pojem{vzorem}. Hvězdička zastupuje libovolný počet znaků, otazník jeden znak, křížek jednu číslici, hranaté závorky výčet. \kr{"aBBa" Like "a*a"} je True, \kr{"F" Like "[!A-Z]"} je False, protože vykřičník znamená \textit{kromě} \zdroj{P25}{3}.
+
+Hodí se na kontrolu tvaru: \kr{txtPsc.Value Like "### ##"} ověří tvar PSČ jedinou podmínkou.}
+
+\otazka{Co znamená zápis \texttt{a = 2 = 3}?}{
+Do a se uloží \pojem{False}. První rovnítko je přiřazení, druhé porovnání \zdroj{P25}{3}.
+
+VBA má na obojí stejný znak, na rozdíl od Javy, kde je porovnání \kr{==}. Rozhoduje místo: na začátku příkazu je to přiřazení, uvnitř výrazu nebo podmínky porovnání. Nerovná se píše \kr{<>}.}

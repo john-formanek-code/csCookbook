@@ -1,0 +1,31 @@
+Jméno;Příjmení;Oddělení;Rok narození;Vzdělání;Funkce;Plat;Počet dětí;Délka praxe
+os01;os01;stavební;1957;VŠ;vedoucí oddělení;21000;0;35
+os02;os02;strojní;1968;SŠ;referent;18000;2;25
+os03;os03;elektro;1656;SŠ;referent;18500;1;36
+os04;os04;stavební;1978;ZŠ;dělník;12000;2;14
+os05;os05;elektro;1985;SŠ;dělník;12700;0;5
+os06;os06;požární;1984;SŠ;dělník;12100;0;5
+os07;os07;elektro;1967;SŠ;dělník;13000;0;26
+os08;os08;strojní;1968;SŠ;dělník;12800;1;25
+os09;os09;elektro;1978;VŠ;vedoucí oddělení;20500;2;10
+os10;os10;požární;1985;VŠ;vedoucí oddělení;22000;2;2
+os11;os11;sanita;1968;SŠ;vedoucí oddělení;21500;0;25
+os12;os12;sanita;1969;ZŠ;dělník;14500;3;26
+os13;os13;požární;1970;SŠ;dělník;13500;0;20
+os14;os14;elektro;1982;SŠ;dělník;14000;1;8
+os15;os15;strojní;1983;SŠ;dělník;13800;0;11
+os16;os16;stavební;1952;SŠ;mistr;19500;0;38
+os17;os17;elektro;1984;SŠ;dělník;13200;0;5
+os18;os18;stavební;1986;VŠ;referent;18200;1;1
+os19;os19;ředitelství;1955;VŠ;ředitel;35000;2;36
+os20;os20;sanita;1990;ZŠ;dělník;14200;0;3
+os21;os21;požární;1987;SŠ;mistr;19200;0;4
+os22;os22;strojní;1985;SŠ;mistr;19700;1;5
+os23;os23;elektro;1965;SŠ;mistr;19500;1;27
+os24;os24;ředitelství;1978;SŠ;sekretářka;15000;2;12
+os25;os25;elektro;1982;ZŠ;dělník;12500;0;10
+os26;os26;stavební;1980;SŠ;referent;17600;0;8
+os27;os27;strojní;1967;VŠ;vedoucí oddělení;20200;2;20
+os28;os28;elektro;1975;SŠ;dělník;13500;3;17
+os29;os29;elektro;1972;SŠ;dělník;13200;1;20
+os30;os30;požární;1980;SŠ;referent;18500;0;10

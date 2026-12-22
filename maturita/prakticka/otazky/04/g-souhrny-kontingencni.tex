@@ -1,0 +1,92 @@
+% Banka otázek: souhrny, databázové funkce, kontingenční tabulky
+\section{Souhrny, databázové funkce a kontingenční tabulky}\label{sec:04-souhrny}
+
+\otazka{Co dělá příkaz Souhrn a proč musí být data seřazená?}{
+Vloží pod každou skupinu řádek s \pojem{mezisoučtem} a na konec celkový součet. Skupinu přitom pozná jen podle toho, že se \pojem{změnila hodnota ve sloupci}. Nehledá stejné hodnoty po celé tabulce.
+
+V neseřazeném rozvozu zboží se střídají Matičky, Šroubky, Podložky a Ložiska, takže by vzniklo skoro tolik mezisoučtů, kolik je řádků. Po seřazení jsou čtyři: Ložiska 355, Matičky 200, Podložky 95 a Šroubky 105, dohromady 755 \zdrojo{P50}{list Příklad}.
+
+Do řádku mezisoučtu vloží funkci \pojem{SUBTOTAL}, třeba \kr{=SUBTOTAL(9;C22:C25)}. Ta ve své oblasti \pojem{přeskočí jiné SUBTOTAL}, takže se v celkovém součtu nic nezapočítá dvakrát \zdroj{W04l}{}. Se SUMA by vyšel dvojnásobek.}
+
+\otazka{Jaká funkce a jaký sloupec patří do souhrnu, když máš zjistit počet lidí v oddělení?}{
+U každé změny ve sloupci \textit{Oddělení} použít funkci \pojem{Počet} a přidat ji do sloupce, který je u každého vyplněný, například \textit{Příjmení} \zdroj{P49}{1}. Vyjde elektro 10, požární 5, ředitelství 2, sanita 3, stavební 5, strojní 5, celkem 30.
+
+Nesplést se \pojem{součtem} sloupce Počet dětí. Ten odpovídá na jiný úkol téhož zadání a dá 9, 2, 4, 3, 3, 6, celkem 27.}
+
+\otazka{Kdy použít souhrn a kdy kontingenční tabulku?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+ & \textbf{Souhrn} & \textbf{Kontingenční tabulka} \\
+\midrule
+kde vznikne & přímo mezi daty & zvlášť, zdroj zůstane beze změny \\
+řazení předem & nutné & není potřeba \\
+rozměr & jen pod sebou & řádky i sloupce \\
+změna pohledu & zrušit a udělat znovu & přetáhnout pole \\
+změna dat & vzorec se přepočítá sám & nutná aktualizace \\
+hodí se & tisk seznamu s mezisoučty & rozbor podle dvou a víc hledisek \\
+\bottomrule
+\end{tabular}
+\end{center}
+I poznámky absolventa uvádějí kontingenční tabulku jako náhradu souhrnu \zdroj{SA08}{1}. Rozhoduje znění zadání: když chce souhrn, udělej souhrn.}
+
+\otazka{Co jsou databázové funkce a jak se zadávají?}{
+Funkce, které spočítají výsledek jen z řádků vyhovujících \pojem{kritériím zapsaným na listu}. Mají vždy tři argumenty: \kr{DSUMA(databáze;pole;kritéria)}. Databáze je tabulka i se záhlavím, pole je název sloupce v uvozovkách a kritéria oblast se záhlavím a podmínkami.
+
+Kritéria se píšou stejně jako u rozšířeného filtru, vedle sebe A, pod sebou NEBO. Školní sešit používá DMAX, DMIN, DPRŮMĚR, DSUMA, DPOČET, DPOČET2, DSOUČIN a DZÍSKAT \zdrojo{P56}{databázové funkce, list zdroj}.
+
+Proti SUMIFS mají výhodu, když je mezi podmínkami \pojem{NEBO} nebo když se podmínky často mění. DZÍSKAT vrátí jednu konkrétní hodnotu. Když vyhoví víc záznamů, skončí \texttt{\#ČÍSLO!}, když žádný, \texttt{\#HODNOTA!} \zdroj{W04n}{}.}
+
+\otazka{Co je kontingenční tabulka?}{
+„Kontingenční tabulka je výkonný nástroj pro výpočet, sumarizaci a analýzu dat, který umožňuje zobrazit porovnání, vzorky a trendy v datech“ \zdroj{P48}{1}. Prakticky: z dlouhého seznamu udělá \pojem{malou tabulku, kde každá buňka shrnuje jednu kombinaci} hodnot.
+
+Skládá se ze čtyř oblastí:
+\begin{itemize}
+  \item \pojem{Řádky} a \pojem{Sloupce}: podle čeho se skupí,
+  \item \pojem{Hodnoty}: co se počítá a jakou funkcí,
+  \item \pojem{Filtry}: omezení celé tabulky.
+\end{itemize}}
+
+\otazka{Kam který údaj zařadíš, když máš zjistit počet lidí s daným vzděláním v jednotlivých odděleních?}{
+Oddělení do \pojem{Řádků}, Vzdělání do \pojem{Sloupců} a Vzdělání ještě jednou do \pojem{Hodnot} s funkcí Počet \zdroj{P47}{2}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{oddělení} & \textbf{SŠ} & \textbf{VŠ} & \textbf{ZŠ} & \textbf{celkem} \\
+\midrule
+elektro & 8 & 1 & 1 & 10 \\
+požární & 4 & 1 & & 5 \\
+ředitelství & 1 & 1 & & 2 \\
+sanita & 1 & & 2 & 3 \\
+stavební & 2 & 2 & 1 & 5 \\
+strojní & 4 & 1 & & 5 \\
+\midrule
+\textbf{celkem} & 20 & 6 & 4 & 30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prázdná buňka znamená, že taková kombinace v datech není. Do Sloupců dávej pole s málo hodnotami, jinak bude tabulka moc široká.}
+
+\otazka{Jak v jedné kontingenční tabulce ukážeš součet i průměr platů?}{
+Pole Plat přetáhneš do Hodnot \pojem{dvakrát} a u druhého změníš v Nastavení polí hodnot funkci na Průměr \zdroj{P47}{2}. Pro celé oddělení elektro vyjde součet 150\,600 a průměr 15\,060, pro strojní 84\,500 a 16\,900.
+
+Číselné pole se ve výchozím stavu sčítá, textové počítá. Když se u platu objeví Počet místo Součtu, je ve sloupci text nebo prázdná buňka \dopl.
+
+\pojem{Podíly} nastavíš tamtéž na kartě Zobrazit hodnoty jako, volba \% z celkového součtu. Oddělení elektro pak má 29,59~\% všech platů, protože 150\,600 / 508\,900 = 0,2959 \dopl.}
+
+\otazka{Co všechno se musí stát, aby se do kontingenční tabulky dostala nová data?}{
+\begin{enumerate}
+  \item \pojem{Aktualizovat} pravým tlačítkem nebo Alt+F5. Tabulka si drží vlastní kopii dat, a dokud ji neobnovíš, ukazuje starý stav \zdroj{W04o}{}.
+  \item Když přibyly \pojem{řádky pod původní oblastí}, změnit zdroj dat na kartě analýzy. Jinak o nich tabulka neví.
+\end{enumerate}
+Druhému kroku se vyhneš, když ze zdroje předem uděláš excelovou tabulku (Ctrl+T). Ta se zvětší sama \dopl.}
+
+\otazka{Co je seskupování v kontingenční tabulce a jak nahradí skupiny praxe?}{
+Pravým tlačítkem na číselné nebo datumové hodnotě v Řádcích zvolíš \pojem{Seskupit} a zadáš začátek, konec a krok. Věk nebo praxe se rozdělí po deseti, datum po měsících, čtvrtletích či letech.
+
+Na skupiny z úlohy to ale nestačí, protože nemají stejnou šířku: 0--1, 2--4, 5--9 a pak po deseti \zdroj{P47}{3}. Tam pomůže jen vlastní sloupec s vnořeným KDYŽ nebo se SVYHLEDAT \dopl.}
+
+\otazka{Čím se kontingenční graf liší od obyčejného?}{
+Je \pojem{svázaný s kontingenční tabulkou}. Když v tabulce přesuneš pole nebo nastavíš filtr, změní se i graf, a naopak. Zobrazuje vždy všechno, co je v tabulce, takže z něj nejde vynechat jen jednu řadu bez zásahu do tabulky.
+
+Vložíš ho z karty analýzy kontingenční tabulky. Některé typy, třeba bodový, pro něj dostupné nejsou. V tom případě zkopíruj výsledky jako hodnoty vedle a udělej obyčejný graf \dopl.}

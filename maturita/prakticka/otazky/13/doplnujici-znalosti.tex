@@ -1,0 +1,65 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak kolekce fungují uvnitř}\label{sec:13-dopl-uvnitr}
+
+\otazka{Proč se pole v seznamu zvětšuje násobkem, a ne vždy o jedno místo?}{
+Protože jinak by se při \pojem{každém} přidání kopírovalo všechno. Spočítej 1000 přidání do prázdného seznamu:
+\begin{itemize}
+  \item zvětšování o jedno místo: zkopíruje se 1 + 2 + … + 999 = 499\,500 prvků,
+  \item zdvojnásobování od délky 4: zkopíruje se 4 + 8 + … + 512 = 1020 prvků.
+\end{itemize}
+Drahé kopírování je tak vzácné, že na jedno přidání vychází v průměru asi jeden zkopírovaný prvek. Říká se tomu \pojem{amortizovaná složitost}. Stejná úvaha platí i pro zvětšování hešovací tabulky \zdroj{W1}{91}.}
+
+\otazka{Co je prioritní fronta?}{
+Fronta, ze které neodchází první příchozí, ale \pojem{prvek s nejvyšší prioritou}. V Javě je to \kr{PriorityQueue} a na čele má nejmenší prvek \zdrojo{W13a}{PriorityQueue}.
+\kod[firstline=5, lastline=7, gobble=8]{13/PrioritniFronta.java}
+Vypíše 10 20 30 40. Uvnitř je \pojem{halda}: binární strom uložený v poli, kde rodič nikdy není větší než potomci. Seřazená celá není, zaručené je jen čelo. Přidání i odebrání proto stojí jen \(O(\log n)\). Uplatní se u Dijkstrova algoritmu (viz téma 17).}
+
+\otazka{Proč TreeMap nikdy nezdegeneruje na dlouhou větev?}{
+Po každém vložení a smazání zkontroluje tvar a případně \pojem{pootočí uzly}, aby žádná větev nebyla o moc delší než ostatní. Dělá to podle pravidel červeno-černého stromu a zaručuje tím \(O(\log n)\) i pro seřazený vstup \zdrojo{W13a}{TreeMap}.
+
+Pootočení je jen přepojení několika odkazů a pořadí hodnot nezmění. Vlastní jednoduchý strom z řešených příkladů to neumí, proto je na seřazených datech pomalý \dopl.}
+
+\section{Méně nápadné vlastnosti}\label{sec:13-dopl-vlastnosti}
+
+\otazka{Zkopíruje clone() i dvourozměrné pole?}{
+Jen \pojem{vnější}. Vznikne nové pole odkazů, ale řádky zůstanou společné. Mluví se o mělké kopii.
+\kod[firstline=3, lastline=10, gobble=8]{13/KopieMatice.java}
+Vypíše 99 1: mělká kopie změnu vidí, hluboká ne. Hlubokou kopii uděláš cyklem, který kopíruje každý řádek zvlášť. Stejně mělký je i \kr{new ArrayList<>(seznam)}, objekty uvnitř jsou společné \dopl.}
+
+\otazka{Může mazání ve for-each projít bez výjimky?}{
+Ano, a je to horší než výjimka. Stačí smazat \pojem{předposlední prvek}:
+\kod[firstline=7, lastline=12, gobble=8]{13/TichaChyba.java}
+Vypíše \texttt{1 2 3 -> [1, 2, 4]}. Čtyřka se nikdy nezpracovala. Po smazání má seznam tři prvky a cyklus jich právě tři přečetl, takže usoudí, že je hotovo, a změnu nezkontroluje. Test s jinými daty by přitom spadl. Proto dokumentace varuje, že se na výjimku nedá spoléhat \zdrojo{W13a}{ArrayList}.}
+
+\otazka{Proč TreeSet řadí Čáslav až za Zlín?}{
+Texty se porovnávají podle \pojem{číselných kódů znaků} a Č má vyšší kód než Z. Pro správné české řazení předej třídě porovnávací pravidlo \kr{Collator}:
+\kod[firstline=9, lastline=14, gobble=8]{13/CeskeRazeni.java}
+Vypíše:
+\kod{13/CeskeRazeni.out}
+Stejný objekt přijme i \kr{seznam.sort(…)}. V úloze s městy nebo příjmeními je tohle rozdíl, kterého si zkoušející všimne \dopl.}
+
+\otazka{Proč Stack a ArrayDeque vypisují stejný zásobník opačně?}{
+Obsah mají stejný, liší se jen \pojem{pořadí průchodu}.
+\kod[firstline=7, lastline=14, gobble=8]{13/StackADeque.java}
+Vypíše:
+\kod{13/StackADeque.out}
+Metoda \kr{pop} vrátí v obou případech trojku. \kr{Stack} se vypisuje ode dna, protože je to rozšířený seznam, \kr{ArrayDeque} od vrcholu. Pamatuj na to, když obsah vypisuješ kvůli ladění \dopl.}
+
+\otazka{Čím se liší List.of, Arrays.asList a new ArrayList?}{
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{vytvoření} & \textbf{add, remove} & \textbf{set} & \textbf{kdy} \\
+\midrule
+\kr{List.of(1, 2)} & výjimka & výjimka & neměnné konstanty \\
+\kr{Arrays.asList(1, 2)} & výjimka & ano & krátká data do testu \\
+\kr{new ArrayList<>(…)} & ano & ano & běžná práce \\
+\bottomrule
+\end{tabular}
+\end{center}
+První dvě vyhodí \kr{UnsupportedOperationException} \zdrojo{W13a}{List, Arrays}. \kr{List.of} je v Javě od verze 9. Neměnný seznam se hodí tam, kde chceš zaručit, že ti ho nikdo cestou nepřepíše.}
+
+\otazka{Co znamená zápis seznam.stream().filter(…)?}{
+\pojem{Stream} je řada kroků, kterou prvky kolekce projdou jeden po druhém. Popisuješ, co chceš, místo toho, jak cyklus běží.
+\kod[firstline=6, lastline=11, gobble=8]{13/Streamy.java}
+Vypíše \textit{45 z 5 hodnot}. Původní seznam se nezmění \zdrojo{W13c}{The Collection Interface}. V příkladech na internetu na streamy narazíš často, proto je dobré je umět přečíst. Všechno, co ve zkoušce potřebuješ, ale zvládne i obyčejný cyklus, ve kterém se chyba hledá snáz.}

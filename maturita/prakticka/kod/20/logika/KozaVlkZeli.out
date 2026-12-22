@@ -1,0 +1,8 @@
+koza: koza P, vlk L, zelí L, převozník P -> hraje se
+nic: koza P, vlk L, zelí L, převozník L -> hraje se
+vlk: koza P, vlk P, zelí L, převozník P -> hraje se
+koza: koza L, vlk P, zelí L, převozník L -> hraje se
+zelí: koza L, vlk P, zelí P, převozník P -> hraje se
+nic: koza L, vlk P, zelí P, převozník L -> hraje se
+koza: koza P, vlk P, zelí P, převozník P -> Výhra
+první vlk -> Koza sežrala zelí

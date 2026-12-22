@@ -1,0 +1,82 @@
+% Banka otázek: procedury, funkce, chyby, ladění
+\section{Procedury, funkce a chyby}\label{sec:06-podprogramy}
+
+\otazka{Jaký je rozdíl mezi Sub a Function?}{
+Procedura \kr{Sub} \pojem{něco provede}, funkce \kr{Function} \pojem{provede a vrátí hodnotu}. V prezentaci: funkce „je podprogram, který provádí akci a vrací hodnotu“ \zdroj{P21}{35}.
+
+Podle toho se i používají. Procedura stojí jako samostatný příkaz, funkce uvnitř výrazu: \kr{MsgBox VynasobDvema(cislo)}. Událostní procedury jsou vždycky \kr{Sub}, protože není komu hodnotu vrátit.}
+
+\otazka{Jak funkce vrátí hodnotu?}{
+Výsledek se \pojem{přiřadí jménu funkce}: \kr{VynasobDvema = 2 * i} \zdroj{P21}{36}. Přiřazení funkci neukončí. Když chceš odejít hned, následuje \kr{Exit Function}.
+
+Pokud se do jména nic nepřiřadí, vrátí funkce výchozí hodnotu svého typu, tedy 0, prázdný text nebo False. Program přitom neohlásí nic \dopl.}
+
+\otazka{Jak se procedura nebo funkce volá?}{
+\begin{itemize}
+  \item \kr{SeradPole cisla}: příkaz bez závorek,
+  \item \kr{Call SeradPole(cisla)}: se slovem \kr{Call} jsou závorky povinné,
+  \item \kr{x = CifernySoucet(n)}: výsledek funkce se používá, závorky jsou povinné \zdroj{P21}{36}\zdroj{W06ag}{}.
+\end{itemize}
+V těle jedné procedury nesmí být zapsaná jiná, ale volat ji můžeš, i sebe samu \zdroj{P21}{35}. Tomu se říká rekurze, viz téma 15.}
+
+\otazka{Jaký je rozdíl mezi ByVal a ByRef?}{
+\pojem{ByRef} předá odkaz na proměnnou volajícího, změna uvnitř se projeví i venku. \pojem{ByVal} předá kopii \zdroj{P21}{36}. Když nic nenapíšeš, platí \kr{ByRef} \zdroj{W06l}{}.
+\kod{06/Predani.bas}
+Vypíše \pojem{5 a 10}. Proměnná x zůstala, protože se zdvojnásobila jen kopie.
+
+\kr{ByRef} se hodí, když má podprogram předat víc výsledků nebo naplnit pole. Jinak piš \kr{ByVal}. Java předává vždycky hodnotou, proto na to při přechodu pozor.}
+
+\otazka{Proč výpočet oddělit od událostní procedury do funkce?}{
+\begin{itemize}
+  \item \pojem{Vyzkoušíš ji samostatně} v okně Immediate, bez klepání na formulář.
+  \item \pojem{Použiješ ji víckrát}: z dalšího tlačítka, z cyklu nebo z buňky v Excelu.
+  \item \pojem{Přeneseš ji} beze změny mezi Accessem a Excelem, protože nezná jména prvků.
+  \item Kód je čitelný: událostní procedura jen čte, volá a vypisuje.
+\end{itemize}
+Z pětice úloh pro jedno číslo tak vznikne pět krátkých funkcí a pět krátkých tlačítek místo pěti dlouhých procedur \zdroj{P26}{1}.}
+
+\otazka{Co znamená Public a Private u procedury?}{
+\kr{Public} zpřístupní proceduru \pojem{všem modulům}, \kr{Private} jen \pojem{modulu, ve kterém je} \zdroj{P21}{35}.
+
+Událostní procedury jsou \kr{Private}, protože je volá jen jejich formulář. Funkci, kterou má použít víc formulářů nebo buňka v Excelu, nech bez \kr{Private} a dej ji do standardního modulu. Bez uvedení je procedura veřejná \dopl.}
+
+\otazka{Jaké jsou tři druhy chyb a kdy se projeví?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.29\textwidth}p{0.43\textwidth}@{}}
+\toprule
+\textbf{druh} & \textbf{kdy se ukáže} & \textbf{příklad a jak ji najít} \\
+\midrule
+syntaktická & při psaní nebo překladu & chybí \kr{End If}; označí ji editor \\
+běhová & při spuštění & dělení nulou; program se zastaví na vadném řádku \\
+logická & podle výsledku & \kr{>} místo \kr{>=}; zkušební vstup a krokování \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nabídka \textit{Debug}, \textit{Compile} zkontroluje celý projekt najednou. Najde i chyby v procedurách, na které jsi ještě neklepl \dopl.}
+
+\otazka{Jaké podoby má On Error?}{
+\begin{itemize}
+  \item \pojem{On Error GoTo návěští:} při chybě skočí na označené místo, kde ji ošetříš.
+  \item \pojem{On Error Resume Next:} chybu přeskočí a pokračuje dalším příkazem.
+  \item \pojem{On Error GoTo 0:} zachytávání v proceduře vypne \zdroj{P21}{33}.
+\end{itemize}
+Před návěštím musí být \pojem{Exit Sub}. Návěští je jen značka místa, takže by program do obsluhy spadl i bez chyby a po každém úspěšném výpočtu ohlásil chybu 0 \zdroj{W06g}{}.
+
+Bez \kr{On Error} běhová chyba program zastaví a uživatel uvidí technické hlášení \zdroj{W06g}{}.
+
+\kr{Resume Next} používej jen na jediný příkaz, u kterého chybu čekáš. Zapnuté pro celou proceduru schová i chyby, o kterých bys vědět měl, a ta pak tiše vrátí nesmysl.}
+
+\otazka{Co najdeš v objektu Err a co dělá Resume?}{
+\kr{Err.Number} je \pojem{číslo chyby}, \kr{Err.Description} její popis \zdroj{W06g}{}. Podle čísla rozlišíš, co říct uživateli. Nejčastější čísla vysvětluje tabulka hlášení \viz{sec:06-chyby}.
+
+\kr{Resume} z obsluhy vrátí program na vadný příkaz, aby se zopakoval, \kr{Resume Next} za něj \zdroj{W06g}{}. První má smysl, jen když jsi příčinu mezitím odstranil, jinak vznikne nekonečná smyčka.}
+
+\otazka{Kdy chybám předcházet podmínkou a kdy je zachytávat?}{
+Co \pojem{umíš předvídat, otestuj}: prázdné pole, text místo čísla, nulového dělitele. Uživatel dostane konkrétní radu a kurzor se vrátí do správného pole.
+
+\kr{On Error} nech na to, \pojem{co předem nezjistíš}: chybějící soubor, zamknutou tabulku, list, který někdo přejmenoval. Slouží jako pojistka pod kontrolami, ne místo nich \dopl.}
+
+\otazka{Jak použiješ vlastní funkci ve vzorci v Excelu?}{
+Napíšeš ji do buňky jako kteroukoli jinou: \kr{=CifernySoucet(A2)}. Funkce ale musí být \pojem{ve standardním modulu} stejného sešitu. Ve vzorci se argumenty oddělují středníkem, v kódu čárkou \zdroj{W06t}{}.
+
+Taková funkce smí jen vrátit hodnotu. Kdyby se pokusila změnit jinou buňku nebo barvu písma, vrátí chybu \zdroj{W06t}{}. Když je v buňce \kr{#NÁZEV?}, funkce je v modulu listu nebo formuláře, nebo máš překlep \dopl.}

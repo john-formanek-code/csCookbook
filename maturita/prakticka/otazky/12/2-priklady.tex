@@ -1,0 +1,204 @@
+% Řešené příklady k tématu 12
+\section{Řešené příklady}\label{sec:12-priklady}
+
+\priklad{od textu zadání ke třídě}{Písemka z Javy: „vstupní textový soubor obsahuje na každém řádku souřadnice bodů v rovině“, program má spočítat vzdálenost od počátku a najít nejvzdálenější bod \zdrojo{P6}{pisemnka 1.pol}. Navrhni třídu a ukaž, jak se nejvzdálenější bod najde. Čtení souboru řeší téma 11.}{
+\begin{enumerate}
+  \item \pojem{Podstatná jména:} bod má víc údajů, bude to třída \kr{Bod}. Souřadnice jsou jeho atributy \kr{x} a \kr{y}.
+  \item \pojem{Typ:} v přiloženém souboru jsou čísla celá, zadání to ale neslibuje, proto \kr{double}.
+  \item \pojem{Slovesa:} spočítat vzdálenost. Potřebuje jen \kr{x} a \kr{y}, patří tedy do třídy \kr{Bod}. Neukládá se, dopočítá se.
+  \item \pojem{Pravidla pro hodnoty:} žádná, souřadnice smí být i záporné.
+  \item \pojem{Výstup:} bod se bude vypisovat, takže přibude \kr{toString}.
+\end{enumerate}
+\kod[firstline=1, lastline=21]{12/bod/Bod.java}
+Při hledání maxima si pak \pojem{pamatuješ celý objekt}, ne jen číslo. Na konci víš, který bod to byl, a nemusíš si zvlášť hlídat index:
+\kod[firstline=5, lastline=12, gobble=8]{12/bod/TestBod.java}
+Výstup pro body (3; 4), (-6; 8) a (1; 1):
+\kod{12/bod/TestBod.out}
+Kontrola prvního řádku: \(\sqrt{3^2 + 4^2} = \sqrt{25} = 5\).}
+
+\priklad{třída přesně podle zadání}{Školní úkol: třída \kr{NasobnyRetezec} s proměnnými \kr{int kolik} a \kr{String s}, konstruktor, metoda \kr{toString}, která vrátí třeba 3xAhoj, a metoda \kr{vytiskni}, která text vypíše tolikrát, kolik je v proměnné \zdrojo{VP1}{Úkol 1.docx}.}{
+Zadání rozlišuje dvě slova a na nich to stojí. Metoda \kr{toString} má řetězec \pojem{vrátit}, metoda \kr{vytiskni} ho má \pojem{vypsat}. První tedy končí příkazem \kr{return} a nic netiskne, druhá je \kr{void}.
+\kod[firstline=1, lastline=25]{12/retezec/NasobnyRetezec.java}
+Zkouška v \kr{main}. Objekt stačí předat příkazu \kr{println}, ten si \kr{toString} zavolá sám:
+\kod[firstline=28, lastline=36, gobble=8]{12/retezec/NasobnyRetezec.java}
+\kod{12/retezec/NasobnyRetezec.out}
+Třetí řádek je prázdný, protože pro \kr{kolik = 0} cyklus neproběhne ani jednou. Kontrolu záporného počtu zadání nežádá, je přidaná \dopl.}
+
+\priklad{manažer jako potomek zaměstnance}{Školní úkol: třída \kr{Zamestnanec} s atributy jméno, věk a plat a metodou \kr{vypisInfo()}. Od ní dědí \kr{Manazer}, který má navíc oddělení a přepisuje \kr{vypisInfo()} tak, aby vypsala i oddělení \zdrojo{VP1}{Úkol 1.docx}.}{
+Věta \textit{manažer je zaměstnanec} dává smysl, dědičnost je tedy v pořádku. V diagramu míří prázdná šipka od potomka k předkovi:
+
+\begin{schema}{Diagram tříd: plus znamená public, minus private}{\zdrojo{VP1}{Úkol 1.docx}, značky \zdrojo{W12e}{Inheritance, Visibility}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=58mm] (z) {\textbf{Zamestnanec}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of z] (za) {\texttt{- jmeno: String}\\\texttt{- vek: int}\\\texttt{- plat: double}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of za] (zm) {\texttt{+ getJmeno(): String}\\\texttt{+ vypisInfo(): void}};
+  \node[proces, minimum width=58mm, right=22mm of z] (m) {\textbf{Manazer}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of m] (ma) {\texttt{- oddeleni: String}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of ma] (mm) {\texttt{+ vypisInfo(): void}};
+  \draw[-{Triangle[open, length=3.2mm, width=3.2mm]}] (ma.west) -- (ma.west -| za.east);
+\end{tikzpicture}
+\end{schema}
+
+Konstruktory nejsou v diagramu nakreslené. Předek:
+\kod[firstline=1, lastline=19]{12/firma/Zamestnanec.java}
+Potomek píše jen rozdíl. Soukromé atributy předka nevidí, proto je nechá vyplnit jeho konstruktor a vypsat jeho metodu:
+\kod[firstline=1, lastline=14]{12/firma/Manazer.java}
+\kod[firstline=17, lastline=21, gobble=8]{12/firma/Manazer.java}
+\kod{12/firma/Manazer.out}
+Metoda \kr{getJmeno} ve třídě \kr{Manazer} napsaná není, a přesto funguje, protože ji zdědil. Plat se vypíše s desetinnou tečkou a nulou, protože je typu \kr{double}. Hezčí tvar řeší \kr{printf} (viz téma 11).}
+
+\priklad{krokuj reference}{Co vypíše program? Třída \kr{Ucet} má soukromý atribut \kr{zustatek}, konstruktor ho nastaví, \kr{vloz} k němu přičte částku.}{
+\kod[firstline=3, lastline=13, gobble=8]{12/ucet/Reference.java}
+Příkaz \kr{new} se provede dvakrát, objekty jsou tedy jen dva: O1 a O2.
+\begin{center}\small
+\begin{tabular}{@{}llllrrl@{}}
+\toprule
+\textbf{po příkazu} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{O1} & \textbf{O2} & \textbf{výpis} \\
+\midrule
+\kr{a = new Ucet(100)} & O1 & & & 100 & & \\
+\kr{b = a} & O1 & O1 & & 100 & & \\
+\kr{c = new Ucet(100)} & O1 & O1 & O2 & 100 & 100 & \\
+\kr{b.vloz(50)} & O1 & O1 & O2 & \pojem{150} & 100 & \\
+první \kr{println} & O1 & O1 & O2 & 150 & 100 & \kr{150 100} \\
+druhý \kr{println} & O1 & O1 & O2 & 150 & 100 & \kr{true false} \\
+\kr{a = c} & \pojem{O2} & O1 & O2 & 150 & 100 & \\
+\kr{a.vloz(1)} & O2 & O1 & O2 & 150 & \pojem{101} & \\
+třetí \kr{println} & O2 & O1 & O2 & 150 & 101 & \kr{150 101} \\
+\kr{b = null} & O2 & null & O2 & 150 & 101 & \\
+čtvrtý \kr{println} & O2 & null & O2 & 150 & 101 & \kr{null} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Stav po příkazu \kr{b.vloz(50)}:
+
+\begin{schema}{Tři proměnné, dva objekty}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=12mm] (a) {a};
+  \node[proces, minimum width=12mm, below=3mm of a] (b) {b};
+  \node[proces, minimum width=12mm, below=3mm of b] (c) {c};
+  \node[proces, minimum width=40mm, right=30mm of $(a)!0.5!(b)$] (o1) {O1: zustatek = 150};
+  \node[proces, minimum width=40mm, right=30mm of c.center] (o2) {O2: zustatek = 100};
+  \draw[tok] (a.east) -- (o1.west);
+  \draw[tok] (b.east) -- (o1.west);
+  \draw[tok] (c.east) -- (o2.west);
+\end{tikzpicture}
+\end{schema}
+
+Druhý řádek výpisu je poučný. Účty \kr{a} a \kr{c} mají v tu chvíli jiný zůstatek. I se stejným by ale porovnání \kr{a == c} dalo \kr{false}, protože jde o dva objekty. Po posledním příkazu už na O1 nikdo neukazuje a garbage collector ho může uklidit \dopl.}
+
+\priklad{krokuj předávání parametrů}{Co vypíše program a proč?}{
+\kod[firstline=2, lastline=16, gobble=4]{12/ucet/Predavani.java}
+\kod[firstline=19, lastline=30, gobble=8]{12/ucet/Predavani.java}
+Každá metoda dostane \pojem{kopii} toho, co je v proměnné. U čísla je to číslo, u objektu a pole označení O1 a P1.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.21\textwidth}p{0.26\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{volání} & \textbf{parametr dostane} & \textbf{co metoda udělá} & \textbf{co zůstane po návratu} \\
+\midrule
+\kr{zvys(cislo)} & 5 & přepíše svoji kopii na 15 & \kr{cislo} je dál \pojem{5} \\
+\kr{pripis(ucet)} & O1 & změní atribut O1 ze 100 na 110 & O1 má \pojem{110} \\
+\kr{vymen(ucet)} & O1 & vytvoří O2 a uloží ho do svého parametru & \kr{ucet} ukazuje dál na O1, tedy \pojem{110} \\
+\kr{nuluj(pole)} & P1 & přepíše první prvek P1 & pole je \pojem{0, 8} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod{12/ucet/Predavani.out}
+Pravidlo na zapamatování: metoda může změnit \pojem{obsah objektu}, ke kterému dostala cestu, ale \pojem{ne proměnnou}, ze které tu cestu dostala. Totéž předvádí i dokumentace Javy na metodě \kr{moveCircle} \zdrojo{W12a}{Passing Information}.}
+
+\priklad{krokuj souboj dvou vojáků}{V hodině vznikla třída \kr{Soldier} s metodou \kr{fight}, která dostane nepřítele jako parametr \zdrojo{P5}{dedicnost/Soldier.java}. Tady je zkrácená. Voják A má sílu 25, zbroj 10 a 30 životů, voják B sílu 15, zbroj 5 a 40 životů. Co se stane po třech voláních \kr{a.bojuj(b)}?}{
+\kod[firstline=14, lastline=27, gobble=4]{12/vojak/Vojak.java}
+Metodu volá A, takže \kr{sila}, \kr{zbroj} a \kr{zivoty} bez tečky patří jemu. Parametr \kr{nepritel} ukazuje na B.
+\begin{center}\small
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+\textbf{kolo} & \textbf{podmínka} & \textbf{zásah A} & \textbf{životy B} & \textbf{zásah B} & \textbf{životy A} \\
+\midrule
+1 & oba žijí & 25 - 5 = 20 & 40 - 20 = 20 & 15 - 10 = 5 & 30 - 5 = 25 \\
+2 & oba žijí & 20 & 20 - 20 = \pojem{0} & 5 & 25 - 5 = \pojem{20} \\
+3 & B nežije & \multicolumn{4}{l}{vypíše \textit{Nelze bojovat}, nic se nezmění} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod{12/vojak/Vojak.out}
+Pozor na druhé kolo. B padl, a přesto ránu vrátil. Životy se totiž kontrolují \pojem{jen na začátku} metody, stejně jako ve třídě z hodiny. Jestli má mrtvý ještě vrátit ránu, musí říct zadání. Když nemá, patří před druhý výpočet další podmínka \dopl.
+
+Všimni si i zápisu \kr{nepritel.zivoty}. Atribut je soukromý, ale metoda je ve stejné třídě, takže na něj smí i u cizího objektu.}
+
+\priklad{abstraktní třída a rozhraní}{Program má sečíst obsahy různých tvarů a potom tvary i naměřené teploty zapsat jako řádky oddělené středníkem. Navrhni třídy tak, aby další tvar šel přidat beze změny ostatního kódu.}{
+\begin{enumerate}
+  \item Obdélník a trojúhelník \textit{jsou} tvary. Obecný tvar obsah spočítat neumí, proto \pojem{abstraktní třída} \kr{Tvar} s abstraktní metodou \kr{obsah()}.
+  \item Zapsat na řádek se má tvar i měření. Ta spolu nesouvisejí, proto \pojem{rozhraní} \kr{Zapisovatelny}.
+\end{enumerate}
+
+\begin{schema}{Plná čára s prázdnou šipkou je dědičnost, čárkovaná splnění rozhraní}{\dopl, značky \zdrojo{W12e}{Inheritance, Interfaces}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=44mm] (r) {«interface»\\\textbf{Zapisovatelny}\\\texttt{naRadek(): String}};
+  \node[proces, minimum width=44mm, below left=11mm and -6mm of r] (t) {\textbf{\textit{Tvar}}\\\texttt{\textit{obsah(): double}}\\\texttt{naRadek(): String}};
+  \node[proces, minimum width=40mm, below right=11mm and -6mm of r] (m) {\textbf{Mereni}\\\texttt{naRadek(): String}};
+  \node[proces, minimum width=38mm, below left=11mm and -16mm of t] (o) {\textbf{Obdelnik}\\\texttt{obsah(): double}};
+  \node[proces, minimum width=38mm, below right=11mm and -16mm of t] (j) {\textbf{Trojuhelnik}\\\texttt{obsah(): double}};
+  \begin{scope}[every path/.style={-{Triangle[open, length=3.2mm, width=3.2mm]}}]
+    \draw[dashed] (t.north) -- ++(0,4mm) -| ($(r.south)+(-8mm,0)$);
+    \draw[dashed] (m.north) -- ++(0,4mm) -| ($(r.south)+(8mm,0)$);
+    \draw (o.north) -- ++(0,4mm) -| ($(t.south)+(-6mm,0)$);
+    \draw (j.north) -- ++(0,4mm) -| ($(t.south)+(6mm,0)$);
+  \end{scope}
+\end{tikzpicture}
+\end{schema}
+
+\kod{12/tvary/Zapisovatelny.java}
+\kod{12/tvary/Tvar.java}
+Obdélník doplní jen to, co mu chybí. Trojúhelník vypadá stejně, liší se vzorcem:
+\kod{12/tvary/Obdelnik.java}
+Obě použití pracují s obecným typem a o konkrétních třídách nevědí:
+\kod[firstline=2, lastline=14, gobble=4]{12/tvary/TestTvaru.java}
+Pro obdélník 3 × 4, trojúhelník se stranou 6 a výškou 5 a jedno měření vyjde součet 12 + 15 = \pojem{27} a výpis:
+\kod[firstline=2]{12/tvary/TestTvaru.out}
+Metoda \kr{naRadek} je napsaná ve třídě \kr{Tvar}, a přesto v ní volání \kr{obsah()} doběhne do správného potomka. Když přibude kruh, vznikne jedna nová třída a žádný z cyklů se nezmění \dopl.}
+
+\priklad{výčet šachových figurek}{Úloha se šachovnicí čte řádky ve tvaru \kr{Figura:pole} a má ověřit, že figurka existuje \zdrojo{H7}{Chess}. V jednom z dochovaných řešení neznámá figurka ošetřená není. Napiš převod textu na výčet, který řádek s neznámou figurkou jen ohlásí.}{
+Figurek je pevný seznam, takže výčet. Každá si nese znak, kterým se vykreslí:
+\kod[firstline=1, lastline=23]{12/vycet/Figurka.java}
+Použití při čtení řádků:
+\kod[firstline=3, lastline=12, gobble=8]{12/vycet/TestFigurka.java}
+\kod{12/vycet/TestFigurka.out}
+Krok po kroku pro druhý řádek: rozdělením vznikne \kr{pesec} a \kr{b7}. Cyklus porovná \kr{pesec} postupně s KRAL, DAMA, VEZ, STRELEC, JEZDEC a PESEC. Velikost písmen nevadí, poslední se shoduje a metoda vrátí \kr{Figurka.PESEC}. U textu \kr{Zirafa} se neshoduje nic a vrátí se \kr{null}.
+
+Hotová metoda \kr{Figurka.valueOf(text)} by u \kr{pesec} i u \kr{Zirafa} skončila výjimkou, protože chce přesnou shodu včetně velikosti písmen \zdrojo{W12c}{Enum}.}
+
+\priklad{poznej dvě figurky na stejném poli}{Dochované řešení šachovnice duplicitní pole bez upozornění přepíše \zdrojo{H7}{Chess}. Uprav třídu \kr{Pozice} (řádek a sloupec) tak, aby šlo obsazené pole poznat.}{
+\pojem{Kdy jsou dvě pozice stejné?} Když mají stejný řádek i sloupec. Java to sama neví, zděděný \kr{equals} porovnává jen reference. Je potřeba ho přepsat a s ním i \kr{hashCode}:
+\kod[firstline=12, lastline=23, gobble=4]{12/rovnost/Pozice.java}
+Množina \kr{HashSet} pak vrátí z metody \kr{add} hodnotu \kr{false}, když tam stejný prvek už je. Třída \kr{PoziceBez} je stejná, jen bez obou metod:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{dva objekty se stejnými hodnotami} & \textbf{Pozice} & \textbf{PoziceBez} \\
+\midrule
+\kr{p == q} & false & false \\
+\kr{p.equals(q)} & \pojem{true} & false \\
+\kr{mnozina.add(p)}, potom \kr{mnozina.add(q)} & true, \pojem{false} & true, true \\
+\bottomrule
+\end{tabular}
+\end{center}
+S pravým sloupcem by program dvě figurky na stejném poli nepoznal. V úloze stačí zavolat \kr{obsazene.add(pozice)}, a když vrátí \kr{false}, ohlásit chybu. Výsledky ověřil program \dopl. Množiny vysvětluje téma 13.}
+
+\priklad{která metoda se zavolá}{Konstruktory tříd \kr{Zvire} a \kr{Pes} vypíšou \textit{vzniká zvíře} a \textit{vzniká pes}. Metoda \kr{ozviSe} vypíše u zvířete tři tečky, u psa je přepsaná a vypíše \textit{haf}. Metodu \kr{aportuj} má jen pes. Co vypíše program?}{
+\kod[firstline=2, lastline=10, gobble=4]{12/volani/Krokovani.java}
+\kod[firstline=13, lastline=27, gobble=8]{12/volani/Krokovani.java}
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.24\textwidth}p{0.44\textwidth}@{}}
+\toprule
+\textbf{příkaz} & \textbf{výpis} & \textbf{proč} \\
+\midrule
+\kr{a = new Pes()} & vzniká zvíře, vzniká pes & konstruktor potomka nejdřív spustí konstruktor předka \\
+\kr{a.ozviSe()} & haf & proměnná je \kr{Zvire}, ale objekt je pes \\
+\kr{popis(a)} & popis zvířete: haf & \pojem{přetížení} se vybralo podle typu proměnné, \pojem{přepsání} podle objektu \\
+\kr{popis(new Pes())} & vzniká zvíře, vzniká pes, popis psa: haf & výraz má typ \kr{Pes}, sedí přesnější verze \\
+\kr{p.aportuj()} & nesu klacek & bez přetypování by se řádek nepřeložil \\
+\kr{b instanceof Pes} & vzniká zvíře, false & objekt vznikl jako \kr{Zvire} \\
+\kr{(Pes) b} & zvíře není pes & přetypování objekt nezmění, a tak vznikne \kr{ClassCastException} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejzrádnější je třetí řádek. V jednom příkazu se sejde rozhodnutí překladače i rozhodnutí za běhu \dopl.}

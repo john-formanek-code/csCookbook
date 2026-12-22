@@ -1,0 +1,28 @@
+ciferny soucet 5273:
+  pruchod 1: cislice 3, soucet 3, n 527
+  pruchod 2: cislice 7, soucet 10, n 52
+  pruchod 3: cislice 2, soucet 12, n 5
+  pruchod 4: cislice 5, soucet 17, n 0
+  = 17
+prvocisla do 3000 souhlasi: true
+zbytky 91: 2->1 3->1 4->3 5->1 6->1 7->0
+zbytky 97: 2->1 3->1 4->1 5->2 6->1 7->6 8->1 9->7
+DPH 3 x 249.90, 21 %: 907.1370
+kvadraticka 1 -5 6: D=1.0 x1=3.0 x2=2.0
+kvadraticka 1 2 5: D=-16, 1 -4 4: D=0
+Integer: 200^2-4*1*(-3)=40012 > 32767
+1000 dni: 2 r 38 t 4 d, zbytek 270
+7384 s: 2 h 3 min 4 s
+bubble po pruchodu: [2, 5, 1, 4, 8]
+bubble po pruchodu: [2, 1, 4, 5, 8]
+bubble po pruchodu: [1, 2, 4, 5, 8]
+bubble po pruchodu: [1, 2, 4, 5, 8]
+soucin matic: [[2, 11], [10, -10]]
+znak a: 3 z 13
+Case Is > (8 And 8 < 11) = Is > 8: false
+Case Is > (8 And 9 < 11) = Is > 8: true
+Case Is > (8 And 11 < 11) = Is > 0: true
+Case Is > (8 And 20 < 11) = Is > 0: true
+komplexni (2+3i)^2 = -5 + 12i
+RGB(255, 128, 0) = 33023
+while <= 40 skonci na 41

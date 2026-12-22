@@ -1,0 +1,105 @@
+% Banka otázek: separace kořene a půlení intervalu
+\section{Separace kořene a půlení intervalu}\label{sec:18-puleni}
+
+\otazka{Co je kořen rovnice a co kořen funkce?}{
+Totéž z dvou stran. \pojem{Kořen rovnice} je číslo, které po dosazení rovnici splní. \pojem{Kořen funkce} je bod, kde \(f(x) = 0\), tedy kde graf protne osu \textit{x} \zdroj{W3}{3}.
+
+Každou rovnici převedeš na druhý případ tak, že vše přesuneš na jednu stranu. Z \(2^x = -4x + 3\) se stane \(2^x + 4x - 3 = 0\). Metody pak stačí napsat jednou, pro libovolnou funkci.}
+
+\otazka{Co je separace kořenů a proč se dělá?}{
+Je to \pojem{nalezení intervalů, z nichž každý obsahuje právě jeden kořen} \zdroj{W3}{4}. Bez ní nevíš, kolik kořenů vůbec je, a metodě nemáš co zadat na vstup.
+
+Dělá se graficky, tabulkou hodnot, nebo z povahy úlohy. Vychází-li třeba délka stolu, záporný kořen tě nezajímá. V programu je nejjednodušší tabulka: cyklus prochází body a hlásí, kde se změnilo znaménko.}
+
+\otazka{Proč opačná znaménka na krajích znamenají, že uvnitř je kořen?}{
+Protože \pojem{spojitá} funkce nemůže přejít ze záporných hodnot do kladných, aniž by prošla nulou \zdroj{W3}{4}. Graf je jedna nepřerušená čára, a když je na jednom kraji pod osou a na druhém nad ní, musí ji protnout.
+
+V programu se to pozná součinem: \(f(a) \cdot f(b) < 0\). Záporný součin mají jen čísla s opačným znaménkem.}
+
+\otazka{Co se stane, když funkce spojitá není?}{
+Půlení \pojem{najde kořen, který neexistuje}. Funkce \(1/x\) je v bodě −1 záporná a v bodě 1 kladná, ale nulu nemá nikde, v bodě 0 má díru.
+
+Program přesto poctivě půlí a ohlásí číslo blízké nule. Prozradí to kontrola: po dosazení nevyjde číslo blízké nule, ale obrovské \dopl.}
+
+\otazka{Na krajích je stejné znaménko. Znamená to, že tam kořen není?}{
+\pojem{Neznamená.} Říká to jen, že metodu nejde použít.
+\begin{itemize}
+  \item Uvnitř může být \pojem{sudý počet kořenů}. Polynom \(x^3 - 4x + 1\) má v bodech 0 a 2 hodnotu 1, a přesto mezi nimi leží dva kořeny.
+  \item Graf se může osy \pojem{jen dotknout}. To je dvojnásobný kořen, například \((x - 1)^2\). Znaménko se u něj nezmění nikde, takže ho tabulka neodhalí \zdroj{W18a}{22}.
+\end{itemize}
+Pomůže jemnější krok tabulky nebo graf.}
+
+\otazka{Vysvětli princip půlení intervalu.}{
+Interval s opačnými znaménky na krajích \pojem{rozdělíš v polovině a necháš tu část, ve které se znaménko mění}. Opakuješ, dokud není interval dost krátký \zdroj{SR24}{2}.
+
+Kořen je pořád uvnitř, protože podmínka opačných znamének platí po každém kroku. Interval se přitom zkracuje na polovinu, takže je kořen sevřený čím dál těsněji. Říká se tomu také \pojem{bisekce}.
+\begin{schema}{Dva průchody: pokaždé zůstane polovina se změnou znaménka}{\dopl}
+\begin{tikzpicture}[zaklad, x=32mm, y=9mm]
+  \draw[->] (0.6,0) -- (3.4,0) node[right]{x};
+  \draw[line width=1pt] plot[domain=0.75:3.2, samples=50] (\x, {1.9*sqrt(\x-0.4)-1.9});
+  \draw[dashed] (1,-0.43) -- (1,0); \node[above] at (1,0) {a};
+  \node[below] at (1,-0.5) {−};
+  \draw[dashed] (3,1.16) -- (3,0) node[below]{b};
+  \node[above] at (3,1.2) {+};
+  \draw[vybrany] (2,0) -- (2,0.5); \node[below, text=akcent] at (2,0) {1. střed};
+  \node[above] at (2,0.52) {+};
+  \draw[vybrany] (1.5,0) -- (1.5,0.1); \node[below, text=akcent] at (1.5,0) {2. střed};
+  \node[above] at (1.5,0.14) {+};
+  \draw[|<->|] (1,-1.15) -- node[below]{zbylo po 1. průchodu} (2,-1.15);
+  \draw[|<->|] (1,-1.95) -- node[below]{po 2.} (1.5,-1.95);
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Jak program pozná, kterou polovinu nechat?}{
+Podle znaménka součinu \(f(a) \cdot f(s)\), kde \textit{s} je střed.
+\begin{itemize}
+  \item \pojem{Záporný:} znaménko se mění vlevo, kořen je mezi \textit{a} a \textit{s}. Posune se pravý kraj, \kr{b = s}.
+  \item \pojem{Kladný:} vlevo se nic nemění, kořen je vpravo. Posune se levý kraj, \kr{a = s}.
+  \item \pojem{Nula:} trefil ses přesně, \textit{s} je kořen.
+\end{itemize}
+V kódu stačí podmínka \kr{f(a) * f(s) <= 0}. Při nule se kořen stane pravým krajem a další půlení k němu interval přitáhne. Samostatná větev s okamžitým koncem je jen zrychlení \dopl.}
+
+\otazka{Kolik průchodů půlení potřebuje?}{
+Nejmenší \textit{n}, pro které platí \pojem{\((b - a) : 2^n \le \varepsilon\)}, tedy \(\log_2\) z podílu délky a přesnosti, zaokrouhlený nahoru. Pro interval délky 1:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+přesnost & 0,1 & 0,01 & 0,001 & 0,0001 & 0,000001 \\
+\midrule
+průchodů & 4 & 7 & 10 & 14 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Každá další desetinná číslice stojí \(\log_2 10 \doteq 3{,}3\) průchodu. Důležité je, že počet \pojem{nezávisí na funkci}, jen na délce intervalu a přesnosti \dopl.}
+
+\otazka{Interval má délku 4 a přesnost je 0,001. Kolikrát se bude půlit?}{
+\pojem{Dvanáctkrát.} Podíl je \(4 : 0{,}001 = 4000\). Mocniny dvou: \(2^{11} = 2048\) nestačí, \(2^{12} = 4096\) už ano.
+
+V Javě: \kr{(int) Math.ceil(Math.log(4 / 0.001) / Math.log(2))}. Dělení dvou logaritmů převádí na základ 2, protože metoda pro dvojkový logaritmus v \kr{Math} není \dopl.}
+
+\otazka{Jak velká je chyba, když jako výsledek vezmeš střed?}{
+\pojem{Nejvýš polovina délky posledního intervalu,} protože kořen je někde uvnitř a od středu nemůže být dál než ke kraji \zdroj{W18a}{23}.
+
+Některé zdroje proto zastavují už při \((b - a) : 2 \le \varepsilon\), což ušetří jeden průchod. U intervalu délky 1 a přesnosti 0,0001 je to 13 místo 14. Obojí je správně, jen musíš vědět, kterou podmínku máš, když tě někdo požádá o počet průchodů.}
+
+\otazka{Jaké má půlení výhody a nevýhody?}{
+\begin{itemize}
+  \item \pojem{Výhody:} při splněných podmínkách vždycky dojde k výsledku \zdroj{W3}{6}. Počet průchodů znáš předem, chyba je zaručená a nepotřebuješ derivaci.
+  \item \pojem{Nevýhody:} je pomalé. Musíš předem najít interval se změnou znaménka a kořen, kde se graf osy jen dotkne, nenajdeš.
+\end{itemize}
+Pomalost ale na dnešním počítači znamená desítky průchodů, takže u jedné rovnice vůbec nevadí \dopl.}
+
+\otazka{Čím se půlení podobá binárnímu vyhledávání?}{
+Je to \pojem{stejný nápad}: podívej se doprostřed a polovinu zahoď. Vyučující binárnímu vyhledávání v seřazeném poli dokonce říká bisekce \zdrojo{P7}{zadani.txt}.
+
+Rozdíl je v tom, co se půlí a kdy se končí. V poli jsou prvky a cyklus skončí, když dojdou. Na číselné ose jsou desetinná čísla, prostředek jde najít vždycky, a proto musíš konec určit sám pomocí epsilon. Seřazenému poli tu odpovídá podmínka opačných znamének \dopl.}
+
+\otazka{V intervalu jsou tři kořeny. Co půlení najde?}{
+\pojem{Jeden z nich, a předem nevíš který} \zdroj{W3}{8}. Znaménka na krajích jsou opačná, takže metoda poběží normálně, jen o ostatních kořenech nic neřekne.
+
+Polynom \(x^3 - 4x + 1\) má na intervalu od −3 do 3 tři kořeny. Chceš-li všechny, nejdřív je separuj a metodu spusť na každém malém intervalu zvlášť.}
+
+\otazka{Proč se u půlení zastavuje podle délky intervalu, a ne podle \(|f(s)|\)?}{
+Protože \pojem{délka intervalu přímo omezuje chybu v \textit{x}}, kdežto malá hodnota funkce může znamenat jen to, že je graf plochý.
+
+Je tu i praktický důvod. Interval se zkracuje pravidelně, zatímco hodnota ve středu může mezi průchody klidně vzrůst. V řešeném příkladu je desátý střed horší než devátý \viz{sec:18-priklady} \dopl.}

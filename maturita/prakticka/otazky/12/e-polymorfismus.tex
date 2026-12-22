@@ -1,0 +1,87 @@
+% Banka otázek: polymorfismus, přetypování, abstraktní třída, rozhraní
+\section{Polymorfismus, abstraktní třída a rozhraní}\label{sec:12-polymorfismus}
+
+\otazka{Co je polymorfismus?}{
+\pojem{Stejné volání udělá u různých objektů různou věc.} V poznámkách absolventa: „Tam, kde se očekává rodič, lze použít potomka“ \zdroj{SR09}{2}. Každý potomek přitom může mít metodu se stejnou hlavičkou a jiným tělem.
+
+Česky mnohotvárnost. Příkaz \kr{t.obsah()} je v programu jednou, a přitom spočítá obdélník i trojúhelník podle toho, co je zrovna v proměnné \kr{t}.}
+
+\otazka{Podle čeho Java pozná, kterou verzi metody má zavolat?}{
+Podle \pojem{skutečného objektu}, ne podle typu proměnné. Rozhoduje se až za běhu, protože dřív se neví, co v proměnné bude \zdrojo{W12b}{Polymorphism}.
+
+Typ proměnné má jinou úlohu. Podle něj překladač kontroluje, \pojem{jestli tam taková metoda vůbec je}. Vybírání za běhu se říká pozdní (dynamická) vazba, vybírání při překladu časná (statická) \zdroj{L6}{1}. Časně se vybírá mezi přetíženými metodami a u metod statických.}
+
+\otazka{Co přesně ušetříš, když místo podmínek použiješ polymorfismus?}{
+Bez něj by v každém výpočtu bylo \textit{když je to obdélník, počítej takhle, když trojúhelník, jinak}. S každým novým tvarem bys musel \pojem{najít a upravit všechna taková místa}, a na jedno bys zapomněl.
+
+S polymorfismem je výpočet uvnitř tvaru. Nový tvar znamená novou třídu a stávající kód se nemění. Ve cvičení na FizzBuzz stačí přidat do pole další zvuk a cyklus zůstane stejný \zdrojo{VP1}{FizzBuzzMain.java}.}
+
+\otazka{Které metody jde zavolat přes proměnnou typu předek?}{
+Jen ty, které zná \pojem{předek}. U \kr{Zvire a = new Pes();} projde \kr{a.ozviSe()}, ale \kr{a.aportuj()} se nepřeloží s hláškou \textit{cannot find symbol}. Překladač vidí zvíře a neví, že je v ní pes.
+
+Když je metoda společná všem potomkům, patří do předka, třeba jako abstraktní. Když ji má jen jeden, je potřeba přetypovat \dopl.}
+
+\otazka{Jaký je rozdíl mezi přetypováním nahoru a dolů?}{
+\begin{itemize}
+  \item \pojem{Nahoru} (potomek na předka) proběhne samo a je vždy bezpečné: \kr{Zvire a = new Pes();}
+  \item \pojem{Dolů} (předek na potomka) musíš napsat: \kr{Pes p = (Pes) a;} Je to slib, že v proměnné opravdu pes je. Když není, program skončí výjimkou \kr{ClassCastException}.
+\end{itemize}
+Objekt se přitom \pojem{nijak nemění}. Mění se jen to, jako co se na něj díváš \zdrojo{W12b}{Inheritance}. U čísel je to jinak: \kr{(int) 2.9} opravdu vyrobí novou hodnotu 2.}
+
+\otazka{K čemu je \kr{instanceof}?}{
+Zjistí, jestli je objekt \pojem{dané třídy nebo jejího potomka}. Používá se jako pojistka před přetypováním dolů \zdrojo{W12b}{Inheritance}:
+\kod[firstline=17, lastline=20, gobble=8]{12/volani/Krokovani.java}
+Pro \kr{null} vrátí \kr{false}. Když ale píšeš řadu podmínek s \kr{instanceof}, abys rozhodl, co se má udělat, zvaž místo nich přepsanou metodu \dopl.}
+
+\otazka{Co je abstraktní třída?}{
+Třída označená \kr{abstract}, ze které \pojem{nejde vytvořit objekt} \zdroj{SR10}{2}. Nebyl by celý, obvykle mu chybí tělo některé metody. Slouží jako společný základ potomků.
+
+Jinak umí všechno co obyčejná: má atributy, konstruktor, hotové metody. Navíc smí obsahovat \pojem{abstraktní metody} bez těla. Konstruktor se v ní nepíše zbytečně, zavolá si ho potomek přes \kr{super}.
+
+Proměnnou takového typu mít můžeš a používá se to pořád: \kr{Tvar t = new Obdelnik(3, 4);} Podobně u rozhraní \kr{List<String> s = new ArrayList<>();} \zdrojo{W12b}{Abstract Methods and Classes}.}
+
+\otazka{Co je abstraktní metoda a co způsobí?}{
+Metoda, která má \pojem{jen hlavičku a středník}: \kr{public abstract double obsah();}. Předek jí říká, že každý potomek ji mít musí, ale obsah neurčuje.
+
+Důsledky jsou dva. Třída s takovou metodou musí být celá \kr{abstract}. A potomek ji musí doplnit, nebo být také abstraktní \zdrojo{W12b}{Abstract Methods and Classes}. Když zapomeneš, přijde hláška \textit{is not abstract and does not override abstract method}.}
+
+\otazka{Co je rozhraní?}{
+\pojem{Seznam metod, které třída slíbí umět.} Zapisuje se \kr{interface}, třída se k němu přihlásí slovem \kr{implements} a metody doplní \zdroj{SR10}{1}.
+
+Je to vlastně smlouva. Kdo má v ruce \kr{Zapisovatelny}, ví, že může zavolat \kr{naRadek()}, a nic dalšího ho nezajímá. Metody rozhraní jsou veřejné i bez napsaného \kr{public}. Ve třídě ho ale napsat musíš, jinak by byla viditelnost užší a program se nepřeloží \dopl.}
+
+\otazka{Čím se liší abstraktní třída a rozhraní?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+& \textbf{abstraktní třída} & \textbf{rozhraní} \\
+\midrule
+zapisuje se & \kr{extends} & \kr{implements} \\
+kolik jich třída může mít & \pojem{jednu} & \pojem{libovolně mnoho} \\
+atributy & jakékoli & jen konstanty (\kr{public static final}) \\
+konstruktor & má & nemá \\
+hotové metody & ano & jen označené \kr{default}, \kr{static} nebo \kr{private} \\
+vyjadřuje & čím objekt je & co objekt umí \\
+objekt přes \kr{new} & nejde & nejde \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vlastnosti \zdrojo{W12b}{Abstract Methods and Classes}\zdroj{SR10}{1--2}. Nejdůležitější rozdíl: \pojem{předek jeden, rozhraní víc}.}
+
+\otazka{Kdy použiješ abstraktní třídu a kdy rozhraní?}{
+\pojem{Abstraktní třídu}, když jsou potomci blízcí příbuzní a mají společné atributy nebo kód. \kr{Tvar} si pamatuje název za všechny.
+
+\pojem{Rozhraní}, když mají totéž umět třídy, které spolu nesouvisejí, nebo když už třída jiného předka má \zdrojo{W12b}{Abstract Methods and Classes}. Obojí jde spojit: \kr{Tvar} je abstraktní třída a zároveň plní rozhraní \kr{Zapisovatelny}.}
+
+\otazka{Může být v rozhraní i hotový kód nebo proměnná?}{
+\pojem{Hotový kód ano}, od Javy 8 v metodě označené \kr{default}. Třída ji dostane hotovou a může ji přepsat. Vzniklo to proto, aby šlo do rozhraní přidat metodu a nerozbily se všechny třídy, které ho už plní \zdrojo{W12b}{Default Methods}.
+
+\pojem{Proměnná ne.} Co vypadá jako atribut, je automaticky konstanta a její změna se nepřeloží \zdrojo{W12b}{Abstract Methods and Classes}. Starší poznámky absolventa ještě tvrdí, že kód v rozhraní být nesmí \zdroj{SR10}{1}.}
+
+\otazka{Kde rozhraní a abstraktní třídy v úlohách potkáš, i když si vlastní nenapíšeš?}{
+\begin{itemize}
+  \item \pojem{Kolekce:} \kr{List} a \kr{Map} jsou rozhraní, \kr{ArrayList} a \kr{HashMap} jejich třídy (viz téma 13).
+  \item \pojem{Řazení objektů:} \kr{Comparable} s metodou \kr{compareTo} (viz téma 14).
+  \item \pojem{JavaFX:} \kr{Main} dědí od abstraktní třídy \kr{Application} a doplňuje \kr{start}. Controller může plnit rozhraní \kr{Initializable} s metodou \kr{initialize} \zdrojo{P20}{03\_ColorMixer}. Okna řeší téma 20.
+\end{itemize}
+Princip je pokaždé stejný: někdo cizí ví jen o rozhraní a \pojem{zavolá metodu, kterou jsi napsal ty} \dopl.}

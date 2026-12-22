@@ -1,0 +1,38 @@
+% Téma 01: Vývojové diagramy
+\chapter{Vývojové diagramy}\label{ot:01}
+% spojovník je v češtině aktivní znak a rozbil by čáry |- ve schématech uvnitř \priklad a \otazka;
+% zpátky ho zapíná konec souboru 01/doplnujici-znalosti.tex
+\shorthandoff{-}
+
+% šestiúhelník, kterým vyučující ohraničují cyklus s pevným počtem opakování
+\tikzset{cyklus/.style={draw, chamfered rectangle, chamfered rectangle xsep=2cm, minimum width=30mm, minimum height=7mm,
+  inner xsep=1pt, inner ysep=3pt, align=center},
+  vetev/.style={font=\small\bfseries, inner xsep=4pt, inner ysep=2pt},
+  radky/.style={inner ysep=5pt}}
+
+\rozsah{„Vývojové diagramy“ \zdroj{Z1}{1--4}. Víc zadání neříká.}
+  {15 b (APV) ve variantách 1, 2, 38, 39 a 40, 10 b (APV) ve variantách 24, 25, 28 a 29 \zdroj{Z1}{1--4}.}
+  {Společné téma. Stejná komponenta za 10 b je i v zadání zaměření EPO \zdroj{Z3}{1}.}
+  {22 Algoritmus, Přístupy k vývoji SW, Testování \zdroj{Z2}{3}. Diagramy vyhledávání a řazení se hodí i k okruhům 9 a 10.}
+
+\input{otazky/01/0-vyklad}
+
+\bigskip
+\cast{Postupy a řešené příklady}{Postup si projdi jednou s příkladem. Potom příklad zakryj, diagram nakresli na papír sám a teprve pak porovnej.}
+\input{otazky/01/1-postupy}
+\input{otazky/01/2-priklady}
+
+\bigskip
+\cast{Otázky a odpovědi}{Zakryj odpověď, odpověz nahlas a teprve pak ji zkontroluj.\par
+Původ poznáš podle zdroje: P = materiály vyučujících, H = dřívější úlohy k praktické maturitě, S = poznámky absolventů školy, L = jiné školy, W = internet, dopl.\ = vysvětlení navíc.}
+\input{otazky/01/a-znacky}
+\input{otazky/01/b-konstrukce}
+\input{otazky/01/c-promenne-a-pole}
+\input{otazky/01/d-krokovani}
+\input{otazky/01/e-algoritmus-a-kod}
+\input{otazky/01/8-typicka-zadani}
+\input{otazky/01/9-chyby}
+\input{otazky/01/9-rozpory}
+
+\doplnujici
+\input{otazky/01/doplnujici-znalosti}

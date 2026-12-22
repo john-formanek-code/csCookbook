@@ -1,0 +1,120 @@
+% Banka otázek: vstup, výstup, převody, řetězce, datum
+\section{Vstup, výstup, převody a text}\label{sec:06-vstup}
+
+\otazka{Jaké argumenty má MsgBox a jak zjistíš, na co uživatel klepl?}{
+Tři důležité: \pojem{text zprávy}, \pojem{tlačítka s ikonou} a \pojem{titulek okna} \zdroj{P24}{1}. Povinný je jen text.
+
+\kr{MsgBox "Nelze dělit nulou", vbExclamation, "Chyba"} \zdrojo{P57}{Klasifikace.xlsm}
+
+Druhý argument se skládá sčítáním, z každé skupiny nejvýš jedna konstanta: tlačítka (\kr{vbOKOnly}, \kr{vbYesNo}, \kr{vbYesNoCancel}), ikona (\kr{vbCritical}, \kr{vbQuestion}, \kr{vbExclamation}, \kr{vbInformation}) a výchozí tlačítko (\kr{vbDefaultButton2}). Například \kr{vbYesNo + vbQuestion} \zdroj{P24}{1--2}.
+
+Na které tlačítko uživatel klepl, řekne \pojem{návratová hodnota}. Porovnej ji s konstantou \kr{vbOK}, \kr{vbCancel}, \kr{vbYes} nebo \kr{vbNo} \zdroj{P24}{2}:
+
+\kr{If MsgBox("Opravdu smazat?", vbYesNo + vbQuestion) = vbNo Then Exit Sub}}
+
+\otazka{Kdy se u MsgBox píšou závorky a kdy ne?}{
+Závorky patří tam, kde \pojem{používáš výsledek}: \kr{odpoved = MsgBox("Pokračovat?", vbYesNo)}. Když výsledek nepotřebuješ, piš argumenty bez závorek: \kr{MsgBox "Hotovo", vbInformation} \zdroj{W06ag}{}.
+
+Zápis \kr{MsgBox ("Hotovo", vbInformation)} skončí syntaktickou chybou. S jediným argumentem závorky projdou, protože je VBA vezme jen jako závorky kolem výrazu. Totéž pravidlo platí pro všechny procedury a funkce.}
+
+\otazka{Co vrací InputBox a jak poznáš Storno?}{
+Vrací vždycky \pojem{text}, i když uživatel napíše číslo. Po klepnutí na Storno vrátí prázdný text \zdroj{W06h}{}.
+
+\kr{vstup = InputBox("Zadej " & i & ". číslo:", "Čísla")} vypíše výzvu s pořadím a titulkem \zdroj{P21}{30}. Prázdný text dostaneš i tehdy, když uživatel nic nenapíše a potvrdí. V úlohách se obojí bere stejně, jako odmítnutí.}
+
+\otazka{Proč se vstup kontroluje funkcí IsNumeric před převodem?}{
+Protože převod textu, který číslo není, \pojem{zastaví program chybou 13} (Type mismatch). \kr{IsNumeric} jen odpoví, jestli by převod prošel \zdroj{W06d}{}.
+
+Vrátí False pro \kr{abc}, pro prázdný text i pro \kr{45 kg}. Neříká ale nic o velikosti ani o znaménku, takže zápornou délku nebo desetinný počet kusů musíš vyloučit další podmínkou. Ukázkový formulář proto po \kr{IsNumeric} ještě testuje, že je rozměr větší než nula \zdrojo{P57}{Dinosaur form.xlsm}.}
+
+\otazka{Jaký je rozdíl mezi CDbl a Val?}{
+\kr{CDbl} převede \pojem{celý text podle nastavení Windows}, \kr{Val} čte \pojem{jen začátek a jen s tečkou}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{vstup} & \textbf{CDbl (české Windows)} & \textbf{Val} \\
+\midrule
+\kr{12} & 12 & 12 \\
+\kr{2,5} & 2,5 & 2 \\
+\kr{12 kg} & chyba 13 & 12 \\
+prázdný text & chyba 13 & 0 \\
+\kr{abc} & chyba 13 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{Val} skončí u prvního znaku, kterému nerozumí, a čárka mezi ně patří. Dokumentace proto na převod doporučuje \kr{CDbl} \zdroj{W06e}{}. Chyba je lepší než tiše špatný výsledek: zachytíš ji, kdežto 2 místo 2,5 si nikdo nevšimne.}
+
+\otazka{Čím se liší Int, Fix, CInt a Round?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.42\textwidth}lll@{}}
+\toprule
+\textbf{funkce} & \textbf{co dělá} & \textbf{2,5} & \textbf{3,5} & \textbf{−3,7} \\
+\midrule
+\kr{Int} & nejbližší nižší celé číslo & 2 & 3 & −4 \\
+\kr{Fix} & odřízne desetinnou část & 2 & 3 & −3 \\
+\kr{CInt}, \kr{CLng} & zaokrouhlí, polovinu k sudému & 2 & 4 & −4 \\
+\kr{Round(x, n)} & totéž na n míst & 2 & 4 & −4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{Int} a \kr{Fix} se liší jen u záporných čísel \zdroj{P22}{1}. Zaokrouhlení poloviny na sudé číslo překvapí: 2,5 dá 2, ne 3 \zdroj{W06b}{}. Vysvětlení je v doplňujících znalostech.
+
+Test na celé číslo je \kr{x = Int(x)}.}
+
+\otazka{Které funkce pro práci s textem potřebuješ?}{
+Ukázka na textu \textit{maturita}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{funkce} & \textbf{co dělá} & \textbf{výsledek} \\
+\midrule
+\kr{Len(t)} & počet znaků & 8 \\
+\kr{Left(t, 3)} & znaky od začátku & mat \\
+\kr{Right(t, 3)} & znaky od konce & ita \\
+\kr{Mid(t, 3, 3)} & část od pozice, daná délka & tur \\
+\kr{InStr(t, "it")} & pozice prvního výskytu & 6 \\
+\kr{UCase(t)}, \kr{LCase(t)} & velká, malá písmena & MATURITA \\
+\kr{Trim(t)} & bez mezer na krajích & maturita \\
+\kr{Replace(t, "a", "o")} & nahradí všechny výskyty & moturito \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{Replace} je ve školní funkci na diakritiku \zdrojo{P55}{zadani.txt}, ostatní v prezentaci \zdroj{P22}{3--5}. Pozice se počítají \pojem{od jedničky}, ne od nuly jako v Javě. Funkce původní text nemění, vracejí nový.
+
+\kr{InStr} vrátí 0, když hledaný text nenajde \zdroj{W06ac}{}. Test, jestli text něco obsahuje, je proto \kr{If InStr(mail, "@") > 0 Then}. Část před zavináčem je \kr{Left(mail, InStr(mail, "@") - 1)} \dopl.}
+
+\otazka{Jak projdeš text znak po znaku?}{
+Cyklem \kr{For i = 1 To Len(t)} a funkcí \pojem{Mid(t, i, 1)}, která vrátí jediný znak na pozici i.
+
+Tenhle vzor je základem úloh na počet samohlásek, četnost znaku, obrácení textu nebo palindrom. Obrácení: \kr{vysledek = Mid(t, i, 1) & vysledek}. Každý další znak se přidá \textit{před} dosavadní výsledek \dopl.}
+
+\otazka{Jak vypíšeš číslo na dvě desetinná místa?}{
+Funkcí \pojem{Format}, která vrátí text podle zadaného vzoru \zdroj{P22}{3}: \kr{Format(3.14159, "0.00")} dá v českých Windows 3,14.
+
+Nula ve vzoru znamená místo, které se vypíše vždycky, křížek jen když tam číslice je. Vzor \kr{#,##0.00} přidá oddělovač tisíců. Čárka a tečka ve vzoru jsou jen značky, na obrazovce se objeví podle nastavení Windows \dopl.
+
+Formátuj až při výpisu. S výsledkem funkce \kr{Format} už nepočítej, je to text.}
+
+\otazka{Jak v okně nebo popisku přejdeš na nový řádek?}{
+Do textu vlož konstantu \pojem{vbCrLf}: \kr{"Součet: " & s & vbCrLf & "Průměr: " & p}. Je to dvojice znaků s kódy 13 a 10 \zdroj{P22}{6}. Pro sloupce poslouží \kr{vbTab}, tabulátor.}
+
+\otazka{K čemu jsou funkce Asc a Chr?}{
+Převádějí \pojem{znak na jeho kód a zpátky}: \kr{Asc("A")} je 65, \kr{Chr(66)} je B \zdroj{P22}{6}.
+
+Díky tomu se se znaky dá počítat. Číslice 0 až 9 i písmena A až Z mají kódy hned za sebou, takže \kr{Chr(Asc("A") + 2)} je C. Na tom stojí Caesarova šifra (viz téma 16) i test, jestli je znak číslice.}
+
+\otazka{Jak vygeneruješ náhodné celé číslo v zadaném rozsahu?}{
+\kod{06/NahodneCele.bas}
+\kr{Rnd} vrací desetinné číslo od 0 včetně do 1 bez jedničky \zdroj{P22}{2}. Násobení počtem možností ho roztáhne, přičtení dolní meze posune a \kr{Int} ořízne na celé \zdroj{W06z}{}. Pro kostku je to \kr{NahodneCele(1, 6)}: možností je 6 − 1 + 1 = 6.
+
+Na začátku programu zavolej jednou \pojem{Randomize}. Jinak dostaneš po každém otevření stejnou řadu čísel. Úloha s náhodně vyplněnými maticemi to potřebuje přímo v zadání \zdrojo{H5}{úloha 13}.}
+
+\otazka{Jak se pracuje s datem?}{
+\begin{itemize}
+  \item \kr{Date} je dnešek, \kr{Time} čas, \kr{Now} obojí \zdroj{P22}{8}.
+  \item \kr{Day(d)}, \kr{Month(d)}, \kr{Year(d)} vyberou část, \kr{DateSerial(2027, 5, 17)} datum složí \zdroj{P22}{9}.
+  \item \kr{Weekday(d)} je číslo dne v týdnu a začíná nedělí \zdroj{P22}{9}. S druhým argumentem \kr{vbMonday} má pondělí číslo 1.
+\end{itemize}
+\pojem{Datum je uvnitř číslo dne}, proto rozdíl dvou dat je počet dní a \kr{Date + 14} je za dva týdny. Jestli je víkend, zjistí jediný řádek:
+\kod{06/JeVikend.bas}
+Datum zapsané přímo v kódu patří mezi křížky v pořadí měsíc, den, rok: \kr{#1/12/2026#} je 12. leden. \kr{DateSerial} je bezpečnější, nedá se v něm splést pořadí \dopl.}

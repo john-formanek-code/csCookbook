@@ -1,0 +1,94 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:20-zadani}
+
+\otazka{Co se o zadání za 15 bodů ví a co ne?}{
+Ví se jen název úlohy a počet bodů \zdroj{Z1}{2--3}. \pojem{Dřívější zadání z JavaFX škola nezveřejnila}, ani bodování jednotlivých kroků, povolené pomůcky a verze programů na školním počítači.
+
+Nejlepší vodítko jsou ukázkové projekty z předmětu Interaktivní aplikace \zdrojo{P20}{README.md}. Část z nich najdeš skoro beze změny i mezi staršími cvičeními ve Swingu: počítadlo, dvojí míchání barev, kalkulačku a kámen, nůžky, papír \zdrojo{H7}{VykradenoZjaru}. Stejné náměty se tedy vracejí, mění se jen knihovna \dopl.}
+
+\otazka{Jaké úlohy se objevují a co která zkouší?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.36\textwidth}p{0.27\textwidth}@{}}
+\toprule
+\textbf{námět} & \textbf{co zkouší} & \textbf{zdroj} \\
+\midrule
+počítadlo & víc tlačítek, stav, meze & \zdrojo{P20}{02}\zdrojo{H7}{Counter} \\
+kalkulačka, test čísla & čtení a ověření vstupu, větvení & \zdrojo{P20}{06}\zdrojo{H7}{CislaTesty} \\
+míchání barev & posluchač posuvníku, přepínače & \zdrojo{P20}{03, 04} \\
+kámen, nůžky, papír & ComboBox, náhoda, vyhodnocení & \zdrojo{P20}{07} \\
+VideoStop, automat & časová osa, skóre, konec hry & \zdrojo{P20}{08}\zdrojo{H7}{Automat} \\
+převozník, šipky & pravidla tahu, výhra, prohra, reset & \zdrojo{P20}{05, 09} \\
+přehrávač hlášek & zvuk, tlačítko → index v poli & \zdrojo{P20}{10} \\
+střílečka & obrázky, myš, odpočet & \zdrojo{P20}{11} \\
+adresář & seznam objektů, procházení, uložení & \zdrojo{H7}{Adresar} \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Jak rozebrat úlohu na test vlastností čísla?}{
+Uživatel zadá celé číslo, ze seznamu vybere vlastnost (kladné, sudé, počet cifer, ciferný součet) a stiskne Test \zdrojo{H7}{VykradenoZjaru, CislaTesty}. Zkouší to \pojem{ověření vstupu a oddělený výpočet}.
+\begin{enumerate}
+  \item Na začátku obsluhy vrať poli běžný vzhled a smaž starý výsledek.
+  \item Převod dej do \kr{try}, při chybě pole zvýrazni a skonči.
+  \item Větvi podle \kr{getValue()} ze seznamu. Každá vlastnost je jedna metoda s parametrem \kr{int}.
+  \item Před počítáním cifer použij \kr{Math.abs}, jinak cyklus s podmínkou \kr{cislo > 0} u záporného čísla vůbec neproběhne. Nula má jednu cifru, tu ošetři zvlášť.
+\end{enumerate}
+\pojem{Obměny:} místo seznamu přepínače, číslo z posuvníku, prvočíslo, dokonalé číslo, faktoriál. Mění se jen výpočet, kostra okna zůstává. U faktoriálu hlídej rozsah, od 21! se nevejde do typu \kr{long}.}
+
+\otazka{Jak rozebrat hru, ve které se losuje?}{
+Kostra je u kamene, nůžek, papíru, hracího automatu i VideoStopu stejná: \pojem{tah, náhoda, vyhodnocení, skóre, konec} \zdrojo{P20}{07\_KNP, 08\_VideoStop}.
+\begin{enumerate}
+  \item \kr{Random} vytvoř jednou jako proměnnou controlleru.
+  \item Správný rozsah: \kr{rd.nextInt(10)} dává 0 až 9, kostka je \kr{rd.nextInt(6) + 1}. Víc v tématu 16.
+  \item Vyhodnocení napiš jako metodu, která čísla dostane. Jde pak vyzkoušet i bez náhody.
+  \item Po skončení hry vypni tlačítko a ukaž výsledek. Reset ho musí zase zapnout.
+\end{enumerate}
+\pojem{Obměny:} nejvyšší dosažené skóre, víc možností ve hře (tapír a Spock), sázka z banku. Sázku nejdřív porovnej s bankem \zdrojo{H7}{VykradenoZjaru, KamenNuzkyPapir a Roulette}.}
+
+\otazka{Jak rozebrat hru se čtyřmístným číslem na posuvnících?}{
+Hráč nastaví čtyřmi posuvníky číslice, program vylosuje 23 různých čísel od 0 do 9999 a oznámí, jestli je hráčovo mezi nimi \zdrojo{H7}{FourDigits}. Jsou v tom dva malé mechanismy:
+\kod[firstline=6, lastline=16, gobble=4]{20/logika/RuznaCisla.java}
+\begin{itemize}
+  \item \pojem{Různá čísla} zajistí množina, opakované číslo prostě nepřidá.
+  \item \pojem{Číslo z číslic} se skládá násobením řády, ne spojováním textů. Z 0, 0, 3, 5 vyjde 35.
+\end{itemize}
+Obsluha tlačítka už jen zavolá obojí a zeptá se \kr{cisla.contains(tip)}. Kontrola rozsahu tu není potřeba, posuvník od 0 do 9 jinou hodnotu nedovolí. Na výhru je pravděpodobnost 23 z 10\,000, takže ji při zkoušení uvidíš těžko. Na chvíli proto losuj z menšího rozsahu \dopl.}
+
+\otazka{Jak rozebrat tahovou hru, například převozníka nebo přesouvání šipek?}{
+Tady nejde o okno, ale o \pojem{pravidla}. Nejdřív proto vymysli stav: čtyři logické proměnné, nebo pole čísel, kde 0 je volno, 1 šipka doprava a 2 šipka doleva \zdrojo{P20}{05\_KVZ, 09\_Sipky}. Každý tah má pak stejné kroky:
+\begin{enumerate}
+  \item Zjisti, na co hráč klikl.
+  \item Ověř, že je tah přípustný. Index musí být v poli \pojem{dřív}, než se na políčko podíváš: v podmínce proto existence pozice stojí před \kr{&&}.
+  \item Změň stav.
+  \item Překresli okno.
+  \item Zkontroluj výhru a potom prohru.
+\end{enumerate}
+\pojem{Obměny:} piškvorky, pexeso, posouvání čísel. Prohra neznamená vždy chybný tah, u šipek nastane tehdy, když už žádný přípustný tah není.}
+
+\otazka{Jak rozebrat hru na čas s klikáním na obrázek?}{
+Devět obrázků, každou sekundu se ukáže jiný a hráč má deset sekund \zdrojo{P20}{11\_Shooter}. Zkouší \pojem{souhru časové osy a myši}: osa mění, co je vidět, myš zvyšuje skóre.
+
+Pozor na díru v pravidlech. V ukázce terč po zásahu nezmizí, takže na něj jde klikat celou sekundu a každé kliknutí se počítá. Když zadání chce jeden bod za zásah, terč po kliknutí skryj. Skrytý prvek další kliknutí nedostane \zdrojo{W20n}{visible}.
+
+\pojem{Obměny:} ubírání bodů za minutí, zrychlování přes \kr{setRate}, tlačítko Nová hra, které vrátí čas i skóre \dopl.}
+
+\otazka{Co zkoušet u adresáře nebo jiné úlohy se seznamem objektů?}{
+Zkouší \pojem{třídu s daty, kolekci a krajní stavy}. V cvičení se kontakty prochází tlačítky vpřed a vzad dokola a při zavření okna se uloží do souboru \zdrojo{H7}{VykradenoZjaru, Adresar}.
+\begin{itemize}
+  \item Prázdný seznam: co ukáže popisek a co udělají tlačítka?
+  \item Procházení dokola: další pozice je \texttt{(i + 1) \% n}, předchozí \texttt{(i - 1 + n) \% n}. Pro \textit{n} = 0 obojí selže na dělení nulou.
+  \item Smazání posledního prvku: aktuální pozice pak ukazuje mimo seznam.
+  \item Prázdné jméno: před přidáním ořízni mezery a prázdný text odmítni.
+\end{itemize}
+Ukládání do textového souboru řeší téma 11, kolekce téma 13 \dopl.}
+
+\otazka{Co zkontrolovat před odevzdáním okenní aplikace?}{
+\begin{enumerate}
+  \item Projekt spusť znovu od začátku. Konzole je bez výjimek i po projití všech tlačítek.
+  \item Prázdný a nečíselný vstup dá hlášku v okně, ne výpis v konzoli.
+  \item Krajní hodnoty: nula, záporné číslo, obě meze posuvníku.
+  \item Reset vrátí \pojem{všechno}: proměnné, popisky, zapnutá tlačítka i časovou osu.
+  \item Druhá hra po sobě se chová stejně jako první.
+  \item Porovnej okno se zadáním bod po bodu: názvy tlačítek, texty hlášek, počáteční hodnoty.
+\end{enumerate}
+Když něco nestíháš, nech raději méně hotových akcí, které fungují. Rozepsaný kód, který nejde přeložit, nespustí ani to, co už bylo hotové \dopl.}

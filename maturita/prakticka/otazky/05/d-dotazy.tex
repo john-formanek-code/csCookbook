@@ -1,0 +1,81 @@
+% Banka otázek: výběrové a parametrické dotazy
+\section{Výběrové a parametrické dotazy}\label{sec:05-dotazy}
+
+\otazka{Jaké druhy dotazů Access má?}{
+Nejdůležitější dělení je na ty, které \pojem{data jen čtou}, a ty, které je \pojem{mění} \zdroj{P31}{1--14}, \zdroj{W05q}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.20\textwidth}p{0.70\textwidth}@{}}
+\toprule
+\textbf{Dotaz} & \textbf{K čemu} \\
+\midrule
+výběrový & zobrazí vybraná pole a záznamy, případně spočítá souhrn \\
+parametrický & výběrový, který se před spuštěním zeptá na hodnotu \\
+křížový & souhrn podle dvou hledisek v řádcích a sloupcích \\
+akční & vytvářecí, přidávací, aktualizační, odstraňovací \\
+\bottomrule
+\end{tabular}
+\end{center}
+Parametr může mít i akční dotaz, třeba přičtení hodin zadanému žákovi \zdroj{P35}{7}.}
+
+\otazka{K čemu jsou jednotlivé řádky návrhové mřížky?}{
+Horní řádky říkají \pojem{co se zobrazí a jak}, spodní \pojem{které záznamy se vyberou}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Řádek} & \textbf{Význam} \\
+\midrule
+Pole & název pole nebo výraz \\
+Tabulka & odkud pole je \\
+Souhrn & seskupit, nebo funkce; objeví se po zapnutí Souhrnů \\
+Řadit & vzestupně, sestupně \\
+Zobrazit & jestli bude sloupec ve výsledku \\
+Kritéria & podmínka, v řádku platí všechny najednou \\
+nebo & druhá možnost podmínek \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vypnuté Zobrazit pole nevyřadí, jen skryje \zdroj{W05q}{}. Ze zadání: seřadit prodejce podle data narození a datum nezobrazovat \zdrojo{P37}{Vyberove.doc}.}
+
+\otazka{Jaký je rozdíl mezi podrobným a souhrnným dotazem v průvodci?}{
+\pojem{Podrobný} ukáže každý záznam, \pojem{souhrnný} záznamy sloučí a spočítá součet, průměr, minimum nebo maximum.
+
+Příklad s klusáky chce podrobný dotaz, protože potřebuje jména jednotlivých koní. Z 42 koní jich podmínce vyhoví 15 \zdroj{P31}{2--4}. Souhrnný by na otázku kolik jich je vrátil jeden řádek s číslem 15.}
+
+\otazka{Jak dotaz řadí podle více polí?}{
+\pojem{Zleva doprava.} Rozhoduje první pole s nastaveným řazením a další se použije jen při shodě.
+
+Chceš-li seznam podle města a v něm podle příjmení, musí být město v mřížce vlevo od příjmení. Když má být město ve výsledku až vpravo, dej ho do mřížky dvakrát: vlevo se řazením a vypnutým zobrazením, vpravo bez řazení \dopl.}
+
+\otazka{Jak v dotazu vytvořit vypočítané pole?}{
+Do řádku Pole napiš \pojem{název, dvojtečku a výraz}. Názvy polí dej do hranatých závorek:
+\begin{itemize}
+  \item \texttt{Celkem: [Cena]*[Množství]}
+  \item \kr{Celé jméno: [Příjmení] & " " & [Jméno]}
+  \item \texttt{Rok: Year([Datnar])}
+  \item \texttt{Cena za jednotku: Round([Cena]/[Množství];2)}
+\end{itemize}
+Poslední výraz zaokrouhlí na dvě místa. Chléb za 7,50~Kč, kterého je 0,6 kg, vyjde na 12,50~Kč za kilogram.
+
+Delší výraz sestavíš přes pravé tlačítko a \pojem{Sestavit}, otevře se Tvůrce výrazů. Když se stejné pole vyskytuje ve dvou tabulkách, napiš i tabulku: \texttt{[VYDAJE]![Cena]} \zdroj{P31}{8--9}.}
+
+\otazka{Jak funguje parametrický dotaz?}{
+Access narazí v hranatých závorkách na \pojem{název, který nezná}, a zeptá se na jeho hodnotu.
+
+Vyučující: „Dotaz, který vyzve k zadání kritérií, se nazývá parametrický dotaz“ \zdroj{P31}{13}. Do kritéria u pole Měsíc patří \texttt{[Určete Měsíc]}. Po zadání \textit{leden} vrátí ukázková databáze 18 položek \zdroj{P31}{14}. Hranaté závorky napíšeš klávesami pravý Alt + F a pravý Alt + G.}
+
+\otazka{Access se ptá na hodnotu, i když parametr nechceš. Co se děje?}{
+V názvu pole je \pojem{překlep}, nebo pole v tabulce není. Neznámý název v závorkách je pro Access parametr.
+
+Když napíšeš \texttt{[Cenna]*1,21}, objeví se okno Zadejte hodnotu parametru s nápisem \textit{Cenna}. Zavři ho a název oprav. Stejně se projeví přejmenované pole v hotovém formuláři nebo sestavě. Je to nejrychlejší nápověda, kde chyba je: název v okně je přesně to, co Access nenašel \dopl.}
+
+\otazka{Jak zadat jen část hodnoty nebo nechat parametr prázdný?}{
+Spoj parametr se zástupným znakem: \kr{Like [Začátek příjmení] & "*"} \zdroj{W05q}{}.
+
+Po zadání \textit{No} najde Novák i Nováková. Po prázdném potvrzení zbude v kritériu samotná hvězdička a vypíšou se všichni, kdo mají příjmení vyplněné. Kritérium bez \texttt{Like} by hledalo přesnou shodu a prázdný vstup by nevrátil nic.}
+
+\otazka{Jak spočítat vzorec se dvěma parametry?}{
+Parametry se dají použít i přímo ve výrazu, dotaz k tomu \pojem{nepotřebuje žádné pole z tabulky}. Školní úloha chce výraz se sinem a kosinem \zdrojo{P37}{Parametricke.docx}:
+
+\texttt{Výpočet: (Sin([x])*Cos([x]))/(1-Sin([y]))}
+
+Pro $x=1$, $y=0$ vyjde přibližně 0,4546. Pozor na tři věci: závorky kolem celého jmenovatele, úhly v radiánech a dělení nulou, když je sinus $y$ roven 1. Oba parametry nastav v okně Parametry jako Dvojitá přesnost.}

@@ -1,0 +1,55 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:14-zadani}
+
+\otazka{Jak rozebrat zadání: načti pole ze souboru a podle seřazenosti zvol vyhledávací metodu?}{
+Je to skutečný test z vyhledávání \zdrojo{P7}{zadani.txt}. Zkouší \pojem{volbu algoritmu podle dat}, dvě vyhledávací metody, ošetření vstupu a dokumentační komentář.
+\begin{enumerate}
+  \item Čti po dvojicích řádků: počet prvků a hledané číslo, pak data. Dvojice se opakují až do konce souboru.
+  \item Zkontroluj, že počet čísel na druhém řádku souhlasí s prvním.
+  \item Zjisti, jestli je pole seřazené. Podle toho zavolej bisekci, nebo průchod.
+  \item Výsledek vypiš přesně ve tvaru ze zadání, chyby na \kr{System.err}.
+  \item Nad každou vyhledávací metodu napiš časovou i prostorovou složitost a jak vznikla \viz{sec:14-binarni}.
+\end{enumerate}
+Snadno se přehlédne, že chybová hlášení patří \textit{striktně} do chybového výstupu, a třetí vstup: na pohled skoro seřazený, ale začíná jedenáctkou. Čtení souboru vysvětluje téma 11.}
+
+\otazka{Jak poznáš, že úloha řazení vůbec nepotřebuje?}{
+Ptá se jen na \pojem{jeden krajní prvek}. Nejvzdálenější bod \zdrojo{P6}{pisemnka 1.pol} nebo minimum a maximum i s pozicí \zdrojo{P6}{Závěrečná písemka} najde jediný průchod.
+
+Pamatuj si \pojem{index} dosud nejlepšího prvku a začni prvkem 0, ne nulou jako hodnotou. S počátečním maximem 0 by v poli samých záporných čísel vyšla nula, která tam není. Kdybys pole seřadil, ztratíš navíc původní pozice \dopl.}
+
+\otazka{Jak rozebrat zadání: najdi druhé nebo třetí největší číslo?}{
+Úloha z písemky \zdrojo{P6}{zasobnik}. Nejjednodušší jsou dvě cesty:
+\begin{itemize}
+  \item \pojem{Seřadit} pole a vzít prvek na indexu \textit{n} \(-\) 3.
+  \item Udělat \pojem{tři průchody} Select sortu s maximem \viz{sec:14-priklady}.
+\end{itemize}
+Rozhodující otázka je, co se stejnými hodnotami. Pro 9, 9, 5 je třetí největší prvek 5, ale třetí různá hodnota neexistuje. Rozhodni se, napiš to do komentáře a ošetři pole, které je na odpověď příliš krátké \dopl.}
+
+\otazka{Co se zkouší, když máš naprogramovat všechny základní řadicí algoritmy?}{
+Taková úloha je mezi cvičnými z přípravy na maturitu: Bubble, Select s maximem na konec, Insert a Quick sort s prostředním pivotem \zdrojo{H7}{Sorty}.
+
+Zkouší se, jestli umíš každý napsat \pojem{z hlavy a se správnými mezemi} a jestli víš, co změnit pro opačné pořadí. Nejrychlejší kontrola: všechny metody pusť na kopii téhož pole a výsledky porovnej mezi sebou pomocí \kr{Arrays.equals}.}
+
+\otazka{Jak do řazení doplníš počítání porovnání a výměn?}{
+Častá obměna: program načte několik polí a u každého algoritmu vypíše, kolik provedl porovnání a výměn \zdrojo{VP1}{10\_razeni/porovnani\_razeni}.
+\begin{enumerate}
+  \item Založ dvě statické proměnné a na začátku metody je \pojem{vynuluj}.
+  \item Porovnání zvyš těsně \pojem{před} podmínkou, která porovnává dva prvky pole. Počítá se i to, které vyšlo nepravdivě.
+  \item Výměnu zvyš uvnitř větve, kde k ní dochází.
+  \item Každému algoritmu dej \pojem{kopii} dat. Druhý by jinak řadil už seřazené pole.
+  \item Zkontroluj podle vzorce: Bubble bez kontroly musí mít \(\frac{1}{2}(n^2-n)\) porovnání.
+\end{enumerate}
+U Insert sortu dej pozor na poslední, neúspěšné porovnání, které cyklus \kr{while} ukončí. U Quick sortu se počítadla nulují mimo rekurzivní metodu.}
+
+\otazka{V úloze se souborem mají být záznamy na výstupu seřazené. Jaký je postup?}{
+\begin{enumerate}
+  \item Z každého řádku vytvoř \pojem{objekt} a dej ho do seznamu (viz téma 11 a 12).
+  \item Seřaď seznam podle požadovaného atributu.
+  \item Teprve potom zapisuj.
+\end{enumerate}
+Řadit během čtení nejde, protože poslední řádek může patřit na začátek. Obměny: sestupně, podle dvou kritérií, jen prvních deset, zvlášť každá skupina. U prvních deseti stačí seřadit a cyklus omezit na menší z čísel 10 a \kr{seznam.size()} \dopl.}
+
+\otazka{Jak řešit úlohu, kde se má řazení krokovat na papíře nebo kreslit diagramem?}{
+Nejdřív zjisti \pojem{kterou variantu} chtějí: Select s minimem, nebo maximem, Bubble s kontrolou, nebo bez ní, indexy od nuly, nebo od jedničky. Školní učebnicové diagramy číslují od jedné, novější od nuly \zdrojo{P3}{BUBBLE a SELECT}.
+
+Potom krokuj po celých průchodech, ne po jednotlivých porovnáních, pokud to zadání nechce. Kontrolou je, že po průchodu platí věta typická pro daný algoritmus \viz{sec:14-postupy}. Kreslení diagramů procvičuje téma 01.}

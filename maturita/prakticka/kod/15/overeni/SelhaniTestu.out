@@ -1,0 +1,7 @@
+testů 2, prošlo 1, selhalo 1
+slozenaCisla(): org.opentest4j.AssertionFailedError: expected: <false> but was: <true>
+4 -> true
+9 -> true
+25 -> true
+49 -> true
+15 -> false

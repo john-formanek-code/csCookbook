@@ -1,0 +1,72 @@
+% Banka otázek: chybové hodnoty, ověření dat, ochrana, import
+\section{Chybové hodnoty, kontrola vstupu a ochrana}\label{sec:04-kontrola}
+
+\otazka{Co znamenají jednotlivé chybové hodnoty?}{
+Každá ukazuje na \pojem{jiný druh příčiny} \zdroj{W04f}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.36\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{chyba} & \textbf{příčina} & \textbf{typický případ} \\
+\midrule
+\texttt{\#DĚLENÍ\_NULOU!} & dělitel je nula nebo prázdná buňka & podíl před vyplněním dat \\
+\texttt{\#HODNOTA!} & text tam, kde má být číslo & \kr{="abc"+1} \\
+\texttt{\#NÁZEV?} & neznámé jméno & překlep ve funkci, text bez uvozovek \\
+\texttt{\#ODKAZ!} & odkaz na buňku, která už není & smazaný sloupec \\
+\texttt{\#NENÍ\_K\_DISPOZICI} & hledaná hodnota nenalezena & SVYHLEDAT, kód chybí v ceníku \\
+\texttt{\#ČÍSLO!} & neplatné číslo pro funkci & \kr{=ODMOCNINA(-1)} \\
+\texttt{\#NULL!} & chybí dvojtečka nebo středník & \kr{=SUMA(A1 A5)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Samé křížky \texttt{\#\#\#\#\#} chybou výpočtu nejsou. Číslo se nevejde do sloupce, stačí ho rozšířit.}
+
+\otazka{Jak místo chyby zobrazíš vlastní text a kdy to nedělat?}{
+Funkcí \pojem{IFERROR}: \kr{=IFERROR(A2/B2;"doplň data")}. Vrátí výsledek, a když skončí jakoukoli chybou, náhradní hodnotu.
+
+Použij ji až \pojem{nakonec}, když vzorec funguje. Jinak skryje i chybu, kterou jsi udělal sám, třeba překlep v názvu funkce. Jde-li jen o nenalezenou hodnotu, je přesnější IFNA, která ostatní chyby nechá vidět \dopl.}
+
+\otazka{Co je ověření dat a jak ho nastavíš?}{
+Pravidlo, které \pojem{nepustí do buňky nevhodnou hodnotu}. Najdeš ho na kartě Data. Na kartě Nastavení vybereš, co se povoluje: celé číslo, desetinné číslo, seznam, datum, délka textu nebo vlastní vzorec, a k tomu meze \zdroj{W04r}{}.
+
+Zpráva při zadávání uživateli poradí předem, chybové hlášení se ukáže po špatném zápisu. Styl \pojem{Stop} hodnotu nepustí, mírnější dva styly (varování a informace) ji po potvrzení povolí. V tabulce zaměstnanců by mez na rok narození zachytila překlep 1656 místo 1956 \dopl.}
+
+\otazka{Jak vytvoříš rozevírací seznam v buňce?}{
+Ověření dat, Povolit \pojem{Seznam} a do pole Zdroj buď položky oddělené středníkem, nebo oblast či její jméno, například \kr{=Funkce}. Školní úloha chce právě pojmenované oblasti bez duplicit \zdrojo{P56}{Zadani1, list Zadání}.
+
+Výhoda oblasti je, že nabídku měníš v tabulce, ne v nastavení. Seznam se výborně doplňuje se SVYHLEDAT: uživatel vybere položku a cena se doplní sama.}
+
+\otazka{Zachytí ověření dat i hodnoty, které už v buňkách jsou nebo se tam vloží?}{
+\pojem{Ne.} Kontroluje jen to, co někdo zapíše z klávesnice. Vložení ze schránky pravidlo dokonce přepíše a staré hodnoty zůstanou, jak byly.
+
+Již zapsané chyby najdeš příkazem Data, Ověření dat, \pojem{Zakroužkovat neplatná data} \dopl.}
+
+\otazka{Jak zamkneš list tak, aby šly vyplnit jen některé buňky?}{
+Dvěma kroky v \pojem{tomto pořadí} \zdroj{W04s}{}:
+\begin{enumerate}
+  \item Označ buňky pro uživatele, Ctrl+1, karta Zámek, zruš zaškrtnutí \pojem{Uzamknout}.
+  \item Revize, \pojem{Zamknout list}, vyber povolené akce a případně zadej heslo.
+\end{enumerate}
+Všechny buňky jsou od začátku označené jako uzamčené, jen se to do zapnutí ochrany neprojeví. Když první krok vynecháš, nepůjde po zamknutí vyplnit nic. Na stejné kartě je volba Skrýt vzorce.}
+
+\otazka{Jaký je rozdíl mezi zámkem listu, zámkem sešitu a heslem pro otevření?}{
+\begin{itemize}
+  \item \pojem{Zámek listu} brání přepsání buněk na jednom listu.
+  \item \pojem{Zámek sešitu} brání přidání, smazání a přejmenování listů.
+  \item \pojem{Heslo pro otevření} soubor zašifruje, bez něj ho nikdo nepřečte.
+\end{itemize}
+První dva chrání před \pojem{omylem}, ne před útočníkem. Microsoft přímo píše, že ochrana listu není bezpečnostní funkce \zdroj{W04s}{}. Tajné údaje proto chraň až heslem pro otevření.}
+
+\otazka{Jak dostaneš textový nebo CSV soubor do sloupců?}{
+Přes \pojem{Data, Z textu/CSV}. V náhledu vyber oddělovač a \pojem{kódování}, aby se nerozbila čeština. Pokud už text leží v jednom sloupci, použij Text do sloupců: zvol Oddělovač, znak a u každého sloupce typ.
+
+Obě cesty chce školní úloha se souborem rank-alexa.csv a Zdroj.txt \zdrojo{P56}{Zadani1, list Zadání}. Rodná čísla, PSČ a telefony nastav jako Text, jinak přijdou o úvodní nuly. Po importu zkontroluj, že čísla s tečkou místo čárky Excel nevzal jako text nebo datum.}
+
+\otazka{Jak poznáš, že je číslo uložené jako text, a jak to opravíš?}{
+Drží se \pojem{vlevo}, v rohu buňky bývá zelený trojúhelník a SUMA ho přeskočí, takže součet vyjde menší nebo nulový.
+
+Oprava: označ buňky a v nabídce u trojúhelníku vyber Převést na číslo, nebo je protáhni příkazem Text do sloupců a rovnou dokonči. Vzorcem to udělá HODNOTA. Změna formátu na Číslo nestačí, \pojem{obsah zůstane textem}, dokud ho nezapíšeš znovu \dopl.}
+
+\otazka{Jak přeneseš jen výsledky bez vzorců?}{
+Kopírovat a pak \pojem{Vložit jinak, Hodnoty}. Potřebuješ to, když chceš smazat zdrojové sloupce, poslat tabulku bez vazeb nebo zafixovat výsledek funkce DNES.
+
+Příbuzná volba \pojem{Transponovat} prohodí řádky a sloupce. A volba Vložit propojení udělá opak: místo hodnot vloží odkazy, takže se změna ve zdroji promítne. Tu potřebuje list TOP5 v přípravné úloze \zdroj{H4}{3}.}

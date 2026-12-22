@@ -1,0 +1,508 @@
+% Řešené příklady k tématu 01
+\section{Řešené příklady}\label{sec:01-priklady}
+
+\priklad{sleva podle trvanlivosti}{Výrobek má cenu a počet dní do konce trvanlivosti. Do 5 dní se zlevňuje o 40\,\%, do 10 dní o 20\,\%, jinak vůbec. Nakresli diagram výpočtu slevy. Úloha je z cvičení na funkci KDYŽ, které přímo chce „Zakreslete na samostatný list vývojový diagram řešení výpočtu slevy“ \zdrojo{P43}{list slevy}.}{
+\begin{enumerate}
+  \item \pojem{Vstupy:} CENA, DNI. \pojem{Výstupy:} SLEVA a nová cena CENA − SLEVA.
+  \item \pojem{Ručně:} cena 10 Kč, 4 dny. Je to do 5 dní, sleva je 4 Kč.
+  \item \pojem{Opakování} tu žádné není, jen rozhodování se třemi výsledky. Na tři výsledky stačí dvě podmínky.
+  \item \pojem{Pořadí podmínek:} začni přísnější. Kdo splní DNI <= 5, splní i DNI <= 10.
+\end{enumerate}
+\begin{schema}{Vícenásobné větvení: tři možnosti, dvě podmínky}{\zdrojo{P43}{list slevy}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti CENA, DNI};
+  \node[podm, below=of v] (d1) {DNI <= 5};
+  \node[podm, below=6mm of d1] (d2) {DNI <= 10};
+  \node[proces, below=6mm of d2] (s0) {SLEVA = 0};
+  \node[vstup, below=9mm of s0] (o) {Piš SLEVA, CENA − SLEVA};
+  \node[mezni, below=of o] (k) {K};
+  \node[proces, right=16mm of d2] (s2) {SLEVA = 0,2 * CENA};
+  \node[proces] (s4) at (s2 |- d1) {SLEVA = 0,4 * CENA};
+  \draw[tok] (z) -- (v); \draw[tok] (v) -- (d1);
+  \draw[tok] (d1) -- node[vetev, right]{−} (d2); \draw[tok] (d2) -- node[vetev, right]{−} (s0);
+  \draw[tok] (d1) -- node[vetev, above]{+} (s4); \draw[tok] (d2) -- node[vetev, above]{+} (s2);
+  \coordinate (j) at ($(s0.south)!0.45!(o.north)$); \coordinate (b) at ($(s2.east)+(6mm,0)$);
+  \draw[tok] (s4.east) -- (s4.east -| b) |- (j); \draw (s2.east) -- (b);
+  \draw[tok] (s0) -- (o); \draw[tok] (o) -- (k);
+\end{tikzpicture}
+\end{schema}
+\pojem{Kontrola na hranicích} pro cenu 10 Kč: 4 dny a 5 dní dají slevu 4~Kč, 6 a 10 dní dají 2~Kč, 11 dní dá 0~Kč. Hranice 5 a 10 tedy patří do slevy, stejně jako ve vzorovém řešení na listu vzor slevy. Program byl porovnán se všemi 20 výrobky ze školní tabulky a sleva souhlasí u každého \zdrojo{P43}{list vzor slevy}.
+
+Přepis do Javy. Druhá podmínka se zkouší jen tehdy, když první neplatila:
+\kod[firstline=4, lastline=10, gobble=8]{01/Vetveni.java}}
+
+\priklad{je číslo dělitelné zadaným dělitelem?}{Uživatel zadá číslo A a dělitele D. Diagram má vypsat, jestli je A dělitelné D. Úloha je ze zadání na formulář a programy ve VBA, kde se ke každému programu kreslí diagram \zdroj{P26}{1}.}{
+\begin{enumerate}
+  \item \pojem{Vstupy:} A, D. \pojem{Výstup:} text.
+  \item \pojem{Ručně:} 12 a 4, zbytek po dělení je 0, takže ano. 12 a 5, zbytek je 2, takže ne.
+  \item \pojem{Rozhodování} podle zbytku po dělení. V Javě ho dá operátor \texttt{\%}, ve VBA \kr{Mod}.
+  \item \pojem{Ošetření vstupu:} nulou dělit nejde. Ta kontrola musí být \pojem{před} dělením.
+\end{enumerate}
+\begin{schema}{Kontrola dělitele je první, teprve potom se dělí}{\zdroj{P26}{1}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti A, D};
+  \node[podm, below=of v] (d1) {D == 0};
+  \node[podm, below=6mm of d1] (d2) {A \% D == 0};
+  \node[vstup, below=6mm of d2] (o3) {Piš „není dělitelné“};
+  \node[mezni, below=10mm of o3] (k) {K};
+  \node[vstup, right=16mm of d2] (o2) {Piš „je dělitelné“};
+  \node[vstup] (o1) at (o2 |- d1) {Piš „nulou nelze dělit“};
+  \draw[tok] (z) -- (v); \draw[tok] (v) -- (d1);
+  \draw[tok] (d1) -- node[vetev, right]{−} (d2); \draw[tok] (d2) -- node[vetev, right]{−} (o3);
+  \draw[tok] (d1) -- node[vetev, above]{+} (o1); \draw[tok] (d2) -- node[vetev, above]{+} (o2);
+  \coordinate (j) at ($(o3.south)!0.45!(k.north)$); \coordinate (b) at ($(o1.east)+(6mm,0)$);
+  \draw[tok] (o1.east) -- (b) |- (j); \draw (o2.east) -- (o2.east -| b);
+  \draw[tok] (o3) -- (k);
+\end{tikzpicture}
+\end{schema}
+\pojem{Kontrola:} 12 a 4 je dělitelné, 12 a 5 není, 12 a 0 skončí hláškou a 0 a 5 je dělitelné, protože zbytek je 0. Sudé, nebo liché číslo je tatáž úloha pro D = 2, jen bez první podmínky.}
+
+\priklad{průměr N čísel}{Uživatel zadá počet N a potom N čísel. Vypiš jejich průměr.}{
+\begin{enumerate}
+  \item \pojem{Vstupy:} N a postupně N čísel. Stačí jedna proměnná X, protože předchozí číslo už po přičtení nepotřebuješ. \pojem{Výstup:} PRUMER.
+  \item \pojem{Opakování:} počet je znám, takže cyklus s pevným počtem.
+  \item \pojem{Pomocná proměnná:} sčítač SOUCET, začíná na 0.
+  \item \pojem{Ošetření vstupu:} pro N = 0 by se dělilo nulou.
+\end{enumerate}
+\begin{schema}{Sčítač v cyklu s pevným počtem opakování}{\dopl}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti N};
+  \node[podm, below=of v] (d) {N < 1};
+  \node[proces, below=6mm of d] (s) {SOUCET = 0};
+  \node[cyklus, below=of s] (c) {I = 1, N, 1};
+  \node[vstup, below=of c] (x) {Čti X};
+  \node[proces, below=of x] (p) {SOUCET = SOUCET + X};
+  \node[cyklus, below=of p] (e) {Konec cyklu I};
+  \node[proces, below=of e] (q) {PRUMER = SOUCET / N};
+  \node[vstup, below=of q] (o) {Piš PRUMER};
+  \node[mezni, below=10mm of o] (k) {K};
+  \node[vstup, right=16mm of d] (h) {Piš „N musí být aspoň 1“};
+  \foreach \a/\b in {z/v, v/d, s/c, c/x, x/p, p/e, e/q, q/o, o/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (d) -- node[vetev, right]{−} (s); \draw[tok] (d) -- node[vetev, above]{+} (h);
+  \draw[tok] (e.west) -- ++(-12mm,0) |- (c.west);
+  \draw[tok] (h.south) |- ($(o.south)!0.45!(k.north)$);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro N = 4 a čísla 3, 8, 5, 6. Před cyklem je SOUCET = 0:
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{I} & \textbf{X} & \textbf{SOUCET} \\
+\midrule
+1 & 3 & 3 \\
+2 & 8 & 11 \\
+3 & 5 & 16 \\
+4 & 6 & 22 \\
+\bottomrule
+\end{tabular}
+\end{center}
+PRUMER = 22 / 4 = \pojem{5,5}. V programu musí být součet desetinný typ. Kdyby byly SOUCET i N celá čísla, vyjde v Javě 5, protože celočíselné dělení desetinnou část zahodí \dopl.}
+
+\priklad{maximum v poli}{V poli o N prvcích najdi největší hodnotu. Obdoba úlohy „Hledání maxima z 10 zadaných čísel“ \zdrojo{H5}{úloha 20}.}{
+\begin{enumerate}
+  \item \pojem{Ručně:} čteš čísla zleva a pamatuješ si zatím největší. Když přijde větší, zapomeneš staré.
+  \item \pojem{Proměnná} MAX začne prvním prvkem. Cyklus proto stačí od indexu 1.
+  \item \pojem{Rozhodování} je uvnitř cyklu a ve větvi \textbf{−} se neděje nic. To je neúplné větvení.
+\end{enumerate}
+\begin{schema}{Zatím nejlepší hodnota a neúplné větvení uvnitř cyklu}{\zdrojo{H5}{úloha 20}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[podprogram, inner xsep=3mm, below=of z] (v) {Načti vektor Pole[N]};
+  \node[proces, below=of v] (s) {MAX = Pole[0]};
+  \node[cyklus, below=of s] (c) {I = 1, N$-$1, 1};
+  \node[podm, below=of c] (d) {Pole[I] > MAX};
+  \node[cyklus, below=11mm of d] (e) {Konec cyklu I};
+  \node[vstup, below=of e] (o) {Piš MAX};
+  \node[mezni, below=of o] (k) {K};
+  \node[proces, right=14mm of d] (p) {MAX = Pole[I]};
+  \foreach \a/\b in {z/v, v/s, s/c, c/d, e/o, o/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (d) -- node[vetev, right, pos=0.2]{−} (e); \draw[tok] (d) -- node[vetev, above]{+} (p);
+  \draw[tok] (p.south) |- ($(d.south)!0.5!(e.north)$);
+  \draw[tok] (e.west) -- ++(-12mm,0) |- (c.west);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro pole −7, −3, −9, −2, −12. Před cyklem je MAX = −7:
+\begin{center}\small
+\begin{tabular}{@{}rrcr@{}}
+\toprule
+\textbf{I} & \textbf{Pole[I]} & \textbf{Pole[I] > MAX} & \textbf{MAX} \\
+\midrule
+1 & \(-3\) & \textbf{+} & \(-3\) \\
+2 & \(-9\) & \textbf{−} & \(-3\) \\
+3 & −2 & \textbf{+} & −2 \\
+4 & \(-12\) & \textbf{−} & −2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{−2}. Samá záporná čísla jsou schválně: kdyby MAX začínalo nulou, vyšla by 0, která v poli není. \pojem{Obměny:} pro minimum otoč nerovnost. Pro pozici maxima si pamatuj index a porovnávej Pole[I]~>~Pole[IMAX] \dopl.}
+
+\priklad{ciferný součet}{Uživatel zadá celé číslo, vypiš součet jeho číslic. Další úloha ze stejného zadání \zdroj{P26}{1}.}{
+\begin{enumerate}
+  \item \pojem{Ručně:} 4825 rozebereš na 4 + 8 + 2 + 5 = 19.
+  \item \pojem{Jak získat jednu číslici:} zbytek po dělení deseti je poslední číslice, celočíselné dělení deseti ji zahodí.
+  \item \pojem{Opakování:} kolik má číslo číslic, předem nevíš. Opakuj, dokud z něj něco zbývá. To je podmínka na začátku.
+  \item \pojem{Ošetření vstupu:} záporné číslo převeď na kladné, znaménko do součtu nepatří.
+\end{enumerate}
+\begin{schema}{Rozklad čísla na číslice. Dělení C / 10 je celočíselné}{\zdroj{P26}{1}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti C};
+  \node[proces, radky, below=of v] (s) {C = |C|\\SOUCET = 0};
+  \node[podm, below=9mm of s] (d) {C > 0};
+  \node[proces, radky, below=6mm of d] (p) {SOUCET = SOUCET + C \% 10\\C = C / 10};
+  \node[vstup, below=13mm of p] (o) {Piš SOUCET};
+  \node[mezni, below=of o] (k) {K};
+  \foreach \a/\b in {z/v, v/s, s/d, o/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (d) -- node[vetev, right]{+} (p);
+  \draw[tok] (p.west) -- ++(-9mm,0) |- ($(s.south)!0.45!(d.north)$);
+  \draw[tok] (d.east) -- node[vetev, above]{−} ++(18mm,0) |- ($(p.south)+(0,-6mm)$) -- (o);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro 4825:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{C na začátku} & \textbf{C \% 10} & \textbf{SOUCET} & \textbf{C po dělení} \\
+\midrule
+4825 & 5 & 5 & 482 \\
+482 & 2 & 7 & 48 \\
+48 & 8 & 15 & 4 \\
+4 & 4 & 19 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+C je 0, podmínka neplatí, vypíše se \pojem{19}. Metoda v Javě:
+\kod[firstline=22, lastline=30, gobble=4]{01/Cykly.java}
+\pojem{Krajní případ:} pro 0 cyklus neproběhne ani jednou a vypíše se 0, což je správně.}
+
+\priklad{faktoriál}{Vypočti 1~·~2 · 3 · … · N. V písemce z Javy to bylo pro deset čísel: „vypočti a vypiš výsledek 10*9*8* \dots{} *2*1“ \zdrojo{P6}{Písemka programy}.}{
+\begin{enumerate}
+  \item \pojem{Opakování:} počet je znám, cyklus s pevným počtem.
+  \item \pojem{Pomocná proměnná} F hromadí součin, takže začíná na \pojem{1}. Násobit jedničkou nemá smysl, cyklus může jít od 2.
+  \item \pojem{Ošetření vstupu:} pro záporné N faktoriál není. Pro 0 a 1 je výsledek 1.
+\end{enumerate}
+\begin{schema}{Součin začíná na jedničce}{\zdrojo{P6}{Písemka programy}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti N};
+  \node[podm, below=of v] (d) {N < 0};
+  \node[proces, below=6mm of d] (s) {F = 1};
+  \node[cyklus, below=of s] (c) {I = 2, N, 1};
+  \node[proces, below=of c] (p) {F = F * I};
+  \node[cyklus, below=of p] (e) {Konec cyklu I};
+  \node[vstup, below=of e] (o) {Piš F};
+  \node[mezni, below=10mm of o] (k) {K};
+  \node[vstup, right=16mm of d] (h) {Piš „N nesmí být záporné“};
+  \foreach \a/\b in {z/v, v/d, s/c, c/p, p/e, e/o, o/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (d) -- node[vetev, right]{−} (s); \draw[tok] (d) -- node[vetev, above]{+} (h);
+  \draw[tok] (e.west) -- ++(-12mm,0) |- (c.west);
+  \draw[tok] (h.south) |- ($(o.south)!0.45!(k.north)$);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro N = 5, před cyklem F = 1. Pro I = 2, 3, 4, 5 je F postupně 2, 6, 24, \pojem{120}. Pro N = 0 a N = 1 cyklus neproběhne, protože horní mez je menší než začátek, a zůstane F = 1. To je správně.
+
+Pro zadání z písemky vyjde 10! = \pojem{3\,628\,800}. Pozor v programu na typ: 13! je 6\,227\,020\,800 a do typu \kr{int} se nevejde. Místo chyby vyjde nesmysl 1\,932\,053\,504, proto použij \kr{long} \dopl.}
+
+\priklad{Collatzův problém: z kódu diagram}{„ve wordu nakresli vývojový diagram pro program“ \zdrojo{P8}{zadani.txt}. Program je tento:
+\kod[firstline=2, lastline=13, gobble=4]{01/Collatz.java}}{
+Postupuj podle postupu pro kreslení z kódu:
+\begin{enumerate}
+  \item Hlavička metody se nekreslí, je to jen Z.
+  \item \kr{int a = 1025} je obdélník.
+  \item \kr{while (a > 1)} je kosočtverec \pojem{nad} tělem. Zpětná čára povede nad něj.
+  \item \kr{if} s \kr{else} je druhý kosočtverec. V obou větvích je jeden obdélník.
+  \item Výpis stojí v kódu \pojem{až za} \kr{if}, ale ještě uvnitř \kr{while}. Větve se tedy musí spojit před ním.
+\end{enumerate}
+\begin{schema}{Diagram k programu ze zadání}{\zdrojo{P8}{zadani.txt}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[proces, below=of z] (s) {a = 1025};
+  \node[podm, below=9mm of s] (w) {a > 1};
+  \node[podm, below=6mm of w] (d) {a \% 2 == 0};
+  \node[proces, below=6mm of d] (p) {a = a / 2};
+  \node[vstup, below=10mm of p] (o) {Piš a};
+  \node[mezni, below=13mm of o] (k) {K};
+  \node[proces, right=14mm of p] (q) {a = 3 * a + 1};
+  \foreach \a/\b in {z/s, s/w, p/o} \draw[tok] (\a) -- (\b);
+  \draw[tok] (w) -- node[vetev, right]{+} (d); \draw[tok] (d) -- node[vetev, right]{+} (p);
+  \draw[tok] (d.east) -- node[vetev, above]{−} (d.east -| q) -- (q);
+  \draw[tok] (q.south) |- ($(p.south)!0.45!(o.north)$);
+  \draw[tok] (o.west) -- ++(-12mm,0) |- ($(s.south)!0.45!(w.north)$);
+  \draw[tok] (w.east) -- node[vetev, above, pos=0.18]{−} ($(q.east |- w)+(6mm,0)$) |- ($(o.south)+(0,-6mm)$) -- (k);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} s menším číslem, a = 6:
+\begin{center}\small
+\begin{tabular}{@{}rrcr@{}}
+\toprule
+\textbf{průchod} & \textbf{a na začátku} & \textbf{a \% 2 == 0} & \textbf{vypíše} \\
+\midrule
+1 & 6 & \textbf{+} & 3 \\
+2 & 3 & \textbf{−} & 10 \\
+3 & 10 & \textbf{+} & 5 \\
+4 & 5 & \textbf{−} & 16 \\
+5 & 16 & \textbf{+} & 8 \\
+6 & 8 & \textbf{+} & 4 \\
+7 & 4 & \textbf{+} & 2 \\
+8 & 2 & \textbf{+} & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Potom a > 1 neplatí a program skončí. Pro 1025 ze zadání proběhne cyklus 36krát a nejvyšší hodnota je hned první vypsaná, 3076. Číslo 1025 se samo nevypíše, protože výpis je až za výpočtem \dopl.}
+
+\priklad{je číslo prvočíslo?}{Zjisti, jestli je zadané N prvočíslo, tedy jestli má právě dva dělitele, jedničku a sebe \zdroj{P26}{1}.}{
+\begin{enumerate}
+  \item \pojem{Ručně:} u 49 zkoušíš dělit 2, 3, 4, 5, 6, 7. Sedmička vyjde beze zbytku, takže prvočíslo to není.
+  \item \pojem{Příznak} PRVO = 1 znamená: zatím nic nevyvrátilo, že je to prvočíslo. Jediný dělitel ho změní na 0. Zpátky na 1 se už nikdy nevrací.
+  \item \pojem{Kdy skončit:} když se našel dělitel, nebo když D · D překročí N. Dělitelé totiž chodí ve dvojicích a menší z dvojice je nejvýš odmocnina z N. Když nevyšel žádný do odmocniny, nevyjde ani větší.
+  \item \pojem{Krajní případ:} čísla menší než 2 prvočísla nejsou.
+\end{enumerate}
+\begin{schema}{Příznak v podmínce cyklu ukončí hledání, jakmile je výsledek jasný}{\zdroj{P26}{1}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=4mm of z] (v) {Čti N};
+  \node[proces, radky, below=4mm of v] (s) {PRVO = 1\\D = 2};
+  \node[podm, below=4mm of s] (a) {N < 2};
+  \node[podm, below=14mm of a] (w) {PRVO == 1 \&\&\\D * D <= N};
+  \node[podm, below=6mm of w] (d) {N \% D == 0};
+  \node[proces, below=10mm of d] (i) {D = D + 1};
+  \node[podm, below=12mm of i] (t) {PRVO == 1};
+  \node[proces, right=12mm of a] (a1) {PRVO = 0};
+  \node[proces, right=12mm of d] (d1) {PRVO = 0};
+  \node[vstup] (o1) at ($(t.south)+(-24mm,-7mm)$) {Piš „je prvočíslo“};
+  \node[vstup] (o2) at ($(t.south)+(24mm,-7mm)$) {Piš „není prvočíslo“};
+  \node[mezni] (k) at ($(o1)!0.5!(o2)+(0,-15mm)$) {K};
+  \foreach \a/\b in {z/v, v/s, s/a} \draw[tok] (\a) -- (\b);
+  \draw[tok] (a) -- node[vetev, right, pos=0.15]{−} (w); \draw[tok] (a) -- node[vetev, above]{+} (a1);
+  \draw[tok] (a1.south) |- ($(a.south)!0.4!(w.north)$);
+  \draw[tok] (w) -- node[vetev, right]{+} (d);
+  \draw[tok] (d) -- node[vetev, right, pos=0.2]{−} (i); \draw[tok] (d) -- node[vetev, above]{+} (d1);
+  \draw[tok] (d1.south) |- ($(d.south)!0.5!(i.north)$);
+  \draw[tok] (i.west) -- ++(-16mm,0) |- ($(a.south)!0.72!(w.north)$);
+  \draw[tok] (w.east) -- node[vetev, above, pos=0.15]{−} ($(d1.east |- w)+(6mm,0)$) |- ($(i.south)+(0,-6mm)$) -- (t);
+  \draw[tok] (t.west) -- node[vetev, above]{+} (t.west -| o1) -- (o1);
+  \draw[tok] (t.east) -- node[vetev, above]{−} (t.east -| o2) -- (o2);
+  \draw (o1.south) |- ($(k.north)+(0,4mm)$); \draw (o2.south) |- ($(k.north)+(0,4mm)$); \draw[tok] ($(k.north)+(0,4mm)$) -- (k);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro N = 49:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{D} & \textbf{D * D} & \textbf{49 \% D} & \textbf{PRVO} \\
+\midrule
+2 & 4 & 1 & 1 \\
+3 & 9 & 1 & 1 \\
+4 & 16 & 1 & 1 \\
+5 & 25 & 4 & 1 \\
+6 & 36 & 1 & 1 \\
+7 & 49 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+PRVO je 0, cyklus skončí a vypíše se \pojem{není prvočíslo}. U 13 se zkusí jen 2 a 3, pro D = 4 je už 16 větší než 13. Příznak zůstal 1, takže 13 prvočíslo je. Podmínka cyklu v Javě:
+\kod[firstline=8, lastline=13, gobble=8]{01/Prvocislo.java}
+U 49 rozhodl až poslední průchod. S podmínkou D * D < N by se sedmička nezkusila a 49 by vyšlo jako prvočíslo.}
+
+\priklad{podprogram: symetrická trojciferná čísla}{„Vypiš všechny symetrická 3ciferná čísla“, například 565 nebo 101 \zdrojo{P6}{Písemka na cykly}. Nakresli hlavní diagram a otočení čísla dej do podprogramu.}{
+\begin{enumerate}
+  \item \pojem{Ručně:} číslo otočíš a porovnáš s původním. 565 pozpátku je 565, 358 pozpátku je 853.
+  \item \pojem{Rozdělení:} hlavní diagram prochází čísla 100 až 999 a rozhoduje. Jak se číslo otočí, řeší podprogram Obrat.
+  \item \pojem{Podprogram} dostane číslo C a vrátí otočené V. Bere číslice odzadu jako u ciferného součtu. Dosavadní V vynásobí deseti, čímž uvolní místo, a číslici přičte.
+\end{enumerate}
+\begin{schema}{Vlevo hlavní diagram, vpravo podprogram. Místo Z a K má podprogram název s parametrem a návrat s výsledkem}{\zdroj{W01a}{7}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[cyklus, below=of z] (c) {I = 100, 999, 1};
+  \node[podprogram, inner xsep=3mm, below=of c] (s) {OBR = Obrat(I)};
+  \node[podm, below=of s] (d) {OBR == I};
+  \node[cyklus, below=11mm of d] (e) {Konec cyklu I};
+  \node[mezni, below=of e] (k) {K};
+  \node[vstup, minimum width=16mm, right=9mm of d] (o) {Piš I};
+  \foreach \a/\b in {z/c, c/s, s/d, e/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (d) -- node[vetev, right, pos=0.2]{−} (e); \draw[tok] (d) -- node[vetev, above]{+} (o);
+  \draw[tok] (o.south) |- ($(d.south)!0.5!(e.north)$);
+  \draw[tok] (e.west) -- ++(-8mm,0) |- (c.west);
+  \node[mezni] (z2) at (9.2,0) {Obrat(C)};
+  \node[proces, below=of z2] (p1) {V = 0};
+  \node[podm, below=9mm of p1] (w) {C > 0};
+  \node[proces, radky, below=6mm of w] (p2) {V = V * 10 + C \% 10\\C = C / 10};
+  \node[mezni, below=13mm of p2] (k2) {Návrat(V)};
+  \draw[tok] (z2) -- (p1); \draw[tok] (p1) -- (w); \draw[tok] (w) -- node[vetev, right]{+} (p2);
+  \draw[tok] (p2.west) -- ++(-7mm,0) |- ($(p1.south)!0.45!(w.north)$);
+  \draw[tok] (w.east) -- node[vetev, above]{−} ++(12mm,0) |- ($(p2.south)+(0,-6mm)$) -- (k2);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} podprogramu pro C = 358:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{C na začátku} & \textbf{C \% 10} & \textbf{V} & \textbf{C po dělení} \\
+\midrule
+358 & 8 & 8 & 35 \\
+35 & 5 & 85 & 3 \\
+3 & 3 & 853 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vrátí se \pojem{853}, to není 358, takže se číslo nevypíše. V Javě je podprogram samostatná metoda a značka Návrat je \kr{return}:
+\kod[firstline=2, lastline=9, gobble=4]{01/Obraceni.java}
+\pojem{Kontrola počtu:} první číslice je 1 až 9, prostřední 0 až 9 a poslední je stejná jako první, dohromady 9~·~10 = 90 čísel. Program jich vypsal také 90 \dopl.}
+
+\priklad{vyhledávání bez zarážky}{Zjisti, jestli je číslo HLEDANE v neseřazeném poli, a skonči hned, jak ho najdeš. Diagram je překreslený podle vyučujících \zdrojo{P1}{BEZ\_ZARAZKY.pdf}.}{
+Cyklus má dva důvody ke konci: číslo se našlo, nebo došlo pole. Proto má podmínka dvě části spojené \textit{a zároveň}. Pokračuje se, jen když platí obě.
+\begin{schema}{Vyhledávání bez zarážky}{\zdrojo{P1}{BEZ\_ZARAZKY.pdf}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[podprogram, inner xsep=3mm, below=of z] (v) {Načti vektor Pole[N]};
+  \node[vstup, below=of v] (h) {Čti HLEDANE};
+  \node[proces, radky, below=of h] (s) {NALEZENO = 0\\I = 0};
+  \node[podm, below=9mm of s] (w) {NALEZENO == 0 \&\&\\I < N};
+  \node[podm, below=6mm of w] (d) {Pole[I] == HLEDANE};
+  \node[proces, below=10mm of d] (i) {I = I~+~1};
+  \node[vstup, below=12mm of i] (o) {Piš NALEZENO};
+  \node[mezni, below=of o] (k) {K};
+  \node[proces, right=12mm of d] (n) {NALEZENO = 1};
+  \foreach \a/\b in {z/v, v/h, h/s, s/w, o/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (w) -- node[vetev, right]{+} (d);
+  \draw[tok] (d) -- node[vetev, right, pos=0.2]{−} (i); \draw[tok] (d) -- node[vetev, above]{+} (n);
+  \draw[tok] (n.south) |- ($(d.south)!0.5!(i.north)$);
+  \draw[tok] (i.west) -- ++(-14mm,0) |- ($(s.south)!0.45!(w.north)$);
+  \draw[tok] (w.east) -- node[vetev, above, pos=0.15]{−} ($(n.east |- w)+(6mm,0)$) |- ($(i.south)+(0,-6mm)$) -- (o);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro pole 4, 7, 1, 9. Vlevo se hledá 1, vpravo 5:
+\begin{center}\small
+\begin{tabular}{@{}rccc@{\hspace{3em}}rccc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{HLEDANE = 1}} & \multicolumn{4}{l@{}}{\textbf{HLEDANE = 5}} \\
+\textbf{I} & \textbf{NALEZENO} & \textbf{cyklus} & \textbf{shoda} & \textbf{I} & \textbf{NALEZENO} & \textbf{cyklus} & \textbf{shoda} \\
+\midrule
+0 & 0 & \textbf{+} & 4, \textbf{−} & 0 & 0 & \textbf{+} & 4, \textbf{−} \\
+1 & 0 & \textbf{+} & 7, \textbf{−} & 1 & 0 & \textbf{+} & 7, \textbf{−} \\
+2 & 0 & \textbf{+} & 1, \textbf{+} & 2 & 0 & \textbf{+} & 1, \textbf{−} \\
+3 & 1 & \textbf{−} & & 3 & 0 & \textbf{+} & 9, \textbf{−} \\
+ & & & & 4 & 0 & \textbf{−} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sloupce I a NALEZENO ukazují stav \pojem{před} podmínkou cyklu. Jednička se našla na indexu 2, ale I je na konci 3, protože se zvýšilo ještě jednou. Když chceš vypsat pozici, vypiš I~−~1. U pětky skončil cyklus tím, že došlo pole, a vypíše se 0.}
+
+\priklad{vyhledávání se zarážkou}{Zrychli předchozí úlohu tak, aby cyklus v každém průchodu testoval jen jednu věc. Diagram je překreslený podle vyučujících, kopírování pole je tu zkrácené do podprogramu \zdrojo{P1}{SE\_ZARAZKOU.pdf}.}{
+\pojem{Myšlenka:} přidej hledané číslo na konec pole. Pak se najde vždycky a kontrola konce pole není potřeba. Přidanému prvku se říká \pojem{zarážka}. Nové pole N\_Pole musí mít o jedno místo víc, tedy N~+~1 prvků s indexy 0 až N.
+\begin{schema}{Vyhledávání se zarážkou}{\zdrojo{P1}{SE\_ZARAZKOU.pdf}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[podprogram, inner xsep=3mm, below=4mm of z] (v) {Načti vektor Pole[N]};
+  \node[vstup, below=4mm of v] (h) {Čti HLEDANE};
+  \node[podprogram, inner xsep=3mm, below=4mm of h] (c) {Zkopíruj Pole do N\_Pole};
+  \node[proces, radky, below=4mm of c] (s) {N\_Pole[N] = HLEDANE\\NALEZENO = 0\\I = 0};
+  \node[podm, below=8mm of s] (w) {NALEZENO == 0};
+  \node[podm, below=6mm of w] (d) {N\_Pole[I] == HLEDANE};
+  \node[proces, below=9mm of d] (i) {I = I~+~1};
+  \node[podm, below=11mm of i] (t) {I == N~+~1};
+  \node[proces, right=10mm of d] (n) {NALEZENO = 1};
+  \node[vstup] (o1) at ($(t.south)+(-24mm,-7mm)$) {Piš NENALEZENO};
+  \node[vstup] (o2) at ($(t.south)+(24mm,-7mm)$) {Piš NALEZENO};
+  \node[mezni] (k) at ($(o1)!0.5!(o2)+(0,-15mm)$) {K};
+  \foreach \a/\b in {z/v, v/h, h/c, c/s, s/w} \draw[tok] (\a) -- (\b);
+  \draw[tok] (w) -- node[vetev, right]{+} (d);
+  \draw[tok] (d) -- node[vetev, right, pos=0.2]{−} (i); \draw[tok] (d) -- node[vetev, above]{+} (n);
+  \draw[tok] (n.south) |- ($(d.south)!0.5!(i.north)$);
+  \draw[tok] (i.west) -- ++(-16mm,0) |- ($(s.south)!0.45!(w.north)$);
+  \draw[tok] (w.east) -- node[vetev, above, pos=0.15]{−} ($(n.east |- w)+(6mm,0)$) |- ($(i.south)+(0,-5mm)$) -- (t);
+  \draw[tok] (t.west) -- node[vetev, above]{+} (t.west -| o1) -- (o1);
+  \draw[tok] (t.east) -- node[vetev, above]{−} (t.east -| o2) -- (o2);
+  \draw (o1.south) |- ($(k.north)+(0,4mm)$); \draw (o2.south) |- ($(k.north)+(0,4mm)$); \draw[tok] ($(k.north)+(0,4mm)$) -- (k);
+\end{tikzpicture}
+\end{schema}
+\pojem{Proč se na konci porovnává s N~+~1:} po každém průchodu se I zvýší. Zarážka leží na indexu N, takže když se našla teprve ona, je I po zvýšení N~+~1. Číslo tedy v původním poli nebylo.
+
+\pojem{Kontrola} pro pole 4, 7, 1, 9, tedy N = 4: číslo 9 skončí s I = 4 a je nalezené, číslo 5 skončí s I = 5 = N~+~1 a nalezené není. Cyklus v Javě:
+\kod[firstline=26, lastline=31, gobble=8]{01/Hledani.java}
+Potom metoda vrátí výsledek porovnání \kr{i != n + 1}. Samotný příznak vrátit nejde, je pravdivý vždycky, i když se našla jen zarážka.}
+
+\priklad{Bubble sort: cyklus v cyklu}{Seřaď pole A vzestupně opakovaným porovnáváním sousedů. Diagram vychází z diagramu vyučujících \zdrojo{P3}{BUBBLE.pdf}\zdrojo{P4}{Sorts.java}. Indexy jsou převedené na počítání od nuly a kvůli jednoduchosti chybí proměnná ZM, podle které diagram vyučujících skončí dřív, když se při průchodu nic nevyměnilo.}{
+\begin{enumerate}
+  \item \pojem{Vnitřní cyklus} projde sousední dvojice, a když je levý prvek větší, prohodí je. Největší číslo tak doputuje na konec.
+  \item \pojem{Vnější cyklus} to opakuje. Po každém průchodu je na konci o jeden hotový prvek víc, takže vnitřní cyklus může být o I kratší.
+  \item \pojem{Meze:} v těle se sahá na A[J+1], proto J končí na N~−~2 − I.
+  \item \pojem{Prohození} potřebuje pomocnou proměnnou POM.
+\end{enumerate}
+\begin{schema}{Dva vnořené cykly. Čára vnitřního cyklu je celá uvnitř vnějšího}{\zdrojo{P3}{BUBBLE.pdf}}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[podprogram, inner xsep=3mm, below=of z] (v) {Načti vektor A[N]};
+  \node[cyklus, below=of v] (ci) {I = 0, N$-$2, 1};
+  \node[cyklus, below=of ci] (cj) {J = 0, N$-$2$-$I, 1};
+  \node[podm, below=of cj] (d) {A[J] > A[J+1]};
+  \node[cyklus, below=13mm of d] (ej) {Konec cyklu J};
+  \node[cyklus, below=of ej] (ei) {Konec cyklu I};
+  \node[podprogram, inner xsep=3mm, below=of ei] (o) {Tiskni vektor A[N]};
+  \node[mezni, below=of o] (k) {K};
+  \node[proces, radky, right=14mm of d] (p) {POM = A[J]\\A[J] = A[J+1]\\A[J+1] = POM};
+  \foreach \a/\b in {z/v, v/ci, ci/cj, cj/d, ej/ei, ei/o, o/k} \draw[tok] (\a) -- (\b);
+  \draw[tok] (d) -- node[vetev, right, pos=0.18]{−} (ej); \draw[tok] (d) -- node[vetev, above]{+} (p);
+  \draw[tok] (p.south) |- ($(d.south)!0.62!(ej.north)$);
+  \draw[tok] (ej.west) -- ++(-10mm,0) |- (cj.west);
+  \draw[tok] (ei.west) -- ++(-18mm,0) |- (ci.west);
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování} pro 5, 2, 4, 1. Tučně jsou prvky, které už jsou na svém místě:
+\begin{center}\small
+\begin{tabular}{@{}rrccl@{}}
+\toprule
+\textbf{I} & \textbf{J} & \textbf{dvojice} & \textbf{prohodit} & \textbf{pole po kroku} \\
+\midrule
+0 & 0 & 5, 2 & \textbf{+} & 2 5 4 1 \\
+0 & 1 & 5, 4 & \textbf{+} & 2 4 5 1 \\
+0 & 2 & 5, 1 & \textbf{+} & 2 4 1 \textbf{5} \\
+1 & 0 & 2, 4 & \textbf{−} & 2 4 1 \textbf{5} \\
+1 & 1 & 4, 1 & \textbf{+} & 2 1 \textbf{4 5} \\
+2 & 0 & 2, 1 & \textbf{+} & \textbf{1 2 4 5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\misto{12\baselineskip}
+Proběhlo 3 + 2 + 1 = 6 porovnání a 5 výměn. Přepis do Javy, řádek po řádku podle diagramu:
+\kod[firstline=6, lastline=14, gobble=8]{01/Bubble.java}
+Jak řazení předčasně ukončit a jak si stojí proti ostatním, je v tématu 14.}
+
+\priklad{co dělá tenhle diagram?}{Diagram nemá název. Zjisti, co počítá, a ověř to pro A = 48, B = 36.
+\begin{schema}{Neznámý algoritmus}{\dopl}
+\begin{tikzpicture}[vd, node distance=4mm and 14mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti A, B};
+  \node[podm, below=9mm of v] (w) {B != 0};
+  \node[proces, radky, below=6mm of w] (p) {ZB = A \% B\\A = B\\B = ZB};
+  \node[vstup, below=13mm of p] (o) {Piš A};
+  \node[mezni, below=of o] (k) {K};
+  \draw[tok] (z) -- (v); \draw[tok] (v) -- (w); \draw[tok] (o) -- (k);
+  \draw[tok] (w) -- node[vetev, right]{+} (p);
+  \draw[tok] (p.west) -- ++(-10mm,0) |- ($(v.south)!0.45!(w.north)$);
+  \draw[tok] (w.east) -- node[vetev, above]{−} ++(10mm,0) |- ($(p.south)+(0,-6mm)$) -- (o);
+\end{tikzpicture}
+\end{schema}}{
+\begin{enumerate}
+  \item \pojem{Vstup a výstup:} dvě čísla dovnitř, jedno ven. Vypisuje se A.
+  \item \pojem{Role:} ZB je zbytek po dělení. V každém průchodu se B přesune do A a zbytek do B, takže čísla se zmenšují.
+  \item \pojem{Krokování:}
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+\textbf{A} & \textbf{B} & \textbf{ZB} & \textbf{nové A, B} \\
+\midrule
+48 & 36 & 12 & 36, 12 \\
+36 & 12 & 0 & 12, 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+B je 0, vypíše se 12. \pojem{Domněnka:} největší společný dělitel. \pojem{Ověření:} 48 = 4~·~12 a 36 = 3~·~12, větší společný dělitel není. Pro 7 a 5 vyjde 1, pro 9 a 0 vyjde 9. Oboje sedí.
+
+\misto{13\baselineskip}
+Prohozený vstup 36 a 48 dá také 12, jen o průchod později: první zbytek je 36 a čísla se tím prohodí sama. Je to Eukleidův algoritmus. Ve starší podobě se místo zbytku opakovaně odčítá menší číslo od většího \zdroj{W01c}{6--7}. V Javě je to jeden cyklus \kr{while}:
+\kod[firstline=2, lastline=9, gobble=4]{01/Nsd.java}}

@@ -1,0 +1,39 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:07-chyby}
+
+Většina chyb pochází z dochovaného vypracování přípravné úlohy \zdrojo{H3}{dochované řešení}. Na první pohled vypadá hotově, nedostatky ukáže až zapnutí značek a kódů polí.
+
+\otazka{Rejstřík hlásí, že nebyly nalezeny žádné položky. Proč?}{
+Vložil se \pojem{dřív, než byla slova označená}, a potom ho nikdo neaktualizoval. V dochovaném řešení položky v textu jsou, ale rejstřík je pořád prázdný \zdrojo{H3}{dochované řešení}.
+
+Oprava: klikni do něj a stiskni F9. Když zůstane prázdný, zapni značky ¶ a podívej se, jestli v textu pole \kr{XE} opravdu jsou.}
+
+\otazka{Místo konce oddílu je jen konec stránky. Co to způsobí?}{
+Na pohled nic, text začíná na nové straně. Selže ale \pojem{všechno, co má platit jen pro část dokumentu}: jiné záhlaví, vlastní čísla stran i svislé zarovnání první strany.
+
+Zadání přitom výslovně chtělo konec oddílu \zdroj{H3}{4}. Oprava: zapni značky, konec stránky smaž a vlož \textit{Konce > Další stránka}.}
+
+\otazka{Titulek vypadá jako Tab. : 1 Klávesové zkratky. Co je špatně?}{
+Dvojtečka je zapsaná \pojem{v popisku místo za číslem} \zdrojo{H3}{dochované řešení}. Word dá číslo vždycky až za celý popisek.
+
+Oprava: titulek smaž, založ popisek \textit{Tab.} a dvojtečku dopiš za číslo. Křížový odkaz potom vlož znovu, starý ukazuje na smazaný titulek.}
+
+\otazka{Každý štítek je na samostatné stránce. Proč?}{
+Hlavní dokument je typu \pojem{Dopisy, ne Štítky}. U dopisu začíná každý příjemce na nové straně. V dochovaném řešení navíc chybí PSČ \zdrojo{H3}{dochované řešení}.
+
+Oprava: nový dokument, \textit{Spustit hromadnou korespondenci > Štítky}, pole do první buňky a \textit{Aktualizovat štítky}. Všechna pole porovnej se sloupci zdroje.}
+
+\otazka{V zápatí je jen datum, i když zadání chce datum a čas. Jak na to?}{
+V poli chybí \pojem{formát času}. Zobraz kód klávesami Alt+F9 a doplň ho:
+\begin{itemize}
+  \item jen datum: \kr{{ TIME \@ "dd.MM.yyyy" }},
+  \item datum i čas: \kr{{ TIME \@ "d. M. yyyy H:mm" }}.
+\end{itemize}
+Velké H jsou hodiny v rozsahu 0 až 23, malé m minuty \zdrojo{W07t}{datum a čas}.
+
+Jednodušší cesta je pole smazat a vložit znovu přes Datum a čas s formátem, který obsahuje obojí.}
+
+\otazka{V rejstříku stojí hypertextových odkazů. Co s tím?}{
+Slovo se do položky zkopírovalo \pojem{v tom tvaru, v jakém bylo v textu} \zdrojo{H3}{dochované řešení}. Zadání chce hypertextový odkaz.
+
+V okně Označit položku přepiš pole Hlavní položka na první pád. U hotové položky oprav text v uvozovkách uvnitř pole \kr{XE} a rejstřík aktualizuj \zdroj{P63}{3}.}

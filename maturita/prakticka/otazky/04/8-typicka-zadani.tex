@@ -1,0 +1,92 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:04-zadani}
+
+\otazka{Jaká je přípravná úloha školy za 25 bodů a co zkouší?}{
+Dokument z přípravy na maturitu 2016 má jeden souvislý příběh: manažer zpracovává prodeje firem A až Z za deset čtvrtletí \zdroj{H4}{1--7}. Skládá se ze čtyř bloků:
+\begin{enumerate}
+  \item \pojem{List prodeje:} import textu, průměry, součty, desetina součtu, vlastní formáty, podmíněné formátování, styl, skryté řádky.
+  \item \pojem{List TOP5:} propojení na první list, přepočet kurzem, podíly v procentech.
+  \item \pojem{Graf TOP5:} plošný prostorový graf na vlastním listu s tabulkou dat.
+  \item \pojem{Firma A -- USA:} přepočet a kombinovaný graf s vedlejší osou.
+\end{enumerate}
+Vzorce jsou v ní jednoduché. Většinu práce tvoří \pojem{formátování a grafy přesně podle popisu}. Kolik bodů má který krok, škola nezveřejnila.}
+
+\otazka{V jakém pořadí tu úlohu dělat, abys nemusel nic předělávat?}{
+\begin{enumerate}
+  \item Data a názvy listů, pak hlavičky čtvrtletí.
+  \item Průměry, součty a hranice, tedy \pojem{všechny vzorce}.
+  \item Teprve potom vkládat řádek a sloupec navíc a skrývat firmy. Relativní odkazy se posunou samy, ale ručně zapsané oblasti v podmíněném formátování zkontroluj.
+  \item Čísla formátů, podmíněné formátování, ohraničení, stínování, styl.
+  \item List TOP5 přes odkazy, grafy jako poslední.
+\end{enumerate}
+Skryté firmy zůstávají v součtech, protože SUMA je počítá dál. To je tady správně: řádek \textit{celkem za čtvrtletí} má obsahovat všechny firmy A až Z \zdroj{H4}{3}.}
+
+\otazka{Co znamená v této úloze řádek „horních 10\%“?}{
+\pojem{Desetinu součtu prodejů} všech firem za dané čtvrtletí, ne deset procent nejlepších firem. Zadání to říká doslova: „hodnoty, které budou desetinou součtu prodejů všem firmám za jednotlivá čtvrtletí“ \zdroj{H4}{1}.
+
+Vzorec je tedy \kr{=SUMA(B3:B28)/10}. Pro první čtvrtletí se součtem 5\,921 tisíc € vyjde hranice asi 592 tisíc. Kdybys použil nabídku podmíněného formátování \textit{Prvních 10~\%}, zvýraznily by se jiné buňky.}
+
+\otazka{Jak na listu TOP5 zajistit, aby se změny z prvního listu promítly?}{
+Místo kopírování hodnot vlož \pojem{odkazy}: do první buňky napiš rovnítko, klikni na buňku listu prodeje a vzorec zkopíruj. Nebo použij Vložit jinak, Vložit propojení. „Přesvědčte se, zda se změna některé číselné hodnoty na listu prodeje promítne do všech tabulek a listu TOP5“ \zdroj{H4}{4} je přímo pokyn ke zkoušce změnou.
+
+Pozor na prázdné buňky, odkaz na ně ukáže nulu. A na řazení: když list prodeje později seřadíš, odkazy budou dál ukazovat na stejné řádky, ale už s jinou firmou \dopl.}
+
+\otazka{Jaké krátké úlohy na vzorce se ve cvičeních opakují?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.36\textwidth}l@{}}
+\toprule
+\textbf{úloha} & \textbf{co zkouší} & \textbf{zdroj} \\
+\midrule
+výnos obilí, úspory & adresace, formát Kč, graf & \zdroj{P42}{1--3} \\
+narozeniny & A, DNES, DEN, MĚSÍC v KDYŽ & \zdroj{P42}{3--4} \\
+penále, slevy & vnořené KDYŽ, absolutní odkaz & \zdrojo{P43}{oba listy} \\
+statistika známek & ČETNOSTI, MIN, MAX, COUNTIF & \zdroj{P40}{1} \\
+spoření & finanční funkce a znaménka & \zdrojo{P44}{list Finanční} \\
+rodné číslo & ZLEVA, ČÁST, MOD, DATUM & \zdroj{P52}{1--2} \\
+vlastní formáty 1--15 & čtyři části, barvy, tisíce & \zdroj{P45}{1--5} \\
+soustava rovnic, sklad & INVERZE, SOUČIN.MATIC & \zdroj{P51}{1--3} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Většinu z nich najdeš vyřešenou \viz{sec:04-priklady}.}
+
+\otazka{Jak podle slov v zadání poznáš, který nástroj máš použít?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{v zadání stojí} & \textbf{použij} \\
+\midrule
+zobrazte všechny lidi s funkcí referent & automatický filtr \\
+s platem nad 13\,000 NEBO s praxí pod 15 let & rozšířený filtr \\
+souhrnem spočítejte za oddělení & seřadit a příkaz Souhrn \\
+kolik lidí podle funkce spadá do kategorií & kontingenční tabulka \\
+podle kódu doplňte název a cenu & SVYHLEDAT s NEPRAVDA \\
+podle počtu kusů určete slevu & SVYHLEDAT s PRAVDA nebo KDYŽ \\
+zvýrazněte hodnoty vyšší než & podmíněné formátování \\
+zobrazte v tisících, za číslem Kč & vlastní formát \\
+kolik musím splácet & PLATBA \\
+na vedlejší ose & kombinovaný graf \\
+\bottomrule
+\end{tabular}
+\end{center}
+Formulace vycházejí ze školních zadání \zdroj{P46}{1}\zdroj{P47}{3}\zdroj{P49}{1}\zdroj{H4}{1--6}\dopl.}
+
+\otazka{Jaké obměny úlohy se slevami nebo penále můžou přijít?}{
+\begin{itemize}
+  \item \pojem{Víc pásem:} místo dvou hranic pět. Přejdi na tabulku a SVYHLEDAT s přibližnou shodou.
+  \item \pojem{Dvě podmínky:} sleva jen pro výrobky nad 100 kusů. Do podmínky přijde A.
+  \item \pojem{Prošlé zboží:} počet dní je záporný. Přidej první podmínku \kr{G11<0} s výsledkem \textit{odepsat}.
+  \item \pojem{Penále jen z rozdílu:} místo celé ceny se násobí odběr nad mezí, tedy skutečný minus maximální.
+  \item \pojem{Zvýraznění:} obarvit celé řádky s penále větším než nula, formátování vzorcem \kr{=$G7>0}.
+\end{itemize}
+Základ je pořád stejný \zdrojo{P43}{oba listy}\dopl.}
+
+\otazka{Jak bude Excel vypadat v úloze Access + Excel + Word + PowerPoint?}{
+Obvykle jako \pojem{jeden článek řetězu}: převezme data z Accessu, spočítá souhrn, vytvoří graf a předá ho do Wordu a prezentace \dopl. Konkrétní zadání této varianty v materiálech není.
+
+Procvič si proto import tabulky, kontingenční tabulku a vložení grafu s propojením. Přenos mezi programy rozebírá téma 08, dotazy v Accessu téma 05.}
+
+\otazka{Co o praktické zkoušce z Excelu nevíme?}{
+Škola nezveřejnila \pojem{bodování jednotlivých kroků, povolené pomůcky ani verzi Excelu}. V seznamu variant je jen název úlohy a počet bodů \zdroj{Z1}{1--4}.
+
+Připrav se tak, abys na verzi nezávisel. Místo XLOOKUP uměj SVYHLEDAT a INDEX, u matic používej Ctrl+Shift+Enter a příkazy znej podle názvu, ne podle umístění ikony. Na používání nápovědy (F1, průvodce funkcí) se zeptej vyučujícího předem.}

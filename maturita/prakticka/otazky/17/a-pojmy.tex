@@ -1,0 +1,89 @@
+% Banka otázek: pojmy
+\section{Pojmy}\label{sec:17-pojmy}
+
+\otazka{Co je graf v programování?}{
+\pojem{Množina objektů a množina vztahů mezi dvojicemi těchto objektů.} Objektům se říká uzly nebo vrcholy, vztahům hrany \zdroj{W1}{32--33}.
+
+S grafem funkce ani s grafem v Excelu nemá společného nic, jen název. Obrázek je pomůcka pro člověka. Počítač vidí jen seznam uzlů a hran a je mu jedno, jak jsi je nakreslil \zdroj{W1}{32}.}
+
+\otazka{Je rozdíl mezi uzlem a vrcholem?}{
+Není, jsou to \pojem{dvě slova pro totéž}. Školní zadání píše uzel \zdroj{Z2}{3}, kuchařky KSP a skripta většinou vrchol \zdroj{W1}{33}. V poznámkách absolventa školy se střídají obě \zdroj{SR23}{1}.}
+
+\otazka{Jaký je rozdíl mezi orientovaným a neorientovaným grafem?}{
+V \pojem{orientovaném} má hrana směr a kreslí se jako šipka. V \pojem{neorientovaném} platí vztah oběma směry a kreslí se čára \zdroj{W1}{32}.
+\begin{itemize}
+  \item Neorientovaný: obousměrné silnice, přátelství, kabely mezi počítači.
+  \item Orientovaný: jednosměrky, odkazy mezi webovými stránkami, závislosti prací.
+\end{itemize}
+Neorientovanou hranu můžeš v programu uložit jako dvě orientované, tam a zpátky \zdroj{W1}{33}.}
+
+\otazka{Co je ohodnocený graf?}{
+Graf, kde má \pojem{každá hrana přiřazenou hodnotu}, zpravidla číslo \zdroj{W1}{32--33}. Říká se jí váha, ohodnocení nebo délka a znamená kilometry, cenu, čas nebo třeba kapacitu.
+
+Ohodnocený může být graf orientovaný i neorientovaný. Váha rozhoduje o volbě algoritmu: bez vah stačí na nejkratší cestu BFS, s váhami je potřeba Dijkstrův algoritmus.}
+
+\otazka{Co je stupeň uzlu a jak se dá využít ke kontrole?}{
+\pojem{Počet hran, které z uzlu vedou} \zdroj{W17a}{497}. Každá hrana má dva konce, a proto platí, že \pojem{součet stupňů je dvojnásobek počtu hran} \zdroj{W17a}{498}.
+
+Když ti součet vyjde lichý, někde jsi hranu zapomněl nebo ji připsal jen k jednomu uzlu. V orientovaném grafu se rozlišuje vstupní stupeň (kolik šipek vede dovnitř) a výstupní stupeň (kolik ven) \zdroj{W17a}{503}.}
+
+\otazka{Jaký je rozdíl mezi sledem, tahem a cestou?}{
+Liší se tím, co se smí opakovat \zdroj{W1}{109}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \textbf{opakování uzlů} & \textbf{opakování hran} & \textbf{příklad v grafu A až G} \\
+\midrule
+\textbf{sled} & ano & ano & A, B, A, C \\
+\textbf{tah} & ano & ne & A, B, C, A \\
+\textbf{cesta} & ne & ne & A, B, D, G \\
+\bottomrule
+\end{tabular}
+\end{center}
+Každá cesta je tedy zároveň tahem a každý tah sledem. Naopak to neplatí.}
+
+\otazka{Co je kružnice a proč na ní při průchodu záleží?}{
+Kružnice je \pojem{cesta, která se další hranou uzavře do svého začátku} \zdroj{W1}{35}. Má aspoň tři uzly \zdroj{W17a}{498}, projít jednu hranu tam a zpátky se nepočítá. V grafu z výkladu je to třeba A, B, C.
+
+Na kružnici se průchod bez označování uzlů zacyklí: z A do B, z B do C a z C zase do A. Kružnice je ale i užitečná. Mezi jejími uzly vedou dvě různé cesty, takže výpadek jedné hrany nic nerozpojí \zdroj{W1}{36}. V orientovaném grafu se kružnici po směru šipek říká cyklus.}
+
+\otazka{Kdy je graf souvislý a co je komponenta?}{
+\pojem{Souvislý graf} má mezi každými dvěma uzly cestu. Neznamená to, že mezi nimi vede přímo hrana.
+
+\pojem{Komponenta souvislosti} je co největší skupina uzlů, mezi kterými se dá dojít. Souvislý graf má komponentu jedinou, nesouvislý jich má víc \zdroj{W1}{34}. Příklad: dvě oddělené počítačové sítě jsou dvě komponenty jednoho grafu.}
+
+\otazka{Co je strom a podle čeho ho poznáš?}{
+\pojem{Souvislý graf bez kružnic.} Platí pro něj \zdroj{W1}{36}:
+\begin{itemize}
+  \item mezi každými dvěma uzly vede právě jedna cesta,
+  \item odebrání kterékoli hrany ho rozpojí,
+  \item přidání kterékoli hrany vytvoří kružnici,
+  \item má \pojem{o jednu hranu méně než uzlů}.
+\end{itemize}
+Poslední bod je nejrychlejší kontrola: souvislý graf se 7 uzly a 6 hranami je strom. Binární strom z tématu 13 je zvláštní případ, má určený kořen a nejvýš dva potomky u každého uzlu.}
+
+\otazka{Co je kostra grafu?}{
+\pojem{Část grafu, která obsahuje všechny uzly a je to strom} \zdroj{W1}{49}. Vznikne tak, že odstraníš přebytečné hrany, ale všechno zůstane propojené.
+
+Existuje jen u souvislého grafu a vždy má \(n - 1\) hran, když \textit{n} je počet uzlů. Jeden graf mívá koster víc. Minimální je ta, která má nejmenší součet vah.}
+
+\otazka{Co je úplný graf a kolik má hran?}{
+Graf, ve kterém je \pojem{každý uzel spojený s každým}. Hran je \(\frac{n(n-1)}{2}\) \zdroj{L4}{1}. Z každého z \textit{n} uzlů vede \(n - 1\) hran a dělí se dvěma, protože každou hranu bys počítal z obou konců.
+
+Pro 7 uzlů je to 21 hran. Graf z výkladu jich má 10, takže má k úplnému daleko.}
+
+\otazka{Co mají společného hledání cesty, plánování prací a skupina přátel?}{
+Všechno jsou to \pojem{objekty a vztahy mezi dvojicemi}, takže se dají převést na graf \zdroj{W1}{32}.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{úloha} & \textbf{uzel} & \textbf{hrana} & \textbf{typ grafu} \\
+\midrule
+cesta mezi městy & město & silnice & neorientovaný, ohodnocený \\
+plán prací & činnost & A musí být před B & orientovaný \\
+skupina přátel & člověk & znají se & neorientovaný \\
+bludiště & políčko & dá se přejít & neorientovaný \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tenhle převod je první krok každé grafové úlohy. Bez něj nepoznáš, který algoritmus použít.}

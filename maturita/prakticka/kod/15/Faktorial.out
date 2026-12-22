@@ -1,0 +1,11 @@
+volám faktorial(4)
+  volám faktorial(3)
+    volám faktorial(2)
+      volám faktorial(1)
+      vracím 1
+    vracím 2
+  vracím 6
+vracím 24
+10! = 3628800, cyklem 3628800
+12! = 479001600
+13! = 1932053504  (přetekl int)

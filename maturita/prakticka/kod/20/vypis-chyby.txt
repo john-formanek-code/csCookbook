@@ -1,0 +1,9 @@
+javafx.fxml.LoadException:
+/C:/projekty/Pocitadlo/bin/pocitadlo/Pocitadlo.fxml
+        at javafx.fxml.FXMLLoader.constructLoadException(FXMLLoader.java:2707)
+        at pocitadlo.Main.start(Main.java:13)
+Caused by: java.lang.reflect.InvocationTargetException
+Caused by: java.lang.NullPointerException: Cannot invoke
+    "javafx.scene.control.Label.setText(String)" because "this.lbl_pocet" is null
+        at pocitadlo.PocitadloController.prekresli(PocitadloController.java:38)
+        at pocitadlo.PocitadloController.initialize(PocitadloController.java:17)

@@ -1,0 +1,34 @@
+% Banka otázek: práce se serverem, import, export
+\section{Práce s databází: phpMyAdmin, import a export}\label{sec:03-nastroje}
+
+\otazka{Co je phpMyAdmin a co MySQL?}{
+\pojem{MySQL je server}, který data drží a vykonává příkazy. \pojem{phpMyAdmin je webová stránka}, přes kterou se serverem mluvíš. Každé kliknutí v ní přeloží na příkaz SQL a ten serveru pošle.
+
+Proto mají oba programy vlastní chyby. Když nejde otevřít stránka, neběží webový server. Když stránka hlásí, že se nemůže připojit, neběží MySQL. Příkaz, který phpMyAdmin po kliknutí ukáže, si můžeš zkopírovat a naučit se z něj syntaxi \dopl.}
+
+\otazka{Co je v souboru .sql, který dostaneš se zadáním?}{
+\pojem{Obyčejný text s příkazy SQL}, které databázi znovu postaví. Soubor k Telefonnímu seznamu obsahuje postupně nastavení kódování, \kr{CREATE DATABASE}, \kr{USE}, pro každou tabulku \kr{CREATE TABLE} a za ním \kr{INSERT} s daty \zdrojo{H2}{db\_z\_reseni\_telefony.sql}.
+
+Novější phpMyAdmin píše klíče a \kr{AUTO_INCREMENT} až na konec souboru jako samostatné \kr{ALTER TABLE} \zdrojo{VP3}{pokus.sql}. Než začneš psát dotazy, podívej se do něj na názvy sloupců, typy a na to, co smí být \kr{NULL}.}
+
+\otazka{Jak naimportovat databázi a na co si dát pozor?}{
+V phpMyAdminu otevři kartu Import a vyber soubor. Chceš-li importovat do určité databáze, \pojem{nejdřív ji otevři} \zdrojo{W03k}{Import}. Druhá možnost je obsah souboru vložit na kartu SQL a spustit.
+\begin{itemize}
+  \item Databáze už existuje: import skončí na prvním \kr{CREATE}. Zruš starou, nebo dej import do nové.
+  \item V souboru chybí \kr{CREATE DATABASE}: databázi založ předem s kódováním \kr{utf8mb4_czech_ci}.
+  \item Rozbitá čeština: soubor je v jiném kódování, než jaké jsi při importu zvolil \dopl.
+\end{itemize}}
+
+\otazka{Jak databázi exportovat, aby ji šlo odevzdat?}{
+Otevři \pojem{celou databázi}, ne jednu tabulku, karta Export, formát SQL. Export ve formátu SQL slouží k obnovení databáze, tedy i k záloze \zdrojo{W03k}{Export, SQL}.
+
+Odevzdaný soubor vždycky vyzkoušej: naimportuj ho do nové prázdné databáze a spusť nad ní jeden dotaz. Nejčastěji chybí data, protože se exportovala jen struktura, nebo některá tabulka \dopl.}
+
+\otazka{Kdy psát apostrofy, uvozovky a zpětné apostrofy?}{
+\begin{itemize}
+  \item \pojem{Apostrof} \kr{'Praha'} patří kolem textu a data.
+  \item \pojem{Zpětný apostrof} (na anglické klávesnici klávesa pod Esc) patří kolem názvů tabulek a sloupců. Nutný je jen u názvu, který je zároveň příkazem nebo obsahuje mezeru, třeba \texttt{\textasciigrave order\textasciigrave}. phpMyAdmin ho píše všude.
+  \item \pojem{Rovné uvozovky} MySQL bere jako apostrofy, jiné databáze ne. V režimu \kr{ANSI_QUOTES} znamenají název sloupce \zdrojo{W03j}{ANSI\_QUOTES}. Nepoužívej je.
+\end{itemize}
+Typografické uvozovky, které vloží Word, server nezná vůbec. Dotazy proto piš v editoru kódu a do dokumentace je teprve kopíruj \dopl.}
+

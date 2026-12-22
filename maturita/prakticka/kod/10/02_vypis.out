@@ -1,0 +1,9 @@
+<table>
+<tr><th>Název</th><th>Autor</th><th>Cena</th></tr>
+<tr><td>1984</td><td>Orwell</td><td>299.00</td></tr>
+<tr><td>Babička</td><td>Němcová</td><td>199.00</td></tr>
+<tr><td>Farma zvířat</td><td>Orwell</td><td>189.00</td></tr>
+<tr><td>R.U.R.</td><td>Čapek</td><td>149.00</td></tr>
+<tr><td>Sborník povídek</td><td>neznámý</td><td>99.00</td></tr>
+<tr><td>Válka s mloky</td><td>Čapek</td><td>249.00</td></tr>
+</table>

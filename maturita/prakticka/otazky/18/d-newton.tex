@@ -1,0 +1,138 @@
+% Banka otázek: Newtonova metoda tečen
+\section{Newtonova metoda tečen}\label{sec:18-newton}
+
+\otazka{Vysvětli princip Newtonovy metody.}{
+V bodě na grafu uděláš \pojem{tečnu} a místo, kde protne osu \textit{x}, vezmeš jako další odhad kořene. Opakuješ, dokud se odhady mění \zdroj{W3}{16}.
+
+Složitá křivka se tak v každém průchodu nahradí přímkou, u které průsečík s osou spočítáš hned. Čím blíž jsi kořeni, tím víc se křivka přímce podobá a tím přesnější krok je.}
+
+\otazka{Odvoď vzorec Newtonovy metody.}{
+Derivace \(f'(x_0)\) je \pojem{sklon tečny}: výška dělená vodorovnou vzdáleností. Trojúhelník pod tečnou na obrázku má výšku \(f(x_0)\) a základnu \(x_0 - x_1\). Proto
+\[ f'(x_0) = \frac{f(x_0)}{x_0 - x_1} \quad\Rightarrow\quad x_0 - x_1 = \frac{f(x_0)}{f'(x_0)} \quad\Rightarrow\quad x_1 = x_0 - \frac{f(x_0)}{f'(x_0)} \]
+Druhá cesta je přes rovnici tečny \(y - f(x_0) = f'(x_0)(x - x_0)\), do které dosadíš \(y = 0\) \zdroj{W3}{16}.
+
+Znaménka se nemusíš bát: když jsi vlevo od kořene, vyjde zlomek záporný a odhad se posune doprava.
+\begin{schema}{Dva průchody Newtonovy metody pro \(x^3 - 4x + 1\) ze startu 3}{\dopl}
+\begin{tikzpicture}[zaklad, x=42mm, y=2.7mm]
+  \draw[->] (1.4,0) -- (3.3,0) node[right]{x};
+  \draw[line width=1pt] plot[domain=1.45:3.08, samples=60] (\x, {\x*\x*\x-4*\x+1});
+  \draw[vybrany] (2.2609,-1) -- (3.08,17.84);
+  \draw[dashed] (3,0) node[below]{\(x_0\)} -- (3,16);
+  \fill (3,16) circle[radius=1.6pt];
+  \draw[vybrany] (1.88,-1.04) -- (2.45,5.76);
+  \draw[dashed] (2.3043,0) -- (2.3043,4.02);
+  \node[below right=0pt and -1pt] at (2.3043,0) {\(x_1\)};
+  \fill (2.3043,4.02) circle[radius=1.6pt];
+  \node[below right=0pt and -1pt] at (1.9674,-0.1) {\(x_2\)};
+  \fill (1.9674,0) circle[radius=1.3pt];
+  \node[anchor=west] at (3.04,12) {tečna v \(x_0\)};
+  \node[anchor=east] at (2.24,4.4) {tečna v \(x_1\)};
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Které derivace k tomu potřebuješ umět?}{
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{funkce} & \textbf{derivace} & \textbf{funkce} & \textbf{derivace} \\
+\midrule
+číslo \(c\) & 0 & \(\mathrm{e}^x\) & \(\mathrm{e}^x\) \\
+\(x\) & 1 & \(a^x\) & \(a^x \ln a\) \\
+\(x^n\) & \(n x^{n-1}\) & \(\ln x\) & \(1/x\) \\
+\(\sin x\) & \(\cos x\) & \(\cos x\) & \(-\sin x\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Součet derivuj po členech, číslo před funkcí jen opiš. Příklad: \(2^x + 4x - 3\) má derivaci \(2^x \ln 2 + 4\). V Javě je \(\ln\) metoda \kr{Math.log}, \(\mathrm{e}^x\) je \kr{Math.exp(x)} a \(2^x\) je \kr{Math.pow(2, x)}. Úhly v \kr{Math.sin} jsou v radiánech \dopl.}
+
+\otazka{Jak zvolíš startovací bod?}{
+Co nejblíž kořeni, a když máš interval ze separace, vezmi ten jeho kraj, kde \pojem{\(f(x)\) a druhá derivace mají stejné znaménko} \zdroj{W3}{16}. Druhá derivace je derivace derivace a říká, na kterou stranu se graf prohýbá.
+
+Z takového kraje se odhady blíží ke kořeni z jedné strany a nepřeskočí ho. Podmínkou je, že první ani druhá derivace na intervalu nemění znaménko a na krajích jsou opačné hodnoty.
+
+Příklad: \(x^3 - 4x + 1\) na intervalu od 1,5 do 2. Druhá derivace \(6x\) je kladná, \(f(2) = 1\) také, start je tedy 2.}
+
+\otazka{Jak rychle Newtonova metoda konverguje?}{
+Blízko kořene se s každým průchodem \pojem{přibližně zdvojnásobí počet správných číslic} \zdroj{W18a}{30}. U \(\sqrt{2}\) ze startu 1:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{průchod} & \textbf{odhad} & \textbf{chyba} \\
+\midrule
+1 & 1,5 & 0,086 \\
+2 & 1,416666666667 & 0,0025 \\
+3 & 1,414215686275 & 0,0000021 \\
+4 & 1,414213562375 & 0,0000000000016 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nová chyba je úměrná druhé mocnině staré. Půlení proti tomu za průchod zkrátí interval, a tím i největší možnou chybu, jen na polovinu \zdroj{W18a}{23}. Platí to ale až blízko kořene, z dálky může být Newton pomalejší.}
+
+\otazka{Co se počítá jako jeden průchod?}{
+Jedno použití vzorce, tedy \pojem{výpočet jednoho nového odhadu}. Rozdíly o jedničku vznikají podle toho, kdy cyklus skončí:
+\begin{itemize}
+  \item S podmínkou na rozdíl odhadů je poslední průchod potvrzovací. Najde skoro totéž číslo a tím se pozná konec.
+  \item S podmínkou \(|f(x)| < \varepsilon\) tenhle průchod často odpadne. Rovnice z písemky ze startu 4 potřebuje 5 průchodů při první podmínce a 4 při druhé.
+\end{itemize}
+Když se zadání ptá na počet, \pojem{napiš k němu, jakou podmínku jsi použil} \dopl.}
+
+\otazka{Proč rovnice \(2^x = -4x + 3\) potřebuje od 500 celých 348 průchodů, ale od −500 jen 4?}{
+Kvůli \pojem{tvaru grafu na každé straně}.
+\begin{itemize}
+  \item \pojem{Vpravo} převládne \(2^x\), které roste obrovsky strmě. Člen s \textit{x} je proti němu zanedbatelný, takže krok je skoro přesně \(2^x : (2^x \ln 2) = 1 : \ln 2 \doteq 1{,}44\). Z 500 se tedy k nule jde po krocích 1,44, a to je asi 350 kroků.
+  \item \pojem{Vlevo} je \(2^x\) téměř nula a zůstane přímka \(4x - 3\). Tečna k přímce je přímka sama, takže první průchod skočí rovnou do 0,75. Odtud je ke kořeni kousek.
+\end{itemize}
+Vzdálenost startu tedy sama nerozhoduje. Ze stejného důvodu trvá start 88 celkem 63 průchodů a start −40 zase jen 4 \dopl.}
+
+\otazka{Proč u lineární rovnice stačí jediný průchod?}{
+Protože \pojem{tečna k přímce je tatáž přímka}. Její průsečík s osou není odhad, ale přesný kořen, ať začneš kdekoli.
+
+U \(6x - 3 = 0\) dá start 88 výpočet \(88 - 525 : 6 = 0{,}5\). Druhý průchod vyjde stejně a jen potvrdí konec. Numerickou metodu na takovou rovnici samozřejmě nepotřebuješ, hodí se ale jako rychlý test, jestli je program napsaný dobře \dopl.}
+
+\otazka{Kdy Newtonova metoda selže?}{
+\begin{itemize}
+  \item \pojem{Derivace je nula.} Tečna je vodorovná a osu neprotne, ve vzorci se dělí nulou.
+  \item \pojem{Zacyklení.} Odhady se střídají a nikam nejdou.
+  \item \pojem{Start je daleko od kořene.} Metoda odskočí jinam nebo se plazí.
+  \item \pojem{Kořen neexistuje.} Rovnice \(x^2 + 1 = 0\) reálné řešení nemá a odhady skáčou bez konce.
+\end{itemize}
+Obrázek ukazuje zacyklení: \(f(x) = x^3 - 2x + 2\) se startem 0. Tečna v bodě 0 vede do 1 a tečna v bodě 1 zpátky do 0.
+\begin{schema}{Zacyklení Newtonovy metody mezi body 0 a 1}{\dopl}
+\begin{tikzpicture}[zaklad, x=28mm, y=9mm]
+  \draw[->] (-2.1,0) -- (1.9,0) node[right]{x};
+  \draw[line width=1pt] plot[domain=-1.95:1.45, samples=60] (\x, {\x*\x*\x-2*\x+2});
+  \draw[vybrany] (-0.15,2.3) -- (1.12,-0.24);
+  \draw[vybrany] (-0.2,-0.2) -- (1.35,1.35);
+  \fill (0,2) circle[radius=1.6pt]; \fill (1,1) circle[radius=1.6pt];
+  \draw[dashed] (0,2) -- (0,0); \draw[dashed] (1,1) -- (1,0);
+  \node[below right=0pt and -1pt] at (0,0) {0};
+  \node[below left=0pt and 1pt] at (1,0) {1};
+  \node[below right] at (-1.75,0) {skutečný kořen};
+  \fill (-1.7693,0) circle[radius=1.6pt];
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Co se v Javě stane, když je derivace nula?}{
+\pojem{Žádná výjimka nepřijde.} Dělení nulou u typu \kr{double} dá \kr{Infinity} a o průchod později \kr{NaN}, hodnotu pro neplatné číslo. Výjimku by vyhodilo dělení nulou v celých číslech, třeba u typu \kr{int}.
+
+Zrádné je, že každé porovnání s \kr{NaN} je nepravdivé. Cyklus \kr{while (rozdil >= PRESNOST)} proto hned skončí a program vypíše \kr{NaN} jako výsledek. Zápis \kr{if (rozdil < PRESNOST) return dalsi;} uvnitř cyklu s omezeným počtem průchodů je bezpečný: podmínka se nesplní nikdy a program se dostane k hlášení, že kořen nenašel \dopl.}
+
+\otazka{Může Newtonova metoda najít jiný kořen, než jsi čekal?}{
+Ano, \pojem{žádný interval nehlídá}. Rovnice \(\mathrm{e}^x - 2x - 2 = 0\) má kořeny 1,678 a −0,768 a přednáška VUT ukazuje, co udělají dva skoro stejné starty \zdroj{W3}{18}:
+\begin{itemize}
+  \item 0,70 odskočí do 101,5 a pomalu se vrací ke kořeni 1,678,
+  \item 0,69 odskočí do −219,9 a najde kořen −0,768.
+\end{itemize}
+Mezi nimi je bod \(\ln 2 \doteq 0{,}693\), kde je derivace nula. Tečna je tam skoro vodorovná, a proto osu protne hodně daleko. Výsledek vždycky porovnej s intervalem ze separace.}
+
+\otazka{Jak Newtonova metoda počítá odmocninu?}{
+Odmocnina z \textit{c} je kořen rovnice \(x^2 - c = 0\). Vzorec se zjednoduší na
+\[ x_{\text{nové}} = x - \frac{x^2 - c}{2x} = \frac{1}{2}\left(x + \frac{c}{x}\right) \]
+tedy \pojem{průměr odhadu a podílu}. Dává to smysl: je-li \textit{x} větší než odmocnina, je \(c : x\) menší a pravda leží mezi nimi.
+
+Začni kladným číslem, třeba samotným \textit{c}. Start 0 selže na dělení nulou a záporný start najde zápornou odmocninu \dopl.}
+
+\otazka{Proč Newtonovu metodu na polynom spojit s Hornerovým schématem?}{
+Protože v každém průchodu potřebuješ \pojem{hodnotu i derivaci} a dvojité Hornerovo schéma dá obojí bez mocnění. Navíc nemusíš derivaci psát ručně. Změníš jen pole koeficientů a program funguje pro jiný polynom.
+
+Oficiální okruh má obě látky pohromadě \zdroj{Z2}{3} a výpočet celého kořene je v řešených příkladech \viz{sec:18-priklady}.}

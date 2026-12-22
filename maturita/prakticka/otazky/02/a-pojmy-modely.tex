@@ -1,0 +1,106 @@
+% Banka otázek: základní pojmy a databázové modely
+\section{Základní pojmy a databázové modely}\label{sec:02-pojmy}
+
+\otazka{Co je databáze a co je SŘBD?}{
+\pojem{Databáze} jsou samotná data, \pojem{SŘBD} (systém řízení báze dat, anglicky DBMS) je program, který s nimi pracuje. Školní materiál říká: „Databáze je sbírka údajů stejného druhu“ a jako příklad uvádí telefonní seznam nebo údaje firmy \zdroj{P30}{1}.
+
+SŘBD stojí mezi aplikací a uloženými daty \zdroj{SA10}{1}. Aplikace v PHP proto nečte soubory s daty sama. Pošle dotaz a dostane výsledek. V běžné řeči se slovem databáze označuje obojí, u zkoušky to rozliš.}
+
+\otazka{Co všechno SŘBD dělá?}{
+\begin{itemize}
+  \item \pojem{Definuje strukturu:} vytvoří tabulky a pamatuje si typy sloupců.
+  \item \pojem{Pracuje s daty:} vkládá, mění, maže a vyhledává.
+  \item \pojem{Hlídá integritu:} odmítne třeba druhý záznam se stejným klíčem.
+\end{itemize}
+Tyhle služby vyjmenovávají i poznámky absolventa \zdroj{SA10}{1}. Navíc řídí \pojem{přístup}: kdo smí co číst a měnit a co se stane, když do stejných dat píše víc lidí najednou \dopl. Kdybys data ukládal do vlastního textového souboru, musel bys to všechno naprogramovat sám.}
+
+\otazka{Co je tabulka, záznam a pole?}{
+\begin{itemize}
+  \item \pojem{Tabulka} drží data o jednom druhu věcí, například o knihách.
+  \item \pojem{Záznam} je řádek. „Záznam obsahuje všechny údaje o jedné položce databáze“ \zdroj{P30}{1}.
+  \item \pojem{Pole} (sloupec) je „jedna určitá kategorie záznamu“, třeba příjmení \zdroj{P30}{1}. Všechny hodnoty v něm mají stejný typ i význam.
+\end{itemize}
+Na pořadí řádků v tabulce nezáleží \zdroj{L13}{1}. Když je chceš seřazené, musíš si o to říct v dotazu.}
+
+\otazka{Co je entita a co atribut?}{
+\pojem{Entita} je věc, o které chceš v databázi uchovávat informace, \pojem{atribut} je její vlastnost \zdroj{SA10}{3}. Entita kniha má atributy název, rok a cena.
+
+V návrhu se slovem entita myslí celý druh, tedy \textit{kniha} obecně, a stane se z ní tabulka. Jedna konkrétní kniha je pak její výskyt a v tabulce jeden řádek \dopl.}
+
+\otazka{Podle čeho poznáš, jestli je údaj samostatná entita, nebo jen atribut?}{
+Podle toho, \pojem{jestli o něm chceš vědět něco dalšího, nebo se na něj odkazuje z víc míst}.
+\begin{itemize}
+  \item Barva auta je jediné slovo a nic dalšího o ní neevidujeme. Je to atribut.
+  \item Autor knihy má jméno, příjmení a víc knih. Je to entita.
+  \item Kategorie zboží v eshopu je na hraně. Jako text stačí na výpis. Jakmile ji má někdo přejmenovat nebo vybírat ze seznamu, vyplatí se tabulka \dopl.
+\end{itemize}
+Stejný údaj tedy může být v jedné aplikaci atribut a v jiné entita. Rozhoduje zadání.}
+
+\otazka{Co znamená \kr{NULL} a čím se liší od nuly?}{
+\kr{NULL} znamená, že \pojem{hodnota chybí nebo není známá}. Nula je normální číslo a prázdný text je normální text o délce nula.
+
+Příklad: u výpůjčky je datum vrácení \kr{NULL}, dokud čtenář knihu nevrátí. Cena \kr{0} říká, že je zboží zdarma, cena \kr{NULL} říká, že cenu nikdo nezadal \dopl. Jak se na \kr{NULL} ptát v dotazu, najdeš v tématu 03.}
+
+\otazka{Co je databázový model a jaké existují?}{
+Je to \pojem{způsob, jakým databáze ukládá data a vazby mezi nimi}. Základní jsou čtyři \zdroj{W02a}{2}\zdroj{W02b}{1}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.27\textwidth}p{0.27\textwidth}p{0.2\textwidth}@{}}
+\toprule
+\textbf{model} & \textbf{jak drží vazbu} & \textbf{slabina} & \textbf{kde ho vidíš} \\
+\midrule
+hierarchický & strom: každý záznam má nejvýš jednoho nadřízeného \zdroj{W02a}{3} & vztah M:N vede k opakování dat \zdroj{W02a}{9} & složky na disku, XML \zdroj{W02a}{4} \\
+síťový & ukazatele mezi záznamy, nadřízených může být víc \zdroj{W02a}{13--14} & dotaz jde jen po předem daných vazbách \zdroj{W02a}{17} & dnes výjimečně \dopl \\
+relační & stejná hodnota ve dvou tabulkách (cizí klíč) & spojování tabulek stojí výkon \dopl & MySQL, Access, Oracle \dopl \\
+objektový & odkaz jednoho objektu na druhý \zdroj{W02a}{19} & systémy nejsou navzájem slučitelné \zdroj{W02a}{23} & „specializované uplatnění“ \zdroj{SA10}{1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{schema}{Tatáž výpůjčka ve třech modelech: strom musí knihu zapsat dvakrát, síť vede ukazatele, relace si pamatují čísla}{\dopl}
+\begin{tikzpicture}[zaklad, every node/.append style={align=center}]
+  \node (h) {\textbf{hierarchický}};
+  \node[draw, below=2mm of h] (hk) {knihovna};
+  \node[draw, below left=7mm and -5mm of hk] (ha) {Adam};
+  \node[draw, below right=7mm and -5mm of hk] (he) {Eva};
+  \node[draw, below=7mm of ha] (hb1) {R.U.R.};
+  \node[draw, below=7mm of he] (hb2) {R.U.R.};
+  \draw (hk) -- (ha); \draw (hk) -- (he); \draw (ha) -- (hb1); \draw (he) -- (hb2);
+  \node[right=33mm of h] (s) {\textbf{síťový}};
+  \node[draw, below left=2mm and -4mm of s] (sa) {Adam};
+  \node[draw, below right=2mm and -4mm of s] (se) {Eva};
+  \node[draw, below=7mm of sa] (v1) {výp. 1};
+  \node[draw, below=7mm of se] (v2) {výp. 2};
+  \node[draw, below=22mm of s] (sb) {R.U.R.};
+  \draw[->] (sa) -- (v1); \draw[->] (se) -- (v2); \draw[->] (sb) -- (v1); \draw[->] (sb) -- (v2);
+  \node[right=42mm of s] (r) {\textbf{relační}};
+  \node[below=2mm of r] (rt) {\begin{tabular}{@{}|l|l|@{}}\hline id & čtenář\\\hline 1 & Adam\\ 2 & Eva\\\hline\end{tabular}\quad
+    \begin{tabular}{@{}|l|l|@{}}\hline id & kniha\\\hline 7 & R.U.R.\\\hline\end{tabular}};
+  \node[below=2mm of rt] {\begin{tabular}{@{}|l|l|@{}}\hline id\_čtenář & id\_kniha\\\hline 1 & 7\\ 2 & 7\\\hline\end{tabular}};
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Proč se nejvíc používá relační model?}{
+Protože \pojem{vazby jsou obyčejná data}. K propojení tabulek stačí stejná hodnota ve dvou sloupcích. Nemusíš předem vědět, na co se kdo bude ptát.
+
+U hierarchického a síťového modelu vedou k datům jen připravené cesty a program po nich musí chodit krok za krokem \zdroj{W02a}{17}. V relačním popíšeš v SQL výsledek a cestu si najde SŘBD. K tomu se přidává důraz na integritu dat \zdroj{W02b}{1}. Objektový model se lépe potkává s jazyky jako Java, ale chybí mu společný standard, který by jednotlivé systémy dodržovaly \zdroj{W02a}{23}.}
+
+\otazka{Co je objektově-relační model?}{
+\pojem{Relační databáze doplněná o prvky z objektového programování:} vlastní datové typy, dědičnost, uložené procedury \zdroj{W02a}{25}. Data jsou pořád v tabulkách a ptáš se jazykem SQL. Patří sem například Oracle \zdroj{W02b}{1}.
+
+Neplést s knihovnou, která v aplikaci převádí řádky tabulky na objekty (ORM). Ta je součástí programu a databáze pod ní bývá obyčejná relační \dopl.}
+
+\otazka{Co se myslí konceptuálním, logickým a fyzickým modelem?}{
+Jsou to \pojem{tři stupně podrobnosti jednoho návrhu}, ne tři druhy databází \zdroj{W02b}{2}:
+\begin{enumerate}
+  \item \pojem{Konceptuální:} jaké entity a vztahy v zadání jsou. Čtenář si půjčuje knihu.
+  \item \pojem{Logický:} jaké z toho budou tabulky, sloupce a klíče. Tady se normalizuje.
+  \item \pojem{Fyzický:} přesné příkazy \kr{CREATE TABLE} pro konkrétní SŘBD, s datovými typy a indexy.
+\end{enumerate}
+U zkoušky první dva stupně načrtneš na papír a třetí napíšeš do počítače.}
+
+\otazka{Čím se liší Access a MySQL, když jsou oba relační?}{
+Hlavně tím, \pojem{kde běží SŘBD}.
+\begin{itemize}
+  \item \pojem{MySQL} je server. Klient mu pošle dotaz, server ho vykoná a vrátí jen výsledek. To je architektura klient--server \zdroj{SA10}{2}. Hodí se pro web, kde se ptá mnoho lidí najednou.
+  \item \pojem{Access} má tabulky, dotazy, formuláře a sestavy v jednom souboru a běží na tvém počítači. Hodí se pro jednoho člověka nebo malou kancelář \dopl.
+\end{itemize}
+Návrh tabulek, klíčů a vztahů je v obou stejný. Liší se jen to, jestli ho píšeš v SQL, nebo naklikáš.}

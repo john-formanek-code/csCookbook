@@ -1,0 +1,68 @@
+% Výklad k tématu 09
+\section{Výklad}\label{sec:09-vyklad}
+
+\subsection*{Co se po tobě v téhle úloze chce}
+
+Uživatel něco vyplní do formuláře, klikne na tlačítko a stránka mu ukáže výsledek. Nic víc v tom není. Školní úlohy za 15 bodů měly přesně tenhle tvar: spočítej výsledný odpor, převeď komplexní číslo, vypiš dokonalá čísla do zadané meze. Samotný výpočet bývá krátký. Zkouší se hlavně to, jestli rozumíš \pojem{cestě dat} od políčka v prohlížeči až po výsledek na obrazovce.
+
+\subsection*{Prohlížeč žádá, server odpovídá}
+
+Web funguje jako rozhovor dvou programů. \pojem{Klient}, obvykle prohlížeč, pošle \pojem{požadavek}. \pojem{Server} na něj vrátí \pojem{odpověď}, většinou stránku v jazyce HTML. Domlouvají se protokolem \pojem{HTTP}, což je dohodnutý tvar těchhle zpráv.
+
+U obyčejné stránky server jen najde hotový soubor a pošle ho. Takový web je statický. Když ale soubor končí na \kr{.php}, server ho nejdřív předá programu PHP. Ten projde soubor odshora dolů, části mezi \kr{<?php} a \kr{?>} vykoná a na jejich místo vloží to, co vypsaly. Teprve výsledek odešle. Stránka tak může pokaždé vypadat jinak, proto se jí říká \pojem{dynamická}.
+
+Z toho plyne důležitá věc: \pojem{PHP běží na serveru a prohlížeč ho nikdy neuvidí}. Než se stránka zobrazí, je skript dávno hotový. Další kus PHP se spustí, až když přijde nový požadavek, tedy po odeslání formuláře nebo kliknutí na odkaz.
+
+\subsection*{Formulář je návod, jak složit požadavek}
+
+Formulář v HTML říká prohlížeči tři věci. Atribut \kr{action} určuje, kterému skriptu se data pošlou. Když ho necháš prázdný, vrátí se na tutéž stránku. Atribut \kr{method} určuje, jakým způsobem. A atribut \kr{name} u každého políčka je jméno, pod kterým se hodnota odešle. Políčko bez \kr{name} se neodešle vůbec.
+
+Způsoby jsou dva. Metoda \pojem{GET} přilepí data za otazník do adresy, takže jsou vidět a stránku s výsledkem si můžeš uložit do záložek. Metoda \pojem{POST} je vloží do těla požadavku, takže v adrese nejsou. Hodí se na hesla, delší texty a všechno, co na serveru něco mění.
+
+Vezmi si převod teploty. Formulář má jedno políčko s názvem \kr{celsius} a uživatel do něj napíše 20. Prohlížeč z toho složí krátký text \kr{celsius=20} a pošle ho skriptu. Nic víc se k serveru nedostane: žádný nadpis, žádný vzhled, žádná informace o tom, jak stránka vypadala. Skript ví jen to, že pod jménem \kr{celsius} přišla hodnota 20.
+
+\subsection*{Data v PHP}
+
+PHP data z požadavku rozebere a připraví je do pole \kr{$_GET}, nebo \kr{$_POST}. Klíčem je právě to, co stálo v \kr{name}. Těmhle polím se říká \pojem{superglobální}, protože jsou dostupná všude, i uvnitř funkcí.
+
+Pozor na první otevření stránky. To ještě nikdo nic neodeslal a pole je prázdné. Skript, který by hned sáhl po \kr{$_POST["mez"]}, dostane varování, že takový klíč neexistuje. Proto každé zpracování začíná otázkou \kr{isset}: \pojem{přišla vůbec nějaká data?} Podle odpovědi se buď jen zobrazí formulář, nebo se i počítá.
+
+\subsection*{Vstupu se nevěří}
+
+Z formuláře přichází vždycky \pojem{text}, i když uživatel psal číslo. A může to být jakýkoli text: prázdný, se slovy, se zápornou hodnotou. Dělení nulou nebo sčítání prázdného textu skript v PHP 8 rovnou ukončí chybou. Proto hodnotu nejdřív zkontroluj: je to vůbec číslo, je v povoleném rozsahu, dá se s ním počítat? Když nevyhovuje, vypiš srozumitelnou hlášku a výpočet přeskoč. Téhle kontrole se říká \pojem{validace}.
+
+HTML má na kontrolu také prostředky, třeba typ \kr{number} nebo slovo \kr{required}. Uživateli pomůžou hned, ale spolehnout se na ně nejde. Kontroluje je prohlížeč, a požadavek může poslat i něco jiného než tvůj formulář. Rozhodující je kontrola na serveru.
+
+\subsection*{Výpočet a výpis}
+
+Mezi načtením a výpisem je obyčejný algoritmus, jaký znáš z Javy. PHP má stejné podmínky, cykly i funkce. Liší se hlavně tím, že proměnná začíná dolarem, nemá pevně daný typ a texty se spojují tečkou. Dělení dvou celých čísel dá desetinné číslo, když nevyjde přesně.
+
+Výsledek se vypisuje jako HTML. Jednu hodnotu dáš do odstavce, seznam čísel spojíš čárkou, přehled vykreslíš \pojem{tabulkou}: vnější cyklus vytváří řádky, vnitřní buňky. Stejně se cyklem dají vygenerovat i políčka formuláře. Když uživatel zadá, že chce pět odporů, skript vypíše pět vstupů se společným jménem \kr{odpor[]}. Hranaté závorky PHP řeknou, že má hodnoty uložit do pole.
+
+Text, který přišel od uživatele, před výpisem projde funkcí \kr{htmlspecialchars}. Kdyby totiž někdo do políčka napsal značku HTML nebo skript, prohlížeč by ji vzal jako součást stránky. Funkce nebezpečné znaky přepíše tak, aby se jen zobrazily.
+
+A ještě jedna maličkost. Po odeslání se stránka vytvoří celá znovu, takže políčka jsou zase prázdná. Aby uživatel nemusel všechno psát podruhé, vrátí mu skript zadanou hodnotu zpátky do atributu \kr{value}.
+
+\subsection*{Server si tě nepamatuje}
+
+HTTP je \pojem{bezestavový} protokol. Každý požadavek je pro server úplně nový a s předchozím ho nic nespojuje. Jakmile úloha chce něco víc než jeden krok, třeba počítadlo návštěv nebo historii výpočtů, musíš se o paměť postarat.
+
+Nejjednodušší je poslat údaj znovu s sebou. Buď v \pojem{odkazu}, tedy v adrese za otazníkem, nebo ve skrytém políčku formuláře. Druhá možnost je \pojem{cookie}: server požádá prohlížeč, ať si uloží krátký text, a prohlížeč ho pak posílá s každým dalším požadavkem. Uživatel si ji ale může přečíst i přepsat.
+
+Třetí možnost je \pojem{session}. Data zůstanou na serveru a prohlížeč dostane jen dlouhý náhodný identifikátor. Funguje to jako šatna: kabát visí uvnitř a ty máš v ruce lístek s číslem. Do session proto patří všechno, co uživatel nesmí změnit.
+
+\subsection*{Nejdřív hlavičky, potom stránka}
+
+Odpověď serveru má dvě části. První jsou \pojem{hlavičky}, tedy údaje o odpovědi, teprve po nich jde tělo se stránkou. Cookie, identifikátor session i příkaz k přesměrování na jinou stránku cestují v hlavičkách. Jakmile skript vypíše první písmeno HTML, hlavičky už odešly a nejde do nich nic přidat.
+
+Proto patří zpracování dat na začátek souboru a HTML až pod něj. Ve školních ukázkách najdeš i druhé řešení, funkci \kr{ob_start}. Ta výstup zadrží v paměti a pustí ho až na konci, takže se hlavičky stihnou doplnit.
+
+\subsection*{Vzhled}
+
+HTML určuje, co na stránce je: nadpis, odstavec, tabulka, formulář. \pojem{CSS} určuje, jak to vypadá. Drží se to odděleně, aby se vzhled dal změnit na jednom místě a nemusel se opravovat v každé značce. K formulářové úloze stačí málo: správná struktura stránky, popisky u políček a ohraničená tabulka.
+
+\subsection*{Jak na to u zkoušky}
+
+Drž se pořád stejného pořadí: \pojem{načti, zkontroluj, spočítej, vypiš}. Nejdřív si napiš formulář a nech si ukázat, co z něj opravdu přišlo. Teprve pak přidej kontrolu a výpočet. Když ti výsledek nevychází, hned víš, ve které ze čtyř částí hledat.
+
+\poznamky{\textbf{Zdroje:} klient, server a HTTP \zdroj{W09a}{}\zdroj{W09b}{}; formulář, GET a POST \zdroj{P15}{14--25}\zdroj{SV24}{1}; superglobální pole \zdroj{P15}{64--82}; nečíselný text v PHP 8 \zdroj{W09c}{}; validace \zdroj{W09d}{}; bezestavovost, odkaz, cookies a sessions \zdroj{P16}{5--26}\zdroj{P17}{21--27}\zdroj{P18}{21--27}; hlavičky a výstupní buffer \zdroj{W09e}{}\zdrojo{P9}{cv4}; HTML a CSS \zdroj{SV15}{1}; dřívější úlohy \zdrojo{H1}{úlohy 01 až 03 za 15 b}. Přirovnání k šatně je doplněné \dopl.}

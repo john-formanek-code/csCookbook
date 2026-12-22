@@ -1,0 +1,84 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:16-zadani}
+
+\otazka{Jaké úlohy z tohoto tématu se už objevily?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.27\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{co zkouší} & \textbf{zdroj} \\
+\midrule
+text do morseovky a zpět & pole, strom nebo mapa & \zdrojo{H7}{Morseovka} \\
+Caesarova šifra se zadaným posunem & zbytek po dělení & \zdrojo{H7}{CaesarovaSifra} \\
+kódování tlačítkového telefonu & tabulka, pořadí ve skupině & \zdrojo{P6}{prvni pololetí - závěr} \\
+náhodné datum, teploty, hesla & rozsah, formát, soubor & \zdrojo{P6}{Písemka na cykly} \\
+tři kostky, 1000 hodů & četnosti v poli, maximum & \zdrojo{P6}{pisemnka 1.pol} \\
+23 různých náhodných čísel & losování bez opakování & \zdrojo{H7}{FourDigits} \\
+náhodná permutace třemi postupy & míchání, porovnání postupů & \zdrojo{H7}{PermutationGenerator} \\
+prvočíslo, rozklad, síto, NSD & cykly a jejich meze & \zdrojo{H7}{Numbers} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zadání označená H jsou odvozená z dochovaných řešení a body u nich uvedené nejsou. Písemky P jsou zadání vyučujících.}
+
+\otazka{Jak rozebrat úlohu, ve které se má soubor zašifrovat Caesarovou šifrou do jiného souboru?}{
+Tuhle podobu by jako úloha za 25 bodů měla mít cvičná metoda na šifrování jednoho znaku \zdrojo{H7}{CaesarovaSifra}. Rozděl ji na \pojem{tři nezávislé části}:
+\begin{enumerate}
+  \item \pojem{Převod:} metoda pro znak a metoda pro řádek. Otestuj ji bez souboru.
+  \item \pojem{Soubor:} čti po řádcích, každý převeď a zapiš, viz téma 11.
+  \item \pojem{Vstup od uživatele:} posun, směr a názvy souborů. Ověř, že je posun celé číslo.
+\end{enumerate}
+Pozor na posun nula, záporný a větší než 26. Na konci zašifrovaný soubor dešifruj a porovnej s původním.}
+
+\otazka{Jak rozebrat převod souboru s morseovkou na text?}{
+Jádrem je dekodér jednoho řádku, zbytek je čtení a zápis. Kromě správných řádků počítej i s \pojem{poškozenými}. Cvičný soubor z hodiny obsahuje kódy, které žádnému písmenu neodpovídají, a řádek se šestnácti tečkami za sebou \zdrojo{VP1}{morse/morse.txt}.
+
+Rozhodni předem, co se s neznámým kódem stane. Otazník ve výstupu a zpráva s číslem řádku na chybový výstup je lepší než pád programu. Zkontroluj, jestli zadání nechce i číslice \dopl.}
+
+\otazka{Jak rozebrat úlohu na soubor náhodných měření?}{
+Zadání: pro čtyři města s různými rozsahy teplot vytvoř v náhodném pořadí 1000 řádků tvaru \kr{Sydney;22,5} \zdrojo{P6}{prvni pololetí - závěr}. Zkouší se \pojem{tři věci najednou}: výběr náhodného města, rozsah podle města a výstup se středníkem a desetinnou čárkou.
+\begin{enumerate}
+  \item Města, minima a maxima ulož do tří polí se stejnými indexy nebo do pole objektů.
+  \item Vylosuj index města a podle něj teplotu v desetinách.
+  \item Naformátuj řádek a zapiš ho.
+\end{enumerate}
+Minimum může být záporné, vzorec to zvládne: pro \(-12\) až 35 je to \kr{(rnd.nextInt(471) - 120) / 10.0}.}
+
+\otazka{Jak napsat metodu, která řetězec pootočí o jeden znak?}{
+Poslední znak dej dopředu a za něj zbytek. Zadání z písemky chce z ABCDE postupně vypsat všechny posunuté řetězce, první z nich je EABCD \zdrojo{P6}{Závěrečná písemka}.
+\kod[firstline=2, lastline=5, gobble=4]{16/Rotace.java}
+Ve výpisu ji volej v cyklu, pokaždé na předchozí výsledek. Po tolika krocích, kolik má řetězec znaků, se vrátí původní text.
+
+Bez skládání řetězců to jde zbytkem po dělení. Po pootočení o \kr{posun} míst stojí na pozici \kr{i} znak, který měl index \texttt{(i + delka - posun) \% delka} \dopl.}
+
+\otazka{Co je „chrlič“ a jaký postup na něj použít?}{
+Metoda, která \pojem{rozvine vzor s opakováním}. Číslice říká, kolikrát zopakovat text až po odpovídající středník. Vzor \kr{2a;} dá aa, vnořený \kr{32ab;c;} znamená třikrát zopakuj (dvakrát ab a potom c) \zdroj{SR22}{1}\zdrojo{H7}{PermutationGenerator}.
+
+Klíčem je najít středník, který ke číslici patří. Počítej úroveň: číslice ji zvýší, středník sníží, a když klesne na nulu, máš konec úseku. Vnitřek předej stejné metodě a výsledek zopakuj. Je to rekurze, viz téma 15.}
+
+\otazka{Jaké obměny zadání můžou přijít a co se v programu změní?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{obměna} & \textbf{co změnit} \\
+\midrule
+jiná abeceda šifry (mezera, čárka, číslice) & znaky dej do řetězce, pořadí zjisti přes \kr{indexOf}, místo 26 použij jeho délku \\
+posun se mění po každém písmenu & k posunu přičti pořadí písmene v textu \\
+prolomení neznámého posunu & cyklus 1 až 25, nebo četnosti písmen \\
+jiný oddělovač v morseovce & jen parametr \kr{split} a \kr{append} \\
+dvojčata prvočísel (rozdíl 2) & síto a potom kontrola dvojic \kr{i} a \kr{i + 2} \\
+\(n\)-té prvočíslo & cyklus s testem a počítadlem \\
+losování sportky, rozdání karet & zamíchat a vzít začátek \\
+\bottomrule
+\end{tabular}
+\end{center}
+Jádro zůstává stejné, proto se vyplatí mít ho v samostatné metodě \dopl.}
+
+\otazka{Kde se v těchto úlohách nejčastěji ztrácí správný výsledek?}{
+Bodování jednotlivých kroků škola nezveřejňuje. Z písemek a dochovaných řešení je ale vidět, kde výsledek přestává odpovídat zadání:
+\begin{itemize}
+  \item \pojem{meze} náhodných čísel a cyklů o jedna vedle,
+  \item \pojem{formát výstupu}, například tečka místo desetinné čárky,
+  \item \pojem{okrajové případy}: záporný posun, číslice v morseovce, číslo 1,
+  \item \pojem{splněná jen část zadání}: „je-li jich víc, vypiš všechny“ \zdrojo{P6}{pisemnka 1.pol}.
+\end{itemize}
+Před odevzdáním si proto zadání přečti ještě jednou po větách.}

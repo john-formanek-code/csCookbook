@@ -1,0 +1,92 @@
+% Banka otázek: předávání dat mezi stránkami
+\section{Paměť mezi stránkami}\label{sec:09-pamet}
+
+\otazka{Jak se dají předat data mezi stránkami?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.24\textwidth}p{0.24\textwidth}p{0.25\textwidth}@{}}
+\toprule
+ & \textbf{odkaz, formulář} & \textbf{cookie} & \textbf{session} \\
+\midrule
+kde data jsou & v požadavku & v prohlížeči & na serveru \\
+jak dlouho & do dalšího kliknutí & do zadaného času & do zavření prohlížeče nebo vypršení \\
+změní je uživatel & ano, snadno & ano & ne \\
+hodí se na & číslo stránky, id položky & vzhled, jazyk & přihlášení, košík, výsledky \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tři způsoby, tedy odkaz, cookies a sessions, uvádí i vyučující \zdroj{P16}{14}. Skryté pole formuláře patří do prvního sloupce.}
+
+\otazka{Jak předáš hodnotu odkazem?}{
+Přidej ji do adresy \pojem{za otazník}, další oddělí \kr{&}: \kr{detail.php?id=57&pocet=2}. Na druhé stránce ji najdeš v \kr{$_GET} \zdroj{P16}{20--26}.
+
+Uvnitř atributu \kr{href} se \kr{&} správně píše jako \kr{&amp;}, protože jde o znak se zvláštním významem v HTML \zdroj{P16}{22}. Prohlížeč ho před odesláním převede zpátky. Text s mezerami nebo diakritikou obal funkcí \kr{urlencode}. Bez ní by se znak plus změnil na mezeru a \kr{&} v textu by začal novou hodnotu \dopl.}
+
+\otazka{Co je cookie a jak funguje?}{
+\pojem{Malý textový údaj uložený v prohlížeči uživatele} \zdroj{P17}{21--22}. Postup:
+\begin{enumerate}
+  \item Skript zavolá \kr{setcookie} a server přidá do odpovědi hlavičku \kr{Set-Cookie}.
+  \item Prohlížeč si dvojici jméno a hodnota uloží.
+  \item S každým dalším požadavkem na stejný web ji sám pošle.
+  \item PHP ji připraví do \kr{$_COOKIE}.
+\end{enumerate}
+Uživatel si ji může prohlédnout, změnit, smazat i zakázat \zdroj{P17}{23}. Heslo nebo výsledek kontroly do ní proto nepatří.}
+
+\otazka{Jak se cookie nastaví a co znamená čas?}{
+\kr{setcookie("jmeno", $hodnota, time() + 3600);}. Třetí hodnota je \pojem{okamžik, kdy přestane platit}. Funkce \kr{time()} vrátí současný čas v sekundách, takže přičtením 3600 dostaneš platnost jednu hodinu.
+
+Bez třetí hodnoty vydrží cookie jen \pojem{do zavření prohlížeče} \zdroj{W09f}{}. Den je \kr{24 * 3600} sekund.}
+
+\otazka{Proč není nová cookie v \kr{$_COOKIE} hned vidět?}{
+Protože \pojem{\kr{$_COOKIE} obsahuje to, co přišlo s požadavkem}. Příkaz \kr{setcookie} teprve posílá novou hodnotu do prohlížeče a zpátky ji dostaneš až příště \zdroj{W09f}{}\zdroj{L33}{28}.
+
+Na stejné stránce proto pracuj s proměnnou: spočítej novou hodnotu, ulož ji do cookie a vypiš tu samou proměnnou.
+\kod[firstline=3, lastline=7]{09/ping_cookies.php}}
+
+\otazka{Jak cookie smažeš?}{
+Nastavíš ji znovu s časem \pojem{v minulosti}: \kr{setcookie("pocet", "", time() - 3600);} \zdroj{P17}{31}. Prohlížeč ji pak zahodí. Stačí i prázdná hodnota \zdroj{P17}{30}. Ukázka z hodin nastavuje jako čtvrtou hodnotu i cestu \kr{"/"} \zdrojo{P9}{cv4}. Při mazání pak musí být cesta stejná, jinak cookie zůstane \zdroj{W09f}{}.
+
+Samotné \kr{unset($_COOKIE["pocet"])} ji \pojem{nesmaže}. Odebere jen položku z pole v právě běžícím skriptu. V prohlížeči cookie zůstane a s dalším požadavkem přijde znovu \zdroj{W09f}{}.}
+
+\otazka{Co je session a jak funguje?}{
+\pojem{Úložiště na serveru, které patří jednomu návštěvníkovi} \zdroj{P18}{21}.
+\begin{enumerate}
+  \item \kr{session_start()} při první návštěvě vytvoří dlouhý náhodný identifikátor a pošle ho prohlížeči jako cookie.
+  \item Skript ukládá data do pole \kr{$_SESSION}, PHP je na konci zapíše na server.
+  \item Prohlížeč s dalším požadavkem pošle identifikátor.
+  \item \kr{session_start()} podle něj data najde a \kr{$_SESSION} zase naplní \zdroj{W09m}{}.
+\end{enumerate}
+Uživatel drží jen identifikátor, k samotným datům přístup nemá \zdroj{P18}{22--23}.}
+
+\otazka{Jak se session používá v kódu?}{
+Na začátku \pojem{každé} stránky, která ji potřebuje, zavolej \kr{session_start()}. Potom je \kr{$_SESSION} obyčejné pole \zdroj{P18}{26--27}.
+\kod[firstline=2, lastline=12]{09/ping_session.php}
+Pořadí uvnitř je vždycky stejné: reset, načtení, zpracování, uložení, výpis. Stejnou kostru mají i tvoje domácí cvičení \zdrojo{VP2}{06, README}.
+
+Do session jde uložit i celé pole, třeba historii výpočtů: \kr{$_SESSION["historie"][] = $vysledek;}. Do cookie by se musela převádět na text \dopl.}
+
+\otazka{Jak se data v session zruší?}{
+Jeden údaj odebere \pojem{\kr{unset($_SESSION["pocet"])}} \zdroj{P18}{30}. Všechny najednou \kr{$_SESSION = [];}.
+
+Funkce \kr{session_destroy()} smaže data na serveru, ale pole \kr{$_SESSION} v běžícím skriptu nechá plné \zdroj{W09n}{}. Kdo po ní hned vypíše \kr{$_SESSION}, uvidí stará data. Bez zásahu je uklidí server sám, ale ne přesně na čas. Smazat je smí až po době nečinnosti, kterou určuje nastavení \kr{session.gc_maxlifetime} \zdroj{P18}{31}, a úklid spouští jen občas, náhodně při startu některé session \zdroj{W09ac}{}.}
+
+\otazka{Kdy zvolíš cookie a kdy session?}{
+\pojem{Session}, když údaj nesmí uživatel změnit nebo je to větší struktura: přihlášení, košík, tajné číslo ve hře. \pojem{Cookie}, když má údaj přežít zavření prohlížeče a jeho změna nevadí: zvolená barva, jazyk, poslední návštěva.
+
+Zkušební otázka: co se stane, když si uživatel hodnotu přepíše? Pokud něco horšího než jiný vzhled, patří do session \dopl.}
+
+\otazka{Proč musí být \kr{setcookie}, \kr{session_start} a \kr{header} před výpisem HTML?}{
+Protože všechny mění \pojem{hlavičky odpovědi a ty se odesílají před tělem}. S prvním vypsaným znakem hlavičky odejdou. Pokus o změnu pak skončí varováním \textit{headers already sent} \zdroj{W09e}{}.
+
+Výpisem je i mezera nebo prázdný řádek před \kr{<?php}. Hláška naštěstí uvádí soubor a řádek, kde výstup začal, a tam je potřeba hledat.}
+
+\otazka{K čemu je \kr{ob_start()}?}{
+Zapne \pojem{výstupní buffer}: všechno vypsané se hromadí v paměti serveru a odešle se až na konci. Hlavičky se tak dají měnit i po výpisu \zdroj{W09e}{}\zdrojo{P9}{cv4}.
+
+Je to pohodlné, když je zpracování uprostřed stránky. Čistší je ale napsat zpracování nahoru a HTML pod něj. Některé servery mají buffer zapnutý v nastavení, takže tam chyba s hlavičkami není vidět a objeví se až jinde \dopl.}
+
+\otazka{Jak přesměruješ uživatele a proč za tím má být \kr{exit}?}{
+Hlavičkou \pojem{\kr{Location}}:
+\kod[firstline=2, lastline=7]{09/presmerovani.php}
+Server vrátí stav 302 s novou adresou a prohlížeč na ni sám pošle další požadavek \zdroj{W09e}{}. Jsou to tedy \pojem{dva požadavky} a data z \kr{$_POST} se do druhého nepřenesou. Proto se jméno ukládá do session.
+
+Samotná hlavička skript nezastaví. Bez \kr{exit} by se zbytek vykonal, i když ho uživatel neuvidí.}

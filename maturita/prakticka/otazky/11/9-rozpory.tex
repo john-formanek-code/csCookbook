@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:11-rozpory}
+
+Poznámky absolventů jsou dobrý přehled, ale nejsou to výroky vyučujících a obsahují chyby. Tady jsou ty, které by ti mohly uškodit.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{canRead()} „Otestuje, zda do souboru lze zapisovat“ a \kr{canWrite()} naopak \zdroj{SR17}{1}. & Popisy jsou prohozené. \kr{canRead} testuje čtení, \kr{canWrite} zápis \zdrojo{W11a}{File}. \\
+Textové soubory jsou „znakové šestnáctibitové, tvořené pomocí Unicode“ \zdroj{SR17}{1}. & Šestnáct bitů má typ \kr{char} v paměti. V souboru jsou bajty a jejich počet na znak určuje kódování \zdroj{SA01}{1}. \\
+\kr{FileReader} a \kr{FileWriter} jsou „poděděné od předků inputStream() a outputStream()“ \zdroj{SR17}{1}. & Jejich předky jsou \kr{Reader} a \kr{Writer}. Bajtový proud jen používají uvnitř \zdrojo{W11a}{FileReader}\zdrojo{W11b}{Character Streams}. \\
+\kr{Error} „nelze zachytit a program vždy končí“ \zdroj{SR18}{1}. & Zachytit jde, jen to většinou nemá smysl, protože program příčinu neodstraní \zdrojo{W11b}{Exceptions}. \\
+Bloky \kr{catch} mají jít „od potomka k dědicovi“ \zdroj{SR18}{2}. & Správně od potomka k \textit{předkovi}, tedy od přesnějšího k obecnějšímu \zdrojo{P5}{vyjimky/Vyjimky4.java}. \\
+Za \kr{try} musí být aspoň jeden \kr{catch} \zdrojo{L30}{vyjimky.md}. & Stačí i samotné \kr{finally}, jak ukazuje vyučující \zdrojo{P5}{vyjimky/Vyjimky6.java}. \\
+\kr{char} „nabývá hodnot z ASCII tabulky“ \zdroj{SR11}{1}. & Nabývá hodnot Unicode 0 až 65\,535, jak správně uvádí tabulka o stránku dál \zdroj{SR11}{2}. \\
+\bottomrule
+\end{tabular}
+\end{center}

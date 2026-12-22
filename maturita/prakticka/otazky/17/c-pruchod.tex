@@ -1,0 +1,137 @@
+% Banka otázek: BFS a DFS
+\section{Průchod grafem: BFS a DFS}\label{sec:17-pruchod}
+
+\otazka{Co znamená projít graf a proč se to dělá?}{
+\pojem{Navštívit každý dosažitelný uzel právě jednou} a přitom postupovat jen po hranách. Průchod je základem většiny grafových algoritmů \zdroj{W17a}{110}.
+
+Samotný průchod odpoví na otázku, kam se ze startu dá dojít. Když si při něm něco zapisuješ, dostaneš víc: vzdálenosti, cestu, počet komponent nebo zprávu, že je v grafu kružnice.}
+
+\otazka{Jak funguje BFS?}{
+Prohledávání do šířky postupuje \pojem{ve vlnách} \zdroj{SR23}{2}. Nejdřív navštíví všechny sousedy startu, potom sousedy sousedů a tak dál.
+\begin{enumerate}
+  \item Start označ a vlož do fronty.
+  \item Vyjmi uzel ze začátku fronty.
+  \item Všechny jeho neoznačené sousedy označ a vlož na konec fronty.
+  \item Opakuj, dokud fronta není prázdná \zdroj{W1}{39}.
+\end{enumerate}
+Zkratka je z anglického breadth-first search.}
+
+\otazka{Jak funguje DFS?}{
+Prohledávání do hloubky jde \pojem{pořád dál dosud neprozkoumaným směrem} a když to dál nejde, vrátí se a zkusí jinou cestu \zdroj{SR23}{1}.
+
+Nejsnáz se píše rekurzivně: metoda označí uzel a zavolá se na každého neoznačeného souseda \zdroj{W1}{37}. Zkratka je z anglického depth-first search.}
+
+\otazka{Čím se BFS a DFS liší?}{
+Tím, \pojem{který objevený uzel vezmou jako další}: BFS nejstarší, DFS nejnovější.
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+\toprule
+ & \textbf{BFS (do šířky)} & \textbf{DFS (do hloubky)} \\
+\midrule
+otevřené uzly drží & fronta (FIFO) & zásobník (LIFO), často rekurze \\
+postup & po vlnách od startu & co nejdál, pak návrat \\
+nejkratší cesta & ano, na počet hran & ne nutně \\
+typické použití & nejméně kroků, bludiště & komponenty, cykly, topologické pořadí \\
+nebezpečí & fronta drží celou vlnu & hluboká rekurze, přetečení zásobníku \\
+\bottomrule
+\end{tabular}
+\end{center}
+Co je společné: oba navštíví \pojem{stejné uzly} a oba mají se seznamem sousedů složitost \(O(n + m)\), tedy podle počtu uzlů a hran \zdroj{W1}{37--39}. S maticí je to \(O(n^2)\), protože se u každého uzlu čte celý řádek \dopl. Liší se jen pořadím. Datové struktury a pořadí popisuje i absolvent školy \zdroj{SR23}{1--2}, řádek s nebezpečím je doplněný \dopl.}
+
+\otazka{Proč BFS potřebuje frontu a DFS zásobník?}{
+Protože rozhodují, \pojem{který z objevených uzlů přijde na řadu}.
+\begin{itemize}
+  \item Fronta vydá nejstarší uzel. Dokud nejsou zpracované všechny blízké, vzdálenější nepřijdou na řadu, a tak vzniká vlna.
+  \item Zásobník vydá nejnovější uzel, tedy ten, na který jsi právě narazil. Proto jde průchod do hloubky.
+\end{itemize}
+Když ve stejném programu vyměníš frontu za zásobník, změní se BFS v průchod do hloubky \zdroj{W1}{39}. Aby pořadí odpovídalo rekurzi, musíš uzel označovat až při vyjmutí ze zásobníku \dopl. Zásobník a frontu jako takové probírá téma 13.}
+
+\otazka{Co znamenají stavy FRESH, OPEN a CLOSED?}{
+Popisují, jak daleko je průchod s daným uzlem \zdroj{SR23}{1--2}:
+\begin{itemize}
+  \item \pojem{FRESH:} ještě nebyl objeven.
+  \item \pojem{OPEN:} už se o něm ví, čeká ve frontě nebo je na zásobníku. Jeho sousedé ještě nejsou probraní.
+  \item \pojem{CLOSED:} všichni jeho sousedé jsou prozkoumaní, už se k němu nevrací.
+\end{itemize}
+Na prosté projití stačí rozlišit neobjevený uzel od ostatních, tedy pole typu \kr{boolean}. Tři stavy jsou potřeba, když hledáš cyklus v orientovaném grafu.}
+
+\otazka{Proč se uzly musí označovat?}{
+Protože bez značek by se průchod \pojem{zacyklil}. Z A by šel do B, z B zpátky do A a tak pořád dokola. BFS by plnilo frontu do vyčerpání paměti, rekurzivní DFS by skončilo chybou \kr{StackOverflowError}.
+
+Značka zaručí, že se každý uzel zpracuje nejvýš jednou. Tím je také jisté, že algoritmus skončí \zdroj{W1}{37}. Stejný problém má i neorientovaný graf o dvou uzlech, protože hrana vede tam i zpátky.}
+
+\otazka{Proč BFS najde cestu s nejmenším počtem hran?}{
+Protože uzly odebírá \pojem{v pořadí podle vzdálenosti}: nejdřív všechny ve vzdálenosti 0, pak 1, pak 2. Než se dostane ke vzdálenějšímu, má všechny bližší hotové \zdroj{W1}{39}.
+
+Kdyby do uzlu vedla kratší cesta, vedla by přes nějakého bližšího souseda. Ten by přišel na řadu dřív a uzel by objevil už tehdy. První objevení je proto to nejkratší. Neplatí to, když mají hrany různé váhy.}
+
+\otazka{K čemu slouží pole předchůdců?}{
+\pojem{Pamatuje si, odkud se do uzlu přišlo} \zdroj{W17a}{117}. Samotná vzdálenost říká, že cesta má tři hrany, ale ne kudy vede.
+
+Cesta se čte od cíle ke startu, takže se musí obrátit. V Javě se písmeno připisuje na začátek:
+\kod[firstline=31, lastline=40, gobble=4]{17/Bfs.java}
+Stejné pole používá i Dijkstrův algoritmus. Jedno pole přitom stačí pro cesty do všech uzlů najednou.}
+
+\otazka{Jaké pořadí vypíše BFS a DFS, když začneš v D?}{
+Sousedy ber podle abecedy.
+\begin{itemize}
+  \item \pojem{BFS: D, B, E, F, G, A, C.} Vlna 1 jsou sousedé D, tedy B, E, F, G. Vlna 2 jsou zbylí sousedé B, tedy A a C.
+  \item \pojem{DFS: D, B, A, C, F, G, E.} Z D do B, z B do A, z A do C, z C do F, z F do G. Tam je slepá ulička. Návrat až do B, kde zbývá E.
+\end{itemize}
+Obě pořadí ověřil program \dopl.}
+
+\otazka{Je pořadí průchodu dané jednoznačně?}{
+Ne, \pojem{závisí na pořadí, v jakém procházíš sousedy}. Kdybys je bral od konce abecedy, DFS z A by šlo nejdřív do C.
+
+Na papíře proto pravidlo napiš, třeba \textit{sousedy beru podle abecedy}. V programu je dané způsobem uložení: matice dává sousedy podle indexu, seznam v pořadí, jak jsi hrany přidával \dopl.}
+
+\otazka{Jak napsat DFS bez rekurze?}{
+S vlastním \pojem{zásobníkem}. Uzel se označí až ve chvíli, kdy ho ze zásobníku vyjmeš:
+\kod[firstline=18, lastline=36, gobble=4]{17/Dfs.java}
+Sousedé se vkládají pozpátku, aby byl nahoře první z nich. Pořadí pak vyjde stejné jako u rekurze. Hodí se to pro velké grafy, kde by rekurze byla příliš hluboká \dopl.}
+
+\otazka{Proč se v BFS označuje při vložení, ale v DFS se zásobníkem až při vyjmutí?}{
+U BFS je to jisté: uzel, který je ve frontě, už \pojem{lepší pořadí nedostane}. Kdybys čekal s označením na vyjmutí, vložili by ho i další sousedé a byl by ve frontě víckrát.
+
+U DFS se naopak pořadí ještě může změnit. Uzel, který leží hluboko v zásobníku, může znovu najít soused navštívený později a rekurze by do něj šla rovnou z tohoto souseda. Proto smí být na zásobníku víckrát, platí poslední vložení a starší záznamy se přeskočí \dopl.}
+
+\otazka{Kterou třídu v Javě použít na frontu a na zásobník?}{
+Na obojí \kr{ArrayDeque}. Dokumentace uvádí, že je jako zásobník nejspíš rychlejší než \kr{Stack} a jako fronta rychlejší než \kr{LinkedList} \zdrojo{W17c}{popis třídy}.
+\begin{itemize}
+  \item \pojem{Fronta:} \kr{Queue<Integer> f = new ArrayDeque<>();} metody \kr{add} a \kr{remove}.
+  \item \pojem{Zásobník:} \kr{Deque<Integer> z = new ArrayDeque<>();} metody \kr{push} a \kr{pop}.
+\end{itemize}
+Když zadání chce vlastní frontu ze spojového seznamu, použij stejné metody, jaké máš v cvičení \zdrojo{VP1}{MojeFrontaDDS.java}. Zbytek programu se nezmění.}
+
+\otazka{Jak v grafu najít všechny komponenty?}{
+Spouštěj průchod opakovaně, \pojem{pokaždé z uzlu, který ještě nemá číslo komponenty} \zdroj{W1}{37}. Kolikrát ho spustíš, tolik je komponent.
+
+Všechny uzly se přitom projdou jen jednou, takže se složitost oproti jednomu průchodu nezmění. Jestli použiješ BFS nebo DFS, je jedno. Rekurzivní DFS je kratší.}
+
+\otazka{Jak poznat cyklus v orientovaném grafu?}{
+Pomocí DFS: cyklus existuje, když \pojem{šipka vede do uzlu, který je ještě otevřený} \zdroj{W17a}{128}. Otevřené jsou totiž právě uzly na cestě, po které jsi přišel, a šipka zpátky na ni ji uzavře.
+\kod[firstline=7, lastline=22, gobble=4]{17/Cyklus.java}
+Tady nestačí pole typu \kr{boolean}. Šipka do uzavřeného uzlu cyklus neznamená, jen do něj vede víc cest. U neorientovaného grafu je to jednodušší: stačí narazit na označeného souseda, který není tím, odkud jsi přišel \dopl.}
+
+\otazka{Jak vypadá BFS jako vývojový diagram?}{
+Je to \pojem{cyklus, který běží, dokud fronta není prázdná}:
+\begin{schema}{Průchod do šířky}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[proces, below=of z] (i) {označ start,\\vlož start do fronty};
+  \node[podm, below=9mm of i] (p) {je fronta\\prázdná?};
+  \node[proces, below=8mm of p] (o) {\(u\) = vyjmi z fronty};
+  \node[vstup, below=of o] (t) {vypiš \(u\)};
+  \node[podprogram, below=of t, inner xsep=4mm] (s) {označ a vlož do fronty\\nové sousedy \(u\)};
+  \node[mezni, right=22mm of p] (k) {K};
+  \draw[tok] (z) -- (i);
+  \draw[tok] (i) -- coordinate[pos=0.4] (m) (p);
+  \draw[tok] (p) -- node[znak, right] {\(-\)} (o);
+  \draw[tok] (p) -- node[znak, above] {+} (k);
+  \draw[tok] (o) -- (t);
+  \draw[tok] (t) -- (s);
+  \coordinate (r) at ($(s.west)+(-10mm,0)$);
+  \draw[tok] (s.west) -- (r) -- (r |- m) -- (m);
+\end{tikzpicture}
+\end{schema}
+Vnější cyklus má \pojem{podmínku na začátku}, protože se fronta může vyprázdnit kdykoli. Kroky pro sousedy jsou vnitřní cyklus, tady schovaný do podprogramu. Kreslení diagramů vysvětluje téma 01.}

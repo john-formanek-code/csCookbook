@@ -1,0 +1,116 @@
+% Banka otázek: tabulka v návrhovém zobrazení
+\section{Tabulka: typy a vlastnosti polí}\label{sec:05-tabulka}
+
+\otazka{Jakými způsoby jde vytvořit tabulku?}{
+Třemi: v \pojem{návrhovém zobrazení}, v \pojem{tabulkovém zobrazení} a \pojem{importem z Excelu} \zdroj{P30}{1}.
+
+V návrhu nejdřív určíš pole a typy, potom píšeš data. V tabulkovém zobrazení píšeš rovnou do sloupců a typ Access odhadne, proto ho pak musíš v návrhu zkontrolovat. Import vezme hotová data a typy odhadne také.}
+
+\otazka{Jaké datové typy se používají a jak mezi nimi vybrat?}{
+Vybírej podle toho, \pojem{co se s hodnotou bude dělat} \zdroj{P30}{3, 9}, \zdroj{W05k}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.42\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{Typ} & \textbf{Kdy} & \textbf{Příklad} \\
+\midrule
+Krátký text (dříve Text) & písmena a číslice, se kterými se nepočítá & jméno, PSČ, telefon \\
+Dlouhý text (dříve Memo) & delší poznámka & popis závady \\
+Číslo & počítání, porovnávání & počet kusů, rok \\
+Měna & peníze, počítá přesně na 4 desetinná místa & cena \\
+Datum/čas & dny a doba mezi nimi & datum narození \\
+Automatické číslo & klíč, plní se sám & číslo záznamu \\
+Ano/Ne & dvě možnosti & zaplaceno \\
+\bottomrule
+\end{tabular}
+\end{center}
+Průvodce vyhledáváním je v seznamu typů také, ale typ to není. Jen k poli přidá rozbalovací seznam.}
+
+\otazka{Proč nemá být telefon nebo PSČ číslo?}{
+Protože číslo \pojem{zahodí úvodní nulu} a nedovolí mezeru ani předvolbu. Z telefonu 048 by zbylo 48.
+
+Rozhodovací pravidlo je jednoduché: pokud nemá smysl hodnoty sčítat, je to text. Školní zadání dává Tel\_cislo typ Text s 12 znaky \zdroj{P30}{3}. Mezery ve výpisu pak zajistí vstupní maska.}
+
+\otazka{Co nastavuje Velikost pole?}{
+U textu \pojem{nejvyšší počet znaků}, u čísla \pojem{druh čísla} a tím jeho rozsah.
+
+Text má nejvíc 255 znaků \zdroj{W05k}{}. U čísla se používá hlavně Celé číslo (do 32~767), Dlouhé celé číslo (asi do dvou miliard) a Dvojitá přesnost pro desetinná čísla. Častá chyba je desetinná hodnota v poli Celé číslo: 2,5 se uloží zaokrouhleně, protože pole desetinnou část nemá kam dát \dopl. Když velikost textu dodatečně zmenšíš, delší hodnoty se oříznou.}
+
+\otazka{Co je vstupní maska a z čeho se skládá?}{
+\pojem{Vzor, který při psaní vynutí tvar hodnoty.} Má tři části oddělené středníkem \zdroj{W05a}{}:
+\begin{enumerate}
+  \item vlastní maska, například \texttt{000\textbackslash\ 000\textbackslash\ 000},
+  \item 0, když se mají pomocné znaky uložit s daty, nebo 1, když se jen zobrazí,
+  \item zástupný znak pro prázdné místo, obvykle podtržítko.
+\end{enumerate}
+Školní databáze má u PSČ \texttt{000\textbackslash\ 00;;\_}, u telefonu \texttt{999\textbackslash\ 999\textbackslash\ 999;;\_} \zdrojo{P37}{VyberoveDotazy.accdb}.}
+
+\otazka{Jaké znaky se v masce používají?}{
+Stačí si zapamatovat šest znaků \zdroj{W05a}{}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Znak} & \textbf{Význam} \\
+\midrule
+\texttt{0} & číslice, povinná \\
+\texttt{9} & číslice nebo mezera, nepovinná \\
+\texttt{L} & písmeno, povinné \\
+\texttt{?} & písmeno, nepovinné \\
+\texttt{>} & další písmena převede na velká \\
+\texttt{\textbackslash} & následující znak se jen opíše \\
+\bottomrule
+\end{tabular}
+\end{center}
+Příklad: kód výrobku ze dvou velkých písmen a čtyř číslic je \texttt{>LL0000}, rodné číslo \texttt{000000\textbackslash/0009}. Lomítko potřebuje před sebou zpětné lomítko, protože samo znamená oddělovač data a v českém nastavení by se z něj stala tečka.}
+
+\otazka{Jaký je rozdíl mezi formátem a vstupní maskou?}{
+\pojem{Maska působí při psaní, formát až při zobrazení.} Maska špatný znak nepustí. Formát hodnotu nekontroluje, jen ji jinak ukáže.
+
+Datum 1.~9.~2026 můžeš formátem ukázat krátce nebo se jménem dne a v tabulce je pořád totéž datum. Číslo 1234,567 s formátem na dvě místa vypadá jako 1234,57, ale počítá se dál s celou hodnotou. Proto pak v sestavě součet zobrazených čísel nemusí na haléř sedět \dopl.}
+
+\otazka{Co je ověřovací pravidlo?}{
+\pojem{Podmínka, kterou musí hodnota splnit, aby se uložila.} Patří k němu Ověřovací text, tedy hláška pro uživatele \zdroj{W05b}{}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Požadavek} & \textbf{Ověřovací pravidlo} \\
+\midrule
+kladná cena & \texttt{>0} \\
+známka & \texttt{Between 1 And 5} \\
+jen vyjmenované hodnoty & \kr{In ("A";"B";"C")} \\
+datum ne v budoucnosti & \texttt{<=Date()} \\
+přesně pět znaků & \kr{Like "?????"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zadání ze školy: cena opory větší než 0, jinak zpráva o špatné hodnotě \zdroj{P30}{9}. Ve školní databázi je skutečně použito \texttt{>=0} s textem \textit{Musíte zadat nezáporné číslo.} \zdrojo{P37}{AkcniDotazy.accdb}.}
+
+\otazka{Co dělá Je nutno zadat, Výchozí hodnota a Titulek?}{
+První \pojem{vynutí} vyplnění, druhá pole \pojem{předvyplní} a třetí jen \pojem{přejmenuje nadpis}.
+\begin{itemize}
+  \item \pojem{Je nutno zadat} (Ano) nedovolí nechat pole prázdné.
+  \item \pojem{Výchozí hodnota} předvyplní nový záznam. Může to být i výraz: \texttt{Date()} dá dnešní datum, \texttt{Date()+5} termín za pět dní \zdrojo{P37}{AkcniDotazy.accdb}. Starých záznamů se nedotkne.
+  \item \pojem{Titulek} změní jen nápis nad sloupcem. Ve výrazech dál píšeš skutečný název pole.
+\end{itemize}
+Titulek umí zmást: sloupec se jmenuje Zaměstnanec, ale pole je KódZaměstnance a na nadpis se dotaz odkázat nedá \dopl.}
+
+\otazka{Co znamená Indexovat a jaké má možnosti?}{
+\pojem{Index zrychluje hledání, řazení a spojování} podle pole. Možnosti jsou tři \zdroj{W05n}{}:
+\begin{itemize}
+  \item Ne,
+  \item Ano (duplicita povolena): jen zrychlení, hodí se pro cizí klíč nebo příjmení,
+  \item Ano (bez duplicity): navíc hlídá, aby se hodnota neopakovala.
+\end{itemize}
+Primární klíč má index bez duplicity automaticky. Index ale zpomaluje zápis, protože se musí při každé změně upravit, takže se nedává na všechno.}
+
+\otazka{Co přesně zaručuje primární klíč?}{
+Že je hodnota \pojem{jedinečná a nikdy prázdná}, takže jeden záznam najdeš vždy jednoznačně.
+
+Nejčastěji se bere Automatické číslo. V zadání tabulky E\_learning má pole Id\_reg přírůstek a index bez duplicity \zdroj{P30}{9}. Číslo smazaného záznamu se běžně znovu nepoužije, proto v řadě mohou být mezery a číslo není pořadí záznamu \dopl. Klíčem může být i text, třeba zkratka třídy 1.A \zdroj{P35}{6}.}
+
+\otazka{Jak v poli nabídnout seznam hodnot?}{
+Typem \pojem{Průvodce vyhledáváním}. Nabídne dvě cesty \zdroj{P30}{9}, \zdroj{W05o}{}:
+\begin{itemize}
+  \item \pojem{hodnoty zadá uživatel}: krátký pevný seznam, například Ford, Škoda, Toyota \zdroj{P31}{15},
+  \item \pojem{hodnoty z tabulky nebo dotazu}: seznam roste s daty, například učitel nebo kategorie.
+\end{itemize}
+Vlastnost Omezit na seznam určuje, jestli jde napsat i něco jiného. Pokud průvodce volíš později, uprav pole dřív, než do něj zapíšeš data, která v seznamu nejsou.}

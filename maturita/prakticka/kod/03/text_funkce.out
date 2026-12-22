@@ -1,0 +1,8 @@
++---------------+-----------+-----------------+
+| ctenar        | mesto     | email           |
++---------------+-----------+-----------------+
+| Dvořák A.     | JIHLAVA   | adam@example.cz |
+| Malá E.       | TŘEBÍČ    | eva@example.cz  |
+| Novák P.      | JIHLAVA   | petr@example.cz |
+| Nováková J.   | TELČ      | neuveden        |
++---------------+-----------+-----------------+

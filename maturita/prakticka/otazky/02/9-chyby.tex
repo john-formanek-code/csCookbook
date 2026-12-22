@@ -1,0 +1,41 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:02-chyby}
+
+\otazka{Ve sloupci je seznam čísel oddělených čárkou, například \textit{3,7,12}. Co je na tom špatně?}{
+Je to vztah M:N \pojem{nacpaný do jednoho políčka} a porušuje první normální formu.
+\begin{itemize}
+  \item Databáze v textu cizí klíče nevidí, takže nehlídá, jestli záznam 7 existuje.
+  \item Hledání čísla 1 najde i 12.
+  \item Odebrat jednu položku znamená text rozebrat a znovu složit.
+\end{itemize}
+Správně je spojovací tabulka, kde každé číslo ze seznamu má vlastní řádek \dopl.}
+
+\otazka{K záznamu jde uložit jen jeden podřízený, druhý skončí chybou \kr{Duplicate entry}. Kde je chyba?}{
+Cizí klíč je zároveň \pojem{primárním klíčem} nebo má \kr{UNIQUE}. Vztah 1:N se tak změnil na 1:1.
+
+Přesně to se stalo v dochovaném fóru, kde je primárním klíčem odpovědi číslo příspěvku \zdrojo{H1}{02\_25b\_Forum}. Podřízená tabulka potřebuje vlastní primární klíč a cizí klíč má být obyčejný sloupec. Oprava i s příkazem je mezi příklady \viz{sec:02-priklady}.}
+
+\otazka{Tabulka zboží má sloupce \kr{ID_vlastnika} i \kr{vlastnik_zbozi}. Co je na tom špatně?}{
+Login \pojem{závisí na čísle vlastníka, a ne na zboží}, takže je porušená třetí normální forma. Když si uživatel změní login, u zboží zůstane starý.
+
+Takhle vypadá dochovaná databáze Aukce \zdrojo{H1}{08\_25b\_AukcniPortal}. Stačí číslo jako cizí klíč, login k němu při výpisu dohledá spojení tabulek. Obrácená varianta, tedy uložit jen login, je také chyba, protože se může změnit \dopl.}
+
+\otazka{\kr{CREATE TABLE} hlásí \kr{errno: 150}, \kr{Foreign key constraint is incorrectly formed}. Co zkontroluješ?}{
+Cizí klíč nejde založit. Obvyklé příčiny \zdroj{W02f}{}:
+\begin{enumerate}
+  \item \pojem{Tabulka, na kterou ukazuje, ještě neexistuje.} Změň pořadí příkazů.
+  \item \pojem{Typy se liší,} třeba \kr{INT} a \kr{BIGINT}, nebo jen jeden z nich má \kr{UNSIGNED}.
+  \item \pojem{Cílový sloupec není klíč.} Odkazovat jde jen na sloupec s indexem, tedy hlavně na primární klíč.
+  \item U \kr{ON DELETE SET NULL} je sloupec \kr{NOT NULL}.
+\end{enumerate}
+První, druhý a čtvrtý případ jsou vyzkoušené, hláška je pokaždé stejná \dopl.}
+
+\otazka{Cizí klíč chceš přidat k tabulce s daty a databáze ho odmítne. Proč?}{
+Protože v ní \pojem{už jsou řádky, které pravidlo porušují}. Například rezervace uživatele 4, který neexistuje, jako v dochované databázi Hotel \zdrojo{H1}{06\_25b\_RezervacePokoju\_Hotel}.
+
+Nejdřív takové řádky najdi a oprav, nebo smaž. Potom klíč přidej. Stejně se chová i \kr{UNIQUE}, když už v tabulce duplicity jsou. Poučení: \pojem{pravidla patří do tabulky před daty} \dopl.}
+
+\otazka{Tabulka nemá primární klíč. Vadí to, když funguje?}{
+\pojem{Vadí.} Dva stejné řádky od sebe nerozlišíš, takže nejde opravit ani smazat jen jeden z nich. Odkázat na ně z jiné tabulky také nemůžeš.
+
+Na obrázku relace ve cvičení DSE 12 u tabulky žáků ikona klíče chybí \zdroj{P35}{7}. Pro procvičení vztahu 1:N to stačí, protože klíč potřebuje strana 1. Ve vlastním návrhu žákům \kr{id} přidej \dopl.}

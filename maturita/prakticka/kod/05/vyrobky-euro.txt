@@ -1,0 +1,4 @@
+SELECT NázevVýrobku, CenavKč, CenavKč / 26 AS CenavE,
+       IIf(CenavKč / 26 > 200, "drahé", "v normě") AS Ohodnocení
+FROM Výrobky
+WHERE CenavKč / 26 > 50;

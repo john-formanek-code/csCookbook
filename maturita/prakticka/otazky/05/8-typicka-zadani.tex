@@ -1,0 +1,74 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:05-zadani}
+
+\otazka{Co se ví o podobě zkouškové úlohy z Accessu?}{
+\pojem{Jen body a varianty.} Znění úlohy, povolené pomůcky, verzi programu ani bodování kroků škola nezveřejnila. Dřívější maturitní zadání z Accessu se v materiálech nedochovalo.
+
+Nejbližší vzor je písemka ze 4. ročníku. Začíná prázdnou databází a skončí dotazem s průměrem, takže projde všechny základní objekty \zdroj{P36}{1}. K tomu patří tři velké příklady ze cvičení o relacích \zdroj{P35}{2--12} a pět zadání na dotazy a filtr \zdrojo{P37}{Akcni.doc až Vyberove.doc}. Když zvládneš tyhle bez návodu, máš pokrytý celý okruh.}
+
+\otazka{Jak ze slov v zadání poznáš správný nástroj?}{
+Podle \pojem{slovesa a podle slov za, pro každý, žádný} \zdroj{P31}{15}, \zdroj{P35}{6--10}, \zdrojo{P37}{Akcni.doc}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.47\textwidth}p{0.45\textwidth}@{}}
+\toprule
+\textbf{Zadání říká} & \textbf{Použiješ} \\
+\midrule
+po vyžádaném zadání, po zadání od do & parametr v hranatých závorkách \\
+za jednotlivé, pro každý, kolik je v každém & souhrnný dotaz se seskupením \\
+v jednotlivých letech a v jednotlivých třídách & křížový dotaz \\
+vytvoří novou tabulku & vytvářecí dotaz \\
+přidá záznamy do tabulky & přidávací dotaz \\
+zvýší, sníží, změní u všech & aktualizační dotaz \\
+kteří nemají žádnou & chybějící záznamy, vnější spojení a Is Null \\
+kdo má nejvíc & souhrn Count a sestupné řazení \\
+pro zápis do obou tabulek & formulář s podformulářem \\
+za celou třídu, za celou sestavu & zápatí skupiny, zápatí sestavy \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Co zkouší písemka LIDE a kde je v ní chyták?}{
+Projde \pojem{celou cestu od tabulky k sestavě} \zdroj{P36}{1}:
+\begin{enumerate}
+  \item tabulka v návrhu a druhá z importu, tedy typy a primární klíč,
+  \item relace s integritou a dotaz ze dvou tabulek seřazený podle příjmení,
+  \item formulář s podformulářem, který zapíše do obou tabulek,
+  \item sestava seskupená podle měst,
+  \item řazení podle věku, počet lidí ve městech, průměrný věk.
+\end{enumerate}
+Chyták je formulář. Zadání samo radí integritu vypnout, důvod je v řešených příkladech. Druhý chyták je poslední bod: má vyjít \pojem{jen a pouze} průměr, v mřížce tedy smí být jediné pole Věk s funkcí Avg. Pro věky 27, 20, 22 a 19 vyjde 22. Přidáš-li jméno, dostaneš čtyři průměry z jednoho člověka.}
+
+\otazka{Co prověřuje úloha SKOLENI?}{
+Vztah \pojem{M:N od relací až po navigaci} \zdroj{P35}{9--12}. Pořadí řešení určuje závislost: relace, formulář učitelů, dotazy, formulář přihlášky, sestava, rozcestník.
+\begin{itemize}
+  \item Relace: pole Kurz obsahuje zkratku, ta musí být v KURZY jedinečná.
+  \item Přihláška: jen přidávat, údaje z cizích tabulek zamknout.
+  \item Sestava: seskupit podle učitele, součet v jeho zápatí a znovu v zápatí sestavy.
+  \item Navigace: nastavit jako úvodní formulář a databázi znovu otevřít.
+\end{itemize}
+Po doplnění přihlášek podle předlohy je v ukázkové sestavě celková cena 22~700~Kč \zdroj{P35}{12}. Číslo použij jako kontrolu, že máš zapsané všechny záznamy.}
+
+\otazka{Jak postupovat u úloh, kde se odpověď zapisuje do tabulky?}{
+Úlohy nad databázemi Balirny a Bazar chtějí \pojem{číslo do tabulky Odpovědi} \zdroj{P30}{10}, \zdroj{P31}{15}.
+\begin{enumerate}
+  \item Udělej dotaz se všemi poli podmínky viditelnými a projdi výsledek očima.
+  \item Počet přečti z navigační lišty dole, nebo přidej souhrn Count.
+  \item Číslo zapiš hned a dotaz ulož, i když ho zadání nechce.
+\end{enumerate}
+Navigační lišta ukazuje správný počet teprve po načtení všech záznamů, takže přejdi na poslední \dopl.}
+
+\otazka{Jaké obměny známých úloh můžou přijít?}{
+Mění se \pojem{téma, období a jeden výraz}, stavba úlohy zůstává:
+\begin{itemize}
+  \item Jiné téma, stejná stavba: půjčovna, servis, pokladna, evidence úrazů. Vždy je v tom jeden vztah 1:N, nebo M:N s prostřední tabulkou.
+  \item Aktualizace podle parametru: místo 10~\% \texttt{[cena]*(1+[Procenta]/100)}.
+  \item Křížový dotaz s měsíci místo roků: \texttt{Month([Datum])} do hlavičky sloupce.
+  \item Souhrn s podmínkou na skupinu: jen města s více než třemi prodeji.
+  \item Sestava nad parametrickým dotazem: při otevření se zeptá na období.
+\end{itemize}
+Obměny jsou odvozené ze školních zadání, žádná z nich není oficiální \dopl.}
+
+\otazka{Co udělat jako první, když je v zadání jen slovní popis a prázdná databáze?}{
+Nakresli si na papír \pojem{tabulky, klíče a vztahy}, až potom sedni k počítači. Podstatná jména, u kterých si pamatuješ víc údajů, jsou tabulky (viz téma 02).
+
+Potom si u každého dotazu a sestavy ze zadání ověř, že v návrhu máš, z čeho je spočítat. Chce-li zadání tržby po měsících, musí být někde datum. Do každé tabulky zapiš tři až pět záznamů, mezi nimi jeden \pojem{bez protějšku} (zákazník bez objednávky) a jeden s prázdným nepovinným polem. Právě na nich se ukáže chyba ve spojení a v podmínkách \dopl.}

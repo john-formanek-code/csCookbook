@@ -1,0 +1,83 @@
+% Banka otázek: náhodná čísla
+\section{Náhodná čísla}\label{sec:16-nahoda}
+
+\otazka{Jaký je rozdíl mezi náhodným a pseudonáhodným číslem?}{
+\begin{itemize}
+  \item \pojem{Náhodné} vzniká z fyzikálního jevu, například ze šumu, a předpovědět se nedá.
+  \item \pojem{Pseudonáhodné} počítá algoritmus z předchozího stavu. Vypadá náhodně, ale kdo zná stav, spočítá všechna další \zdroj{L2}{1}.
+\end{itemize}
+Na hry, losování a testovací data pseudonáhodná čísla bohatě stačí. Na hesla a klíče ne, tam musí být výsledek nepředvídatelný \zdrojo{W16e}{popis třídy}.}
+
+\otazka{Jak generátor spočítá další číslo?}{
+Vezme \pojem{předchozí stav, vynásobí ho konstantou, přičte jinou a nechá zbytek po dělení}. Říká se mu lineární kongruentní generátor a takhle pracuje i třída \kr{Random} \zdrojo{W16e}{popis třídy}.
+
+Malý příklad: další = (5 · stav + 3) mod 16, seed 7. Vyjde 6, 1, 8, 11, 10, 5, 12, 15, 14, 9, 0, 3, 2, 13, 4 a znovu 7. Od té chvíle se řada \pojem{opakuje}. Skutečný generátor má stav obrovský, takže opakování nepotkáš \dopl.}
+
+\otazka{Co je seed a k čemu se nastavuje?}{
+\pojem{Počáteční stav generátoru.} Dvě instance se stejným seedem vrátí při stejných voláních stejnou řadu čísel \zdrojo{W16e}{popis třídy}. Zadává se v konstruktoru:
+\kod[firstline=9, lastline=11, gobble=8]{16/Nahoda.java}
+Metoda \kr{rozsah} tu losuje číslo od 1 do 6. Generátor \kr{prvni} hodí \pojem{4 1 1 1 1 6 3 5} a \kr{druhy} po stejném cyklu přesně totéž.
+
+Hodí se při ladění a testování: chyba, která nastane jen pro některá data, se s pevným seedem zopakuje. V hotovém programu seed vynech, jinak hráč uvidí po každém spuštění totéž. Bez něj Java zvolí hodnotu, která se velmi pravděpodobně pokaždé liší \zdrojo{W16e}{konstruktory}.}
+
+\otazka{Jaké možnosti generování má Java a kdy zvolíš kterou?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.34\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{nástroj} & \textbf{co umí} & \textbf{kdy} \\
+\midrule
+\kr{Random} & celá i desetinná čísla, rozsah, seed & běžná volba \\
+\kr{Math.random()} & jen \kr{double} od 0 do 1, seed nejde nastavit & jedno číslo bez zakládání objektu \\
+\kr{SecureRandom} & totéž co \kr{Random}, ale nepředvídatelně & hesla, tokeny, klíče \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{Math.random()} si uvnitř stejně vytvoří jeden objekt \kr{Random} \zdrojo{W16g}{random}. \kr{SecureRandom} musí mít nepředvídatelný výstup \zdrojo{W16j}{popis třídy}. Ukázkové projekty vyučujících používají \kr{Random} \zdrojo{P20}{07\_KNP}.}
+
+\otazka{Jaká čísla vrátí \kr{nextInt(6)} a jaká \kr{nextInt(499) + 1}?}{
+První \pojem{0 až 5}, druhé \pojem{1 až 499}. Dolní mez do výsledku patří, horní ne \zdrojo{W16e}{nextInt}. Číslo v závorce je tedy \pojem{počet možností}, ne největší hodnota.
+
+Druhý výraz je z cvičné hry na hádání čísla \zdrojo{VP1}{HadejCislo.java}. Kdyby mělo padat 1 až 500, muselo by v závorce být 500.}
+
+\otazka{Odvoď vzorec pro celé číslo od \textit{a} do \textit{b}.}{
+Čísel od \(a\) do \(b\) včetně je \pojem{\(b - a + 1\)}. \kr{nextInt(b - a + 1)} vrátí 0 až \(b - a\). Přičtením \(a\) se rozsah posune na \(a\) až \(b\).
+\kod[firstline=4, lastline=6, gobble=4]{16/Nahoda.java}
+
+Pro \(-500\) až 500: možností je 1001, tedy \kr{rnd.nextInt(1001) - 500}. Častá chyba je 1000, pak by pětistovka nikdy nepadla. Od Javy 17 jde psát i \kr{rnd.nextInt(-500, 501)}, horní mez se zase nepočítá \zdrojo{W16o}{nextInt}.}
+
+\otazka{Jak vylosovat teplotu od 5,0 do 45,0 na jedno desetinné místo?}{
+Losuj \pojem{celý počet desetin} od 50 do 450 a vyděl ho deseti: \kr{(rnd.nextInt(401) + 50) / 10.0}. Dělitel musí být \kr{10.0}, jinak se dělí celočíselně. Úloha je z písemky \zdrojo{P6}{prvni pololetí - závěr}.
+
+Druhá možnost je \kr{5 + rnd.nextDouble() * 40} a při výpisu zaokrouhlit. Je kratší, ale krajní hodnoty 5,0 a 45,0 pak padají asi o polovinu méně často, protože se na ně zaokrouhluje jen z jedné strany \dopl.}
+
+\otazka{Co je rovnoměrné rozdělení a proč ho součet tří kostek nemá?}{
+\pojem{Rovnoměrné rozdělení} znamená, že každá hodnota má stejnou šanci. Takhle padá jedna kostka a takhle vrací čísla \kr{nextInt} \zdrojo{W16e}{nextInt}.
+
+Součet kostek ho nemá, protože různé součty vznikají různě mnoha způsoby. Trojku dá jen 1 + 1 + 1, desítku 27 různých hodů. Losovat součet přímo přes \kr{nextInt(16) + 3} je proto \pojem{chyba}, i když jsou meze správně. Musíš hodit třikrát a sečíst \dopl.}
+
+\otazka{Jak vybrat náhodný prvek pole nebo seznamu?}{
+Vylosuj \pojem{index}: \kr{pole[rnd.nextInt(pole.length)]}. U seznamu použij stejně \kr{size()} a \kr{get}. Meze sedí samy, protože index i \kr{nextInt} začínají nulou a délku nezahrnují.
+
+Takhle volí tah počítač ve školní ukázce kámen, nůžky, papír \zdrojo{P20}{07\_KNP}. Stejně se vybere náhodné město, slovo ze slovníku nebo řádek načtený ze souboru.}
+
+\otazka{Jak vylosovat několik různých čísel?}{
+Rozhoduje, \pojem{kolik jich potřebuješ z kolika}:
+\begin{itemize}
+  \item \pojem{Málo z mnoha:} losuj a opakované zahoď. Pro 23 různých čísel z deseti tisíc \zdrojo{H7}{FourDigits} se opakování skoro nestane. Použité si pamatuj v \kr{HashSet} nebo v poli \kr{boolean}.
+  \item \pojem{Většinu nebo všechna:} naplň pole, zamíchej ho a vezmi začátek.
+\end{itemize}
+Pozor na nemožné zadání: 7 různých čísel od 1 do 6 neexistuje a první způsob by se \pojem{zacyklil} \dopl.}
+
+\otazka{Vygeneruj heslo z 25 číslic 1 až 9. Proč ho neuložíš do čísla?}{
+Protože se tam nevejde: \kr{long} pojme jen 19 číslic. Heslo je navíc \pojem{text}, nic se s ním nepočítá. Skládej ho v \kr{StringBuilderu}, v cyklu 25krát přidej \kr{rnd.nextInt(9) + 1} \zdrojo{P6}{prvni pololetí - závěr}.
+
+Metoda \kr{append} přidá číslici jako znak. Kdybys číslice sčítal do proměnné \kr{int}, dostal bys jejich součet. Skutečné heslo by se mělo losovat přes \kr{SecureRandom} \dopl.}
+
+\otazka{Jak ověříš, že losování funguje správně?}{
+Nespoléhej na pár vypsaných čísel. Vylosuj jich hodně a zkontroluj tři věci:
+\begin{enumerate}
+  \item \pojem{Minimum a maximum} se rovnají požadovaným mezím.
+  \item \pojem{Četnosti} jsou podobné. Při 600 hodech kostkou má každé číslo padnout zhruba stokrát \zdrojo{VP1}{KostkaSPolem.java}.
+  \item \pojem{Součet četností} se rovná počtu pokusů.
+\end{enumerate}
+Přesně stejné četnosti nečekej, byly by naopak podezřelé \dopl.}

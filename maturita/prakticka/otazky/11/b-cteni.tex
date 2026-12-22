@@ -1,0 +1,73 @@
+% Banka otázek: čtení
+\section{Čtení ze souboru}\label{sec:11-cteni}
+
+\otazka{Jak funguje podmínka \kr{while ((radek = br.readLine()) != null)}?}{
+Udělá tři věci za sebou: \pojem{přečte řádek, uloží ho do proměnné a porovná ho s null}. Přiřazení je v Javě výraz a jeho hodnotou je to, co se právě přiřadilo. Proto se dá hned porovnat.
+
+Vnitřní závorky jsou nutné. Porovnání má přednost před přiřazením, takže bez nich by se do proměnné typu \kr{String} ukládalo \kr{true} nebo \kr{false} a překladač by to odmítl \dopl.}
+
+\otazka{Co vrátí \kr{readLine} na prázdném řádku a co na konci souboru?}{
+Na prázdném řádku \pojem{prázdný řetězec} \kr{""}, na konci souboru \pojem{null}. Znak konce řádku ve výsledku nikdy není \zdrojo{W11a}{BufferedReader}.
+
+Na rozdílu záleží. Podmínka \kr{radek.equals("")} v cyklu by čtení ukončila už na prvním prázdném řádku a na konci souboru by spadla na \kr{NullPointerException}. Poslední řádek se přečte správně, i když za ním chybí odřádkování \dopl.}
+
+\otazka{Proč metoda \kr{read} vrací \kr{int}, když čte jeden znak?}{
+Protože potřebuje \pojem{o jednu hodnotu víc, než má typ char}. Znaky mají kódy 0 až 65\,535 a konec souboru se oznamuje číslem -1 \zdrojo{W11a}{BufferedReader}. To se do \kr{char} nevejde.
+
+Čte se tedy \kr{int c}, porovná se s -1 a teprve potom se převede: \kr{char znak = (char) c}. Po znacích se čte při šifrování nebo počítání znaků, tam na řádcích nezáleží \zdrojo{VP1}{14\_sifry\_a\_kodovani/AfinniSifra.java}.}
+
+\otazka{Jaké způsoby čtení textu Java nabízí a kdy který zvolit?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{jak čte} & \textbf{kdy ho zvolit} \\
+\midrule
+\kr{BufferedReader} & po řádcích & základní volba, zvlášť když mohou být řádky vadné \\
+\kr{Scanner} & po kusech oddělených mezerami nebo po řádcích, umí rovnou čísla & jednoduchá čísla, u kterých nezáleží na řádcích \\
+\kr{Files.readAllLines} & celý soubor do seznamu řádků & malý soubor, který potřebuješ projít víckrát \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vlastnosti podle dokumentace \zdrojo{W11a}{BufferedReader, Scanner, Files}. Ve cvičeních z hodin se používal hlavně \kr{Scanner} nad objektem \kr{File} \zdrojo{VP1}{08\_soubory/cteni}. Oba postupy jsou správné. Důležité je umět jeden bezpečně.}
+
+\otazka{Jak čte \kr{Scanner} a co je token?}{
+Scanner dělí text na \pojem{tokeny}, tedy kusy oddělené \pojem{oddělovačem}. Bez nastavení je oddělovačem jakákoli mezera, tabulátor nebo konec řádku, i několik za sebou \zdrojo{W11a}{Scanner}.
+\begin{itemize}
+  \item \kr{hasNext()} zjistí, jestli je ještě nějaký token.
+  \item \kr{hasNextInt()} zjistí, jestli je další token celé číslo. Nic přitom nepřečte.
+  \item \kr{nextInt()} token přečte a převede.
+  \item \kr{next()} ho přečte jako text.
+\end{itemize}
+Pravidlo je vždycky se nejdřív zeptat a pak číst. Jinak program spadne. Když místo čísla přijde text, je to \kr{InputMismatchException}, na konci souboru \kr{NoSuchElementException}.}
+
+\otazka{Co vypíše tento kód, když vstup obsahuje číslo 3 a na dalším řádku Hradec Králové?}{
+\kod[firstline=6, lastline=9, gobble=8]{11/ScannerPasti.java}
+Vypíše \kr{3 []} a na druhém řádku \kr{[Hradec Králové]}. Metoda \kr{nextInt} přečte jen číslici a \pojem{konec řádku nechá ležet}. První \kr{nextLine} proto vrátí prázdný zbytek prvního řádku.
+
+Řešení: po \kr{nextInt} zavolej jedno \kr{nextLine} navíc, nebo čti všechno po řádcích a čísla převáděj sám \dopl.}
+
+\otazka{Scanner má nastavený oddělovač čárku. Proč se na konci řádku chová divně?}{
+Protože \kr{useDelimiter(",")} mezery a konce řádků \pojem{nahradí, nepřidá}. Nový řádek přestane být oddělovačem a stane se součástí tokenu. Ze vstupu \kr{1,2} a na dalším řádku \kr{3,4} vzniknou tokeny \kr{1}, potom \kr{2} slepená s \kr{3} přes konec řádku, a \kr{4}. Prostřední token už není číslo.
+
+Pro víc řádků čti raději celý řádek a rozděl ho metodou \kr{split}. Tak postupuje i cvičení \kr{NactiRadky} \zdrojo{VP1}{08\_soubory/cteni}.}
+
+\otazka{Kdy zpracovat řádky hned a kdy je napřed uložit do seznamu?}{
+Rozhoduje, jestli k výsledku \pojem{potřebuješ vidět data jednou, nebo vícekrát}.
+\begin{itemize}
+  \item \pojem{Hned při čtení:} součet, počet, průměr, maximum, četnosti, převod řádku na jiný řádek. Stačí málo paměti a kód je kratší.
+  \item \pojem{Do seznamu:} řazení, medián, hodnoty nad průměrem, vyhledávání podle dotazu, výstup v opačném pořadí.
+\end{itemize}
+Příklad: vypsat všechny teploty nad průměrem jedním průchodem nejde, protože průměr znáš až na konci \dopl.}
+
+\otazka{Jak přeskočit hlavičku souboru?}{
+\pojem{Zavolej readLine jednou před cyklem} a výsledek nezpracovávej. Nezapomeň zvýšit počítadlo řádků, jinak budou čísla v chybových hlášeních o jedna menší.
+
+Řešit hlavičku podmínkou uvnitř cyklu jde taky, ale podmínka se zbytečně vyhodnocuje na každém řádku. Druhá možnost je nechat ji propadnout mezi vadné řádky. To je špatně, protože program pak hlásí chybu v souboru, který je v pořádku \dopl.}
+
+\otazka{Kterou výjimku dostaneš, když soubor neexistuje?}{
+Záleží na tom, čím ho otevíráš:
+\begin{itemize}
+  \item \kr{FileReader} a \kr{Scanner} nad \kr{File} vyhodí \pojem{FileNotFoundException},
+  \item \kr{Files.readAllLines} a \kr{Scanner} nad \kr{Path} vyhodí \pojem{NoSuchFileException}.
+\end{itemize}
+Obě jsou potomky \kr{IOException}, ale jedna není potomkem druhé. Když tedy v \kr{catch} uvedeš jen první, druhá ti proklouzne. Jistota je chytat \kr{IOException}, která pokryje obě \dopl.}

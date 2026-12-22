@@ -1,0 +1,268 @@
+% Řešené příklady k tématu 06
+\section{Řešené příklady}\label{sec:06-priklady}
+
+\priklad{sudé, nebo liché}{Formulář má pole na číslo a tlačítko. Po klepnutí zjisti, zda je zadané číslo sudé, nebo liché, a nakresli vývojový diagram. Je to první z pěti programů ve cvičení \zdroj{P26}{1}.}{
+\obr[0.52\textwidth]{06/formular}{Vzor formuláře ze zadání: jedno pole a pět tlačítek}{\zdroj{P26}{1}}
+\begin{enumerate}
+  \item \pojem{Vstup} je celé číslo, \pojem{výstup} věta. Sudé číslo má po dělení dvěma zbytek 0.
+  \item \pojem{Prvky:} textové pole \kr{txtCislo}, tlačítko \kr{tlSude}.
+  \item \pojem{Diagram:}
+\end{enumerate}
+\begin{schema}{Sudé, nebo liché}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti CISLO};
+  \node[podm, below=of v] (p) {CISLO Mod 2 = 0};
+  \node[vstup, below left=7mm and 6mm of p] (a) {Piš „sudé“};
+  \node[vstup, below right=7mm and 6mm of p] (b) {Piš „liché“};
+  \node[mezni, below=19mm of p] (k) {K};
+  \draw[tok] (z)--(v); \draw[tok] (v)--(p);
+  \draw[tok] (p.west) -| node[znak, above, pos=0.25]{+} (a.north);
+  \draw[tok] (p.east) -| node[znak, above, pos=0.25]{−} (b.north);
+  \draw[tok] (a.south) |- (k.west); \draw[tok] (b.south) |- (k.east);
+\end{tikzpicture}
+\end{schema}
+Kód přesně kopíruje diagram. Načtení a kontrolu obstará funkce \kr{NactiCele} z postupu \viz{sec:06-postupy}:
+\kod{06/SudeLiche.bas}
+Kontrola: 8 je sudé, 7 liché, 0 sudá, −3 lichá (\kr{-3 Mod 2} je −1, tedy ne nula). Prázdné pole a \kr{abc} skončí hlášením.
+
+Pozor na test \kr{cislo Mod 2 = 1}. Pro záporná lichá čísla neplatí, protože zbytek je −1. Porovnávej proto s nulou \dopl.}
+
+\priklad{kladné, záporné, nebo nula}{Zjisti, zda je zadané číslo kladné, či záporné \zdroj{P26}{1}.}{
+Zadání mluví o dvou možnostech, čísla jsou ale tři druhů: nula není ani kladná, ani záporná. Program, který na ni zapomene, označí nulu za zápornou.
+\kod{06/Znamenko.bas}
+Pro \kr{Else} zbývá jen nula, proto už se na nic neptá. Událostní procedura pak obsahuje jen načtení a \kr{lblVysledek.Caption = "Číslo je " & Znamenko(cislo)}. Kontrola: 5, −5 a 0 dají postupně kladné, záporné a nula. Stejnou věc umí vestavěná funkce \kr{Sgn}, která vrací 1, −1 nebo 0 \zdroj{P22}{1}.}
+
+\priklad{ciferný součet}{Spočítej ciferný součet zadaného čísla \zdroj{P26}{1}. Krokuj pro 5273.}{
+\pojem{Myšlenka:} poslední číslice je zbytek po dělení deseti. Přičti ji, číslo o ni zkrať a opakuj, dokud něco zbývá.
+\begin{schema}{Ciferný součet}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti N};
+  \node[proces, below=of v] (i) {N = |N|\\SOUCET = 0};
+  \node[podm, below=7mm of i] (p) {N > 0};
+  \node[proces, below=6mm of p] (t) {SOUCET = SOUCET + N Mod 10\\N = N \textbackslash{} 10};
+  \node[vstup, right=22mm of p] (o) {Piš SOUCET};
+  \node[mezni, below=of o] (k) {K};
+  \draw[tok] (z)--(v); \draw[tok] (v)--(i); \draw[tok] (i)--(p);
+  \draw[tok] (p)-- node[znak, right]{+} (t);
+  \draw[tok] (p)-- node[znak, above, pos=0.3]{−} (o); \draw[tok] (o)--(k);
+  \draw[tok] (t.west) -- ++(-6mm,0) |- ($(p.north)+(0,3.5mm)$);
+\end{tikzpicture}
+\end{schema}
+\kod{06/CifernySoucet.bas}
+\pojem{Krokování} pro 5273:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{n Mod 10} & \textbf{soucet} & \textbf{nové n} \\
+\midrule
+1 & 3 & 3 & 527 \\
+2 & 7 & 10 & 52 \\
+3 & 2 & 12 & 5 \\
+4 & 5 & 17 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{17}. Kontrola: 5 + 2 + 7 + 3 = 17. Pro 0 cyklus neproběhne a výsledek je správně 0, pro −90 vyjde 9 díky \kr{Abs}.
+
+\kr{ByVal} tu není ozdoba. Funkce si parametr postupně zmenší až na nulu, a bez \kr{ByVal} by vynulovala i proměnnou volajícího \zdroj{W06l}{}.}
+
+\priklad{prvočíslo}{Zjisti, zda je zadané číslo prvočíslo \zdroj{P26}{1}. Ověř 91 a 97.}{
+\pojem{Definice:} prvočíslo je větší než 1 a dělí ho beze zbytku jen jednička a ono samo. Stačí tedy hledat dělitele od 2 výš. Hledat je potřeba jen do odmocniny z n: kdyby měl dělitel větší, jeho protějšek by byl menší a už bys ho našel (viz téma 16).
+\begin{schema}{Test prvočísla}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti N};
+  \node[podm, below=of v] (m) {N < 2};
+  \node[proces, below=6mm of m] (i) {D = 2};
+  \node[podm, below=7mm of i] (c) {D $\leq$ $\sqrt{\textrm{N}}$};
+  \node[podm, below=6mm of c] (p) {N Mod D = 0};
+  \node[proces, below=6mm of p] (d) {D = D + 1};
+  \node[vstup, right=20mm of m] (n1) {Piš „není“};
+  \node[vstup, left=9mm of p] (n2) {Piš „není“};
+  \node[vstup, left=32mm of c] (ano) {Piš „je prvočíslo“};
+  \node[mezni, below=20mm of p] (k) {K};
+  \draw[tok] (z)--(v); \draw[tok] (v)--(m);
+  \draw[tok] (m)-- node[znak, right]{−} (i); \draw[tok] (i)--(c);
+  \draw[tok] (c)-- node[znak, right]{+} (p); \draw[tok] (p)-- node[znak, right]{−} (d);
+  \draw[tok] (m)-- node[znak, above, pos=0.3]{+} (n1);
+  \draw[tok] (p)-- node[znak, above, pos=0.4]{+} (n2);
+  \draw[tok] (c)-- node[znak, above, pos=0.15]{−} (ano);
+  \draw[tok] (d.east) -- ++(9mm,0) |- ($(c.north)+(0,3.5mm)$);
+  \draw[tok] (ano.south) |- (k.west); \draw (n2.south) -- (n2.south |- k.west);
+  \draw[tok] (n1.south) |- (k.east);
+\end{tikzpicture}
+\end{schema}
+\kod{06/JePrvocislo.bas}
+\pojem{91:} odmocnina je 9,5, zkouší se tedy 2 až 9. Zbytky jsou 1, 1, 3, 1, 1 a pro dělitele 7 vyjde \pojem{0}. Funkce skončí a vrátí False, protože 91 = 7 · 13.
+
+\pojem{97:} zkouší se 2 až 9, zbytky 1, 1, 1, 2, 1, 6, 1, 7. Žádný není nula, cyklus doběhne a výsledek je True.
+
+Výsledek False se nastaví hned na začátku. Když se najde dělitel, stačí odejít přes \kr{Exit Function}. Algoritmus je ověřený proti počítání všech dělitelů pro čísla do 3000 \dopl.}
+
+\priklad{dělitelnost zadaným číslem}{Po zadání dělitele uveď, zda je jím číslo dělitelné \zdroj{P26}{1}.}{
+Číslo je na formuláři, dělitele si program vyžádá přes \kr{InputBox}. Nová je jediná věc: \pojem{dělitel nesmí být nula}, jinak \kr{Mod} skončí chybou 11.
+\kod{06/Delitelnost.bas}
+Nula se testuje jako první. Výraz \kr{cislo Mod delitel} se ve větvi \kr{ElseIf} vyhodnotí jen tehdy, když první podmínka neplatila. Kontrola: 84 a 7 je dělitelné, 84 a 5 dá zbytek 4, dělitel 0 skončí hlášením. Storno vrátí prázdný text, který odmítne \kr{NactiCele}.}
+
+\priklad{cena s DPH}{Spočítej cenu z počtu kusů, ceny za kus a DPH \zdrojo{H5}{úloha 4}. Vyzkoušej 3 kusy po 249,90 Kč se sazbou 21 \%.}{
+\pojem{Vzorec:} kusy · cena · (1 + sazba / 100). Pro peníze je typ Currency.
+\kod{06/CenaSDph.bas}
+Výpočet: 3 · 249,90 = 749,70 a 749,70 · 1,21 = 907,137. Uživateli to ukaž na haléře:
+
+\kr{lblCena.Caption = Format(vysledek, "0.00") & " Kč"}
+
+Vypíše se \pojem{907,14 Kč}. Ve formátu je vždycky tečka, na obrazovce se objeví desetinný oddělovač podle nastavení Windows.
+
+Nejčastější chyba je sazba zadaná jako 21, ale použitá bez dělení stem. Zkouška proto patří na sazbu 0 (cena se nezmění) a 100 (zdvojnásobí se) \dopl.}
+
+\priklad{kvadratická rovnice}{Ze tří zadaných koeficientů spočítej kořeny kvadratické rovnice \zdrojo{H5}{úloha 5}. V zadání stojí \textit{ze 3 zadaných kořenů}, myslí se koeficienty a, b, c.}{
+Vzorec je snadný, práce je v \pojem{rozlišení případů}. Rozepiš si je dřív, než začneš psát, a ke každému najdi zkušební vstup:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{a, b, c} & \textbf{D} & \textbf{výsledek} & \textbf{kontrola} \\
+\midrule
+1, −5, 6 & 1 & x1 = 3, x2 = 2 & součet 5, součin 6 \\
+1, −4, 4 & 0 & x = 2 & 4 − 8 + 4 = 0 \\
+1, 2, 5 & −16 & nemá řešení v reálných číslech & \\
+0, 2, −8 & & lineární, x = 4 & 8 − 8 = 0 \\
+0, 0, 5 & & nemá řešení & 5 = 0 neplatí nikdy \\
+0, 0, 0 & & nekonečně mnoho řešení & 0 = 0 platí vždy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Každý řádek tabulky je jedna větev diagramu, poslední tři patří do podprogramu pro lineární rovnici:
+\begin{schema}{Větvení kvadratické rovnice}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {Čti A, B, C};
+  \node[podm, below=of v] (a) {A = 0};
+  \node[proces, below=6mm of a] (d) {D = B$^2$ − 4 · A · C};
+  \node[podm, below=6mm of d] (n) {D < 0};
+  \node[podm, below=6mm of n] (r) {D = 0};
+  \node[vstup, below=6mm of r] (o2) {Piš X1, X2};
+  \node[podprogram, right=22mm of a] (l) {lineární rovnice};
+  \node[vstup, right=22mm of n] (o0) {Piš „nemá řešení v R“};
+  \node[vstup, right=22mm of r] (o1) {Piš X = −B / (2 · A)};
+  \node[mezni, below=of o2] (k) {K};
+  \draw[tok] (z)--(v); \draw[tok] (v)--(a);
+  \draw[tok] (a)-- node[znak, right]{−} (d); \draw[tok] (d)--(n);
+  \draw[tok] (n)-- node[znak, right]{−} (r); \draw[tok] (r)-- node[znak, right]{−} (o2);
+  \draw[tok] (a)-- node[znak, above, pos=0.3]{+} (l);
+  \draw[tok] (n)-- node[znak, above, pos=0.3]{+} (o0);
+  \draw[tok] (r)-- node[znak, above, pos=0.3]{+} (o1);
+  \draw[tok] (o2)--(k);
+  \draw (l.east) -- ++(12mm,0) coordinate (s);
+  \draw[tok] (s) |- (k.east);
+  \draw (o0.east) -- (o0.east -| s); \draw (o1.east) -- (o1.east -| s);
+\end{tikzpicture}
+\end{schema}
+\kod{06/Kvadraticka.bas}
+Diskriminant musí být Double. V řešení absolventa školy je Integer, a to zaokrouhlí desetinné koeficienty a pro b = 200 přeteče. U lineární rovnice tam navíc chybí minus \zdrojo{S25}{Kvadratická rovnice}.}
+
+\priklad{největší z deseti čísel}{Načti deset čísel a najdi maximum \zdrojo{H5}{úloha 20}.}{
+\begin{enumerate}
+  \item Čísla ulož do pole s indexy \kr{1 To 10}, ať souhlasí s pořadím, které vidí uživatel.
+  \item Dotaz opakuj, dokud nedostaneš číslo. Zeptat se musíš aspoň jednou, podmínka je tedy na konci cyklu.
+  \item Storno vrací prázdný text \zdroj{W06h}{}. Program se tím slušně ukončí.
+  \item Za maximum prohlas první prvek a porovnávej od druhého.
+\end{enumerate}
+\kod{06/MaximumZDeseti.bas}
+\pojem{Krokování} pro 3, −8, 12, 7, 12, 0, 5, 11, 2, 9: \kr{nej} je 3, po třetím prvku 12 a dál se nemění. Druhá dvanáctka nic nezmění, protože není větší. Výsledek je \pojem{12}.
+
+Kdyby \kr{nej} začínalo nulou, pro samá záporná čísla by vyšla nula, která mezi čísly vůbec není.}
+
+\priklad{kolikrát je ve větě dané písmeno}{Spočítej počet znaků ve větě a četnost zadaného znaku \zdrojo{H5}{úloha 17}.}{
+Počet znaků je \kr{Len(veta)}. Četnost vyžaduje projít text po jednom znaku funkcí \kr{Mid(veta, i, 1)}. Znaky se číslují od jedničky \zdroj{P22}{3--5}.
+\kod{06/PocetZnaku.bas}
+Pro větu \textit{VBA není Java} a znak \textit{a} vyjde délka 13 a četnost \pojem{3}. Velké A se počítá také, protože se obě strany převádějí funkcí \kr{LCase} na malá písmena. Bez převodu by v Excelu vyšly 2, v Accessu rozhoduje \kr{Option Compare} na začátku modulu.
+
+Rychlá kontrola bez cyklu: \kr{Len(veta) - Len(Replace(LCase(veta), LCase(znak), ""))}. Znaky smažeš a spočítáš, o kolik je věta kratší. Bez \kr{LCase} by velké A zůstalo a vyšly by jen 2 \dopl.}
+
+\priklad{roky, týdny a dny}{Převeď počet dní na roky, týdny a dny \zdrojo{H5}{úloha 11}. Vyzkoušej 1000 dní.}{
+Od největší jednotky k nejmenší: \texttt{\textbackslash} dá celé jednotky, \kr{Mod} nechá zbytek.
+\kod{06/RozlozDny.bas}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{krok} & \textbf{výpočet} & \textbf{výsledek} \\
+\midrule
+roky & 1000 \textbackslash{} 365 & 2 \\
+zbytek & 1000 Mod 365 & 270 \\
+týdny & 270 \textbackslash{} 7 & 38 \\
+dny & 270 Mod 7 & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 2 · 365 + 38 · 7 + 4 = 730 + 266 + 4 = \pojem{1000}. Rok se tu bere jako 365 dní, přestupné roky zadání neřeší. Řekni to nahlas nebo to napiš do komentáře.
+
+Stejně se převádějí sekundy. 7384 s: hodiny 7384 \textbackslash{} 3600 = 2, zbytek 184, minuty 184 \textbackslash{} 60 = 3, sekundy 4 \dopl.}
+
+\priklad{seřazení pole}{Uživatel vyplní deset hodnot a program je seřadí \zdrojo{H5}{úloha 6}. Rozeber řazení.}{
+Načtení je stejné jako u maxima. Řazení je Bubble sort: porovnej sousedy, větší posuň doprava. Po každém průchodu je na konci další hotový prvek, takže se horní mez zmenšuje.
+\kod{06/SeradPole.bas}
+Pole se předává vždy odkazem, procedura tedy seřadí přímo pole volajícího a nic nevrací. Volá se \kr{SeradPole cisla}. Pole 5, 2, 8, 1, 4 se mění takto:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{průchod} & \textbf{pole po průchodu} \\
+\midrule
+1 & 2, 5, 1, 4, \pojem{8} \\
+2 & 2, 1, 4, \pojem{5, 8} \\
+3 & 1, 2, \pojem{4, 5, 8} \\
+4 & \pojem{1, 2, 4, 5, 8} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prohodit dva prvky jde jen přes pomocnou proměnnou. Bez \kr{pom} bys první hodnotu přepsal a ztratil. Ostatní algoritmy viz téma 14.}
+
+\priklad{součin dvou matic}{Vynásob dvě matice \zdrojo{H5}{úloha 13}. Vyzkoušej matici 2 × 3 a 3 × 2.}{
+Prvek výsledku na řádku i a ve sloupci j je součet součinů \pojem{i-tého řádku první} a \pojem{j-tého sloupce druhé} matice. Proto musí mít první matice tolik sloupců, kolik má druhá řádků, a proto jsou potřeba tři cykly v sobě.
+\kod{06/SoucinMatic.bas}
+\kr{UBound(a, 1)} je počet řádků, \kr{UBound(a, 2)} počet sloupců. \kr{ReDim} nastaví velikost výsledku a všechny prvky vynuluje, takže se do nich dá rovnou přičítat. Pole na výsledek proto před voláním zaveď s prázdnými závorkami, \kr{Dim c() As Double}. Pole s pevnými mezemi \kr{ReDim} změnit neumí. Zadané matice indexuj od jedničky, například \kr{Dim a(1 To 2, 1 To 3) As Double}.
+\[
+\begin{pmatrix}1&2&0\\3&-1&4\end{pmatrix}\cdot\begin{pmatrix}2&1\\0&5\\1&-2\end{pmatrix}=\begin{pmatrix}2&11\\10&-10\end{pmatrix}
+\]
+Mezivýpočty: 1·2 + 2·0 + 0·1 = 2, dále 1·1 + 2·5 + 0·(−2) = 11, 3·2 − 1·0 + 4·1 = 10 a 3·1 − 1·5 + 4·(−2) = −10.
+
+Sčítání matic je jednodušší: stejné rozměry, dva cykly a \kr{c(i, j) = a(i, j) + b(i, j)}. Matici vypíšeš do víceřádkového popisku nebo do \kr{MsgBox} tak, že skládáš text:
+\kod{06/VypisMatice.bas}}
+
+\priklad{míchání barev na posuvnících}{Tři posuvníky nastavují červenou, zelenou a modrou, mění se barva těla formuláře \zdrojo{H5}{úloha 1}.}{
+\begin{enumerate}
+  \item Vlož tři posuvníky. V UserFormu jsou v panelu nástrojů, v Accessu mezi ovládacími prvky ActiveX pod názvem \textit{Microsoft Forms 2.0 ScrollBar} \dopl.
+  \item Posuvníkům nastav vlastnosti \kr{Min} na 0 a \kr{Max} na 255. Jiné hodnoty složka barvy mít nemůže.
+  \item Funkce \kr{RGB(červená, zelená, modrá)} ze tří čísel složí jedno číslo barvy.
+  \item Barvu nese vlastnost \kr{BackColor}. V Accessu patří tělu formuláře, v Excelu přímo UserFormu (\kr{Me.BackColor}).
+  \item Všechny tři posuvníky dělají totéž, proto má kód jedinou společnou proceduru.
+\end{enumerate}
+\kod{06/MichaniBarev.bas}
+Procedury \kr{posZelena_Change} a \kr{posModra_Change} jsou stejné. V řešení absolventa školy je místo společné procedury tentýž řádek na pěti místech \zdrojo{S25}{Barvičky a slidery}. Funguje to, ale při každé změně hledáš, kde jsi na něj zapomněl.
+
+Zkouška: 0, 0, 0 je černá, 255, 255, 255 bílá a 255, 255, 0 žlutá. Zavolej \kr{ZmenBarvu} i při otevření formuláře, jinak bude barva správně až po prvním pohybu posuvníku.}
+
+\priklad{vyhodnocení tabulky v Excelu}{Ve sloupci A jsou jména, ve sloupci B body. Do sloupce C doplň \textit{prospěl}, když je bodů aspoň 50, jinak \textit{neprospěl}. Úloha je doplněná \dopl, stejně pracuje s buňkami ukázkový sešit \zdrojo{P57}{Dinosaur form.xlsm}.}{
+\kod{06/Vyhodnoceni.bas}
+Pro body 80, 49, 50 a 12 vyjde prospěl, neprospěl, prospěl, neprospěl. Hodnota 50 je schválně na hranici: ověří, že jsi napsal \kr{>=}, a ne \kr{>}.
+
+Na tuhle úlohu by stačil vzorec s funkcí KDYŽ (viz téma 04). VBA se vyplatí, když se má tabulka zpracovat jedním klepnutím, nebo když je podmínek tolik, že by vzorec nešel přečíst.}
+
+\priklad{zápis z formuláře na konec tabulky}{Formulář v Excelu má po ověření přidat nový řádek do tabulky. Tak funguje ukázkový formulář pro přidání dinosaura \zdrojo{P57}{Dinosaur form.xlsm}.}{
+\begin{enumerate}
+  \item Každé pole zkontroluj zvlášť. Při chybě vypiš hlášení, přesuň kurzor do vadného pole a skonči.
+  \item Najdi první volný řádek: poslední vyplněný plus jedna.
+  \item Zapiš hodnoty, čísla převeď funkcí \kr{CDbl}. Jinak v buňce zůstane text a součet ho přeskočí.
+  \item Vyprázdni pole a vrať kurzor na začátek, ať jde hned zadávat další řádek.
+\end{enumerate}
+\kod{06/NovyRadek.bas}
+Zapisuje se až po všech kontrolách. Kdyby se zapisovalo průběžně, zůstal by po chybě v tabulce napůl vyplněný řádek \dopl.}
+
+\priklad{odstranění diakritiky}{Vysvětli funkci ze školního zadání k makrům a krokuj ji pro slovo \textit{kůň} \zdrojo{P55}{zadani.txt}.}{
+\kod{06/BezDiakritiky.bas}
+Dva řetězce fungují jako \pojem{převodní tabulka}: znak na i-té pozici prvního se mění na znak na i-té pozici druhého. Musí proto být stejně dlouhé, tady 30 znaků. Cyklus vezme jednu dvojici po druhé a funkce \kr{Replace} nahradí všechny její výskyty najednou.
+
+Pro \textit{kůň}: dokud se zkouší á, č, ď a další, nic se nestane. Při ň vznikne \textit{kůn}, při ů \textit{kun}. Ostatní dvojice už nic nezmění.
+
+Jméno funkce slouží jako proměnná, ve které výsledek postupně vzniká. V buňce ji použiješ jako \kr{=BezDiakritiky(A2)}. Hodí se třeba na přihlašovací jména nebo názvy souborů.}

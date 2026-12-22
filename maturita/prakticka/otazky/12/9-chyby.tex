@@ -1,0 +1,62 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:12-chyby}
+
+\otazka{Co znamenají nejčastější hlášky kolem tříd?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{hláška} & \textbf{příčina a oprava} \\
+\midrule
+\textit{\dots\ has private access in \dots} & Saháš na soukromý atribut jiné třídy. Použij getter nebo setter. \\
+\textit{constructor \dots\ cannot be applied to given types} & Nesedí parametry za \kr{new}, nebo v potomkovi chybí \kr{super(...)}. \\
+\textit{call to super must be first statement} & Před \kr{super(...)} je jiný příkaz. Přesuň ho níž. \\
+\textit{non-static \dots\ cannot be referenced from a static context} & V \kr{main} chybí objekt před tečkou. Vytvoř ho. \\
+\textit{\dots\ is not abstract and does not override \dots} & Chybí metoda předepsaná rozhraním nebo předkem. Doplň ji. \\
+\textit{cannot find symbol} u metody & Překlep, nebo metodu zná jen potomek a proměnná je typu předek. \\
+\textit{class \dots\ is public, should be declared in a file named \dots} & Soubor se jmenuje jinak než třída. \\
+\textit{NullPointerException} & Proměnná je \kr{null}. Najdi, kdo ji měl naplnit. \\
+\textit{ClassCastException} & V proměnné je jiná třída, než na kterou přetypováváš. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prvních sedm hlásí překladač Javy 17, poslední dvě vzniknou až za běhu. V hlášce čti hlavně číslo řádku \dopl.}
+
+\otazka{Proč zůstal atribut nevyplněný, i když ho konstruktor nastavuje?}{
+Přiřazuješ do \pojem{parametru, ne do atributu}. Ve \kr{jmeno = jmeno;} je na obou stranách parametr. Atribut zůstane \kr{null} a překladač nic nehlásí.
+
+Přesně to se stalo i v ukázce z hodiny: u záporného věku je v konstruktoru \kr{age = 0;} místo \kr{this.age = 0;} \zdrojo{P5}{tridy/Student.java}. Výsledek je náhodou správný, protože nevyplněný \kr{int} je nula. Kdyby výchozí věk měl být 18, vyšla by pořád 0. Oprava: v konstruktoru a setteru piš \kr{this} vždycky.}
+
+\otazka{Proč konstruktor pustil hodnotu, kterou setter odmítá?}{
+Kontrola je napsaná \pojem{jen na jednom místě}. Ve cvičení s obdélníkem setter hlídá velikost do 75, ale konstruktor hodnotu jen uloží. \kr{new Draw_rectangle(76, 7)} proto projde \zdrojo{VP1}{Draw\_rectangle.java}.
+
+Oprava: v konstruktoru místo přiřazení zavolej setter, \kr{setHeight(height);}. Přesně tak je napsaná druhá verze téhož cvičení \zdrojo{VP1}{Rectangle.java}. Pravidlo je pak na jednom místě a platí vždy. Setter přitom udělej \kr{final}, jestli se z třídy bude dědit \dopl.}
+
+\otazka{Všechny objekty mají najednou stejnou hodnotu. Čím to je?}{
+Atribut je \pojem{omylem statický}. Existuje pak jen jednou a každý nový objekt ho přepíše všem. V dochovaném generátoru permutací je takhle statické pole, takže ho sdílejí všechny instance \zdrojo{H7}{PermutationGenerator}.
+
+Často to vznikne při opravě hlášky o \textit{static context}. Správná oprava je vytvořit objekt, ne přidat \kr{static}. Druhá možná příčina: v cyklu voláš \kr{new} jen jednou a do seznamu vkládáš pořád tentýž objekt \dopl.}
+
+\otazka{Proč \kr{Bod[] body = new Bod[3]; body[0].vzdalenost();} skončí výjimkou?}{
+Protože \kr{new Bod[3]} vytvoří \pojem{pole tří prázdných míst}, ne tři body. V každém je \kr{null} a volání metody skončí \kr{NullPointerException}.
+
+Každý bod musíš vytvořit zvlášť: \kr{body[0] = new Bod(3, 4);}. U pole čísel tenhle problém nevzniká, tam jsou rovnou nuly \dopl.}
+
+\otazka{Proč setter nepřijme desetinné číslo, když je atribut \kr{double}?}{
+Protože rozhoduje \pojem{typ parametru, ne typ atributu}. V ukázce z hodiny má koule atribut \kr{double}, ale metodu \kr{setPolomer(int polomer)}. Konstruktor tedy vezme 2,5, setter ne a překladač hlásí \textit{possible lossy conversion from double to int} \zdrojo{P5}{koule/Koule.java}.
+
+Oprava: parametr setteru, atribut i návratový typ getteru drž stejné.}
+
+\otazka{Co se pokazí, když hodnotu z getteru zapíšeš zpátky do atributu?}{
+Když getter hodnotu dopočítává, uložíš \pojem{upravenou hodnotu místo základní}. Drak se silou 15 má v letu 7. Příkaz \kr{setSila(getSila() + 2)} za letu uloží 9, a po přistání je tedy síla 9 místo 17.
+
+Stejně dopadne zbroj draka z hodiny, který vzplane za letu. Místo 6 se uloží 12, protože se počítá z hodnoty zdvojnásobené letem \zdrojo{P5}{beasts/EmberDragon.java}. Uvnitř třídy, kde hodnotu měníš, počítej přímo s atributem \kr{this.sila} \dopl.}
+
+\otazka{Metoda \kr{equals} je napsaná a množina přesto obsahuje stejné prvky dvakrát. Proč?}{
+Dvě obvyklé příčiny:
+\begin{enumerate}
+  \item Chybí \pojem{\kr{hashCode}}. Stejné prvky pak mají různá čísla a množina u nich \kr{equals} vůbec nezavolá.
+  \item Parametr je \kr{equals(Pozice p)} místo \pojem{\kr{equals(Object o)}}. Vznikla přetížená metoda a kolekce volají dál tu zděděnou. Odhalí to \kr{@Override} \dopl.
+\end{enumerate}}
+
+\otazka{Proč se konstruktor nezavolá, i když je ve třídě napsaný?}{
+Má před sebou \pojem{návratový typ}. \kr{public void Bod(double x, double y)} je obyčejná metoda, která se jen jmenuje jako třída. Třída pak vlastní konstruktor nemá a \kr{new Bod(3, 4)} se nepřeloží, protože výchozí konstruktor parametry nebere. Smaž \kr{void} \dopl.}

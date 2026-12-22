@@ -1,0 +1,402 @@
+% Řešené příklady k tématu 17
+\section{Řešené příklady}\label{sec:17-priklady}
+
+\priklad{jeden graf, tři zápisy}{Graf z výkladu zapiš jako matici sousednosti, seznam sousedů a seznam hran.}{
+\pojem{Matice sousednosti.} Hrana AB má váhu 10, proto je 10 v řádku A a sloupci B i naopak:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} & \textbf{G} \\
+\midrule
+\textbf{A} & 0 & 10 & 9 & 0 & 0 & 0 & 0 \\
+\textbf{B} & 10 & 0 & 7 & 11 & 6 & 0 & 0 \\
+\textbf{C} & 9 & 7 & 0 & 0 & 0 & 3 & 0 \\
+\textbf{D} & 0 & 11 & 0 & 0 & 1 & 2 & 4 \\
+\textbf{E} & 0 & 6 & 0 & 1 & 0 & 0 & 0 \\
+\textbf{F} & 0 & 0 & 3 & 2 & 0 & 0 & 8 \\
+\textbf{G} & 0 & 0 & 0 & 4 & 0 & 8 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Seznam sousedů} vznikne přečtením řádků, \pojem{seznam hran} přečtením políček nad úhlopříčkou:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{uzel} & \textbf{sousedé (váha)} & \textbf{stupeň} \\
+\midrule
+A & B (10), C (9) & 2 \\
+B & A (10), C (7), D (11), E (6) & 4 \\
+C & A (9), B (7), F (3) & 3 \\
+D & B (11), E (1), F (2), G (4) & 4 \\
+E & B (6), D (1) & 2 \\
+F & C (3), D (2), G (8) & 3 \\
+G & D (4), F (8) & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hrany: AB 10, AC 9, BC 7, BD 11, BE 6, CF 3, DE 1, DF 2, DG 4, FG 8.
+
+\pojem{Kontrola:} součet stupňů je \(2+4+3+4+2+3+2=20\), tedy dvakrát 10 hran. Matice je souměrná.
+
+Stejný graf v souboru: na prvním řádku počet uzlů a hran, pak na každém řádku jedna hrana. Tenhle tvar vstupu používají i úlohy v kuchařkách KSP \zdroj{W1}{113}. Načtení do matice:
+\kod[firstline=6, lastline=20, gobble=4]{17/NacteniGrafu.java}
+Čtení souborů podrobně vysvětluje téma 11.}
+
+\priklad{BFS z uzlu A a nejkratší cesta do G}{Projdi graf do šířky z uzlu A, sousedy ber podle abecedy. Kolik nejméně hran vede z A do G a kudy?}{
+Váhy teď nehrají roli, počítají se jen hrany.
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{krok} & \textbf{z fronty} & \textbf{noví sousedé} & \textbf{fronta po kroku} \\
+\midrule
+0 & & A (start) & A \\
+1 & A & B, C & B, C \\
+2 & B & D, E & C, D, E \\
+3 & C & F & D, E, F \\
+4 & D & G & E, F, G \\
+5 & E & žádný & F, G \\
+6 & F & žádný & G \\
+7 & G & žádný & prázdná \\
+\bottomrule
+\end{tabular}
+\end{center}
+V kroku 2 má B sousedy A, C, D, E. Uzly A a C už jsou označené, přidají se proto jen D a E.
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{uzel} & A & B & C & D & E & F & G \\
+\midrule
+\textbf{vzdálenost} & 0 & 1 & 1 & 2 & 2 & 2 & 3 \\
+\textbf{předchůdce} & nemá & A & A & B & B & C & D \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Cesta} se čte od konce: G má předchůdce D, ten B, ten A. Otočeně A, B, D, G, tedy \pojem{3 hrany}. Pořadí průchodu je A B C D E F G.
+
+Celý průchod v Javě. Vzdálenost \(-1\) zároveň znamená, že uzel ještě není označený:
+\kod[firstline=10, lastline=29, gobble=4]{17/Bfs.java}
+Kontrola: program vypsal stejné pořadí, vzdálenosti i cestu ABDG.}
+
+\priklad{DFS z uzlu A}{Projdi stejný graf do hloubky z uzlu A, sousedy zase podle abecedy.}{
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{krok} & \textbf{co se děje} & \textbf{zásobník} & \textbf{proč} \\
+\midrule
+1 & vstup do A & A & start \\
+2 & vstup do B & A B & první soused A \\
+3 & vstup do C & A B C & A je označený, další soused B je C \\
+4 & vstup do F & A B C F & A i B jsou označené \\
+5 & vstup do D & A B C F D & C je označený \\
+6 & vstup do E & A B C F D E & B je označený \\
+7 & návrat z E & A B C F D & B i D jsou označené, slepá ulička \\
+8 & vstup do G & A B C F D G & E i F jsou označené, zbývá G \\
+9 & návraty & prázdný & postupně z G, D, F, C, B a A \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pořadí průchodu je \pojem{A B C F D E G}. Do G vedla cesta A, B, C, F, D, G s pěti hranami. BFS našlo tři. DFS cestu najde, ale \pojem{ne nutně nejkratší}.
+
+\begin{schema}{Silné hrany tvoří strom průchodu, vlevo BFS, vpravo DFS. Číslo u uzlu je pořadí návštěvy}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (A) at (0.0,0.0) {A};
+  \node[uzel] (B) at (1.8,1.6) {B};
+  \node[uzel] (C) at (1.8,-1.6) {C};
+  \node[uzel] (D) at (4.1,0.0) {D};
+  \node[uzel] (E) at (4.1,1.6) {E};
+  \node[uzel] (F) at (4.1,-1.6) {F};
+  \node[uzel] (G) at (5.9,0.0) {G};
+  \draw[vybrany, line width=2pt] (A) -- (B);
+  \draw[vybrany, line width=2pt] (A) -- (C);
+  \draw (B) -- (C);
+  \draw[vybrany, line width=2pt] (B) -- (D);
+  \draw[vybrany, line width=2pt] (B) -- (E);
+  \draw[vybrany, line width=2pt] (C) -- (F);
+  \draw (D) -- (E);
+  \draw (D) -- (F);
+  \draw[vybrany, line width=2pt] (D) -- (G);
+  \draw (F) -- (G);
+  \node[znak, above=0.5mm of A] {1};
+  \node[znak, above=0.5mm of B] {2};
+  \node[znak, below=0.5mm of C] {3};
+  \node[znak, left=0.5mm of D] {4};
+  \node[znak, above=0.5mm of E] {5};
+  \node[znak, below=0.5mm of F] {6};
+  \node[znak, above=0.5mm of G] {7};
+\end{tikzpicture}\hspace{8mm}%
+\begin{tikzpicture}[graf]
+  \node[uzel] (A) at (0.0,0.0) {A};
+  \node[uzel] (B) at (1.8,1.6) {B};
+  \node[uzel] (C) at (1.8,-1.6) {C};
+  \node[uzel] (D) at (4.1,0.0) {D};
+  \node[uzel] (E) at (4.1,1.6) {E};
+  \node[uzel] (F) at (4.1,-1.6) {F};
+  \node[uzel] (G) at (5.9,0.0) {G};
+  \draw[vybrany, line width=2pt] (A) -- (B);
+  \draw (A) -- (C);
+  \draw[vybrany, line width=2pt] (B) -- (C);
+  \draw (B) -- (D);
+  \draw (B) -- (E);
+  \draw[vybrany, line width=2pt] (C) -- (F);
+  \draw[vybrany, line width=2pt] (D) -- (E);
+  \draw[vybrany, line width=2pt] (D) -- (F);
+  \draw[vybrany, line width=2pt] (D) -- (G);
+  \draw (F) -- (G);
+  \node[znak, above=0.5mm of A] {1};
+  \node[znak, above=0.5mm of B] {2};
+  \node[znak, below=0.5mm of C] {3};
+  \node[znak, below=0.5mm of F] {4};
+  \node[znak, left=0.5mm of D] {5};
+  \node[znak, above=0.5mm of E] {6};
+  \node[znak, above=0.5mm of G] {7};
+\end{tikzpicture}
+\end{schema}
+
+V Javě je z toho pár řádků, zásobník obstará samotné volání metod:
+\kod[firstline=8, lastline=16, gobble=4]{17/Dfs.java}}
+
+\priklad{kolik má graf komponent}{Uzly 1 až 8, hrany 1--4, 1--5, 4--5, 2--6, 6--8, 3--8. Je graf souvislý?}{
+Uzly se berou od prvního. Průchod se spustí jen z těch, které ještě nemají číslo:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{uzel} & \textbf{stav} & \textbf{co se stane} \\
+\midrule
+1 & nezařazený & komponenta 1, průchod označí 1, 4, 5 \\
+2 & nezařazený & komponenta 2, průchod označí 2, 6, 8, 3 \\
+3 až 6 & zařazené & nic \\
+7 & nezařazený & komponenta 3, průchod označí jen 7 \\
+8 & zařazený & nic \\
+\bottomrule
+\end{tabular}
+\end{center}
+Komponenty jsou \{1, 4, 5\}, \{2, 3, 6, 8\} a \{7\}. Jsou \pojem{tři}, graf tedy souvislý není. Uzel 7 nemá žádnou hranu, přesto se počítá.
+\kod[firstline=7, lastline=25, gobble=4]{17/Komponenty.java}}
+
+\priklad{nejkratší cesta Dijkstrovým algoritmem}{Najdi v ohodnoceném grafu nejkratší cestu z A do G podle součtu vah.}{
+V políčku je nejlepší známá vzdálenost, dolní index je předchůdce. Pomlčka znamená, že je uzel hotový.
+\begin{center}\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{hotový uzel} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} & \textbf{G} \\
+\midrule
+začátek & 0 & \(\infty\) & \(\infty\) & \(\infty\) & \(\infty\) & \(\infty\) & \(\infty\) \\
+A (0) & -- & 10\textsubscript{A} & 9\textsubscript{A} & \(\infty\) & \(\infty\) & \(\infty\) & \(\infty\) \\
+C (9) & -- & 10\textsubscript{A} & -- & \(\infty\) & \(\infty\) & 12\textsubscript{C} & \(\infty\) \\
+B (10) & -- & -- & -- & 21\textsubscript{B} & 16\textsubscript{B} & 12\textsubscript{C} & \(\infty\) \\
+F (12) & -- & -- & -- & 14\textsubscript{F} & 16\textsubscript{B} & -- & 20\textsubscript{F} \\
+D (14) & -- & -- & -- & -- & 15\textsubscript{D} & -- & 18\textsubscript{D} \\
+E (15) & -- & -- & -- & -- & -- & -- & 18\textsubscript{D} \\
+G (18) & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tři místa, kde se chybuje:
+\begin{itemize}
+  \item \pojem{Řádek C:} přes C by do B vedlo \(9+7=16\). To je víc než 10, hodnota se jen opíše.
+  \item \pojem{Řádek F:} D mělo 21, přes F je to \(12+2=14\). Vzdálenost i předchůdce se přepíšou.
+  \item \pojem{Řádek D:} zlepší se E (\(14+1=15\)) i G (\(14+4=18\)).
+\end{itemize}
+Předchůdci od konce: G z D, D z F, F z C, C z A. Nejkratší cesta je \pojem{A, C, F, D, G s délkou 18}. Kontrola: \(9+3+2+4=18\). Cesta A, B, D, G má sice méně hran, ale délku \(10+11+4=25\).
+\kod[firstline=8, lastline=34, gobble=4]{17/Dijkstra.java}}
+
+\priklad{minimální kostra Kruskalovým algoritmem}{Kterými hranami propojit všech sedm uzlů co nejlevněji?}{
+Hrany jsou seřazené od nejlehčí. Skupina s jedním uzlem se v tabulce nevypisuje.
+\begin{center}\small
+\begin{tabular}{@{}lrlll@{}}
+\toprule
+\textbf{hrana} & \textbf{váha} & \textbf{přijmout?} & \textbf{skupiny potom} & \textbf{součet} \\
+\midrule
+DE & 1 & ano & \{D, E\} & 1 \\
+DF & 2 & ano & \{D, E, F\} & 3 \\
+CF & 3 & ano & \{C, D, E, F\} & 6 \\
+DG & 4 & ano & \{C, D, E, F, G\} & 10 \\
+BE & 6 & ano & \{B, C, D, E, F, G\} & 16 \\
+BC & 7 & ne, oba ve stejné skupině & beze změny & 16 \\
+FG & 8 & ne, oba ve stejné skupině & beze změny & 16 \\
+AC & 9 & ano & všech sedm & 25 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přijatých hran je 6, tedy o jednu méně než uzlů, a skončíš. Hrany AB a BD už na papíře zkoumat nemusíš. Program je projde také a vynechá je. \pojem{Váha minimální kostry je 25.}
+\kod[firstline=4, lastline=28, gobble=4]{17/Kruskal.java}
+Příslušnost ke skupině drží obyčejné pole. Při spojení se všem uzlům z jedné skupiny přepíše číslo na druhou.}
+
+\priklad{minimální kostra Jarníkovým algoritmem}{Stejná úloha, kostra ale roste z uzlu A.}{
+\begin{center}\small
+\begin{tabular}{@{}rllrr@{}}
+\toprule
+\textbf{krok} & \textbf{kostra} & \textbf{hrany, které vedou ven} & \textbf{nejlehčí} & \textbf{součet} \\
+\midrule
+1 & A & AC 9, AB 10 & AC 9 & 9 \\
+2 & A, C & CF 3, BC 7, AB 10 & CF 3 & 12 \\
+3 & A, C, F & DF 2, BC 7, FG 8, AB 10 & DF 2 & 14 \\
+4 & A, C, F, D & DE 1, DG 4, BC 7, FG 8, AB 10, BD 11 & DE 1 & 15 \\
+5 & A, C, F, D, E & DG 4, BE 6, BC 7, FG 8, AB 10, BD 11 & DG 4 & 19 \\
+6 & A, C, F, D, E, G & BE 6, BC 7, AB 10, BD 11 & BE 6 & 25 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V kroku 6 zmizela hrana FG, protože oba její konce už v kostře jsou. Hrany přibývaly v jiném pořadí než u Kruskalova algoritmu, ale kostra i součet \pojem{25} jsou stejné. Program zkusil i všechny možné kostry tohoto grafu a lehčí nenašel \dopl.
+
+V Javě stačí v každém kroku projít matici a najít nejlehčí hranu z kostry ven:
+\kod[firstline=7, lastline=26, gobble=8]{17/Jarnik.java}}
+
+\priklad{pořadí prací na projektu}{Zadání (Z) musí být před návrhem (N). Návrh před databází (D) i formulářem (F). Obojí před kódem v PHP (P) a ten před testem (T). V jakém pořadí pracovat?}{
+\begin{schema}{Závislosti prací, šipka vede k tomu, co čeká}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (Z) at (0,0) {Z};
+  \node[uzel] (N) at (1.9,0) {N};
+  \node[uzel] (D) at (3.8,0.9) {D};
+  \node[uzel] (F) at (3.8,-0.9) {F};
+  \node[uzel] (P) at (5.7,0) {P};
+  \node[uzel] (T) at (7.6,0) {T};
+  \draw[->] (Z) -- (N);
+  \draw[->] (N) -- (D);
+  \draw[->] (N) -- (F);
+  \draw[->] (D) -- (P);
+  \draw[->] (F) -- (P);
+  \draw[->] (P) -- (T);
+\end{tikzpicture}
+\end{schema}
+Ve sloupcích uzlů je vstupní stupeň, tedy kolik věcí ještě musí být předtím:
+\begin{center}\small
+\begin{tabular}{@{}lccccccl@{}}
+\toprule
+\textbf{vyjmu} & \textbf{D} & \textbf{F} & \textbf{N} & \textbf{P} & \textbf{T} & \textbf{Z} & \textbf{fronta} \\
+\midrule
+začátek & 1 & 1 & 1 & 2 & 1 & 0 & Z \\
+Z & 1 & 1 & 0 & 2 & 1 & hotovo & N \\
+N & 0 & 0 & hotovo & 2 & 1 & hotovo & D, F \\
+D & hotovo & 0 & hotovo & 1 & 1 & hotovo & F \\
+F & hotovo & hotovo & hotovo & 0 & 1 & hotovo & P \\
+P & hotovo & hotovo & hotovo & hotovo & 0 & hotovo & T \\
+T & hotovo & hotovo & hotovo & hotovo & hotovo & hotovo & prázdná \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pořadí je \pojem{Z, N, D, F, P, T}. Správně je i Z, N, F, D, P, T, protože databáze a formulář na sobě nezávisí. Uspořádání tedy nemusí být jediné.
+\kod[firstline=5, lastline=27, gobble=4]{17/Topologicke.java}
+Kdyby někdo přidal šipku z testu zpátky na návrh, vznikl by cyklus. Po vyjmutí Z by žádný další uzel neměl nulu a program by to ohlásil.}
+
+\priklad{domeček jedním tahem}{Jde nakreslit domeček se dvěma úhlopříčkami jedním tahem? Kde začít?}{
+\begin{schema}{Domeček jako graf}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (1) at (0,0) {1};
+  \node[uzel] (2) at (2.6,0) {2};
+  \node[uzel] (3) at (2.6,2.1) {3};
+  \node[uzel] (4) at (0,2.1) {4};
+  \node[uzel] (5) at (1.3,3.4) {5};
+  \draw (1) -- (2) -- (3) -- (4) -- (1);
+  \draw (1) -- (3) (2) -- (4) (3) -- (5) -- (4);
+\end{tikzpicture}
+\end{schema}
+\begin{enumerate}
+  \item \pojem{Stupně:} uzly 1 a 2 mají 3, uzly 3 a 4 mají 4, uzel 5 má 2.
+  \item \pojem{Lichých je právě dva,} jsou to 1 a 2. Tah existuje, musí začít v jednom a skončit ve druhém.
+  \item \pojem{První průchod} od uzlu 1: 1, 2, 3, 1, 4, 2. Z dvojky už žádná volná hrana nevede.
+  \item \pojem{Zbyly hrany} 3--4, 3--5 a 4--5 a bez nich tah hotový není. Uzel 4 je na trase, vede od něj okruh 4, 3, 5, 4.
+  \item \pojem{Vložení okruhu} na místo čtyřky: \pojem{1, 2, 3, 1, 4, 3, 5, 4, 2}.
+\end{enumerate}
+Kontrola: osm hran, devět uzlů v zápisu, žádná hrana dvakrát. Totéž rekurzí: uzel se zapíše, až z něj není kudy dál.
+\kod[firstline=5, lastline=14, gobble=4]{17/EulerTah.java}}
+
+\priklad{nejkratší cesta bludištěm}{Na mapě je znak \# zeď a tečka volné pole. Začíná se vlevo nahoře a chodí se jen nahoru, dolů, doleva a doprava. Kolik kroků je do pravého horního rohu?}{
+Graf se nemusí nikam ukládat: \pojem{uzel je políčko, hrana vede na sousední volné políčko}. BFS vyplní mapu čísly vlny.
+
+\begin{schema}{Vlevo mapa, vpravo počet kroků od startu}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.0,0.0) {S};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.7,0.0) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (1.4,0.0) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (2.1,0.0) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (2.8,0.0) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (3.5,0.0) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.0,-0.7) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (0.7,-0.7) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (1.4,-0.7) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (2.1,-0.7) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (2.8,-0.7) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (3.5,-0.7) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.0,-1.4) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (0.7,-1.4) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (1.4,-1.4) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (2.1,-1.4) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (2.8,-1.4) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (3.5,-1.4) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.0,-2.1) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (0.7,-2.1) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (1.4,-2.1) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (2.1,-2.1) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (2.8,-2.1) {\#};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (3.5,-2.1) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.0,-2.8) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (0.7,-2.8) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (1.4,-2.8) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (2.1,-2.8) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (2.8,-2.8) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (3.5,-2.8) {.};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (5.4,0.0) {0};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (6.1,0.0) {1};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (6.8,0.0) {2};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (7.5,0.0) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.2,0.0) {8};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.9,0.0) {9};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (5.4,-0.7) {1};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (6.1,-0.7) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (6.8,-0.7) {3};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (7.5,-0.7) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.2,-0.7) {7};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (8.9,-0.7) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (5.4,-1.4) {2};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (6.1,-1.4) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (6.8,-1.4) {4};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (7.5,-1.4) {5};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.2,-1.4) {6};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.9,-1.4) {7};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (5.4,-2.1) {3};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (6.1,-2.1) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (6.8,-2.1) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (7.5,-2.1) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt, fill=black!25] at (8.2,-2.1) {};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.9,-2.1) {8};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (5.4,-2.8) {4};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (6.1,-2.8) {5};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (6.8,-2.8) {6};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (7.5,-2.8) {7};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.2,-2.8) {8};
+  \node[draw=black!50, minimum size=7mm, inner sep=0pt] at (8.9,-2.8) {9};
+\end{tikzpicture}
+\end{schema}
+
+Do pravého horního rohu je to \pojem{9 kroků}. Cestu najdeš pozpátku: z devítky na sousední osmičku, sedmičku a tak dál až k nule.
+
+Sousedy obstarají dvě pole posunů, takže není potřeba psát čtyři skoro stejné podmínky:
+\kod[firstline=6, lastline=7, gobble=4]{17/Bludiste.java}
+\kod[firstline=17, lastline=31, gobble=8]{17/Bludiste.java}
+Kontrola okrajů musí být \pojem{první}. Jinak program sáhne mimo pole a skončí výjimkou.}
+
+\priklad{čtyři dámy na šachovnici 4 × 4}{Rozmísti čtyři dámy tak, aby se neohrožovaly. Dáma útočí po řádku, sloupci i úhlopříčce.}{
+Na každém řádku musí stát právě jedna dáma. Rozhoduje se tedy jen o sloupci. Průběh do prvního řešení:
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{řádek} & \textbf{zkoušené sloupce} & \textbf{výsledek} & \textbf{dámy} \\
+\midrule
+1 & 1 & vyhovuje, dál & 1 \\
+2 & 1, 2 ne & 3 vyhovuje, dál & 1 3 \\
+3 & 1, 2, 3, 4 ne & \pojem{návrat} na řádek 2 & 1 3 \\
+2 & pokračuje se & 4 vyhovuje, dál & 1 4 \\
+3 & 1 ne & 2 vyhovuje, dál & 1 4 2 \\
+4 & 1, 2, 3, 4 ne & \pojem{návrat} na řádek 3 & 1 4 2 \\
+3 & 3, 4 ne & \pojem{návrat} přes řádek 2 až na 1 & 1 \\
+1 & pokračuje se & 2 vyhovuje, dál & 2 \\
+2 & 1, 2, 3 ne & 4 vyhovuje, dál & 2 4 \\
+3 & & 1 vyhovuje, dál & 2 4 1 \\
+4 & 1, 2 ne & 3 vyhovuje, \pojem{řešení} & 2 4 1 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+První řešení je \pojem{2, 4, 1, 3}, tedy sloupce dam na řádcích 1 až 4. Program k němu potřeboval 26 testů. Druhé a poslední řešení je zrcadlové: 3, 1, 4, 2.
+\kod[firstline=6, lastline=31, gobble=4]{17/Damy.java}
+Dvě dámy leží na úhlopříčce, když je jejich rozdíl sloupců stejný jako rozdíl řádků.}

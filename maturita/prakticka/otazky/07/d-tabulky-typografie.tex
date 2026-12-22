@@ -1,0 +1,106 @@
+% Banka otázek: tabulky, obrázky, rovnice, typografie
+\section{Tabulky, obrázky, rovnice a typografie}\label{sec:07-tabulky}
+
+\otazka{Kdy použiješ tabulátor a kdy tabulku?}{
+\pojem{Tabulátor} na krátký seznam o dvou nebo třech sloupcích a na jednotlivé řádky, třeba v zápatí. \pojem{Tabulku}, když jsou údaje delší než jeden řádek, chceš ohraničení, nebo se bude počítat.
+
+Text v buňce tabulky se zalomí uvnitř buňky. Text za tabulátorem by přetekl na začátek dalšího řádku a sloupce by se rozpadly \dopl.}
+
+\otazka{Jak funguje tabulátor a zarážka?}{
+Klávesa Tab posune text na nejbližší \pojem{zarážku}. Zarážku nastavíš klepnutím na pravítko nebo v okně \textit{Odstavec > Tabulátory}, kde zadáš přesnou vzdálenost.
+
+Zarážka určuje i zarovnání: vlevo, na střed, vpravo nebo na desetinnou čárku. Školní zadání dovoluje obojí: tabulátor i zarážky na pravítku \zdroj{P60}{2}. Místo tří stisků Tab za sebou nastav jednu zarážku dál.
+
+Mezerami sloupce nezarovnáš, protože každý znak je jinak široký. Písmeno i je užší než m, takže stejný počet znaků neznamená stejnou vzdálenost \dopl.}
+
+\otazka{Jak vytvoříš tabulku, která má nepravidelné buňky?}{
+Začni \pojem{pravidelnou mřížkou} s největším počtem řádků a sloupců, který někde potřebuješ. Potom buňky \pojem{slučuj}, případně jednu rozděl.
+
+Příklady jsou příjmový pokladní doklad a průkaz člena klubu \zdroj{P73}{1}. Fotografie na průkazu leží v jedné buňce sloučené přes čtyři řádky, nadpis v buňce sloučené přes celou šířku. Nakresli si mřížku nejdřív na papír, ušetříš předělávání \dopl.}
+
+\otazka{V jakém pořadí nastavit ohraničení?}{
+\pojem{Nejdřív tenké čáry všude, pak silné navrch.} Každé další nastavení totiž přepíše to předchozí.
+
+Ve školním testu má mít obrys 3 body a ostatní čáry půl bodu \zdroj{P72}{1}. Vyber tedy celou tabulku, nastav všechna ohraničení na půl bodu a pak vnější ohraničení na 3 body. Styl a tloušťku čáry zvol \pojem{dřív}, než klikneš na druh ohraničení \dopl.}
+
+\otazka{Tabulka pokračuje na druhé stránce. Jak zopakuješ záhlaví?}{
+Označ první řádek a zvol \pojem{Opakovat řádky záhlaví} na kartě Rozložení tabulky. Výběr musí začínat prvním řádkem \zdrojo{W07s}{Opakování záhlaví}.
+
+Zkopírovat řádek ručně je špatně. Po přidání dat by se ocitl uprostřed stránky \dopl.}
+
+\otazka{Jak se ve Wordu počítá v tabulce?}{
+Do buňky vložíš \pojem{vzorec}: \textit{Rozložení tabulky > Vzorec}. Rozsah zadáš buď směrem, nebo adresou:
+\begin{itemize}
+  \item \kr{=SUM(ABOVE)} sečte čísla nad buňkou, \kr{=SUM(LEFT)} čísla vlevo,
+  \item \kr{=SUM(B3:B6)} sečte přesně tyto buňky,
+  \item \kr{=AVERAGE(LEFT)} spočítá průměr, dál jsou tu \kr{COUNT}, \kr{MAX}, \kr{MIN} a \kr{PRODUCT} \zdrojo{W07q}{funkce}.
+\end{itemize}
+Argumenty odděluješ v české verzi středníkem. Názvy funkcí jsou anglické i v českém Wordu.}
+
+\otazka{V čem se vzorec ve Wordu liší od Excelu?}{
+\begin{itemize}
+  \item \pojem{Nepřepočítá se hned.} Je to pole. Aktualizuje se při otevření dokumentu nebo klávesou F9 \zdrojo{W07q}{aktualizace}.
+  \item \pojem{Nekopíruje se s posunem.} Adresu v dalším sloupci musíš přepsat. Směrové argumenty kopírovat můžeš, ale pak musíš pole aktualizovat.
+  \item \pojem{Umí jen základní funkce.}
+\end{itemize}
+Když se má počítat víc nebo opakovaně, udělej tabulku v Excelu (viz téma 04) a do Wordu ji vlož (viz téma 08) \dopl.}
+
+\otazka{Jaké je obtékání textu u obrázku a kdy které použiješ?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{obtékání} & \textbf{chování a použití} \\
+\midrule
+Rovnoběžně s textem & Obrázek se chová jako velké písmeno v řádku. Nejbezpečnější s titulkem. \\
+Obdélník & Text teče kolem. Zadání ho chce u obrázku vysokého 4 cm \zdroj{P62}{1}. \\
+Nahoře a dole & Vedle obrázku nic není. Zadání: hvězda na úvodní straně \zdroj{P62}{2}. \\
+Za textem & Text běží přes obrázek. Použije se na podtisk. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dokud je obrázek rovnoběžně s textem, nejde volně přesouvat \zdrojo{W07zi}{Poznámka}. Výšku 4 cm nastav číslem na kartě Formát obrázku, ne tažením. Šířka se dopočítá.}
+
+\otazka{Jak uděláš podtisk pod vybraným textem?}{
+Vlož \textit{Vložení > WordArt}, zvol světle šedou, tvar a obtékání \pojem{za textem}. Pak ho přesuň pod daný úsek.
+
+Zadání chce text Nové uspořádání nabídky ve tvaru dvojitá vlna pod dvěma sloupci \zdroj{H3}{5}. Vodoznak z karty Návrh by byl na všech stránkách, proto se sem nehodí \dopl.}
+
+\otazka{Kde musí být pevná mezera?}{
+Všude, kde by \pojem{nový řádek rozdělil to, co patří k sobě}. V textovém procesoru ji napíšeš klávesami Ctrl+Shift+mezerník \zdrojo{W07z}{Zalomení řádků}:
+\begin{itemize}
+  \item za předložkami k, s, v, z, o, u a spojkami a, i,
+  \item mezi číslem a jednotkou, značkou nebo počítaným slovem: 10 kg, 20~\texttt{\%}, 500 lidí. Bez mezery znamená 20\texttt{\%} dvacetiprocentní,
+  \item mezi dnem a měsícem: 21. 6.,
+  \item uvnitř členěného čísla: 1 000 000,
+  \item za zkratkou titulu: Ing.\ Poliaková.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi spojovníkem a pomlčkou?}{
+\pojem{Spojovník} je krátký a píše se bez mezer. Spojuje části jednoho celku: propan-butan, Frýdek-Místek. \pojem{Pomlčka} je delší a odděluje části věty, pak má mezery z obou stran.
+
+Ve významu \textit{až} nebo \textit{a} mezi jednoslovnými výrazy je pomlčka \pojem{bez mezer}: 8–16 h, Praha–Brno \zdrojo{W07z}{Pomlčka, Spojovník}. Na klávesnici je jen spojovník. Pomlčku vložíš přes \textit{Vložení > Symbol}, nebo ji Word vytvoří ze spojovníku s mezerami sám \dopl.}
+
+\otazka{Jaké uvozovky se píšou česky?}{
+Dole 99 a nahoře 66, tedy „takto“. \pojem{Přiléhají těsně} k textu. Rovné uvozovky z anglické klávesnice jsou chyba \zdrojo{W07z}{Uvozovky}.
+
+Word je mění sám, pokud je text označený jako český. Když vkládá anglické, nastav jazyk textu na češtinu \textit{(Revize > Jazyk)} \dopl. V kódech polí je to naopak, tam patří rovné.}
+
+\otazka{Jaký je rozdíl mezi klávesami Enter, Shift+Enter a Ctrl+Enter?}{
+\begin{itemize}
+  \item \pojem{Enter} ukončí odstavec. Nový má vlastní styl, odsazení a mezery.
+  \item \pojem{Shift+Enter} jen zalomí řádek uvnitř odstavce. Hodí se v adrese.
+  \item \pojem{Ctrl+Enter} vloží konec stránky \zdrojo{W07o}{speciální znaky}.
+\end{itemize}
+Podle značek je poznáš: ¶ je konec odstavce, zahnutá šipka konec řádku. Když odstavec zarovnaný do bloku končí klávesami Shift+Enter, Word poslední řádek roztáhne \dopl.}
+
+\otazka{Jak nahradit slovo Word slovy MS Word i s tvary Wordu a Wordem?}{
+\textit{Domů > Nahradit} (Ctrl+H): najít Word, nahradit MS Word. Hledej \pojem{část slova}, tedy bez volby \textit{Pouze celá slova}. Pak se najde i začátek slov Wordu a Wordem.
+
+Klikej na \textit{Nahradit} jednotlivě, ne na \textit{Nahradit vše}. Zadání říká „tam, kde je to vhodné“ \zdroj{H3}{5}. Na místech, kde už MS Word je, by vzniklo MS MS Word. Zapni i \textit{Rozlišovat malá a velká} \dopl.}
+
+\otazka{Jakými dvěma způsoby zapíšeš rovnici?}{
+\begin{itemize}
+  \item \pojem{Klikáním:} vložíš novou rovnici a z karty Rovnice skládáš zlomky, indexy, odmocniny a sumy. Tak to chce zadání \zdroj{P67}{1}.
+  \item \pojem{Zápisem na řádek:} po Alt+= napíšeš třeba \kr{A/(B+C)} a Word z toho udělá zlomek \zdrojo{W07za}{zlomky}.
+\end{itemize}
+Důležité jsou závorky. Bez nich by se dělilo jen písmenem B. Vnější závorky Word po převodu zlomku skryje. Vzorec nikdy nevkládej jako obrázek, nešel by upravit \dopl.}

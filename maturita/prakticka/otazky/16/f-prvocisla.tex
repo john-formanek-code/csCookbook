@@ -1,0 +1,72 @@
+% Banka otázek: prvočísla, rozklad, NSD
+\section{Prvočísla, rozklad a společný dělitel}\label{sec:16-prvocisla}
+
+\otazka{Co je prvočíslo a proč jím není jednička?}{
+Přirozené číslo, které má \pojem{právě dva různé dělitele}: jedničku a samo sebe. Jednička má jen jednoho, proto podmínku nesplní \zdroj{W16p}{3}.
+
+Je to i praktické. Díky tomu má každé číslo jediný rozklad na prvočísla. Kdyby jednička prvočíslem byla, šlo by 6 zapsat jako \(2 \cdot 3\), \(1 \cdot 2 \cdot 3\) a dál donekonečna \dopl.}
+
+\otazka{Jaký je rozdíl mezi hrubou silou a inteligentní hrubou silou?}{
+\pojem{Hrubá síla} zkusí všechny dělitele od 2 do \(n - 1\). \pojem{Inteligentní hrubá síla} pořád zkouší dělit, ale vynechá čísla, která nic nového nepřinesou. Zkouší jen do odmocniny a jen liché dělitele.
+
+Pro 1\,000\,003 je to 499 dělení místo milionu. Oba názvy používá zadání ústní zkoušky \zdroj{Z2}{4}. Přesnou definici dostupné materiály neuvádějí, popis tady odpovídá běžnému postupu \dopl.}
+
+\otazka{Proč stačí zkoušet dělitele jen do odmocniny?}{
+Protože \pojem{dělitelé tvoří dvojice}. Když \(n = a \cdot b\), nemohou být oba činitelé větší než odmocnina z \textit{n}. Jejich součin by pak byl větší než \textit{n}. Menší z dvojice tedy najdeš nejpozději u odmocniny \zdrojo{W16n}{snímek 4}.
+
+Příklad pro 36: dvojice jsou 2 a 18, 3 a 12, 4 a 9, 6 a 6. Za šestkou už přicházejí jen ti větší z dvojic, které znáš.}
+
+\otazka{Jak zapsat podmínku cyklu do odmocniny a v čem se zápisy liší?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{poznámka} \\
+\midrule
+\kr{i <= Math.sqrt(n)} & čitelné, odmocnina se ale počítá v každém kroku; lepší je uložit ji předem do proměnné \\
+\kr{i * i <= n} & jen celá čísla; u \textit{n} blízko maxima typu \kr{int} součin přeteče \\
+\kr{i <= n / i} & jen celá čísla a bez přetečení \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ve všech třech musí být \pojem{menší nebo rovno}. S ostrou nerovností projde 9 jako prvočíslo, protože trojka se už nezkusí \dopl.}
+
+\otazka{Jak funguje Eratosthenovo síto?}{
+Najde \pojem{všechna prvočísla do zadané meze najednou}. Pro každé číslo si pamatuje, jestli je škrtnuté. Vezme nejmenší neškrtnuté, prohlásí ho za prvočíslo a škrtne všechny jeho násobky. Pak pokračuje dalším neškrtnutým \zdroj{W16d}{275}\zdrojo{W16a}{Síto na prvočísla}.
+
+Nic se nedělí, jen se po poli skáče po stejných krocích. Číslo, na které žádný skok nepadl, nemá menšího dělitele, takže je prvočíslem.}
+
+\otazka{Proč síto začíná škrtat od \(i^2\) a kdy smí skončit?}{
+Menší násobky, tedy \(2i\) až \((i - 1) \cdot i\), mají i menšího činitele, a proto je \pojem{už škrtl někdo před ním}. Ze stejného důvodu se smí skončit, jakmile je \(i^2\) větší než mez. Žádné nové číslo by se už neškrtlo \zdroj{W16q}{}.
+
+Pro mez 50 tedy stačí 2, 3, 5 a 7. Začínat od \(2i\) není chyba, jen se některá čísla škrtnou dvakrát.}
+
+\otazka{Kdy použít síto a kdy test jednoho čísla?}{
+\begin{itemize}
+  \item \pojem{Test dělením} pro jedno nebo několik čísel. Nepotřebuje žádnou paměť.
+  \item \pojem{Síto,} když potřebuješ všechna prvočísla do \textit{n}, nebo se budeš ptát mnohokrát. Škrtání trvá skoro lineárně, \(O(n \log \log n)\) \zdroj{W16d}{275}, a každý další dotaz je jen přečtení prvku pole.
+\end{itemize}
+Síto platí pamětí: potřebuje pole o délce \(n + 1\). Pro jediné číslo kolem dvou miliard je proto nevhodné, zatímco test udělá jen asi 23 tisíc dělení \dopl.}
+
+\otazka{Proč rozklad zkouší i složené dělitele, a přesto najde jen prvočísla?}{
+Protože se složený dělitel \pojem{nikdy neuplatní}. Než se dojde ke čtyřce, jsou z čísla vydělené všechny dvojky, takže čtyřkou už dělit nejde. Stejně dopadne 6, 9 a každé další složené číslo.
+
+Podmínkou je vnitřní \kr{while}, který jedním dělitelem dělí, \pojem{dokud to jde}. S pouhým \kr{if} by se z osmičky vydělila jen jedna dvojka \dopl.}
+
+\otazka{Proč zůstane po rozkladu číslo, které je třeba připsat?}{
+Protože cyklus skončí, jakmile je \pojem{dělitel větší než odmocnina ze zbylého čísla}. Co zbylo, už žádného menšího dělitele nemá, a je to tedy prvočíslo.
+
+U 97 cyklus nenajde nic a zbyde celé 97. U 12 zbyde po dvou dvojkách číslo 3. Když vyšla jednička, jako u 8, nepřipisuje se nic \dopl.}
+
+\otazka{Proč Eukleidův algoritmus funguje?}{
+Protože \pojem{společný dělitel čísel \(a\) a \(b\) dělí i jejich rozdíl}, a tedy i zbytek po dělení. Dvojice \(b\) a zbytek má proto stejné společné dělitele jako původní dvojice, jen jsou čísla menší \zdroj{W16d}{30--31}.
+
+Zmenšovat donekonečna se nedá, takže jednou vyjde zbytek nula. V tu chvíli menší číslo dělí větší beze zbytku a je největším společným dělitelem. Kroků je málo i pro obrovská čísla, řádově logaritmus.
+
+Na pořadí čísel nezáleží. Pro 84 a 778 je \texttt{84 \% 778} rovno 84, takže první krok čísla jen prohodí \dopl.}
+
+\otazka{K čemu se NSD v úlohách používá?}{
+\begin{itemize}
+  \item \pojem{Krácení zlomku:} čitatel i jmenovatel vyděl jejich NSD. Z 84/778 je 42/389.
+  \item \pojem{Nejmenší společný násobek:} \(a \cdot b : \mathrm{NSD}\) \zdrojo{W16a}{Definice na úvod}. V programu nejdřív děl, pak násob, ať mezivýsledek nepřeteče.
+  \item \pojem{Nesoudělnost:} když je NSD 1, nemají čísla společného dělitele a zlomek je v základním tvaru.
+\end{itemize}}

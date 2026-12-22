@@ -1,0 +1,10 @@
+[12]     ano  12    12    12.0
+[ 12 ]   ano  12    12    12.0
+[12abc]  ne   12    NULL  NULL
+[]       ne   0     NULL  NULL
+[3.5]    ano  3     NULL  3.5
+[3,5]    ne   3     NULL  3.5
+[-4]     ano  -4    NULL  -4.0
+[1e3]    ano  1000  NULL  1000.0
+[007]    ano  7     NULL  7.0
+[0]      ano  0     0     0.0

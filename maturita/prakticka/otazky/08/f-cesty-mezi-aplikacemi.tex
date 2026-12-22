@@ -1,0 +1,87 @@
+\section{Cesty mezi Accessem, Excelem, Wordem a PowerPointem}\label{sec:08-cesty}
+
+\otazka{Jaké cesty mezi čtyřmi aplikacemi existují?}{
+Ke každé dvojici patří jiný nástroj. \pojem{Živé} jsou jen ty, u kterých zdroj zůstává připojený.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.4\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{odkud → kam} & \textbf{jak} & \textbf{změní se samo?} \\
+\midrule
+Access → Excel & export dotazu \zdroj{W08x}{} & ne, je to kopie \\
+Excel → Access & import nebo propojená tabulka \zdroj{P30}{4} & import ne, propojená ano \\
+Excel → Word & graf a buňky přes schránku \zdroj{W08c}{} & jen propojené \\
+Excel → PowerPoint & graf a objekt přes schránku \zdroj{W08a}{} & jen propojené \\
+Access, Excel → Word & hromadná korespondence \zdroj{W08z}{} & do sloučení ano, hotové dopisy ne \\
+Word → PowerPoint & snímky z osnovy \zdroj{W08j}{} & ne, je to kopie \\
+\bottomrule
+\end{tabular}
+\end{center}
+Z Accessu do PowerPointu přímá cesta s grafem nevede. Jde se přes Excel. \dopl}
+
+\otazka{Proč se z Accessu exportuje dotaz, a ne celá tabulka?}{
+\pojem{Dotaz vrátí jen to, co v Excelu potřebuješ}: vybrané sloupce, správné období, spojené tabulky a případně hotové součty. \dopl
+
+V tabulce je navíc místo názvu zákazníka často jen jeho číslo, protože název je v jiné tabulce. Dotaz je spojí. Při exportu se posílá vždy jeden objekt. \zdroj{W08x}{} Když je dotaz uložený, stačí ho po opravě dat exportovat znovu.}
+
+\otazka{Jaký je rozdíl mezi exportem s formátováním a bez něj?}{
+\pojem{Bez formátování jdou do Excelu všechny záznamy, s formátováním jen ty, které právě vidíš.} \zdroj{W08x}{}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+\toprule
+ & \textbf{bez formátování} & \textbf{s formátováním} \\
+\midrule
+které záznamy & všechny & jen zobrazené, platí filtr \\
+vzhled & ztratí se & zachová se \\
+existující sešit & přidá se nový list & celý sešit se přepíše \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek je nebezpečný. Kdo má v sešitu hotové výpočty a exportuje do něj s formátováním, o ně přijde. Exportuj do samostatného souboru nebo bez formátování.}
+
+\otazka{Jaký je rozdíl mezi importem listu do Accessu a propojenou tabulkou?}{
+\pojem{Import data zkopíruje, propojená tabulka je nechá v Excelu.} Školní cvičení uvádí tři cesty: zkopírovat a vložit data, „importovat list do nové nebo již existující tabulky“, nebo list s databází propojit. \zdroj{P30}{4}
+
+Po importu změny v sešitu databáze nepozná. V propojené tabulce je uvidíš, ale z Accessu ji upravit nejde. \zdroj{P30}{5}\zdroj{W08y}{}
+
+Importuj, když má být hlavním místem dat databáze. Propoj, když sešit dál vede někdo jiný a ty z něj jen čteš.}
+
+\otazka{Jak musí vypadat list, aby šel naimportovat?}{
+Jako \pojem{čistá tabulka: jeden řádek hlavičky, pod ním záznamy a nic navíc}. \zdroj{W08y}{}
+\begin{itemize}
+  \item v prvním řádku jsou názvy polí, bez mezer na konci,
+  \item žádné sloučené buňky, prázdné řádky a sloupce ani řádek se součtem,
+  \item v každém sloupci jen jeden druh dat,
+  \item v buňkách nejsou chybové hodnoty.
+\end{itemize}
+Access odhaduje datový typ z prvních osmi řádků. \zdroj{W08y}{} Když je v osmi řádcích číslo a v devátém text, hodnota se nenačte a zůstane po ní prázdné pole.
+
+Naráz jde načíst vždy jen jeden list: „Není možné najednou importovat všechna data z celého sešitu.“ \zdroj{P30}{4} Každý další list je další import, v průvodci proto zkontroluj, který je vybraný. Místo listu můžeš vybrat i pojmenovanou oblast. \zdroj{W08y}{}}
+
+\otazka{Jak ověřit, že se přenesla všechna data?}{
+\pojem{Porovnej počet záznamů a součet jednoho sloupce.} Počet odhalí chybějící řádky, součet špatně načtená čísla. \dopl
+
+Příklad ze školních cvičení: přidávací dotaz přidá 19 naimportovaných záznamů a tabulka Produkty jich pak má mít 101. \zdroj{P31}{11} Před přidáním jich tedy muselo být 101 − 19 = 82. Kdyby jich po přidání bylo jen 100, jeden se nepřidal, nejspíš kvůli opakovanému klíči.}
+
+\otazka{Co připravit v Accessu, než z něj budeš dělat dopisy?}{
+\pojem{Dotaz, který vrátí jeden řádek na jeden dopis} a obsahuje všechna pole dopisu. Když jsou pole ve více tabulkách, dotaz je spojí. \zdroj{W08z}{}
+
+Pozor na počet. Zákazník se třemi objednávkami je v dotazu třikrát a dostane tři dopisy. Když má přijít jeden, seskup podle zákazníka a objednávky sečti. \dopl
+
+Příkaz najdeš v \textit{Externí data → Exportovat → Sloučení aplikací Word}. \zdroj{W08z}{} Stejně dobře můžeš začít ve Wordu a databázi vybrat jako příjemce.}
+
+\otazka{Jak se dokument z Wordu převede na snímky?}{
+\pojem{Podle stylů nadpisů.} Nadpis 1 založí nový snímek a je jeho nadpisem, Nadpis 2 je bod, Nadpis 3 podbod. Běžný text se nepřenese. \zdroj{W08j}{}
+
+Když dokument žádné nadpisy nemá, stane se z každého odstavce samostatný snímek. \zdroj{W08j}{} Tučné a větší písmo nestačí. Musí to být opravdový styl, protože program se dívá na úroveň, ne na vzhled. \dopl}
+
+\otazka{Jde to i opačně, z PowerPointu do Wordu?}{
+Ano. \pojem{Soubor → Exportovat → Vytvořit podklady} pošle snímky do Wordu, vedle nich nebo pod ně poznámky nebo linky na psaní. Při vložení se dá zvolit i propojení. \dopl
+
+Když chceš jen text, zkopíruj ho ze zobrazení osnovy, nebo ulož prezentaci jako \textit{Osnova/RTF}. Přenese se text ze zástupných symbolů, ne z textových polí. \dopl}
+
+\otazka{Proč se do Excelu neposílá sestava z Accessu?}{
+\pojem{Sestava je na čtení a tisk, ne na další počítání.} Školní cvičení: „Sestavy slouží k prezentaci dat, zejména k jejich tisku“. \zdroj{P33}{1}
+
+Má nadpisy, skupiny a součtové řádky mezi daty, takže výsledek v Excelu není čistá tabulka a vzorce ani graf s ní nepracují dobře. Do Excelu posílej dotaz, na kterém je sestava postavená. Sestavu samotnou ulož jako PDF přílohu. \dopl}

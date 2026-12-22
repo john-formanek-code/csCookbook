@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:01-rozpory}
+
+Některé diagramy a ukázky vyučujících se liší v zápisu nebo mají drobnou chybu. Když podle nich kreslíš, uprav je takto:
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Co je ve zdroji} & \textbf{Jak to je} \\
+\midrule
+Mez cyklu je jednou \kr{I = 0, <N, I++} \zdrojo{P1}{NAIVNI.pdf}, jindy \kr{I = 0, N-2, 1} \zdrojo{P3}{SELECT.pdf}. & Obojí je v pořádku. V prvním zápisu se N už neprovede, ve druhém se poslední hodnota ještě provede. \\[0.3em]
+Pole se čísluje od 1 do N \zdrojo{P3}{BUBBLE.pdf}, jinde od 0 do N~−~1 \zdrojo{P3}{SELECT.pdf}. & Pro Javu platí číslování od nuly. Diagram od jedničky je starší sken, při přepisu odečti od mezí i indexů 1. \\[0.3em]
+V kosočtverci je \kr{ZM := 0} \zdrojo{P3}{BUBBLE.pdf}. & Má to být porovnání \kr{ZM == 0}. Přiřazení do kosočtverce nepatří. \\[0.3em]
+Vkládaný prvek se odkládá do P[N], i když se načítá vektor P[N] \zdrojo{P3}{INSERT.pdf, s. 2}. & Pole o N prvcích index N nemá. Muselo by mít N~+~1 míst, nebo použij pomocnou proměnnou jako v prvním diagramu téhož souboru. \\[0.3em]
+Tentýž čítač je zapsaný jako I i jako i \zdrojo{P3}{SELECT.pdf, s. 2}. & Myslí se jedna proměnná. V Javě by to byly dvě různé, piš ji všude stejně. \\[0.3em]
+Po cyklu \kr{While Pocitadlo <= 40} se má podle komentáře vypsat 40 \zdroj{P21}{29}. & Vypíše se 41. Čtyřicítka by vyšla s podmínkou \kr{Pocitadlo < 40}. \\[0.3em]
+Spojnice „mohou se křížit“ \zdroj{W01c}{2}, podle jiného textu křížení odporuje normě \zdroj{W01b}{224}. & Bezpečné je nekřížit je vůbec. U úloh téhle velikosti to jde vždycky. \\
+\bottomrule
+\end{tabular}
+\end{center}

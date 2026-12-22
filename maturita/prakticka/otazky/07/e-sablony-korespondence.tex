@@ -1,0 +1,97 @@
+% Banka otázek: šablony, automatický text, hromadná korespondence
+\section{Šablony, automatický text a hromadná korespondence}\label{sec:07-korespondence}
+
+\otazka{Co je šablona a k čemu slouží?}{
+Soubor, ze kterého se \pojem{vytvářejí nové dokumenty se stejným základem}. Obsahuje styly, nastavení stránky, případně text, automatické texty a klávesové zkratky.
+
+Ze zadání: šablona „bude obsahovat všechny styly, které jste připravili v minulém dokumentu“ a text z ní smažeš \zdroj{P61}{1}. Firma takhle zajistí, že všechny dopisy vypadají stejně \dopl.}
+
+\otazka{Jaký je rozdíl mezi .docx, .dotx a .dotm?}{
+\begin{itemize}
+  \item \kr{.docx} je \pojem{dokument},
+  \item \kr{.dotx} je \pojem{šablona bez maker},
+  \item \kr{.dotm} je \pojem{šablona s makry} \zdrojo{W07zb}{nová šablona}.
+\end{itemize}
+Starší verze šablony je \kr{.dot}, takovou chce přípravná úloha z roku 2016 \zdroj{H3}{3}. Dnes použij \kr{.dotx}, pokud zadání výslovně nepožaduje jinou příponu.
+
+Podstatný rozdíl je v chování. Poklepáním na dokument otevřeš tento soubor, poklepáním na šablonu \pojem{nový dokument} podle ní \dopl.}
+
+\otazka{Jak šablonu upravíš, když poklepání otevře nový dokument?}{
+Otevři ji \pojem{z Wordu} přes \textit{Soubor > Otevřít} \zdrojo{W07zb}{nová šablona}, nebo pravým tlačítkem a \textit{Otevřít}. V titulku okna pak uvidíš název šablony, ne Dokument1.
+
+Častá chyba je upravit nový dokument, uložit ho a divit se, že šablona zůstala stará \dopl.}
+
+\otazka{Jak připojíš šablonu k hotovému dokumentu?}{
+\textit{Vývojář > Šablona dokumentu > Připojit}. Aby se změnil i vzhled, zaškrtni \pojem{automaticky aktualizovat styly dokumentu}. Připojení je bod přípravné úlohy \zdroj{H3}{6}, tlačítko vidíš ve skupině Šablony \zdroj{P66}{1}.
+
+Styly se stejným názvem se přepíšou podle šablony. S trvale zapnutou volbou se to opakuje při každém otevření \zdrojo{W07zf}{UpdateStylesOnOpen}. Text, záhlaví ani okraje se nepřenesou, protože nejsou součástí stylů \dopl.}
+
+\otazka{Co je automatický text?}{
+Uložený kus textu, který vložíš \pojem{pod krátkým názvem}. Automatický text Word napíše MS Word \zdroj{H3}{5}, text Střední napíše celý název školy \zdroj{P61}{1}.
+
+Uloží se přes \textit{Vložení > Rychlé části > Automatický text > Uložit výběr do galerie automatického textu}. Název je krátká zkratka, obsah je to, co jsi měl označené \dopl.
+
+V okně, které se otevře, hlídej pole \textit{Uložit do}. Zadání chce automatické texty v odevzdané šabloně \zdroj{P61}{1}. Když je necháš v šabloně \pojem{Normal}, u tebe fungují, ale na počítači hodnotitele nebudou \dopl.}
+
+\otazka{Co je hromadná korespondence?}{
+Vytvoření mnoha podobných dokumentů spojením \pojem{jednoho společného textu s tabulkou údajů}. Každý řádek tabulky dá jeden dopis, štítek, obálku nebo e-mail.
+
+Tvoří ji hlavní dokument s textem a slučovacími poli a zdroj dat \zdroj{P64}{1}. Ušetří práci a hlavně chyby: opravíš jednu větu a máš ji správně ve všech dopisech \dopl.}
+
+\begin{schema}{Hromadná korespondence: jeden text a tři řádky dat dají tři dopisy}{\zdroj{P64}{1}}
+\begin{tikzpicture}[zaklad]
+  \node[draw, align=left, inner sep=5pt] (h) at (0,11mm) {\textbf{hlavní dokument}\\ ze dne «Objednávka» Vám};
+  \node[draw, align=left, inner sep=5pt] (z) at (0,-11mm) {\textbf{zdroj dat}\\ Alice Novotná, 15.3.\\ Jan Holý, 5.6.\\ Jaroslav Nový, 18.4.};
+  \node[draw, rounded rectangle, minimum height=8mm, inner xsep=5pt] (s) at (50mm,0) {sloučení};
+  \node[draw, anchor=west, minimum width=38mm, minimum height=7mm] (a) at (78mm,11mm) {ze dne 15.3. Vám};
+  \node[draw, anchor=west, minimum width=38mm, minimum height=7mm] (b) at (78mm,0) {ze dne 5.6. Vám};
+  \node[draw, anchor=west, minimum width=38mm, minimum height=7mm] (c) at (78mm,-11mm) {ze dne 18.4. Vám};
+  \draw[->] (h.east) -- (s); \draw[->] (z.east) -- (s);
+  \draw[->] (s) -- (a.west); \draw[->] (s) -- (b.west); \draw[->] (s) -- (c.west);
+\end{tikzpicture}
+\end{schema}
+
+\otazka{Jaké zdroje dat můžeš použít?}{
+Tabulku ve \pojem{Wordu}, list v \pojem{Excelu}, tabulku nebo dotaz v \pojem{Accessu}, kontakty z Outlooku, nebo seznam napsaný přímo při slučování \zdrojo{W07zh}{Existující seznam}.
+
+Školní zadání používá dokument Wordu, ve kterém je jen tabulka \zdroj{P64}{1}. V kombinovaných úlohách se data obvykle berou z Excelu nebo Accessu, protože se tam dají předem vybrat a seřadit (viz téma 08) \dopl.}
+
+\otazka{Proč se nesmí změnit záhlaví sloupců ve zdroji dat?}{
+Protože \pojem{názvy sloupců jsou názvy slučovacích polí}. Pole \kr{{ MERGEFIELD Ulice }} hledá sloupec, který se jmenuje přesně Ulice. Po přejmenování ho nenajde.
+
+Zadání proto upozorňuje: „Záhlaví sloupců má svůj význam pro další práci.“ \zdroj{P64}{1} Ze stejného důvodu nesmí být nad tabulkou nadpis ani prázdný řádek. Záhlaví musí být první řádek \dopl.}
+
+\otazka{Jaký je rozdíl mezi dopisy a štítky?}{
+U dopisů začne každý příjemce \pojem{na nové stránce}. U štítků je na stránce tabulka a \pojem{v každé buňce jiný příjemce}.
+
+Aby Word v další buňce pokračoval dalším řádkem dat, je v ní pravidlo \pojem{Další záznam} \zdrojo{W07w}{Další záznam}. Vloží ho tlačítko \textit{Aktualizovat štítky}. Příklad: sto adres na arch po 24 štítcích vyjde na pět archů, na posledním jsou čtyři. Jako dopisy by to bylo sto stran \dopl.}
+
+\otazka{Jak napíšeš každému jiné oslovení?}{
+Pravidlem \pojem{Když\dots Pak\dots Jinak\dots}: porovnáš sloupec s hodnotou a podle výsledku se vypíše jeden ze dvou textů \zdrojo{W07w}{Pokud, Pak, Jinak}.
+
+Příklad: je-li Pohlaví rovno Z, vlož \textit{Vážená paní}, jinak \textit{Vážený pane}. Potřebuješ k tomu sloupec s pohlavím, ze jména to Word nepozná \dopl.}
+
+\otazka{Proč se datum nebo cena po sloučení zobrazí jinak než v Excelu?}{
+Protože se přenese \pojem{uložená hodnota, ne formát buňky} \zdrojo{W07zg}{Příčina}. Datum pak přijde v cizím tvaru, například 2/15/1992, a cena bez mezer \dopl.
+
+Formát proto zapiš do pole. Alt+F9 a doplň přepínač:
+\begin{itemize}
+  \item datum: \kr{{ MERGEFIELD Splatnost \@ "d. M. yyyy" }},
+  \item číslo: \texttt{\{ MERGEFIELD Cena \textbackslash\# "\# \#\#0,00"~\}}.
+\end{itemize}
+Velké M je měsíc, malé m minuty \zdrojo{W07t}{datum a čas}. Potom pole aktualizuj a zkontroluj náhled.}
+
+\otazka{Proč má být PSČ ve zdroji dat uložené jako text?}{
+Protože jako \pojem{číslo} by přišlo o nuly na začátku i o mezeru uprostřed. Ze 643 01 by se stalo 64301. Sloupec proto nastav na formát Text \zdrojo{W07v}{Krok 2, PSČ}.
+
+Pravidlo je obecné: s čím nepočítáš, to je text. Platí to i pro telefon, rodné číslo nebo číslo účtu \dopl.}
+
+\otazka{Jak pošleš dopis jen některým příjemcům?}{
+\textit{Korespondence > Upravit seznam příjemců}: \pojem{odškrtni} řádky, které nechceš, nebo použij filtr, třeba Město je rovno Brno. Stejně se seznam seřadí \zdrojo{W07u}{seznam adresátů}.
+
+Data se tím nemění, výběr si pamatuje hlavní dokument. Když po sloučení chybí příjemci, podívej se nejdřív sem \dopl.}
+
+\otazka{Co je hlavní dokument s vnořenými dokumenty?}{
+Dokument, který slouží jako \pojem{obal pro několik samostatných souborů}. Každá kapitola je ve svém, obsah a číslování jsou společné \zdrojo{W07m}{hlavní dokument}.
+
+V přípravné úloze má do souboru Dilci.docx přejít kapitola Tabulky \zdroj{H3}{5}. Uděláš to v zobrazení Osnova: \textit{Zobrazit dokument}, klikni na nadpis kapitoly, \textit{Vytvořit} a ulož. Nespleť si ho s hlavním dokumentem hromadné korespondence, se kterým nemá nic společného \dopl.}

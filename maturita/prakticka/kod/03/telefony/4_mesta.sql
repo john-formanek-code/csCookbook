@@ -1,0 +1,3 @@
+SELECT telefony_domacnosti_mesto AS mesto FROM telefony_domacnosti
+UNION
+SELECT telefony_firmy_mesto FROM telefony_firmy;

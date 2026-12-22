@@ -1,0 +1,52 @@
+% Doplňující znalosti
+\section{Doplňující znalosti}\label{sec:17-doplneni}
+
+\otazka{Jak hledá cestu skutečná navigace?}{
+Vylepšeným Dijkstrovým algoritmem. Algoritmus \pojem{A*} přičítá k dosavadní vzdálenosti ještě odhad, kolik zbývá do cíle, například vzdušnou čarou. Míří proto spíš správným směrem \zdroj{W17a}{159--160}.
+
+Skripta to měří na mapě českých silnic. Dijkstra prošel asi 84 \% uzlů \zdroj{W17a}{157}, A* jen 37 \% \zdroj{W17a}{160}. Odhad nesmí být větší než skutečná vzdálenost, jinak by výsledek nemusel být nejkratší.}
+
+\otazka{Jak napsat Dijkstrův algoritmus s prioritní frontou?}{
+Místo hledání minima v poli vydá nejbližší uzel \pojem{prioritní fronta}. V Javě je to \kr{PriorityQueue}: na začátku má vždycky nejmenší prvek podle zadaného porovnání \zdrojo{W17d}{popis třídy}.
+\kod[firstline=5, lastline=26, gobble=4]{17/DijkstraHalda.java}
+Změnit prvek uvnitř fronty nejde, proto se při zlepšení vloží nový záznam a starý se později \pojem{přeskočí}. Vzdálenosti vyjdou stejné jako v tabulce: 0, 10, 9, 14, 15, 12, 18.}
+
+\otazka{Jak funguje Bellmanův-Fordův algoritmus?}{
+\pojem{Projde všechny hrany a zkusí každou zlepšit. To zopakuje tolikrát, kolik je uzlů bez jednoho} \zdroj{W17a}{152--153}. Nejkratší cesta totiž víc hran mít nemůže. Každá hrana je trojice odkud, kam, váha.
+\kod[firstline=6, lastline=19, gobble=4]{17/BellmanFord.java}
+Je pomalejší než Dijkstra, \(O(n \cdot m)\), ale zvládne záporné hrany. Když se něco zlepší i v dalším kole navíc, je v grafu cyklus se záporným součtem a nejkratší cesta neexistuje. Na příkladu se zápornou hranou z části o cestách vyjde správně S 0, A 1, B 3, C 5.}
+
+\otazka{Jak spočítat vzdálenosti mezi všemi dvojicemi uzlů?}{
+\pojem{Floydovým-Warshallovým algoritmem}, třemi vnořenými cykly \zdroj{W17a}{154--155}. Pro každý uzel \textit{k} se zkusí, jestli cesta z \textit{i} do \textit{j} není kratší přes něj.
+\kod[firstline=4, lastline=12, gobble=4]{17/FloydWarshall.java}
+Cyklus přes \textit{k} musí být \pojem{vnější}. Složitost je \(O(n^3)\), pro sto uzlů milion kroků. Kód je ale krátký, takže se hodí, když potřebuješ celou tabulku vzdáleností.}
+
+\otazka{Čím je zvláštní Borůvkův algoritmus?}{
+Je to \pojem{nejstarší algoritmus na minimální kostru}, objevil ho v roce 1926 Otakar Borůvka, pozdější profesor matematiky v Brně \zdroj{W17a}{173}.
+
+V každém kole si každý kousek kostry vybere svou nejlehčí hranu ven a všechny se přidají najednou. V grafu z výkladu vybere A hranu AC, B hranu BE, C hranu CF, F hranu DF, D i E hranu DE a G hranu DG. Tím je kostra \pojem{hotová v jediném kole} \dopl. Obecně stačí nejvýš \(\log_2 n\) kol.}
+
+\otazka{Co je Union-Find?}{
+Datová struktura, která umí dvě věci: \pojem{zjistit, ve které skupině prvek je, a spojit dvě skupiny} \zdroj{W17a}{176}. Přesně to potřebuje Kruskalův algoritmus.
+
+Verze s polem má spojení pomalé, protože se přepisuje celé pole. Lepší verze drží každou skupinu jako strom. Číslem skupiny je jeho kořen a při spojení se jen jeden kořen zavěsí pod druhý \zdroj{W17a}{177--178}.}
+
+\otazka{Kde se grafové algoritmy používají v počítačových sítích?}{
+Ve \pojem{směrování}. Routery jsou uzly, linky mezi nimi ohodnocené hrany. Protokol OSPF počítá trasy Dijkstrovým algoritmem, RIP vychází z Bellmanova-Fordova \zdrojo{S25}{Pocitac site\_\_7.Směrování.md}.
+
+Rozdíl odpovídá i tomu, co routery vědí. S OSPF zná každý router celou mapu oblasti a spočítá si cesty sám. S RIP zná jen vzdálenosti, které mu ohlásí sousedé \dopl.}
+
+\otazka{Co je most a artikulace?}{
+\pojem{Most} je hrana a \pojem{artikulace} uzel, po jejichž odebrání se graf rozpadne na víc částí \zdroj{W1}{42--43}. V síti jsou to slabá místa: jediný kabel nebo router, na kterém všechno závisí.
+
+Hrana je mostem právě tehdy, když \pojem{neleží na žádné kružnici} \zdroj{W17a}{123}. V grafu z výkladu žádný most není. Ve stromu je mostem každá hrana.}
+
+\otazka{Proč je eulerovský tah snadný a hamiltonovská cesta těžká?}{
+Eulerovský tah použije každou \pojem{hranu} jednou, hamiltonovská cesta navštíví každý \pojem{uzel} jednou. Zní to podobně, ale na první stačí spočítat stupně, kdežto pro druhou žádný rychlý postup není znám \zdroj{W1}{112}.
+
+Prakticky zbývá backtracking. Obchodní cestující je příbuzná úloha, jen se navíc hledá nejkratší okruh. Pro velké počty měst se proto používají přibližná řešení, například pokaždé jet do nejbližšího nenavštíveného města \dopl.}
+
+\otazka{Co je bipartitní graf?}{
+Graf, jehož uzly jdou rozdělit na \pojem{dvě skupiny tak, že hrany vedou jen mezi nimi} a nikdy uvnitř. Příklad: studenti na jedné straně, volitelné předměty na druhé \dopl.
+
+Pozná se obarvením dvěma barvami při průchodu BFS: soused dostane vždycky opačnou barvu. Když narazíš na souseda se stejnou, bipartitní není. Bipartitní jsou právě grafy \pojem{bez kružnic s lichým počtem hran} \zdroj{W17a}{116}. Graf z výkladu tedy ne, má trojúhelník A, B, C.}

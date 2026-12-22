@@ -1,0 +1,78 @@
+% Banka otázek: porovnání řadicích algoritmů
+\section{Vlastnosti a porovnání řadicích algoritmů}\label{sec:14-porovnani}
+
+\otazka{Porovnej Bubble, Select, Insert a Quick sort.}{
+První tři jsou \pojem{kvadratické a jednoduché}, Quick sort je v průměru \pojem{řádově rychlejší}, ale rekurzivní.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & \textbf{Bubble (s kontrolou)} & \textbf{Select} & \textbf{Insert} & \textbf{Quick} \\
+\midrule
+nejlepší případ & \(n\) & \(n^2\) & \(n\) & \(n \log n\) \\
+průměrný případ & \(n^2\) & \(n^2\) & \(n^2\) & \(n \log n\) \\
+nejhorší případ & \(n^2\) & \(n^2\) & \(n^2\) & \(n^2\) \\
+stabilní & ano & ne & ano & ne \\
+přirozený & ano & ne & ano & ne \\
+paměť navíc & konstantní & konstantní & konstantní & zásobník, asi \(\log n\) \\
+silná stránka & pozná seřazené pole & málo přesunů & skoro seřazená data & velká data \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bubble sort bez kontroly udělá \(\frac{1}{2}(n^2-n)\) porovnání i na seřazeném poli, přirozený tedy není. Složitosti uvádí prezentace \zdroj{P2}{11}\zdroj{P2}{20}\zdroj{P2}{29}\zdroj{P2}{39}, stabilitu, přirozenost a paměť doplňují další zdroje \zdroj{W14d}{78}\zdrojo{W14e}{Srovnání}.}
+
+\otazka{Co znamená, že je řazení stabilní, a kdy na tom záleží?}{
+\pojem{Prvky se stejným klíčem zůstanou v původním vzájemném pořadí} \zdroj{W14d}{61}.
+
+U samotných čísel to nepoznáš, dvě pětky jsou zaměnitelné. Záleží na tom u objektů: máš výsledky závodu seřazené podle jména a chceš je seřadit podle času. Po stabilním řazení budou lidé se stejným časem pořád podle abecedy. Po nestabilním můžou být jakkoli \dopl.}
+
+\otazka{Proč je Insert sort stabilní a Select sort ne?}{
+\pojem{Insert sort} posouvá prvek doleva jen přes \pojem{větší} prvky. O stejně velký se zarazí a zůstane za ním. \pojem{Bubble sort} ze stejného důvodu prohazuje jen tehdy, když je levý prvek opravdu větší.
+
+\pojem{Select sort} dělá výměny na velkou vzdálenost. Prvek, který uvolňuje místo minimu, může přeskočit jiný se stejným klíčem. Quick sort prohazuje přes celé pole také.
+
+Stabilitu snadno zkazíš: stačí v podmínce napsat \kr{>=} místo \kr{>} a začnou se přeskakovat i stejné prvky. Na knihách to ukazuje řešený příklad \viz{sec:14-priklady} \dopl.}
+
+\otazka{Co je přirozený řadicí algoritmus?}{
+Takový, který \pojem{rychleji zpracuje už částečně seřazená data} \zdrojo{W14e}{Přirozenost algoritmu}. Přirozený je Insert sort a Bubble sort s kontrolou. Select sort ne, ten porovná všechno pokaždé.
+
+V praxi to bývá časté: seznam je seřazený a jen na konec přibylo pár záznamů. Insert sort je zařadí téměř zadarmo \dopl.}
+
+\otazka{Co znamená řazení na místě a jaká je paměťová složitost jednotlivých algoritmů?}{
+Prvky zůstávají \pojem{v původním poli} a navíc je potřeba jen pár pomocných proměnných \zdroj{W14d}{61}. Bubble, Select i Insert sort potřebují jednu pomocnou hodnotu a indexy, tedy \(O(1)\).
+
+Quick sort také přehazuje přímo v poli, ale každé rozpracované volání si drží své meze na zásobníku. V průměru je to \(O(\log n)\), v nejhorším případě \(O(n)\). Merge sort na místě není, potřebuje druhé pole velikosti \textit{N} \zdroj{P2}{42}.}
+
+\otazka{Jak vybereš řadicí algoritmus v úloze?}{
+\begin{itemize}
+  \item \pojem{Do pár stovek prvků:} ten, který napíšeš bez chyby. Rozdíl v čase nepoznáš.
+  \item \pojem{Skoro seřazená data:} Insert sort.
+  \item \pojem{Drahé přesuny:} Select sort.
+  \item \pojem{Velká data:} Quick sort nebo knihovní \kr{Arrays.sort}.
+  \item \pojem{Musí zůstat pořadí stejných:} stabilní algoritmus, tedy Insert sort nebo \kr{Collections.sort}.
+\end{itemize}
+Pokud zadání jmenuje konkrétní algoritmus, použij ten. Knihovní metodou bys nesplnil to, co se zkouší \dopl.}
+
+\otazka{Co ukazuje měření, které je v prezentaci vyučujících?}{
+Že na velkých datech rozhoduje \pojem{složitost, ne drobná vylepšení}. Časy v sekundách \zdroj{P2}{43}:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{algoritmus} & \textbf{100} & \textbf{10\,000} & \textbf{100\,000} & \textbf{1\,000\,000} \\
+\midrule
+Bubble sort & 0,000232 & 0,938401 & 89,42081 & 9164,938 \\
+Select sort & 0,000059 & 0,491035 & 49,28691 & 5002,091 \\
+Insert sort & 0,000033 & 0,280647 & 28,73029 & 2969,268 \\
+Quick sort (Hoare) & 0,000014 & 0,002114 & 0,026368 & 0,300333 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Desetkrát víc prvků znamená u prvních tří asi \pojem{stokrát} delší čas, u Quick sortu jen asi dvanáctkrát. Milion prvků trvá Bubble sortu přes dvě a půl hodiny, Quick sortu třetinu sekundy.}
+
+\otazka{Jaké další řadicí algoritmy vyučující zmiňují a v čem je jejich myšlenka?}{
+\begin{itemize}
+  \item \pojem{Counting sort} prvky neporovnává, jen spočítá, kolikrát se která hodnota vyskytuje. Hodí se jen pro celá čísla z malého rozsahu a potřebuje další pole.
+  \item \pojem{Heap sort} si data uspořádá do binární haldy, kde je rodič vždy větší než potomci. Zaručuje \(N \cdot \log N\) i v nejhorším případě \zdroj{P2}{41}.
+  \item \pojem{Merge sort} pole rekurzivně půlí a při návratu slévá seřazené poloviny. Potřebuje pole navíc.
+  \item \pojem{Shell sort} je Insert sort, který nejdřív porovnává prvky s větší mezerou a tu postupně zmenšuje \zdroj{P2}{42}.
+\end{itemize}
+Zadání ústní zkoušky jmenuje jen Bubble, Select, Insert a Quick sort \zdroj{Z2}{2}, u ostatních stačí princip.}

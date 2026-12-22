@@ -1,0 +1,105 @@
+% Banka otázek: jazyk PHP pro potřeby úlohy
+\section{Jazyk PHP pro formulářovou úlohu}\label{sec:09-php}
+
+\otazka{V čem se PHP liší od Javy, kterou znáš?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.32\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & \textbf{Java} & \textbf{PHP} \\
+\midrule
+proměnná & \kr{int x = 5;} & \kr{$x = 5;} bez typu \\
+změna typu & nejde & \kr{$x = "text";} projde \\
+spojení textů & \kr{+} & \pojem{tečka} \\
+\kr{5 / 2} & 2 & \pojem{2,5} \\
+pole & pevná délka, čísla & roste samo, klíč i text \\
+spuštění & \kr{main}, program běží & celý soubor při každém požadavku \\
+\bottomrule
+\end{tabular}
+\end{center}
+Největší past je operátor \kr{+}. V PHP vždycky sčítá: \kr{"5" + "2"} je 7, \kr{"5" . "2"} je 52 \dopl.}
+
+\otazka{Jaký je rozdíl mezi jednoduchými a dvojitými uvozovkami?}{
+Ve \pojem{dvojitých} PHP nahradí proměnnou její hodnotou a \texttt{\textbackslash n} koncem řádku. V \pojem{jednoduchých} vypíše všechno doslova \zdroj{W09l}{}.
+\kod[firstline=2, lastline=8]{09/uvozovky.php}
+\kod{09/uvozovky.out}
+Pro HTML z toho plyne jednoduchý trik: text s atributy dej do jednoduchých uvozovek, protože uvnitř pak můžeš psát dvojité bez zpětného lomítka.}
+
+\otazka{Jaký je rozdíl mezi \kr{==} a \kr{===}?}{
+\kr{==} porovná hodnoty \pojem{po převodu typů}, \kr{===} chce stejnou hodnotu \pojem{i stejný typ} \zdroj{W09j}{}.
+\begin{itemize}
+  \item \kr{"5" == 5} je pravda, \kr{"5" === 5} nepravda,
+  \item \kr{"0" == false} je pravda, takže nula vypadá jako neúspěch,
+  \item \kr{"10" == "1e1"} je pravda, oba texty se totiž porovnají jako čísla.
+\end{itemize}
+Tři rovnítka používej, kdykoli funkce může vrátit \kr{false} i nulu. A pozor na jediné \kr{=}, to nic neporovnává, ale přiřazuje.}
+
+\otazka{Čím se liší \kr{echo}, \kr{print_r} a \kr{var_dump}?}{
+\kr{echo} vypisuje výsledek pro uživatele, \kr{print_r} a \kr{var_dump} jsou \pojem{pomůcky na hledání chyb}.
+\begin{itemize}
+  \item \pojem{\kr{echo}} vypíše text nebo číslo. Pole neumí, místo obsahu napíše jen Array.
+  \item \pojem{\kr{print_r}} vypíše celé pole s klíči \zdroj{P15}{84}.
+  \item \pojem{\kr{var_dump}} přidá i typ a délku, takže odliší \kr{"5"} od \kr{5} \zdrojo{P9}{cv1}.
+\end{itemize}
+Výpis pole obal značkou \kr{<pre>}, ať zůstane každá položka na svém řádku \dopl.}
+
+\otazka{Co je pole v PHP?}{
+\pojem{Seznam dvojic klíč a hodnota} v daném pořadí. Klíčem může být celé číslo i text \zdroj{W09k}{}. Jeden typ tak zastoupí pole i mapu z Javy.
+\kod[firstline=2, lastline=16]{09/pole.php}
+\kod{09/pole.out}
+Pole s textovými klíči se říká \pojem{asociativní}. Přesně takové jsou i \kr{$_GET} a \kr{$_POST}.}
+
+\otazka{Kdy použiješ \kr{for} a kdy \kr{foreach}?}{
+\pojem{\kr{foreach}} projde všechny prvky pole a nepotřebuje znát jejich počet ani klíče. \pojem{\kr{for}} se hodí na počítání od–do, když pole ještě není: generování políček, řádky tabulky.
+
+Cyklus \kr{for} přes pole navíc selže, když v klíčích něco chybí. Po \kr{unset($pole[1])} zůstanou klíče 0 a 2 a cyklus sáhne na neexistující jedničku. Klíče přečísluje \kr{array_values} \zdroj{W09k}{}.}
+
+\otazka{Které funkce pro pole a texty se v úlohách hodí?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.58\textwidth}@{}}
+\toprule
+\textbf{funkce} & \textbf{co udělá} \\
+\midrule
+\kr{count($p)} & počet prvků pole \\
+\kr{array_sum($p)} & součet prvků \\
+\kr{in_array($x, $p)} & je hodnota v poli? \\
+\kr{sort($p)}, \kr{rsort($p)} & seřadí vzestupně, sestupně \\
+\kr{implode(", ", $p)} & spojí pole do textu \\
+\kr{explode(";", $t)} & rozdělí text na pole \\
+\kr{strlen($t)}, \kr{trim($t)} & délka v bajtech, odstranění krajních mezer \\
+\kr{strrev($t)} & otočí text, hodí se na palindrom \\
+\texttt{sprintf("\%03d", \$n)} & číslo doplněné nulami \\
+\kr{rand(1, 6)} & náhodné celé číslo včetně mezí \\
+\bottomrule
+\end{tabular}
+\end{center}
+Část funkcí shrnuje \zdroj{L33}{23--27}. U textů s diakritikou použij \kr{mb_strlen}: písmeno č zabere v UTF-8 dva bajty, takže \kr{strlen("č")} je 2 \dopl.}
+
+\otazka{Má funkce výsledek vypsat, nebo vrátit?}{
+\pojem{Vrátit příkazem \kr{return}.} Vrácený výsledek můžeš uložit, zaokrouhlit, porovnat nebo vypsat na správném místě stránky.
+
+Funkce, která sama volá \kr{echo}, vypíše text hned, třeba ještě před \kr{<html>}, a s výsledkem už nejde pracovat. Oddělený výpočet se navíc snadno vyzkouší: zavoláš ho s příkladem z papíru \dopl.}
+
+\otazka{Proč funkce nevidí proměnnou vytvořenou mimo ni?}{
+Protože má \pojem{vlastní oblast viditelnosti}. V PHP funkce zvenku nic nezdědí, na rozdíl od metody v Javě, která vidí atributy třídy.
+\kod[firstline=2, lastline=13]{09/obor.php}
+První volání vypíše 242. Druhé 200 a varování o neznámé proměnné, které tady potlačil zavináč. Hodnotu proto předej \pojem{parametrem}. Výjimkou jsou superglobální pole, ta jsou vidět všude \zdroj{P15}{75}.}
+
+\otazka{K čemu je \kr{require_once} a čím se liší od \kr{include}?}{
+Vloží do skriptu \pojem{jiný soubor}, typicky s funkcemi nebo se společnou hlavičkou stránky. Kód je pak na jednom místě \zdrojo{P9}{cv2}.
+
+Rozdíl je v tom, co se stane, když soubor chybí. \kr{include} jen varuje a pokračuje, \kr{require} skript \pojem{ukončí} \zdroj{W09v}{}. Přípona \kr{_once} hlídá, aby se soubor nevložil dvakrát. Funkci totiž nejde definovat podruhé.}
+
+\otazka{Jak v PHP získáš celočíselný podíl a zbytek?}{
+Podíl vrátí \pojem{\kr{intdiv(17, 5)}}, tedy 3, a zbytek operátor \pojem{\texttt{17 \% 5}}, tedy 2. Obyčejné lomítko dá 3,4.
+
+Na dvojici podíl a zbytek stojí spousta úloh: ciferný součet (poslední číslice je zbytek po dělení deseti), převod do dvojkové soustavy, dělitelnost, vracení peněz. Dělení nulou skončí chybou u všech tří zápisů. U záporného čísla je záporný i zbytek: \texttt{-7 \% 3} je −1 \dopl.}
+
+\otazka{Jaký je rozdíl mezi \kr{round} a \kr{number_format}?}{
+\pojem{\kr{round}} vrátí \pojem{číslo}, se kterým jde dál počítat: \kr{round(1234.5678, 2)} je 1234.57. \pojem{\kr{number_format}} vrátí \pojem{text} pro zobrazení: \kr{number_format(1234.5, 2, ",", " ")} dá \textit{1 234,50} \zdroj{W09aa}{}.
+
+Nejdřív proto počítej s přesnou hodnotou a zaokrouhli až při výpisu. Když má mít výsledek vždycky dvě místa, použij \kr{number_format}. Funkce \kr{round} koncové nuly nedoplní.}
+
+\otazka{Co znamená zápis \kr{$a = isset($x) ? $x : 1;} a co operátor \kr{??}?}{
+\pojem{Ternární operátor} je zkrácená podmínka: platí-li výraz před otazníkem, použije se první hodnota, jinak druhá.
+
+Operátor \kr{??} zkracuje právě tenhle častý případ. \kr{$a = $x ?? 1;} znamená: vezmi \kr{$x}, a když neexistuje nebo je \kr{null}, vezmi 1. Varování se přitom nevypíše \zdroj{W09j}{}. Výchozí hodnota z formuláře se tak vejde na řádek: \kr{$mez = $_GET["mez"] ?? "";}.}

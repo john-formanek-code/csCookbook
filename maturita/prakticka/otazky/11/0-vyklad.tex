@@ -1,0 +1,58 @@
+% Výklad k tématu 11
+\section{Výklad}\label{sec:11-vyklad}
+
+\subsection*{Co se po tobě v téhle úloze chce}
+
+Úloha má skoro vždycky stejnou kostru. Dostaneš textový soubor, program ho přečte, něco z něj spočítá a výsledek zapíše do jiného textového souboru. Ať jde o souřadnice bodů, teploty ve městech, nebo rozmístění šachových figur, mění se jen prostřední část. Čtení, rozebrání řádku, ošetření chyb a zápis zůstávají. Když je máš v ruce, můžeš většinu času věnovat samotnému výpočtu.
+
+\subsection*{Soubor jsou bajty, text z nich udělá až kódování}
+
+Na disku není text. Je tam řada \pojem{bajtů}, tedy čísel od 0 do 255. Aby se z nich stala písmena, musí program vědět, které číslo patří ke kterému znaku. Tomu předpisu se říká \pojem{kódování}. \pojem{Textový soubor} je takový, jehož bajty se mají číst jako znaky. U \pojem{binárního} souboru, třeba obrázku, znamenají bajty něco jiného.
+
+Anglická písmena a číslice mají v běžných kódováních stejná čísla, takže s nimi potíže nejsou. Liší se háčky a čárky. Ve starším \pojem{Windows-1250} zabere každý znak jeden bajt, v dnes běžném \pojem{UTF-8} zabere české písmeno s háčkem nebo čárkou bajty dva. Když soubor uložený v jednom kódování přečteš druhým, bajty se nezmění, ale místo češtiny uvidíš nesmysly. Kódování proto v programu uváděj vždycky výslovně.
+
+\subsection*{Cesta: kde program soubor hledá}
+
+Soubor určuje \pojem{cesta}. \pojem{Absolutní} cesta začíná diskem nebo kořenem a platí jen na jednom počítači. \pojem{Relativní}, například \kr{data/body.txt}, se počítá od \pojem{pracovní složky}, tedy obvykle od složky, ze které se program spustil. Ve vývojovém prostředí to bývá kořen projektu, ne složka se zdrojovým kódem. Proto se často stane, že soubor existuje, ale program ho nenajde.
+
+\subsection*{Proud, buffer a čtení po řádcích}
+
+Program si k souboru otevře \pojem{proud}. To je spojení, kterým data tečou jedním směrem, buď dovnitř, nebo ven. Bajtové proudy přenášejí holé bajty, \pojem{znakové} je rovnou převádějí podle kódování na znaky a zpátky. Pro textový soubor chceš znakové: \kr{FileReader} na čtení a \kr{FileWriter} na zápis.
+
+Sahat na disk kvůli každému znaku je pomalé. Proud se proto obalí \pojem{bufferem}, vyrovnávací pamětí. \kr{BufferedReader} načte najednou větší kus a dál rozdává z paměti. A protože už má kus textu u sebe, umí vrátit celý řádek metodou \kr{readLine}. Když řádky dojdou, vrátí \kr{null}. Celé čtení je tedy jediný cyklus: přečti řádek, a dokud to není \kr{null}, zpracuj ho.
+
+Otevřený proud musíš po sobě zavřít. U zápisu na tom závisí výsledek: poslední znaky čekají v bufferu, a když proud nezavřeš, soubor bude neúplný nebo prázdný. Nejjistější je \pojem{try-with-resources}. Proud otevřeš v závorce za slovem \kr{try} a Java ho zavře sama, i když uvnitř nastane chyba.
+
+\subsection*{Z řádku na hodnoty}
+
+Přečtený řádek je \pojem{řetězec}, ne čísla. Text \kr{7;9} sečíst nejde. Nejdřív ho metoda \kr{split} rozdělí podle \pojem{oddělovače} na pole částí a potom se každá část převede na správný typ: \kr{Integer.parseInt} na celé číslo, \kr{Double.parseDouble} na desetinné.
+
+Řetězec je v Javě \pojem{neměnný}. Metody jako \kr{trim} nebo \kr{replace} původní text nechají být a vrátí nový, takže výsledek musíš uložit. A protože řetězec je objekt, obsah dvou textů porovnává metoda \kr{equals}. Operátor \kr{==} by jen zjistil, jestli jde o tentýž objekt v paměti.
+
+Typ vybírej podle toho, co hodnota znamená a jak velká může být. \kr{int} stačí zhruba do dvou miliard. Když ho překročíš, program nespadne, jen potichu pokračuje s nesmyslem. \kr{double} pojme obrovská i maličká čísla, ale s omezenou přesností. A dělení dvou celých čísel zahodí desetinnou část, takže průměr se počítá v typu \kr{double}.
+
+Pozor na desetinnou čárku. Java při převodu čeká tečku, české soubory mívají čárku. Stačí ji před převodem vyměnit. Jen musíš mít jistotu, že čárka není zároveň oddělovačem položek.
+
+\subsection*{Když data nesedí: výjimky}
+
+Co má udělat převod na číslo, když dostane text \kr{abc}? Nemá co vrátit. Vytvoří proto objekt s popisem problému, \pojem{výjimku}, a normální běh přeruší. Výjimka putuje z metody do té, která ji zavolala, a tak dál, dokud ji někdo nezachytí blokem \kr{catch}. Když to neudělá nikdo, program skončí a vypíše, kde k chybě došlo.
+
+Java rozlišuje dva druhy. \pojem{Kontrolované} výjimky hlásí něco, co programátor neovlivní, třeba chybějící soubor. Překladač tě donutí je buď zachytit, nebo přiznat slovem \kr{throws}. \pojem{Nekontrolované} výjimky ukazují spíš na chybu v programu nebo v datech, třeba na text místo čísla, a překladač na ně neupozorní. V téhle úloze musíš myslet na oba druhy.
+
+Kde výjimku zachytíš, rozhodne o chování celého programu. Když obalíš celé čtení jedním \kr{try}, první vadný řádek všechno ukončí. Když dáš \kr{try} dovnitř cyklu, vynechá se jen ten jeden řádek a ostatní se zpracují. Součty přitom upravuj až po převodu celého řádku, aby je vadný řádek neovlivnil z poloviny. Které chování je správné, určuje zadání.
+
+Chybová hlášení patří na \pojem{chybový výstup} \kr{System.err}, výsledky na běžný výstup nebo do souboru. Tak se nepomíchají. Dobré hlášení řekne, na kterém řádku je chyba a co na něm nesedí.
+
+\subsection*{Výpočet při jediném průchodu}
+
+Kvůli součtu, počtu, průměru, nejmenší a největší hodnotě nemusíš mít všechna data v paměti. Stačí pár proměnných, které po každém řádku upravíš. Když potřebuješ data seřadit nebo projít víckrát, ulož si je při čtení do seznamu. A když máš něco spočítat zvlášť pro každé město, pomůže \pojem{mapa}. Klíčem je název města, hodnotou jeho průběžný součet a počet.
+
+\subsection*{Výstup}
+
+Zápis je zrcadlový obraz čtení. Otevřeš výstupní soubor, zapisuješ po řádcích a zavřeš ho. \kr{FileWriter} existující soubor bez ptaní přepíše, pokud mu neřekneš, že má připisovat na konec. Čísla upraví metoda \kr{String.format} nebo \kr{printf}: určíš počet desetinných míst i šířku sloupce. Jestli se vypíše čárka, nebo tečka, řídí \pojem{Locale}, tedy národní nastavení. Výstup se má shodovat se vzorem v zadání, včetně oddělovačů a desetinných míst.
+
+\subsection*{Jak na to u zkoušky}
+
+Postupuj po krocích, z nichž se každý dá spustit. Nejdřív soubor jen přečti a vypiš počet řádků. Potom rozeber řádek a vypiš hodnoty. Pak přidej výpočet, zápis a nakonec vadné vstupy. V každém okamžiku máš něco, co funguje. Když se něco rozbije, víš, že je chyba v posledních pár řádcích. Program, který spadne na prvním prázdném řádku, totiž neukáže ani výpočet, který máš správně.
+
+\poznamky{\textbf{Zdroje:} soubory a proudy \zdroj{SR17}{1--2}\zdroj{SV16}{1}\zdrojo{W11b}{Character Streams, Buffered Streams}\zdrojo{W11a}{BufferedReader, File}; kódování \zdroj{SA01}{1}\zdrojo{W11a}{Charset}; datové typy a řetězce \zdroj{SR11}{1--2}\zdroj{SR13}{1}\zdrojo{W11b}{Primitive Data Types}; výjimky \zdrojo{P5}{vyjimky}\zdroj{SR18}{1--2}\zdrojo{W11b}{Exceptions}; chybový výstup a kontrola vstupu \zdrojo{P7}{zadani.txt}; ukázky úloh \zdrojo{P6}{pisemnka 1.pol}\zdrojo{H7}{Chess\_SachovnicePozice}. Doporučený postup práce je doplněný \dopl.}

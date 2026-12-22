@@ -1,0 +1,169 @@
+% Řešené příklady k tématu 20
+\section{Řešené příklady}\label{sec:20-priklady}
+
+\priklad{počítadlo s mezemi, od okna ke krokování}{Okno ukazuje číslo a má tlačítka Přidat, Ubrat a Vynulovat. Číslo smí být od −10 do 10. Od čtyřky nahoru je červené, od −4 dolů modré. Vychází z počítadla z hodin a jeho barevné obměny \zdrojo{P20}{02\_Counter}\zdrojo{H7}{VykradenoZjaru, Counter\_Color}.}{
+\begin{enumerate}
+  \item \pojem{Prvky:} popisek \kr{lbl_pocet} a tlačítka \kr{btn_pridej}, \kr{btn_uber}, \kr{btn_reset}.
+  \item \pojem{Stav:} jediné číslo \kr{pocet}, na začátku 0.
+  \item \pojem{Akce:} Přidat a Ubrat změní \kr{pocet}, jen pokud nejsi na mezi. Vynulovat ho nastaví na 0.
+\end{enumerate}
+Okno ve FXML. Svislý kontejner drží popisek a pod ním vodorovnou řadu tlačítek:
+\kod[firstline=6, lastline=19]{20/pocitadlo/Pocitadlo.fxml}
+Controller. Všechna tlačítka volají \kr{klik}, okno mění jen \kr{prekresli}:
+\kod[firstline=10, lastline=42, gobble=4]{20/pocitadlo/PocitadloController.java}
+\obr[0.5\textwidth]{20/okno-pocitadlo}{Okno po pátém kliknutí na Přidat}{\dopl}
+Krokování několika kliknutí:
+\begin{center}\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{událost} & \textbf{id} & \textbf{pocet před} & \textbf{pocet po} & \textbf{barva} \\
+\midrule
+start, \kr{initialize} & & 0 & 0 & černá \\
+Přidat třikrát & \kr{btn_pridej} & 0 & 3 & černá \\
+Přidat & \kr{btn_pridej} & 3 & 4 & červená \\
+Vynulovat & \kr{btn_reset} & 4 & 0 & černá \\
+Ubrat & \kr{btn_uber} & 0 & −1 & černá \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po dvanácti kliknutích na Přidat z nuly ukazuje okno 10, poslední dvě kliknutí zastavila podmínka. Kontrola barvy: rozhoduje se podle čísla v \kr{prekresli}, takže se po vynulování sama vrátí na černou \dopl.}
+
+\priklad{dělení dvou čísel s ověřením vstupu}{Okno má dvě textová pole, tlačítko a popisek s výsledkem. Ošetři nečíselný vstup i dělení nulou. Kalkulačka z hodin má takhle čtyři operace \zdrojo{P20}{06\_Calculator}, tady stačí jedna.}{
+\begin{enumerate}
+  \item \pojem{Čtení čísla se opakuje pro obě pole,} patří tedy do pomocné metody. Ta vadné pole orámuje a výjimku pošle dál.
+  \item \pojem{Obsluha tlačítka} výjimku zachytí a do výpočtu se vůbec nedostane.
+  \item \pojem{Nula} v děliteli je platné číslo, výjimku nevyvolá. Musí ji zachytit podmínka.
+\end{enumerate}
+\kod[firstline=15, lastline=41, gobble=4]{20/gui/KalkulackaController.java}
+\begin{center}\small
+\begin{tabular}{@{}lllp{0.42\textwidth}@{}}
+\toprule
+\textbf{první} & \textbf{druhé} & \textbf{popisek} & \textbf{proč} \\
+\midrule
+7 & 2 & 3,50 & \texttt{\%.2f} zaokrouhlí na dvě místa, čárka je z českého nastavení počítače \\
+3,5 & 2 & 1,75 & čárka se před převodem změnila na tečku \\
+7 & 0 & Nulou dělit nejde & zachytila to podmínka, ne výjimka \\
+abc & 2 & Zadej číslo & červené je první pole \\
+abc & (prázdné) & Zadej číslo & červené je jen první pole \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek si rozmysli: výjimka přeruší \kr{try} hned u prvního pole, druhé se už nečte. Stejně se chová i kalkulačka z hodin. Když mají zčervenat obě, musíš každé pole ověřit zvlášť a teprve potom rozhodnout, jestli se bude počítat \dopl.}
+
+\priklad{jeden posuvník pro víc barevných složek}{Přepínač určuje, kterou složku barvy posuvník mění. Po přepnutí se posuvník vrátí na uloženou hodnotu té složky. Je to druhá varianta míchání barev z hodin \zdrojo{P20}{04\_ColorMixer2}, kvůli délce jen se složkami red a green.}{
+\pojem{Co si pamatovat:} posuvník ukazuje jen jednu hodnotu, ale složek je víc. Každá proto musí mít vlastní proměnnou.
+
+\pojem{Přepínače} patří do jedné skupiny, aby mohl být zvolený jen jeden. První skupinu vytvoří, další se na ni odkáže znakem \kr{$}:
+\kod[firstline=10, lastline=15, gobble=6]{20/gui/Prepinace.fxml}
+\pojem{Controller:} posluchač zapíše hodnotu do zvolené složky, přepnutí nastaví posuvník:
+\kod[firstline=26, lastline=49, gobble=4]{20/gui/BarvaController.java}
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{akce} & \textbf{zvoleno} & \textbf{posuvník} & \textbf{red} & \textbf{green} \\
+\midrule
+start & Red & 0 & 0 & 0 \\
+posuvník na 200 & Red & 200 & 200 & 0 \\
+klik na Green & Green & 0 & 200 & 0 \\
+posuvník na 100 & Green & 100 & 200 & 100 \\
+klik na Red & Red & 200 & 200 & 100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ve třetím řádku je schovaná past. \kr{setValue} posuvník posune, a tím \pojem{znovu zavolá posluchače}. Nic se nepokazí jen proto, že v tu chvíli už je zvolený Green, takže se nula zapíše do \kr{green}, kde stejně byla. Kdybys posuvník nastavil dřív, než se přepínač změní, přepsal bys červenou.
+\obr[0.52\textwidth]{20/okno-michani}{Okno z hodin po čtvrtém řádku tabulky: barva (200, 100, 0)}{\zdrojo{P20}{04\_ColorMixer2/ColorMixer2.fxml}}}
+
+\priklad{kámen, nůžky, papír bez devíti větví}{Hráč vybírá z rozbalovacího seznamu, počítač losuje. Vyhodnoť kolo. Řešení z hodin má pro každou dvojici vlastní větev, dohromady devět \zdrojo{P20}{07\_KNP}.}{
+\begin{enumerate}
+  \item Seřaď hodnoty tak, aby \pojem{každá porážela tu následující:} 0 Kámen, 1 Nůžky, 2 Papír. Papír poráží Kámen, kruh se tedy uzavře.
+  \item Spočítej, o kolik míst je počítač za hráčem: \texttt{(pc - hrac + 3) \% 3}. Trojka tam je, aby nevyšlo záporné číslo.
+  \item Rozdíl 0 je remíza, 1 výhra, 2 prohra.
+\end{enumerate}
+\kod[firstline=5, lastline=10, gobble=4]{20/logika/KamenNuzky.java}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{hráč / počítač} & \textbf{Kámen 0} & \textbf{Nůžky 1} & \textbf{Papír 2} \\
+\midrule
+\textbf{Kámen 0} & 0 remíza & 1 výhra & 2 prohra \\
+\textbf{Nůžky 1} & 2 prohra & 0 remíza & 1 výhra \\
+\textbf{Papír 2} & 1 výhra & 2 prohra & 0 remíza \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola jednoho políčka: Papír proti Kameni je (0 − 2 + 3) mod 3 = 1, tedy výhra. V okně pak stačí index zvolené položky ze seznamu a náhodné číslo \kr{rd.nextInt(3)} \dopl. Devět větví je delší, ale také správně. U zkoušky vyber to, čím si jsi jistý.}
+
+\priklad{skóre ze tří náhodných čísel}{Hra zobrazuje tři číslice. Tři stejné skóre ztrojnásobí, dvě stejné zdvojnásobí, jinak se vydělí dvěma. Začíná se na 10, při nule hra končí \zdrojo{P20}{08\_VideoStop}. Kolik proher po sobě hra vydrží?}{
+\kod[firstline=2, lastline=6, gobble=4]{20/logika/Skore.java}
+\pojem{Pořadí podmínek rozhoduje.} Tři stejné splňují i podmínku pro dvě stejné. Kdyby byla dvojice první, trojnásobek by nikdy nepřišel.
+\begin{center}\small
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+\textbf{čísla} & \textbf{co padlo} & \textbf{výpočet} & \textbf{před} & \textbf{po} \\
+\midrule
+4 4 7 & dvě stejné & 10 · 2 & 10 & 20 \\
+1 5 9 & nic & 20 : 2 & 20 & 10 \\
+3 3 3 & tři stejné & 10 · 3 & 10 & 30 \\
+0 2 8 & nic & 30 : 2 & 30 & 15 \\
+6 1 6 & dvě stejné & 15 · 2 & 15 & 30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prohry po sobě: 10 → 5 → 2 → 1 → 0. Hra vydrží \pojem{tři prohry a čtvrtá ji ukončí}, protože dělení typu \kr{int} zahazuje zbytek a z jedničky udělá nulu. S typem \kr{double} by skóre na nulu nekleslo skoro nikdy a hra by neskončila \dopl.}
+
+\priklad{odpočet deseti sekund}{Po stisku Start běží čas od 10 k 0. Potom se zobrazí Konec a jde spustit nová hra. Stejný odpočet má střílečka z hodin \zdrojo{P20}{11\_Shooter}.}{
+Osa vznikne jednou a má deset tiků po sekundě. Start jen nastaví stav a pustí ji od začátku:
+\kod[firstline=21, lastline=42, gobble=4]{20/gui/OdpocetController.java}
+\begin{center}\small
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+\textbf{čas od Startu} & \textbf{co proběhne} & \textbf{zbyva} & \textbf{popisek} \\
+\midrule
+0 s & metoda \kr{start} & 10 & Čas: 10 \\
+1 s & 1. tik & 9 & Čas: 9 \\
+2 s & 2. tik & 8 & Čas: 8 \\
+9 s & 9. tik & 1 & Čas: 1 \\
+10 s & 10. tik & 0 & Konec \\
+\bottomrule
+\end{tabular}
+\end{center}
+První tik přijde \pojem{až po první sekundě}, ne hned. Proto musí popisek nastavit už \kr{start}. Zastavovat osu na konci netřeba, deset opakování jí nastavil \kr{setCycleCount} \dopl.}
+
+\priklad{převozník, vlk, koza a zelí jako stav hry}{Převozník vozí přes řeku po jednom. Vlk nesmí zůstat bez dozoru s kozou, koza se zelím. Navrhni stav a kontrolu a ověř ji na vítězném postupu \zdrojo{P20}{05\_KVZ}.}{
+\pojem{Stav} jsou čtyři logické proměnné, \kr{true} znamená levý břeh. \pojem{Prohra:} dva nepřátelé jsou na stejném břehu a převozník na druhém. Přesně to říkají první dvě podmínky:
+\kod[firstline=5, lastline=10, gobble=4]{20/logika/KozaVlkZeli.java}
+\begin{center}\small
+\begin{tabular}{@{}rlllllp{0.27\textwidth}@{}}
+\toprule
+\textbf{jízda} & \textbf{veze} & \textbf{koza} & \textbf{vlk} & \textbf{zelí} & \textbf{převozník} & \textbf{proč je to bezpečné} \\
+\midrule
+1 & kozu & P & L & L & P & vlk zelí nežere \\
+2 & nic & P & L & L & L & koza je sama \\
+3 & vlka & P & P & L & P & převozník je u kozy \\
+4 & kozu zpět & L & P & L & L & vlk je sám \\
+5 & zelí & L & P & P & P & koza je sama \\
+6 & nic & L & P & P & L & vlk zelí nežere \\
+7 & kozu & P & P & P & P & výhra \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola prohry: když hráč začne vlkem, zůstane vlevo koza se zelím bez převozníka. Druhá podmínka je splněná a hra skončí \dopl. V okně pak \kr{malujScenu} podle těch čtyř proměnných jen zapne a vypne zaškrtávací pole. Výhru a prohru hlídá zvlášť metoda \kr{kontrola} \zdrojo{P20}{05\_KVZ/KVZController.java}.}
+
+\priklad{seznam kontaktů a potvrzení smazání}{Uživatel přidává jména do seznamu a vybrané může po potvrzení smazat. Zjednodušený adresář z cvičných úloh \zdrojo{H7}{VykradenoZjaru, Adresar}.}{
+\begin{enumerate}
+  \item \pojem{Data} jsou v \kr{ObservableList}. Seznam v okně se na ně napojí jednou, v \kr{initialize}. Potom už měníš jen data a okno se obnoví samo.
+  \item \pojem{Přidání:} oříznout mezery, prázdné jméno odmítnout, přidat, vyčistit pole.
+  \item \pojem{Mazání:} zjistit výběr, ošetřit \kr{null}, zeptat se, smazat jen po OK.
+\end{enumerate}
+\kod[firstline=20, lastline=44, gobble=4]{20/gui/AdresarController.java}
+\kr{showAndWait} metodu pozastaví, dokud uživatel neodpoví. Vrací \kr{Optional}, tedy krabičku, která může být i prázdná. Proto se nejdřív ptáš \kr{isPresent} a až potom bereš hodnotu \zdrojo{W20d}{popis třídy}.}
+
+\priklad{najdi chybu podle výpisu}{Počítadlo z prvního příkladu se nespustilo, okno se neukázalo a v konzoli je tenhle zkrácený výpis. Kde je chyba?}{
+\kod{20/vypis-chyby.txt}
+\begin{enumerate}
+  \item Poslední Caused by říká \kr{NullPointerException}: metoda \kr{setText} se volala na proměnné \kr{lbl_pocet}, která je \kr{null}.
+  \item První řádek z vlastního balíčku je \kr{prekresli}, řádek 38. Volala ho \kr{initialize}, chyba tedy vznikla už při načítání FXML. Proto je celá zabalená do \kr{LoadException}.
+  \item Řádek 38 je v pořádku. Otázka zní, \pojem{proč je proměnná prázdná}: FXMLLoader v okně nenašel prvek stejného jména.
+  \item Porovnej \kr{fx:id} ve FXML s názvem proměnné písmeno po písmenu. Ve FXML bylo \kr{lbl_pocett}.
+\end{enumerate}
+Kontrola po opravě: okno se ukáže a popisek má nulu. Stejný výpis dá i zapomenuté \kr{@FXML} nad soukromou proměnnou \dopl.}

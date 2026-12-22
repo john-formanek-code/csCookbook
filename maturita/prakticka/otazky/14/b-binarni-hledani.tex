@@ -1,0 +1,106 @@
+% Banka otázek: binární vyhledávání
+\section{Binární vyhledávání}\label{sec:14-binarni}
+
+\otazka{Co je binární vyhledávání a na jaké podmínce stojí?}{
+Hledání, které v každém kroku \pojem{zahodí polovinu zbývajících prvků}. Podmínkou je \pojem{seřazené pole}, diagram vyučujících proto začíná krokem \textit{Načti seřazené Pole[N]} \zdrojo{P1}{BINARNI}.
+
+Říká se mu také bisekce \zdrojo{P7}{zadani.txt} nebo hledání půlením intervalu \zdroj{W1}{24}. Slovo binární tu nesouvisí s dvojkovou soustavou, znamená dělení na dvě části.}
+
+\otazka{Proč smí binární vyhledávání zahodit celou polovinu, aniž by se do ní podívalo?}{
+Protože v seřazeném poli je \pojem{vpravo od prostředního prvku všechno stejné nebo větší} a vlevo všechno stejné nebo menší. Je-li prostřední prvek větší než hledaný, jsou větší i všechny napravo a hledaný mezi nimi být nemůže \zdroj{W1}{24}.
+
+Jedno porovnání tak rozhodne o polovině pole. V neseřazeném poli z jednoho prvku o ostatních nic neplyne.}
+
+\otazka{Nakresli vývojový diagram binárního vyhledávání.}{
+Dva indexy L a R ohraničují část, kde prvek ještě může být. Cyklus má \pojem{podmínku na konci}.
+
+\begin{schema}{Binární vyhledávání podle diagramu vyučujících}{\zdrojo{P1}{BINARNI}}
+\begin{tikzpicture}[vd, node distance=3.4mm and 12mm]
+  \node[mezni] (z) {Z};
+  \node[podprogram, minimum width=40mm, below=of z] (n) {Načti seřazené Pole[N]};
+  \node[vstup, below=of n] (c) {Čti HLEDANE};
+  \node[proces, below=of c] (i) {L = 0\\R = N - 1};
+  \node[proces, below=8mm of i] (s) {STRED = (L + R) / 2};
+  \node[podm, below=of s] (r) {Pole[STRED] ==\\HLEDANE};
+  \node[podm, below=of r] (m) {Pole[STRED] <\\HLEDANE};
+  \node[proces, below=of m] (p) {R = STRED - 1};
+  \node[proces, right=10mm of p] (l) {L = STRED + 1};
+  \node[podm, below=9mm of p] (k) {L <= R};
+  \node[vstup, below=of k] (ne) {Piš NENALEZENO};
+  \node[vstup, right=34mm of ne] (an) {Piš NALEZENO};
+  \node[mezni, below=8mm of ne] (e) {K};
+  \draw (z) -- (n) (n) -- (c) (c) -- (i) (i) -- (s) (s) -- (r);
+  \draw (r) -- node[znak, left]{-} (m);
+  \draw (m) -- node[znak, left]{-} (p);
+  \draw (m.east) -- node[znak, above, pos=0.4]{+} (m.east -| l.north) -- (l.north);
+  \draw (p) -- (k);
+  \coordinate (pk) at ($(p.south)!0.5!(k.north)$);
+  \draw (l.south) -- (l.south |- pk) -- (pk);
+  \draw (k) -- node[znak, left]{-} (ne);
+  \draw (r.east) -- node[znak, above, pos=0.1]{+} (r.east -| an.north) -- (an.north);
+  \coordinate (is) at ($(i.south)!0.5!(s.north)$);
+  \draw[tok] (k.west) -- node[znak, above, pos=0.3]{+} ++(-14mm,0) coordinate (kw) -- (kw |- is) -- (is);
+  \draw (ne) -- (e);
+  \coordinate (nee) at ($(ne.south)!0.5!(e.north)$);
+  \draw (an.south) -- (an.south |- nee) -- (nee);
+\end{tikzpicture}
+\end{schema}
+
+Všimni si pořadí dotazů: nejdřív rovnost, potom kterou polovinu nechat.}
+
+\otazka{Jak se binární vyhledávání zapíše v Javě?}{
+\kod[firstline=2, lastline=18, gobble=4]{14/Bisekce.java}
+Tři místa rozhodují o správnosti: \pojem{počáteční} \kr{right = data.length - 1}, \pojem{posuny} \kr{middle - 1} a \kr{middle + 1} a \pojem{podmínka} \kr{left <= right} \zdrojo{P1}{Search.java}.
+
+Kód vyučujících používá cyklus \kr{do ... while}. Dělá totéž, jen na prázdném poli spadne, protože se do něj podívá dřív, než otestuje meze.}
+
+\otazka{Proč se posouvá na \kr{middle - 1} a \kr{middle + 1}, a ne jen na \kr{middle}?}{
+Prostřední prvek už je prověřený, takže do dalšího hledání \pojem{nepatří}. Hlavně by se ale cyklus mohl \pojem{zacyklit}.
+
+Příklad: \kr{left} = 4, \kr{right} = 5. Střed je (4 + 5) / 2 = 4, protože celočíselné dělení zaokrouhluje dolů. S příkazem \kr{left = middle} by \kr{left} zůstalo 4, interval by se nezmenšil a stejný krok by se opakoval pořád dokola \dopl.}
+
+\otazka{Podle čeho poznáš, že prvek v poli není?}{
+\pojem{Indexy se překříží}: \kr{left} je větší než \kr{right}. Interval, kde by prvek mohl být, je prázdný \zdrojo{P1}{BINARNI}.
+
+Dokud platí \kr{left <= right}, zbývá aspoň jeden prvek. Kdybys napsal jen \kr{left < right}, cyklus by skončil o krok dřív a poslední prvek by nikdo neprověřil. Hledání by pak občas neuspělo, i když prvek v poli je \dopl.}
+
+\otazka{Kolik kroků udělá binární vyhledávání nejvýš?}{
+Tolik, \pojem{kolikrát jde počet prvků rozpůlit}, tedy zhruba \(\log_2 N\). Přesně nejvýš \(\lfloor\log_2 N\rfloor + 1\).
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{počet prvků} & 10 & 100 & 1000 & 10\,000 & 1\,000\,000 \\
+\midrule
+\textbf{nejvýš kroků} & 4 & 7 & 10 & 14 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Milion prvků je stokrát víc než deset tisíc, a přesto stačí jen šest kroků navíc. Složitost je \pojem{\(O(\log N)\)} \zdroj{W1}{24}\zdroj{SV18}{4}.}
+
+\otazka{Jak v dokumentačním komentáři odvodit složitost binárního vyhledávání?}{
+Vyučující v testu chtějí u metody \pojem{časovou i prostorovou složitost s vysvětlením, jak se odvodí} \zdrojo{P7}{zadani.txt}. Příklad odpovědi:
+\begin{itemize}
+  \item \textit{Časová \(O(\log N)\).} Každý průchod cyklu zmenší prohledávaný úsek aspoň na polovinu: \textit{N}, \textit{N}/2, \textit{N}/4 až 1. Z \textit{N} se na 1 dojde po \(\log_2 N\) půleních.
+  \item \textit{Prostorová \(O(1)\).} Metoda si drží jen tři indexy, ať je pole jakkoli velké. Vstupní pole se nepočítá.
+\end{itemize}
+U vyhledávání bez zarážky by to bylo \(O(N)\) a \(O(1)\), u verze se zarážkou \(O(N)\) a \(O(N)\) kvůli kopii pole \dopl.}
+
+\otazka{Hledaná hodnota je v seřazeném poli víckrát. Kterou binární vyhledávání najde?}{
+\pojem{Kteroukoli z nich}, podle toho, na kterou střed narazí. Neplatí, že první. Totéž říká dokumentace o knihovní metodě \kr{Arrays.binarySearch} \zdroj{W14a}{}.
+
+Chceš-li první výskyt, po nálezu neskonči. Zapamatuj si index a hledej dál vlevo:
+\kod[firstline=27, lastline=39, gobble=4]{14/Bisekce.java}
+V poli 1, 4, 4, 4, 4, 7, 9 metoda vrátí 1, i když první střed je index 3 \dopl.}
+
+\otazka{Vyplatí se kvůli jedinému hledání pole řadit nebo ověřovat, jestli je seřazené?}{
+\pojem{Na rychlosti ne.} Oba kroky stojí víc než samotné hledání:
+\begin{itemize}
+  \item \pojem{Seřazení} tisíce prvků Quick sortem je asi 13 tisíc porovnání, obyčejný průchod polem nejvýš 1000.
+  \item \pojem{Ověření seřazenosti} projde až \textit{N} \(-\) 1 dvojic. I kdyby pak bisekce skončila za deset kroků, celek zůstane \(O(N)\).
+\end{itemize}
+Obrátí se to při mnoha dotazech nad stejnými daty. Pole připravíš jednou a každé další hledání stojí jen deset porovnání \dopl. V testu, který ověření chce \zdrojo{P7}{zadani.txt}, jde o něco jiného: jestli si předpoklad algoritmu hlídáš.}
+
+\otazka{Dá se binárně hledat i v textech?}{
+Ano, funguje na všem, co jde \pojem{porovnat a seřadit}. U textů se místo \kr{<} a \kr{>} použije \kr{compareTo}, který vrátí záporné číslo, nulu, nebo kladné číslo \zdroj{W14c}{}.
+
+Pole musí být seřazené \pojem{stejným pravidlem}, kterým se hledá. Seřadíš-li slova bez ohledu na velikost písmen a hledáš obyčejným \kr{compareTo}, předpoklad neplatí a výsledek nemusí být správný \dopl.}

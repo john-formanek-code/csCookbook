@@ -1,0 +1,62 @@
+% Doplňující znalosti – nad rámec školních materiálů
+
+\section{Co se děje mezi prohlížečem a serverem}\label{sec:09-dopl-http}
+
+\otazka{Proč se po odeslání metodou POST doporučuje přesměrovat?}{
+Aby \pojem{obnovení stránky neodeslalo data znovu}. Po POSTu je v prohlížeči stránka, která vznikla z odeslání, a klávesa F5 celý požadavek zopakuje. U převodu teploty to nevadí, u zápisu do souboru vznikne záznam dvakrát.
+
+Řešení má tři kroky: skript data zpracuje a uloží, vrátí přesměrování a prohlížeč si výslednou stránku vyžádá metodou GET. F5 pak opakuje jen tu poslední část. Pro tenhle účel existuje i zvláštní stavový kód 303 \zdroj{W09t}{}.}
+
+\otazka{Co ti řekne stavový kód odpovědi?}{
+\pojem{Jestli se požadavek povedl a na čí straně je problém.} První číslice určuje skupinu:
+\begin{itemize}
+  \item \pojem{2xx} v pořádku, nejčastěji 200,
+  \item \pojem{3xx} hledej jinde, sem patří přesměrování 302,
+  \item \pojem{4xx} chyba požadavku, typicky 404, když neexistuje adresa v \kr{action},
+  \item \pojem{5xx} chyba na serveru, typicky 500, když skript spadl.
+\end{itemize}
+Při hledání chyby je to první rozcestník. U 404 zkontroluj název souboru, u 500 kód PHP. Kódy uvidíš v nástrojích prohlížeče na kartě Síť \zdroj{W09b}{}\dopl.}
+
+\section{Bezpečnost a data od uživatele}\label{sec:09-dopl-bezpecnost}
+
+\otazka{Může jít XSS i přes jiné místo než textové pole?}{
+\pojem{Ano, přes všechno, co přišlo od klienta.} Hodnotu přepínače, skryté pole, adresu za otazníkem i cookie si uživatel může přepsat na libovolný text. Útočníkovi stačí poslat oběti připravený odkaz, který nebezpečný text nese v adrese.
+
+Proto se neptej, jestli hodnota vypadá bezpečně, ale \pojem{odkud pochází}. Co přišlo v požadavku a jde do HTML, prochází přes \kr{htmlspecialchars}. U výběru z možností je ještě lepší přijmout jen hodnotu, která je v seznamu povolených \dopl.}
+
+\otazka{Co se stane, když místo textu přijde pole?}{
+Kdokoli může v adrese přepsat \kr{?jmeno=Eva} na \kr{?jmeno[]=Eva}. PHP z toho poslušně vytvoří pole a funkce, která čeká text, například \kr{trim}, skončí chybou TypeError.
+
+Data tím neuniknou, ale vidět je na tom důležitá věc: \pojem{od klienta nemáš zaručený ani typ}. V aplikaci, která má být odolná, se nejdřív zeptej \kr{is_string($_GET["jmeno"] ?? null)} \dopl.}
+
+\otazka{Jak se přes formulář nahraje soubor?}{
+Formulář musí mít metodu POST a navíc \pojem{\kr{enctype="multipart/form-data"}} \zdroj{W09y}{}. Obyčejný tvar \kr{jméno=hodnota} by totiž obsah souboru nepřenesl, odešlo by jen jeho jméno.
+
+Na serveru je soubor v \kr{$_FILES} a leží v dočasné složce. Skript ho musí přesunout funkcí \kr{move_uploaded_file}, jinak po skončení zmizí \zdroj{L33}{29--30}. Kontroluj velikost i typ: nahraný soubor s příponou \kr{.php} by server mohl spustit.}
+
+\otazka{Proč je krádež identifikátoru session tak nebezpečná?}{
+Protože server \pojem{pozná návštěvníka jen podle něj}. Kdo má cizí identifikátor, je pro server ten druhý člověk, i bez znalosti hesla. V přirovnání k šatně: vydají kabát tomu, kdo přinese lístek.
+
+Z toho plynou obvyklé ochrany. Identifikátor je dlouhý a náhodný, aby nešel uhodnout. Přenáší se šifrovaně přes HTTPS, aby nešel odposlechnout. A po přihlášení se vymění za nový, aby případný dřív získaný přestal platit \dopl. Přihlášení rozebírá téma 10.}
+
+\otazka{Co se může pokazit, když dva lidé zapisují do souboru najednou?}{
+Jejich zápisy se mohou \pojem{promíchat nebo přepsat}. Počítadlo to ukáže nejlépe: oba skripty přečtou 10, oba přičtou jedničku a oba zapíšou 11. Jedna návštěva zmizela.
+
+Pomáhá zámek. S volbou \kr{LOCK_EX} počká druhý zápis, než první skončí \zdroj{W09w}{}. Ztracenému počítadlu ale nezabrání, tam musí být zamčené i čtení. Databáze tohle řeší za tebe a je to jeden z hlavních důvodů, proč se používá.}
+
+\section{Návrh a výpočty}\label{sec:09-dopl-navrh}
+
+\otazka{Proč je lepší jeden zdroj pravdy pro možnosti formuláře?}{
+Možnosti výběru jsou potřeba na třech místech: ve formuláři, při kontrole vstupu a ve výsledku. Když je opíšeš třikrát, dřív nebo později se rozejdou.
+
+Dej je proto do \pojem{jednoho asociativního pole}, kde je klíčem odesílaná hodnota a hodnotou popisek. Z něj cyklem vypíšeš \kr{option}, kontrola je \kr{isset($barvy[$vstup])} a popisek do výsledku \kr{$barvy[$vstup]}. Přidání nové barvy je pak jediný řádek \dopl.}
+
+\otazka{Proč vychází 0,1 + 0,2 jinak než 0,3 a vadí to v úloze?}{
+Desetinná čísla se ukládají ve dvojkové soustavě a \pojem{0,1 v ní nejde zapsat přesně}, podobně jako jedna třetina v desítkové. Výsledek se liší až na sedmnáctém místě, takže porovnání \kr{0.1 + 0.2 == 0.3} je nepravda.
+
+Ve výpisu to schová zaokrouhlení. Pozor na porovnávání: místo rovnosti se ptej, jestli je rozdíl menší než malá mez, třeba \kr{abs($a - $b) < 0.000001}. Podrobněji téma 18 \dopl.}
+
+\otazka{K čemu je JavaScript, když formulář zpracuje PHP?}{
+\pojem{JavaScript běží v prohlížeči}, takže umí reagovat hned a bez nového požadavku: přepočítat cenu při psaní, přidat další řádek, zobrazit nápovědu. PHP se ke slovu dostane až po odeslání.
+
+Rozdělení práce je proto dané. Co má být pohotové, dělá JavaScript. Co musí být správné, dělá server, protože kód v prohlížeči jde vypnout i přepsat. Oficiální zadání mluví jen o aplikaci v PHP, JavaScript nezmiňuje \dopl.}

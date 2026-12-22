@@ -1,0 +1,65 @@
+% Banka otázek: složitost algoritmu
+\section{Složitost algoritmu}\label{sec:19-slozitost}
+
+\otazka{Co je složitost algoritmu?}{
+Říká, \pojem{jak roste práce algoritmu, když roste rozsah vstupních dat}. V materiálech vyučujících je to popsané jako „jak roste zatížení systému (trvání algoritmu), když měníme naše požadavky (rozsah vstupních dat)“ \zdroj{P2}{4}.
+
+Zapisuje se jako funkce počtu prvků. Udává, kolik elementárních operací, tedy hlavně porovnání a přesunů, se musí provést \zdroj{P2}{4}. Díky tomu porovnáš dva algoritmy bez ohledu na to, na jakém počítači běží.}
+
+\otazka{Jaký je rozdíl mezi časovou a paměťovou složitostí?}{
+\begin{itemize}
+  \item \pojem{Časová} počítá provedené kroky.
+  \item \pojem{Paměťová} (prostorová) počítá, kolik místa navíc algoritmus potřebuje.
+\end{itemize}
+Často jdou proti sobě: rychlejší algoritmus si potřebuje víc pamatovat \zdroj{W1}{8}. Příklad: Bubble sort řadí přímo v poli a stačí mu jedna pomocná proměnná na prohození. Counting sort je rychlejší, ale „potřebuje další pole“ \zdroj{P2}{41}.
+
+V úloze na vyhledávání chce vyučující obě složitosti přímo v dokumentačním komentáři metody, i s vysvětlením, jak se odvodí \zdrojo{P7}{zadani.txt}.}
+
+\otazka{Co přesně znamená zápis \(O(n^2)\)?}{
+Že počet kroků roste \pojem{nejvýš tak rychle jako druhá mocnina} velikosti vstupu, až na násobek konstantou. Přesněji: od nějaké velikosti \textit{n} dál je počet kroků nejvýš \(c \cdot n^2\), kde \textit{c} je pevné číslo \zdroj{W1}{10}.
+
+Prakticky: když pole zdvojnásobíš, počítej se čtyřnásobkem práce. Když ho zvětšíš desetkrát, se stonásobkem.}
+
+\otazka{Proč se zanedbávají konstanty a menší členy?}{
+Protože pro velká data o výsledku nerozhodují. Bubble sort udělá \(\frac{1}{2}n^2 - \frac{1}{2}n\) porovnání \zdroj{P2}{11}. Pro \textit{n} = 1000 je první člen 500\,000 a druhý jen 500, tedy tisíckrát menší. Poroste-li \textit{n}, bude rozdíl ještě větší.
+
+Konstanta před členem zase závisí na počítači a na překladači, ne na algoritmu. Rychlejší procesor ji zmenší, ale \pojem{tvar růstu nezmění}.}
+
+\otazka{Které složitosti potkáš nejčastěji a u čeho?}{
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{složitost} & \textbf{název} & \textbf{dvojnásobný vstup} & \textbf{příklad} \\
+\midrule
+\(O(1)\) & konstantní & stejně práce & přečtení prvku pole podle indexu \\
+\(O(\log n)\) & logaritmická & o krok víc & binární vyhledávání \\
+\(O(n)\) & lineární & 2× víc & průchod polem, hledání maxima \\
+\(O(n \log n)\) & lineárně-logaritmická & o něco víc než 2× & Quick sort v průměru \\
+\(O(n^2)\) & kvadratická & 4× víc & Bubble, Select a Insert sort \\
+\(O(2^n)\) & exponenciální & počet se umocní na druhou & zkoušení všech podmnožin \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tabulka je seřazená od nejlepší po nejhorší. Složitosti řadicích algoritmů uvádí prezentace vyučujících \zdroj{P2}{11}\zdroj{P2}{20}\zdroj{P2}{29}\zdroj{P2}{39}, zbytek je doplněný \dopl.}
+
+\otazka{Čím se liší nejlepší, průměrný a nejhorší případ?}{
+Stejně velký vstup může dát různě práce podle toho, \pojem{jak jsou data uspořádaná}.
+\begin{itemize}
+  \item \pojem{Nejhorší případ} dává záruku: hůř to nedopadne. Bez upřesnění se myslí právě on.
+  \item \pojem{Průměrný} říká, co čekat na běžných datech.
+  \item \pojem{Nejlepší} nastane jen pro příznivý vstup, záruku nedává.
+\end{itemize}
+Rozdíl je dobře vidět u Quick sortu: na běžných datech je to \(N \cdot \log N\), v nejhorším případě \(N^2\) \zdroj{P2}{39}. Insert sort na už seřazeném poli udělá jen \(n - 1\) porovnání \zdroj{P2}{29}.}
+
+\otazka{Dva cykly v programu: kdy je to \(O(n)\) a kdy \(O(n^2)\)?}{
+Rozhoduje, jestli jsou \pojem{za sebou, nebo v sobě}.
+\begin{itemize}
+  \item Za sebou se kroky sčítají: \(n + n = 2n\), tedy \(O(n)\).
+  \item V sobě se násobí: pro každý z \textit{n} kroků vnějšího cyklu proběhne celý vnitřní, tedy \(O(n^2)\).
+\end{itemize}
+Pozor na výjimku: vnořený cyklus s pevným počtem opakování, třeba vždy deset, je pořád \(O(n)\), protože \(10n\) je lineární \dopl.}
+
+\otazka{Je algoritmus s lepší složitostí vždycky rychlejší?}{
+Ne, jen \pojem{od určité velikosti vstupu}. Algoritmus se \(4n\) kroky je pro \textit{n} = 3 pomalejší než ten s \(n^2\) (12 proti 9), ale od \textit{n} = 5 už vždy vyhrává \zdroj{W1}{10}.
+
+Záleží i na předpokladech. Binární vyhledávání je rychlejší než procházení, ale potřebuje seřazené pole. Kdybys kvůli jedinému hledání pole nejdřív řadil, uděláš víc práce, než kdybys ho jednou prošel \dopl.}

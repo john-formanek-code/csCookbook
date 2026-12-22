@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Převod teploty</title>
+</head>
+<body>
+    <h1>Převod teploty</h1>
+    <form action="" method="post">
+        <label for="celsius">Stupně Celsia:</label>
+        <input type="text" id="celsius" name="celsius"
+               value="36,6">
+        <input type="submit" value="Převést">
+    </form>
+    <p>Výsledek: 97.9 °F</p>
+</body>
+</html>

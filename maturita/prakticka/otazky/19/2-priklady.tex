@@ -1,0 +1,134 @@
+% Řešené příklady k tématu 19
+\section{Řešené příklady}\label{sec:19-priklady}
+
+\priklad{sečti dvojková čísla konečným automatem}{Navrhni automat, který sečte dvě stejně dlouhá dvojková čísla. Potom krokuj součet 1011 + 0110. Úloha odpovídá cvičení z přípravy na maturitu \zdrojo{H7}{BinarySum}.}{
+\begin{enumerate}
+  \item \pojem{Abeceda:} dvojice číslic 00, 01, 10, 11 a značka konce \kr{__}. Čte se zprava, od nejnižšího řádu.
+  \item \pojem{Co si pamatovat:} jen jestli přešla jednička. Z toho jsou stavy \textit{bez přenosu} a \textit{s přenosem}.
+  \item \pojem{Počáteční stav:} bez přenosu, protože na začátku nic přejít nemohlo.
+  \item \pojem{Tabulka.} V políčku je výstup / nový stav:
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{stav} & \textbf{00} & \textbf{01 nebo 10} & \textbf{11} & \textbf{konec} \\
+\midrule
+bez přenosu & 0 / bez & 1 / bez & 0 / s & nic / konec \\
+s přenosem & 1 / bez & 0 / s & 1 / s & 1 / konec \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kterákoli jiná dvojice vede do stavu chyba. Tentýž automat jako diagram (šipka: vstup / výstup):
+
+\begin{schema}{Sčítačka dvojkových čísel jako konečný automat}{\zdrojo{H7}{BinarySum}}
+\begin{tikzpicture}[automat]
+  \node[stav] (b) {bez\\přenosu};
+  \node[stav, right=42mm of b] (s) {s pře-\\nosem};
+  \node[konecny, below=16mm of $(b)!0.5!(s)$] (k) {konec};
+  \draw ($(b.west)+(-9mm,0)$) -- (b.west);
+  \draw (b) edge[loop above] node[above]{00 / 0,\quad 01, 10 / 1} (b);
+  \draw (s) edge[loop above] node[above]{01, 10 / 0,\quad 11 / 1} (s);
+  \draw (b) edge[bend left=14] node[above]{11 / 0} (s);
+  \draw (s) edge[bend left=14] node[below]{00 / 1} (b);
+  \draw (b) -- node[left, pos=0.6]{konec / nic\ } (k);
+  \draw (s) -- node[right, pos=0.6]{\ konec / 1} (k);
+\end{tikzpicture}
+\end{schema}
+
+\pojem{Krokování} 1011 + 0110, tedy 11 + 6:
+\begin{center}\small
+\begin{tabular}{@{}rllll@{}}
+\toprule
+\textbf{krok} & \textbf{stav} & \textbf{vstup} & \textbf{výstup} & \textbf{nový stav} \\
+\midrule
+1 & bez přenosu & 10 & 1 & bez přenosu \\
+2 & bez přenosu & 11 & 0 & s přenosem \\
+3 & s přenosem & 01 & 0 & s přenosem \\
+4 & s přenosem & 10 & 0 & s přenosem \\
+5 & s přenosem & konec & 1 & konec \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výstupy vznikají od nejnižšího řádu, proto se čtou odspodu: \pojem{10001}, tedy 17. Kontrola: 11 + 6 = 17.}
+
+\priklad{poznej, jestli je text celé číslo}{Automat má přijmout text \kr{42} i \kr{-7}, ale odmítnout prázdný text, samotné znaménko a \kr{4a2}.}{
+\begin{enumerate}
+  \item \pojem{Abeceda} po sloučení: číslice, znaménko (\kr{+}, \kr{-}), ostatní.
+  \item \pojem{Stavy:} START (nic nepřišlo), ZNAMENKO (přišlo jen znaménko), CISLO (už je tam číslice), CHYBA.
+  \item \pojem{Přijímající} je jen CISLO. Samotné znaménko číslo není.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{stav} & \textbf{číslice} & \textbf{znaménko} & \textbf{ostatní} \\
+\midrule
+START & CISLO & ZNAMENKO & CHYBA \\
+ZNAMENKO & CISLO & CHYBA & CHYBA \\
+CISLO & CISLO & CHYBA & CHYBA \\
+CHYBA & CHYBA & CHYBA & CHYBA \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přepis tabulky do Javy. Stavy ZNAMENKO a CISLO mají v tabulce stejný řádek, proto mají společnou větev. CHYBA je ve větvi \kr{default}:
+\kod[firstline=2, lastline=26, gobble=4]{19/KontrolaCisla.java}
+Kontrola: \kr{42} skončí v CISLO, \kr{+} v ZNAMENKO, prázdný text v START, \kr{4a2} v CHYBA. Přijme se jen první \dopl.}
+
+\priklad{dělitelnost třemi bez dělení}{Dvojkové číslo se čte zleva po jednotlivých bitech. Automat má poznat, jestli je dělitelné třemi, aniž by si číslo ukládal.}{
+\pojem{Co si pamatovat:} jen zbytek po dělení třemi. Zbytky jsou 0, 1 a 2, stavy budou tedy tři. Připsání bitu na konec znamená, že se číslo zdvojnásobí a bit se přičte. Nový zbytek je proto (2 · zbytek + bit) mod 3.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{zbytek (stav)} & \textbf{bit 0} & \textbf{bit 1} \\
+\midrule
+0 (počáteční, přijímající) & 0 & 1 \\
+1 & 2 & 0 \\
+2 & 1 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Číslo 110 (šest): 0 → 1 → 0 → \pojem{0}, přijato. Číslo 1101 (třináct): 0 → 1 → 0 → 0 → \pojem{1}, odmítnuto, zbytek je 1.
+
+Tabulka se dá uložit rovnou jako pole a celý automat je pak jediný cyklus:
+\kod[firstline=3, lastline=15, gobble=4]{19/DelitelnostTremi.java}
+Program ověřil čísla 0 až 1000 proti operátoru \texttt{\%} a výsledky souhlasí \dopl.}
+
+\priklad{urči složitost tří úseků kódu}{Kolik kroků udělají cykly pro \textit{n} = 8 a jakou mají složitost?}{
+\kod[firstline=3, lastline=4, gobble=8]{19/PocetKroku.java}
+Jeden cyklus proběhne 8krát. Složitost je \pojem{\(O(n)\)}.
+\kod[firstline=10, lastline=12, gobble=8]{19/PocetKroku.java}
+Vnitřní cyklus proběhne 7 + 6 + 5 + 4 + 3 + 2 + 1 = 28krát. Obecně je to \(\frac{1}{2}n^2 - \frac{1}{2}n\), stejně jako počet porovnání u Bubble sortu \zdroj{P2}{11}. Složitost je \pojem{\(O(n^2)\)}.
+\kod[firstline=18, lastline=21, gobble=8]{19/PocetKroku.java}
+Hodnoty jdou 8, 4, 2, 1, tedy 3 kroky. Složitost je \pojem{\(O(\log n)\)}.
+
+Co udělá zdvojnásobení vstupu, ukazuje výpis programu:
+\kod{19/PocetKroku.out}
+Z 1024 na 2048 se první sloupec zdvojnásobil, druhý vzrostl čtyřikrát a třetí jen o jeden krok.}
+
+\priklad{přičti jedničku na Turingově stroji}{Na pásce je dvojkové číslo 1011 a hlava stojí na první číslici. Navrhni stroj, který k číslu přičte jedničku.}{
+\pojem{Myšlenka} je stejná jako na papíře: dojeď na konec a zprava měň 1 na 0, dokud nenarazíš na 0 nebo prázdné políčko. Tam napiš 1 a skonči.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{stav} & \textbf{čte 0} & \textbf{čte 1} & \textbf{čte prázdné} \\
+\midrule
+vpravo & 0, doprava, vpravo & 1, doprava, vpravo & prázdné, doleva, přičti \\
+přičti & 1, stůj, konec & 0, doleva, přičti & 1, stůj, konec \\
+\bottomrule
+\end{tabular}
+\end{center}
+V políčku je zapsaný znak, posun hlavy a nový stav. Průběh, hlava je v hranatých závorkách:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{krok} & \textbf{stav} & \textbf{páska před krokem} \\
+\midrule
+1 až 4 & vpravo & \texttt{[1]011} až \texttt{101[1]} \\
+5 & vpravo & \texttt{1011[ ]} \\
+6 & přičti & \texttt{101[1]} \\
+7 & přičti & \texttt{10[1]0} \\
+8 & přičti & \texttt{1[0]00} \\
+konec & konec & \texttt{1[1]00} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{1100}, tedy 12. Kontrola: 11 + 1 = 12 \dopl.}

@@ -1,0 +1,93 @@
+% Banka otázek: značky a pravidla kreslení
+\section{Značky a pravidla kreslení}\label{sec:01-znacky}
+
+\otazka{Co je vývojový diagram?}{
+\pojem{Grafický popis algoritmu} \zdroj{W01a}{1}. Kroky jsou zapsané ve značkách a čáry určují jejich pořadí.
+
+Hodí se hlavně na návrh před programováním a na vysvětlení postupu někomu dalšímu. Nezávisí na jazyce: podle téhož diagramu napíšeš program v Javě, v PHP i ve VBA. Druhé možnosti zápisu algoritmu jsou slova, pseudokód a přímo program \zdrojo{L30}{definice\_alg.md}.}
+
+\otazka{Které značky potřebuješ a co znamenají?}{
+Vyučující si ve svých diagramech vystačí se \pojem{šesti značkami} a čarami mezi nimi:
+\begin{center}\small
+\begin{tabular}{@{}llp{0.46\textwidth}@{}}
+\toprule
+\textbf{značka} & \textbf{název} & \textbf{co se do ní píše} \\
+\midrule
+\begin{tikzpicture}[vd, baseline=(a.base)]\node[mezni] (a) {Z};\end{tikzpicture} & začátek a konec & Z a K, starší diagramy mají celá slova Začátek a Konec. \\[0.7em]
+\begin{tikzpicture}[vd, baseline=(a.base)]\node[proces] (a) {I = I~+~1};\end{tikzpicture} & zpracování & Výpočet a uložení do proměnné, třeba i několik za sebou. \\[0.7em]
+\begin{tikzpicture}[vd, baseline=(a.base)]\node[vstup] (a) {Čti HLEDANE};\end{tikzpicture} & vstup a výstup & Čti a název proměnné, nebo Piš a co se vypíše. \\[0.7em]
+\begin{tikzpicture}[vd, baseline=(a.base)]\node[podm] (a) {L <= R};\end{tikzpicture} & rozhodování & Podmínka, která platí, nebo neplatí. Vedou z něj dvě větve \textbf{+} a \textbf{−}. \\[0.7em]
+\begin{tikzpicture}[vd, baseline=(a.base)]\node[podprogram, inner xsep=3mm] (a) {Tiskni vektor P[N]};\end{tikzpicture} & podprogram & Název kroku, který je rozkreslený jinde. \\[0.7em]
+\begin{tikzpicture}[vd, baseline=(a.base)]\node[cyklus] (a) {I = 1, N$-$1, 1};\end{tikzpicture} & začátek a konec cyklu & Čítač s mezemi, dole pak Konec cyklu I. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Příklady jsou z diagramů vyučujících \zdrojo{P1}{NAIVNI.pdf}\zdrojo{P1}{BINARNI.pdf}\zdrojo{P3}{SELECT.pdf}. Stejných šest značek ve stejném významu učí i VUT v Brně, šestiúhelník tam má popis „cyklus - for“ \zdroj{W01a}{5}.}
+
+\otazka{Jak přečíst šestiúhelník s nápisem \kr{I = 0, N-2, 1}?}{
+Jsou to tři údaje: \pojem{začátek, konec, krok}. I začne na 0, v každém průchodu se zvýší o 1 a poslední průchod proběhne pro I = N~−~2.
+
+Vyučující používají dva zápisy a mez v nich znamená něco jiného:
+\begin{itemize}
+  \item \kr{I = 0, N-2, 1}: druhý údaj je \pojem{poslední hodnota}, ta se ještě provede \zdrojo{P3}{SELECT.pdf}.
+  \item \kr{I = 0, <N, I++}: druhý údaj je \pojem{podmínka} pro pokračování. N už se neprovede, poslední je N~−~1 \zdrojo{P1}{NAIVNI.pdf}.
+\end{itemize}
+Vyber si jeden a drž ho v celém diagramu.}
+
+\otazka{Jak se značí začátek a konec a kolik jich smí být?}{
+Zaoblenou značkou, vyučující do ní píšou \pojem{Z a K} \zdrojo{P1}{NAIVNI.pdf}. Diagram má „jeden začátek a alespoň jeden konec“ \zdroj{W01b}{220}.
+
+Přehlednější je konec jediný. Když má program skončit dřív, třeba po chybném vstupu, veď čáru ke společnému K. Tak to mají i vyučující u binárního vyhledávání, kde se větve NALEZENO a NENALEZENO spojí před K \zdrojo{P1}{BINARNI.pdf}.}
+
+\otazka{Kde musí být šipky a kde stačí čára?}{
+Šipka je nutná tam, kde tok \pojem{nejde shora dolů ani zleva doprava} \zdroj{W01c}{2}. V praxi je to hlavně návrat na začátek cyklu.
+
+Přesně tak kreslí i vyučující: ve svislém toku je obyčejná čára a šipka je u zpětné čáry, která se vrací nad podmínku \zdrojo{P1}{BEZ\_ZARAZKY.pdf}. Šipky všude, jako v tomto textu, chyba nejsou. Vyučující je mají u naskenovaného diagramu řazení \zdrojo{P3}{BUBBLE.pdf}.}
+
+\otazka{Jak popsat větve z kosočtverce?}{
+Znaménkem \textbf{+}, když podmínka platí, a \textbf{−}, když neplatí \zdrojo{P1}{BEZ\_ZARAZKY.pdf}. Popis musí být \pojem{u obou větví}, jinak se diagram nedá přečíst. Jinde uvidíš i ano a ne, význam je stejný.
+
+Na které straně která větev je, předepsané není. I vyučující to střídají: někdy jde dolů \textbf{+}, jindy \textbf{−}. Pomáhá zvyk nechat hlavní cestu rovně dolů a výjimku poslat do strany \dopl.}
+
+\otazka{Jaký je v diagramu rozdíl mezi \kr{=} a \kr{==}?}{
+\kr{=} je \pojem{přiřazení}: spočítej pravou stranu a ulož ji doleva. Patří do obdélníku. \kr{==} je \pojem{porovnání}: platí, nebo neplatí. Patří do kosočtverce \zdrojo{P1}{BEZ\_ZARAZKY.pdf}.
+
+Proto dává smysl i zápis \kr{I = I + 1}. Není to rovnice, ale příkaz: vezmi staré I, přičti jedničku a výsledek ulož jako nové I. Ve starších diagramech uvidíš pro přiřazení dvojtečku s rovnítkem, například \kr{POM := A[J]} \zdrojo{P3}{BUBBLE.pdf}.}
+
+\otazka{Kdy dát krok do podprogramu?}{
+Když by diagram zbytečně prodlužoval, nebo když ho potřebuješ \pojem{víckrát}. Dlouhé a složité struktury se kreslit nemají, od toho jsou podprogramy \zdroj{W01a}{1}.
+
+Vyučující tak zkracují načtení a tisk pole: \textit{Načti vektor Pole[N]} je jedna značka, i když je uvnitř celý cyklus \zdrojo{P1}{NAIVNI.pdf}. Dávej do podprogramu jen vedlejší kroky. Kdyby zadání znělo seřaď pole a ty bys nakreslil podprogram \textit{Seřaď pole}, neřekl bys nic \dopl.}
+
+\otazka{Jak se kreslí podprogram, který dostává a vrací hodnotu?}{
+Na dvou místech \zdroj{W01a}{7}:
+\begin{itemize}
+  \item \pojem{Volání} v hlavním diagramu je obdélník se zdvojenými boky, například \kr{OBR = Obrat(I)}.
+  \item \pojem{Vlastní diagram} podprogramu začíná zaoblenou značkou s názvem a parametrem \kr{Obrat(C)} a končí značkou \kr{Návrat(V)}.
+\end{itemize}
+Názvy proměnných se lišit můžou. Hodnota I z volání se uvnitř jmenuje C. Celý příklad se symetrickými čísly je mezi příklady \viz{sec:01-priklady}.}
+
+\otazka{Co je spojka a kdy ji použít?}{
+Kroužek s písmenem nebo číslem, který \pojem{označuje totéž místo v diagramu na dvou místech papíru}. Čára skončí v kroužku A a pokračuje z jiného kroužku A \zdroj{W01a}{6}.
+
+Použiješ ji, když se diagram nevejde na stránku, nebo místo dlouhé čáry přes celý obrázek. U krátkých úloh ji nepotřebuješ.}
+
+\otazka{Jak podrobné mají být kroky?}{
+Tak, aby se každý dal rovnou \pojem{přepsat na jeden nebo pár příkazů}. Zápis \textit{zjisti, jestli je prvočíslo} je celá úloha, ne krok. Naopak rozdělit \kr{NALEZENO = 0} a \kr{I = 0} do dvou značek nic nepřináší, vyučující je mají v jedné \zdrojo{P1}{BEZ\_ZARAZKY.pdf}.
+
+Do jednoho obdélníku patří jen příkazy, které se vždy provedou všechny za sebou. Jakmile je mezi nimi rozhodnutí, musíš je oddělit \dopl.}
+
+\otazka{Podle čeho poznáš přehledný diagram?}{
+\begin{itemize}
+  \item Hlavní cesta vede rovně dolů, čáry jsou jen svislé a vodorovné.
+  \item Stejné značky mají stejnou velikost.
+  \item Zpětné čáry cyklů jsou na jedné straně, východy z cyklu na druhé.
+  \item Čáry se nekříží. Vnitřní cyklus leží celý uvnitř vnějšího.
+  \item Názvy proměnných něco říkají: SOUCET, ne S1.
+\end{itemize}
+První dvě pravidla uvádí i univerzitní materiál \zdroj{W01c}{2}, křížení čar má podle dalšího zdroje dokonce odporovat normě \zdroj{W01b}{224}. Cykly vlevo a východy vpravo kreslí vyučující \zdrojo{P1}{SE\_ZARAZKOU.pdf}.}
+
+\otazka{V jakém programu se diagramy kreslí?}{
+Ve školních zadáních \pojem{v aplikaci Dia nebo ve Wordu} \zdroj{P26}{1}\zdrojo{P8}{zadani.txt}. Absolvent z roku 2025 si k praktické maturitě poznamenal totéž \zdrojo{S25}{Praktická maturita, DODELAT DIAGRAM.md}. Oficiálně škola program pro zkoušku nezveřejnila.
+
+Nauč se proto jeden program pořádně a měj vyzkoušené, že umíš udělat všech šest značek, spojit je čarou, která se nepřetrhne, a diagram uložit. Návod je mezi postupy \viz{sec:01-postupy}.}

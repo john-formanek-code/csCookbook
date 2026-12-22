@@ -1,0 +1,4 @@
+SELECT typ, Min(cena) AS [Nejnižší cena], Max(cena) AS [Nejvyšší cena]
+FROM bazar
+WHERE typ = [Zadejte typ auta]
+GROUP BY typ;

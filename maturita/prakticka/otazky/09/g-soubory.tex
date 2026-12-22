@@ -1,0 +1,26 @@
+% Banka otázek: ukládání do souboru
+\section{Uložení do souboru}\label{sec:09-soubory}
+
+\otazka{Kdy se v úloze bez databáze hodí soubor?}{
+Když mají data \pojem{přežít zavření prohlížeče a vidět je mají všichni}: tabulka výsledků, vzkazy, počítadlo všech návštěv. Session patří jen jednomu návštěvníkovi a cookie jednomu prohlížeči.
+
+Jakmile by se v datech hledalo nebo je měnilo víc lidí najednou, je lepší databáze, viz téma 10 \dopl.}
+
+\otazka{Jak do souboru přidáš řádek a jak soubor přečteš?}{
+Zapíše \pojem{\kr{file_put_contents}} s volbou \kr{FILE_APPEND}, po řádcích načte \pojem{\kr{file}}:
+\kod[firstline=2, lastline=12]{09/soubor.php}
+\kod{09/soubor.out}
+Bez \kr{FILE_APPEND} se celý soubor \pojem{přepíše} \zdroj{W09w}{}. Znak \texttt{\textbackslash n} na konci odděluje záznamy, jinak by se slily do jednoho řádku. Podmínka \kr{file_exists} ošetří první spuštění, kdy soubor ještě není.}
+
+\otazka{Jaké režimy má funkce \kr{fopen}?}{
+\begin{itemize}
+  \item \pojem{\kr{r}}: jen čtení, soubor musí existovat,
+  \item \pojem{\kr{w}}: zápis od začátku, \pojem{původní obsah smaže}, chybějící soubor vytvoří,
+  \item \pojem{\kr{a}}: zápis na konec, chybějící soubor vytvoří \zdroj{W09x}{}.
+\end{itemize}
+Potom se čte \kr{fgets}, zapisuje \kr{fwrite} a na konci zavírá \kr{fclose}. Princip je stejný jako u souborů v Javě, viz téma 11. Na malý soubor je kratší dvojice \kr{file} a \kr{file_put_contents}.}
+
+\otazka{Zápis do souboru nefunguje. Kde hledat?}{
+Nejčastěji nemá webový server \pojem{právo zapisovat do složky}. Skript totiž běží pod účtem serveru, ne pod tvým. Hláška obsahuje slova \textit{Permission denied}.
+
+Druhá možnost je jiné místo, než čekáš. Jméno bez cesty se vztahuje ke složce spuštěného skriptu. Jistotu dá \kr{__DIR__ . "/vysledky.txt"}, což je složka souboru, ve kterém je to napsané \dopl.}

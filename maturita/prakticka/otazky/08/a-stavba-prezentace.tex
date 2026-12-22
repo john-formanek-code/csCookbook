@@ -1,0 +1,61 @@
+\section{Stavba prezentace: předloha, rozložení, motiv}\label{sec:08-stavba}
+
+\otazka{Co je prezentace a z čeho se skládá?}{
+\pojem{Prezentace} je série snímků, které se promítají jeden po druhém a doprovázejí mluvený výklad. Poznámky absolventů ji popisují jako „sérii stránek s přehledně zobrazenými informacemi“. \zdroj{SA09}{1}
+
+Snímek obsahuje nadpis, text, tabulky, grafy, obrázky nebo diagramy. K tomu patří věci, které divák nevidí: poznámky pro mluvčího a nastavení přechodů a animací. \dopl}
+
+\otazka{Co je předloha snímků a k čemu se používá?}{
+\pojem{Předloha snímků} je vzor, ze kterého všechny snímky přebírají vzhled: písmo, barvy, pozadí, logo a umístění zápatí. Co změníš v ní, změní se na všech snímcích, které z ní vycházejí. \zdroj{W08g}{}
+
+Šetří práci a hlavně zaručuje jednotnost. Školní cvičení chce právě přes ni nastavit, „aby nadpisy snímků byly modrou barvou, tučně“. \zdroj{P70}{5} Najdeš ji v \textit{Zobrazení → Předloha snímků}, je to první miniatura nahoře.}
+
+\otazka{Jaký je rozdíl mezi předlohou a rozložením?}{
+\pojem{Předloha platí pro všechny snímky, rozložení jen pro jeden druh snímku.} Předloha určuje společný vzhled. Rozložení říká, kde na snímku bude nadpis, text, obrázek nebo graf. \zdroj{W08g}{}\zdroj{W08h}{}
+
+Jedna předloha má pod sebou víc rozložení, například Úvodní snímek, Nadpis a obsah nebo Pouze nadpis.
+
+\begin{schema}{Odkud snímek bere svůj vzhled}{\zdroj{W08g}{}\zdroj{W08h}{}}
+\begin{tikzpicture}[vd]
+  \node[proces] (m) {motiv\\barvy, písma, efekty};
+  \node[proces, right=9mm of m] (p) {předloha\\společný vzhled};
+  \node[proces, right=9mm of p] (r) {rozložení\\místa pro obsah};
+  \node[proces, right=9mm of r] (s) {snímek\\vlastní obsah};
+  \node[proces, below=6mm of s] (f) {ruční formát\\přebije všechno};
+  \draw[tok] (m) -- (p); \draw[tok] (p) -- (r); \draw[tok] (r) -- (s); \draw[tok] (f) -- (s);
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Co je zástupný symbol a proč do něj psát místo do textového pole?}{
+\pojem{Zástupný symbol} je připravené místo v rozložení, do kterého se vkládá nadpis, text, graf nebo obrázek. \zdroj{W08h}{}
+
+Text v něm dědí formát z předlohy, změní se s motivem a ukáže se v zobrazení osnovy. \pojem{Textové pole} si nakreslíš sám. S předlohou spojené není a v osnově chybí, takže se při změně vzhledu musí upravovat ručně. Hodí se jen na drobnost navíc, třeba popisek u obrázku. \dopl}
+
+\otazka{Co je motiv a čím se liší od šablony?}{
+\pojem{Motiv} je sladěná sada barev, písem a efektů, kterou použiješ na celou prezentaci najednou. \zdroj{W08g}{}
+
+\pojem{Šablona} (\kr{.potx}) je celý vzorový soubor, ze kterého vznikají nové prezentace. Nese v sobě motiv, rozložení a může mít i hotový obsah. Motiv se dá uložit samostatně jako \kr{.thmx}. \zdroj{W08w}{}
+
+Změna barevného schématu, kterou chce školní cvičení \zdroj{P70}{5}, je změna jedné části motivu: vyměníš barvy, písma zůstanou.}
+
+\otazka{V předloze jsi změnil barvu nadpisů, ale jeden snímek se nezměnil. Proč?}{
+\pojem{Má ruční formát a ten je silnější než předloha.} Někdo na tom snímku nadpis obarvil přímo, nebo si ho přinesl z jiného souboru. \dopl
+
+Označ snímek a zvol \textit{Domů → Obnovit}. Ruční úpravy zmizí a nadpis si znovu vezme formát z předlohy. Druhá možnost je, že snímek patří k jiné předloze. Soubor jich může mít víc, například po vložení snímků se zachováním původního vzhledu. \dopl
+
+Ručně obarvené nadpisy jsou proto chyba, i když vypadají dobře. Nový snímek má zase původní barvu a změna motivu se na nich neprojeví. Když zadání říká „V režimu předlohy“ \zdroj{P70}{5}, výsledek mu navíc neodpovídá.}
+
+\otazka{Prvek na snímku nejde označit ani smazat. Čím to je?}{
+\pojem{Není na snímku, ale v předloze nebo v rozložení.} Na snímku se jen zobrazuje. Uprav ho v \textit{Zobrazení → Předloha snímků}. \zdroj{W08g}{}
+
+Typicky je to logo, čára nebo pozadí. Je to výhoda: nikdo ho omylem neposune.}
+
+\otazka{Jak vložit snímky z jiné prezentace?}{
+\pojem{Domů → Nový snímek → Znovu použít snímky}, vyber soubor a klikni na snímky, které chceš. \zdroj{W08k}{}
+
+Snímky se zkopírují za ten, který je právě vybraný, a převezmou vzhled cílové prezentace. Původní vzhled si nechají, jen když zapneš zachování zdrojového formátování. \zdroj{W08k}{} Ve školním cvičení se takhle vkládají „za první snímek oba snímky prezentace“ připravené v druhém souboru. \zdroj{P70}{2} Kontrola: přibyly dva snímky a vypadají jako ostatní.}
+
+\otazka{Jaký je rozdíl mezi automatickým a pevným datem v zápatí?}{
+\pojem{Automatické datum} se při každém otevření změní na dnešní. \pojem{Pevné} zůstane takové, jaké napíšeš. \zdroj{W08l}{}
+
+Datum události nebo odevzdání má být pevné, jinak bude prezentace za měsíc tvrdit něco jiného. Když zadání říká aktualizované datum \zdroj{P70}{1}, je to automatické. Mimo zápatí se vkládá přes \textit{Vložení → Datum a čas} do textového pole.}

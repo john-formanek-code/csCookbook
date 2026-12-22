@@ -1,0 +1,75 @@
+% Banka otázek: formát buněk a podmíněné formátování
+\section{Formát buněk a podmíněné formátování}\label{sec:04-formaty}
+
+\otazka{Mění formát čísla jeho hodnotu?}{
+\pojem{Ne, mění jen zobrazení.} Buňka s hodnotou 2,6 a formátem bez desetinných míst ukáže 3, ale vzorec počítá s 2,6. Materiál k formátům tomu říká „optické“ zaokrouhlení \zdroj{P45}{8}.
+
+Skutečně hodnotu změní až funkce ZAOKROUHLIT. Rozdíl je vidět na součtu: 2,6 + 2,6 = 5,2, list ale ukáže 3 + 3 = 5. Když mají zobrazená čísla v dokladu sedět, zaokrouhluj funkcí \dopl.}
+
+\otazka{Z jakých částí se skládá vlastní formát čísla?}{
+Nejvýš ze čtyř, oddělených středníkem. „Kódy formátu oddělené středníky určují formát kladných čísel, záporných čísel, nuly a textu v tomto pořadí“ \zdroj{P45}{6}.
+
+\begin{itemize}
+  \item \pojem{Jedna část} platí pro všechna čísla.
+  \item \pojem{Dvě části:} první pro kladná čísla a nulu, druhá pro záporná.
+  \item \pojem{Prázdná část} mezi dvěma středníky hodnotu skryje. Formát \texttt{0;-0;;@} tak nezobrazí nuly \dopl.
+\end{itemize}
+Příklad s barvami: \kr{[Modrá]0;[Červená]-0;[Zelená]0;[Žlutá]@}. Zavináč zastupuje text z buňky.}
+
+\otazka{Co znamenají ve formátu znaky 0, \#, otazník a mezera?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.12\textwidth}p{0.44\textwidth}p{0.16\textwidth}l@{}}
+\toprule
+\textbf{znak} & \textbf{význam} & \textbf{formát} & \textbf{výsledek} \\
+\midrule
+\texttt{0} & číslice se ukáže vždy, i jako nula navíc & \texttt{000} & 5 → 005 \\
+\texttt{\#} & číslice se ukáže, jen když ji číslo má & \texttt{\#,\#\#} & 1,5 → 1,5 \\
+\texttt{?} & místo chybějící číslice nechá mezeru & \texttt{0,???} & čárky pod sebou \\
+mezera uvnitř & oddělí tisíce & \texttt{\# \#\#0} & 123456 → 123\,456 \\
+mezera na konci & zobrazí v tisících, dvě v milionech & \texttt{\# \#\#0\textrm{\textvisiblespace}} & 193400 → 193 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znak \textrm{\textvisiblespace}{} v tabulce jen zviditelňuje mezeru, do Excelu napiš obyčejnou mezeru \zdroj{P45}{8}.
+
+\pojem{Mezera navíc} na konci je častá chyba: 193\,400 se s dvěma mezerami ukáže jako 0. Formát \texttt{\# \#\#0,,} z anglických návodů v české verzi nefunguje, čárka je tu desetinná.}
+
+\otazka{Jak zobrazíš hodnotu 51\,184\,000 jako 51,18 mil. €?}{
+Formátem \texttt{\# \#\#0,00\textrm{\textvisiblespace}\textrm{\textvisiblespace}"\textrm{\textvisiblespace}mil. €"}. Za poslední nulou jsou \pojem{dvě mezery}, každá vydělí zobrazení tisícem. Třetí mezera je \pojem{uvnitř uvozovek} a odděluje číslo od jednotky, bez ní by vyšlo 51,18mil. €. V buňce zůstane celé číslo, takže se s ním dá dál počítat.
+
+Přípravná úloha chce miliony ve sloupci Celkem a tisíce v ostatních buňkách, záporná čísla červeně s mínusem \zdroj{H4}{1--2}. Druhý formát je tedy \texttt{\# \#\#0\textrm{\textvisiblespace};[Červená]-\# \#\#0\textrm{\textvisiblespace}}. Kdybys hodnoty opravdu vydělil, mohl bys v některém dalším vzorci dělit podruhé \dopl.}
+
+\otazka{Proč po nastavení červené barvy zmizelo u záporných čísel mínus?}{
+Protože má záporná část vlastní formát a \pojem{znaménko si v ní musíš napsat sám}. Formát \kr{0;[Červená]0} ukáže -5 jako červenou pětku bez mínusu. Správně je \kr{0;[Červená]-0}.
+
+Můžeš ho dát i za číslo, \kr{0;0-}. Školní úlohy to chtějí a kladná čísla pak zarovnáš přidáním \texttt{\_-}, což je mezera široká jako mínus \zdroj{P45}{3}\zdroj{P45}{9}.}
+
+\otazka{Jak formátem zobrazíš slova záporné, malé a velké?}{
+\pojem{Podmínkou v hranaté závorce:} \kr{[<0]"záporné";[<1000]"malé";"velké"}. Podmínky se testují zleva a třetí část bere všechno ostatní. Číslo -5 ukáže \textit{záporné}, 5 \textit{malé} a 20000 \textit{velké} \zdroj{P45}{2}.
+
+Podmínky smí být ve formátu jen dvě, na víc skupin použij podmíněné formátování. Chceš-li vedle slova vidět i hodnotu, přidej za text číslici, například \kr{[<1000]"malé "0}. U záporné části pak na jednom čísle ověř, že se mínus ukázalo právě jednou.}
+
+\otazka{Jak se formátuje datum a doba delší než 24 hodin?}{
+Písmeny d, m, r a h, m, s. Počet písmen určuje podobu: \kr{d.m.rr} dá 5.1.26, \kr{dd.mm.rrrr} dá 05.01.2026, \kr{dddd} název dne a \kr{mmmm} název měsíce \zdroj{P45}{9}.
+
+Součet hodin přes jeden den potřebuje \pojem{hranaté závorky}, \kr{[h]:mm}. Bez nich Excel po 24 hodinách začne znovu od nuly, takže 36 hodin ukáže jako 12:00.}
+
+\otazka{K čemu je podmíněné formátování a čím se liší od obyčejného?}{
+Vzhled buňky závisí na \pojem{podmínce, která se pořád vyhodnocuje}. Když se číslo změní, barva se změní s ním. Ručně obarvená buňka zůstane červená, i když už hodnota limit nepřekračuje.
+
+Podmínku vybereš z nabídky (větší než, duplicitní hodnoty, prvních 10, barevná škála), nebo ji napíšeš vzorcem, který vrací PRAVDA nebo NEPRAVDA. Splněné pravidlo má přednost před ručním formátem buňky \zdroj{W04g}{}.}
+
+\otazka{Jak zvýrazníš prodeje nad hranicí, která je v každém sloupci jiná?}{
+Vzorcem se \pojem{smíšeným odkazem}. Když jsou prodeje v B3:K28 a hranice čtvrtletí v řádku 30, označ B3:K28 a pro aktivní buňku B3 napiš podmínku \kr{=B3>B$30}. Dolar u řádku drží řádek s hranicí, sloupec se posouvá spolu s buňkou.
+
+Tohle zvýraznění chce přípravná úloha: modré tučné písmo na bílém pozadí u hodnot nad hranicí horních deseti procent \zdroj{H4}{1}. S \kr{$B$30} by se všechna čtvrtletí porovnávala s prvním. Čísla řádků si dosaď podle své tabulky \dopl.}
+
+\otazka{Co se stane, když buňce vyhoví dvě pravidla podmíněného formátování?}{
+Když si neodporují, použijí se \pojem{obě}. Když odporují, třeba každé nastaví jinou barvu písma, vyhraje to, které je \pojem{výš ve Správci pravidel}. Nové pravidlo se přidává nahoru \zdroj{W04g}{}.
+
+Pořadí změníš šipkami v tomto okně. U hranic nad 1000 a nad 500 dej proto přísnější pravidlo nahoru, stejně jako u vnořeného KDYŽ.}
+
+\otazka{Co je styl buňky a proč ho zadání chce?}{
+Je to \pojem{pojmenovaná sada formátů} (číslo, písmo, výplň, ohraničení, zámek). Použiješ ho na víc míst jedním klepnutím, a když ho upravíš, změní se vzhled všude naráz.
+
+Vytvoříš ho z hotové buňky: Domů, Styly buněk, Nový styl buňky. V přípravné úloze se má uložit formát sloupce Celkem a vynechat jen ohraničení \zdroj{H4}{2}. Odškrtnutá položka znamená, že ji styl nechá, jak je.}

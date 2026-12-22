@@ -1,0 +1,107 @@
+% Banka otázek: sekvence, větvení, cykly
+\section{Sekvence, větvení a cykly}\label{sec:01-konstrukce}
+
+\otazka{Z jakých konstrukcí se skládá každý algoritmus?}{
+Ze tří: \pojem{sekvence, větvení (podmínka) a cyklus} \zdroj{L1}{1}\zdroj{W01b}{221--223}. Programu složenému jen z nich se říká strukturovaný.
+
+Podstatné je, že každá konstrukce má jeden vstup a jeden výstup. Díky tomu ji můžeš vložit na místo libovolného příkazu a zbytek diagramu se nezmění \dopl.}
+
+\otazka{Čím se liší úplné, neúplné a vícenásobné větvení?}{
+\begin{itemize}
+  \item \pojem{Úplné} má příkaz v obou větvích, v kódu \kr{if} a \kr{else} \zdroj{L1}{2}. Příklad: sudé vypiš vlevo, liché vpravo.
+  \item \pojem{Neúplné} má příkaz jen v jedné, druhá vede rovnou za spojení \zdroj{L1}{2}. Příklad: je-li prvek větší než MAX, ulož ho, jinak nic.
+  \item \pojem{Vícenásobné} vybírá z víc možností. V diagramu je to řetěz kosočtverců, každý další visí na větvi \textbf{−} předchozího.
+\end{itemize}
+I u neúplného větvení musíš prázdnou větev nakreslit a popsat. Je to platná cesta programem.}
+
+\otazka{Kdy dát podmínky pod sebe a kdy druhou do větve \textbf{−} té první?}{
+Do větve \textbf{−}, když se možnosti \pojem{vylučují}: známka je buď 1, nebo 2. Pod sebe, když jsou \pojem{nezávislé}: číslo může být zároveň sudé i kladné.
+
+Rozdíl poznáš na slevě. Když po \kr{DNI <= 5} následuje další samostatná podmínka \kr{DNI <= 10}, splní 4 dny obě a sleva 40\,\% se přepíše na 20\,\%. Proto patří druhá podmínka do větve \textbf{−} \dopl.}
+
+\otazka{Jaké jsou druhy cyklů a jak vypadají v diagramu?}{
+Tři: s podmínkou na začátku, s podmínkou na konci a s pevným počtem opakování \zdroj{W01b}{223}\zdroj{L1}{2}.
+\begin{schema}{Tři druhy cyklů: \texttt{while}, \texttt{do while} a \texttt{for}}{\zdrojo{P1}{BEZ\_ZARAZKY.pdf, BINARNI.pdf, NAIVNI.pdf}}
+\begin{tikzpicture}[vd]
+  \node[podm] (w) at (0,-0.8) {podmínka};
+  \node[proces] (w1) at (0,-2.5) {tělo cyklu};
+  \draw[tok] (0,0.4) -- (w); \draw[tok] (w) -- node[vetev, right]{+} (w1);
+  \draw[tok] (w1.west) -- (-2,-2.5) |- (0,0.05);
+  \draw (w.east) -- node[vetev, above]{−} (2.1,-0.8) |- (0,-3.5); \draw[tok] (0,-3.5) -- (0,-4.2);
+  \node[proces] (d1) at (5.5,-0.8) {tělo cyklu};
+  \node[podm] (d) at (5.5,-2.5) {podmínka};
+  \draw[tok] (5.5,0.4) -- (d1); \draw[tok] (d1) -- (d);
+  \draw[tok] (d.west) -- node[vetev, above]{+} (3.5,-2.5) |- (5.5,0.05);
+  \draw[tok] (d) -- node[vetev, right]{−} (5.5,-4.2);
+  \node[cyklus] (f) at (11,-0.5) {I = 1, N, 1};
+  \node[proces] (f1) at (11,-1.85) {tělo cyklu};
+  \node[cyklus] (f2) at (11,-3.2) {Konec cyklu I};
+  \draw[tok] (11,0.4) -- (f); \draw[tok] (f) -- (f1); \draw[tok] (f1) -- (f2); \draw[tok] (f2) -- (11,-4.2);
+  \draw[tok] (f2.west) -- (8.9,-3.2) |- (f.west);
+  \node at (0,0.75) {\textbf{podmínka na začátku}}; \node at (5.5,0.75) {\textbf{podmínka na konci}}; \node at (11,0.75) {\textbf{pevný počet}};
+\end{tikzpicture}
+\end{schema}
+Poznáš je podle toho, odkud vychází čára nahoru: z těla, z kosočtverce dole, nebo ze šestiúhelníku.}
+
+\otazka{Kolikrát nejméně proběhne tělo u jednotlivých cyklů?}{
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{cyklus} & \textbf{nejméně} & \textbf{Java} & \textbf{kdy ho použít} \\
+\midrule
+podmínka na začátku & 0krát & \kr{while} & nemusí být co dělat \\
+podmínka na konci & 1krát & \kr{do while} & hodnota vzniká až v těle \\
+pevný počet & 0krát, když je N menší než začátek & \kr{for} & počet znáš předem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Počty u prvních dvou uvádí i literatura \zdroj{W01b}{223}\zdrojo{L30}{cykly.md}. U pevného počtu záleží na tom, že \kr{for} testuje mez ještě před prvním průchodem \zdrojo{L31}{For cyklus Javy.md}. Proto faktoriál nuly vyjde správně 1.}
+
+\otazka{Jak nahradit cyklus s pevným počtem cyklem s podmínkou na začátku?}{
+Rozlož šestiúhelník na tři kroky: \pojem{před cyklem nastav čítač, v podmínce testuj mez, na konci těla čítač zvyš}. Cyklus \kr{I = 1, N, 1} je totéž co:
+\begin{enumerate}
+  \item obdélník \kr{I = 1},
+  \item kosočtverec \kr{I <= N}, větev \textbf{+} vede do těla,
+  \item tělo a za ním obdélník \kr{I = I + 1} s čárou zpět nad podmínku.
+\end{enumerate}
+Přesně tohle dělá cyklus \kr{for} v Javě, jen má všechny tři části na jednom řádku. Převod se hodí, když přibude další důvod skončit, třeba nalezení prvku \dopl.}
+
+\otazka{Jak nahradit podmínku na konci podmínkou na začátku?}{
+Dej tělo jednou \pojem{před cyklus} a potom podmínku na začátek. První provedení je tak zaručené. Podle literatury jsou oba cykly zaměnitelné a jde to i naopak: tělo s podmínkou na konci obalíš ještě jednou podmínkou, aby se nemuselo provést vůbec \zdroj{W01b}{223}.
+
+V diagramu to ale znamená kreslit totéž dvakrát. Vyber proto rovnou ten cyklus, který k úloze sedí.}
+
+\otazka{Co je nekonečný cyklus a jak vznikne?}{
+Cyklus, jehož podmínka \pojem{nikdy nezačne neplatit}. Příčiny:
+\begin{itemize}
+  \item v těle chybí změna čítače, nejčastěji zapomenuté \kr{I = I + 1} \zdrojo{L31}{While cyklus Javy.md},
+  \item proměnná se mění opačným směrem, než má: čeká se na I >= N a I klesá,
+  \item hodnota mez přeskočí. S podmínkou \kr{I != 10} a krokem 3 jde I od 0 přes 9 na 12 a desítku nikdy netrefí,
+  \item zpětná čára vede až nad přípravu proměnných, takže se čítač pokaždé vynuluje.
+\end{itemize}
+Obrana je nerovnost místo přesné rovnosti a krokování prvních dvou průchodů \dopl.}
+
+\otazka{Jaký je rozdíl mezi dokud platí a dokud neplatí?}{
+Je to \pojem{opačná podmínka}. Java zná jen dokud platí. VBA má obojí: \kr{Do While} opakuje, dokud podmínka platí, \kr{Do Until}, dokud platit nezačne \zdroj{P21}{26}\zdroj{P21}{28}.
+
+V diagramu stačí prohodit znaménka u větví. Při přepisu do Javy podmínku znegovat musíš: \textit{opakuj, dokud není X rovno 0} se zapíše \kr{while (x != 0)}.}
+
+\otazka{Jak znegovat podmínku složenou z více částí?}{
+Neguj každou část a \pojem{prohoď a zároveň s nebo}. Opak podmínky \kr{NALEZENO == 0 && I < N} je \kr{NALEZENO != 0 || I >= N}.
+
+Ověř to slovy: cyklus běží, dokud není nalezeno a zároveň nejsme na konci. Skončí tedy, když je nalezeno \textit{nebo} jsme na konci. Pozor na hranici: opak I < N je I >= N, ne I > N \dopl.}
+
+\otazka{Jak nakreslit předčasné ukončení cyklu?}{
+Nejčistší je dát důvod ukončení \pojem{do podmínky cyklu}, obvykle jako příznak. Tak to mají vyučující u hledání bez zarážky: cyklus běží, dokud platí \kr{NALEZENO == 0 && I < N} \zdrojo{P1}{BEZ\_ZARAZKY.pdf}.
+
+Druhá možnost je čára z rozhodování přímo za cyklus. V Javě jí odpovídá \kr{break}, ve VBA \kr{Exit For} nebo \kr{Exit Do} \zdroj{P21}{27--28}. Vyučující ji používají u Bubble sortu, kde se po průchodu bez výměny skočí za konec vnějšího cyklu \zdrojo{P3}{BUBBLE.pdf}. Čára smí vést jen těsně za vlastní cyklus, nikdy doprostřed jiného.}
+
+\otazka{Kolikrát proběhne tělo vnořeného cyklu?}{
+Počty se \pojem{násobí}: vnější M krát, vnitřní N krát, tělo M · N krát. Pro každou hodnotu vnějšího čítače proběhne celý vnitřní cyklus znovu od začátku.
+
+Když mez vnitřního cyklu závisí na vnějším, počty se sečtou po průchodech. Bubble sort pro 4 prvky porovnává 3 + 2 + 1 = 6krát, ne 9krát \dopl.}
+
+\otazka{Jak kreslit cyklus v cyklu, aby se čáry nekřížily?}{
+Vnitřní cyklus musí \pojem{celý začít i skončit uvnitř vnějšího}. U šestiúhelníků to znamená zavřít nejdřív ten, který se otevřel poslední: začátek I, začátek J, konec J, konec I. Zpětná čára vnějšího pak vede dál od osy než zpětná čára vnitřního \zdrojo{P3}{SELECT.pdf}.
+
+Každý cyklus potřebuje vlastní čítač. Kdyby oba používaly I, vnitřní by vnějšímu přepsal, kde je \dopl.}

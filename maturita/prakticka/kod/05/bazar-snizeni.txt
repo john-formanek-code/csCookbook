@@ -1,0 +1,2 @@
+UPDATE bazar SET cena = cena * 0.9
+WHERE typ In ("Forman", "Felicie") AND km > 50000;

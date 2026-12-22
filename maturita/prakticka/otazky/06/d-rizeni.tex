@@ -1,0 +1,88 @@
+% Banka otázek: větvení, cykly, pole
+\section{Větvení, cykly a pole}\label{sec:06-rizeni}
+
+\otazka{Jaké podoby má příkaz If?}{
+\begin{itemize}
+  \item \pojem{Na jeden řádek:} \kr{If b = 0 Then Exit Sub}. Nemá \kr{End If}.
+  \item \pojem{Blok:} za \kr{Then} nic není, příkazy jsou na dalších řádcích a končí \kr{End If}.
+  \item \pojem{Se dvěma větvemi:} doplní se \kr{Else}.
+  \item \pojem{S více podmínkami:} \kr{ElseIf} dohromady, \kr{Else} pro zbytek \zdroj{P21}{20--22}.
+\end{itemize}
+Častá chyba: napíšeš příkaz hned za \kr{Then} a pod ním ještě další řádky. VBA to vezme jako jednořádkový \kr{If} a ohlásí osamocené \kr{End If}.}
+
+\otazka{Proč u ElseIf záleží na pořadí podmínek?}{
+Protože se provede jen \pojem{první větev, která platí}, a zbytek se přeskočí. Ukázka s věkem jde od nejmenší meze: \kr{Vek < 15}, \kr{Vek < 30}, \kr{Vek < 60}, jinak zbytek \zdroj{P21}{21}. Pro věk 20 první podmínka neplatí, druhá ano.
+
+Díky pořadí stačí psát jen horní mez. Druhá větev znamená 15 až 29, protože menší hodnoty zachytila první. Kdybys začal podmínkou \kr{Vek < 60}, skončilo by v ní i dítě.}
+
+\otazka{Jak se zapisují možnosti v Select Case?}{
+Čtyřmi způsoby, které jdou kombinovat čárkou \zdroj{P21}{23}:
+\begin{itemize}
+  \item hodnota: \kr{Case 5} nebo \kr{Case "+"},
+  \item výčet: \kr{Case 6, 7, 8},
+  \item rozsah: \kr{Case 1 To 5}, menší hodnota musí být první,
+  \item porovnání: \kr{Case Is >= 90}.
+\end{itemize}
+\kod{06/Znamka.bas}
+Provede se jen \pojem{první vyhovující větev} a příkaz \kr{break} se na rozdíl od Javy nepíše. Pro číslo 8 proto školní ukázka vypíše \textit{Mezi 6 a 8} a pozdější \kr{Case 8} přeskočí \zdroj{P21}{24}. Zbytek zachytí \kr{Case Else}. Pro 89 je výsledek chvalitebný, pro 49 nedostatečný. U desetinných bodů by mezi 89 a 90 zůstala mezera, proto je parametr celé číslo \dopl.}
+
+\otazka{Kdy použiješ If a kdy Select Case?}{
+\pojem{Select Case}, když jednu hodnotu porovnáváš s mnoha možnostmi: operace kalkulačky, známka podle bodů, položka seznamu. Hodnota se píše jen jednou, takže je kód kratší a přehlednější.
+
+\pojem{If}, když podmínky zkoumají různé věci nebo je spojuješ: \kr{If a > 0 And b > 0}. To \kr{Select Case} zapsat neumí \dopl.}
+
+\otazka{Z čeho se skládá cyklus For?}{
+\kr{For i = začátek To konec Step krok}, tělo a \kr{Next i} \zdroj{P21}{27}.
+\begin{enumerate}
+  \item Čítač dostane počáteční hodnotu.
+  \item Zkontroluje se, jestli nepřekročil konec. Když ano, cyklus skončí.
+  \item Provede se tělo.
+  \item K čítači se přičte krok (bez \kr{Step} jednička) a znovu se kontroluje.
+\end{enumerate}
+Krok může být záporný, pak se počítá dolů: \kr{For i = 10 To 1 Step -1}. Čítač uvnitř těla neměň, vyučující to výslovně nedoporučuje \zdroj{P21}{27}.}
+
+\otazka{Co vypíše tenhle cyklus?}{
+\kod[firstline=2, lastline=6, gobble=4]{06/KrokPoCyklu.bas}
+\pojem{22 a 13}. Čítač nabývá hodnot 1, 4, 7 a 10, součet je 22. Po posledním průchodu se krok ještě jednou přičte, vyjde 13 a teprve pak se zjistí, že je za koncem.
+
+Čítač má tedy po skončení hodnotu \textit{za} mezí \zdroj{W06i}{}. Kdo po cyklu použije \kr{i} jako index posledního prvku, sáhne mimo pole.}
+
+\otazka{Jak napíšeš stejnou úlohu čtyřmi cykly?}{
+Cvičná úloha chce navolit číslo a projít ho jedním ze čtyř cyklů \zdrojo{H5}{úloha 3}. Pro n = 3 všechny přidají do textu s čísla 1 2 3:
+\kod[firstline=5, lastline=29, gobble=4]{06/CtyriCykly.bas}
+\pojem{Rozdíl je vidět pro nulu.} První tři nepřidají nic, protože se podmínka kontroluje předem. Čtvrtý přidá 1, tělo totiž proběhne dřív, než se podmínka poprvé testuje. Prezentace přidává ještě \kr{While}\dots \kr{Wend}, které se chová jako \kr{Do While} \zdroj{P21}{25--26}. Nedá se z něj ale odejít příkazem \kr{Exit} \zdroj{P21}{31}, takže si vystačíš s \kr{Do}\dots \kr{Loop}.}
+
+\otazka{Jaký je rozdíl mezi Do While a Do Until?}{
+\kr{Do While} opakuje, \pojem{dokud podmínka platí}, \kr{Do Until}, \pojem{dokud platit nezačne} \zdroj{P21}{28}. Podmínky jsou navzájem opačné: \kr{Do While n > 0} je totéž co \kr{Do Until n <= 0}.
+
+Vyber tu, která se líp čte. Pro opakování dotazu je to \kr{Loop Until IsNumeric(vstup)}, tedy ptej se, dokud nedostaneš číslo.}
+
+\otazka{Kdy se hodí For Each?}{
+Když procházíš \pojem{všechny prvky kolekce} a jejich pořadí tě nezajímá: buňky oblasti, listy sešitu, prvky formuláře \zdroj{P21}{30}.
+\kod{06/SoucetOblasti.bas}
+Nemusíš znát počet ani hlídat meze. Cyklus \kr{For} použij, když potřebuješ index, například pro zápis výsledku do sousedního sloupce.}
+
+\otazka{Jak cyklus nebo proceduru ukončíš předčasně?}{
+Příkazem \pojem{Exit} s názvem konstrukce: \kr{Exit For}, \kr{Exit Do}, \kr{Exit Sub}, \kr{Exit Function} \zdroj{P21}{31}. Z cyklu se pokračuje za jeho koncem, z procedury se vrátíš tam, odkud byla zavolaná.
+
+U vnořených cyklů opustíš jen ten nejvnitřnější. Když potřebuješ skončit celé hledání, dej ho do funkce a odejdi přes \kr{Exit Function}. Příkaz jako \kr{continue} z Javy ve VBA není, zbytek těla obal podmínkou \kr{If} \dopl.}
+
+\otazka{Jak se deklaruje pole a od čeho se čísluje?}{
+\begin{itemize}
+  \item \kr{Dim MojePole(9) As Boolean} má \pojem{deset prvků}, indexy 0 až 9. V závorce je poslední index, ne počet.
+  \item \kr{Dim cisla(1 To 10) As Double} má meze zadané přímo.
+  \item \kr{Dim pole(1 To 6, 1 To 6) As String * 5} je dvojrozměrné pole 6 × 6, jehož prvky jsou texty dlouhé pět znaků \zdroj{P21}{15}.
+\end{itemize}
+Začátek od nuly platí, když ho modul nezmění příkazem \kr{Option Base} \zdroj{W06j}{}. Zápis s \kr{To} je jistější, nemusíš nad tím přemýšlet.}
+
+\otazka{Co když velikost pole znáš až za běhu?}{
+Zaveď pole s \pojem{prázdnými závorkami} a velikost nastav příkazem \pojem{ReDim} \zdroj{P21}{17}:
+
+\kr{Dim cisla() As Double} a po zjištění počtu \kr{ReDim cisla(1 To n)}
+
+\kr{ReDim} obsah smaže. Se slovem \pojem{Preserve} zůstane zachovaný, jde ale měnit jen horní mez posledního rozměru \zdroj{W06k}{}. V běžném \kr{Dim} proměnná v závorce být nesmí, a proto to \kr{ReDim} potřebuje každá úloha, kde uživatel zadává počet řádků a sloupců matice \zdrojo{H5}{úloha 12}.}
+
+\otazka{K čemu jsou LBound a UBound?}{
+Vrátí \pojem{dolní a horní index pole}. Cyklus \kr{For i = LBound(p) To UBound(p)} pak funguje pro pole libovolné velikosti i s libovolným začátkem.
+
+Počet prvků je \kr{UBound(p) - LBound(p) + 1}. U dvojrozměrného pole se přidá číslo rozměru: \kr{UBound(m, 1)} je poslední řádek, \kr{UBound(m, 2)} poslední sloupec \dopl.}

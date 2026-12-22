@@ -1,0 +1,64 @@
+% Banka otázek: relace a referenční integrita
+\section{Relace a referenční integrita}\label{sec:05-relace}
+
+\otazka{Jaké druhy vztahů Access zná a jak je poznáš v zadání?}{
+\pojem{1:1, 1:N a M:N} \zdroj{P35}{1}. Zeptej se z obou stran, kolik záznamů druhé tabulky patří k jednomu záznamu.
+\begin{center}\small
+\begin{tabular}{@{}p{0.08\textwidth}p{0.40\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{Vztah} & \textbf{Otázka z obou stran} & \textbf{Příklad} \\
+\midrule
+1:1 & jeden a jeden & člověk a jeho adresa v oddělené tabulce \\
+1:N & jeden má více, opačně jeden & třída a žáci \\
+M:N & více a více & učitelé a kurzy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejčastější je 1:N. Podrobně o návrhu je téma 02.}
+
+\otazka{Proč se M:N nedá nakreslit jednou čarou?}{
+Protože by se do jednoho pole musel vejít \pojem{seznam klíčů}. Učitel absolvoval tři kurzy a kurz deset učitelů, takže cizí klíč nemá kam patřit.
+
+Řešení je třetí tabulka, které vyučující říkají spojená: „Spojená tabulka obsahuje primární klíče ostatních dvou tabulek, které v ní představují cizí klíče“ \zdroj{P35}{1}. Jeden její řádek znamená jeden konkrétní výskyt, třeba jednu výpůjčku. Proto do ní patří i údaje o výskytu: datum, množství, známka.}
+
+\otazka{Co je referenční integrita?}{
+\pojem{Zákaz odkazu na záznam, který neexistuje.} Každý cizí klíč musí mít na straně 1 svůj protějšek, nebo být prázdný.
+
+Bez ní může v tabulce výpůjček zůstat výpůjčka čtenáře číslo 99, který v databázi není. Dotaz spojující obě tabulky takový záznam neukáže a součty přestanou sedět. Zapíná se v okně Upravit relace políčkem Zajistit referenční integritu \zdroj{P35}{3}.}
+
+\otazka{Jaké podmínky musí být splněné, aby šla integrita zapnout?}{
+Čtyři \zdroj{W05c}{}:
+\begin{enumerate}
+  \item pole na straně 1 je primární klíč, nebo má index bez duplicit,
+  \item obě pole mají \pojem{stejný datový typ}, k automatickému číslu patří Číslo velikosti Dlouhé celé číslo,
+  \item obě tabulky jsou ve stejné databázi,
+  \item uložená data už pravidlo splňují.
+\end{enumerate}
+Názvy polí se shodovat nemusí. Ve školní databázi je Zkratka spojená s polem Trida \zdroj{P35}{7}.}
+
+\otazka{Co dělá aktualizace a odstranění souvisejících polí v kaskádě?}{
+Přenášejí změnu ze strany 1 \pojem{na všechny související záznamy}, místo aby ji Access odmítl.
+\begin{itemize}
+  \item \pojem{Aktualizace v kaskádě:} změníš klíč na straně 1 a Access přepíše cizí klíče u všech souvisejících záznamů. Přejmenování třídy 1.A na 2.A se projeví u všech žáků.
+  \item \pojem{Odstranění v kaskádě:} smažeš záznam na straně 1 a Access smaže i všechny související.
+\end{itemize}
+Řešení školního příkladu má první zapnutou a druhou vypnutou \zdroj{P35}{7}. U automatického čísla aktualizace nemá význam, protože se jeho hodnota měnit nedá. Odstranění zapínej, jen když záznamy na straně N bez hlavního nemají smysl, třeba řádky faktury \dopl.}
+
+\otazka{Proč je v okně relací 1 a $\infty$, jindy jen obyčejná čára?}{
+Znaky 1 a $\infty$ se ukážou \pojem{jen se zajištěnou integritou} \zdroj{W05c}{}. Samotná čára znamená, že Access ví, podle čeho tabulky spojit, ale nic nehlídá.
+
+Když jsou na obou koncích jedničky, obě pole mají index bez duplicit. U vztahu třída a žáci by to byla chyba: v poli Trida by každá třída mohla být jen jednou.}
+
+\otazka{Co se stane, když relaci nevytvoříš a v dotazu použiješ dvě tabulky?}{
+Když mezi tabulkami v návrhu dotazu nevede čára, spojí Access každý řádek s každým. Vznikne \pojem{kartézský součin}. Šest knih a čtyři autoři dají 24 řádků, i když knih je šest.
+
+Poznáš to podle výsledku, který má mnohem víc řádků než zdroj a opakují se v něm stejné hodnoty. Náprava: v návrhu dotazu přetáhni klíč na cizí klíč. Tím se spojení vytvoří jen pro tento dotaz, do okna Relace se nezapíše \zdroj{W05m}{}. Sám Access čáru doplní jen tehdy, když si pole odpovídají názvem i typem a jedno z nich je primární klíč \dopl.}
+
+\otazka{Kde nastavíš typ spojení a co znamenají tři možnosti?}{
+Poklepáním na čáru v návrhu dotazu, nebo tlačítkem Typ spojení v okně Upravit relace \zdroj{W05m}{}:
+\begin{enumerate}
+  \item jen řádky, které mají protějšek v obou tabulkách (\pojem{vnitřní spojení}),
+  \item všechny z první tabulky a odpovídající z druhé (levé vnější),
+  \item všechny z druhé a odpovídající z první (pravé vnější).
+\end{enumerate}
+Ve společném příkladu knihovna má Sborník povídek prázdného autora. S první možností vyjde 5 knih, s druhou všech 6. Šipka na čáře míří k tabulce, ve které mohou protějšky chybět.}

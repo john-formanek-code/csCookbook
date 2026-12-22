@@ -1,0 +1,69 @@
+% Banka otázek: vzorce a adresace
+\section{Vzorce a adresace}\label{sec:04-adresace}
+
+\otazka{Co je sešit, list, buňka a oblast?}{
+\pojem{Sešit} je celý soubor, skládá se z listů. \pojem{List} je tabulka se sloupci označenými písmeny a řádky označenými čísly. \pojem{Buňka} je průsečík řádku a sloupce, třeba B4 \zdroj{SA07}{1}.
+
+\pojem{Oblast} je obdélník buněk zapsaný levým horním a pravým dolním rohem s dvojtečkou: \kr{A2:D77}. Víc oblastí oddělíš středníkem, například \kr{=SUMA(B5:B15;D5:D15)} \zdroj{W04e}{}.}
+
+\otazka{Jaký je rozdíl mezi vzorcem a funkcí?}{
+\pojem{Vzorec} je celý výpočet v buňce a začíná rovnítkem. \pojem{Funkce} je předpřipravený výpočet, který se ve vzorci použije. Vzorec \kr{=E7*$D$2} žádnou funkci nemá, vzorec \kr{=SUMA(E5:E8)/2} jednu má.
+
+Bez rovnítka Excel vzorec nepočítá a zápis bere jako text. Napíšeš-li jen \kr{11/2}, vznikne dokonce datum 11. února \zdroj{W04x}{}.}
+
+\otazka{Co je relativní odkaz a jak se chová při kopírování?}{
+Je to odkaz bez dolaru, například \kr{A5}, a při kopírování se \pojem{posune o stejný počet řádků a sloupců} jako vzorec. Excel si pamatuje vzdálenost od buňky se vzorcem, ne konkrétní místo.
+
+Vzorec \kr{=D11*E11} v F11 se po zkopírování do F12 změní na \kr{=D12*E12}. Díky tomu stačí celý sloupec tabulky výrobků vyřešit jedním vzorcem \zdrojo{P43}{list slevy}.}
+
+\otazka{Kdy použiješ absolutní odkaz?}{
+Když se na jednu buňku má dívat \pojem{každý řádek tabulky}: tolerance, cena za kWh, kurz, datum rozvahy. Píše se se dvěma dolary, \kr{$D$2}, a při kopírování se nezmění \zdrojo{P43}{list energie}.
+
+Ukotvit musíš i celé oblasti, které mají zůstat stejné, typicky prohledávanou tabulku ve funkci SVYHLEDAT nebo oblast v SUMIF.
+
+Chybějící dolar poznáš tak, že první řádek vyjde dobře a další ukazují nuly nebo chyby. Klávesou F2 v posledním řádku uvidíš, odkud vzorec čte: z \kr{=E7*D2} se o řádek níž stalo \kr{=E8*D3}. Oprav první buňku a zkopíruj celý sloupec znovu.}
+
+\otazka{Co je smíšený odkaz a kde se bez něj neobejdeš?}{
+Má dolar jen u jedné části: \kr{C$9} drží řádek, \kr{$A4} drží sloupec. Potřebuješ ho, když se vzorec kopíruje \pojem{doprava i dolů} a jedna z adres se smí hýbat jen jedním směrem.
+
+Typické použití je podíl na celku: \kr{=C4/C$9} se doprava posouvá po čtvrtletích, ale dělí pořád řádkem se součtem. Přesně tuhle tabulku chce přípravná úloha k maturitě \zdroj{H4}{3--4}. Výpočet je rozepsaný \viz{sec:04-priklady}.
+
+Vyzkoušej si to na \pojem{malé násobilce}: čísla 1 až 10 dej do řádku 1 (od B1) a do sloupce A (od A2). Do B2 napiš \kr{=$A2*B$1} a zkopíruj na celou tabulku. V buňce D4 pak bude \kr{=$A4*D$1}, tedy 3 · 3 = 9 \dopl.}
+
+\otazka{Vzorec \kr{=A1+$B1+C$1+$D$1} je v buňce E1. Jak bude vypadat v G3?}{
+Bude z něj \kr{=C3+$B3+E$1+$D$1}. Posun je \pojem{o dva sloupce vpravo a o dva řádky dolů} a mění se jen části bez dolaru \zdroj{W04a}{}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{odkaz} & \textbf{sloupec} & \textbf{řádek} & \textbf{výsledek} \\
+\midrule
+\kr{A1} & posune se & posune se & \kr{C3} \\
+\kr{$B1} & drží & posune se & \kr{$B3} \\
+\kr{C$1} & posune se & drží & \kr{E$1} \\
+\kr{$D$1} & drží & drží & \kr{$D$1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Při \pojem{přesunutí} (vyjmout a vložit) se vzorec nemění vůbec. Naopak se upraví vzorce, které na přesunutou buňku ukazují \dopl.}
+
+\otazka{Jak se vzorec odkáže na jiný list nebo jiný sešit?}{
+Před adresu napíšeš \pojem{název listu a vykřičník}: \kr{=Test!C4} \zdrojo{P56}{Formular, list Vyhodnocení}. Když má název mezeru, patří do apostrofů: \kr{='Firma A'!B5}. Nejjistější je zapsat rovnítko, přejít na druhý list a na buňku kliknout.
+
+U jiného sešitu přibude před názvem listu jméno souboru v hranatých závorkách \zdroj{W04f}{}. Takový odkaz se přeruší, když se soubor přesune nebo přejmenuje. Díky odkazu mezi listy se změna v tabulce prodejů promítne i do listu TOP5, jak žádá zadání \zdroj{H4}{3}.}
+
+\otazka{Co je pojmenovaná oblast a kdy pomůže?}{
+Je to \pojem{vlastní jméno pro buňku nebo oblast}, například Osoby nebo Kurz. Ve vzorci pak stojí \kr{=C4*Kurz} místo adresy. Vytvoříš ji v poli názvů vlevo od řádku vzorců. Celou tabulku naráz pojmenuješ podle záhlaví na kartě Vzorce, příkazem Vytvořit z výběru.
+
+Jméno se při kopírování neposouvá, chová se jako absolutní odkaz. Využiješ ho v ověření dat a v databázových funkcích, přesně to chce školní úloha \zdrojo{P56}{Zadani1, list Zadání}.}
+
+\otazka{K čemu je funkce NEPŘÍMÝ.ODKAZ?}{
+Udělá z \pojem{textu skutečný odkaz}. V tabulce známek stojí v B4 text CJL a stejně je pojmenovaný sloupec známek z češtiny. Vzorec \kr{=MIN(NEPŘÍMÝ.ODKAZ(B4))} pak najde nejlepší známku a po zkopírování dolů postupně projde všechny předměty \zdrojo{P56}{list Statistika}.
+
+Bez něj bys v každém řádku musel přepsat jméno oblasti ručně. Na stejném listu je vidět, jak snadno se to splete: v řádku CZJ stojí \kr{=MAX(CJZ)}, jenže jméno CJZ patří sloupci češtiny. Vyjde 4 místo správných 5 \zdrojo{P56}{list Statistika}.}
+
+\otazka{Jak rychle vyplníš řadu čtvrtletí nebo datumů?}{
+Napiš první jednu nebo dvě hodnoty, označ je a táhni za \pojem{pravý dolní roh výběru}. Dvě hodnoty určují krok: 5 a 10 pokračuje 15, 20. U data nabídne ikona u výběru i kroky po měsících a letech.
+
+Přípravná úloha chce hlavičky I-06, IV-06 až IV-08 právě „možnosti vyplnění řady“ \zdroj{H4}{1}. Zapiš je jako skutečná data po třech měsících (1. 1. 2006, 1. 4. 2006) a vlastním formátem \texttt{mmm-rr}. Kód \texttt{mmm} zobrazí podle školního materiálu měsíc římskou číslicí \zdroj{P45}{9}.
+
+Zkratka měsíce ale závisí na počítači. Když se místo I-06 ukáže led-06, napiš hlavičky \pojem{jako text}: dej buňkám formát Text a zapiš I-06, IV-06, VII-06, X-06 a tak dál \dopl.}

@@ -1,0 +1,5 @@
+4: bez zarážky true, I = 1; se zarážkou true, I = 1
+1: bez zarážky true, I = 3; se zarážkou true, I = 3
+9: bez zarážky true, I = 4; se zarážkou true, I = 4
+5: bez zarážky false, I = 4; se zarážkou false, I = 5
+prázdné pole: false false

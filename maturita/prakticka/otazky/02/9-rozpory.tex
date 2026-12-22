@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:02-rozpory}
+
+Poznámky absolventů (S) a jiných škol (L) nejsou výroky vyučujících a některé věci zjednodušují nebo pletou.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Relace je „předpis jak lze různé tabulky spolu provázat“ \zdroj{P30}{1}, jinde je relace samotná tabulka \zdroj{L13}{1}. & Obojí se používá. V Accessu je relace \textit{vztah mezi tabulkami}. V teorii relačního modelu je relace \textit{tabulka} a vztah je něco jiného \zdroj{W02b}{3}. U zkoušky řekni, který význam myslíš. \\
+U vztahu 1:1 odpovídá záznamu „přesně jeden záznam“ v druhé tabulce \zdroj{P29}{1}. & Pro určení vztahu to stačí. V databázi ale druhý záznam chybět může, takže přesněji nejvýš jeden \dopl. \\
+Access je mezi souborově orientovanými databázemi typu dBase \zdroj{SA10}{1}. & Access má data v jednom souboru, ale je relační: má klíče, relace i referenční integritu \zdroj{P35}{7}. \\
+Klíče slouží „ke zrychlení vyhledávacích a dotazovacích procesů“ \zdroj{SA10}{4}. & Hlavní účel klíče je určit záznam a propojit tabulky. Zrychlení je vedlejší efekt indexu, který databáze ke klíči vytvoří \dopl. \\
+Příklad na 2NF: rozdělit modely aut do tabulky značek a tabulky modelů \zdroj{L14}{1}. & Tabulka, ve které není žádný složený kandidátní klíč, 2NF porušit nemůže \zdroj{W02c}{12}. Správný příklad ho proto musí mít. \\
+\kr{VARCHAR(n)} pojme 0 až 255 znaků \zdroj{SV21}{2}. & Dnes je mez 65\,532, skutečná závisí na délce řádku a kódování \zdroj{W02i}{}. \\
+„První normalizační formulář“ \zdrojo{S25}{APV, 4. Teorie DB}. & Chybný překlad anglického \textit{form}. Správně je první normální forma. \\
+\bottomrule
+\end{tabular}
+\end{center}

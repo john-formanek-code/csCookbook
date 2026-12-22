@@ -1,0 +1,66 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:11-chyby}
+
+\otazka{Výstupní soubor vznikl, ale je prázdný nebo mu chybí konec. Proč?}{
+Proud se \pojem{nezavřel}, takže zbytek textu zůstal v bufferu. Stane se to i tehdy, když \kr{close} v programu je, ale vede k němu jen jedna cesta. V dochovaném generátoru textu stojí \kr{close} v každé větvi příkazu \kr{switch}, ale při neplatné volbě se neprovede žádná \zdrojo{H7}{LoremIpsum}.
+
+Oprava: otevírej proudy v závorce za \kr{try}. Pak nezáleží na tom, kudy program blok opustí.}
+
+\otazka{Co je špatně na \kr{while (br.readLine() != null)} a čtení uvnitř cyklu?}{
+Čte se \pojem{dvakrát za jeden průchod}. První řádek se přečte v podmínce a zahodí, zpracuje se až druhý. Ze tří řádků 1, 2, 3 se zpracuje dvojka a potom \kr{null}.
+
+Program tak vynechá polovinu dat a u lichého počtu řádků navíc spadne. Oprava: výsledek \kr{readLine} v podmínce ulož do proměnné a uvnitř cyklu pracuj jen s ní \dopl.}
+
+\otazka{Proč je riziko řídit cyklus metodou \kr{ready()}?}{
+Protože \kr{ready} neříká, jestli soubor končí, ale \pojem{jestli se dá číst bez čekání} \zdrojo{W11a}{BufferedReader}. U obyčejného souboru to většinou vyjde nastejno, proto to dochovaná řešení používají \zdrojo{H7}{Josephus}. U klávesnice nebo sítě může vrátit \kr{false}, i když data ještě přijdou.
+
+Spolehlivý konec je jen \kr{null} z metody \kr{readLine}.}
+
+\otazka{Program ohlásí chybějící soubor a pak stejně spadne. Kde je chyba?}{
+Po hlášení se \pojem{pokračuje dál}, jako by data byla. V dochovaném řešení zůstanou v poli nuly a výpočet s nimi skončí výjimkou \zdrojo{H7}{Josephus}. Ve starší verzi cvičení s podmínkou \kr{exists} zase zůstane proměnná pro Scanner prázdná a program spadne na \kr{NullPointerException} \zdrojo{VP1}{08\_soubory/cteni}.
+
+Oprava: po hlášení ukonči metodu příkazem \kr{return}, jak to dělá novější verze téhož cvičení, nebo dej celý výpočet do bloku \kr{try}, aby se bez souboru vůbec nespustil.}
+
+\otazka{Proč nestačí obalit celý program do \kr{try} a \kr{catch (Exception e)}?}{
+Protože tím chybu jen \pojem{schováš}. Program sice nespadne, ale první vadný řádek ukončí celé zpracování a hlášení neřekne, kde a co se stalo. Stejný blok navíc spolkne i chyby ve vlastním kódu.
+
+Dochované řešení na jakoukoli výjimku odpoví, že má uživatel zavřít výstupní soubor \zdrojo{H7}{CetnostZnaku}. Když je příčina jiná, hlášení ho pošle špatným směrem. Ještě horší je prázdný \kr{catch}, po kterém nezůstane žádná stopa.
+
+Správně: předvídatelné problémy kontroluj podmínkou, chytej konkrétní typy a vadný řádek řeš uvnitř cyklu \dopl.}
+
+\otazka{Co je špatně na výstupu \kr{Sydney,22,5}?}{
+Čárka je tam \pojem{zároveň oddělovač a desetinná čárka}. Po rozdělení vzniknou tři části a nedá se poznat, co kam patří. Písemná práce má správně středník: \kr{Sydney;22,5} \zdrojo{P6}{prvni pololetí - závěr}.
+
+Stejný problém způsobí oddělovač, který se může objevit v textu, například mezera u Hradce Králové. Oddělovač zvol tak, aby se v datech vyskytnout nemohl \dopl.}
+
+\otazka{Vstupní soubor je po spuštění programu prázdný. Co se stalo?}{
+Vstup a výstup mají \pojem{stejné jméno}. \kr{FileWriter} soubor vyprázdní hned při otevření, takže už není co číst.
+
+Oprava: zapisuj do jiného souboru. Vstup si před prvním spuštěním zkopíruj, ať o něj nepřijdeš \dopl.}
+
+\otazka{Čísla po deseti na řádek: proč je na prvním řádku jen nula?}{
+Protože podmínka \texttt{i \% 10 == 0} platí \pojem{už pro i = 0}. Odřádkuje se tedy po prvním čísle a všechny další řádky jsou posunuté. Taková chyba je i ve cvičení \zdrojo{VP1}{08\_soubory/zapis/ZapisCisel.java}.
+
+Oprava: \texttt{i \% 10 == 9}, tedy po každém desátém čísle. Druhá verze cvičení už ji takhle má.
+
+Podobná chyba o jedničku vzniká u oddělovače za posledním prvkem. Tam pomůže vypsat oddělovač \textit{před} každým prvkem kromě prvního \dopl.}
+
+\otazka{Která místa v programu nejčastěji spadnou na okrajových datech?}{
+\begin{itemize}
+  \item \pojem{Prázdný řádek uprostřed souboru:} \kr{split} vrátí jednu prázdnou část a \kr{casti[1]} neexistuje.
+  \item \pojem{Prázdný soubor:} průměr vyjde \kr{NaN}, maximum zůstane na počáteční hodnotě, náhodný výběr z prázdného seznamu vyhodí výjimku.
+  \item \pojem{Víc řádků, než čekáš:} pole pevné délky přeteče. Použij seznam.
+  \item \pojem{Mezera za číslem:} bez \kr{trim} ji \kr{parseInt} odmítne.
+\end{itemize}
+První tři body se opravdu vyskytují v dochovaných řešeních \zdrojo{H7}{Chess, LoremIpsum, Josephus}. Odhalí je postup zkoušení \viz{sec:11-postupy}.}
+
+\otazka{Kterými drobnostmi se zbytečně kazí správný výsledek?}{
+Bodování jednotlivých kroků škola nezveřejňuje. Tohle ale výstup viditelně zhorší nebo rozbije:
+\begin{itemize}
+  \item výstup neodpovídá vzoru: tečka místo čárky, jiný počet míst, výpis navíc,
+  \item v souboru je rozbitá čeština,
+  \item cesta začíná \texttt{C:\textbackslash Users} a jinde nefunguje,
+  \item v programu zůstaly kontrolní výpisy a zakomentované pokusy,
+  \item odevzdaná verze není ta poslední uložená nebo se nedá přeložit.
+\end{itemize}
+Vyhraď si na konec pár minut a projdi tenhle seznam \dopl.}

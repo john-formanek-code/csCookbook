@@ -1,0 +1,92 @@
+% Výklad k tématu 17
+\section{Výklad}\label{sec:17-vyklad}
+
+\subsection*{Co je graf a k čemu je}
+
+Představ si mapu silnic. Jestli silnice vede rovně, nebo se klikatí, je pro plánování cesty jedno. Zajímá tě jen, která města spojuje, případně kolik má kilometrů. Přesně takovému zjednodušenému obrázku se říká \pojem{graf}. Tvoří ho \pojem{uzly}, kterým se stejně často říká vrcholy, a \pojem{hrany}. Každá hrana spojuje dva uzly.
+
+Síla grafu je v tom, že jím popíšeš úplně různé věci. Uzly můžou být lidé a hrany přátelství, políčka v bludišti a průchody mezi nimi, nebo činnosti a to, která na kterou čeká. Jakmile úlohu převedeš na graf, použiješ hotový algoritmus a nemusíš nic vymýšlet.
+
+Někdy záleží na směru. Jednosměrka nebo závislost jedné činnosti na druhé dává \pojem{orientovaný graf} a místo čáry se kreslí šipka. Když u hran stojí čísla, například kilometry nebo cena, je graf \pojem{ohodnocený} a číslu se říká váha.
+
+\begin{schema}{Neorientovaný ohodnocený graf s uzly A až G, na kterém stojí celá kapitola}{}
+\begin{tikzpicture}[graf]
+  \node[uzel] (A) at (0.0,0.0) {A};
+  \node[uzel] (B) at (2.2,2.0) {B};
+  \node[uzel] (C) at (2.2,-2.0) {C};
+  \node[uzel] (D) at (5.0,0.0) {D};
+  \node[uzel] (E) at (5.0,2.0) {E};
+  \node[uzel] (F) at (5.0,-2.0) {F};
+  \node[uzel] (G) at (7.2,0.0) {G};
+  \draw (A) -- node[znak, midway, fill=white, text=black] {10} (B);
+  \draw (A) -- node[znak, midway, fill=white, text=black] {9} (C);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {7} (C);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {11} (D);
+  \draw (B) -- node[znak, midway, fill=white, text=black] {6} (E);
+  \draw (C) -- node[znak, midway, fill=white, text=black] {3} (F);
+  \draw (D) -- node[znak, midway, fill=white, text=black] {1} (E);
+  \draw (D) -- node[znak, midway, fill=white, text=black] {2} (F);
+  \draw (D) -- node[znak, midway, fill=white, text=black] {4} (G);
+  \draw (F) -- node[znak, midway, fill=white, text=black] {8} (G);
+\end{tikzpicture}
+\end{schema}
+
+Počet hran, které z uzlu vedou, je jeho \pojem{stupeň}. \pojem{Cesta} je řada navazujících hran, na které se žádný uzel neopakuje. Když se další hranou vrátí tam, kde začala, je to \pojem{kružnice}. Má aspoň tři uzly, projít jednu hranu tam a zpátky se nepočítá. Graf je \pojem{souvislý}, pokud se z každého uzlu dostaneš do každého jiného. Souvislému grafu bez kružnic se říká \pojem{strom}. Nemá žádnou zbytečnou hranu, takže mezi každými dvěma uzly vede právě jedna cesta.
+
+\subsection*{Jak se graf uloží v programu}
+
+Obrázek počítač nevidí, potřebuje data. První možnost je \pojem{matice sousednosti}, tedy dvourozměrné pole. Řádek je jeden uzel, sloupec druhý a v políčku je váha hrany, nebo nula, když hrana není. Obousměrná silnice je v tabulce dvakrát, jednou v řádku každého ze dvou měst. Zjistit, jestli dva uzly spojuje hrana, je otázka jednoho přečtení. Velký graf s málo hranami ale zabere spoustu místa samými nulami.
+
+Druhá možnost je \pojem{seznam sousedů}. Každý uzel má svůj seznam a v něm jen ty uzly, do kterých z něj vede hrana. Zabere jen tolik místa, kolik je potřeba, a sousedé se projdou rychle. Na malou úlohu u zkoušky stačí matice, pro velké grafy je lepší seznam.
+
+\subsection*{Průchod grafem: pořád stejná myšlenka}
+
+Skoro všechny grafové algoritmy stojí na průchodu: začni v jednom uzlu a postupně navštiv všechno, kam se dá dojít. Má to jeden háček. V grafu bývají kružnice, takže bys mohl běhat pořád dokola. Proto si každý uzel musíš \pojem{označit}.
+
+Uzel tak projde třemi stavy. Nejdřív je neobjevený. Pak ho objevíš, ale jeho sousedy ještě neznáš, takže je otevřený. Když prozkoumáš všechny jeho sousedy, uzavřeš ho a už se k němu nevracíš. Otevřené uzly musíš někde držet a v tom je celý rozdíl mezi dvěma základními průchody. Liší se jen tím, \pojem{který otevřený uzel vezmeš jako další}.
+
+\subsection*{BFS: vlna}
+
+\pojem{Prohledávání do šířky}, zkratkou BFS, drží otevřené uzly ve \pojem{frontě}. Co přišlo první, to první odejde. Průchod se proto šíří jako vlna po hození kamene do vody: nejdřív všichni sousedé startu, potom jejich sousedé a tak dál.
+
+Z toho plyne užitečná vlastnost. Bližší uzly přijdou na řadu vždycky dřív než vzdálenější. Když tedy BFS nějaký uzel objeví poprvé, objevil ho po cestě s \pojem{nejmenším možným počtem hran}. V grafu na obrázku vyrazí vlna z A, nejdřív dorazí do B a C, potom do D, E a F a úplně nakonec do G.
+
+Samotná vzdálenost ale neříká, kudy jít. Proto si u každého uzlu zapamatuješ \pojem{předchůdce}, tedy odkud jsi do něj přišel. Od cíle pak po předchůdcích dojdeš zpátky na start a máš nejkratší cestu, jen pozpátku.
+
+\subsection*{DFS: bludiště a nit}
+
+\pojem{Prohledávání do hloubky}, zkratkou DFS, dělá opak. Jde pořád dál, dokud to jde, a teprve ve slepé uličce se o krok vrátí a zkusí jinou odbočku. Tak bys procházel bludiště s nití v ruce. Místo fronty potřebuje \pojem{zásobník}, protože se vrací k uzlu, který opustil jako poslední.
+
+Nejjednodušší je napsat ho \pojem{rekurzí}. Metoda označí uzel a zavolá sama sebe na každého neoznačeného souseda. Zásobník za tebe drží Java, stejně jako u každého volání metod. Nejkratší cestu DFS nezaručí, zato je na pár řádků a dobře se s ním hledají souvislé části grafu nebo kružnice.
+
+\subsection*{Když mají hrany váhu: Dijkstrův algoritmus}
+
+BFS počítá hrany, ne kilometry. Dvě krátké silnice ale můžou být lepší než jedna dlouhá. S váhami si poradí \pojem{Dijkstrův algoritmus}. U každého uzlu drží zatím nejlepší známou vzdálenost od startu, na začátku nekonečno. Opakovaně vezme nehotový uzel s nejmenší vzdáleností, prohlásí ho za hotový a zkusí, jestli se přes něj nedá do sousedů dojít levněji.
+
+Proč smí uzel hned prohlásit za hotový? Všechny ostatní nehotové uzly jsou stejně daleko, nebo dál. Objížďka přes ně by cestu mohla jen prodloužit. Funguje to ovšem jen tehdy, když žádná hrana \pojem{nemá zápornou váhu}.
+
+Na obrázku vede z A do D nejméně hran přes B, dohromady za 21. Dijkstra ale nejdřív uzavře C a F a zjistí, že přes ně to jde za 14. Delší cesta na počet hran je tak kratší na kilometry. Přesně kvůli tomu se zatím nejlepší hodnota smí přepisovat, dokud uzel není hotový.
+
+\subsection*{Nejlevnější propojení: minimální kostra}
+
+Jiná otázka zní: které silnice v zimě odklízet, aby se dalo dojet všude a práce bylo co nejméně? Hledá se \pojem{kostra}, tedy strom, který obsahuje všechny uzly, a z možných koster ta s nejmenším součtem vah.
+
+\pojem{Kruskalův algoritmus} seřadí hrany od nejlehčí a bere jednu za druhou. Vynechá jen tu, která by uzavřela kružnici, protože ta už nic nového nepřipojí. \pojem{Jarníkův algoritmus}, ve světě známý jako Primův, naopak pěstuje jeden strom od zvoleného uzlu a pokaždé přidá nejlehčí hranu, která z něj vede ven. Oba jsou \pojem{hladové}: berou to nejlepší v daném okamžiku a svou volbu nikdy nevracejí. Tady to kupodivu vede ke správnému výsledku.
+
+Kostra a nejkratší cesty nejsou totéž. Kostra šetří na celé síti dohromady, takže do některého města může vést pěkná zajížďka. Dijkstra šetří na každé jednotlivé cestě ze startu.
+
+\subsection*{Pořadí činností, jeden tah a zkoušení možností}
+
+U úkolů, které na sobě závisí, se ptáš, v jakém pořadí činnosti udělat. Tomu se říká \pojem{topologické uspořádání}. Vezmeš činnost, která už na nic nečeká, zapíšeš ji, smažeš i s jejími hranami a opakuješ. Když žádná taková není, závislosti se točí v kruhu a pořadí neexistuje.
+
+Kreslení obrázku jedním tahem je zase \pojem{eulerovský tah}: každou hranu použiješ právě jednou. Jestli to jde, poznáš ze stupňů, aniž bys cokoli zkoušel. Do uzlu uprostřed tahu totiž pokaždé přijdeš a zase odejdeš, takže spotřebuješ dvě hrany. Lichý počet si může dovolit jen začátek a konec.
+
+A když žádné chytré pravidlo není, zbývá \pojem{backtracking}. Zkusíš možnost, jdeš dál, a když narazíš, vrátíš se a zkusíš jinou. Je to vlastně DFS, jen se graf nekreslí předem. Uzly jsou rozpracovaná řešení a hrany jednotlivá rozhodnutí. Výhoda proti slepému zkoušení je v tom, že špatný začátek zahodíš i se všemi jeho pokračováními.
+
+\subsection*{Jak s tím naložit u zkoušky}
+
+Začni vždycky stejně. Urči, co jsou uzly a co hrany, jestli mají hrany směr a váhu, a graf si \pojem{nakresli}. Potom se zeptej, co se vlastně hledá. Nejméně kroků nebo projití všeho znamená BFS, nejkratší trasa v kilometrech Dijkstru, nejlevnější propojení všech kostru, pořadí s podmínkami topologické uspořádání.
+
+Teprve nakonec řeš, jak to zapsat. Na papíře si veď tabulku a každý krok na nový řádek. V Javě si nejdřív načti graf a \pojem{vypiš ho}, protože chyba v datech se tváří jako chyba v algoritmu. Výsledek ověř na malém grafu, který umíš spočítat z hlavy.
+
+\poznamky{\textbf{Zdroje:} pojmy \zdroj{W1}{32--36}\zdroj{W17a}{497--505}; uložení grafu \zdroj{W1}{33--34}\zdroj{W17a}{112--114}; BFS a DFS \zdroj{SR23}{1--3}\zdroj{W1}{36--40}\zdroj{W17a}{110--121}; Dijkstrův algoritmus \zdroj{W1}{45--47}\zdroj{W17a}{146--152}; minimální kostra \zdroj{W1}{49--50}\zdroj{W17a}{167--176}; topologické uspořádání \zdroj{W1}{40--41}\zdroj{W17a}{128}; eulerovský tah \zdroj{W1}{109--112}; backtracking \zdroj{SR23}{1}\zdrojo{W17b}{Backtracking}. Graf s uzly A až G je vlastní příklad kapitoly \dopl.}

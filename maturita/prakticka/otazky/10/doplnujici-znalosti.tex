@@ -1,0 +1,29 @@
+% Doplňující znalosti k tématu 10: nad rámec školních materiálů
+\section{Doplňující znalosti}\label{sec:10-doplnujici}
+
+\otazka{Co je CSRF a jak se mu bránit?}{
+\pojem{Útok, při kterém cizí stránka donutí prohlížeč přihlášeného uživatele odeslat požadavek do tvé aplikace.} Prohlížeč k němu sám přidá cookie se session, takže vypadá pravě. Obranou je náhodný kód uložený v session a zároveň ve skrytém poli formuláře. Server ho po odeslání porovná a bez shody nic neprovede. Změny navíc nikdy nedělej přes GET, ten jde vyvolat i pouhým obrázkem. \zdroj{W10r}{}}
+
+\otazka{Co jsou emulované připravené dotazy?}{
+\pojem{PDO u MySQL ve výchozím nastavení dosadí hodnoty samo a pošle hotový dotaz.} Text přitom správně uzavře do apostrofů, takže ochrana platí. Projeví se to u \kr{LIMIT}, kam se text v apostrofech nehodí. Skutečné připravené dotazy zapneš nastavením \kr{PDO::ATTR_EMULATE_PREPARES} na \kr{false}. \zdroj{W10t}{} \dopl}
+
+\otazka{Jaké heslo bcrypt nezpracuje celé?}{
+\pojem{Delší než 72 bajtů, zbytek se ignoruje.} Dvě dlouhá hesla se stejným začátkem by pak byla zaměnitelná. V praxi to omezíš kontrolou délky při registraci. Algoritmus bcrypt je nyní výchozí volbou \kr{PASSWORD_DEFAULT}. \zdroj{W10c}{}}
+
+\otazka{Proč je password\_hash schválně pomalý?}{
+Aby \pojem{se hesla nedala rychle zkoušet}. Jedno přihlášení zdržení nepozná, útočník s miliardami pokusů ano. Náročnost určuje parametr \kr{cost}, od PHP 8.4 je výchozí hodnota 12. MD5 a SHA jsou naopak navržené tak, aby byly rychlé, a proto se na hesla nehodí. \zdroj{W10c}{} \dopl}
+
+\otazka{Co udělá ON DUPLICATE KEY UPDATE?}{
+\pojem{Když by vložení porušilo primární nebo jedinečný klíč, místo chyby se provede úprava existujícího řádku.} Ve dvou příkazech by to bylo hledání a potom podle výsledku \kr{INSERT}, nebo \kr{UPDATE}. Jeden příkaz je kratší a odolný proti dvojímu kliknutí. Jde o rozšíření MySQL a MariaDB, v jiných databázích se zapisuje jinak. \zdroj{W10o}{} \dopl}
+
+\otazka{Co dělají volby cizího klíče RESTRICT, CASCADE a SET NULL?}{
+\pojem{Určují, co se stane s podřízenými řádky při smazání nadřízeného.} \kr{RESTRICT} smazání odmítne a je výchozí. \kr{CASCADE} smaže i podřízené řádky. \kr{SET NULL} je nechá a odkaz v nich vyprázdní, sloupec to ale musí dovolit. Pro autora knihy se hodí třetí možnost, pro položky objednávky druhá. \zdroj{W10p}{} \dopl}
+
+\otazka{Co se stane s transakcí, když skript skončí bez commit?}{
+\pojem{PDO ji samo vrátí zpět.} Neuložené změny zmizí. Pozor na příkazy, které mění strukturu, například \kr{CREATE TABLE}. Databáze před nimi transakci potají potvrdí a \kr{rollBack} už nemá co vracet. \zdroj{W10h}{}}
+
+\otazka{Proč se místo session\_id nedá použít jako klíč uživatele?}{
+Protože \pojem{číslo session patří návštěvě, ne člověku}. Po novém přihlášení je jiné, takže by uživatel své záznamy ztratil. Do tabulek patří id účtu. Číslo session je navíc tajný údaj, kdo ho zná, vydává se za přihlášeného. \dopl}
+
+\otazka{Čím se liší přesměrování 302 a 303?}{
+\pojem{303 výslovně říká, že další požadavek má být GET.} Funkce \kr{header("Location: ...")} posílá 302 a prohlížeče po něm z POST přejdou na GET také, takže rozdíl v praxi nepoznáš. Kdo chce být přesný, přidá číslo jako třetí parametr: \kr{header("Location: index.php", true, 303)}. \zdroj{W10s}{}\zdroj{W10e}{} \dopl}

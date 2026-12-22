@@ -1,0 +1,70 @@
+% Výklad k tématu 14
+\section{Výklad}\label{sec:14-vyklad}
+
+\subsection*{Proč patří hledání a řazení k sobě}
+
+Skoro každá úloha se souborem končí jednou ze dvou otázek: \textit{je tam?} a \textit{v jakém pořadí?} Na první odpovídá \pojem{vyhledávání}, na druhou \pojem{řazení}. Vyhledávací algoritmus projde data a řekne, jestli v nich hledaný prvek je. Řadicí algoritmus prvky přerovná podle zvoleného pravidla, třeba od nejmenšího po největší.
+
+Souvisí spolu proto, že v seřazených datech se hledá mnohem rychleji. Jméno v telefonním seznamu najdeš hned, protože je seznam podle abecedy. Kdyby byl zpřeházený, musel bys číst stránku po stránce.
+
+\subsection*{Když o pořadí nic nevíš: projdi všechno}
+
+V neseřazeném poli může být hledaný prvek kdekoli, takže se postupuje od začátku po jednom. \pojem{Naivní vyhledávání} projde vždycky celé pole a do proměnné \kr{vysledek} si poznamená, jestli na shodu narazilo. Je nejjednodušší, ale pokračuje, i když už má odpověď.
+
+\pojem{Vyhledávání bez zarážky} skončí hned po nálezu. Musí ale v každém kroku hlídat dvě věci: jestli už prvek nenašlo a jestli nedošlo na konec pole. Druhý test je nutný, jinak by program sáhl za poslední prvek a spadl.
+
+\pojem{Vyhledávání se zarážkou} se kontroly konce zbaví trikem. Za poslední prvek přidá ještě jeden, stejný jako hledaný. Tomu se říká \pojem{zarážka}. Cyklus teď shodu určitě najde, takže mez pole hlídat nemusí. Zbývá se na konci zeptat, kde se zastavil. Jestli až na zarážce, v původních datech prvek nebyl.
+
+Všechny tři způsoby mají v nejhorším případě práci úměrnou počtu prvků. Liší se jen tím, kolik testů udělají v jednom kroku.
+
+\subsection*{Když je pole seřazené: zahoď polovinu}
+
+\pojem{Binární vyhledávání}, jinak také bisekce nebo půlení intervalu, se podívá doprostřed. Je prostřední prvek větší než hledaný? Pak jsou větší i všechny napravo od něj a celá pravá polovina jde pryč. Je menší? Zahodí se levá. S tím, co zbylo, se to opakuje.
+
+Interval drží dva indexy, levý a pravý. Hledání skončí nálezem, nebo tím, že se indexy překříží a nezbude nic. V tisíci prvcích stačí nejvýš deset pohledů, v milionu dvacet.
+
+Konkrétně: v poli 2, 5, 8, 12, 16, 23, 38, 56, 72, 91 hledáš číslo 23. Uprostřed je 16, to je málo, takže první polovina i s šestnáctkou odpadá. Ze zbytku je uprostřed 56, to je moc, zbývají čísla 23 a 38. Další střed je 23 a máš hotovo na tři pohledy.
+
+Zahození poloviny je správné jedině díky tomu, že je pole seřazené. V neseřazeném poli bisekce klidně odpoví, že prvek chybí, a přitom tam je. Nespadne a nic neohlásí, což je horší než chyba, kterou vidíš.
+
+\subsection*{Bubble sort: porovnávej sousedy}
+
+Řadicí algoritmy se liší tím, jak vybírají, co s čím porovnat. \pojem{Bubble sort} porovná první dva sousedy, a když je levý větší, prohodí je. Pak se posune o jedno místo a pokračuje až na konec. Největší prvek se přitom veze s sebou, takže po prvním průchodu stojí na posledním místě.
+
+Druhý průchod udělá totéž, jen bez posledního prvku, a dostane na místo druhý největší. Po \textit{n} \(-\) 1 průchodech je hotovo. Když se navíc hlídá, jestli v průchodu došlo aspoň k jedné výměně, může algoritmus skončit dřív. Průchod bez výměny znamená, že všichni sousedé jsou správně, a tedy je seřazené celé pole.
+
+Kolik je to práce? První průchod porovná \textit{n} \(-\) 1 dvojic, další vždy o jednu méně. U deseti prvků vyjde 45 porovnání, u tisíce skoro půl milionu. Počet roste s druhou mocninou, protože je v sobě vnořený cyklus v cyklu a oba závisí na délce pole. Obecně se o složitosti mluví v tématu 19.
+
+\subsection*{Select sort: vyber a dej na místo}
+
+\pojem{Select sort} se chová jako člověk, který hledá v zásuvce nejmenší šroubek. Projde všechny neseřazené prvky, zapamatuje si, \pojem{na kterém indexu} je nejmenší, a teprve na konci průchodu ho prohodí s prvním neseřazeným. V dalším průchodu začíná o místo dál. Stejně dobře jde vybírat největší prvek a dávat ho na konec.
+
+Porovnání udělá stejně jako Bubble sort, ale výměnu jen jednu za průchod. Pořadí vstupu mu je jedno, i seřazené pole prochází celé. Hodí se tedy tam, kde je drahé prvky stěhovat, ne porovnávat.
+
+\subsection*{Insert sort: zařaď další kartu}
+
+\pojem{Insert sort} znáš z karet. V levé ruce držíš vějíř, který je seřazený, a každou další kartu do něj zasuneš. První prvek pole se bere jako seřazený vějíř o jedné kartě. Vezme se druhý, odloží se stranou do pomocné proměnné, větší prvky vlevo se posunou o místo doprava a do vzniklé mezery se odložený prvek vloží.
+
+Když je pole skoro seřazené, posouvat se skoro nic nemusí a algoritmus je velmi rychlý. Když je pozpátku, putuje každý prvek až na začátek a práce je nejvíc.
+
+Pozor na rozdíl proti předchozím dvěma. U Bubble a Select sortu je hotová část opravdu hotová a už se nezmění. U Insert sortu je začátek pole seřazený jen sám mezi sebou. Přijde-li na konci nejmenší prvek, posunou se kvůli němu všechny ostatní.
+
+\subsection*{Quick sort: rozděl a každou část seřaď zvlášť}
+
+Tři předchozí algoritmy jsou kvadratické: desetkrát delší pole znamená stokrát víc práce. \pojem{Quick sort} to obchází. Zvolí si hodnotu zvanou \pojem{pivot} a prvky přehází tak, aby vlevo byly ty, které nejsou větší než pivot, a vpravo ty, které nejsou menší. Obě části pak seřadí stejným postupem, tedy zavolá \pojem{rekurzivně} sám sebe. Část s jediným prvkem už seřazená je, tam rekurze končí.
+
+Rozdělování dělají dva ukazatele, které jdou proti sobě. Levý se zastaví na prvku, který patří doprava, pravý na prvku, který patří doleva. Ty dva se prohodí a jde se dál, dokud se ukazatele nepotkají.
+
+Vychází-li pivot zhruba doprostřed hodnot, pole se pokaždé rozpůlí a pater dělení je málo. Vyjde-li pokaždé nejmenší nebo největší prvek, ukrojí se jen kousek a z rychlého řazení je zase kvadratické. Na volbě pivota tedy záleží nejvíc. Kód z hodin bere prvek uprostřed úseku. Díky tomu mu nevadí ani už seřazená data, která by volbě prvního prvku uškodila nejvíc.
+
+\subsection*{Na čem ještě záleží}
+
+Řadíš-li knihy podle ceny a dvě stojí stejně, zůstanou v původním pořadí? \pojem{Stabilní} algoritmus to zaručuje. Bubble a Insert sort stabilní jsou, Select a Quick sort ne, protože prvek přehodí přes půl pole a cestou přeskočí jiný se stejným klíčem. \pojem{Přirozený} algoritmus zase pozná, že jsou data už zčásti seřazená, a skončí dřív. Všechny čtyři řadí \pojem{na místě}, tedy v původním poli a bez jeho kopie.
+
+\subsection*{Co z toho použiješ v úloze}
+
+Nejdřív se podívej na data. Pokud jsou seřazená, hledej bisekcí, jinak projdi pole. Malé pole seřaď tím algoritmem, který umíš napsat z hlavy bez chyby. Velké pole patří Quick sortu nebo knihovní metodě, pokud ji zadání nezakazuje.
+
+Objekty se řadí stejně jako čísla. Změní se jediné místo, a to podmínka, která porovnává dva prvky. Místo znaménka \kr{>} v ní zavoláš metodu, která řekne, který objekt patří dřív. Algoritmus kolem zůstane beze změny, a proto stačí umět ho jednou pořádně.
+
+\poznamky{\textbf{Zdroje:} naivní vyhledávání, vyhledávání bez zarážky, se zarážkou a binární \zdrojo{P1}{NAIVNI, BEZ\_ZARAZKY, SE\_ZARAZKOU, BINARNI a Search.java}\zdroj{SV18}{1--4}; Bubble sort \zdroj{P2}{6--12}; Select sort \zdroj{P2}{14--20}; Insert sort \zdroj{P2}{22--30}; Quick sort \zdroj{P2}{32--39}; kód \zdrojo{P4}{Sorts.java}; stabilita a řazení na místě \zdroj{W14d}{61}; přirozenost \zdrojo{W14e}{Přirozenost algoritmu}; řazení objektů \zdroj{W14c}{}\zdroj{W14b}{}. Přirovnání k šroubkům a kartám jsou doplněná \dopl.}

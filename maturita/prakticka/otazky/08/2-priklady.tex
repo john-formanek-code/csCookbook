@@ -1,0 +1,195 @@
+% Řešené příklady k tématu 08
+\section{Řešené příklady}\label{sec:08-priklady}
+
+\priklad{osnova z Wordu a kolik z ní bude snímků}{Dokument \kr{xname_PPT01b.docx} má text s odsazením ve třech úrovních. Přiřaď styly Nadpis 1 až 3, vlož ho za poslední snímek prezentace a „Snímky v případě potřeby vhodně rozdělte.“ \zdroj{P70}{3--4} V prezentaci už jsou tři snímky.}{
+\begin{enumerate}
+  \item \pojem{Přiřaď styly.} Neodsazený řádek je Nadpis 1, jednou odsazený Nadpis 2, dvakrát odsazený Nadpis 3.
+  \item \pojem{Spočítej řádky} pod každým Nadpisem 1. Předem tak víš, co má vyjít:
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}p{0.5\textwidth}rrr@{}}
+\toprule
+\textbf{Nadpis 1 = nový snímek} & \textbf{Nadpis 2} & \textbf{Nadpis 3} & \textbf{řádků} \\
+\midrule
+Účinné sdílení informací & 3 & 0 & 3 \\
+Ochrana a správa prezentací & 4 & 10 & 14 \\
+Správa vlastností dokumentu na panelu Informace o dokumentu & 0 & 0 & 0 \\
+Diagnostické nástroje sady Office & 1 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+  \item \pojem{Vlož osnovu.} Dokument zavři, klikni na třetí snímek a použij \textit{Nový snímek → Snímky z osnovy}. Přibudou 4 snímky, prezentace jich má 3 + 4 = 7.
+  \item \pojem{Najdi dlouhý snímek.} Ochrana a správa prezentací má 14 řádků, to se čitelně nevejde.
+  \item \pojem{Rozděl ho podle obsahu.} Deset podbodů patří k jedinému bodu \textit{Hledání a odebrání skrytých metadat}. Na původním snímku nech čtyři hlavní body a deset podbodů dej na nový snímek s nadpisem podle tohoto bodu, třeba do dvou sloupců po pěti.
+  \item \pojem{Prázdný snímek} (třetí řádek tabulky) má jen nadpis. Dej mu rozložení \textit{Pouze nadpis} a doplň obrázek, nebo větu, o čem panel je.
+\end{enumerate}
+\pojem{Kontrola:} po rozdělení je snímků 7 + 1 = 8. Původní a nový snímek mají dohromady pořád 4 hlavní body a 10 podbodů, nic se neztratilo.
+
+Kdyby vznikl snímek pro každý řádek, dokument nemá styly, jen odsazení. Vrať se k prvnímu kroku.}
+
+\priklad{tabulka a graf podle předlohy}{Doplň snímek s tabulkou a na další snímek graf podle obrázku, včetně zarovnání, čar a barev \zdroj{P70}{4}.
+
+\obr[0.52\textwidth]{08/tabulka}{Zadaná tabulka}{\zdroj{P70}{4}}
+\obr[0.52\textwidth]{08/graf}{Zadaný graf}{\zdroj{P70}{4}}}{
+\begin{enumerate}
+  \item \pojem{Rozměr tabulky:} 5 řádků a 4 sloupce, protože se počítá i záhlaví a sloupec s kategoriemi. Levá horní buňka je prázdná.
+  \item \pojem{Zarovnání} vodorovně i svisle na střed: označ tabulku, karta \textit{Rozložení} u nástrojů tabulky. Čáry a výplň záhlaví nastavíš na kartě \textit{Návrh tabulky}.
+  \item \pojem{Typ grafu.} Kategorie jsou na svislé ose a pruhy leží, takže je to \pojem{pruhový} graf, ne sloupcový. Má prostorový efekt a řady jsou vedle sebe, tedy skupinový.
+  \item \pojem{Řady a kategorie.} Legenda vypisuje Excel, PowerPoint, Word. To jsou řady, tedy sloupce tabulky. Kategorie A až D jsou řádky.
+  \item \pojem{Vlož data} přes \textit{Vložení → Graf}. Otevře se malý list, zkopíruj do něj celou tabulku i se záhlavím.
+  \item \pojem{Pořadí kategorií.} Pruhový graf kreslí první kategorii dole, A by tedy byla pod D. V předloze je A nahoře. Uvnitř skupiny je přitom Excel dole a Word nahoře. Zapiš proto kategorie do listu grafu v pořadí D, C, B, A.
+  \item \pojem{Barvy řad} nastav stejně jako záhlaví tabulky: Excel zeleně, PowerPoint oranžově, Word modře. Osa končí na 35, legenda je dole.
+\end{enumerate}
+\pojem{Kontrola:} nejdelší pruh je Excel u kategorie C (32) a nejkratší PowerPoint u B (13). Stejné hodnoty jsou největší a nejmenší i v tabulce.
+
+Obvyklejší způsob je zapnout u osy \textit{Kategorie v obráceném pořadí}. Tady by ale obrátil i řady ve skupině, Excel by byl nahoře, a graf by neodpovídal předloze.}
+
+\priklad{předloha, zápatí a souhrnný náhled}{Doplň do zápatí datum a čas, číslo snímku a jméno. „Zápatí nevypisujte na úvodním snímku.“ V předloze nastav modré tučné nadpisy. Za první snímek vlož souhrnný náhled druhého až šestého snímku \zdroj{P70}{5}. Prezentace má zatím 11 snímků.}{
+\begin{enumerate}
+  \item \pojem{Předloha:} \textit{Zobrazení → Předloha snímků}, horní miniatura, označ nadpis, modrá barva a tučně, zavři předlohu.
+  \item \pojem{Zkontroluj všech 11 nadpisů.} Snímky vložené z Wordu si často přinesou barvu nadpisu z dokumentu. To je ruční formát a předlohu přebije. Označ je a dej \textit{Domů → Obnovit} \dopl.
+  \item \pojem{Zápatí:} \textit{Vložení → Záhlaví a zápatí}, zaškrtni datum, číslo, zápatí i \textit{Nezobrazovat na úvodním snímku} a potvrď \textit{Použít u všech}.
+  \item \pojem{Souhrnný náhled:} \textit{Vložení → Lupa → Souhrnný náhled}, vyber snímky 2, 3, 4, 5 a 6 a vlož.
+  \item \pojem{Kam se vloží?} Hned před první vybraný snímek \zdroj{W08q}{}. První vybraný je dvojka, takže náhled skončí za prvním snímkem, přesně podle zadání. Nic nepřesouváš.
+\end{enumerate}
+\pojem{Kontrola:} snímků je 11 + 1 = 12. Náhled má číslo 2 a obsahuje 5 miniatur. Původní snímky 2 až 6 mají teď čísla 3 až 7. Úvodní snímek je bez zápatí, náhled už ho má.
+
+Starší verze než 2019 souhrnný náhled vytvořit neumí. Udělej místo něj snímek s pěti hypertextovými odkazy \dopl.}
+
+\priklad{tržby z Accessu přes Excel do grafu}{V databázi jsou jednotlivé nákupy potravin. Sestav pro den 1.~4.~2007 tržby podle produktu, spočítej podíly a připrav graf na snímek. Data jsou ze školní sestavy \zdroj{P33}{7}.
+
+\obr[0.72\textwidth]{08/sestava-trzby}{Nákupy za jeden den ze sestavy v Accessu}{\zdroj{P33}{7}}}{
+Práce jde třemi aplikacemi. Na každém přechodu zkontroluješ jedno číslo, součet tržeb za den.
+\begin{enumerate}
+  \item \pojem{Dotaz v Accessu:} seskup podle produktu, tržby sečti, datum použij jako podmínku. Výsledek má 4 řádky.
+  \item \pojem{Export} do Excelu. Kontrola: 4 řádky dat a hlavička.
+  \item \pojem{Mezisoučty} si ověř ze sestavy:\par
+    cukr 1645 + 2305,5 + 2430 = 6380,5\par
+    máslo 1687,5 + 1962,4 = 3649,9\par
+    mléko 880 + 856,8 = 1736,8\par
+    mouka 785 + 756,8 = 1541,8
+  \item \pojem{Kontrolní součet:} 6380,5 + 3649,9 + 1736,8 + 1541,8 = 13~309. Stejné číslo je v sestavě, přenos je v pořádku.
+  \item \pojem{Podíl} = tržby produktu / celkem. V Excelu s absolutním odkazem na buňku s celkem:
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{produkt} & \textbf{tržby (Kč)} & \textbf{podíl} & \textbf{na 1 desetinné místo} \\
+\midrule
+cukr & 6380,5 & 0,4794 & 47,9 \% \\
+máslo & 3649,9 & 0,2742 & 27,4 \% \\
+mléko & 1736,8 & 0,1305 & 13,0 \% \\
+mouka & 1541,8 & 0,1158 & 11,6 \% \\
+\midrule
+celkem & 13~309,0 & 1,0000 & 99,9 \% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+  \item \pojem{Zaokrouhlení.} Zobrazené podíly dají dohromady 99,9 \%, i když přesné hodnoty dávají 100 \%. Není to chyba výpočtu. V Excelu proto zaokrouhli jen zobrazení a do součtu nech vstupovat přesné hodnoty.
+  \item \pojem{Graf:} porovnáváš velikosti čtyř položek, stačí sloupcový graf bez legendy, s popisky hodnot. Když zadání chce podíly na celku, výsečový.
+  \item \pojem{Snímek:} propojený graf a nadpis, který říká závěr, například \textit{Cukr tvoří skoro polovinu tržeb}.
+\end{enumerate}
+\pojem{Kontrola:} součet v Accessu, v Excelu i číslo ve zprávě je 13~309.}
+
+\priklad{co se změní po opravě v Excelu}{V sestavě z předchozího příkladu má první řádek cenu 15,5, množství 100 a tržby 1645. Jenže 15,5 × 100 = 1550. V Excelu číslo opravíš. Co bude vidět ve zprávě a v prezentaci?}{
+\begin{enumerate}
+  \item \pojem{Nový součet:} rozdíl je 1645 − 1550 = 95. Cukr klesne na 6380,5 − 95 = 6285,5 a celkem na 13~309~−~95~= 13~214.
+  \item \pojem{Nový podíl cukru:} 6285,5 / 13~214 = 0,4757, tedy 47,6 \%. Změnily se i podíly ostatních produktů, protože se změnil celek: máslo 27,6 \%, mléko 13,1 \%, mouka 11,7 \%.
+  \item \pojem{Co ukazuje cílový soubor}, záleží na způsobu přenosu:
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.2\textwidth}p{0.2\textwidth}p{0.22\textwidth}@{}}
+\toprule
+\textbf{Celkem se přeneslo jako} & \textbf{po opravě v Excelu} & \textbf{po aktualizaci} & \textbf{co s tím} \\
+\midrule
+opsané číslo ve větě & 13~309 & 13~309 & přepsat ručně \\
+obrázek & 13~309 & 13~309 & vložit znovu \\
+vložený objekt & 13~309 & 13~309 & opravit i v něm, nebo vložit znovu \\
+propojený objekt & 13~309 & \pojem{13~214} & nic \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+  \item \pojem{Oprav i Access.} Excel dostal z databáze kopii. Kdybys export zopakoval, chyba se vrátí. Správně se opravuje ve zdroji a pak se exportuje znovu.
+\end{enumerate}
+\pojem{Kontrola:} ve zprávě hledej staré číslo 13309 (Ctrl+F), i s mezerou uprostřed. Musí zmizet i z vět, ty se samy nezmění.
+
+Propojený graf se při obou otevřených souborech často překreslí sám. Nespoléhej na to a aktualizuj ho vždy \dopl.}
+
+\priklad{tři dopisy ze sešitu v Excelu}{Zdroj ze školního cvičení má sloupce Jméno, Ulice, Město, PSČ, Objednávka a tři záznamy \zdroj{P64}{1}. Ve cvičení je zdrojem tabulka ve Wordu. Udělej totéž z Excelu.}{
+\begin{enumerate}
+  \item \pojem{List:} první řádek jsou názvy sloupců. Nic nad ním.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Jméno} & \textbf{Ulice} & \textbf{Město} & \textbf{PSČ} & \textbf{Objednávka} \\
+\midrule
+Alice Novotná & Pod Pekařkou 2 & Brno & 643 01 & 15.3. \\
+Jan Holý & Mečislavova 15 & Praha 4 & 148 00 & 5.6. \\
+Jaroslav Nový & Jakubská 9 & Olomouc & 775 00 & 18.4. \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[resume]
+  \item \pojem{PSČ} nastav jako text ještě před psaním. Jako číslo by ztratilo mezeru a u jiných kódů i nulu na začátku.
+  \item \pojem{Objednávka} je datum. Excel si k \textit{15.3.} doplní letošní rok a uloží celé datum.
+  \item \pojem{Dopis:} vlož pole \kr{Jméno}, \kr{Ulice}, \kr{PSČ} a \kr{Město} do adresy a \kr{Objednávka} do věty.
+  \item \pojem{Náhled.} Datum se může ukázat s rokem, s nulami nebo i s časem, protože Word dostal uloženou hodnotu. Stiskni Alt+F9 a do pole doplň přepínač:
+\end{enumerate}
+\begin{center}\kr{{ MERGEFIELD Objednávka \@ "d. M." }}\end{center}
+\begin{enumerate}[resume]
+  \item \pojem{Písmena v přepínači:} \kr{d} je den a velké \kr{M} měsíc. Malé \kr{m} znamená minuty.
+  \item Znovu Alt+F9 a obnov náhled. V dopisech bude 15. 3., 5. 6. a 18. 4.
+  \item \pojem{Dokonči} přes \textit{Upravit jednotlivé dokumenty} a ulož. PDF uděláš z hotového dokumentu.
+\end{enumerate}
+\pojem{Kontrola:} 3 záznamy = 3 dopisy. V druhém dopise je Jan Holý, Praha 4 a 5. 6., všechno z jednoho řádku.}
+
+\priklad{sešit, který se do Accessu nenačte čistě}{Naimportuj do Accessu soubor \kr{Seznam.xls} \zdroj{P30}{4--5}. Na listu je 20 osob. První sloupec s čísly nemá název, následují \textit{Jméno}, \textit{Příjmení} a \textit{Obor} a za nimi čtyři prázdné sloupce.
+
+\obr[0.68\textwidth]{08/import-listu}{Tři způsoby, jak dostat list do Accessu}{\zdroj{P30}{5}}}{
+\begin{enumerate}
+  \item \pojem{Zvol způsob.} Data se mají stát součástí databáze, proto první možnost: import do nové tabulky.
+  \item \pojem{Bez úprav} by mělo pole s číslem náhradní název, například Pole1, a na konci by přibyla prázdná pole.
+  \item \pojem{Oprav list:} do první buňky napiš \textit{Číslo}, čtyři prázdné sloupce odstraň a ulož sešit. Zkontroluj i mezery v názvech. Ve školním souboru je za slovem Příjmení mezera navíc a dotaz by pak pole nenašel.
+  \item \pojem{Zkontroluj hodnoty.} V prvním sloupci není číslo, ale text s tečkou (\kr{1.}, \kr{2.}). Tečky odstraň přes \textit{Najít a nahradit}, jinak pole zůstane textové a desítka se seřadí před dvojku.
+  \item \pojem{Import:} zaškrtni \textit{První řádek obsahuje hlavičky sloupců}. Polím dej typy: Číslo je číslo, ostatní krátký text.
+  \item \pojem{Primární klíč:} vyber vlastní, pole Číslo, protože se neopakuje.
+\end{enumerate}
+\pojem{Kontrola:} tabulka má 20 záznamů a 4 pole. Kdyby jich bylo 21, hlavička se načetla jako záznam a políčko zůstalo nezaškrtnuté.}
+
+\priklad{plán kombinované úlohy}{Navrhni postup pro úlohu: \textit{Z databáze prodejů zjisti tržby podle produktu, zpracuj je v Excelu, napiš zprávu pro vedení a připrav krátkou prezentaci. Změna v Excelu se má projevit ve zprávě i v prezentaci.} Zadání je vymyšlené podle vzorových úloh \zdroj{H4}{1}\zdroj{P33}{7}, skutečné zadání této kombinace v materiálech není.}{
+\begin{schema}{Tok dat v kombinované úloze: plná čára je kopie, přerušovaná propojení}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[proces] (a) {Access\\tabulky a dotaz};
+  \node[proces, right=17mm of a] (e) {Excel\\výpočty a graf};
+  \node[proces, above right=2mm and 20mm of e] (w) {Word\\zpráva};
+  \node[proces, below right=2mm and 20mm of e] (p) {PowerPoint\\prezentace};
+  \draw[tok] (a) -- node[above, znak]{export} (e);
+  \draw[tok, dashed] (e.east) -- node[above, znak, sloped]{graf} (w.west);
+  \draw[tok, dashed] (e.east) -- node[below, znak, sloped]{graf} (p.west);
+  \draw[tok] (w) -- node[right, znak]{osnova} (p);
+\end{tikzpicture}
+\end{schema}
+\begin{center}\small
+\begin{tabular}{@{}lp{0.2\textwidth}p{0.3\textwidth}p{0.32\textwidth}@{}}
+\toprule
+ & \textbf{soubor} & \textbf{co v něm vznikne} & \textbf{kontrola, než jdeš dál} \\
+\midrule
+1 & \kr{prodej.accdb} & dotaz: tržby podle produktu & 4 řádky, součet 13~309 \\
+2 & \kr{trzby.xlsx} & podíly, součet, graf & součet sedí s Accessem \\
+3 & \kr{zprava.docx} & text se styly, propojená tabulka a graf & čísla v textu = čísla v tabulce \\
+4 & \kr{prezentace.pptx} & úvod, tabulka, graf, závěr & nadpisy a čísla sedí se zprávou \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item \pojem{Která šipka má být živá?} Zadání chce změny z Excelu. Propojují se tedy graf a tabulka do Wordu a do PowerPointu. Z Accessu do Excelu stačí export.
+  \item \pojem{Všechny čtyři soubory} ulož do jedné složky hned na začátku.
+  \item \pojem{Zprávu piš se styly.} Nadpisy z ní použiješ jako osnovu prezentace.
+  \item \pojem{Čísla ve větách} propojená nejsou. Buď je napiš až na konci, nebo je v textu nahraď odkazem na tabulku.
+  \item \pojem{Zkouška:} změň v Excelu 1645 na 1550, aktualizuj oba cílové soubory. V obou musí být 13~214. Vrať 1645 a aktualizuj znovu.
+\end{enumerate}
+\pojem{Kontrola:} ve složce jsou 4 soubory. Zkopíruj ji jinam, otevři prezentaci z kopie a podívej se, kam propojení vedou.}

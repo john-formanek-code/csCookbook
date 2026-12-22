@@ -1,0 +1,151 @@
+% Řešené příklady k tématu 11
+\section{Řešené příklady}\label{sec:11-priklady}
+
+\priklad{rozeber řádek s teplotou a odmítni vadný}{Na řádku je město a teplota ve tvaru \kr{Praha;-3,5}. Napiš metodu, která vrátí teplotu jako číslo a u vadného řádku vyhodí výjimku s důvodem. Tvar řádku je z písemné práce \zdrojo{P6}{prvni pololetí - závěr}.}{
+Metoda jde přesně podle postupu: rozdělit, zkontrolovat počet, očistit, vyměnit čárku, převést.
+\kod[firstline=2, lastline=13, gobble=4]{11/RozborRadku.java}
+Výsledky pro různé řádky:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{řádek} & \textbf{části po split} & \textbf{výsledek} \\
+\midrule
+\kr{Praha;-3,5} & \kr{Praha}, \kr{-3,5} & −3.5 \\
+\kr{Praha; 7} & \kr{Praha}, \texttt{\ 7} & 7.0, mezeru odstranil \kr{trim} \\
+\kr{Praha} & \kr{Praha} & čekám 2 položky, je jich 1 \\
+\kr{Praha;1;2} & \kr{Praha}, \kr{1}, \kr{2} & čekám 2 položky, je jich 3 \\
+\kr{;5} & prázdná, \kr{5} & chybí město \\
+\kr{Praha;} & \kr{Praha}, prázdná & NumberFormatException: empty String \\
+\kr{Praha;abc} & \kr{Praha}, \kr{abc} & NumberFormatException: For input string: \kr{"abc"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metoda sama nic nevypisuje. Jen oznámí problém a rozhodnutí nechá na tom, kdo ji zavolal. Volající vystačí s jediným \kr{catch (IllegalArgumentException e)}, protože \kr{NumberFormatException} je jejím potomkem \dopl.}
+
+\priklad{sečti platné řádky a vadné ohlas}{Soubor \kr{mereni.txt} obsahuje osm řádků, z toho jeden prázdný a dva vadné. Sečti platné teploty a u vadných vypiš číslo řádku a důvod.
+\kod{11/mereni.txt}}{
+Tohle je jádro programu. Metodu \kr{teplota} už máš z předchozího příkladu:
+\kod[firstline=6, lastline=20, gobble=8]{11/VadneRadky.java}
+Co je v proměnných po každém řádku:
+\begin{center}\small
+\begin{tabular}{@{}rlrrrl@{}}
+\toprule
+\textbf{cislo} & \textbf{radek} & \textbf{dobre} & \textbf{vadne} & \textbf{soucet} & \textbf{na System.err} \\
+\midrule
+1 & \kr{Praha;-3,5} & 1 & 0 & −3,5 & \\
+2 & \kr{Dakar;31,0} & 2 & 0 & 27,5 & \\
+3 & prázdný & 2 & 0 & 27,5 & \\
+4 & \kr{Praha;4,5} & 3 & 0 & 32,0 & \\
+5 & \kr{Nagano;abc} & 3 & 1 & 32,0 & Řádek 5: For input string: \kr{"abc"} \\
+6 & \kr{Dakar;28,4} & 4 & 1 & 60,4 & \\
+7 & \kr{Praha} & 4 & 2 & 60,4 & Řádek 7: čekám 2 položky, je jich 1 \\
+8 & \kr{Nagano;-12,0} & 5 & 2 & 48,4 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 5 platných + 2 vadné + 1 prázdný = 8 řádků. Kdyby se \kr{cislo} zvyšovalo až za podmínkou \kr{isBlank}, hlásila by se chyba na řádku 4 místo 5 a uživatel by ji hledal jinde \dopl.}
+
+\priklad{najdi nejvzdálenější bod}{Na každém řádku vstupního souboru jsou souřadnice bodu v rovině, například \kr{-7,-10}. Spočítej vzdálenost bodu od počátku a najdi nejvzdálenější. Je to část úlohy z pololetní písemky, prvních šest řádků je z přiloženého souboru \zdrojo{P6}{pisemnka 1.pol}.}{
+Bod, počátek a osa tvoří pravoúhlý trojúhelník s odvěsnami \textit{x} a \textit{y}. Vzdálenost je přepona, tedy \(\sqrt{x^2 + y^2}\). Zadání zdůrazňuje, že se má opravdu počítat, proto vzorec napiš sám:
+\kod[firstline=5, lastline=10, gobble=4]{11/NejvzdalenejsiBod.java}
+Hledání maxima potřebuje dvě proměnné, jednu na vzdálenost a druhou na bod:
+\kod[firstline=12, lastline=23, gobble=4]{11/NejvzdalenejsiBod.java}
+Průběh pro šest řádků, sloupec \textit{d} je vzdálenost právě přečteného bodu:
+\kod{11/NejvzdalenejsiBod.out}
+Ruční kontrola třetího řádku: \(16^2 + (-6)^2 = 256 + 36 = 292\) a \(\sqrt{292} \approx 17{,}09\).
+
+Až úlohu napíšeš celou, porovnej si výsledek. V malém souboru s 20 řádky je nejdál bod \kr{16,19} se vzdáleností 24,84. Ve velkém s 2000 řádky je to \kr{-1970,-1940} se vzdáleností 2764,87.
+
+Převod na \kr{double} před násobením je pojistka. U typu \kr{int} by součin přetekl už pro souřadnici 46\,341 \dopl.}
+
+\priklad{který součet padl nejčastěji}{Program hází třemi kostkami a sčítá je. Spočítej, kolikrát padl který součet od 3 do 18, a vypiš nejčastější. Když jich je víc, vypiš všechny \zdrojo{P6}{pisemnka 1.pol}.}{
+Klíčem je malé celé číslo, takže stačí pole a součet slouží rovnou jako index. Pole má 19 prvků, aby existoval index 18.
+\kod[firstline=4, lastline=10, gobble=4]{11/Cetnosti.java}
+Po součtech 10, 7, 11, 10, 3, 11, 14, 9 je v poli: index 3 jednou, 7 jednou, 9 jednou, \pojem{10 dvakrát}, \pojem{11 dvakrát}, 14 jednou, jinde nuly. Kontrola: 1 + 1 + 1 + 2 + 2 + 1 = 8 hodů.
+
+Na vypsání \textit{všech} nejčastějších jsou potřeba dva průchody. V prvním zjistíš nejvyšší četnost, ve druhém vybereš všechny indexy, které ji mají:
+\kod[firstline=21, lastline=31, gobble=4]{11/Cetnosti.java}
+Vyjde \kr{[10, 11]}. Jediný průchod by vypsal jen desítku, protože jedenáctka ji nepřekonala, jen vyrovnala \dopl. Generování hodů patří do tématu~16.}
+
+\priklad{průměr, minimum a maximum pro každé město}{Z platných řádků souboru \kr{mereni.txt} vypiš pro každé město počet měření, nejnižší, průměrnou a nejvyšší teplotu.}{
+Pro jedno město stačí čtyři proměnné. Měst je ale předem neznámý počet, proto z těch proměnných udělej třídu a pro každé město založ jeden její objekt. Stejně je postavené i cvičení s teplotami měst \zdrojo{VP1}{12\_oop/projekt\_obrc}.
+\kod[firstline=4, lastline=20, gobble=4]{11/Skupiny.java}
+Objekty drží mapa, klíčem je název města. Když město v mapě ještě není, metoda \kr{get} vrátí \kr{null} a souhrn se musí založit:
+\kod[firstline=22, lastline=29, gobble=4]{11/Skupiny.java}
+Co je v mapě po každém řádku:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{řádek} & \textbf{město bylo v mapě} & \textbf{počet} & \textbf{součet} & \textbf{min / max} \\
+\midrule
+Praha −3,5 & ne, založí se & 1 & −3,5 & −3,5 / −3,5 \\
+Dakar 31,0 & ne, založí se & 1 & 31,0 & 31,0 / 31,0 \\
+Praha 4,5 & ano & 2 & 1,0 & −3,5 / 4,5 \\
+Dakar 28,4 & ano & 2 & 59,4 & 28,4 / 31,0 \\
+Nagano −12,0 & ne, založí se & 1 & −12,0 & −12,0 / −12,0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výpis přes \kr{TreeMap} je seřazený podle názvu:
+\kod{11/Skupiny.out}
+Kontrola Dakaru: (31,0 + 28,4) / 2 = 29,7 \dopl.}
+
+\priklad{načti pole, jehož délka je v souboru}{Vstup se skládá z dvojic řádků. Na prvním je počet prvků a hledané číslo, na druhém samotná data. Napiš metodu, která načte pole a pozná, že dat je málo nebo nejsou čísla. Formát je z testu na vyhledávání \zdrojo{P7}{zadani.txt}.}{
+Tady se hodí \kr{Scanner}, protože čte po číslech a nezáleží mu na zalomení řádků.
+\kod[firstline=5, lastline=17, gobble=4]{11/BlokyCisel.java}
+Metoda \kr{hasNextInt} se na další kus textu jen podívá. Když to není číslo nebo už nic nezbývá, vrátí \kr{false} a \kr{nextInt} se vůbec nezavolá.
+
+Výsledky pro tři různé vstupy:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{řádky} & \textbf{co se přečte} & \textbf{výsledek} \\
+\midrule
+\kr{5 3} a \kr{1 2 3 4 5} & n = 5, hledané 3 & pole s 5 prvky \\
+\kr{3 4} a \kr{1 5 7} & n = 3, hledané 4 & pole se 3 prvky \\
+\kr{4 9} a \kr{1 2 x 4} & n = 4, hledané 9 & čekám 4 čísel, je jich 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na takové chybě program skončí s hlášením. Přeskočit vadný blok a pokračovat se \kr{Scannerem} spolehlivě nejde: neví, kde končí řádek, a zbytek dat by mohl považovat za začátek dalšího bloku. Když chceš pokračovat, čti po řádcích. Blok jsou vždycky přesně dva \dopl. Samotné vyhledávání řeší téma~14.}
+
+\priklad{slovo žák ve dvou kódováních}{Jaké bajty vzniknou, když slovo \textit{žák} uložíš v UTF-8 a ve Windows-1250? Co uvidíš, když je přečteš opačně?}{
+Bajty se zapisují šestnáctkově, dvě číslice na jeden bajt:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{kódování} & \textbf{ž} & \textbf{á} & \textbf{k} & \textbf{celkem} \\
+\midrule
+UTF-8 & C5 BE & C3 A1 & 6B & 5 bajtů \\
+Windows-1250 & 9E & E1 & 6B & 3 bajty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Písmeno \textit{k} má v obou stejný bajt. Proto se bez diakritiky nic nerozbije a chyba se při zkoušení s anglickým textem neprojeví.
+\begin{itemize}
+  \item \pojem{UTF-8 čtené jako Windows-1250} vypíše \kr{ĹľĂˇk}. Každý ze dvou bajtů se bere jako samostatný znak, takže text je delší.
+  \item \pojem{Windows-1250 čtené jako UTF-8} vypíše místo ž a á náhradní znak, obvykle otazník v kosočtverci. Bajty 9E a E1 na těchto místech neodpovídají pravidlům UTF-8.
+\end{itemize}
+Program na výpis bajtů si můžeš zkusit s vlastním slovem:
+\kod[firstline=5, lastline=11, gobble=4]{11/Kodovani.java}
+Druhé poškození vrátit nejde, náhradní znak už neříká, jaké písmeno tam bylo. První většinou ano, ale ne úplně: pokus se všemi českými písmeny ukázal, že se ztratí \textit{ň}, \textit{Á} a \textit{Ř}. Jeden z jejich dvou bajtů totiž ve Windows-1250 nic neznamená. Uložený soubor proto nepřevádíš zpátky, ale čteš znovu a správně \dopl.}
+
+\priklad{zarovnej výpis do sloupců}{Co přesně vypíšou tyto řádky? Hranaté závorky jsou součástí textu, aby byly vidět mezery. V proměnné \kr{cs} je české nastavení, tedy \kr{Locale.forLanguageTag("cs-CZ")}.
+\kod[firstline=6, lastline=13, gobble=8]{11/Vypis.java}}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{formát} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+\texttt{\%.2f}, české & \kr{12,21} & dvě desetinná místa, zaokrouhleno \\
+\texttt{\%.2f}, americké & \kr{12.21} & jen jiný oddělovač \\
+\texttt{[\%5d]} & \texttt{[\ \ \ 42]} & šířka 5, zarovnáno doprava \\
+\texttt{[\%-5d]} & \texttt{[42\ \ \ ]} & minus zarovná doleva \\
+\texttt{[\%05d]} & \kr{[00042]} & místo mezer nuly \\
+\texttt{[\%-8s]} & \texttt{[Praha\ \ \ ]} & text doplněný na 8 znaků \\
+\texttt{[\%8.1f]}, české & \texttt{[\ \ \ \ -3,3]} & šířka 8 včetně znaménka a čárky \\
+\texttt{\%d \%\%} & \texttt{50 \%} & dvě procenta vypíšou jedno \\
+\bottomrule
+\end{tabular}
+\end{center}
+Postup pro tabulku: textové sloupce zarovnej doleva (\texttt{\%-10s}), čísla doprava (\texttt{\%8.1f}). Pro nadpisy použij stejné šířky, jen všude s písmenem \kr{s}. Význam značek popisuje dokumentace \zdrojo{W11a}{Formatter}.}

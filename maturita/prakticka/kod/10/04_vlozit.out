@@ -1,0 +1,6 @@
+<form action="" method="post">
+    <p class="chyba">Cena musí být nezáporné číslo.</p>
+    Název: <input type="text" name="nazev" value="Krakatit">
+    Cena: <input type="text" name="cena" value="abc">
+    <input type="submit" name="pridat" value="Přidat">
+</form>

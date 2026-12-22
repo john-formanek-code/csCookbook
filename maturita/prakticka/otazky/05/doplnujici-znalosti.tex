@@ -1,0 +1,63 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Přesnější kontrola a výpočty}\label{sec:05-dopl-vypocty}
+
+\otazka{Jak porovnat dvě pole téhož záznamu, třeba datum vrácení a půjčení?}{
+Použij \pojem{ověřovací pravidlo záznamu}. Není u pole, ale ve vlastnostech celé tabulky, a smí proto odkazovat na více polí \zdroj{W05b}{}:
+
+\texttt{[vraceno]>=[pujceno] Or [vraceno] Is Null}
+
+Pravidlo pole vidí jen svou hodnotu a kontroluje se při odchodu z pole. Pravidlo záznamu se kontroluje při ukládání řádku, kdy už jsou obě data vyplněná. Druhá část dovolí uložit výpůjčku, která ještě vrácená není.}
+
+\otazka{Jak spočítat věk správně?}{
+Od rozdílu roků odečti jedničku, pokud letos \pojem{narozeniny ještě nebyly}:
+
+\kr{DateDiff("yyyy";[nar];Date())-IIf(Format([nar];"mmdd")>Format(Date();"mmdd");1;0)}
+
+Samotná funkce DateDiff nestačí, protože počítá překročené hranice roku. Mezi 31. prosincem a 1. lednem vrátí 1, i když uplynul jediný den \zdroj{W05s}{}. Text \texttt{mmdd} převede datum na čtyři číslice, například 1231, a ty se dají porovnat. Pro narozeniny 31.~12.~2008 vyjde k 22.~12.~2026 $18-1 = 17$. Výpočet je ověřený na dvanácti tisících dat narození.}
+
+\otazka{Proč funkce Round zaokrouhlí 2,5 na 2?}{
+Access používá \pojem{bankovní zaokrouhlování}: hodnota přesně v polovině jde k nejbližšímu sudému číslu \zdroj{W05r}{}. Takže 2,5 dá 2 a 3,5 dá 4.
+
+Důvod je statistický. Kdyby šly všechny poloviny nahoru, součet tisíců zaokrouhlených částek by byl soustavně vyšší. Excel i MariaDB (u typu \texttt{DECIMAL}) zaokrouhlují 2,5 na 3, takže se výsledky mezi programy můžou lišit. Pro kladná čísla zaokrouhlí běžným způsobem \texttt{Int([x]+0,5)}.}
+
+\otazka{Jak v sestavě udělat průběžný součet nebo očíslovat řádky?}{
+Textovému poli v těle nastav vlastnost \pojem{Průběžný součet}: Přes skupinu se s každou skupinou vynuluje, Přes všechno běží do konce \zdroj{W05g}{}.
+
+Pořadové číslo je stejný trik: jako zdroj napiš \texttt{=1} a zapni průběžný součet. Každý řádek přičte jedničku. V dotazu se průběžný součet dělá mnohem hůř, protože dotaz nezaručuje, v jakém pořadí se řádky počítají.}
+
+\otazka{Jak zobrazit ve formuláři údaj z tabulky, která není jeho zdrojem?}{
+\pojem{Doménovou funkcí}: DLookup vrátí jednu hodnotu, DCount počet, DSum součet \zdroj{W05p}{}. Mají tři části v uvozovkách: co, odkud a podmínku.
+
+\kr{=DCount("*";"vypujcka";"[vraceno] Is Null")} spočítá v příkladu knihovna 3 nevrácené knihy. Pro jeden údaj je to pohodlné. V dotazu ale nebývá dobrý nápad, protože se funkce spouští pro každý řádek zvlášť. Tam patří spojení tabulek.}
+
+\otazka{Jak spočítat, kolik různých čtenářů si něco půjčilo?}{
+Access nemá COUNT(DISTINCT), potřebuješ \pojem{dva dotazy za sebou}. První vypíše čtenáře z výpůjček s vlastností Jedinečné hodnoty Ano, druhý jeho řádky spočítá.
+
+Obyčejný Count(id\_ctenar) nad výpůjčkami by v příkladu knihovna vrátil 6, což je počet výpůjček. Různí čtenáři jsou 3. Dotaz nad dotazem je v Accessu běžné řešení i jinde, například když chceš průměr z vypočítaných součtů \dopl.}
+
+\section{Jak Access funguje v provozu}\label{sec:05-dopl-provoz}
+
+\otazka{Proč kritérium na jméno nefunguje u vyhledávacího pole?}{
+Protože pole \pojem{ukazuje jméno, ale ukládá číslo}. Zobrazovaná hodnota je z druhé tabulky, vázaná hodnota je klíč \zdroj{W05o}{}.
+
+U pole Učitel vidíš příjmení a kritérium s příjmením skončí neshodou typů. Do kritéria patří číslo, nebo přidej do dotazu tabulku učitelů a filtruj tam. Kvůli tomuto matení někteří návrháři dávají seznamy jen do formulářů a v tabulce nechávají viditelný cizí klíč.}
+
+\otazka{Jak zakázat, aby se stejný člověk přihlásil dvakrát na stejný kurz?}{
+\pojem{Indexem přes dvě pole} s vlastností Jedinečný: Ano. V návrhu tabulky otevři okno Indexy, na první řádek napiš název a pole Id\_Ucitele, na druhý jen pole Kurz \zdroj{W05n}{}.
+
+Každé pole zvlášť se opakovat smí, zakázaná je jen stejná dvojice. Když se kurz může po letech opakovat, přidej jako třetí pole datum. Stejného výsledku dosáhneš složeným primárním klíčem, často používaným právě ve spojené tabulce.}
+
+\otazka{Proč někdy nejde data v dotazu přepisovat?}{
+Protože jeden řádek výsledku \pojem{neodpovídá jednomu záznamu tabulky}. Souhrn, křížový dotaz a jedinečné hodnoty slučují více záznamů a Access by nevěděl, který změnit.
+
+Důsledek se objeví i ve formuláři nad takovým dotazem: pole jsou vidět, ale nic nejde napsat. Řešení je postavit formulář nad tabulkou nebo výběrovým dotazem a souhrn ukázat zvlášť, například v podformuláři \dopl.}
+
+\otazka{Proč soubor databáze roste, i když záznamy mažeš?}{
+Smazané místo se \pojem{nevrátí hned}. Přibývají i dočasné objekty, které si Access při práci vytváří. Uvolní je příkaz \pojem{Zkomprimovat a opravit databázi} \zdroj{W05u}{}.
+
+Příkaz soubor přepíše načisto a zároveň opraví drobná poškození. Předtím si udělej kopii. Hodí se i před odevzdáním, když má databáze s pár tabulkami desítky megabajtů, třeba kvůli vloženým obrázkům.}
+
+\otazka{Jak může s jednou databází pracovat více lidí?}{
+Databáze se \pojem{rozdělí na dva soubory}. Ve sdílené složce zůstanou tabulky, každý uživatel má u sebe soubor s formuláři, dotazy a sestavami, který je na tabulky propojený \zdroj{W05t}{}.
+
+Po síti pak jdou jen data a úprava formuláře nikoho nezastaví. Pořád ale dotaz počítá počítač uživatele, na serveru leží jen soubor. To je hlavní rozdíl proti MySQL: tam dotaz vyhodnotí server a pošle hotový výsledek. Proto se Access hodí pro kancelář, ne pro web s mnoha návštěvníky.}

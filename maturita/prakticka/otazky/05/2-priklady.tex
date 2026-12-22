@@ -1,0 +1,321 @@
+% Řešené příklady: MS Access
+\section{Řešené příklady}\label{sec:05-priklady}
+
+Číselné výsledky jsou ověřené dotazy nad kopiemi školních databází, ovšem mimo samotný Access. Mřížka je zapsaná jako tabulka, stejně jako ji vidíš v návrhovém zobrazení.
+
+\priklad{Tabulka E\_learning s kontrolou údajů}{
+V návrhovém zobrazení vytvoř tabulku přihlášek na školení. Příjmení se má zobrazovat velkými písmeny, telefon zadávat ve tvaru 555~858~701, kurz vybírat ze čtyř hodnot. Cena musí být větší než 0, jinak se ukáže hlášení \textit{Špatná hodnota} \zdroj{P30}{9}.}{
+Ke každému poli patří typ a jen ty vlastnosti, které zadání chce:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.23\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{Pole} & \textbf{Datový typ} & \textbf{Nastavení} \\
+\midrule
+Id\_reg & Automatické číslo & primární klíč, Indexovat: Ano (bez duplicity) \\
+Jmeno & Text & Velikost pole 20 \\
+Prijmeni & Text & Velikost pole 30, Formát \texttt{>} \\
+Datum\_nar & Datum/čas & Formát Datum (krátké) \\
+Telefon & Text & Vstupní maska \texttt{000\textbackslash\ 000\textbackslash\ 000;;\_} \\
+Kurz & Průvodce vyhledáváním & Hodnoty zadá uživatel: Word, Excel, PowerPoint, Access \\
+Cena\_opory & Měna & Desetinná místa 0, Ověřovací pravidlo \texttt{>0}, Ověřovací text Špatná hodnota \\
+Zaplaceno & Ano/Ne & Formát zapnuto/vypnuto \\
+Pocet\_hodin & Číslo & Velikost pole Celé číslo \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Proč takhle.} Telefon je text, protože se s ním nepočítá. Nula v masce znamená povinnou číslici, zpětné lomítko před mezerou říká, že se mezera jen zobrazí. Formát \texttt{>} mění zobrazení: v tabulce zůstane uložené to, co uživatel napsal.
+
+\textbf{Kontrola.} Zapiš cenu $-50$. Access ukáže \textit{Špatná hodnota} a záznam nepustí dál. V telefonu nejde napsat písmeno ani jen šest číslic.}
+
+\priklad{Relace TRIDY a ZACI: co integrita dovolí}{
+Databáze SKOLA má tabulku žáků s polem Trida (1.A, 1.B, 1.C). Vytvoř tabulku TRIDY s klíčem Zkratka a relaci se zajištěnou integritou a aktualizací polí. Potom přidej žáky třídy 1.D z připravené tabulky \zdroj{P35}{6--8}.}{
+\textbf{1. Strany.} Třída je v TRIDY jednou, v ZACI se opakuje. Strana 1 je TRIDY.Zkratka (primární klíč), strana N je ZACI.Trida. Obě pole jsou text.
+
+\textbf{2. Okno Relace.} Přetáhni Zkratka na Trida a zaškrtni první dvě políčka. Typ relace musí být 1:N.
+
+\obr[0.8\textwidth]{05/okno-relace}{Zajištěná integrita s aktualizací v kaskádě. Na čáře je 1 u tříd a $\infty$ u žáků.}{\zdroj{P35}{7}}
+
+\textbf{3. Co se teď stane:}
+\begin{center}\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{Akce} & \textbf{Výsledek} \\
+\midrule
+zapsat žáka do třídy 1.E & odmítnuto, třída v TRIDY není \\
+přejmenovat v TRIDY 1.A na 2.A & projde, změní se i u všech 30 žáků \\
+smazat z TRIDY třídu 1.B & odmítnuto, má 30 žáků a mazání v kaskádě je vypnuté \\
+smazat jednoho žáka & projde, strana N se maže volně \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{4. Přidání 1.D.} Přidávací dotaz vloží do ZACI 14 žáků. Projde jen tehdy, když je třída 1.D \textbf{předtím} zapsaná v TRIDY. Proto je v zadání nejdřív formulář pro novou třídu a až potom import a přidání.
+
+\textbf{Kontrola.} Počty žáků jsou 30, 30, 30 a 14, dohromady 104.}
+
+\priklad{Podmínka a spolu s nebo: nejlevnější auto}{
+Zjisti, kolik stojí nejlevnější auto, které má ujeto více než 89~000~km a zároveň je značky Ford nebo Škoda \zdroj{P31}{15}.}{
+\textbf{1. Rozbor.} Hledá se jedno číslo, tedy souhrn Min. Podmínka má tvar: kilometry \textbf{a} (Ford \textbf{nebo} Škoda).
+
+\textbf{2. Mřížka.} Slovo nebo znamená druhý řádek a kilometry se na něm musí zopakovat:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Pole: & Nejnižší cena: cena & km & znacka \\
+\midrule
+Tabulka: & bazar & bazar & bazar \\
+Souhrn: & Min & Kde & Kde \\
+Kritéria: & & \texttt{>89000} & \kr{"Ford"} \\
+nebo: & & \texttt{>89000} & \kr{"Škoda"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{3. Totéž v zobrazení SQL:}
+\kod{05/bazar-nejlevnejsi.txt}
+
+\textbf{4. Výsledek.} Podmínku splní 10 aut z 60 a nejlevnější stojí \textbf{36~000~Kč}.
+
+\textbf{5. Kde se chybuje.} Bez zopakovaných kilometrů projde každá Škoda bez ohledu na nájezd. Vybere se 24 aut a vyjde 3~000~Kč. Číslo vypadá věrohodně, takže chybu nepoznáš, pokud si vybrané záznamy nezobrazíš.
+
+\textbf{Kratší zápis.} Na jednom řádku stačí u značky \kr{In ("Ford";"Škoda")} a kilometry se píšou jednou.}
+
+\priklad{Parametrický souhrn: nejlevnější a nejdražší auto typu}{
+Po zadání typu auta zobraz minimální a maximální cenu. Sloupce pojmenuj česky \zdroj{P31}{15}.}{
+Pole cena je v mřížce dvakrát, pokaždé s jinou funkcí. Název před dvojtečkou je popisek sloupce:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Pole: & typ & Nejnižší cena: cena & Nejvyšší cena: cena \\
+\midrule
+Souhrn: & Seskupit & Min & Max \\
+Zobrazit: & ano & ano & ano \\
+Kritéria: & \texttt{[Zadejte typ auta]} & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po spuštění se objeví okno s výzvou. Pro hodnotu \textit{Felicie} vyjde nejnižší cena 41~000~Kč a nejvyšší 360~000~Kč, pro \textit{Favorit} 36~000~Kč a 204~300~Kč.
+
+\textbf{Kontrola.} Zadej typ, který v tabulce není. Výsledek je prázdný a Access nehlásí chybu. Prázdný výsledek tedy může znamenat i překlep.}
+
+\priklad{Vytvářecí dotaz s vypočítaným sloupcem}{
+Po zadání ceny od a do vytvoř tabulku CENY. V prvním sloupci bude typ a značka dohromady, ve druhém cena, ve třetím cena s 19\% DPH \zdroj{P31}{15}.}{
+\textbf{1. Výběrový dotaz.} První a třetí sloupec jsou vypočítané:
+\begin{center}\small
+\begin{tabular}{@{}p{0.11\textwidth}p{0.32\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+Pole: & \kr{Typ-Značka: [typ] & "-" & [znacka]} & \texttt{cena} & \texttt{Cena s DPH: [cena]*1,19} \\
+\midrule
+Kritéria: & & \texttt{Between [Cena od] And [Cena do]} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znak \texttt{\&} spojuje texty. Zvýšení o 19~\% je násobení číslem 1,19, protože původních 100~\% zůstává.
+
+\textbf{2. Zkouška.} Pro 60~000 až 100~000 vyjde 15 záznamů. První je Favorit-Škoda za 80~300~Kč, s daní tedy $80\,300 \cdot 1{,}19 = 95\,557$ Kč.
+
+\textbf{3. Změna typu} na vytvářecí, název tabulky CENY, spustit. V SQL přibude řádek INTO:
+\kod{05/bazar-ceny.txt}
+V SQL je desetinná tečka a argumenty odděluje čárka. V české mřížce je to čárka a středník.
+
+\textbf{Kontrola.} Tabulka CENY má 15 záznamů. Když ceny v tabulce bazar později změníš, CENY se nezmění, je to kopie z okamžiku spuštění.}
+
+\priklad{Aktualizační dotaz: sleva 10~\%}{
+U typů Forman a Felicie s nájezdem nad 50~000~km sniž cenu o 10~\%. Jaká bude cena auta č.~40 \zdroj{P31}{15}?}{
+\textbf{1. Výběr.} Kritéria: typ \kr{In ("Forman";"Felicie")}, km \texttt{>50000}. Vyjde 5 aut, čísla 12, 15, 16, 40 a 54.
+
+\textbf{2. Výpočet.} Zbude 90~\% ceny, tedy \texttt{[cena]*0,9}. U auta č.~40 je to $95\,000 \cdot 0{,}9 = 85\,500$ Kč.
+
+\textbf{3. Změna typu} na aktualizační. Do řádku Aktualizovat do u pole cena napiš výraz:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Pole: & cena & typ & km \\
+\midrule
+Aktualizovat do: & \texttt{[cena]*0,9} & & \\
+Kritéria: & & \kr{In ("Forman";"Felicie")} & \texttt{>50000} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod{05/bazar-snizeni.txt}
+
+\textbf{4. Spusť jednou.} Access musí ohlásit 5 řádků.
+
+\textbf{Kontrola.} Auto č.~40 stojí 85~500~Kč. Kdybys dotaz spustil znovu, slevil by se už slevený základ a vyšlo by 76~950~Kč.}
+
+\priklad{Křížový dotaz: auta s airbagem podle roku}{
+Zjisti počet aut s airbagem a bez airbagu s rokem výroby 1996 až 1998. Počítej podle čísla auta \zdroj{P31}{15}.}{
+\textbf{1. Věta.} Počítám auta (Count), v řádcích roky, ve sloupcích airbag.
+
+\textbf{2. Mřížka:}
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Pole: & rokvyroby & airbag & čísloauta & rokvyroby \\
+\midrule
+Souhrn: & Seskupit & Seskupit & Count & Kde \\
+Křížová tabulka: & hlavička řádku & hlavička sloupce & hodnota & \\
+Kritéria: & & & & \texttt{Between 1996 And 1998} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod{05/bazar-airbag.txt}
+
+\textbf{3. Výsledek:}
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{rokvyroby} & \textbf{airbag ano} & \textbf{airbag ne} \\
+\midrule
+1996 & 1 & 2 \\
+1997 & 6 & 6 \\
+1998 & 10 & 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V záhlaví sloupců bude $-1$ a 0, protože tak Access ukládá Ano a Ne \zdroj{W05k}{}. Slova dostaneš, když místo pole airbag napíšeš \kr{IIf([airbag];"s airbagem";"bez airbagu")}.
+
+\textbf{Kontrola.} Součet $1+2+6+6+10+7 = 32$ se musí rovnat počtu aut z let 1996 až 1998.}
+
+\priklad{Vztah M:N: kurzy a náklady na učitele}{
+Databáze SKOLENI má tabulky KURZY, UCITELE a VZDELAVANI. Uprav vztahy, zajisti integritu a vytvoř dotaz s počtem kurzů a celkovými náklady každého učitele \zdroj{P35}{9}.}{
+\textbf{1. Vztahy.} Učitel absolvuje více kurzů, kurz absolvuje více učitelů. Prostřední tabulka VZDELAVANI má dva cizí klíče:
+\begin{schema}{M:N rozdělené na dva vztahy 1:N. Prostřední tabulka nese i údaj o samotném kurzu, datum.}{\zdroj{P35}{1, 9}}
+\begin{tikzpicture}[zaklad]
+  \node[proces] (u) {UCITELE\\\textbf{Id\_Ucitele}};
+  \node[proces, right=22mm of u] (v) {VZDELAVANI\\Id\_Ucitele, Kurz, Datum};
+  \node[proces, right=22mm of v] (k) {KURZY\\\textbf{Zkratka}, Cena\_Kurzu};
+  \draw (u) -- node[above, pos=0.12] {1} node[above, pos=0.85] {$\infty$} (v);
+  \draw (v) -- node[above, pos=0.15] {$\infty$} node[above, pos=0.88] {1} (k);
+\end{tikzpicture}
+\end{schema}
+
+\textbf{2. Překážka.} Pole Kurz obsahuje zkratku, ne číslo kurzu. Aby šla integrita zajistit, musí být KURZY.Zkratka jedinečná, tedy primární klíč, nebo Indexovat: Ano (bez duplicity). Jinak Access ukáže typ relace Neurčitý.
+
+\textbf{3. Dotaz.} Seskup podle Id\_Ucitele, u Id\_Zaznamu zvol Count, u Cena\_Kurzu Sum. S běžným (vnitřním) spojením vyjde:
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{Id\_Ucitele} & \textbf{Počet kurzů} & \textbf{Náklady celkem} \\
+\midrule
+1 & 2 & 4~300~Kč \\
+2 & 2 & 4~700~Kč \\
+3 & 1 & 2~400~Kč \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{4. Čtvrtý učitel chybí}, protože v žádném kurzu nebyl a vnitřní spojení nemá co spojit. Pokud ho zadání chce, poklepej na čáru a zvol \textbf{všechny záznamy z UCITELE}. Totéž udělej u čáry ke KURZY, aby šipky mířily stejným směrem:
+\kod{05/skoleni-naklady.txt}
+Funkce Nz nahradí prázdný součet nulou.
+
+\textbf{Kontrola.} $4\,300 + 4\,700 + 2\,400 = 11\,400$ Kč je zároveň součet cen všech pěti absolvovaných kurzů.}
+
+\priklad{Vypočítaná pole a podmínka IIf}{
+Zobraz výrobky dražší než 50~€. Přidej cenu v eurech (kurz 26~Kč za euro) a slovní ohodnocení: \textit{drahé} nad 200~€, jinak \textit{v normě} \zdrojo{P37}{Vyberove.doc}.}{
+\textbf{1. Cena v eurech:} \texttt{CenavE: [CenavKč]/26}. Ve vlastnostech sloupce nastav Titulek \textit{Cena v EUR} a formát Euro.
+
+\textbf{2. Ohodnocení:} \kr{Ohodnocení: IIf([CenavE]>200;"drahé";"v normě")}. Funkce IIf má tři části: podmínka, hodnota když platí, hodnota když neplatí.
+
+\textbf{3. Kritérium} \texttt{>50} napiš pod sloupec CenavE.
+\kod{05/vyrobky-euro.txt}
+
+\textbf{4. Výsledek.} Podmínku splní 24 výrobků z 59 a 5 z nich je drahých. Tři pro kontrolu:
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Výrobek} & \textbf{Cena v Kč} & \textbf{Cena v EUR} & \textbf{Ohodnocení} \\
+\midrule
+Pergola & 7~598,10 & 292,23 & drahé \\
+Kolečko & 5~698,10 & 219,16 & drahé \\
+Komfortní křeslo & 4~558,10 & 175,31 & v normě \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Pozor.} Formát Euro jen připíše znak €. Dělení kurzem musíš udělat ve výrazu sám.}
+
+\priklad{Zákazníci bez objednávky a nová tabulka}{
+Zobraz zákazníky, kteří nemají žádnou objednávku, a z dotazu udělej novou tabulku \textit{Zákazníci bez objednávky} \zdrojo{P37}{Akcni.doc}.}{
+\textbf{1. Myšlenka.} Chybějící záznam se nedá najít přímo. Spoj zákazníky s objednávkami tak, aby zůstali všichni zákazníci. Kdo objednávku nemá, bude mít v jejích polích prázdno.
+
+\textbf{2. Dotaz.} Průvodce dotazem $\to$ na chybějící záznamy \zdroj{W05x}{}, nebo ručně: typ spojení \textbf{všechny záznamy z tabulky Zákazníci}, u pole KódZákazníka z Objednávek kritérium \texttt{Is Null} a zobrazení vypnuté.
+\kod{05/zakaznici-bez-objednavky.txt}
+
+\textbf{3. Výsledek.} Ze 110 zákazníků jich objednávku nemá 23.
+
+\textbf{4. Nová tabulka.} Přepni typ na vytvářecí, napiš název a spusť.
+
+\textbf{Kontrola.} Počet zákazníků s objednávkou zjistíš stejným dotazem s kritériem \texttt{Is Not Null} seskupeným podle zákazníka. Musí jich být $110-23 = 87$.}
+
+\priklad{Šest otázek nad jednou tabulkou}{
+Databáze Balirny má 99 pracovníků. Pomocí filtru nebo dotazu odpověz na otázky ze zadání \zdroj{P30}{10}.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.47\textwidth}r@{}}
+\toprule
+\textbf{Otázka} & \textbf{Kritéria} & \textbf{Výsledek} \\
+\midrule
+Kolik je mužů? & muž: \texttt{Ano} & 70 \\
+Kolik baličů je na směně A nebo B? & funkce: \kr{"balič"}, směna: \kr{"A" Or "B"} & 2 \\
+Kolik žen má praxi nad 10 let? & muž: \texttt{Ne}, Délka praxe: \texttt{>10} & 16 \\
+Kolik pracovníků se jmenuje Jan nebo Jiří? & Jméno: \kr{"Jan" Or "Jiří"} & 17 \\
+Kolik jich nemá titul? & titul: \texttt{Is Null} & 74 \\
+Kdo je nejstarší? & Datum narození: řadit vzestupně & první řádek \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Na co dávají pozor.} Pole muž je typu Ano/Ne, ženy jsou tedy jeho opak. Když je \texttt{Or} uvnitř jednoho políčka, vztahuje se jen k tomuto poli a ostatní podmínky řádku platí pro obě možnosti. Nejstarší člověk má \textbf{nejmenší} datum narození, proto se řadí vzestupně.
+
+\textbf{Kontrola.} Titul: 74 bez titulu a 25 s titulem je dohromady 99.}
+
+\priklad{Formulář, který zapíše člověka do dvou tabulek}{
+Tabulky INICIALY (titul, jméno, příjmení) a ADRESY (město, ulice, věk). Vytvoř Frm\_Dotazník s podformulářem Frm\_Informace pro zápis nového pracovníka do obou \zdroj{P35}{2--5}, \zdroj{P36}{1}.}{
+\textbf{1. Hlavní formulář} průvodcem nad INICIALY, všechna pole, typ sloupcový.
+
+\textbf{2. Podformulář} nad ADRESY bez pole ID, uložit jako Frm\_Informace.
+
+\textbf{3. Spojení.} V návrhu hlavního formuláře zvětši tělo, přetáhni Frm\_Informace dovnitř a zkontroluj propojovací pole ID a ID.
+
+\textbf{4. Proč zadání písemky radí vypnout integritu.} Relace vznikla tažením z ADRESY na INICIALY, takže hlavní stranou jsou adresy. Access při přechodu do podformuláře nejdřív uloží hlavní záznam, tedy člověka. Adresa s jeho ID ještě neexistuje a integrita zápis odmítne.
+
+\textbf{5. Řešení bez vypínání.} Otoč závislost: hlavní strana je člověk. V ADRESY udělej ID typu \textbf{Číslo} (Dlouhé celé číslo, Ano bez duplicity) místo automatického čísla a relaci táhni z INICIALY na ADRESY. Člověk se uloží první, podformulář doplní jeho číslo do adresy a integrita může zůstat zapnutá \dopl.
+
+\textbf{Kontrola.} Zapiš nového člověka i s městem. V obou tabulkách přibyl jeden záznam a oba mají \textbf{stejné ID}.}
+
+\priklad{Sestava žáků se součty za třídu i školu}{
+Sestava zobrazí jména žáků, zameškané hodiny a prospěch. Za třídu součet hodin a průměrný prospěch, za celou sestavu celkový počet hodin \zdroj{P35}{7--8}.}{
+\textbf{1. Průvodce:} tabulka ZACI, seskupit podle Trida, řadit podle příjmení a jména.
+
+\textbf{2. Sekce.} Každý údaj patří tam, kolikrát se má vytisknout:
+\obr[0.78\textwidth]{05/sekce-sestavy}{Návrh sestavy. Výraz pro součet hodin je v zápatí třídy i v zápatí sestavy.}{\zdroj{P35}{8}}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Sekce} & \textbf{Obsah} & \textbf{Vytiskne se} \\
+\midrule
+Záhlaví sestavy & nadpis & jednou \\
+Záhlaví stránky & názvy sloupců & na každé straně \\
+Záhlaví Trida & zkratka třídy & jednou za třídu \\
+Tělo & příjmení, jméno, hodiny, prospěch & za každého žáka \\
+Zápatí Trida & \texttt{=Sum([Hodiny])}, \texttt{=Avg([Prospěch])} & jednou za třídu \\
+Zápatí stránky & \texttt{=Now()}, číslo stránky & na každé straně \\
+Zápatí sestavy & \texttt{=Sum([Hodiny])} & jednou na konci \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{3. Výsledek po přidání třídy 1.D:}
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Třída} & \textbf{Žáků} & \textbf{Hodin} & \textbf{Průměr} \\
+\midrule
+1.A & 30 & 1~043 & 1,99 \\
+1.B & 30 & 1~079 & 1,79 \\
+1.C & 30 & 1~161 & 1,69 \\
+1.D & 14 & 458 & 1,68 \\
+Celkem & 104 & 3~741 & 1,81 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Kontrola.} $1\,043+1\,079+1\,161+458 = 3\,741$. U průměru to takhle nejde: průměr ze čtyř průměrů je 1,79, ale správně je 1,81. Třída 1.D má jen 14 žáků, a proto má v celku menší váhu. Výraz \texttt{=Avg([Prospěch])} v zápatí sestavy počítá správně, protože bere žáky, ne třídy.}

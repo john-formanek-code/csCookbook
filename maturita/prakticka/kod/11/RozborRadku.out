@@ -1,0 +1,7 @@
+Praha;-3,5 -> -3.5
+Praha; 7 -> 7.0
+Praha -> IllegalArgumentException: čekám 2 položky, je jich 1
+Praha;1;2 -> IllegalArgumentException: čekám 2 položky, je jich 3
+;5 -> IllegalArgumentException: chybí město
+Praha; -> NumberFormatException: empty String
+Praha;abc -> NumberFormatException: For input string: "abc"

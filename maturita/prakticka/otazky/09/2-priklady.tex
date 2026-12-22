@@ -1,0 +1,163 @@
+% Řešené příklady k tématu 09
+\section{Řešené příklady}\label{sec:09-priklady}
+
+\priklad{co přesně odešle formulář}{Formulář míří na \kr{soucin.php} a má políčka \kr{a} a \kr{b}. Uživatel zadá 6 a 7. Jak vypadá požadavek u metody GET a jak u POST? Odkud si data vezme PHP?}{
+\pojem{GET:} data jsou v adrese. Horní část je požadavek prohlížeče, dolní odpověď serveru (vynechané jsou nepodstatné hlavičky):
+\kod{09/httpget.txt}
+\pojem{POST:} adresa je čistá, data přišla až za prázdným řádkem v těle požadavku. Odpověď je stejná:
+\kod{09/httppost.txt}
+\begin{enumerate}
+  \item V obou případech je tvar dat stejný: \kr{jméno=hodnota}, dvojice odděluje \kr{&}.
+  \item PHP z nich u GET vytvoří \kr{$_GET["a"]} s textem \kr{"6"}, u POST \kr{$_POST["a"]}.
+  \item Skript vypíše jen řádek \kr{<p>Součin: 42</p>}. Samotný kód PHP v odpovědi není.
+\end{enumerate}
+Zprávy pocházejí ze zkušebního serveru. Stejně popisují GET a POST i zdroje \zdroj{W09a}{}\zdroj{P15}{24--25}.}
+
+\priklad{jedna stránka s formulářem, kontrolou a výsledkem}{Stránka převede stupně Celsia na Fahrenheity (\textit{F} = 1,8 · \textit{C} + 32). Přijme desetinnou čárku i tečku, nečíselný vstup a teplotu pod absolutní nulou (−273,15) ohlásí. Zadaná hodnota zůstane v políčku.}{
+Nejdřív zpracování, celé před HTML:
+\kod[firstline=4, lastline=18]{09/teplota.php}
+Pod ním formulář a výpis:
+\kod[firstline=27, lastline=40, gobble=4]{09/teplota.php}
+Co se stane pro různé vstupy:
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.09\textwidth}p{0.09\textwidth}p{0.12\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{situace} & \textbf{isset} & \texttt{\$c} & \texttt{\$vysledek} & \textbf{stránka ukáže} \\
+\midrule
+první otevření & ne & & null & jen formulář \\
+\kr{36,6} & ano & 36.6 & 97.88 & Výsledek: 97.9 °F \\
+\kr{abc} & ano & null & null & hlášku, v políčku zůstane abc \\
+\kr{-300} & ano & −300 & null & hlášku o absolutní nule \\
+prázdné & ano & null & null & hlášku, zadej číslo \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 36,6 · 1,8 = 65,88 a 65,88 + 32 = 97,88. Funkce \kr{nactiDesetinne} je rozebraná v bance otázek \viz{sec:09-zpracovani} \dopl.}
+
+\priklad{vygeneruj tolik polí, kolik uživatel chce}{V prvním kroku přijde počet dnů. Stránka má nabídnout tolik políček pro teplotu, nejvýš ale 5, popsaných 001, 002 atd. Další skript spočítá průměr. Stejný princip má školní úloha s odpory \zdrojo{H1}{02 Odpory}.}{
+\begin{enumerate}
+  \item Počet ověř a omez: \kr{min($pocet, 5)}. Zadá-li uživatel 25, vznikne polí 5.
+  \item Trojmístné číslo vyrobí \texttt{sprintf("\%03d", \$i)}: doplní nuly zleva na tři místa.
+  \item Všechna pole mají \pojem{stejné jméno s hranatými závorkami}. PHP z nich složí pole.
+\end{enumerate}
+\kod[firstline=8, lastline=15, gobble=4]{09/generuj.php}
+Pro vstup 25 vznikne:
+\kod[firstline=1, lastline=3]{09/generuj.out}
+Další skript dostane \kr{$_POST["teplota"]} jako pole textů a projde ho cyklem:
+\kod[firstline=4, lastline=21]{09/vysledek.php}
+Pro 21,5, 19 a 20 vyjde (21,5 + 19 + 20) : 3 = 60,5 : 3 = \pojem{20,17}. Podmínka na prázdné pole je nutná, jinak by se dělilo nulou \dopl.}
+
+\priklad{výsledný odpor}{Odpory 10, 10, 10, 5 a 5 ohmů zapoj sériově a paralelně. Napiš funkce a krokuj je. Vzorová aplikace školy vypsala 40 a 1.4285714285714 \zdrojo{H1}{2016, 02 Odpory, snímky 5 a 7}.}{
+\pojem{Sériově} se odpory sčítají. \pojem{Paralelně} se sčítají převrácené hodnoty a výsledek se převrátí:
+\kod[firstline=2, lastline=16]{09/odpor.php}
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{r} & \textbf{součet sériově} & \textbf{součet převrácených} \\
+\midrule
+1 & 10 & 10 & 0,1 \\
+2 & 10 & 20 & 0,2 \\
+3 & 10 & 30 & 0,3 \\
+4 & 5 & 35 & 0,5 \\
+5 & 5 & 40 & 0,7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sériově \pojem{40}, paralelně 1 : 0,7 = \pojem{1,4285714285714}. Kontrola: paralelní výsledek musí být menší než nejmenší z odporů, a 1,43 < 5. Nula mezi odpory by skript ukončila chybou, proto ji odmítni už při kontrole vstupu.}
+
+\priklad{abundantní, perfektní a deficientní čísla}{Pro každé číslo od 2 do horní meze spočítej součet vlastních dělitelů a číslo zařaď. Úloha je ze školních zadání \zdrojo{H1}{03 Perfect}.}{
+Vlastní dělitel je každý dělitel kromě čísla samotného. Větší než polovina čísla být nemůže, takže cyklus stačí do poloviny:
+\kod[firstline=2, lastline=10]{09/delitele.php}
+\begin{center}\small
+\begin{tabular}{@{}rlrl@{}}
+\toprule
+\textbf{n} & \textbf{vlastní dělitelé} & \textbf{součet} & \textbf{zařazení} \\
+\midrule
+6 & 1, 2, 3 & 6 & rovná se: perfektní \\
+12 & 1, 2, 3, 4, 6 & 16 & větší než 12: abundantní \\
+25 & 1, 5 & 6 & menší než 25: deficientní \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čísla ukládej do tří polí a na konci je vypiš přes \kr{implode(", ", $pole)}. Pro mez 25 vyjde perfektní 6, abundantní 12, 18, 20, 24 a zbytek deficientní. Deficientních je tedy 24 − 1 − 4 = \pojem{19}, stejně jako na snímku školní aplikace \zdrojo{H1}{2016, 03 Perfect, snímek 10}.}
+
+\priklad{zpracuj jen zaškrtnuté volby}{Dvě zaškrtávací políčka \kr{typ[]} mají hodnoty \kr{suda} a \kr{licha}. Pro čísla 1 až 10 vypiš jen zaškrtnuté skupiny.}{
+\begin{enumerate}
+  \item Nezaškrtnuté políčko se neodešle. Když není zaškrtnuté žádné, klíč \kr{typ} v poli \kr{$_POST} vůbec není. Náhradou je prázdné pole.
+  \item Jestli je volba mezi vybranými, zjistí \kr{in_array}.
+\end{enumerate}
+\kod[firstline=2, lastline=22]{09/vyber.php}
+Po zaškrtnutí jen druhého políčka vyjde:
+\kod{09/vyber.out}
+O zařazení čísla rozhoduje funkce \kr{patri}, tady obyčejný zbytek po dělení dvěma. Pole \kr{$typy} drží hodnoty políček i jejich popisky na jednom místě a určuje pořadí výpisu \dopl.}
+
+\priklad{tabulka násobků}{Vypiš tabulku o 2 řádcích a 3 sloupcích, kde je v buňce součin čísla řádku a čísla sloupce. Krokuj vnořené cykly.}{
+\kod[firstline=5, lastline=13]{09/tabulka.php}
+\begin{center}\small
+\begin{tabular}{@{}rrrl@{}}
+\toprule
+\textbf{i} & \textbf{j} & \textbf{součin} & \textbf{co se právě vypsalo} \\
+\midrule
+1 & 1 & 1 & \kr{<tr><td>1</td>} \\
+1 & 2 & 2 & \kr{<td>2</td>} \\
+1 & 3 & 3 & \kr{<td>3</td></tr>} \\
+2 & 1 & 2 & \kr{<tr><td>2</td>} \\
+2 & 2 & 4 & \kr{<td>4</td>} \\
+2 & 3 & 6 & \kr{<td>6</td></tr>} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vnitřní cyklus proběhne celý pro každý řádek, takže buněk je 2 · 3 = \pojem{6}. Řádek otevírá a zavírá vnější cyklus. Kdyby \kr{<tr>} stálo ve vnitřním, byla by každá buňka na vlastním řádku.
+
+Ohraničení patří do CSS: \kr{table, th, td { border: 1px solid black; }}. Násobky přitom v PHP nemusí být v závorce, protože násobení má přednost před tečkou \dopl.}
+
+\priklad{komplexní číslo na goniometrický tvar a zpět}{Převeď 23 + 312i na goniometrický tvar a číslo s absolutní hodnotou 23 a úhlem 100° na algebraický. Úhly ve stupních, výsledky na 3 desetinná místa, jak je má školní aplikace \zdrojo{H1}{2016, 01 Komplexní čísla, snímky 4 a 6}.}{
+\begin{enumerate}
+  \item Absolutní hodnota: \(\sqrt{23^2 + 312^2} = \sqrt{529 + 97344} = \sqrt{97873} \approx\) \pojem{312,847}.
+  \item Úhel: \kr{atan2(312, 23)} vrátí radiány, \kr{rad2deg} je převede na \pojem{85,784°}.
+  \item Zpět: reálná část 23 · cos 100° = \pojem{−3,994}, imaginární 23 · sin 100° = \pojem{22,651}.
+\end{enumerate}
+\kod[firstline=2, lastline=12]{09/komplexni.php}
+Dva háčky. Funkce \kr{cos} a \kr{sin} počítají v \pojem{radiánech}, stupně proto nejdřív převede \kr{deg2rad}. A \kr{atan2} chce jako první \pojem{y}, tedy imaginární část, a podle znamének obou čísel pozná správný kvadrant \zdroj{W09u}{}.
+
+Proč nestačí \kr{acos($re / $abs)}? Pro 3 − 4i dá 53,13°, stejně jako pro 3 + 4i. Znaménko imaginární části se ztratilo. Správně je −53,13°. Vlastní řešení vyzkoušej na číslech se známým úhlem: 1 + i má 45° a −i má −90°.}
+
+\priklad{písemné dělení na zadaný počet míst}{Vyděl 22 : 7 na 5 desetinných míst bez použití desetinných čísel. Úloha vychází z hodiny \zdrojo{P9}{cv6}.}{
+Postup je stejný jako na papíře: zbytek vynásob deseti a znovu vyděl.
+\kod[firstline=2, lastline=11]{09/deleni.php}
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{krok} & \textbf{dělenec} & \textbf{číslice} & \textbf{zbytek} \\
+\midrule
+celá část & 22 & 3 & 1 \\
+1 & 10 & 1 & 3 \\
+2 & 30 & 4 & 2 \\
+3 & 20 & 2 & 6 \\
+4 & 60 & 8 & 4 \\
+5 & 40 & 5 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{3,14285}. Poslední číslice se nezaokrouhluje, jen se přestane počítat. Zbytek je vždy menší než dělitel, takže každý krok dá právě jednu číslici. Díky tomu můžeš vypsat i sto míst, zatímco obyčejné \kr{$m / $n} jich má správně jen asi patnáct.}
+
+\priklad{ping-pong třemi způsoby}{Dvě stránky na sebe odkazují. Při první návštěvě dostane uživatel náhodné ID, při každém přepnutí se zvýší počet. Údaje předej odkazem, pomocí cookies a pomocí session \zdroj{P16}{17--18}.}{
+\pojem{Odkazem:} hodnoty se zapíšou do adresy další stránky.
+\kod[firstline=2, lastline=6]{09/ping_odkaz.php}
+\pojem{Pomocí cookies:} hodnoty si pamatuje prohlížeč.
+\kod[firstline=2, lastline=7]{09/ping_cookies.php}
+\pojem{Pomocí session:} hodnoty drží server.
+\kod[firstline=2, lastline=11]{09/ping_session.php}
+Druhá stránka je stejná, liší se jen nadpisem a odkazem. Průběh pro ID 57:
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.28\textwidth}p{0.27\textwidth}p{0.14\textwidth}@{}}
+\toprule
+\textbf{požadavek} & \textbf{odkaz: v adrese přišlo} & \textbf{cookie, session: uloženo} & \textbf{vypíše se} \\
+\midrule
+1. ping & nic & nic & počet 1 \\
+2. pong & \kr{id=57&pocet=1} & id 57, pocet 1 & počet 2 \\
+3. ping & \kr{id=57&pocet=2} & id 57, pocet 2 & počet 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozdíl poznáš, když do adresy napíšeš \kr{pocet=100}. Verze s odkazem ti uvěří. U cookie by sis musel přepsat uloženou hodnotu v prohlížeči. Session tak změnit nejde.}

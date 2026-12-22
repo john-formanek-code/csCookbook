@@ -1,0 +1,50 @@
+% Rozpory a chyby ve zdrojích
+\section{Na co si dát pozor ve zdrojích}\label{sec:06-rozpory}
+
+Ukázky v prezentacích jsou starší a některé neprojdou nebo dají jiný výsledek, než uvádí komentář. Učit se z nich dá, jen je potřeba vědět, kde.
+
+\subsection*{Větvení, cykly a skoky v prezentaci}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{Case Is > 8 And Cislo < 11} má zachytit 9 a 10 \zdroj{P21}{24}. & Zachytí i 11 a víc. Výraz za \kr{Is >} se spočítá celý jako číslo: \kr{8 And False} je 0, takže se testuje, jestli je číslo větší než 0. Správně je \kr{Case 9 To 10} \zdroj{W06a}{}\zdroj{W06aa}{}. \\
+Cyklus \kr{While Pocitadlo <= 40} skončí hodnotou 40 \zdroj{P21}{29}. & Skončí hodnotou 41. Pro 40 podmínka ještě platí a tělo proběhne naposledy. Se znakem \kr{<} by komentář seděl. \\
+Plnění pole \kr{pole(1 To 10)} přes proměnnou i, která nemá počáteční hodnotu \zdroj{P21}{30}. & Proměnná i začíná nulou a \kr{pole(0)} neexistuje, chyba 9. Před cyklus patří \kr{i = 1}. \\
+Ukázka \kr{GoTo} s blokovým \kr{If} \zdroj{P21}{32}. & Chybí \kr{End If}, kód nejde přeložit. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Funkce, typy a dotazy ve školních materiálech}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{InStr} vrací boolean \zdroj{P22}{4}. & Vrací pozici, 0 znamená nenalezeno \zdroj{W06ac}{}. \\
+Výběrový dotaz \kr{SELECT} se provede metodou \kr{Execute} \zdroj{P21}{42}. & \kr{Execute} je jen pro akční dotazy, u jiných nastane chyba \zdroj{W06ab}{}. Výběr se otevře přes \kr{OpenRecordset} nebo \kr{DoCmd.OpenQuery}. \\
+Funkce na zjištění typu je \kr{TapeName} \zdroj{P22}{11}. & Překlep, jmenuje se \kr{TypeName}. \\
+Rozsah Currency od 922 bilionů do 922 bilionů \zdroj{P23}{1}. & U dolní meze chybí minus \zdroj{W06b}{}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{Poznámky absolventů školy}
+
+Nejsou to výroky vyučujících a s jazykem VBA se místy rozcházejí.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Operátory VBA jsou \texttt{==} a \texttt{\%} \zdroj{SA12}{2}. & Porovnání je \kr{=} a zbytek \kr{Mod} \zdroj{P25}{1--3}. \\
+Událostní procedura se jmenuje \kr{Otavri_OnClick} \zdrojo{S25}{6. Programování v MS Office}. & Jmenuje se \kr{Otevri_Click} \zdroj{P21}{10}. \kr{OnClick} je název vlastnosti, ve které je událost připojená. \\
+Převod čísla do šestnáctkové soustavy se středníky a s \texttt{//} \zdrojo{S25}{Typové a číselné konverze}. & To není zápis VBA. Příkazy středníkem nekončí, komentář začíná apostrofem \zdroj{P21}{18}. \\
+\bottomrule
+\end{tabular}
+\end{center}

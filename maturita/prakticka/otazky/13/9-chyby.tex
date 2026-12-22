@@ -1,0 +1,69 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:13-chyby}
+
+\otazka{Program spadne na posledním prvku pole. Čím to je?}{
+Podmínkou \kr{i <= pole.length}. Poslední index je o jedna menší, při \kr{i} rovném délce přijde \kr{ArrayIndexOutOfBoundsException}. Oprava: \pojem{ostrá nerovnost}.
+
+Stejná výjimka číhá v cyklu, který sahá na souseda \kr{pole[i + 1]}. Tam musí podmínka končit u \kr{pole.length - 1}. Školní ukázka výjimek ji má mezi typickými případy \zdrojo{P5}{vyjimky/Vyjimky3.java}.}
+
+\otazka{Pole objektů je vytvořené, a stejně přijde NullPointerException. Proč?}{
+\kr{new Student[30]} vytvoří \pojem{třicet prázdných odkazů, ne třicet studentů}. Každého musíš vytvořit zvlášť: \kr{trida[i] = new Student(…)}.
+
+Podobně u dvourozměrného pole \kr{new int[3][]} nejsou vytvořené řádky \dopl. Hláška napoví, co je \kr{null}. Při spuštění z vývojového prostředí končí slovy \kr{because "trida[0]" is null}.}
+
+\otazka{Proč mazání v cyklu od začátku přeskočí některé prvky?}{
+Po smazání se zbytek \pojem{posune doleva}, ale index se stejně zvýší. Prvek, který se nasunul na uvolněné místo, se nezkontroluje. Seznam 4, 6, 7, 8, 8, 5 a mazání sudých:
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{i} & \textbf{seznam před krokem} & \textbf{prvek} & \textbf{co se stane} \\
+\midrule
+0 & 4, 6, 7, 8, 8, 5 & 4 & smaže se, na index 0 se nasune 6 \\
+1 & 6, 7, 8, 8, 5 & 7 & zůstane, \pojem{šestka se přeskočila} \\
+2 & 6, 7, 8, 8, 5 & 8 & smaže se, nasune se druhá 8 \\
+3 & 6, 7, 8, 5 & 5 & zůstane, \pojem{osmička se přeskočila} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zbude 6, 7, 8, 5 místo 7, 5. Program přitom neohlásí nic. Oprava: jdi odzadu, použij iterátor nebo \kr{removeIf} \dopl.}
+
+\otazka{Co smaže \kr{cisla.remove(2)} v seznamu čísel?}{
+Prvek na \pojem{indexu} 2, ne hodnotu 2. Metoda \kr{remove} je přetížená a \kr{int} odpovídá verzi s indexem \zdrojo{W13a}{List}.
+\kod[firstline=7, lastline=12, gobble=8]{13/IndexHodnota.java}
+Vypíše:
+\kod{13/IndexHodnota.out}
+Nejdřív zmizela osmička z indexu 2, teprve potom hodnota 2. Pro smazání hodnoty předej \pojem{objekt}: \kr{Integer.valueOf(2)}. U seznamu textů problém není.}
+
+\otazka{Porovnání dvou prvků seznamu přes == funguje jen někdy. Proč?}{
+Metoda \kr{get} vrací objekt \kr{Integer} a \kr{==} porovnává \pojem{odkazy, ne čísla}.
+\kod[firstline=7, lastline=13, gobble=8]{13/PorovnaniInteger.java}
+Vypíše:
+\kod{13/PorovnaniInteger.out}
+Pro malá čísla od -128 do 127 drží Java hotové objekty, proto stovka náhodou vyjde. U tisícovky to zaručené není, běžně vznikne pokaždé nový objekt a výsledek je false.
+
+Zákeřné je, že na malých testovacích datech všechno funguje. Oprava: \kr{equals}, nebo hodnotu nejdřív ulož do \kr{int}. Porovnání \kr{<} a \kr{>} chybu nemají, čísla se při nich rozbalí \dopl.}
+
+\otazka{\kr{int x = mapa.get(klic)} skončí výjimkou NullPointerException. Co s tím?}{
+Klíč v mapě není, \kr{get} vrátil \kr{null} a ten se \pojem{nedá rozbalit na int}.
+\kod[firstline=6, lastline=14, gobble=8]{13/NullZMapy.java}
+První výpis je null, druhý 0 a pak přijde výjimka. Oprava: \kr{getOrDefault(klic, 0)}, nebo se napřed zeptej přes \kr{containsKey}. Nejčastější příčinou chybějícího klíče bývá mezera navíc nebo jiná velikost písmen \dopl.}
+
+\otazka{Kontrola závorek ohlásí chybu i správný výsledek zároveň. Kde je problém?}{
+Cyklus po chybě skončí příkazem \kr{break}, ale kód \pojem{za cyklem se provede vždycky}. Pro samotnou zavírací závorku je zásobník prázdný, takže se za hláškou o chybě vypíše ještě \textit{Jsou správně}. Tak se chová i cvičná verze \zdrojo{VP1}{KontrolaZavorek.java}.
+
+Druhá verze s mapou zase kontrolu po cyklu nemá vůbec a dvě neuzavřené závorky jí projdou bez hlášky \zdrojo{VP1}{KontrolaZavorekMapa.java}. Oprava obojího: dej kontrolu do \pojem{metody, která vrací boolean}. Při chybě hned \kr{return false}, na konci \kr{return zasobnik.isEmpty()}.}
+
+\otazka{Zásobník v poli občas vrátí nulu místo uložené hodnoty. Proč?}{
+Pole se \pojem{zmenšilo dřív, než se hodnota přečetla}. Dochované řešení v metodě \kr{pop} sníží počítadlo, pak pole zmenší a zkopíruje jen zbývající prvky, a teprve potom čte vybíraný. Ten se do nového pole nedostal, je tam výchozí nula \zdrojo{H7}{ZasobnikFronta}.
+
+Po vložení 10, 20, …, 70 proto první \kr{pop} vrátí 0 místo 70. Oprava: \pojem{hodnotu si nejdřív ulož do proměnné}, potom měň strukturu a nakonec ji vrať. Pravidlo platí pro všechny operace odebrání.}
+
+\otazka{Fronta se jednou vyprázdní a pak přestane fungovat. Proč?}{
+Při odebrání posledního prvku zůstal \kr{qIn} \pojem{ukazovat na uzel, který ve frontě už není}. Další prvek se připojí za něj, do ztracené části, a \kr{qOut} je pořád \kr{null}. Další odebrání skončí výjimkou.
+
+Opačná chyba je v dochovaném řešení. Metoda \kr{priorityAdd} vloží první prvek do prázdné fronty, ale odkaz na poslední nenastaví, a následující \kr{add} spadne \zdrojo{H7}{ZasobnikFronta}. Pravidlo: v prázdné struktuře se mění \pojem{všechny} její odkazy najednou.}
+
+\otazka{Po seřazení zmizelo původní pořadí dat. Jak tomu předejít?}{
+\kr{Arrays.sort} i \kr{Collections.sort} mění \pojem{přímo předané pole nebo seznam}, nový nevytvářejí. Pomůže kopie před řazením: \kr{Arrays.copyOf(pole, pole.length)} nebo \kr{new ArrayList<>(seznam)}.
+
+Totéž hrozí, když pole seřadí tvoje metoda. Dostala odkaz na stejné pole, takže změnu uvidí i ten, kdo ji zavolal. Přiřazení \kr{int[] kopie = pole} nepomůže, protože kopii nevytvoří \dopl.}

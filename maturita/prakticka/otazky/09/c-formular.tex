@@ -1,0 +1,97 @@
+% Banka otázek: formulář a jeho odeslání
+\section{Formulář a jeho odeslání}\label{sec:09-formular}
+
+\otazka{Co určují atributy \kr{action} a \kr{method}?}{
+\pojem{\kr{action}} je adresa skriptu, který data zpracuje. \pojem{\kr{method}} je způsob, jakým se odešlou \zdroj{P15}{19--20}.
+
+Prázdné nebo chybějící \kr{action} znamená stejnou stránku, na které formulář je \zdroj{SV24}{1}. Když vynecháš \kr{method}, použije se GET \zdroj{W09y}{}. To bývá důvod, proč je \kr{$_POST} prázdné.}
+
+\otazka{Jaký je rozdíl mezi metodou GET a POST?}{
+GET posílá data \pojem{v adrese}, POST \pojem{v těle požadavku} \zdroj{P15}{24--25}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{GET} & \textbf{POST} \\
+\midrule
+kde jsou data & v adrese za otazníkem & v těle požadavku \\
+kde je najdeš & \kr{$_GET} & \kr{$_POST} \\
+záložka, sdílení & jde i s daty & data se neuloží \\
+množství dat & omezené délkou adresy & hodí se i na velká data \\
+obnovení stránky & bez následků & prohlížeč chce data odeslat znovu \\
+typické použití & hledání, filtr, odkaz & hesla, dlouhé texty, změna dat \\
+\bottomrule
+\end{tabular}
+\end{center}
+Omezení délky a varování před heslem v adrese popisuje \zdroj{W09a}{}, opakované odeslání \zdroj{W09t}{}.}
+
+\otazka{Je POST bezpečný, když data nejsou vidět v adrese?}{
+\pojem{Není, data jen nejsou na očích.} V požadavku cestují úplně stejně čitelná a kdo ho umí zachytit, přečte je. Před odposlechem chrání až šifrované spojení HTTPS.
+
+POST ale pomůže s tím, že heslo nezůstane v historii prohlížeče a v záznamech serveru, kam se zapisují celé adresy. A ani jedna metoda nezaručí, že jsou data správná, to musí zkontrolovat skript \dopl.}
+
+\otazka{Jaký je rozdíl mezi atributy \kr{name}, \kr{id} a \kr{value}?}{
+\begin{itemize}
+  \item \pojem{\kr{name}} je klíč, pod kterým hodnota přijde do PHP. Bez něj se políčko neodešle.
+  \item \pojem{\kr{value}} je hodnota: u textu předvyplněná, u přepínačů a možností ta, která se odešle.
+  \item \pojem{\kr{id}} je jednoznačné označení na stránce. Používá ho \kr{label} a CSS, na server se neposílá.
+\end{itemize}
+Vyučující zdůrazňuje právě \kr{name}: podle něj vznikne položka v superglobálním poli \zdroj{P15}{81--82}.}
+
+\otazka{Které prvky formuláře znáš a co z nich přijde do PHP?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.27\textwidth}p{0.4\textwidth}@{}}
+\toprule
+\textbf{prvek} & \textbf{k čemu} & \textbf{co se odešle} \\
+\midrule
+\kr{type="text"} & krátký text & napsaný text, klidně prázdný \\
+\kr{type="password"} & heslo, znaky nejsou vidět & napsaný text, nešifrovaný \\
+\kr{type="number"} & číslo & text s číslem, nebo prázdný \\
+\kr{type="radio"} & jedna z několika & \kr{value} vybraného \\
+\kr{type="checkbox"} & ano/ne, několik z mnoha & \kr{value} zaškrtnutého, jinak nic \\
+\kr{select} a \kr{option} & jedna ze seznamu & \kr{value} vybrané možnosti \\
+\kr{textarea} & delší text & text včetně konců řádků \\
+\kr{type="hidden"} & údaj, který není vidět & jeho \kr{value} \\
+\kr{type="submit"} & odeslání & \kr{value} stisknutého tlačítka \\
+\bottomrule
+\end{tabular}
+\end{center}
+Základní prvky probírá \zdroj{P15}{26--62}, typ \kr{number} ukázky z hodin \zdrojo{P9}{cv3}.}
+
+\otazka{Napiš formulář se všemi běžnými prvky a řekni, co se z něj odešle.}{
+\kod{09/prvky.html}
+\obr[0.52\textwidth]{09/prvky}{Tentýž formulář v prohlížeči}{\dopl}
+Uživatel napíše jméno Eva, nic jiného nezmění a klikne na Objednat. Odešle se:
+\kod{09/odeslano.txt}
+Chybí jen \kr{darek}, protože políčko není zaškrtnuté. Prázdný vzkaz naopak přišel jako prázdný text. Skryté pole a stisknuté tlačítko se odeslaly také \dopl.}
+
+\otazka{Kdy použiješ \kr{radio}, \kr{checkbox} a \kr{select}?}{
+\begin{itemize}
+  \item \pojem{\kr{radio}:} výběr \pojem{jedné z N}, když je možností málo a mají být všechny vidět,
+  \item \pojem{\kr{select}:} také jedna z N, ale možností je hodně nebo je málo místa,
+  \item \pojem{\kr{checkbox}:} výběr \pojem{N z M}, tedy libovolný počet včetně žádného.
+\end{itemize}
+Rozdělení na 1 z N a N z M používá i vyučující \zdroj{P15}{39}\zdroj{P15}{46}\zdroj{P15}{52}.}
+
+\otazka{Proč musí mít skupina přepínačů \kr{radio} stejné \kr{name} a různé \kr{value}?}{
+Společné \kr{name} říká, že \pojem{patří k sobě}, takže výběr jednoho zruší předchozí. Různé \kr{value} pak řekne, \pojem{který} byl vybraný \zdroj{P15}{48}.
+
+Se dvěma různými jmény půjdou zaškrtnout oba naráz. Se stejným \kr{value} přijde pokaždé totéž a skript výběr nepozná. Jeden z přepínačů označ \kr{checked}, ať vždycky nějaká hodnota přijde. U \kr{id} je to naopak: na stránce smí být každé jen jednou, jinak kliknutí na druhý popisek vybere první přepínač \dopl.}
+
+\otazka{Která políčka se vůbec neodešlou?}{
+\begin{itemize}
+  \item políčko \pojem{bez atributu \kr{name}},
+  \item \pojem{nezaškrtnutý} \kr{checkbox} a nevybraný \kr{radio},
+  \item políčko s atributem \kr{disabled},
+  \item tlačítka, na která uživatel neklikl \zdroj{W09p}{}.
+\end{itemize}
+Důsledek pro PHP: takový klíč v poli \pojem{chybí}, není prázdný. Proto se u nich ptej funkcí \kr{isset}. O nezaškrtnutém políčku to píše i vyučující \zdroj{P15}{42}.}
+
+\otazka{Jaký je rozdíl mezi \kr{placeholder} a \kr{value}?}{
+\pojem{\kr{placeholder}} je jen šedá nápověda. Zmizí, jakmile začneš psát, a \pojem{nikdy se neodešle}. \pojem{\kr{value}} je skutečná hodnota, která se odešle, i když ji uživatel nezmění.
+
+Výchozí počet kusů 1 proto patří do \kr{value}. Příklad správného tvaru, třeba \textit{Jan Novák}, do \kr{placeholder} \dopl.}
+
+\otazka{K čemu je skryté pole \kr{hidden} a můžeš mu věřit?}{
+Předá údaj na další stránku, \pojem{aniž by ho uživatel viděl}. Typicky číslo kroku nebo počet, který zadal na předchozí stránce.
+
+\pojem{Věřit mu nemůžeš.} Hodnotu si každý přečte ve zdroji stránky a v nástrojích prohlížeče ji přepíše. Cenu nebo výsledek kontroly do něj nedávej, na to je session \dopl.}

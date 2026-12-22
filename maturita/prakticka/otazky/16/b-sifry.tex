@@ -1,0 +1,100 @@
+% Banka otázek: Caesarova šifra a VIC
+\section{Šifrování: Caesarova šifra a VIC}\label{sec:16-sifry}
+
+\otazka{Co je šifra, otevřený text a klíč?}{
+\pojem{Šifra} je „převod otevřeného textu na uzavřený“ \zdroj{SR21}{1}. \pojem{Otevřený text} je původní zpráva. \pojem{Klíč} je tajná hodnota, bez které zprávu zpátky nepřevedeš. U Caesarovy šifry je klíčem posun, u VIC pořadí číslic a klíčová slova.
+
+Bezpečnost má záviset jen na utajení klíče, ne na utajení postupu. Říká se tomu \pojem{Kerckhoffsův princip} \zdroj{W16b}{18}. Postup se dřív nebo později prozradí, klíč se dá snadno vyměnit.}
+
+\otazka{Proč se Caesarova šifra i VIC řadí mezi symetrické šifry?}{
+Protože se šifruje i dešifruje \pojem{stejným klíčem}. Kdo umí zprávu zašifrovat, umí ji i přečíst \zdroj{W16b}{20}.
+
+Z toho plyne hlavní potíž: klíč se musí bezpečně předat ještě před první zprávou. Asymetrické šifry mají proto klíče dva, veřejný a soukromý \dopl.}
+
+\otazka{Zapiš vzorec pro šifrování a dešifrování Caesarovou šifrou.}{
+Pro pořadí písmene \(x\) od nuly a posun \(k\):
+\begin{itemize}
+  \item šifrování: \pojem{\((x + k) \bmod 26\)},
+  \item dešifrování: \pojem{\((x - k) \bmod 26\)}, v programu \((x + 26 - k) \bmod 26\) \zdroj{SR21}{1}\zdroj{W16b}{34}.
+\end{itemize}
+V Javě se kolem toho přidá převod znaku na pořadí a zpět: \texttt{(char) ((c - 'A' + k) \% 26 + 'A')}. Číslo 26 je počet písmen abecedy. S jinou abecedou se změní.}
+
+\otazka{Proč \texttt{\%} při dešifrování nestačí a co s tím?}{
+Protože Java vrací pro záporné číslo \pojem{záporný zbytek}: \texttt{-3 \% 26} je \(-3\). Když se k němu přičte \kr{'A'}, vyjde znak před písmenem A.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{oprava} & \textbf{pro \(x - k = -3\)} & \textbf{kdy selže} \\
+\midrule
+\texttt{(x - k + 26) \% 26} & 23 & když je posun větší než 26 \\
+\kr{Math.floorMod(x - k, 26)} & 23 & neselže \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{floorMod} má výsledek se stejným znaménkem jako dělitel, pro 26 tedy nikdy záporný \zdrojo{W16g}{floorMod}. Jiná možnost je posun hned na začátku upravit na \texttt{k = k \% 26}.}
+
+\otazka{Kolik má Caesarova šifra klíčů a co z toho plyne?}{
+\pojem{25 použitelných.} Posun 26 vrátí původní text a posun 27 je totéž co 1. Absolvent to shrnuje: hrubou silou „nejhůře na 25 kroků lze získat správný výsledek“ \zdroj{SR21}{1}.
+
+Klíčů je tak málo, že na prolomení nepotřebuješ ani počítač. Bezpečná šifra musí mít klíčů tolik, aby je nešlo projít v rozumném čase \dopl.}
+
+\otazka{Co je frekvenční analýza a kdy selže?}{
+Útok, který porovná \pojem{četnost znaků v šifře s četností písmen v jazyce}. Funguje, protože stejné písmeno má vždy stejnou náhradu, takže se jeho četnost nezmění \zdroj{W16b}{44}. V češtině bez diakritiky jsou nejčastější E, O a A.
+
+Selže na krátkém textu, kde četnosti určuje náhoda, a tam, kde se totéž písmeno šifruje pokaždé jinak. Proto se výsledek vždy kontroluje pohledem \dopl.}
+
+\otazka{Pomůže proti prolomení zašifrovat text Caesarovou šifrou dvakrát?}{
+\pojem{Ne.} Posun o 3 a potom o 5 je totéž jako jediný posun o 8. Útočník pořád zkouší jen 25 možností.
+
+Platí to i u posunů, které se nasčítají přes 26: 20 a 10 dá 30, tedy 4 \dopl.}
+
+\otazka{Jaký je význam hlavičky a klíče v tabulce VIC?}{
+\begin{itemize}
+  \item \pojem{Hlavička} je permutace číslic 0 až 9. Určuje, jaké číslo má který sloupec.
+  \item \pojem{Klíč} jsou „Tři slova oddělená mezerami (každé písmeno právě jednou)“, zabírá i s mezerami deset míst \zdroj{SR21}{2}.
+\end{itemize}
+Číslice nad mezerami se stanou čísly dalších dvou řádků. Bez obou údajů tabulku nesestavíš. Kdyby se v klíči písmeno opakovalo, mělo by dva kódy a jiné písmeno by v tabulce chybělo \dopl.}
+
+\otazka{Proč VIC nepotřebuje oddělovače, a přesto se dá jednoznačně přečíst?}{
+Protože \pojem{žádný kód není začátkem jiného}. Číslice, které označují řádky, se samostatně nikdy nepoužijí. Jakmile na takovou narazíš, víš, že kód má dvě číslice. Jinak má jednu.
+
+Je to opačná situace než u morseovky. Tam je E začátkem A, a proto potřebuje lomítka \dopl.}
+
+\otazka{Co se stane, když se při opisování šifry VIC jedna číslice ztratí?}{
+Rozhodí se \pojem{hranice kódů za ní}. Ze zbylé číslice se stane část jiné dvojice a čte se špatně, dokud se hranice náhodou znovu nesejdou. Většinou se to stane už po jednom nebo dvou písmenech, předem to ale jisté není.
+
+U Caesarovy šifry se ztratí jen jedno písmeno. V morseovce chyba skončí na nejbližším lomítku. Oddělovače tedy zprávu prodlužují, ale chrání před šířením chyby \dopl.}
+
+\otazka{Proč jsou v klíči VIC častá písmena?}{
+Protože písmena z klíče mají \pojem{jen jednu číslici}, takže se šifra zkrátí. Agent v popsaném případě použil slovo, jehož písmena tvoří asi 40~\% běžného textu, a šifra byla delší než text jen o 62~\% místo o 100~\% \zdroj{W16c}{16}.
+
+Z našich písmen je proto KDO JE TAM lepší klíč než slova s X, Q a W: obsahuje E, O, A i T \dopl.}
+
+\otazka{Stačí samotná tabulka k bezpečnému šifrování?}{
+\pojem{Ne.} Každý znak má pořád stejnou náhradu, takže jde o obyčejnou substituci. Sama o sobě „affords virtually no security“, neposkytuje téměř žádnou bezpečnost \zdroj{W16c}{6}. Bránit může jen to, že útočník neví, kde kód končí.
+
+Skutečná šifra VIC proto číslice ještě \pojem{dvakrát zpřeházela} podle dalších klíčů. Úřady ji nerozluštily, dokud jim postup neprozradil přeběhlík \zdroj{W16c}{1}\zdroj{W16c}{6}.}
+
+\otazka{Co je řetězové sčítání a jak pokračuje řada 3 9 6 4?}{
+Způsob, jak z pár číslic vyrobit \pojem{libovolně dlouhou řadu, která vypadá náhodně}. Sečtou se první dvě číslice, desítky se zahodí a výsledek se připíše na konec. Pak se sečte druhá s třetí a tak dál \zdroj{W16c}{9}.
+
+\(3 + 9 = 12\), píše se \pojem{2}. \(9 + 6 = 15\), píše se \pojem{5}. \(6 + 4 = 10\), píše se \pojem{0}. Dál se pokračuje i s novými číslicemi: \(4 + 2 = \pojem{6}\), \(2 + 5 = \pojem{7}\). Řada je 3 9 6 4 2 5 0 6 7. Ve VIC z ní vznikaly klíče, v našich zjednodušených úlohách se nepoužívá.}
+
+\otazka{Porovnej morseovku, Caesarovu šifru a VIC.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.21\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+& \textbf{Morseovka} & \textbf{Caesarova šifra} & \textbf{VIC (tabulka)} \\
+\midrule
+co to je & kódování & šifra & šifra \\
+klíč & žádný & posun 1 až 25 & hlavička a klíčová slova \\
+výstup & tečky a čárky & písmena & číslice \\
+délka kódu & 1 až 5 znaků & 1 písmeno & 1 nebo 2 číslice \\
+oddělovače & nutné & nejsou potřeba & nejsou potřeba \\
+slabina & není tajná & málo klíčů, četnosti & četnosti \\
+jádro programu & pole a mapa & zbytek po dělení & dvě mapy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Údaje pocházejí z \zdroj{SR20}{1}\zdroj{SR21}{1--2}, porovnání je doplněné \dopl.}

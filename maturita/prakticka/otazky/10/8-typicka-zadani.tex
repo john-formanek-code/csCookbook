@@ -1,0 +1,76 @@
+% Rozbor dřívějších úloh za 25 bodů
+\section{Typická zadání a jejich obměny}\label{sec:10-zadani}
+
+Z let 2015 a 2016 se dochovalo devět úloh za 25 bodů. Zadání nebyl text, ale hotová aplikace na školním serveru, kterou měli žáci naprogramovat podle vzhledu a chování. Jestli to tak bude i teď, z veřejných podkladů nepoznáš. \zdrojo{H1}{2015 a 2016, INFO.md}
+
+\subsection*{Co mají všechny úlohy společné}
+
+Nahoře je nadpis, vlevo výpis z databáze, vpravo úzký panel s přihlášením. Po přihlášení panel ukáže jméno, tlačítko Odhlásit a odkaz na vlastní záznamy. Poslední sloupec výpisu se mění podle toho, kdo se dívá.
+
+\obr[\textwidth]{10/telefony}{Telefonní seznam po přihlášení: odkazy upravit a smazat nepřihlášený nevidí}{\zdrojo{H1}{2016, 05\_25b\_TelefonniSeznam}}
+
+Kdo umí tuto kostru, má v každé z těchto úloh hotovou velkou část. Zbytek je jedna hlavní akce a její zrušení.
+
+\subsection*{Přehled úloh}
+
+\begin{center}\small
+\begin{tabular}{p{0.19\textwidth}p{0.36\textwidth}p{0.36\textwidth}}
+\toprule
+\textbf{Úloha} & \textbf{Co je v ní navíc} & \textbf{Na čem se chybuje}\\
+\midrule
+Eshop & počet kusů, košík, cena za položku a součet & stejné zboží podruhé, cena uložená jako text\\
+\addlinespace
+Fórum & odpovědi odsazené pod příspěvkem & jen jedna odpověď na příspěvek kvůli špatnému klíči\\
+\addlinespace
+Rezervace učeben & mřížka učebna a hodina & dvě rezervace na stejnou hodinu\\
+\addlinespace
+Přihlašování na zkoušky & volná místa ubývají a přibývají & počet pod nulou, dvojí přihlášení\\
+\addlinespace
+Telefonní seznam & dvě různé tabulky, úprava, hledání & úprava a mazání bez kontroly přihlášení\\
+\addlinespace
+Hotel & mřížka pokoj a den & dotaz na každé políčko\\
+\addlinespace
+Kino & mřížka sál a sedadlo & chybí omezení na dvojici sál a sedadlo\\
+\addlinespace
+Aukce & nejvyšší nabídka a její majitel & nižší nabídka přepíše vyšší\\
+\addlinespace
+Stany & uživatel sám zakládá stan i ruší místo & kdo smí zrušit stan a kdo rezervaci\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Dvě další úlohy se dochovaly jen jako žákovská řešení: půjčovna knih, kde výpůjčka ubírá kusy, a hlasování o prezidentovi, kde každý smí hlasovat jednou. \zdrojo{H8}{05\_25b\_Knihovna\_Pujcovna, 06\_25b\_Prezident}
+
+\subsection*{Čtyři typy, na které se dají převést}
+
+\pojem{Mřížka.} Učebny, hotel a kino jsou stejná úloha. Mění se jen to, co je ve sloupcích. Rozhodující je pole načtené jedním dotazem a omezení \kr{UNIQUE}.
+
+\pojem{Počítadlo.} Zkoušky, stany a půjčovna mají omezený počet míst nebo kusů. Musíš zabránit tomu, aby klesl pod nulu, a při zrušení ho zvýšit právě o jedna.
+
+\pojem{Seznam s úpravou.} Telefonní seznam je čisté přidat, upravit, smazat a hledat. Pozná se podle formulářů, které se otevírají předvyplněné.
+
+\pojem{Vlastní položky.} Eshop, fórum a aukce ukládají, co uživatel přidal, a zobrazují to společně s ostatními daty. Těžší je spojení tabulek ve výpisu.
+
+\priklad{rozbor zadání před psaním kódu}
+{Vzor ukazuje kino: čtyři sály po deseti sedadlech, přihlášení, rezervaci, zrušení a stránku s vlastními rezervacemi. Rozeber, co budeš potřebovat.}
+{\pojem{Tabulky:} účty, sály, rezervace (uživatel, sál, sedadlo). Sedadla vlastní tabulku nepotřebují, jsou to čísla 1 až 10.
+
+\pojem{Omezení:} \kr{UNIQUE} na dvojici sál a sedadlo, cizí klíče na sál a uživatele.
+
+\pojem{Stavy políčka:} Volno, Rezervovat, Zrušit, Obsazeno, podle schématu mezi postupy \viz{sec:10-postupy}.
+
+\pojem{Skripty:} hlavní stránka s mřížkou a přihlášením, rezervovat, zrušit, moje rezervace, odhlásit.
+
+\pojem{Dotazy:} seznam sálů, všechny rezervace, uživatel podle loginu, vložení, smazání s podmínkou na uživatele, moje rezervace se jménem sálu.
+
+\pojem{Dotazy na zadavatele:} kam se po zrušení vrátit, jestli má uživatel povolený jen určitý počet sedadel, jestli dostaneš databázi hotovou. Rozbor zabere deset minut a potom už jen píšeš jednotlivé mechanismy z této kapitoly.}
+
+\subsection*{Jak se zadání může obměnit}
+
+Stejná kostra snese jiné téma: půjčovna kol, rozvrh posilovny, seznam úkolů, hlasování. Obvyklé přídavky jsou role správce, stránkování, řazení podle sloupce, registrace nebo omezení počtu rezervací na osobu. U každého přídavku se ptej na totéž: přibude sloupec, tabulka, nebo jen podmínka? \dopl
+
+\subsection*{Kde se zbytečně ztrácí čas a body}
+
+Kolik bodů je za kterou část, zadání neuvádí. V dochovaných řešeních se opakuje jedno: akce fungují, jen když je uživatel použije správně. Chybí kontrola přihlášení, vlastníka a volného místa. \zdrojo{H1}{2015 a 2016, žákovská řešení}
+
+Čas zase nejsnáz zmizí ve vzhledu. Nech ho na konec a přihlášení naopak udělej brzy, protože na něm závisí všechny akce. Jedna hotová stránka je lepší základ než tři rozdělané. \dopl

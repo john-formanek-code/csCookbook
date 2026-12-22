@@ -1,0 +1,74 @@
+% Výklad k tématu 04
+\section{Výklad}\label{sec:04-vyklad}
+
+\subsection*{Buňka má obsah, výsledek a vzhled}
+
+Excel je mřížka buněk a každá buňka má \pojem{adresu} složenou z písmene sloupce a čísla řádku, například B4. Do buňky můžeš napsat číslo, text, datum, nebo \pojem{vzorec}. Vzorec začíná rovnítkem a říká, jak se má výsledek spočítat z jiných buněk. Když se některá z nich změní, výsledek se přepočítá sám.
+
+U každé buňky rozlišuj tři věci. \pojem{Obsah} je to, co jsi napsal a co vidíš v řádku vzorců. \pojem{Hodnota} je vypočítaný výsledek. \pojem{Formát} určuje jen to, jak hodnota vypadá. Číslo 0,125 může být na listu vidět jako 0,13 nebo jako 12,5~\%, ale Excel dál počítá s 0,125. Většina záhad typu \textit{součet nesedí o korunu} vzniká právě tady.
+
+Do vzorce nepatří čísla, která se můžou změnit. Sazba, kurz nebo tolerance mají mít vlastní buňku s popisem a vzorec se na ni jen odkáže. Změna pak znamená přepsat jedno místo, ne stovku vzorců.
+
+\subsection*{Odkazy: co se stane při kopírování}
+
+Vzorec napíšeš obvykle jednou a zkopíruješ ho na celý sloupec. Excel si totiž odkaz nepamatuje jako pevné místo, ale jako \pojem{vzdálenost} od buňky se vzorcem. Vzorec v C2, který bere A2, ve skutečnosti říká: vezmi buňku o dva sloupce vlevo. Po zkopírování do C3 proto bere A3. Tomu se říká \pojem{relativní odkaz} a u dlouhých tabulek přesně tohle chceš.
+
+U společné sazby to ale vadí. Vzorec by se po zkopírování ptal na prázdnou buňku pod ní. Znak dolaru proto část adresy \pojem{ukotví}. Zápis \kr{$D$1} drží sloupec i řádek a jmenuje se \pojem{absolutní odkaz}. Zápis \kr{D$1} drží jen řádek, \kr{$D1} jen sloupec, a to je \pojem{smíšený odkaz}. Hodí se do tabulek, které se vyplňují do dvou směrů najednou. Dolary nemusíš psát ručně, klávesa F4 mezi čtyřmi podobami přepíná.
+
+\subsection*{Funkce a rozhodování}
+
+\pojem{Funkce} je hotový výpočet se jménem. Do závorky dostane \pojem{argumenty} oddělené středníkem a vrátí jeden výsledek, třeba součet oblasti. Výsledek jedné funkce může být argumentem druhé a tím se funkce vnořují do sebe.
+
+Nejdůležitější je funkce KDYŽ. Vyhodnotí podmínku a podle toho vrátí jednu, nebo druhou hodnotu. Pokud jsou možnosti víc než dvě, dáš na místo druhé hodnoty další KDYŽ. Excel je prochází zleva a \pojem{zastaví se u první splněné podmínky}. Proto záleží na pořadí: u hranic pět a deset dní musí být přísnější podmínka první, jinak se na ni nikdy nedostane řada. Když musí platit několik podmínek současně, spojí je funkce A, když stačí jedna, použiješ NEBO.
+
+Na stejném principu stojí funkce SUMIF, COUNTIF a AVERAGEIF. Projdou sloupec, u každého řádku zkontrolují podmínku a sečtou, spočítají nebo zprůměrují jen ty, které vyhověly. Nemusíš tak data dopředu třídit ani filtrovat.
+
+\subsection*{Vyhledání v jiné tabulce}
+
+Údaje se neopisují dvakrát. Cena zboží je jednou v ceníku a do objednávky si ji vzorec najde podle kódu. Dělá to funkce SVYHLEDAT: vezme hledanou hodnotu, projede \pojem{první sloupec} tabulky shora dolů a z nalezeného řádku vrátí hodnotu z toho sloupce, jehož pořadí zadáš.
+
+Má dva režimy. \pojem{Přesná shoda} hledá totožnou hodnotu a hodí se na kódy a jména. \pojem{Přibližná shoda} najde největší hodnotu, která hledanou nepřesahuje, a tabulka proto musí být seřazená vzestupně. Díky tomu nahradí dlouhé vnořené KDYŽ, když se hledá pásmo, například sleva podle počtu kusů nebo známka podle bodů. Přibližná shoda je výchozí, takže při zapomenutém posledním argumentu může vzorec bez varování vrátit špatné číslo.
+
+\subsection*{Vzhled, který se řídí hodnotou}
+
+Vlastní formát čísla má až čtyři části oddělené středníkem: pro kladná čísla, záporná čísla, nulu a text. V každé určíš počet číslic, barvu, jednotku a oddělení tisíců. Milionové částky tak ukážeš jako jednotky milionů a v buňce přitom zůstane celé číslo.
+
+\pojem{Podmíněné formátování} jde dál. Obarví buňku podle podmínky a při každé změně ji vyhodnotí znovu. Podmínka může být i vlastní vzorec, který vrací PRAVDA nebo NEPRAVDA. Píše se pro první buňku označené oblasti a dolary v něm fungují stejně jako při kopírování.
+
+\subsection*{Text, datum a peníze}
+
+Datum je pro Excel obyčejné číslo, které udává pořadí dne. Právě proto se dají dvě data odečíst a výsledkem je počet dní. Text se naopak rozebírá po znacích: funkce ZLEVA, ZPRAVA a ČÁST z něj vyříznou kus. Výsledek je ale zase text, i když vypadá jako číslo, a před porovnáním ho musíš převést funkcí HODNOTA.
+
+Finanční funkce počítají se \pojem{složeným úročením}: úrok se po každém období připíše k částce a příště se úročí i on. Všechny popisují stejný děj a liší se jen tím, která veličina je neznámá: budoucí částka, počáteční vklad, sazba, počet období, nebo splátka. Platí pro ně dvě pravidla. Sazba a počet období musí být ve stejných jednotkách, tedy u měsíčních splátek měsíční sazba. A \pojem{znaménko ukazuje směr peněz}: co odevzdáš, je záporné, co dostaneš, je kladné.
+
+\subsection*{Když je výsledkem celá oblast}
+
+Běžný vzorec vrátí jedno číslo. Součin matic nebo inverzní matice jich vrátí víc najednou. Proto musíš předem spočítat rozměr výsledku, celou tuto oblast označit, napsat vzorec a potvrdit ho klávesami \pojem{Ctrl+Shift+Enter}. Excel ho uzavře do složených závorek a dál s ním zachází jako s jedním celkem. 
+
+Součin matic nevzniká násobením políček proti sobě. Jedno číslo výsledku dostaneš tak, že vezmeš řádek první matice a sloupec druhé, odpovídající čísla vynásobíš a sečteš. Proto musí mít první matice tolik sloupců, kolik má druhá řádků, a proto na pořadí záleží. S inverzní maticí pak jedním vzorcem vyřešíš i soustavu rovnic.
+
+\subsection*{Od dlouhé tabulky k odpovědi}
+
+Druhá polovina úloh neobsahuje skoro žádné vzorce. Dostaneš tabulku se stovkami řádků a máš z ní něco zjistit. Předpokladem je pořádek v datech: jeden řádek záhlaví, pod ním jeden záznam na řádek, v každém sloupci jeden druh údaje a žádné prázdné řádky.
+
+Pak si vybíráš podle otázky. \pojem{Řazení} jen změní pořadí. \pojem{Automatický filtr} skryje řádky, které nevyhovují jednoduché podmínce. \pojem{Rozšířený filtr} bere podmínky z oblasti na listu: co je na jednom řádku, musí platit současně, řádky pod sebou jsou alternativy. Stejnou oblast podmínek čtou i \pojem{databázové funkce}, například DSUMA. Ty nic neskryjí, jen z vyhovujících řádků vrátí jedno číslo.
+
+\pojem{Souhrn} vloží pod každou skupinu mezisoučet, a protože novou skupinu pozná podle změny hodnoty, musí být data předem seřazená.
+
+Nejsilnější je \pojem{kontingenční tabulka}. Vybereš pole, podle kterých se má seskupovat do řádků a sloupců, a pole, které se má sečíst, spočítat nebo zprůměrovat. Excel pro každou kombinaci najde odpovídající záznamy a shrne je do jednoho čísla. Zdrojová data přitom zůstanou beze změny a pohled na ně změníš přetažením pole. Jediná past: po změně dat ji musíš aktualizovat.
+
+\subsection*{Graf má odpovědět na otázku}
+
+Typ grafu nevybírej podle vzhledu, ale podle toho, co má ukázat. Srovnání několika položek ukáže sloupcový nebo pruhový graf, vývoj v čase spojnicový, rozdělení jednoho celku výsečový a závislost dvou číselných veličin bodový. Když mají dvě řady různé jednotky nebo úplně jinou velikost, dostane jedna z nich \pojem{vedlejší osu} a často i jiný typ. Tomu se říká \pojem{kombinovaný graf}.
+
+\subsection*{Aby se sešit nerozbil cizíma rukama}
+
+Sešit obvykle vyplňuje někdo jiný. \pojem{Ověření dat} hlídá, co se do buňky smí napsat, a umí nabídnout rozevírací seznam. \pojem{Zámek listu} zabrání přepsání vzorců: buňky určené k vyplnění nejdřív odemkneš a pak zapneš ochranu celého listu. A když se přesto něco pokazí, chybová hodnota řekne, kde hledat. Dělení nulou, nenalezená hodnota a smazaný odkaz mají každé svůj název.
+
+\subsection*{Jak z toho složit úlohu u zkoušky}
+
+Pracuj ve stejném pořadí, v jakém data tečou. Nejdřív je dostaň do listu a zkontroluj, že čísla jsou opravdu čísla. Pak si připrav buňky se vstupy, napiš vzorec do prvního řádku, ověř ho ručně na jednom příkladu a teprve potom ho zkopíruj. Formáty, podmíněné formátování a grafy přijdou až na konec, protože stojí na hotových číslech.
+
+Poslední krok je zkouška změnou. Přepiš jeden vstup a sleduj, jestli se změnily všechny tabulky i graf. Když někde zůstalo staré číslo, je tam opsaná hodnota místo vzorce.
+
+\poznamky{\textbf{Zdroje:} vzorce, odkazy a KDYŽ \zdroj{P42}{1--4}\zdrojo{P43}{listy energie a slevy}\zdroj{W04a}{}; podmíněné součty a počty \zdroj{P40}{1}\zdroj{P41}{1}; vyhledávání \zdrojo{P56}{list Formulář}\zdroj{W04b}{}; text a datum \zdroj{P52}{1--2}; finance \zdrojo{P44}{list Finanční}; matice \zdroj{P51}{1--3}; řazení, filtry, souhrny a kontingenční tabulky \zdroj{P46}{1}\zdroj{P48}{1--2}\zdroj{P49}{1}\zdrojo{P50}{list Zadání}; formáty \zdroj{P45}{6--9}\zdroj{W04g}{}; ověření dat a zámek \zdroj{W04r}{}\zdroj{W04s}{}; grafy \zdroj{P53}{1--3}\zdroj{P54}{1--4}\zdroj{H4}{4--7}. Rozdělení na obsah, hodnotu a vzhled a závěrečný postup jsou doplněné \dopl.}

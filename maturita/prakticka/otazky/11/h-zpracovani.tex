@@ -1,0 +1,58 @@
+% Banka otázek: zpracování dat
+\section{Zpracování dat ze souboru}\label{sec:11-zpracovani}
+
+\otazka{Na jakou hodnotu nastavit proměnnou pro maximum a minimum?}{
+Na \pojem{první prvek dat}, nebo na hodnotu, kterou každé číslo překoná: \kr{Double.NEGATIVE_INFINITY} pro maximum, \kr{Double.POSITIVE_INFINITY} pro minimum.
+
+Nula je špatně. Když budou všechny teploty záporné, zůstane maximum 0, i když v datech žádná není. Pozor i na \kr{Double.MIN_VALUE}: není to nejmenší číslo, ale nejmenší \textit{kladné} \zdrojo{W11a}{Double}. U \kr{Integer.MIN_VALUE} tenhle problém není.}
+
+\otazka{Kdy na četnosti použít pole a kdy mapu?}{
+\pojem{Pole}, když jsou klíče malá nezáporná čísla: známky, body, součty na kostkách. Přístup přes index je nejrychlejší. \pojem{Mapu}, když je klíčem text, nebo když jsou čísla velká či řídce rozložená.
+
+Četnost znaků jde oběma způsoby. Pole s 65\,536 prvky má místo pro každý \kr{char}, mapa jen pro znaky, které opravdu přišly. Dochované žákovské řešení používá seznam a pro každý znak ho celý prochází. Funguje, ale u dlouhého textu je pomalé \zdrojo{H7}{CetnostZnaku}. Rozdíly mezi kolekcemi vysvětluje téma~13.}
+
+\otazka{Proč si na jeden řádek souboru udělat vlastní třídu?}{
+Protože údaje, které k sobě patří, \pojem{zůstanou pohromadě}. Tři souběžná pole se jmény, věky a platy se při řazení snadno rozjedou. Seznam objektů se rozjet nemůže.
+
+Rozebrání řádku pak patří do konstruktoru nebo statické metody a tvar výstupu do \kr{toString}. Program se čte snáz a kontrola dat je na jednom místě. Když z řádku potřebuješ jediné číslo, je třída zbytečná \dopl. Návrh tříd je v tématu~12.}
+
+\otazka{Co všechno udělat s vadným řádkem a jak se rozhodnout?}{
+Možnosti jsou tři:
+\begin{itemize}
+  \item \pojem{Přeskočit a ohlásit.} Vhodné, když jsou řádky na sobě nezávislé, třeba měření nebo seznam bodů.
+  \item \pojem{Skončit s hlášením.} Vhodné, když bez toho údaje nemá výpočet smysl, například když chybí počet osob nebo hlavička s rozměry.
+  \item \pojem{Nahradit výchozí hodnotou.} Jen když to zadání výslovně dovolí. Nula místo chybějící teploty zkreslí průměr.
+\end{itemize}
+Nikdy ne potichu. Uživatel musí vědět, že výsledek nepočítá se všemi řádky. Dochované řešení úlohy se šachovnicí chybný záznam ohlásí a nic nevykreslí. Dává to smysl, neúplná šachovnice by uživatele zmátla \zdrojo{H7}{Chess\_SachovnicePozice}.}
+
+\otazka{Řádek se dá přečíst a převést. Proč ještě nemusí být v pořádku?}{
+Protože převod kontroluje jen \pojem{tvar, ne význam}. Zkontroluj ještě:
+\begin{itemize}
+  \item \pojem{rozsah}: záporný počet prvků, 35. den v měsíci, řádek šachovnice 9,
+  \item \pojem{duplicitu}: dvě figury na stejném poli, dvakrát stejné ID,
+  \item \pojem{vztah k ostatním}: pozice hráče větší než počet hráčů.
+\end{itemize}
+Přesně tady mají dochovaná řešení mezery. V jednom projde přes kontrolu i pole \kr{aa} nebo \kr{00}, protože podmínka hlídá jen povolené znaky, ne jejich pořadí \zdrojo{H7}{Chess\_SachovnicePozice}.}
+
+\otazka{Jak rozdělit program do metod?}{
+Podle toho, \pojem{co se dá vyzkoušet samostatně}:
+\begin{enumerate}
+  \item metoda, která z jednoho řádku udělá hodnoty nebo objekt,
+  \item metoda s výpočtem, která nic nečte ani nevypisuje,
+  \item metoda, která z výsledku složí výstupní řádek,
+  \item \kr{main}, který otevře soubory, projde řádky a ošetří chyby.
+\end{enumerate}
+První tři metody vyzkoušíš s textem zapsaným přímo v programu, bez souboru. A když se změní formát vstupu, opravíš jediné místo \dopl.}
+
+\otazka{Co patří do dokumentačního komentáře metody?}{
+\pojem{Co metoda dělá, co dostává a co vrací.} Komentář začíná \kr{/**}, stojí těsně nad metodou a používá značky \kr{@param} pro parametry, \kr{@return} pro návratovou hodnotu a \kr{@throws} pro výjimky \zdroj{SR02}{2--3}\dopl.
+
+V testu na vyhledávání ho vyučující chtěl i s časovou a paměťovou složitostí a s vysvětlením, jak se odvodí \zdrojo{P7}{zadani.txt}. Do komentáře piš důvody a předpoklady. Opisovat, co je vidět z kódu, nemá smysl.}
+
+\otazka{Jak vypsat výsledky seřazené?}{
+Záleží na tom, \pojem{podle čeho}:
+\begin{itemize}
+  \item \pojem{Podle klíče mapy} stačí použít \kr{TreeMap}, ta drží klíče seřazené sama.
+  \item \pojem{Podle jiné hodnoty}, například od nejvyšší teploty, ulož záznamy do seznamu a seřaď ho, viz téma~14.
+\end{itemize}
+Když zadání chce, abys řadicí algoritmus napsal sám, hotová metoda \kr{sort} nestačí. Přečti si to v zadání předem \dopl.}

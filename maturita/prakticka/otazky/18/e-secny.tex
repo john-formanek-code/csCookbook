@@ -1,0 +1,67 @@
+% Banka otázek: metoda sečen a volba metody
+\section{Metoda sečen a volba metody}\label{sec:18-secny}
+
+\otazka{Jak funguje metoda sečen?}{
+Je to Newtonova metoda, ve které je \pojem{tečna nahrazená sečnou}, tedy přímkou přes dva poslední body grafu \zdroj{W3}{19}. Její průsečík s osou \textit{x} je další odhad.
+
+Potřebuje proto dva startovací body, zato žádnou derivaci. V každém průchodu se počítá jen jedna nová funkční hodnota, ta předchozí se pamatuje.}
+
+\otazka{Jaký je rozdíl mezi tečnou a sečnou?}{
+\begin{itemize}
+  \item \pojem{Tečna} se grafu v jednom bodě dotýká a má tam stejný sklon. K jejímu výpočtu potřebuješ derivaci.
+  \item \pojem{Sečna} prochází dvěma body grafu. Její sklon je podíl rozdílů: \((f(x_1) - f(x_0)) : (x_1 - x_0)\).
+\end{itemize}
+Když se oba body přibližují k sobě, mění se sečna v tečnu. Proto metoda sečen u kořene pracuje skoro stejně dobře jako Newtonova \dopl.}
+
+\otazka{Jsou metoda sečen a regula falsi totéž?}{
+\pojem{Ne}, i když obě používají stejný vzorec a v poznámkách absolventa jsou spojené do jednoho nadpisu \zdroj{SR24}{2}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{regula falsi (metoda tětiv)} & \textbf{metoda sečen} \\
+\midrule
+které body & kraje intervalu s opačnými znaménky & poslední dva odhady, ať jsou kdekoli \\
+co se zahodí & kraj, na jehož straně kořen není & vždy nejstarší bod \\
+jistota & kořen je pořád uvnitř, dojde vždycky & může selhat \\
+rychlost & bývá pomalá, jeden kraj často stojí & rychlá \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přednáška VUT řadí regula falsi k metodám, které vždy konvergují, a metodu sečen k rychlým metodám pro zpřesnění \zdroj{W3}{6}. Regula falsi je tedy půlení, které místo středu zkouší průsečík sečny.}
+
+\otazka{Jaké výhody a nevýhody má metoda sečen?}{
+\begin{itemize}
+  \item \pojem{Výhody:} nepotřebuje derivaci, je skoro stejně rychlá jako Newtonova a startovací body nemusejí mít opačná znaménka \zdroj{W3}{19}.
+  \item \pojem{Nevýhody:} chce dva starty, nemusí konvergovat a selže, když mají oba body stejnou funkční hodnotu. Sečna je pak vodorovná a ve vzorci se dělí nulou.
+\end{itemize}
+Hodí se, když funkci umíš spočítat, ale derivaci ne, třeba proto, že hodnoty vrací jiná metoda.}
+
+\otazka{Porovnej metody na hledání kořene.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.24\textwidth}p{0.19\textwidth}p{0.17\textwidth}r@{}}
+\toprule
+\textbf{metoda} & \textbf{co potřebuje} & \textbf{dojde vždy?} & \textbf{rychlost} & \textbf{průchodů} \\
+\midrule
+půlení intervalu & interval se změnou znaménka & ano & pomalá, stálá & 14 \\
+regula falsi & interval se změnou znaménka & ano & podle tvaru grafu & 4 \\
+Newtonova (tečen) & derivaci a jeden start & ne & velmi rychlá u kořene & 3 \\
+sečen & dva starty & ne & rychlá & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední sloupec je pro \(2^x + 4x - 3\) s přesností 0,0001: interval od 0 do 1, Newton ze startu 1, sečny ze startů 0 a 1. Jednotlivá čísla platí jen pro tuhle rovnici, pořadí metod bývá podobné \dopl.}
+
+\otazka{Kdy použiješ kterou metodu?}{
+\begin{itemize}
+  \item Zadání metodu určuje: \pojem{použij tu, kterou jmenuje}, i kdyby jiná byla lepší.
+  \item Máš interval a chceš jistotu: půlení.
+  \item Znáš derivaci a přibližnou polohu kořene: Newton.
+  \item Derivaci nemáš nebo je složitá: sečny.
+  \item Kvadratická nebo lineární rovnice: žádná, stačí vzorec.
+\end{itemize}
+Univerzální volba neexistuje, vždycky se vyměňuje rychlost za jistotu \dopl.}
+
+\otazka{Jak metody rozumně zkombinovat?}{
+Nejdřív \pojem{pár půlení na zmenšení intervalu, potom Newton na dopočet} \zdroj{W3}{6}. Půlení zaručí, že jsi u správného kořene, Newton pak dodá číslice.
+
+Stejně se dá chránit samotný Newton: kdykoli odhad vyskočí z intervalu, zahodíš ho a místo něj uděláš jedno půlení \dopl.}

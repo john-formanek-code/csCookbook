@@ -1,0 +1,79 @@
+% Banka otázek: třída, objekt, konstruktor
+\section{Třída, objekt a konstruktor}\label{sec:12-trida}
+
+\otazka{Co je třída, co objekt a co instance?}{
+\pojem{Třída} je předpis, \pojem{objekt} konkrétní věc vyrobená podle něj. Absolvent školy píše o třídě: „Obecný předpis objektu (šablona pro instance)“ \zdroj{SR03}{1}.
+
+Třída určuje, jaké atributy a metody objekt bude mít. Objekt k nim dodá skutečné hodnoty. Třída \kr{Koule} říká, že koule má poloměr a umí spočítat objem. Objekt \kr{k1} je jedna koule s poloměrem 2,5 \zdrojo{P5}{koule/TestKoule.java}.
+
+\pojem{Instance} je totéž co objekt \zdroj{SR03}{1}. Slovo jen zdůrazňuje, ke které třídě patří: \kr{k1} je instance třídy \kr{Koule}.}
+
+\otazka{Co se stane, když se provede \kr{Koule k = new Koule(2.5);}?}{
+\begin{enumerate}
+  \item V paměti se \pojem{vyhradí místo} pro všechny atributy, i pro ty zděděné. Atributy dostanou výchozí hodnotu: číslo 0, \kr{boolean} hodnotu \kr{false}, ostatní \kr{null}.
+  \item Spustí se \pojem{konstruktor předka}, tady třídy \kr{Object}.
+  \item Provedou se přiřazení napsaná přímo u atributů.
+  \item Proběhne \pojem{tělo konstruktoru} a uloží poloměr 2,5.
+  \item \kr{new} vrátí \pojem{referenci} na hotový objekt a ta se uloží do proměnné \kr{k}.
+\end{enumerate}
+Pořadí je přesně dané jazykem \zdrojo{W12d}{12.5}.}
+
+\otazka{Čím se konstruktor liší od obyčejné metody?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+& \textbf{konstruktor} & \textbf{metoda} \\
+\midrule
+jméno & stejné jako třída & libovolné, začíná malým písmenem \\
+návratový typ & nepíše se žádný, ani \kr{void} & vždy, třeba \kr{void} \\
+kdy se provede & při vytvoření objektu přes \kr{new} & kdykoli ji někdo zavolá \\
+kolikrát & pro každý objekt jednou & libovolně často \\
+dědí se & ne, volá se přes \kr{super} & ano \\
+\bottomrule
+\end{tabular}
+\end{center}
+Smysl konstruktoru je, \pojem{aby objekt nikdy nebyl k dispozici nevyplněný} \zdroj{SR03}{1}. O dědění konstruktorů \zdrojo{W12b}{Inheritance}.}
+
+\otazka{Co je výchozí konstruktor a kdy o něj přijdeš?}{
+Když ve třídě nenapíšeš \pojem{žádný} konstruktor, překladač přidá prázdný bez parametrů. Proto funguje \kr{new Student()}, i když v \kr{Student} žádný konstruktor není.
+
+Jakmile napíšeš jakýkoli vlastní, ten výchozí \pojem{zmizí} \zdrojo{W12a}{Constructors}. Volání \kr{new Student()} se pak nepřeloží. Buď předej parametry, nebo konstruktor bez parametrů dopiš.}
+
+\otazka{Může mít třída víc konstruktorů?}{
+Ano, když se liší \pojem{počtem nebo typy parametrů}. Je to stejné přetěžování jako u metod.
+
+Aby se kontrola neopisovala, jeden konstruktor zavolá druhý přes \kr{this(...)}. Konstruktor \kr{Bod()} tak může mít jediný příkaz \kr{this(0, 0);}. Volání musí být na prvním řádku \zdrojo{W12a}{Using the this Keyword}.}
+
+\otazka{K čemu slouží slovo \kr{this}?}{
+Znamená \pojem{objekt, na kterém metoda právě běží}. Používá se třemi způsoby:
+\begin{itemize}
+  \item \kr{this.polomer = polomer;} rozliší atribut od stejně pojmenovaného parametru \zdrojo{P5}{koule/Koule.java},
+  \item \kr{this(...)} zavolá jiný konstruktor téže třídy \zdrojo{W12a}{Using the this Keyword},
+  \item samotné \kr{this} předá aktuální objekt jiné metodě, třeba \kr{seznam.add(this)} \dopl.
+\end{itemize}
+Když se jména nekryjí, \kr{this} psát nemusíš. Atribut najde Java i bez něj.}
+
+\otazka{Co je v proměnné, jejímž typem je třída?}{
+\pojem{Reference}, tedy odkaz na objekt. Samotný objekt leží jinde v paměti \zdroj{SR03}{1}.
+
+Z toho plynou tři věci: přiřazení \kr{b = a} objekt nezkopíruje, metoda může změnit objekt, který dostala, a \kr{==} porovnává odkazy, ne obsah. Celé krokování máš mezi příklady \viz{sec:12-priklady}.}
+
+\otazka{Co znamená \kr{null} a co je NullPointerException?}{
+\kr{null} je \pojem{prázdná reference}, proměnná na žádný objekt neukazuje. Kdo na ní zavolá metodu nebo sáhne na atribut, dostane za běhu výjimku \kr{NullPointerException}. Program nemá objekt, kterého by se zeptal.
+
+Nejčastější příčiny: atribut, který konstruktor nevyplnil, pole objektů, kam se ještě nic neuložilo, a metoda, která při neúspěchu vrací \kr{null}. Samotný výpis přes \kr{println} nespadne, vytiskne slovo null \dopl.}
+
+\otazka{Jak objekt v Javě zanikne?}{
+Sám. Jakmile na něj \pojem{nevede cesta z žádné živé proměnné}, paměť po něm časem uvolní \pojem{garbage collector}, část virtuálního stroje Javy \zdroj{SR03}{2}.
+
+Cesta nejčastěji zmizí třemi způsoby: metoda s místní proměnnou skončí, do proměnné uložíš jiný objekt, nebo do ní dáš \kr{null}. Dokud se k němu program dostane jinudy, třeba přes další proměnnou nebo přes seznam, zůstává naživu \zdrojo{W12d}{12.6.1}. Dva objekty, které ukazují už jen na sebe navzájem, se uklidí také \dopl.}
+
+\otazka{Dá se úklid paměti vynutit příkazem \kr{System.gc()}?}{
+\pojem{Nedá, je to jen návrh.} Dokumentace výslovně říká, že není záruka, že se nějaký objekt opravdu uklidí \zdrojo{W12c}{System}. V programu ho nepotřebuješ.
+
+S pamětí nesouvisí soubory. Otevřený soubor musíš zavřít sám, nejlépe přes try-with-resources (viz téma 11). Na garbage collector se u něj spoléhat nedá \dopl.}
+
+\otazka{Proč se třída zkouší ve zvláštní třídě s metodou \kr{main}?}{
+Protože zkušební třída vidí jen to, co uvidí i ostatní. Uvnitř třídy \kr{Student} by šlo napsat \kr{s1.name} i u soukromého atributu a chybějícího getteru by sis nevšiml.
+
+V hodinách proto ke třídě \kr{Koule} vznikla třída \kr{TestKoule}. Zkoušej v ní i neplatné hodnoty, tady je to koule s poloměrem -4 \zdrojo{P5}{koule/TestKoule.java}.}

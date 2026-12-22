@@ -1,0 +1,81 @@
+% Banka otázek: grafy
+\section{Grafy}\label{sec:04-grafy}
+
+\otazka{Který typ grafu použiješ na jaký úkol?}{
+Rozhoduje, \pojem{co má čtenář z grafu vyčíst} \zdroj{P54}{1--4}\zdroj{W04p}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.26\textwidth}p{0.34\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{otázka} & \textbf{typ} & \textbf{příklad} \\
+\midrule
+která položka je větší & sloupcový & prodej podle regionů \\
+totéž, dlouhé popisky & pruhový & názvy firem nebo zemí \\
+jak se to vyvíjelo & spojnicový & prodeje po čtvrtletích \\
+jaké části tvoří celek & výsečový & podíl druhů jídel na prodeji \\
+části celku u více položek & skládaný sloupcový, pruhový & dovoz ovoce podle zemí \\
+vývoj i s celkovým objemem & skládaný plošný & hodnoty krajů v letech \\
+souvisí spolu dvě veličiny & XY bodový & teplota v naměřených časech \\
+totéž a třetí veličina & bublinový & velikost bubliny jako tržba \\
+maximum, minimum, závěr & burzovní & kurz nebo teplota za den \\
+víc vlastností jedné věci & paprskový & srovnání dvou výrobků \\
+dvě řady s různou jednotkou & kombinovaný s vedlejší osou & tržby a cena \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Kdy výsečový graf nepoužívat?}{
+Když části \pojem{netvoří jeden celek}, když je jich moc, když jsou některé záporné nebo když jde o vývoj. Doporučuje se jen jedna datová řada a nejvýš sedm částí \zdroj{W04p}{}. Podobně velké výseče navíc oko nerozliší, sloupce ano.
+
+Malé části se dají seskupit do dílčí výseče. Pivo, limo, čaj a káva tak tvoří Nápoje 9~\% a rozepíšou se vedle. Více řad najednou zvládne prstencový graf, ale čte se hůř.
+\obr[0.55\textwidth]{04/dilci-vysec}{Výsečový graf s dílčí výsečí}{\zdroj{P54}{2}}}
+
+\otazka{Čím se liší spojnicový graf od bodového?}{
+Spojnicový má na vodorovné ose \pojem{kategorie se stejnými rozestupy}, bodový na ní má \pojem{skutečná čísla} ve správné vzdálenosti \zdroj{W04p}{}.
+
+Měření v 12:00, 13:12 a 18:00 rozloží spojnicový graf rovnoměrně, i když mezi posledními dvěma je mnohem delší pauza. Bodový je umístí podle času. Graf funkce \(y = x^2\) nebo závislost dvou měření proto patří do bodového.}
+
+\otazka{Jak připravit tabulku, aby Excel graf vytvořil správně napoprvé?}{
+Názvy řad nahoře, kategorie vlevo a \pojem{levý horní roh prázdný}. „Je důležité, aby buňka tvořící levý horní roh tabulky byla prázdná“ \zdroj{P53}{1}. Excel podle ní pozná, že první řádek a sloupec jsou popisky, ne data.
+
+Nejčastěji to vadí u letopočtů. Čísla 1994, 1995 v řádku s popiskem v rohu vezme Excel jako další datovou řadu a v grafu se objeví sloupec vysoký dva tisíce. Oprava: karta Návrh grafu, Vybrat data, řadu odebrat a letopočty nastavit jako popisky vodorovné osy.}
+
+\otazka{Co je datová řada a co udělá přepnutí řádků a sloupců?}{
+\pojem{Datová řada} je jedna sada hodnot vykreslená stejnou barvou, má jméno v legendě. Přepnutím určíš, jestli řadu tvoří řádky, nebo sloupce tabulky \zdroj{P53}{1--2}.
+
+Tabulka zemí a měsíců tak dá dva různé pohledy: buď každá země jako barva a měsíce na ose, nebo naopak. Vyber ten, ve kterém jsou \pojem{vedle sebe věci, které se mají porovnat}.}
+
+\otazka{Z jakých prvků se graf skládá?}{
+\begin{itemize}
+  \item \pojem{Oblast grafu}: celý objekt i s popisky. Zobrazovaná oblast je jen část s osami a daty.
+  \item \pojem{Osa kategorií} (vodorovná) a \pojem{osa hodnot} (svislá), každá se svým názvem.
+  \item \pojem{Legenda}: přiřazuje barvy k řadám.
+  \item \pojem{Popisky dat}: hodnoty přímo u sloupců nebo bodů.
+  \item \pojem{Mřížka} a \pojem{tabulka dat} pod grafem.
+\end{itemize}
+Prvky přidáš tlačítkem plus u grafu nebo příkazem Přidat prvek grafu \zdroj{SA07}{2}\zdroj{P53}{2}. U jediné řady legendu smaž, nic nesděluje.}
+
+\otazka{Co je kombinovaný graf a kdy potřebuje vedlejší osu?}{
+Graf, ve kterém má \pojem{každá řada vlastní typ}, nejčastěji sloupce a čáru. \pojem{Vedlejší osa} vpravo je potřeba, když mají řady jinou jednotku nebo řádově jinou velikost. Bez ní by menší řada ležela skoro na nule \zdroj{W04q}{}.
+
+Přípravná úloha k maturitě to spojuje: sloupce prodejů firmy A v milionech USD na hlavní ose a celkové prodeje všech firem jako čára na vedlejší ose s rozsahem 20 až 80 milionů eur \zdroj{H4}{6}. Osnova předmětu má na kombinovaný graf samostatný test \zdroj{P71}{3}.
+\obr[0.62\textwidth]{04/graf-vedlejsi-osa}{Kombinovaný graf: sloupce patří k levé ose, čára k pravé}{\zdroj{H4}{7}}}
+
+\otazka{Co je na tomto pruhovém grafu zavádějící?}{
+Osa hodnot \pojem{nezačíná nulou}, ale na 36\,000. Dálný východ s 45\,000 má víc než dvakrát delší pruh než Evropa se 40\,000, přitom rozdíl je jen 12,5~\%.
+\obr[0.42\textwidth]{04/pruhovy}{Prodej podle oblastí}{\zdroj{P54}{1}}
+U sloupcového a pruhového grafu porovnáváš délky, a proto má osa začínat nulou. Nastavíš to ve formátu osy, pole Minimum. U spojnicového grafu je jiný začátek přijatelný, protože sleduješ tvar čáry, ne výšku \dopl.}
+
+\otazka{Kam se dá graf umístit a jak se to změní?}{
+Buď jako \pojem{objekt na list} vedle tabulky, nebo jako \pojem{samostatný list grafu}. Přepneš to příkazem Přesunout graf na kartě Návrh grafu nebo v místní nabídce.
+
+Zadání \textit{na nový list grafu} znamená druhou možnost. Přípravná úloha takhle chce listy Graf\_TOP5 a Graf\_Firma A \zdroj{H4}{4--6}. Vložit objekt na prázdný obyčejný list není totéž.}
+
+\otazka{Jak se graf změní, když změníš tabulku?}{
+Hodnoty se \pojem{překreslí okamžitě}, protože graf je na tabulku napojený \zdroj{P53}{1}. Nový řádek pod tabulkou se ale sám nepřidá. Rozšiř oblast tažením barevného rámečku, který se objeví po klepnutí na graf, nebo přes Vybrat data.
+
+Pokud je zdrojem excelová tabulka, zvětší se i graf automaticky \dopl.}
+
+\otazka{Jak do sloupcového grafu přidáš vodorovnou čáru s průměrem?}{
+Přidej do tabulky \pojem{pomocný sloupec} se stejným vzorcem v každém řádku. Pro data v B2:B10 je to \kr{=PRŮMĚR($B$2:$B$10)}. Zařaď ho do grafu jako další řadu a změň její typ na spojnicový.
+
+Vznikne kombinovaný graf bez vedlejší osy, protože průměr má stejnou jednotku jako data. Stejný trik funguje pro jakoukoli hranici nebo plán \dopl.}

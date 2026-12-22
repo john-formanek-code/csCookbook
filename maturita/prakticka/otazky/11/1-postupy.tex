@@ -1,0 +1,138 @@
+% Standardní postupy k tématu 11
+\section{Postupy}\label{sec:11-postupy}
+
+\postup{jak rozebrat zadání, než začneš psát}{
+\begin{enumerate}
+  \item \pojem{Otevři si vstupní soubor} v textovém editoru. Zjisti, co je na jednom řádku, čím jsou hodnoty oddělené, jestli je nahoře hlavička a jaké má soubor kódování (editor ho obvykle ukazuje na spodní liště).
+  \item \pojem{Napiš si ke každé položce typ:} celé číslo, desetinné s čárkou nebo tečkou, text.
+  \item \pojem{Opiš přesný tvar výstupu.} Jaké oddělovače, kolik desetinných míst, co jde do souboru a co na obrazovku.
+  \item \pojem{Rozhodni, co je vadný řádek} a co s ním. Když to zadání neříká, řádek vynech, ohlas ho na \kr{System.err} a pokračuj.
+  \item \pojem{Zjisti, jestli stačí jeden průchod,} nebo si data musíš uložit do seznamu.
+  \item \pojem{Spočítej výsledek ručně} pro tři až pět řádků. Bude to tvoje kontrola.
+\end{enumerate}}
+
+\postup{jak přečíst textový soubor po řádcích}{
+\begin{enumerate}
+  \item Proud otevři v závorce za \kr{try} a uveď kódování.
+  \item Připrav proměnnou typu \kr{String} na řádek.
+  \item V podmínce cyklu řádek přečti, ulož a porovnej s \kr{null}.
+  \item Prázdný řádek přeskoč příkazem \kr{continue}.
+  \item Teprve potom řádek zpracuj.
+  \item Zkontroluj: vypiš počet řádků a porovnej ho s tím, co ukazuje editor.
+\end{enumerate}
+\kod[firstline=5, lastline=16, gobble=4]{11/CteniRadku.java}
+Tuhle kostru se nauč zpaměti. Mění se v ní jen řádek s komentářem o zpracování.}
+
+\postup{jak z řádku získat hodnoty}{
+\begin{enumerate}
+  \item Rozděl řádek: \kr{radek.split(";", -1)}. Hodnota \kr{-1} zařídí, že se neztratí prázdné položky na konci.
+  \item Zkontroluj \pojem{počet částí}. Teprve pak smíš sahat na \kr{casti[1]}.
+  \item Každou část očisti metodou \kr{trim}.
+  \item Desetinnou čárku vyměň za tečku: \kr{replace(',', '.')}.
+  \item Převeď na správný typ: \kr{Integer.parseInt} nebo \kr{Double.parseDouble}.
+  \item Zkontroluj \pojem{význam}: záporný počet, teplota pod absolutní nulou nebo pole šachovnice \kr{z9} jsou sice čitelné, ale nesmyslné.
+\end{enumerate}
+Pořadí je důležité. Každý krok chrání ten další před výjimkou.}
+
+\postup{jak přeskočit vadný řádek a pokračovat}{
+\begin{enumerate}
+  \item Počítej řádky od jedné a zvyš počítadlo hned po přečtení, i u prázdného řádku.
+  \item Prázdný řádek přeskoč bez hlášení.
+  \item Rozebrání řádku dej do \kr{try} \pojem{uvnitř} cyklu.
+  \item Do \kr{catch} napiš hlášení na \kr{System.err}: číslo řádku a důvod.
+  \item Součty a počty upravuj až po úspěšném převodu všech hodnot. Vadný řádek je tak neovlivní ani z poloviny.
+  \item Na konci vypiš, kolik řádků bylo platných a kolik vadných. Jejich součet a počet prázdných musí dát počet všech řádků.
+\end{enumerate}
+
+\begin{schema}{Čtení souboru s přeskočením vadných řádků (z prázdného řádku se jde rovnou na další čtení)}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z};
+  \node[proces, below=of z] (o) {otevři vstup\\a výstup};
+  \node[vstup, below=7mm of o] (c) {přečti řádek};
+  \node[podm, below=of c] (n) {řádek = null};
+  \node[podm, below=8mm of n] (p) {řádek je\\platný};
+  \node[proces, below=8mm of p] (v) {započítej hodnoty,\\zapiš výsledek};
+  \node[vstup, left=16mm of p] (e) {vypiš číslo řádku\\a důvod (System.err)};
+  \node[proces, right=18mm of n] (s) {zapiš souhrn,\\zavři soubory};
+  \node[mezni, below=of s] (k) {K};
+  \draw[tok] (z) -- (o);
+  \draw[tok] (o) -- (c);
+  \draw[tok] (c) -- (n);
+  \draw[tok] (n) -- node[znak, above]{+} (s);
+  \draw[tok] (n) -- node[znak, right]{$-$} (p);
+  \draw[tok] (p) -- node[znak, right]{+} (v);
+  \draw[tok] (p) -- node[znak, above]{$-$} (e);
+  \draw[tok] (s) -- (k);
+  \coordinate (sp) at ($(o.south)!0.5!(c.north)$);
+  \draw (e.north) -- (e.north |- sp);
+  \draw (v.west) -- ($(e.west |- v.west)+(-6mm,0)$) -- ($(e.west |- sp)+(-6mm,0)$);
+  \draw[tok] ($(e.west |- sp)+(-6mm,0)$) -- (sp);
+\end{tikzpicture}
+\end{schema}}
+
+\postup{jak zapsat výsledky do souboru}{
+\begin{enumerate}
+  \item Otevři \kr{BufferedWriter} nad \kr{FileWriter} ve stejné závorce \kr{try} jako vstup, oddělené středníkem. Uveď kódování.
+  \item Dej výstupu \pojem{jiné jméno} než vstupu.
+  \item Řádek slož do řetězce, nejlépe přes \kr{String.format}, a zapiš metodou \kr{write}.
+  \item Řádek ukonči metodou \kr{newLine}.
+  \item Souhrn zapiš až po cyklu, ale pořád uvnitř \kr{try}, dokud je soubor otevřený.
+  \item Zkontroluj: otevři výstup v editoru a porovnej ho se vzorem znak po znaku, hlavně mezery, desetinnou čárku a češtinu.
+\end{enumerate}}
+
+\postup{jak najít nejmenší a největší hodnotu}{
+\begin{enumerate}
+  \item Nastav počáteční hodnotu. Buď je to první prvek dat, nebo hodnota, kterou každé číslo překoná: pro \kr{max} \kr{Double.NEGATIVE_INFINITY}, pro \kr{min} \kr{Double.POSITIVE_INFINITY}.
+  \item Každou hodnotu porovnej a při úspěchu ulož \pojem{i to, k čemu patří}: název města, číslo řádku, souřadnice.
+  \item Rozhodni o shodě. S ostrou nerovností zůstane první nalezený, s \kr{>=} poslední. Když máš vypsat všechny, projdi data podruhé a vyber ty, které se rovnají maximu.
+  \item Ošetři případ, kdy nepřišla žádná platná hodnota. Pak není co vypsat.
+\end{enumerate}}
+
+\postup{jak spočítat výskyty nebo souhrny po skupinách}{
+\begin{enumerate}
+  \item Urči \pojem{klíč}: podle čeho se počítá (součet na kostkách, znak, město).
+  \item Je-li klíčem malé nezáporné celé číslo, použij \pojem{pole} a klíč jako index. Jinak \pojem{mapu}.
+  \item Pro každý záznam najdi hodnotu ke klíči. Když tam ještě není, založ ji s počáteční hodnotou.
+  \item Hodnotu uprav: přičti jedničku, nebo přidej číslo do souhrnu.
+  \item Po cyklu projdi celé pole nebo mapu a vypiš výsledky. \kr{TreeMap} je vydá seřazené podle klíče, \kr{HashMap} v pořadí, na které se nedá spolehnout.
+  \item Zkontroluj: součet všech četností se musí rovnat počtu záznamů.
+\end{enumerate}}
+
+\postup{jak opravit rozbitou češtinu}{
+\begin{enumerate}
+  \item Zjisti skutečné kódování vstupu v editoru.
+  \item Najdi v programu místo, kde se soubor otevírá. Když tam kódování není, doplň ho. Pro UTF-8 je to \kr{StandardCharsets.UTF_8}, pro Windows-1250 \kr{Charset.forName("windows-1250")}.
+  \item Totéž udělej u výstupu. Kódování vstupu a výstupu může být různé.
+  \item Zkontroluj výsledek \pojem{v souboru}, ne v konzoli. Konzole má vlastní kódování a může komolit i správná data.
+\end{enumerate}}
+
+\postup{jak číst chybové hlášení}{
+\begin{enumerate}
+  \item Přečti první řádek. Je na něm \pojem{typ výjimky} a za dvojtečkou podrobnosti, například hodnota, kterou se nepovedlo převést.
+  \item Pod ním je seznam volání. Jdi shora a najdi \pojem{první řádek s tvou třídou}. V závorce má soubor a číslo řádku.
+  \item Otevři to místo a zeptej se, která proměnná mohla mít nečekanou hodnotu.
+  \item Před podezřelý řádek dej kontrolní výpis té proměnné v hranatých závorkách, ať uvidíš i mezery. Výpis potom smaž.
+  \item Oprav příčinu a spusť program znovu se stejnými daty.
+\end{enumerate}}
+
+\postup{jak program vyzkoušet před odevzdáním}{
+\begin{enumerate}
+  \item Spusť ho s přiloženým souborem a porovnej výsledek s ručním výpočtem.
+  \item Zkopíruj vstup a přidej do něj prázdný řádek, řádek s textem místo čísla, řádek s chybějící položkou a řádek s mezerou navíc.
+  \item Zkus soubor s jediným řádkem a úplně prázdný soubor.
+  \item Zkus jméno souboru, který neexistuje.
+  \item Spusť program dvakrát po sobě. Výstup musí být stejný, ne dvakrát delší.
+\end{enumerate}
+Program nikde nesmí spadnout s výpisem výjimky. Buď vypíše výsledek, nebo srozumitelné hlášení.}
+
+\postup{jak si rozvrhnout celou úlohu}{
+\begin{enumerate}
+  \item Rozbor zadání a ruční výpočet na papír.
+  \item Čtení: program vypíše počet řádků.
+  \item Rozebrání: program vypíše hodnoty z každého řádku.
+  \item Výpočet: výsledek na obrazovku, porovnat s papírem.
+  \item Zápis do souboru ve správném tvaru.
+  \item Vadné řádky, chybějící a prázdný soubor.
+  \item Komentáře, názvy proměnných, smazat kontrolní výpisy.
+\end{enumerate}
+Po každém bodu program spusť a ulož. K dalšímu bodu jdi, až ten předchozí funguje. Když dojde čas u bodu 6, odevzdáváš program, který počítá správně \dopl.}

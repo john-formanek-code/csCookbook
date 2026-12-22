@@ -1,0 +1,104 @@
+% Výklad k tématu 01
+\section{Výklad}\label{sec:01-vyklad}
+
+\subsection*{K čemu vývojový diagram je}
+
+\pojem{Vývojový diagram} je obrázek postupu. Každý krok má svou značku a čáry mezi značkami říkají, co přijde potom. Neřešíš v něm středníky, závorky ani datové typy, díváš se jen na to, jestli postup vede k cíli.
+
+Ve školních úlohách se s ním potkáš ze dvou stran. Buď dostaneš slovní zadání a kreslíš diagram, podle kterého by se dal napsat program. Nebo dostaneš hotový kód a máš z něj diagram odvodit. V obou případech jde o totéž: rozumět tomu, co se v programu děje a v jakém pořadí.
+
+\subsection*{Algoritmus je návod, u kterého se nedá váhat}
+
+Diagram kreslí \pojem{algoritmus}, tedy přesný postup, který po konečném počtu kroků dojde k výsledku. Počítač si nic nedomyslí. V každém místě proto musí být jasné, co dál.
+
+Z toho plyne první kontrola každého diagramu. Z každé značky kromě konce vede cesta dál, z rozhodování vedou dvě a každá cesta jednou skončí. Když někde chybí čára, chybí i odpověď na otázku, co má program udělat.
+
+Algoritmus má být také \pojem{obecný}. Neřeší součet čísel 3 a 8, ale součet jakýchkoli dvou čísel. Proto v diagramu pracuješ s \pojem{proměnnými}. Proměnná je pojmenované místo v paměti, do kterého uložíš hodnotu a později ji přepíšeš jinou.
+
+\subsection*{Šest značek stačí skoro na všechno}
+
+Začátek a konec jsou zaoblené značky s písmeny Z a K. Obdélník znamená \pojem{zpracování}: něco se spočítá a uloží do proměnné. Kosodélník je \pojem{vstup nebo výstup} a píše se do něj Čti, nebo Piš. Kosočtverec je \pojem{rozhodování}. Je v něm podmínka a vedou z něj dvě větve: plus, když podmínka platí, a minus, když neplatí.
+
+Obdélník se zdvojenými boky je \pojem{podprogram}, tedy krok, který je podrobně rozkreslený někde jinde. A dva šestiúhelníky ohraničují \pojem{cyklus s pevným počtem opakování}. Horní říká, odkud kam se počítá, dolní cyklus uzavírá.
+
+Kreslí se shora dolů, takže se diagram čte jako text. Šipka je nutná hlavně tam, kde se jde proti tomuto směru, typicky při návratu na začátek cyklu.
+
+\subsection*{Tři stavební kameny}
+
+Každý postup jde poskládat ze tří konstrukcí. \pojem{Sekvence} jsou kroky za sebou. \pojem{Větvení} vybere podle podmínky jednu ze dvou cest a obě se potom zase spojí. \pojem{Cyklus} opakuje kroky, dokud platí podmínka.
+
+\begin{schema}{Sekvence, větvení a cyklus. Každá konstrukce má jeden vstup nahoře a jeden výstup dole}{}
+\begin{tikzpicture}[vd]
+  % sekvence
+  \node[proces] (a1) at (0,-0.6) {příkaz 1};
+  \node[proces] (a2) at (0,-1.9) {příkaz 2};
+  \node[proces] (a3) at (0,-3.2) {příkaz 3};
+  \draw[tok] (0,0.4) -- (a1); \draw[tok] (a1) -- (a2); \draw[tok] (a2) -- (a3); \draw[tok] (a3) -- (0,-4.4);
+  % větvení
+  \node[podm] (b) at (5.6,-0.7) {podmínka};
+  \node[proces, minimum width=21mm] (b1) at (3.9,-2.4) {příkaz A};
+  \node[proces, minimum width=21mm] (b2) at (7.3,-2.4) {příkaz B};
+  \draw[tok] (5.6,0.4) -- (b);
+  \draw[tok] (b.west) -- node[vetev, above]{+} (b.west -| b1) -- (b1);
+  \draw[tok] (b.east) -- node[vetev, above]{−} (b.east -| b2) -- (b2);
+  \draw (b1.south) |- (5.6,-3.5); \draw (b2.south) |- (5.6,-3.5);
+  \draw[tok] (5.6,-3.5) -- (5.6,-4.4);
+  % cyklus
+  \node[podm] (c) at (11.7,-0.7) {podmínka};
+  \node[proces, minimum width=24mm] (c1) at (11.7,-2.4) {příkaz};
+  \draw[tok] (11.7,0.4) -- (c);
+  \draw[tok] (c) -- node[vetev, right]{+} (c1);
+  \draw[tok] (c1.west) -- (9.7,-2.4) |- (11.7,0.12);
+  \draw (c.east) -- node[vetev, above]{−} (13.8,-0.7) |- (11.7,-3.5);
+  \draw[tok] (11.7,-3.5) -- (11.7,-4.4);
+  \node at (0,0.75) {\textbf{sekvence}}; \node at (5.6,0.75) {\textbf{větvení}}; \node at (11.7,0.75) {\textbf{cyklus}};
+\end{tikzpicture}
+\end{schema}
+
+Všimni si, že každý kámen má \pojem{jeden vstup a jeden výstup}. Proto je můžeš skládat za sebe i do sebe: místo příkazu může být uvnitř cyklu třeba celé větvení. Takovému postupu se říká \pojem{strukturovaný} a do programu se přepisuje sám. Jakmile čára skočí doprostřed cizího cyklu, žádný příkaz jazyka tomu neodpovídá.
+
+\subsection*{Který cyklus si vybrat}
+
+Zeptej se, jestli předem znáš počet opakování. Když ano, použij \pojem{cyklus s pevným počtem}, tedy šestiúhelníky. Hodí se na průchod polem nebo na načtení deseti čísel.
+
+Když počet neznáš, rozhoduje podmínka. Je-li \pojem{na začátku}, tělo se nemusí provést ani jednou. To potřebuješ tam, kde nemusí být co dělat, například když už číslo nemá žádné další číslice. Je-li podmínka \pojem{na konci}, tělo proběhne vždy aspoň jednou. Tak se čte vstup od uživatele: nejdřív ho musíš přečíst, teprve potom můžeš zkontrolovat, jestli je správný.
+
+U každého cyklu si pohlídej jednu věc. Něco v těle musí měnit hodnotu, na které závisí podmínka. Jinak cyklus nikdy neskončí.
+
+\subsection*{Proměnné, které se pořád opakují}
+
+Většina úloh si vystačí s několika druhy proměnných. \pojem{Čítač} počítá průchody nebo výskyty a zvyšuje se o jedničku. \pojem{Sčítač} hromadí součet, takže se k němu pokaždé přičte nová hodnota. Oba začínají na nule. Když místo toho násobíš, musíš začít jedničkou, protože nula by celý součin vynulovala.
+
+\pojem{Příznak} si pamatuje odpověď ano, nebo ne. Hledáš v poli číslo? Na začátku nastav příznak na nulu, tedy nenalezeno. Když ho najdeš, změň ho na jedničku. Po cyklu už stačí příznak přečíst.
+
+Poslední je \pojem{zatím nejlepší hodnota}. U maxima si pamatuješ největší číslo z těch, která už jsi viděl. Začíná se prvním prvkem, ne nulou, jinak by u samých záporných čísel vyšla nula, která mezi nimi vůbec není.
+
+\subsection*{Pole v diagramu}
+
+\pojem{Pole} je řada hodnot pod jedním názvem, vyučující mu v diagramech říkají vektor. Na jednotlivou hodnotu ukazuje \pojem{index}, tedy její pořadí. Počítá se od nuly, takže pole o N prvcích má poslední index N~−~1.
+
+Průchod polem je cyklus, ve kterém čítač slouží jako index. Pole[I] pak v každém průchodu znamená jiný prvek. Rozlišuj, kdy mluvíš o pozici a kdy o hodnotě: I je místo, Pole[I] je to, co na něm leží.
+
+Vezmi si hledání čísla v poli. Nejjednodušší je projít všechny prvky a při shodě nastavit příznak. Funguje to, ale když je číslo hned první, zbytek procházíš zbytečně. Proto se cyklus s pevným počtem vymění za cyklus s podmínkou na začátku: pokračuj, dokud není nalezeno a zároveň nejsi na konci. Na tomhle rozdílu je dobře vidět, k čemu diagram je. Porovnání uvnitř zůstává stejné, změní se jen to, co rozhoduje o dalším průchodu.
+
+\subsection*{Podprogram a ošetření vstupu}
+
+Když se diagram začne natahovat, vyjmi z něj krok, který tvoří samostatný celek, a udělej z něj podprogram. V hlavním diagramu zbude jedna značka s názvem a podrobnosti nakreslíš vedle. Vyučující takhle zapisují načtení a výpis celého pole. Vyhneš se tak i kreslení stejné věci dvakrát.
+
+Hned za čtením vstupu si polož otázku, s jakou hodnotou by další krok selhal. Dělit nulou nejde. Průměr z nula čísel neexistuje. Faktoriál záporného čísla také ne. Pro takový vstup přidej podmínku, a buď se zeptej znovu, nebo vypiš hlášku a jdi rovnou na konec. Bez toho diagram funguje, jen dokud uživatel zadává rozumné hodnoty.
+
+\subsection*{Krokování ukáže, jestli to funguje}
+
+Hotový diagram je jen domněnka, dokud ho neprojdeš. \pojem{Krokování} znamená, že si hraješ na počítač. Uděláš tabulku, kde každá proměnná má svůj sloupec, a po každém průchodu zapíšeš nové hodnoty. Nic si nedomýšlíš, jen děláš, co je ve značkách.
+
+U průměru čísel 3, 8, 5 a 6 tak zapisuješ součet po každém přičtení: 3, 11, 16, 22. Teprve potom se dělí čtyřmi a vyjde 5,5. Kdyby ti v tabulce součet pokaždé spadl zpátky na poslední číslo, hned vidíš, že se nuluje uvnitř cyklu místo před ním.
+
+Stačí malá data, tři nebo čtyři hodnoty. Důležitější je zkusit i krajní případy: jediný prvek, nulu, záporné číslo, hledanou hodnotu na prvním a na posledním místě. Právě tam chyby bývají.
+
+\subsection*{Jak to využiješ u zkoušky}
+
+Začni od konce: co má být výstup a jaké vstupy k němu potřebuješ. Pak si úlohu vyřeš ručně na malém příkladu a sleduj, co přitom děláš. Co opakuješ, bude cyklus. Kde se rozhoduješ, bude kosočtverec. Co si pamatuješ, bude proměnná. Teprve potom kresli a nakonec diagram na tom samém příkladu odkrokuj.
+
+Stejné diagramy pak použiješ i jinde. Program ve VBA, v PHP i v Javě stojí na stejných třech konstrukcích, mění se jen zápis.
+
+\poznamky{\textbf{Zdroje:} značky a jejich popis \zdrojo{P1}{NAIVNI.pdf}\zdrojo{P1}{BEZ\_ZARAZKY.pdf}\zdrojo{P3}{SELECT.pdf}\zdroj{W01a}{5}; algoritmus a jeho vlastnosti \zdroj{L2}{1}\zdroj{W01c}{1}; tři konstrukce a druhy cyklů \zdroj{L1}{1--2}\zdroj{W01b}{221--223}; směr kreslení a šipky \zdroj{W01c}{2}; příznak a hledání v poli \zdrojo{P1}{BEZ\_ZARAZKY.pdf}; obě podoby úlohy \zdroj{P26}{1}\zdrojo{P8}{zadani.txt}. Rady k volbě proměnných a krajních případů jsou doplněné \dopl.}

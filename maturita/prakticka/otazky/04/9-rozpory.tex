@@ -1,0 +1,31 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:04-rozpory}
+
+Ve školních souborech je několik nepřesností. Některé vznikly překladem z angličtiny, jiné stářím návodu.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Co se píše ve školních souborech} & \textbf{Jak to je} \\
+\midrule
+Vzorec \kr{=COUNTIF(A2:A5;"?????es")} má na datech jablka, pomeranče, broskve vrátit 2 \zdroj{P41}{1}. & Vrátí 0, žádné z těch slov na es nekončí. V anglickém originálu tam byly oranges a peaches \dopl. \\
+V nápovědě se v českých vzorcích střídá čárka a středník \zdroj{P41}{1}. & V české verzi odděluje argumenty středník, čárka je desetinná. \\
+Vynechaná část vlastního formátu prý nechá obvyklé nastavení \zdroj{P45}{6}. & Prázdná část hodnotu skryje, formát \texttt{0;-0;;@} nezobrazí nuly. Obvyklý vzhled zůstane, jen když v části něco je, třeba samotná barva \dopl. \\
+Písmeno s ve formátu času je popsané jako zobrazení minut \zdroj{P45}{9}. & Zobrazuje sekundy, minuty mají m. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Co se píše v zadáních a v poznámkách} & \textbf{Jak to je} \\
+\midrule
+Dobu spoření máš zaokrouhlit na celé roky \zdrojo{P44}{list Finanční, příklad 3}. & Z 14,21 vyjde 14, ale 20\,000~Kč bude na účtu až po 15 letech. Do odpovědi napiš obojí. \\
+Nadpis tabulky má být podle textu pohledávky, na obrázku je prodeje \zdroj{H4}{1}\zdroj{H4}{3}. & Pohledávka je dosud nezaplacená částka, tabulka obsahuje prodeje. Drž se textu zadání, případně se zeptej. \\
+Graf se tvoří Průvodcem grafem se šesti záložkami \zdroj{P53}{1--2}. & Průvodce v novějších verzích není. Dnes: karta Vložení, typ grafu a pak Přidat prvek grafu. Zásady pro tabulku platí dál \dopl. \\
+Sešit má nejvýš 256 listů \zdroj{SA07}{1}. & Počet omezuje jen dostupná paměť \zdroj{W04t}{}. \\
+Finanční vzorce mají čárky místo středníků a desetinnou tečku \zdrojo{S25}{Praktická část, Excel}. & V české verzi \texttt{=BUDHODNOTA(0,075;12;;-100000)}. \\
+\bottomrule
+\end{tabular}
+\end{center}

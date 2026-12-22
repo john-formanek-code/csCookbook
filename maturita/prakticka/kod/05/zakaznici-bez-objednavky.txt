@@ -1,0 +1,4 @@
+SELECT Zákazníci.KódZákazníka, Zákazníci.Příjmení
+FROM Zákazníci LEFT JOIN Objednávky
+  ON Zákazníci.KódZákazníka = Objednávky.KódZákazníka
+WHERE Objednávky.KódZákazníka Is Null;

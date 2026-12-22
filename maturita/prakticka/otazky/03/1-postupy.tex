@@ -1,0 +1,159 @@
+% Ukázková databáze a standardní postupy k tématu 03
+\section{Ukázková databáze knihovna}\label{sec:03-databaze}
+
+Všechny dotazy v kapitole běží nad stejnými čtyřmi tabulkami. Podtržený je primární klíč, šipka vede od cizího klíče k tabulce, na kterou ukazuje. Čísla u šipek říkají, kolik řádků na té straně k sobě patří: jeden autor má N knih.
+
+\begin{schema}{Tabulky ukázkové databáze a jejich vazby}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=26mm] (a) {\textbf{autor}\\\underline{id\_autor}\\jmeno\\prijmeni};
+  \node[proces, minimum width=26mm, right=15mm of a] (k) {\textbf{kniha}\\\underline{id\_kniha}\\nazev, rok, cena\\id\_autor};
+  \node[proces, minimum width=26mm, right=15mm of k] (v) {\textbf{vypujcka}\\\underline{id\_vypujcka}\\id\_kniha, id\_ctenar\\pujceno, vraceno};
+  \node[proces, minimum width=26mm, right=15mm of v] (c) {\textbf{ctenar}\\\underline{id\_ctenar}\\jmeno, prijmeni\\mesto, email};
+  \draw[tok] (k) -- node[above, pos=0.18]{N} node[above, pos=0.8]{1} (a);
+  \draw[tok] (v) -- node[above, pos=0.18]{N} node[above, pos=0.8]{1} (k);
+  \draw[tok] (v) -- node[above, pos=0.18]{N} node[above, pos=0.8]{1} (c);
+\end{tikzpicture}
+\end{schema}
+
+Obsah tabulek si nech při ruce, výsledky dotazů podle nich můžeš kontrolovat. Všimni si tří řádků, na kterých se láme většina chyb: \textit{Sborník povídek} nemá autora, \textit{Hašek} nemá knihu a \textit{Nováková} nemá e-mail ani výpůjčku. Chybějící \kr{vraceno} znamená, že kniha je pořád půjčená.
+\begin{center}\small
+\begin{tabular}[t]{@{}rll@{}}
+\multicolumn{3}{@{}l}{\pojem{autor}} \\
+\toprule
+\textbf{id\_autor} & \textbf{jmeno} & \textbf{prijmeni} \\
+\midrule
+1 & Karel & Čapek \\
+2 & Božena & Němcová \\
+3 & George & Orwell \\
+4 & Jaroslav & Hašek \\
+\bottomrule
+\end{tabular}\hspace{2em}
+\begin{tabular}[t]{@{}rlrrr@{}}
+\multicolumn{5}{@{}l}{\pojem{kniha}} \\
+\toprule
+\textbf{id\_kniha} & \textbf{nazev} & \textbf{rok} & \textbf{cena} & \textbf{id\_autor} \\
+\midrule
+1 & R.U.R. & 1920 & 149.00 & 1 \\
+2 & Válka s mloky & 1936 & 249.00 & 1 \\
+3 & Babička & 1855 & 199.00 & 2 \\
+4 & 1984 & 1949 & 299.00 & 3 \\
+5 & Farma zvířat & 1945 & 189.00 & 3 \\
+6 & Sborník povídek & 2001 & 99.00 & NULL \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}[t]{@{}rllll@{}}
+\multicolumn{5}{@{}l}{\pojem{ctenar}} \\
+\toprule
+\textbf{id\_ctenar} & \textbf{jmeno} & \textbf{prijmeni} & \textbf{mesto} & \textbf{email} \\
+\midrule
+1 & Adam & Dvořák & Jihlava & adam@example.cz \\
+2 & Eva & Malá & Třebíč & eva@example.cz \\
+3 & Petr & Novák & Jihlava & petr@example.cz \\
+4 & Jana & Nováková & Telč & NULL \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}\small
+\begin{tabular}[t]{@{}rrrll@{}}
+\multicolumn{5}{@{}l}{\pojem{vypujcka}} \\
+\toprule
+\textbf{id\_vypujcka} & \textbf{id\_kniha} & \textbf{id\_ctenar} & \textbf{pujceno} & \textbf{vraceno} \\
+\midrule
+1 & 1 & 1 & 2026-09-10 & 2026-09-24 \\
+2 & 2 & 1 & 2026-10-01 & NULL \\
+3 & 3 & 2 & 2026-10-05 & 2026-10-20 \\
+4 & 4 & 3 & 2026-10-12 & NULL \\
+5 & 1 & 3 & 2026-11-02 & 2026-11-15 \\
+6 & 4 & 1 & 2026-11-20 & NULL \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Postupy}\label{sec:03-postupy}
+
+\postup{jak přeložit větu ze zadání do SELECTu}{
+\begin{enumerate}
+  \item \pojem{Co se má vypsat?} Vypiš si sloupce. To bude část \kr{SELECT}.
+  \item \pojem{Kde ty údaje jsou?} Ke každému sloupci připiš tabulku. První tabulka patří do \kr{FROM}, každá další do \kr{JOIN} s podmínkou \kr{ON}.
+  \item \pojem{Které řádky?} Hledej slova \textit{které jsou z}, \textit{od roku}, \textit{ještě nevrácené}. To je \kr{WHERE}.
+  \item \pojem{Počítá se něco?} Slova \textit{kolik}, \textit{průměr}, \textit{nejvyšší} znamenají agregační funkci. Slova \textit{pro každý} nebo \textit{podle} znamenají \kr{GROUP BY}.
+  \item \pojem{Podmínka na spočítané číslo?} Třeba \textit{aspoň dvě knihy}. To je \kr{HAVING}, ne \kr{WHERE}.
+  \item \pojem{Pořadí a počet?} \textit{Seřaď} je \kr{ORDER BY}, \textit{první tři} je \kr{LIMIT}, \textit{bez opakování} je \kr{DISTINCT}.
+  \item \pojem{Zkontroluj:} jsou ve výpisu všechny požadované sloupce? Sedí počet řádků s tím, co napočítáš v datech ručně? Co dotaz udělá s řádkem, kde je \kr{NULL}?
+\end{enumerate}}
+
+\postup{jak spojit tabulky}{
+\begin{enumerate}
+  \item Najdi tabulky, ze kterých potřebuješ údaje, a cestu mezi nimi. Vede přes cizí klíče a může procházet i tabulkou, ze které nic nevypisuješ.
+  \item Začni tabulkou, jejíž řádky chceš ve výsledku mít. Pro výpis výpůjček je to \kr{vypujcka}.
+  \item Každou další přidej přes \kr{JOIN} a do \kr{ON} napiš rovnost cizího a primárního klíče. Tabulek je \textit{n}, podmínek \kr{ON} musí být \textit{n} minus jedna.
+  \item Rozhodni o typu: mají ve výsledku zůstat i řádky bez protějšku? Když ano, napiš \kr{LEFT JOIN}.
+  \item Před názvy sloupců piš jméno tabulky nebo její zkratku. Nutné je to tam, kde se sloupec stejně jmenuje ve víc tabulkách.
+  \item \pojem{Zkontroluj počet řádků.} Je jich moc? Chybí nebo je špatně \kr{ON}. Je jich málo? Vnitřní \kr{JOIN} vyřadil řádky bez protějšku.
+\end{enumerate}}
+
+\postup{jak spočítat souhrn po skupinách}{
+\begin{enumerate}
+  \item Napiš dotaz bez souhrnu, který vrátí správné řádky. Spusť ho.
+  \item Urči, co tvoří skupinu, a dej to do \kr{GROUP BY}. Jména nemusí být jedinečná, proto k nim přidej i klíč.
+  \item Do \kr{SELECT} nech jen sloupce z \kr{GROUP BY} a přidej agregační funkci s aliasem.
+  \item Podmínky na jednotlivé řádky nech ve \kr{WHERE}, podmínky na výsledek funkce dej do \kr{HAVING}.
+  \item Mají se vypsat i skupiny s nulou? Potom začni od tabulky, která je obsahuje, použij \kr{LEFT JOIN} a počítej konkrétní sloupec připojené tabulky, ne hvězdičku.
+  \item \pojem{Zkontroluj součtem:} počty ve skupinách musí dohromady dát počet řádků z prvního kroku.
+\end{enumerate}}
+
+\postup{jak najít záznamy bez protějšku}{
+Zadání zní \textit{které si nikdo nepůjčil}, \textit{ve kterých nemáme žádnou}, \textit{kteří nemají}.
+\begin{enumerate}
+  \item Urči tabulku A, jejíž řádky chceš vypsat, a tabulku B, ve které protějšek chybí.
+  \item Napiš poddotaz, který z B vrátí sloupec s hodnotami pro porovnání, a spusť ho samostatně.
+  \item Vlož ho do podmínky: \kr{WHERE sloupec NOT IN (poddotaz)}.
+  \item Může poddotaz vrátit \kr{NULL}? Pak do něj přidej \kr{WHERE sloupec IS NOT NULL}, jinak hlavní dotaz nevrátí nic.
+  \item \pojem{Zkontroluj} stejný úkol druhým způsobem: \kr{LEFT JOIN} na B a podmínka \kr{WHERE klíč_B IS NULL}. Výsledky se musí shodovat.
+\end{enumerate}}
+
+\postup{jak bezpečně změnit nebo smazat data}{
+\begin{enumerate}
+  \item Napiš \kr{SELECT} s podmínkou, která vybere řádky ke změně. Spusť ho a zapamatuj si počet.
+  \item Zkontroluj, že nechybí žádný správný řádek a není tam žádný navíc.
+  \item Přepiš začátek: místo \kr{SELECT * FROM kniha} napiš \kr{UPDATE kniha SET ...} nebo \kr{DELETE FROM kniha}. Podmínku \kr{WHERE} neměň.
+  \item Vyzkoušej to nanečisto. Před příkaz napiš \kr{START TRANSACTION;}, za něj kontrolní \kr{SELECT} a na konec \kr{ROLLBACK;}. \pojem{Všechno spusť najednou.} Stejně postupuj, když k sobě patří víc příkazů.
+  \item Porovnej počet ovlivněných řádků s počtem z prvního kroku a prohlédni si nový obsah.
+  \item Sedí-li obojí, přepiš \kr{ROLLBACK} na \kr{COMMIT} a spusť celé znovu. Teprve teď se změna uloží.
+\end{enumerate}
+Samotný \kr{COMMIT} v dalším spuštění by v phpMyAdminu nic neuložil, protože jde o nové spojení.
+Při mazání postupuj od tabulek s cizím klíčem: nejdřív výpůjčky čtenáře, potom čtenáře.}
+
+\postup{jak vytvořit tabulky ze zadání}{
+Jak ze zadání navrhnout tabulky a vztahy, vysvětluje téma 02. Tady je přepis hotového návrhu do SQL.
+\begin{enumerate}
+  \item Seřaď tabulky: nejdřív ty, které na nic neukazují, potom ty s cizím klíčem.
+  \item Každé tabulce dej primární klíč \kr{INT NOT NULL AUTO_INCREMENT PRIMARY KEY}.
+  \item Každému sloupci vyber typ podle toho, co s ním budeš dělat: počítat, řadit podle data, nebo jen vypisovat.
+  \item Rozhodni, co nesmí chybět (\kr{NOT NULL}), co se nesmí opakovat (\kr{UNIQUE}) a co má výchozí hodnotu (\kr{DEFAULT}).
+  \item Přidej cizí klíče. Sloupec musí mít stejný typ jako klíč, na který ukazuje. Urči, co se stane při smazání.
+  \item \pojem{Zkontroluj} dvěma řádky: jeden správný se vloží, druhý s neexistujícím cizím klíčem musí server odmítnout.
+\end{enumerate}}
+
+\postup{jak najít chybu v dotazu}{
+\begin{enumerate}
+  \item Přečti hlášku. Chyba syntaxe cituje text za slovem \kr{near}. Problém bývá \pojem{těsně před ním}: chybějící čárka, závorka nebo apostrof, čárka navíc, klauzule ve špatném pořadí.
+  \item U neznámého sloupce zkontroluj překlep, apostrofy kolem textu a to, jestli je tabulka připojená.
+  \item Když dotaz projde, ale výsledek nesedí, zjednoduš ho na \kr{SELECT * FROM} s jedinou tabulkou.
+  \item Přidávej po jedné části (\kr{JOIN}, \kr{WHERE}, \kr{GROUP BY}, \kr{HAVING}) a po každé sleduj počet řádků. Chyba je v té, po které se počet změnil jinak, než čekáš.
+  \item Poddotaz spusť samostatně a podívej se, co skutečně vrací.
+\end{enumerate}}
+
+\postup{jak zpracovat úlohu s dotazy nad hotovou databází}{
+Vychází z dochovaného zadání za 10 bodů \zdrojo{H2}{zadani.jpg}. Co přesně se odevzdává letos, si přečti ve svém zadání.
+\begin{enumerate}
+  \item Otevři dodaný soubor \kr{.sql} v editoru. Když obsahuje \kr{CREATE DATABASE} a \kr{USE}, databázi vytvoří sám. Jinak ji v phpMyAdminu založ ty a otevři ji.
+  \item Na kartě Import soubor nahraj a zkontroluj, že tabulky mají řádky a čeština je čitelná.
+  \item Opiš si přesné názvy tabulek a sloupců. V Telefonním seznamu mají dlouhou předponu, například \kr{telefony_domacnosti_mesto}.
+  \item Pro každý bod zadání napiš dotaz na kartě SQL, spusť ho a výsledek porovnej s daty.
+  \item Hotový dotaz hned ulož do svého souboru a nad něj napiš komentář s číslem bodu: dvě pomlčky, mezera, číslo. Měnící dotazy nech na konec a předtím si databázi zkopíruj nebo exportuj.
+  \item Do dokumentace napiš ke každému dotazu tři věci: \pojem{číslo, samotný SQL a stručný popis řešení}. Přesně to dochované zadání žádá.
+  \item Před odevzdáním databázi naimportuj znovu a všechny dotazy spusť v pořadí, v jakém jsou v dokumentaci.
+\end{enumerate}}

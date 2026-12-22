@@ -1,0 +1,38 @@
+% Banka otázek: klient, server, HTTP
+\section{Klient, server a HTTP}\label{sec:09-server}
+
+\otazka{Co se stane od kliknutí na tlačítko Odeslat po zobrazení výsledku?}{
+Prohlížeč pošle \pojem{požadavek}, server spustí skript a vrátí \pojem{hotové HTML}:
+\begin{enumerate}
+  \item Prohlížeč posbírá hodnoty políček, která mají \kr{name}, a složí z nich HTTP požadavek na adresu z \kr{action}.
+  \item Webový server podle přípony pozná skript a předá ho PHP.
+  \item PHP naplní \kr{$_GET} nebo \kr{$_POST} a vykoná soubor odshora dolů.
+  \item Co skript vypsal, to server odešle jako odpověď.
+  \item Prohlížeč přijme HTML a nakreslí novou stránku.
+\end{enumerate}
+Stará stránka tím zmizí i se vším, co v ní bylo vyplněné \zdroj{W09a}{}\zdroj{P15}{14--20}.}
+
+\otazka{Jaký je rozdíl mezi klientem a serverem?}{
+\pojem{Klient} o něco žádá, \pojem{server} žádosti vyřizuje. Klientem je obvykle prohlížeč, serverem program, který běží pořád a čeká na požadavky. První se ozve vždycky klient \zdroj{W09b}{}.
+
+Při vývoji běží obojí na jednom počítači. Adresa \kr{localhost} znamená tenhle počítač. Role to nemění: prohlížeč pořád žádá a server odpovídá \dopl.}
+
+\otazka{Čím se liší statická a dynamická stránka?}{
+\pojem{Statická} je hotový soubor, který server jen pošle. Všichni vidí totéž. \pojem{Dynamickou} pokaždé vytvoří program na serveru, takže může záviset na vstupu, čase nebo přihlášeném uživateli.
+
+Vyučující to vysvětluje účelem: dynamický web nejčastěji zpracovává data od uživatele a ta se do něj dostanou hlavně formulářem \zdroj{P15}{5--7}.}
+
+\otazka{Uvidí uživatel ve zdrojovém kódu stránky tvůj kód PHP?}{
+\pojem{Ne, uvidí jen HTML, které skript vypsal.} PHP se vykonalo na serveru a do prohlížeče se neposílá.
+
+Využij to při hledání chyb: zdrojový kód stránky ukáže přesně to, co tvoje \kr{echo} vytvořila, včetně neuzavřené značky. Kdyby v něm bylo vidět \kr{<?php}, znamená to, že skript nikdo nespustil a soubor se poslal jako obyčejný text \dopl.}
+
+\otazka{Proč soubor \kr{.php} nestačí otevřít poklepáním?}{
+Protože ho musí spustit \pojem{PHP na serveru} a prohlížeč PHP neumí. Soubor proto patří do složky webového serveru a otevírá se přes adresu začínající \kr{http://localhost}.
+
+Na zkoušení stačí server zabudovaný v PHP. Ve složce s projektem spusť \kr{php -S localhost:8000} a otevři \kr{http://localhost:8000/index.php}. Na skutečný provoz určený není \zdroj{W09z}{}. Jaký server bude u zkoušky, škola nezveřejnila.}
+
+\otazka{Co znamená, že je HTTP bezestavový protokol?}{
+\pojem{Mezi dvěma požadavky není žádné pojítko.} Server si sám nepamatuje, co jsi udělal před chvílí \zdroj{P16}{7}.
+
+Vadí to vždycky, když má web navázat na předchozí krok: uživatel se přihlásil, vložil zboží do košíku \zdroj{P16}{8--10}. Řeší se to předáváním dat v odkazu, pomocí cookies nebo sessions \zdroj{P16}{14}\zdroj{P18}{15--16}.}

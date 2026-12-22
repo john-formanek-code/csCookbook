@@ -1,0 +1,128 @@
+% Banka otázek: jednorozměrné pole
+\section{Pole}\label{sec:13-pole}
+
+\otazka{Co je pole?}{
+Skupina prvků \pojem{stejného typu}, které leží v paměti za sebou a přistupuje se k nim \pojem{indexem} \zdroj{SV17}{1}. Indexy začínají nulou, poslední je \kr{pole.length - 1} \zdroj{SR12}{1}.
+
+Délka se určí při vytvoření a pak se už nemění \zdrojo{W13b}{Arrays}. Pole je v Javě objekt, proměnná drží jen odkaz na něj.}
+
+\otazka{Jaký je rozdíl mezi deklarací a vytvořením pole?}{
+\begin{itemize}
+  \item \pojem{Deklarace} \kr{int[] pole;} vytvoří jen proměnnou. Místo pro prvky zatím neexistuje.
+  \item \pojem{Vytvoření} \kr{pole = new int[10];} vyhradí v paměti místo pro deset čísel \zdroj{SR12}{1}.
+  \item \pojem{Obojí i s hodnotami:} \kr{int[] pole = {5, 8, 2};} Délku si Java spočítá z počtu hodnot.
+\end{itemize}
+Závorky patří k typu (\kr{int[] pole}). Zápis \kr{int pole[]} funguje také, dokumentace ho ale nedoporučuje \zdrojo{W13b}{Arrays}. Ve školních ukázkách ho přesto potkáš \zdrojo{P5}{vyjimky/Vyjimky3.java}.}
+
+\otazka{Co je v poli hned po vytvoření? Co vypíše tento kód?}{
+\pojem{Výchozí hodnoty} podle typu prvků \zdroj{SV17}{2}.
+\kod[firstline=5, lastline=13, gobble=8]{13/VychoziHodnoty.java}
+Vypíše:
+\kod{13/VychoziHodnoty.out}
+Čísla jsou nula, logická hodnota false a u objektů je tam \kr{null}, tedy odkaz nikam. Pole textů tak na začátku neobsahuje prázdné texty, ale \pojem{žádné}. Volání \kr{jmena[0].length()} skončí \kr{NullPointerException}.}
+
+\otazka{Proč se indexuje od nuly?}{
+Protože index je \pojem{vzdálenost od začátku pole}. První prvek leží přímo na začátku, vzdálenost má nula. Poloha prvku se pak spočítá jediným výrazem: začátek + index · velikost prvku \dopl.
+
+Z toho plyne i mez. Pole o \textit{n} prvcích má poslední index \textit{n} - 1.}
+
+\otazka{Co se stane, když index vyjde mimo pole?}{
+Program vyhodí výjimku \pojem{ArrayIndexOutOfBoundsException} \zdroj{SR12}{1}. Java kontroluje každý přístup až za běhu \zdrojo{W13f}{10.4}, překladač tě tedy neupozorní.
+
+Hláška řekne přesně, co je špatně: \textit{Index 3 out of bounds for length 3}. První číslo je index, na který jsi sáhl, druhé délka pole. Když se rovnají, skoro vždy máš v podmínce \kr{<=} místo \kr{<}.}
+
+\otazka{Kdy použít for s indexem a kdy for-each? Co vypíše tento kód?}{
+Na \pojem{čtení} stačí for-each, na \pojem{změnu prvků} je potřeba index.
+\kod[firstline=5, lastline=17, gobble=8]{13/PruchodPolem.java}
+Vypíše:
+\kod{13/PruchodPolem.out}
+V cyklu \pojem{for-each} je \kr{x} kopie hodnoty, přiřazením do ní se pole nezmění. Umocnění v druhém cyklu pole změnilo, protože se zapisuje přes index. Příklad s druhou mocninou je ze \zdroj{SR12}{2}.
+\begin{itemize}
+  \item \pojem{for-each:} jen čteš všechny prvky popořadě. Nejde splést mez.
+  \item \pojem{for s indexem:} měníš prvky, potřebuješ jejich pozici, jdeš pozpátku nebo procházíš jen část.
+\end{itemize}}
+
+\otazka{Co znamená, že pole je referenční typ? Co vypíše tento kód?}{
+V proměnné není obsah pole, ale \pojem{odkaz} na něj.
+\kod[firstline=5, lastline=16, gobble=8]{13/Kopie.java}
+Vypíše:
+\kod{13/Kopie.out}
+Proměnné \kr{a} a \kr{b} drží odkaz na totéž pole, změna přes \kr{b} je proto vidět i přes \kr{a}. Pole \kr{c} je samostatná kopie.
+\begin{schema}{Dvě proměnné ukazují na jedno pole, třetí na kopii}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=9mm, minimum height=6mm}, node distance=0mm]
+  \node[bunka] (p1) {99};
+  \node[bunka, right=0mm of p1] (p2) {2};
+  \node[bunka, right=0mm of p2] (p3) {3};
+  \node[bunka, below=9mm of p1] (k1) {1};
+  \node[bunka, right=0mm of k1] (k2) {2};
+  \node[bunka, right=0mm of k2] (k3) {3};
+  \node[above left=0mm and 16mm of p1.west] (a) {a};
+  \node[below left=0mm and 16mm of p1.west] (b) {b};
+  \node (c) at (b |- k1) {c};
+  \draw[->] (a) -- (p1.west);
+  \draw[->] (b) -- (p1.west);
+  \draw[->] (c) -- (k1.west);
+\end{tikzpicture}
+\end{schema}
+Operátor \kr{==} porovná jen odkazy, proto je \kr{a == d} false, i když jsou v obou polích stejná čísla. Obsah porovná \kr{Arrays.equals}.}
+
+\otazka{Jak pole opravdu zkopírovat?}{
+Vždycky musí vzniknout \pojem{nové pole} a hodnoty se do něj přenesou:
+\begin{center}\small
+\begin{tabular}{@{}p{0.38\textwidth}p{0.55\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{k čemu} \\
+\midrule
+\kr{Arrays.copyOf(p, delka)} & celé pole, s větší délkou ho zároveň zvětší (zbytek jsou nuly) \\
+\kr{Arrays.copyOfRange(p, od, do)} & část, index \textit{do} už v ní není \\
+\kr{p.clone()} & celé pole, nejkratší zápis \\
+\kr{System.arraycopy(z, i, kam, j, n)} & \textit{n} prvků do pole, které už existuje \\
+\bottomrule
+\end{tabular}
+\end{center}
+Popis metod uvádí dokumentace \zdrojo{W13a}{Arrays}\zdrojo{W13b}{Copying Arrays}. Kopii potřebuješ třeba tehdy, když máš data seřadit, ale původní pořadí se ještě bude hodit.}
+
+\otazka{Jak vypsat a porovnat celé pole?}{
+Přes třídu \kr{Arrays}: výpis \pojem{Arrays.toString(pole)}, porovnání obsahu \pojem{Arrays.equals(a, b)} \zdrojo{W13a}{Arrays}.
+
+\kr{System.out.println(pole)} vypíše jen něco jako \texttt{[I@1b6d3586}. Pole totiž nemá vlastní \kr{toString()}, takže se použije obecná verze: označení typu a číslo objektu \dopl.}
+
+\otazka{Které metody třídy Arrays se v úlohách vyplatí znát?}{
+\begin{itemize}
+  \item \kr{Arrays.toString(p)}: text s celým obsahem, ideální kontrolní výpis,
+  \item \kr{Arrays.sort(p)}: seřadí pole vzestupně, \pojem{přímo v něm},
+  \item \kr{Arrays.fill(p, -1)}: na všechna místa zapíše stejnou hodnotu,
+  \item \kr{Arrays.binarySearch(p, x)}: půlení intervalu, pole musí být seřazené.
+\end{itemize}
+Metody popisuje dokumentace \zdrojo{W13a}{Arrays}. Když zadání chce vlastní řazení nebo hledání, hotovou metodu použij jen na kontrolu. Algoritmy jsou v tématu 14.}
+
+\otazka{Proč je čtení podle indexu rychlé, ale vkládání pomalé?}{
+\pojem{Čtení} je jeden výpočet adresy, na délce pole nezáleží, tedy \(O(1)\). \pojem{Vložení} na začátek posune všech \textit{n} prvků, tedy \(O(n)\).
+
+Kdybys do pole vložil 1000 čísel vždy na začátek, proběhne 0 + 1 + 2 + … + 999 = 499\,500 posunů \dopl. U sta tisíc už to poznáš na čase. Zápis složitosti vysvětluje téma 19.}
+
+\otazka{Jak se dělí pole?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.63\textwidth}@{}}
+\toprule
+\textbf{hledisko} & \textbf{co znamená a jak je na tom Java} \\
+\midrule
+statické × dynamické & pevná délka × délka se mění za běhu. Pole v Javě délku měnit neumí, na to je \kr{ArrayList}. \\
+homogenní × různorodé & jeden typ × různé typy. V Javě je homogenní. \\
+indexované × asociativní & přístup číslem × textovým klíčem. V Javě je indexované, asociativní pole nahradí \kr{HashMap}. \\
+jednorozměrné × vícerozměrné & jeden index × víc indexů. V Javě je vícerozměrné pole polem polí. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dělení uvádějí poznámky absolventů \zdroj{SV17}{1}\zdrojo{S25}{Datová struktura pole}. Pole v PHP je naopak asociativní i různorodé \zdroj{SV17}{2}.}
+
+\otazka{Jak najít minimum a maximum i s pozicí?}{
+Pamatuj si jen \pojem{index} zatím nejlepšího prvku, hodnotu z něj kdykoli přečteš: \kr{pole[iMax]}.
+
+Začni s \kr{iMax = 0} a \kr{iMin = 0}, projdi pole od indexu 1 a při \kr{pole[i] > pole[iMax]} přepiš \kr{iMax}. Oba údaje zvládne jeden průchod. Při ostré nerovnosti zůstane u stejných hodnot první výskyt. Úloha z písemky výslovně dovoluje libovolný \zdrojo{P6}{Závěrečná písemka}.}
+
+\otazka{Kolik prvků přijde, předem nevíš. Jak data ze souboru dostat do pole?}{
+\begin{itemize}
+  \item \pojem{Počet je v souboru.} V testu z vyhledávání je na prvním řádku velikost pole a hledané číslo \zdrojo{P7}{zadani.txt}. Přečti ji, vytvoř pole a naplň ho. Ověř ale, že čísel opravdu přišlo tolik.
+  \item \pojem{Počet nikde není.} Čti do \kr{ArrayList}, ten roste sám. Teprve když pole opravdu potřebuješ, seznam do něj převeď \dopl.
+\end{itemize}}

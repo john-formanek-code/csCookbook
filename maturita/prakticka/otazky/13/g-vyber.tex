@@ -1,0 +1,48 @@
+% Banka otázek: výběr kolekce a složitost
+\section{Výběr struktury a složitost}\label{sec:13-vyber}
+
+\otazka{Jak rychlé jsou operace jednotlivých struktur?}{
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{operace} & \textbf{ArrayList} & \textbf{LinkedList} & \textbf{HashMap, HashSet} & \textbf{TreeMap, TreeSet} \\
+\midrule
+čtení podle indexu & \(O(1)\) & \(O(n)\) & nemá index & nemá index \\
+hledání hodnoty, klíče & \(O(n)\) & \(O(n)\) & \(O(1)\) & \(O(\log n)\) \\
+přidání na konec & \(O(1)\) & \(O(1)\) & \(O(1)\) & \(O(\log n)\) \\
+přidání na začátek & \(O(n)\) & \(O(1)\) & -- & -- \\
+výpis seřazeně & nejdřív seřadit & nejdřív seřadit & nejdřív seřadit & rovnou \\
+\bottomrule
+\end{tabular}
+\end{center}
+U hešovacích struktur jde o průměr a přidání do \kr{ArrayList} je konstantní v průměru přes mnoho přidání \zdrojo{W13a}{ArrayList, LinkedList, HashMap, TreeMap}. Neuč se tabulku zpaměti. \pojem{Odvodíš ji, když víš, co je uvnitř:} pole, uzly s odkazy, přihrádky, strom.}
+
+\otazka{Kterou strukturu zvolit pro konkrétní zadání?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.22\textwidth}p{0.29\textwidth}@{}}
+\toprule
+\textbf{zadání} & \textbf{struktura} & \textbf{proč} \\
+\midrule
+načti řádky a vypiš je obráceně & \kr{ArrayList} & počet neznáš, stačí index \\
+kolikrát je v textu které slovo & \kr{HashMap} & slovo je klíč \\
+totéž, výpis podle abecedy & \kr{TreeMap} & drží klíče seřazené \\
+kolik různých IP adres je v logu & \kr{HashSet} & bez opakování \\
+součty hodů kostkami & pole & malá čísla jako index \\
+šachovnice, mapa bludiště & dvourozměrné pole & pevné rozměry \\
+zákazníci v pořadí příchodu & \kr{ArrayDeque} & fronta \\
+kontrola závorek & \kr{ArrayDeque} & zásobník \\
+teploty pro každé město & mapa seznamů & skupina na klíč \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zadání jsou modelová \dopl. Když váháš, začni otázkou, \pojem{podle čeho budeš hledat}.}
+
+\otazka{Proč je hledání v seznamu uvnitř cyklu past?}{
+\kr{contains} na seznamu vypadá jako jeden krok, ale \pojem{prochází celý seznam}. V cyklu přes \textit{n} řádků je to skrytý vnořený cyklus, tedy \(O(n^2)\).
+
+Přesně tak počítá četnosti dochované řešení se seznamem \zdrojo{H7}{CetnostZnaku}. U jedné věty to nevadí. U souboru se sto tisíci různými hodnotami jde o miliardy porovnání, s \kr{HashMap} jen o sto tisíc hledání \dopl.}
+
+\otazka{Jak zkoušejícímu zdůvodnit volbu kolekce?}{
+Řekni \pojem{co s daty děláš nejčastěji, co struktura zaručuje a co ne}. Příklad: \textit{Počítám výskyty slov, takže u každého hledám podle textu. HashMap to zvládne v průměru v konstantním čase, seznam bych musel pokaždé projít. Pořadí nezaručuje, před výpisem proto dvojice seřadím.}
+
+Tři věty stačí a ukážou, že volba nebyla náhoda. Tentýž text patří do komentáře nad proměnnou \dopl.}

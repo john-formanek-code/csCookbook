@@ -1,0 +1,86 @@
+% Banka otázek: vyhledávání v neseřazeném poli
+\section{Vyhledávání v neseřazeném poli}\label{sec:14-linearni}
+
+\otazka{Co je vyhledávání a co musíš vědět, než vybereš algoritmus?}{
+Je to \pojem{zjištění, jestli je hledaný prvek v datech přítomen}. Výsledkem bývá \kr{true}, nebo \kr{false} \zdroj{SV18}{1}, případně index nálezu.
+
+Před výběrem si odpověz na tři otázky:
+\begin{itemize}
+  \item Jsou data \pojem{seřazená}? Jen pak smíš hledat půlením.
+  \item Kolikrát se bude hledat? Kvůli jednomu dotazu se řadit nevyplatí.
+  \item Stačí první výskyt, nebo chceš všechny?
+\end{itemize}
+Vyučující rozlišují čtyři postupy: naivní, bez zarážky, se zarážkou a binární \zdrojo{P1}{Search.java}.}
+
+\otazka{Jak funguje naivní vyhledávání?}{
+Projde \pojem{celé pole od prvního prvku do posledního} a při shodě si do proměnné uloží, že prvek našlo. Po nálezu pokračuje dál \zdrojo{P1}{NAIVNI}.
+\kod[firstline=2, lastline=10, gobble=4]{14/Hledani.java}
+Říká se mu také hrubá síla, v kódu vyučujících má metoda jméno \kr{bruteforce} \zdrojo{P1}{Search.java}. Udělá vždy \textit{N} porovnání, i když je hledaný prvek hned první.}
+
+\otazka{Kdy se naivní vyhledávání hodí, i když zbytečně prochází celé pole?}{
+Když musíš \pojem{vidět všechny prvky tak jako tak}: počítáš výskyty, chceš všechny indexy, hledáš maximum nebo součet. Tam předčasný konec nedává smysl.
+
+Stačí malá úprava. Místo \kr{vysledek = true} napíšeš \kr{pocet++} a máš počet výskytů. Tuhle možnost uvádějí i poznámky absolventa školy jako výhodu metody \zdroj{SV18}{1}.}
+
+\otazka{Jak funguje vyhledávání bez zarážky a čím je lepší než naivní?}{
+Cyklus běží, \pojem{dokud prvek nenašel a zároveň není na konci pole}. Po nálezu tedy skončí hned \zdrojo{P1}{BEZ\_ZARAZKY}.
+\kod[firstline=12, lastline=22, gobble=4]{14/Hledani.java}
+Když je prvek na začátku, stačí jediné porovnání. V nejhorším případě, tedy když prvek v poli není, projde pole celé stejně jako naivní.
+
+Cena za to jsou dva testy v podmínce při každém kroku \zdroj{SV18}{2}.}
+
+\otazka{Proč je v podmínce cyklu test \kr{i < data.length} a co se stane bez něj?}{
+Zabrání \pojem{čtení za koncem pole}. Bez něj by při chybějícím prvku index došel na hodnotu \kr{data.length} a Java by vyhodila \kr{ArrayIndexOutOfBoundsException}.
+
+Když prvek i mez testuješ v jedné podmínce, musí být test meze \pojem{první}: \kr{i < data.length && data[i] != hledane}. Operátor \kr{&&} druhou část nevyhodnocuje, pokud první neplatí, takže se na neexistující prvek nesáhne \dopl.}
+
+\otazka{Co je zarážka a jaký problém řeší?}{
+Prvek \pojem{stejný jako hledaný, přidaný za konec pole}. Díky němu cyklus shodu určitě najde, a nemusí proto hlídat mez \zdrojo{P1}{SE\_ZARAZKOU}.
+\kod[firstline=24, lastline=40, gobble=4]{14/Hledani.java}
+Pole v Javě má pevnou délku, proto se musí založit nové, o jeden prvek delší, a data do něj zkopírovat. Podmínka cyklu se tím zkrátí ze dvou testů na jeden.}
+
+\otazka{Jak u hledání se zarážkou poznáš, jestli byl prvek v původních datech?}{
+Podle toho, \pojem{kde se cyklus zastavil}. V kódu i diagramu vyučujících se \kr{i} zvýší ještě po nálezu. Zastaví-li až zarážka na indexu \textit{N}, je \kr{i} rovno \textit{N} + 1, tedy délce nového pole, a výsledek je nenalezeno \zdrojo{P1}{SE\_ZARAZKOU}.
+
+Bez téhle závěrečné kontroly by metoda vracela pokaždé \kr{true}, protože zarážku najde vždycky.}
+
+\otazka{Vyplatí se vyhledávání se zarážkou v Javě?}{
+Jen když \pojem{pole nemusíš kvůli zarážce kopírovat}. Kopírování \textit{N} prvků stojí víc, než kolik se ušetří na testech, a potřebuje dalších \textit{N} míst v paměti.
+
+Smysl to má, když si místo navíc necháš od začátku, třeba pole o 101 prvcích pro 100 hodnot. Navíc Java meze pole kontroluje při každém čtení sama. Na zkoušce jde hlavně o princip: jeden test v kroku místo dvou \dopl.}
+
+\otazka{Porovnej naivní vyhledávání, bez zarážky a se zarážkou.}{
+Všechna tři fungují na neseřazených datech a v nejhorším případě mají složitost \(O(N)\). Liší se \pojem{počtem testů v kroku a tím, kdy skončí}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.2\textwidth}p{0.22\textwidth}p{0.22\textwidth}@{}}
+\toprule
+ & \textbf{naivní} & \textbf{bez zarážky} & \textbf{se zarážkou} \\
+\midrule
+skončí po nálezu & ne & ano & ano \\
+nejlepší případ & \textit{N} porovnání & 1 porovnání & 1 porovnání \\
+prvek chybí & \textit{N} porovnání & \textit{N} porovnání a \textit{N} + 1 testů meze & \textit{N} + 1 porovnání \\
+paměť navíc & žádná & žádná & kopie pole o \textit{N} + 1 prvcích \\
+hodí se & počítání výskytů & běžné hledání & když je místo za daty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Postupy odpovídají diagramům a kódu vyučujících \zdrojo{P1}{Search.java}, počty ověřil program \dopl.}
+
+\otazka{Kdy má metoda vrátit \kr{boolean} a kdy index?}{
+\kr{boolean} stačí na otázku \pojem{je tam?}, kterou řeší kód vyučujících \zdrojo{P1}{Search.java}. Index vrať, když chceš s nálezem dál pracovat: změnit ho, smazat nebo vypsat jeho pozici.
+
+Pro nenalezený prvek se vrací \kr{-1}, protože to nikdy není platný index. Volající pak testuje \kr{if (index >= 0)}. Nula by nešla, ta znamená první prvek \dopl.
+\kod[firstline=42, lastline=47, gobble=4]{14/Hledani.java}}
+
+\otazka{Co vypíše tento kód s vyhledáváním bez zarážky?}{
+\kod[firstline=5, lastline=12, gobble=8]{14/CoVypise.java}
+Vypíše \pojem{true 2}. Osmička je na indexu 1. Cyklus ji najde, ale ještě ve stejném kroku provede \kr{i++}. Teprve potom se podmínka vyhodnotí znovu a cyklus skončí.
+
+Proměnná \kr{i} tedy po cyklu říká, \pojem{kolik prvků se prohledalo}, ne kde prvek je. Index nálezu by byl \kr{i - 1} \dopl.}
+
+\otazka{Jak najdeš v poli objekt podle atributu, třeba knihu podle názvu?}{
+Stejným cyklem, jen se \pojem{porovnává vybraný atribut}. Pro název to dělá podmínka
+
+\kr{if (knihy[i].getNazev().equals(hledany))}
+
+Operátor \kr{==} u objektů porovnává odkazy, ne obsah. Dva stejné texty načtené ze souboru by podle něj byly různé (viz téma 11). Nezáleží-li na velikosti písmen, použij \kr{equalsIgnoreCase} \dopl.}

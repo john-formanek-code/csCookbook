@@ -1,0 +1,76 @@
+% Výklad k tématu 12
+\section{Výklad}\label{sec:12-vyklad}
+
+\subsection*{Proč nestačí proměnné a pole}
+
+Dostaneš soubor, kde je na každém řádku město a naměřená teplota. Můžeš si založit dvě pole, jedno na města a druhé na teploty, a hlídat, aby k sobě patřily prvky se stejným indexem. Jakmile ale jedno pole seřadíš a na druhé zapomeneš, data se rozsypou.
+
+Objektové programování dá do jednoho celku to, co k sobě patří. Z řádku vznikne jedno měření a to si svoje město i teplotu nese s sebou, ať ho přesuneš kamkoli.
+
+\subsection*{Třída je předpis, objekt je konkrétní věc}
+
+\pojem{Třída} je předpis. Říká, jaká data bude objekt mít a co s nimi půjde dělat. Datům se říká \pojem{atributy}, činnostem \pojem{metody}. \pojem{Objekt}, jinak řečeno \pojem{instance} třídy, je jedna konkrétní věc vyrobená podle toho předpisu. Třída Koule je v programu jednou, koulí s různými poloměry může být tisíc.
+
+Objekt vznikne operátorem \kr{new}. Ten v paměti vyhradí místo pro atributy a spustí \pojem{konstruktor}. Konstruktor vypadá jako metoda, jen se jmenuje stejně jako třída a nemá návratový typ. Má jediný úkol: předat objekt do používání v pořádku, s vyplněnými atributy. Když chce někdo vyrobit kouli se záporným poloměrem, konstruktor je první, kdo to může odmítnout.
+
+\subsection*{V proměnné není objekt, ale cesta k němu}
+
+Proměnná typu \kr{int} obsahuje přímo číslo. Proměnná typu \kr{Koule} obsahuje \pojem{referenci}, tedy odkaz na místo v paměti, kde objekt leží. Když napíšeš \kr{b = a}, druhá koule nevznikne. Obě proměnné ukazují na tutéž a změna přes jednu je vidět i přes druhou. Proto operátor \kr{==} u objektů neporovnává obsah. Ptá se jen, jestli jde o tentýž objekt. Na obsah je metoda \kr{equals} a u vlastní třídy ji musíš napsat sám.
+
+Rušit objekty nemusíš. Jakmile na objekt nevede cesta z žádné živé proměnné, je zbytečný a paměť po něm časem uklidí \pojem{garbage collector}, čistič paměti, který je součástí Javy.
+
+\subsection*{Zapouzdření: ke změně vedou jedny dveře}
+
+Atributy se píšou jako \kr{private}, takže na ně zvenku nikdo nesáhne. Čtou se přes \pojem{getter} a mění přes \pojem{setter}. Vypadá to jako psaní navíc, ale má to důvod. Ke každé změně vedou jediné dveře a u nich může stát kontrola. Záporná síla nebo nulová výška se dovnitř nedostane, ať třídu používá kdokoli. Tomu se říká \pojem{zapouzdření}.
+
+Opakem je \kr{public}, přístup pro všechny. Mezi nimi jsou ještě dva stupně. Když nenapíšeš nic, vidí na atribut třídy ze stejného \pojem{balíčku}, tedy ze stejné složky. S \kr{protected} k nim přibudou potomci z jiných balíčků. V běžné úloze ti stačí soukromé atributy a veřejné metody.
+
+Getter navíc nemusí atribut jen opsat. Drak v letu má poloviční sílu, ale třída si pamatuje pořád tu základní. Poloviční hodnotu dopočítá, až když se na ni někdo zeptá. Po přistání není co opravovat.
+
+\subsection*{Stínění a slovo this}
+
+Parametr konstruktoru se většinou jmenuje stejně jako atribut. Uvnitř má přednost to bližší, tedy parametr. Říká se, že atribut je \pojem{zastíněný}. Slovo \kr{this} znamená \textit{tenhle objekt}, takže \kr{this.polomer} je atribut a samotné \kr{polomer} parametr. Bez \kr{this} bys přiřadil parametr sám do sebe. Atribut by zůstal nevyplněný a překladač by nic nenamítal.
+
+\subsection*{Co patří objektu a co celé třídě}
+
+Běžný, \pojem{instanční} atribut má každý objekt svůj. S klíčovým slovem \kr{static} vznikne jediný, společný pro celou třídu. Hodí se na počítadlo vytvořených objektů nebo na konstantu.
+
+Statická je i metoda \kr{main}. Spouští se dřív, než existuje jakýkoli objekt tvojí třídy. Z toho plyne nejčastější začátečnická chyba: statická metoda nemá žádné \kr{this}, takže nemůže sáhnout na instanční atribut. Musíš objekt nejdřív vytvořit a ptát se jeho.
+
+\subsection*{Metody a jejich parametry}
+
+Metoda dostane parametry a vrátí nejvýš jednu hodnotu. V jedné třídě může být víc metod stejného jména, pokud se liší parametry. To je \pojem{přetěžování}. Která se použije, rozhodne už překladač podle toho, co napíšeš do závorky.
+
+Java předává parametry vždycky \pojem{hodnotou}, metoda tedy dostane kopii. U čísla je to kopie čísla a původní proměnná se nezmění. U objektu je to kopie reference. Ta vede na stejný objekt, a proto metoda jeho atributy změnit může. Nedokáže jen to, aby původní proměnná začala ukazovat jinam.
+
+\subsection*{Dědičnost: napiš jen rozdíl}
+
+Manažer je taky zaměstnanec, jen má navíc oddělení. Slovem \kr{extends} řekneš, že \pojem{potomek} přebírá, co umí \pojem{předek}, a dopíšeš jen to nové. Konstruktor potomka nejdřív přes \kr{super} zavolá konstruktor předka. Ten vyplní svoji část a potomek dodělá zbytek.
+
+Jestli je dědičnost namístě, poznáš podle věty se slovem \textit{je}. Manažer je zaměstnanec, to sedí. Auto není motor, auto motor má. Motor tedy bude atribut auta, ne jeho předek.
+
+Předka má v Javě každá třída, i když žádného nenapíšeš. Je jím \kr{Object}. Odtud pocházejí metody \kr{toString} a \kr{equals}, které má proto každý objekt.
+
+\subsection*{Přepsání a polymorfismus}
+
+Zděděná metoda nemusí potomkovi vyhovovat. Napíše si tedy vlastní se stejnou hlavičkou. To je \pojem{přepsání} metody. Píše se k němu \kr{@Override}, aby překladač odhalil překlep ve jméně.
+
+Do proměnné typu předek smíš uložit i potomka. Když na ní zavoláš přepsanou metodu, rozhodne \pojem{skutečný objekt, ne typ proměnné}. Jediný řádek v cyklu tak u zaměstnance vypíše jméno a u manažera i oddělení. Tomu se říká \pojem{polymorfismus}. Zbaví tě řady podmínek, které by zjišťovaly, co je zrovna v poli. Až přibude další třída, cyklus zůstane beze změny.
+
+Přetížení a přepsání si nepleť. Přetížené metody mají stejné jméno a různé parametry, vybírá je překladač. Přepsaná metoda má i parametry stejné a vybírá se až za běhu podle objektu.
+
+\subsection*{Abstraktní třída a rozhraní}
+
+Někdy předek ví, že metoda být musí, ale napsat ji neumí. Každý tvar má obsah, vzorec ale zná až obdélník nebo kruh. \pojem{Abstraktní třída} takovou metodu jen vyjmenuje bez těla a potomci ji musí doplnit. Objekt přímo z abstraktní třídy vyrobit nejde, protože by nebyl hotový.
+
+\pojem{Rozhraní} je seznam metod, které třída slíbí umět, bez ohledu na to, z jaké je rodiny. Předka má třída jen jednoho, rozhraní může splnit kolik chce. Pomůcka: abstraktní třída říká, \pojem{čím objekt je}, rozhraní, \pojem{co umí}.
+
+\subsection*{Enum: hodnota z pevného seznamu}
+
+Den v týdnu nebo šachová figurka mají předem daný seznam možností. Pro ně je výčtový typ \kr{enum}. Do proměnné takového typu nic jiného nedáš, nanejvýš prázdné \kr{null}, a překlep najde už překladač. Každá hodnota výčtu je přitom objekt, takže může mít vlastní atributy a metody. Figurka si třeba pamatuje znak, kterým se kreslí.
+
+\subsection*{Jak to použiješ v úloze}
+
+Přečti řádek, vyrob z něj objekt a ulož ho do seznamu. Kontrola dat patří do konstruktoru, výpočet do metody a podoba výstupního řádku do \kr{toString}. Hlavní program má pak jen pár řádků a čte se jako postup řešení. V JavaFX navíc dědíš od třídy \kr{Application} a přepisuješ její metodu \kr{start}, takže bez dědičnosti neotevřeš ani prázdné okno.
+
+\poznamky{\textbf{Zdroje:} třída, objekt, konstruktor a garbage collector \zdroj{SR03}{1--2}\zdrojo{P5}{tridy/Student.java}\zdrojo{P5}{koule/Koule.java}; zapouzdření a drak \zdrojo{P5}{beasts/EmberDragon.java}\zdroj{SR09}{2}; statické a instanční složky \zdroj{SR04}{1}; stínění \zdroj{SR05}{1}; parametry \zdrojo{W12a}{Passing Information}; dědičnost \zdrojo{P5}{dedicnost/Shooter.java}\zdrojo{VP1}{Úkol 1.docx}\zdrojo{W12b}{Inheritance}; polymorfismus \zdrojo{W12b}{Polymorphism}; abstraktní třída a rozhraní \zdroj{SR10}{1--2}\zdrojo{W12b}{Abstract Methods and Classes}; enum \zdroj{SR14}{1--2}\zdrojo{W12a}{Enum Types}; JavaFX \zdrojo{P20}{01\_HelloWorld/Main.java}. Příklad s dvěma poli je doplněný \dopl.}

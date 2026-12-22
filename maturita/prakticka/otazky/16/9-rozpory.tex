@@ -1,0 +1,18 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:16-rozpory}
+
+K šifře VIC a k permutacím jsou k dispozici jen poznámky absolventa školy a dochovaná řešení, ne materiály vyučujících. Několik míst v nich nesedí.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Značka začátku a konce α má kód „tj. 96“ \zdroj{SR21}{2}. & V téže tabulce stojí v řádku 6 a sloupci 9. Řádek se píše první, kód je tedy \textbf{69}. Kód 96 by začínal devítkou, a ta je sama o sobě písmenem X. \\
+Text EIS WAS HERE se zašifruje jako 8357 6557 348628 \zdroj{SR21}{2}. & Kódy písmen jsou správně, chybí ale mezery (68) a značky na krajích. Celá šifra podle tabulky je 69 8 35 7 68 65 5 7 68 34 8 62 8 69. \\
+Šifra VIC je popsaná jen jako tabulka \zdroj{SR21}{2}. & Tabulka je první krok. Skutečná šifra číslice ještě dvakrát zpřeházela a právě tím byla silná \zdroj{W16c}{6}. Pro školní úlohu počítej s tabulkou, pokud zadání neříká víc. \\
+Při dvou průchodech se prvek prohazuje s kteroukoli pozicí v poli \zdrojo{H7}{PermutationGenerator}\zdrojo{VP1}{MichaniPole.java}. & Vznikne permutace, ale ne všechny mají stejnou šanci. Losuj jen z nehotové části \zdroj{W16l}{}. \\
+Cesarova šifra, v zadání ústní zkoušky \zdroj{Z2}{3}. & Jmenuje se podle Caesara, píše se Caesarova šifra. Myslí se totéž. \\
+\bottomrule
+\end{tabular}
+\end{center}

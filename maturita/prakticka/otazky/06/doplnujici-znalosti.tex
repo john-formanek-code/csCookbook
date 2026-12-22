@@ -1,0 +1,70 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Z Javy do VBA}\label{sec:06-dopl-java}
+
+\otazka{Jak se známé věci z Javy zapíšou ve VBA?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{co} & \textbf{Java} & \textbf{VBA} \\
+\midrule
+proměnná & \kr{int n = 5;} & \kr{Dim n As Long}, pak \kr{n = 5} \\
+rovná se, nerovná se & \texttt{==}, \texttt{!=} & \kr{=}, \kr{<>} \\
+a zároveň, nebo, opak & \texttt{\&\&}, \texttt{||}, \texttt{!} & \kr{And}, \kr{Or}, \kr{Not} \\
+celočíselné dělení, zbytek & \kr{/} u typu int, \texttt{\%} & \texttt{\textbackslash}, \kr{Mod} \\
+mocnina, odmocnina & \kr{Math.pow}, \kr{Math.sqrt} & \kr{^}, \kr{Sqr} \\
+spojení textů & \kr{+} & \kr{&} \\
+délka, znak na pozici & \kr{t.length()}, \kr{t.charAt(0)} & \kr{Len(t)}, \kr{Mid(t, 1, 1)} \\
+návrat hodnoty & \kr{return x;} & \kr{Funkce = x} \\
+konec bloku & \texttt{\}} & \kr{End If}, \kr{Next}, \kr{Loop}, \kr{End Sub} \\
+zachycení chyby & \kr{try}, \kr{catch} & \kr{On Error GoTo} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na velikosti písmen v názvech nezáleží, editor je sám sjednotí. Toho se dá využít: piš malými písmeny. Když editor po odchodu z řádku písmena neopraví, máš v názvu překlep \dopl.}
+
+\section{Proč se VBA chová, jak se chová}\label{sec:06-dopl-chovani}
+
+\otazka{Proč CInt(2,5) dá 2 a CInt(3,5) dá 4?}{
+Polovina se zaokrouhluje \pojem{k nejbližšímu sudému číslu}. Říká se tomu bankovní zaokrouhlování \zdroj{W06b}{}\zdroj{W06am}{}.
+
+Důvod: kdyby se polovina vždycky zvedala nahoru, součet mnoha zaokrouhlených čísel by byl soustavně vyšší. Takhle jde polovina případů nahoru a polovina dolů a chyby se vyruší.
+
+V tabulce to ale vadí, protože funkce ZAOKROUHLIT v Excelu polovinu zvedá. Stejné chování z VBA dostaneš přes \kr{WorksheetFunction.Round(x, 2)} \zdroj{W06am}{}.}
+
+\otazka{Proč se v Accessu „Ano“ a „ano“ rovnají, ale v Excelu ne?}{
+Záleží na příkazu \pojem{Option Compare} na začátku modulu. Access do modulu vkládá \kr{Option Compare Database} \zdroj{P21}{3} a porovnává podle nastavení databáze, tedy běžně bez ohledu na velikost písmen. V Excelu bez tohoto řádku platí porovnání podle kódů znaků, kde se velká a malá písmena liší \zdroj{W06ad}{}.
+
+V kódu pro oba programy proto obě strany převeď: \kr{LCase(a) = LCase(b)} \dopl.}
+
+\otazka{Proč IsNumeric pustí prázdnou buňku?}{
+Prázdná buňka v Excelu nemá hodnotu Null ani prázdný text, ale \pojem{Empty}. Ta se při počítání bere jako nula, a \kr{IsNumeric} pro ni proto vrátí True.
+
+U tabulky, kde mají prázdné řádky znamenat \textit{nezadáno}, přidej test: \kr{If ws.Cells(r, 2).Value <> "" Then}. Jinak bude žák bez zapsaných bodů vyhodnocený, jako by měl nulu \dopl.}
+
+\otazka{Proč příkaz SQL složený z desetinného čísla skončí chybou?}{
+Spojení textu s číslem použije \pojem{desetinnou čárku} podle českých Windows. Z \kr{"SELECT * FROM Zbozi WHERE Cena > " & 12.5} vznikne \kr{Cena > 12,5} a SQL čárku chápe jako oddělovač. Dokumentace na to upozorňuje, SQL bere jen tečku \zdroj{W06af}{}.
+
+Použij funkci \pojem{Str}, která tečku dává vždycky \zdroj{W06an}{}: \kr{"WHERE Cena > " & Str(cena)}.}
+
+\section{Excel z kódu}\label{sec:06-dopl-excel}
+
+\otazka{Dá se ve VBA použít funkce z Excelu?}{
+Ano, přes objekt \pojem{WorksheetFunction}: \kr{WorksheetFunction.Sum(Range("B2:B20"))}. Jména jsou anglicky, i když máš český Excel \zdroj{W06ae}{}.
+
+Ušetří to cyklus na součet, průměr, maximum nebo počet podle podmínky. V úloze, která má ukázat práci s cyklem, ale napiš cyklus. Funkce pak poslouží na kontrolu \dopl.}
+
+\otazka{Jak z kódu vložit do buňky vzorec, a ne výsledek?}{
+Přes vlastnost \pojem{Formula}: \kr{Range("C2").Formula = "=A2*B2"}. Buňka se pak přepočítává, kdežto hodnota zapsaná přes \kr{Value} zůstane stejná, i když se vstupy změní.
+
+Vzorec se píše anglicky a s čárkami mezi argumenty: \kr{"=IF(B2>=50,1,0)"}. V buňce pak uvidíš české KDYŽ se středníky \dopl.}
+
+\otazka{Proč je makro nad tisíci řádky pomalé a jak ho zrychlit?}{
+Nejpomalejší je \pojem{každé jednotlivé sáhnutí do buňky} a překreslování obrazovky po něm.
+\begin{itemize}
+  \item Překreslování vypni: \kr{Application.ScreenUpdating = False} a na konci ho zase zapni \zdroj{W06ah}{}.
+  \item Celou oblast načti najednou do proměnné typu Variant: \kr{data = Range("A2:C5001").Value}. Vznikne dvojrozměrné pole s indexy od jedničky, počítej v něm a výsledek zapiš jedním přiřazením zpátky \dopl.
+\end{itemize}}
+
+\otazka{Proč se makro v souboru z internetu nespustí?}{
+Office \pojem{makra v souborech stažených z internetu blokuje}, protože se přes ně šíří škodlivé programy. Místo tlačítka pro povolení ukáže jen upozornění \zdroj{W06u}{}. Když souboru věříš, otevři v Průzkumníku jeho \textit{Vlastnosti} a na kartě \textit{Obecné} zaškrtni \textit{Odblokovat} \zdroj{W06u}{}. Potká tě to i u vlastní práce stažené z cloudu.}
+\shorthandon{-}

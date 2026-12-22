@@ -1,0 +1,292 @@
+% Řešené příklady k tématu 15
+\section{Řešené příklady}\label{sec:15-priklady}
+
+\priklad{krokuj faktoriál čtyř}{Písemka chce spočítat součin 10 · 9 · 8 · … · 2 · 1 \zdrojo{P6}{Písemka programy}. Napiš výpočet rekurzivně, krokuj ho pro \textit{n} = 4 a potom ho přepiš na cyklus.}{
+\pojem{Co metoda vrací:} součin čísel od 1 do \textit{n}. \pojem{Nejmenší vstup:} pro 1 (i pro 0) je to 1. \pojem{Krok:} \textit{n} krát faktoriál čísla o jedna menšího.
+\kod[firstline=2, lastline=5, gobble=4]{15/Faktorial.java}
+Tentýž výpočet jako vývojový diagram. Rekurzivní volání je v něm podprogram:
+
+\begin{schema}{Rekurzivní faktoriál}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[mezni] (z) {Z: faktorial(n)};
+  \node[podm, below=of z] (p) {\(n \le 1\)};
+  \node[proces, below left=8mm and 6mm of p] (a) {vysledek = 1};
+  \node[podprogram, below right=8mm and 6mm of p] (b) {\hspace*{2mm}mensi = faktorial(n - 1)\hspace*{2mm}};
+  \node[proces, below=of b] (c) {vysledek = n · mensi};
+  \node[mezni, below=29mm of p] (k) {K: vrať vysledek};
+  \draw[tok] (z) -- (p);
+  \draw[tok] (p.west) -| node[znak, above, pos=0.25]{+} (a.north);
+  \draw[tok] (p.east) -| node[znak, above, pos=0.25]{-} (b.north);
+  \draw[tok] (b) -- (c);
+  \draw[tok, <-] (k.west) -| (a.south);
+  \draw[tok, <-] (k.east) -| (c.south);
+\end{tikzpicture}
+\end{schema}
+
+\pojem{Krokování.} První dva sloupce vyplníš odshora, třetí odspodu:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{volání} & \textbf{na co čeká} & \textbf{vrátí} \\
+\midrule
+faktorial(4) & 4 · faktorial(3) & 4 · 6 = \textbf{24} \\
+faktorial(3) & 3 · faktorial(2) & 3 · 2 = 6 \\
+faktorial(2) & 2 · faktorial(1) & 2 · 1 = 2 \\
+faktorial(1) & na nic, platí podmínka & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V nejhlubším místě jsou v zásobníku čtyři rámce najednou a každý má svoje vlastní \textit{n}. Stejný průběh vypsaný programem, odsazení ukazuje hloubku:
+\kod[lastline=8]{15/Faktorial.out}
+\pojem{Přepis na cyklus.} Po návratu se ještě násobí, takže přibude proměnná na mezivýsledek a začíná jedničkou:
+\kod[firstline=7, lastline=13, gobble=4]{15/Faktorial.java}
+\pojem{Kontrola:} obě verze dávají pro 10 výsledek 3\,628\,800. Pozor na rozsah: 12! se do typu \kr{int} ještě vejde, 13! už ne.}
+
+\priklad{co vypíše příkaz před voláním a za ním}{Metody se liší jen pořadím řádků. Co vypíše \kr{a(4)}, \kr{b(4)} a \kr{c(3)}?}{
+Sleduj, jestli výpis stojí před rekurzivním voláním, nebo za ním.
+\kod[firstline=2, lastline=19, gobble=4]{15/CoVypise.java}
+\begin{itemize}
+  \item \pojem{a(4)} vypíše \texttt{4 3 2 1}. Výpis je před voláním, provede se tedy cestou dolů.
+  \item \pojem{b(4)} vypíše \texttt{1 2 3 4}. Čtyřka se dostane na řadu, až když skončí \kr{b(3)}, takže se vypisuje cestou zpátky.
+  \item \pojem{c(3)} vypíše \texttt{1 2 1 3 1 2 1}. Nejdřív celé \kr{c(2)}, to je \texttt{1 2 1}, pak trojka a pak znovu celé \kr{c(2)}.
+\end{itemize}
+Z výpisu za voláním se dá vytěžit převod do dvojkové soustavy. Zbytky po dělení dvěma vznikají odzadu a návrat z rekurze je sám otočí:
+\kod[firstline=21, lastline=24, gobble=4]{15/CoVypise.java}
+Pro 13 se volá 13, 6, 3, 1. Cestou zpátky se vypíšou zbytky 1, 1, 0, 1, tedy \pojem{1101}. Převod mezi soustavami patří mezi použití, která uvádějí poznámky absolventa \zdroj{SR08}{1}.}
+
+\priklad{největší společný dělitel rekurzí i cyklem}{Najdi největšího společného dělitele čísel 778 a 84 Eukleidovým algoritmem. Rekurzivní metodu s těmito čísly obsahuje sbírka z přípravy na maturitu \zdrojo{H7}{Numbers}.}{
+\pojem{Vztah:} každé číslo, které dělí \textit{a} i \textit{b}, dělí i zbytek po dělení \textit{a} : \textit{b}. Úlohu pro (\textit{a}, \textit{b}) proto nahradí úloha pro (\textit{b}, zbytek). \pojem{Konec:} když je druhé číslo 0, výsledek je to první.
+\kod[firstline=2, lastline=5, gobble=4]{15/Nsd.java}
+\begin{center}\small
+\begin{tabular}{@{}rrl@{}}
+\toprule
+\textbf{a} & \textbf{b} & \textbf{a \% b} \\
+\midrule
+778 & 84 & 778 − 9 · 84 = 22 \\
+84 & 22 & 84 − 3 · 22 = 18 \\
+22 & 18 & 4 \\
+18 & 4 & 2 \\
+4 & 2 & 0 \\
+2 & 0 & konec, výsledek je \textbf{2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po návratu se už nic nepočítá, výsledek se jen předává nahoru. Přepis na cyklus je proto přímočarý: podmínka se otočí a parametry se stanou proměnnými. Pomocná proměnná drží zbytek, protože \textit{a} se přepíše dřív, než je potřeba:
+\kod[firstline=7, lastline=14, gobble=4]{15/Nsd.java}
+\pojem{Kontrola:} 778 = 2 · 389 a 84 = 2 · 42, čísla 389 a 42 už společného dělitele nemají. Na pořadí nezáleží: \kr{nsd(84, 778)} se prvním krokem samo prohodí.}
+
+\priklad{mocnina půlením exponentu (rozděl a panuj)}{Spočítej \(3^{13}\) na co nejméně násobení.}{
+\pojem{Rozděl:} \(3^{13} = 3^6 \cdot 3^6 \cdot 3\). Stačí tedy znát mocninu s polovičním exponentem. \pojem{Panuj:} spočítej ji rekurzivně, a to jen jednou. \pojem{Spoj:} výsledek vynásob sám sebou a u lichého exponentu ještě jednou základem.
+\kod[firstline=4, lastline=14, gobble=4]{15/Mocnina.java}
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{n} & \textbf{čeká na} & \textbf{spojení} & \textbf{vrátí} \\
+\midrule
+13 & \(3^6\) & 729 · 729 · 3 & \textbf{1\,594\,323} \\
+6 & \(3^3\) & 27 · 27 & 729 \\
+3 & \(3^1\) & 3 · 3 · 3 & 27 \\
+1 & \(3^0\) & 1 · 1 · 3 & 3 \\
+0 & na nic & & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Program napočítal 7 násobení, postupné násobení by jich potřebovalo 12. U \(2^{62}\) je to 11 proti 61. Exponent se pokaždé půlí, složitost je \(O(\log n)\).
+
+\pojem{Pozor:} kdybys v kódu napsal \kr{mocnina(a, n / 2) * mocnina(a, n / 2)}, počítalo by se totéž dvakrát a celá výhoda zmizí \dopl.}
+
+\priklad{Hanojské věže se třemi disky}{Přemísti tři disky z kolíku A na kolík B. Přenáší se po jednom a větší disk nesmí ležet na menším. Pomáhat smíš kolíkem C.}{
+\pojem{Nápad:} největší disk se pohne, až když na něm nic neleží a na B není nic. Všechny menší proto musí být v tu chvíli na C. Z toho plynou tři kroky \zdroj{W15c}{243--244}:
+\begin{enumerate}
+  \item přesuň věž z \(n - 1\) disků z A na C,
+  \item přesuň největší disk z A na B,
+  \item přesuň věž z \(n - 1\) disků z C na B.
+\end{enumerate}
+První a třetí krok je stejná úloha s menší věží, jen s prohozenými kolíky.
+\kod[firstline=4, lastline=10, gobble=4]{15/Hanoj.java}
+\begin{schema}{Tři stavy hry: začátek, chvíle před přesunem největšího disku a konec}{\zdroj{W15c}{244}}
+\begin{tikzpicture}[zaklad]
+  \foreach \x/\nazev in {0/začátek, 52/po 3. tahu, 104/po 7. tahu} {
+    \begin{scope}[xshift=\x mm]
+      \draw (-1mm,0) -- (43mm,0);
+      \foreach \k/\n in {7/A, 21/B, 35/C} { \draw (\k mm,0) -- (\k mm,13mm); \node[below] at (\k mm,0) {\n}; }
+      \node at (21mm,18mm) {\nazev};
+    \end{scope}}
+  \newcommand{\disk}[4]{\draw[fill=white] (#1 mm - #2 mm, #3 mm) rectangle (#1 mm + #2 mm, #3 mm + 3 mm); \node at (#1 mm, #3 mm + 1.5 mm) {\scriptsize #4};}
+  \disk{7}{6}{0}{3}\disk{7}{4.5}{3}{2}\disk{7}{3}{6}{1}
+  \disk{59}{6}{0}{3}\disk{87}{4.5}{0}{2}\disk{87}{3}{3}{1}
+  \disk{125}{6}{0}{3}\disk{125}{4.5}{3}{2}\disk{125}{3}{6}{1}
+\end{tikzpicture}
+\end{schema}
+Výpis programu, disk 1 je nejmenší:
+\kod{15/Hanoj.out}
+Řádky 1 až 3 jsou první krok, řádek 4 druhý, řádky 5 až 7 třetí. \pojem{Kontrola počtu:} \(T(n) = 2 \cdot T(n-1) + 1\), tedy 1, 3, 7, 15, obecně \pojem{\(2^n - 1\)} tahů \zdroj{W15c}{245}. Každý disk navíc práci zdvojnásobí.}
+
+\priklad{Fibonacciho čísla a dynamické programování}{Posloupnost začíná 0, 1 a každý další člen je součtem dvou předchozích. Spočítej člen \(F_5\) rekurzí, spočítej volání a potom výpočet zrychli.}{
+\pojem{1. Holá rekurze} přesně podle definice:
+\kod[firstline=6, lastline=7, gobble=8]{15/Fibonacci.java}
+\begin{schema}{Strom volání pro \(F_5\). Modré uzly se počítají znovu}{\zdroj{W1}{65}\zdroj{W15c}{300}}
+\begin{tikzpicture}[graf, every node/.append style={draw, circle, minimum size=6.5mm, inner sep=0pt},
+  level distance=10mm, level 1/.style={sibling distance=64mm}, level 2/.style={sibling distance=30mm},
+  level 3/.style={sibling distance=15mm}, level 4/.style={sibling distance=9mm}]
+  \node {\(F_5\)}
+    child { node {\(F_4\)}
+      child { node {\(F_3\)}
+        child { node {\(F_2\)} child { node {\(F_1\)} } child { node {\(F_0\)} } }
+        child { node[vybrany] {\(F_1\)} } }
+      child { node[vybrany] {\(F_2\)} child { node[vybrany] {\(F_1\)} } child { node[vybrany] {\(F_0\)} } } }
+    child { node[vybrany] {\(F_3\)}
+      child { node[vybrany] {\(F_2\)} child { node[vybrany] {\(F_1\)} } child { node[vybrany] {\(F_0\)} } }
+      child { node[vybrany] {\(F_1\)} } };
+\end{tikzpicture}
+\end{schema}
+Uzlů je \pojem{15}. \(F_3\) se počítá dvakrát, \(F_2\) třikrát a \(F_1\) pětkrát.
+
+\pojem{2. Tabulka od nejmenších.} Index je pořadí členu, v políčku je jeho hodnota. Začátek jsou dvě známé hodnoty, každé další políčko je součet dvou vlevo od něj:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{i} & 0 & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+\textbf{f[i]} & 0 & 1 & 0 + 1 = 1 & 1 + 1 = 2 & 1 + 2 = 3 & 2 + 3 = \textbf{5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=20, lastline=25, gobble=8]{15/Fibonacci.java}
+\pojem{3. Srovnání.} Poslední sloupec je rekurze, která si hotové hodnoty pamatuje v poli a podruhé je nepočítá:
+\kod{15/Fibonacci.out}
+Pro \(n = 40\) je to 331 milionů volání proti 79. Holá verze roste exponenciálně, obě vylepšené lineárně \zdroj{W1}{66--67}.}
+
+\priklad{nákup přesně za 206 Kč (hrubá síla)}{Vypiš všechny možnosti, jak nakoupit přesně za 206 Kč, když houska stojí 11 Kč a žvýkačka 5~Kč \zdrojo{P6}{Závěrečná písemka}.}{
+\pojem{Možnosti:} housek může být 0 až 206 : 11, tedy nejvýš 18. Žvýkaček 0 až 206 : 5, tedy nejvýš 41. Dohromady 19 · 42 = 798 dvojic, to počítač zvládne okamžitě.
+\kod[firstline=5, lastline=12, gobble=8]{15/Nakup.java}
+\pojem{Zlepšení.} Když je dán počet housek, počet žvýkaček už si nevybíráš: zbytek peněz se buď dá dělit pěti, nebo ne. Vnitřní cyklus zmizí.
+\kod[firstline=16, lastline=22, gobble=8]{15/Nakup.java}
+\begin{center}\small
+\begin{tabular}{@{}rrll@{}}
+\toprule
+\textbf{housky} & \textbf{zbývá Kč} & \textbf{dělitelné 5} & \textbf{žvýkačky} \\
+\midrule
+0 & 206 & ne & \\
+1 & 195 & ano & \textbf{39} \\
+2 & 184 & ne & \\
+\dots & & jen každá pátá & \\
+6 & 140 & ano & \textbf{28} \\
+11 & 85 & ano & \textbf{17} \\
+16 & 30 & ano & \textbf{6} \\
+17, 18 & 19, 8 & ne & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Řešení jsou \pojem{čtyři}. Místo 798 pokusů stačilo 19. \pojem{Kontrola:} 16 · 11 + 6 · 5 = 176 + 30 = 206.}
+
+\priklad{vrácení peněz hladovým algoritmem}{Vrať 1238 Kč co nejmenším počtem bankovek a mincí. Hodnoty jsou 5000, 2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2 a 1 \zdrojo{H7}{VraceniPenez}.}{
+Jdi od největší hodnoty. Z každé vezmi tolik kusů, kolik se vejde, a pokračuj se zbytkem. Počet kusů je celočíselné dělení, zbytek je operátor \texttt{\%}:
+\kod[firstline=5, lastline=10, gobble=8]{15/Mince.java}
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{hodnota} & \textbf{kusů} & \textbf{zbývá} \\
+\midrule
+5000, 2000 & 0 & 1238 \\
+1000 & 1 & 238 \\
+500 & 0 & 238 \\
+200 & 1 & 38 \\
+100, 50 & 0 & 38 \\
+20 & 1 & 18 \\
+10 & 1 & 8 \\
+5 & 1 & 3 \\
+2 & 1 & 1 \\
+1 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Celkem \pojem{7 kusů}. \pojem{Kontrola:} 1000 + 200 + 20 + 10 + 5 + 2 + 1 = 1238. Pro naše hodnoty je výsledek opravdu nejmenší možný. Program to ověřil proti úplnému výpočtu pro všechny částky od 1 do 20\,000 \dopl.}
+
+\priklad{kdy hladový postup selže a co s tím (dynamické programování)}{Mince mají hodnoty 1, 3 a 4. Zaplať 6 co nejmenším počtem mincí.}{
+\pojem{Hladově:} 4, zbývají 2, pak 1 a 1. To jsou \pojem{3 mince}. Lepší řešení je přitom 3 + 3, tedy \pojem{2 mince}. První výhodná volba pokazila zbytek.
+
+\pojem{Tabulka.} V políčku \kr{pocet[c]} je nejmenší počet mincí na částku \textit{c}. Poslední mince v řešení má hodnotu 1, 3, nebo 4. Zkus všechny: jedna mince a k ní nejlepší řešení zbytku, které už v tabulce je. Vyber nejmenší.
+\begin{center}\small
+\begin{tabular}{@{}rlllr@{}}
+\toprule
+\textbf{c} & \textbf{poslední 4} & \textbf{poslední 3} & \textbf{poslední 1} & \textbf{pocet[c]} \\
+\midrule
+0 & & & & 0 \\
+1 & & & 1 + pocet[0] = 1 & 1 \\
+2 & & & 1 + pocet[1] = 2 & 2 \\
+3 & & 1 + pocet[0] = 1 & 1 + pocet[2] = 3 & 1 \\
+4 & 1 + pocet[0] = 1 & 1 + pocet[1] = 2 & 1 + pocet[3] = 2 & 1 \\
+5 & 1 + pocet[1] = 2 & 1 + pocet[2] = 3 & 1 + pocet[4] = 2 & 2 \\
+6 & 1 + pocet[2] = 3 & 1 + pocet[3] = 2 & 1 + pocet[5] = 3 & \textbf{2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=14, lastline=22, gobble=8]{15/Mince.java}
+Které mince to jsou, zjistíš zpětně: u šestky vyhrála poslední 3, zbývá 3 a tam vyhrála zase 3. Když v políčku zůstane \kr{castka + 1}, částku z daných mincí složit nejde. Výpočet projde pro každou částku všechny hodnoty mincí, složitost je částka krát počet hodnot \dopl.}
+
+\priklad{čísla do kříže backtrackingem}{Doplň tři čísla od 1 do 4, mohou se opakovat. Součet prvního a druhého je 5 a první je větší než třetí. Vypiš všechna řešení. Je to zmenšená podoba úlohy z cvičení na backtracking \zdrojo{VP1}{KrizBT.java}.}{
+\pojem{Pozice} jsou tři, na každé čtyři \pojem{možnosti}. Pravidlo se kontroluje hned, jakmile jsou známá čísla, kterých se týká: součet po druhém čísle, porovnání po třetím.
+\kod[firstline=5, lastline=25, gobble=4]{15/Kriz.java}
+\begin{schema}{Prohledávání: v uzlu jsou zatím doplněná čísla, křížek je slepá ulička}{\dopl}
+\begin{tikzpicture}[graf, every node/.append style={inner sep=2.5pt}, level distance=11mm,
+  level 1/.style={sibling distance=33mm}, level 2/.style={sibling distance=30mm}, level 3/.style={sibling distance=10.5mm}]
+  \node {začátek}
+    child { node {1} child { node {1 4} child { node {×} } } }
+    child { node {2} child { node {2 3} child { node[vybrany] {2 3 1} } } }
+    child { node {3} child { node {3 2} child { node[vybrany] {3 2 1} } child { node[vybrany] {3 2 2} } } }
+    child { node {4} child { node {4 1} child { node[vybrany] {4 1 1} } child { node[vybrany] {4 1 2} } child { node[vybrany] {4 1 3} } } };
+\end{tikzpicture}
+\end{schema}
+\pojem{Krokování začátku.} První číslo 1: druhé 1, 2, 3 nevyhoví, 4 ano. Třetí by muselo být menší než 1, nevyhoví žádné. Návrat na první pozici a zkouší se 2. Druhé vyhoví jen 3, třetí jen 1, první řešení je 2~3~1.
+
+Řešení je \pojem{6} a stačilo na ně 36 kontrol. Hrubá síla by sestavila všech 4 · 4 · 4 = 64 trojic. Na větší úloze je rozdíl znát víc: školní kříž s pěti čísly od 1 do 8 má 32\,768 kombinací, backtracking na něj potřebuje 1\,584 kontrol \dopl.}
+
+\priklad{rozbal text podle vzoru (rekurze nad textem)}{V textu znamená číslice začátek bloku a počet opakování, středník konec bloku. Bloky se mohou vnořovat: \kr{2a;} je \textit{aa}. Rozbal \kr{32ab;c;}. Stejný vzor řeší cvičná úloha z přípravy na maturitu \zdrojo{H7}{PermutationGenerator} i poznámky absolventa \zdroj{SR22}{1--2}.}{
+\pojem{Proč rekurze:} uvnitř bloku je text podle stejných pravidel, jen kratší. \pojem{Konec:} text bez číslic se vrátí tak, jak je. Podmínka tu není napsaná zvlášť, bez číslice se žádné další volání neprovede.
+
+\pojem{Jak najít konec bloku:} počítej úroveň. Číslice ji zvýší, středník sníží. Vnější blok končí tam, kde úroveň klesne zpátky na nulu.
+\kod[firstline=6, lastline=21, gobble=8]{15/Rozbal.java}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{volání} & \textbf{nalezený blok} & \textbf{zbytek} & \textbf{vrátí} \\
+\midrule
+\kr{32ab;c;} & 3× \kr{2ab;c} & & 3× ababc \\
+\kr{2ab;c} & 2× \kr{ab} & c & abab a c, tedy ababc \\
+\kr{ab} & žádný & ab & ab \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{ababcababcababc}. \pojem{Kontrola délky:} 3 · (2 · 2 + 1) = 15 znaků. Řešení počítá s jednocifernými počty a se správně uzavřenými bloky. Zadání proto čti pozorně, víceciferné číslo by potřebovalo další krok.}
+
+\priklad{otestuj faktoriál v JUnit}{Metoda má vracet faktoriál, pro záporné číslo vyhodit výjimku a při přetečení typu \kr{int} také. Navrhni testovací případy a napiš test.}{
+Testovaná metoda:
+\kod[firstline=2, lastline=9, gobble=4]{15/Vypocty.java}
+\pojem{Skupiny a hranice.} Neplatná jsou záporná čísla, platná 0 až 12, od 13 výsledek přeteče. Hranice jsou tedy dvě a na každé se zkouší obě strany:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{případ} & \textbf{vstup} & \textbf{očekávám} \\
+\midrule
+běžná hodnota & 5 & 120, tedy 5 · 4 · 3 · 2 \\
+spodní hranice & 0 a 1 & 1 \\
+těsně pod ní & −1 & výjimka \kr{IllegalArgumentException} \\
+horní hranice & 12 & 479\,001\,600 \\
+těsně nad ní & 13 & výjimka \kr{ArithmeticException} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod{15/VypoctyTest.java}
+Všechny čtyři testy projdou. Metoda \kr{Math.multiplyExact} násobí jako \texttt{*}, ale při přetečení vyhodí výjimku. S obyčejným násobením by poslední test selhal, protože 13! vyjde bez varování 1\,932\,053\,504 \dopl.}
+
+\priklad{najdi testem chybu}{Metoda z dochované sbírky má poznat prvočíslo. Na číslech 2, 13, 15 a 997 funguje. Je správně?}{
+Jádro metody, převzato ze sbírky \zdrojo{H7}{Numbers}:
+\kod[firstline=3, lastline=9, gobble=4]{15/overeni/PrvocisloSChybou.java}
+\pojem{Kde je hranice?} Cyklus končí u odmocniny. Zkus tedy čísla, u kterých je odmocnina celé číslo: 4, 9, 25. Žádné z nich prvočíslo není.
+\kod[firstline=12, lastline=15, gobble=4]{15/overeni/PrvocisloTestNajdeChybu.java}
+Výsledek spuštění:
+\kod[lastline=2]{15/overeni/SelhaniTestu.out}
+Výpis čti takhle: test \kr{slozenaCisla} selhal, čekalo se \textit{false}, metoda vrátila \textit{true}. Pro 9 je odmocnina 3, cyklus běží jen pro \(d < 3\), a dělitele 3 proto nikdy nezkusí.
+
+\pojem{Oprava:} podmínka \kr{d <= Math.sqrt(n)}, nebo bez odmocniny \kr{d * d <= n}. Běžné hodnoty 15 a 997 chybu neukázaly, \pojem{hraniční hodnota} ano. Prvočísla podrobně v tématu 16.}

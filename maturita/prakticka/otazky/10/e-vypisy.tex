@@ -1,0 +1,55 @@
+% Hledání, řazení, stránkování, mřížky, košík a další mechanismy z 25b úloh
+\section{Mechanismy z větších úloh}\label{sec:10-mechanismy}
+
+\otazka{Jak se hledá podle části textu?}{
+\pojem{Operátorem LIKE a procenty v hodnotě:} \kr{WHERE nazev LIKE ?} a hodnota \texttt{"\%\$hledej\%"}. Procento zastupuje libovolný počet znaků. Zápis \texttt{'\%?\%'} v dotazu nefunguje, otazník v apostrofech je obyčejný znak. Formulář hledání dej metodou GET, výsledek pak jde uložit jako záložka a obnovit. \zdroj{W10a}{} \dopl}
+
+\otazka{Jak hledat jen v zaškrtnutých skupinách?}{
+\pojem{Pro každé zaškrtnuté políčko proveď vlastní dotaz a výsledky vypiš pod sebe.} U telefonního seznamu jsou to domácnosti a firmy, dvě tabulky s různými sloupci. Když není zaškrtnuto nic nebo se nenajde žádný řádek, vypiš hlášku. Vzorová aplikace píše „Nenalezen zadny vyskyt“. \zdrojo{H1}{2016, 05\_25b\_TelefonniSeznam}}
+
+\otazka{Jak nechat uživatele vybrat řazení?}{
+\pojem{Přes seznam povolených hodnot.} Z adresy přijde klíč, do dotazu se vloží text z tvého pole. Neznámý klíč nahradí výchozí řazení.
+\kod[firstline=5, lastline=6]{10/10_hledani.php}
+Odkazy v záhlaví tabulky pak vypadají jako \kr{?razeni=cena}. \zdroj{W10b}{} \dopl}
+
+\otazka{Jak funguje stránkování?}{
+\pojem{LIMIT určí, kolik řádků vypsat, OFFSET, kolik jich přeskočit.} Na stránce $s$ s $n$ řádky se přeskočí $(s-1) \cdot n$. Celkový počet stránek zjistíš z \kr{COUNT(*)} a zaokrouhlením nahoru. Dotaz musí mít \kr{ORDER BY}, jinak pořadí není zaručené a řádek se může objevit na dvou stránkách. Při hledání musí odkazy na stránky nést i hledaný text. \dopl}
+
+\otazka{Proč LIMIT s otazníkem hlásí chybu syntaxe?}{
+Protože \pojem{hodnoty předané v execute se berou jako text}. Z \kr{LIMIT ?} se stane \kr{LIMIT '4'}, a to databáze nepřijme. Použij \kr{bindValue} s typem \kr{PDO::PARAM_INT}, jako v příkladu na stránkování. \zdroj{W10k}{} \dopl}
+
+\otazka{Má být košík v session, nebo v databázi?}{
+\pojem{Obojí funguje, rozdíl je v tom, jak dlouho vydrží.} Košík v session je jednodušší, stačí pole \kr{$_SESSION["kosik"][$id] = $pocet}, ale zmizí s koncem session. Košík v databázi patří účtu, zůstane i po odhlášení a jde spojit s tabulkou zboží. Když vzor vyžaduje přihlášení před vložením, hodí se databáze. Cenu do session neukládej, vždy ji ber z tabulky zboží. \zdrojo{VP2}{06\_domaci\_cviceni/09\_kosik} \dopl}
+
+\otazka{Jak spočítat cenu košíku?}{
+\pojem{Cenu za položku vynásob v dotazu, celek sečti v cyklu nebo přes SUM.} Výraz \kr{p.pocet * k.cena AS cena} se počítá pro každý řádek. Vzorový eshop školy má v košíku 10 kusů po 14000 a 15 po 13200, celkem 338000. Na takových číslech si výpočet ověř. Cena musí být číselný sloupec, ne text. \zdrojo{H1}{2016, 01\_25b\_Eshop}
+\obr[0.62\textwidth]{10/kosik}{Košík ve vzorové aplikaci školy: cena je za všechny kusy, poslední řádek je součet}{\zdrojo{H1}{2016, 01\_25b\_Eshop}}}
+
+\otazka{Jak zobrazit počet volných míst?}{
+\pojem{Od kapacity odečti počet přihlášených.}
+Na místech ve studovně to vypadá takto, u zkoušek jen změníš tabulky:
+\kod[firstline=4, lastline=8]{10/16_volna_mista.php}
+Díky \kr{LEFT JOIN} se ukáže i studovna, kterou si nikdo nerezervoval. Počítat se dá i ve zvláštním sloupci, který při přihlášení snížíš o jedna, to ale musí být v transakci. \zdrojo{H1}{2016, 04\_25b\_PrihlasovaniNaZkousky} \dopl}
+
+\otazka{Jak zabránit tomu, aby dva lidé zabrali jedno místo?}{
+\pojem{Omezením UNIQUE na dvojici, která místo určuje}, třeba sál a křeslo nebo pokoj a den. Databáze druhý zápis odmítne a skript vypíše, že je obsazeno. Dotaz předem nestačí, protože mezi ním a vložením může rezervovat někdo jiný. Podklad ke kinu toto omezení neměl, doplň si ho. \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel} \dopl}
+
+\otazka{Jak rozlišit moje, cizí a volné v jedné tabulce?}{
+\pojem{U každého políčka porovnej vlastníka s id v session.} Obrázek ukazuje přihlášeného uživatele: Zrušit je u jeho rezervací, Obsazeno u cizích.
+\obr[\textwidth]{10/ucebna}{Rezervace učeben po přihlášení}{\zdrojo{H1}{2016, 03\_25b\_RezervaceUceben}}
+Pro nepřihlášeného má stejná stránka místo odkazů jen text. Podrobný návod i schéma jsou mezi postupy \viz{sec:10-postupy}. \zdrojo{H1}{2016, 03\_25b\_RezervaceUceben}}
+
+\otazka{Jak uložit příspěvky a odpovědi ve fóru?}{
+\pojem{Buď dvě tabulky, nebo jedna, která odkazuje sama na sebe.} Ve vzoru se odpovídá jen na příspěvek, ne na odpověď, proto stačí tabulka odpovědí s cizím klíčem na příspěvek. V jedné tabulce by odpověď měla vyplněný sloupec \kr{id_rodic} a příspěvek v něm měl \kr{NULL}. Pro výpis načti odpovědi jedním dotazem do pole podle id příspěvku. \zdrojo{H1}{2016, 02\_25b\_Forum} \dopl}
+
+\otazka{Jak v aukci ohlídat, že nová částka je vyšší?}{
+\pojem{Podmínkou přímo v příkazu UPDATE:} \kr{UPDATE zbozi SET cena = ?, uziv_id = ? WHERE id = ? AND cena < ?}. Poslední hodnota je znovu nová částka. Když \kr{rowCount} vrátí nulu, někdo mezitím přihodil víc a ty vypíšeš hlášku. Podmínka v PHP by u dvou současných příhozů nestačila. \zdrojo{H1}{2016, 08\_25b\_AukcniPortal} \dopl}
+
+\otazka{Jak zařídit, aby uživatel hlasoval jen jednou?}{
+\pojem{Tabulkou hlasů, kde je id uživatele UNIQUE.} Druhý hlas databáze odmítne. Druhá možnost je sloupec v účtu s podmínkou \kr{AND hlasoval = 0}, který se změní ve stejné transakci jako počet hlasů. Je to varianta stejného problému jako u sedadel v kině. \zdrojo{H8}{06\_25b\_Prezident} \dopl}
+
+\otazka{Jak na stránku Moje rezervace?}{
+\pojem{Stejný výpis, jen s podmínkou na id přihlášeného.} Přidej \kr{WHERE r.uziv_id = ?} a hodnotu vezmi ze session. Na začátku stránky musí být kontrola přihlášení. Názvy sálu nebo pokoje připoj přes \kr{JOIN}. Když nic nemá, vypiš to větou, ne prázdnou tabulkou. \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel} \dopl}
+
+\otazka{Kdy je potřeba transakce?}{
+Když \pojem{jedna akce mění víc řádků, které k sobě patří}. Půjčení ubere kus a zapíše výpůjčku, objednávka má hlavičku a položky. U jediného \kr{INSERT} transakce potřeba není, jeden příkaz se provede buď celý, nebo vůbec. Tabulky musí být typu InnoDB, starší MyISAM transakce neumí a \kr{rollBack} by nic nevrátil. \zdroj{W10h}{}}

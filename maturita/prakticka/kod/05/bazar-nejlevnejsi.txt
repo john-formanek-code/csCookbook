@@ -1,0 +1,4 @@
+SELECT Min(cena) AS [Nejnižší cena]
+FROM bazar
+WHERE (znacka = "Ford"  AND km > 89000)
+   OR (znacka = "Škoda" AND km > 89000);

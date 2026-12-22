@@ -1,0 +1,61 @@
+% Banka otázek: sestavy
+\section{Sestavy}\label{sec:05-sestavy}
+
+\otazka{Jaké sekce má sestava a kdy se která tiskne?}{
+Záhlaví, tělo a zápatí, a to pro \pojem{sestavu, stránku a skupinu}. Podle sekce se obsah vytiskne jednou, na každé straně, nebo pro každý záznam \zdroj{P33}{1}, \zdroj{W05h}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.31\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Sekce} & \textbf{Vytiskne se} & \textbf{Typický obsah} \\
+\midrule
+Záhlaví sestavy & jednou na začátku & nadpis, datum \\
+Záhlaví stránky & nahoře na každé straně & názvy sloupců \\
+Záhlaví skupiny & před každou skupinou & název skupiny \\
+Tělo & pro každý záznam & jednotlivá pole \\
+Zápatí skupiny & za každou skupinou & součet skupiny \\
+Zápatí stránky & dole na každé straně & číslo strany \\
+Zápatí sestavy & jednou na konci & celkový součet \\
+\bottomrule
+\end{tabular}
+\end{center}
+V návrhu je zápatí sestavy úplně dole, ale na poslední straně se vytiskne nad zápatím stránky.}
+
+\otazka{Proč stejný výraz \texttt{=Sum([Cena])} dává na dvou místech jiný výsledek?}{
+Protože funkce počítá \pojem{záznamy té sekce, ve které stojí} \zdroj{W05g}{}. V zápatí skupiny sečte skupinu, v zápatí sestavy všechno.
+
+Do záhlaví a zápatí \pojem{stránky} souhrn nepatří, místo čísla se ukáže chyba. Strana není skupina záznamů a Access předem neví, co se na ni vejde \dopl.}
+
+\otazka{Jak do hotové sestavy přidat seskupení?}{
+V návrhu klepni na \pojem{Seskupit a seřadit}, dole zvol Přidat skupinu a vyber pole. Pod \pojem{Další} přepni bez části zápatí na s částí zápatí \zdroj{P33}{15}.
+
+Má-li být uvnitř skupiny druhé řazení, zvol Přidat řazení. Přidat skupinu by založilo další záhlaví. Podle pořadí řádků v panelu se seskupuje: nejdřív závod, v něm druh koně. Pořadí změníš šipkami.}
+
+\otazka{Jak v sestavě spojit dvě pole do jednoho sloupce?}{
+Vložit textové pole a jako zdroj napsat výraz s operátorem \pojem{\&}: \kr{=[druh] & " - " & [barva]} \zdroj{P33}{12}.
+
+Výraz začíná rovnítkem a text mezi poli je v uvozovkách. Častá past: textové pole se nesmí jmenovat stejně jako pole použité ve výrazu. Kdyby se jmenovalo druh, odkazovalo by samo na sebe a ukázalo \texttt{\#Chyba} \dopl.}
+
+\otazka{Jak do sestavy dostat počet záznamů ve skupině?}{
+Do \pojem{zápatí skupiny} vlož textové pole s \texttt{=Count(*)} nebo s počtem vyplněných hodnot, ve škole \texttt{=Count([Kůň\_Jméno])} \zdroj{P33}{16}.
+
+Školní listina dostihů má seskupení podle závodu. Závod je vyplněný u 25 ze 42 koní: 7 v závodě K, 9 v L a 9 v M. Koně bez závodu by vytvořili vlastní skupinu bez názvu, proto je zadání předem vyfiltruje.}
+
+\otazka{Jak dostat číslo stránky a počet stran?}{
+Výrazem v zápatí stránky: \kr{="Stránka " & [Page] & " z " & [Pages]}. V české verzi vloží totéž tlačítko \pojem{Čísla stránek} a místo Pages je v něm Stránky \zdroj{P33}{16--17}.
+
+Page je číslo aktuální strany, Pages jejich počet. Ruční psaní výrazu není nutné, ale musíš ho umět upravit, když zadání chce jiný text.}
+
+\otazka{Jak zajistit, aby se skupina nerozdělila na dvě strany?}{
+V panelu Seskupit a seřadit pod Další zvol \pojem{udržovat celou skupinu pohromadě na jedné stránce}. Zadání sestavy TON to chce výslovně \zdroj{P33}{22}.
+
+Když se skupina na zbytek strany nevejde, začne na další. Skupina delší než strana se rozdělit musí. Má-li každá skupina začínat na nové straně, nastav v záhlaví skupiny vlastnost Vynutit konec stránky.}
+
+\otazka{Jak vytvořit sestavu z více tabulek?}{
+Připrav \pojem{výběrový dotaz}, který tabulky spojí, a sestavu postav nad ním. Průvodce sice umí vzít pole z více tabulek, ale jen když mezi nimi existuje relace.
+
+Sestava nákladů na kurzy potřebuje jméno učitele z první tabulky, datum z druhé a název s cenou ze třetí \zdroj{P35}{10}. S dotazem navíc hned vidíš, jestli data sedí. Chybu ve spojení najdeš v datovém listu rychleji než v náhledu sestavy.}
+
+\otazka{K čemu slouží štítky?}{
+K tisku \pojem{malých opakovaných bloků}, například adres nebo cedulek na zboží. Průvodce štítky se zeptá na rozměr, písmo, pole a řazení \zdroj{P33}{18--22}.
+
+Na štítku se text kombinuje s poli, třeba \textit{Prodejna:} a za tím pole Prodejna. Je to pořád sestava, jen má záznamy vedle sebe ve sloupcích. Vlastní rozměr založíš v průvodci tlačítkem Vlastní.}

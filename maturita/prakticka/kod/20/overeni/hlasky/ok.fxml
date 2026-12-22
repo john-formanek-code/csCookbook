@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="Rad"><Label fx:id="lbl_vysledek" text="0"/><Button fx:id="btn_pridej" onAction="#klik"/><Button id="5" fx:id="btn_pet" onAction="#klik"/></VBox>

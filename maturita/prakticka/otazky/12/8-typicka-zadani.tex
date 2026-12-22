@@ -1,0 +1,55 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:12-zadani}
+
+\otazka{Ve kterých úlohách budeš třídy potřebovat, i když je zadání nejmenuje?}{
+\begin{itemize}
+  \item \pojem{Java s textovým souborem (25 b):} řádek s několika údaji je kandidát na třídu. Písemka chce třeba nejvzdálenější bod \zdrojo{P6}{pisemnka 1.pol} nebo měření teplot ve tvaru \kr{Sydney;22,5} \zdrojo{P6}{prvni pololetí}.
+  \item \pojem{JavaFX (15 b):} \kr{Main} dědí od \kr{Application}, controller je třída s atributy a výpočet patří do vlastní třídy \zdrojo{P20}{03\_ColorMixer}.
+  \item \pojem{Cvičné úlohy z přípravy 2016:} šachovnice s výčty, zásobník a fronta z vlastních uzlů, třída \kr{Matrix} \zdrojo{H7}{Chess, ZasobnikFronta, Matrix}.
+\end{itemize}
+Jestli za rozdělení do tříd jsou zvláštní body, škola nezveřejnila.}
+
+\otazka{Jak rozdělit program se vstupním souborem do tříd?}{
+Podle toho, \pojem{co se může změnit nezávisle na ostatním}. Obvykle stačí tři části:
+\begin{enumerate}
+  \item \pojem{Třída pro jeden záznam:} atributy, kontrola v konstruktoru, výpočet nad jedním řádkem, \kr{toString}.
+  \item \pojem{Metody pro celek:} načtení souboru do seznamu, součty a maxima, zápis výsledku.
+  \item \pojem{Metoda \kr{main}:} jen zavolá předchozí ve správném pořadí a vypíše chyby.
+\end{enumerate}
+Třída záznamu nic nečte ani nevypisuje. Díky tomu ji vyzkoušíš bez souboru a oba výstupy, na konzoli i do souboru, použijí tentýž \kr{toString} \dopl.}
+
+\otazka{Úloha: hierarchie tříd pro evidenci zaměstnanců. Co zkouší a jak se dá obměnit?}{
+Školní úkol zkouší \pojem{konstruktor, \kr{super} a přepsání metody} \zdrojo{VP1}{Úkol 1.docx}. Hotové řešení je mezi příklady \viz{sec:12-priklady}. Obměny \dopl:
+\begin{itemize}
+  \item \pojem{Další potomek}, třeba brigádník placený od hodiny. Přepíše metodu, která počítá mzdu.
+  \item \pojem{Celkové náklady firmy:} pole předků a jeden cyklus, tedy polymorfismus.
+  \item \pojem{Obecný zaměstnanec nemá existovat:} předek bude abstraktní a výpočet mzdy abstraktní metoda.
+  \item \pojem{Data ze souboru}, kde první sloupec říká, který potomek se má vytvořit.
+\end{itemize}
+Hlídej dvě věci: atributy předka do potomka znovu nepiš a nezapomeň na \kr{super}.}
+
+\otazka{Úloha: třída bojovníka s pravidly. Jak ji číst?}{
+V hodinách vznikl drak, který létá a plive oheň, a dva vojáci, kteří spolu bojují \zdrojo{P5}{beasts, dedicnost}. Zkouší se, \pojem{jestli přesně převedeš slovní pravidla do podmínek}. Postup:
+\begin{enumerate}
+  \item Vypiš atributy a ke každému pravidlo pro neplatnou hodnotu.
+  \item U každé akce si zapiš, \pojem{co ji zakazuje} (mrtvý, nedostatek many), \pojem{co stojí} a \pojem{co změní} a u koho.
+  \item Zákazy piš jako první podmínky, změny až za ně.
+  \item Účinek na druhého veď přes parametr: \kr{enemy.setHp(enemy.getHp() - 8)}.
+  \item Vyzkoušej i odmítnuté případy, tedy mrtvého a bez many.
+\end{enumerate}
+Promysli i pořadí: smí se odečíst mana, když se akce nepovedla?}
+
+\otazka{Úloha: šachovnice ze souboru. Co z ní patří do tohoto tématu?}{
+Řádky mají tvar \kr{Tower:a8}, program je zkontroluje a vykreslí šachovnici \zdrojo{H7}{Chess}. Objektová část jsou \pojem{dva výčty}: figurky se znakem a sloupce \kr{a} až \kr{h} s číslem.
+
+V čem dochovaná řešení chybují: kontrola pustí pole \kr{aa} i \kr{00}, duplicitní pole se tiše přepíše, šachovnice vyjde otočená, protože se prohodil řádek a sloupec, a v jedné verzi neznámá figurka program ukončí. Převod textu na výčet i hledání duplicit máš vyřešené \viz{sec:12-priklady}.}
+
+\otazka{Úloha: třída s mnoha metodami, třeba matice nebo knihovna funkcí. Metody statické, nebo instanční?}{
+\pojem{Matice je objekt:} pamatuje si svoje prvky, takže \kr{a.soucet(b)} je instanční metoda a vrátí novou matici. Součet matic s různými rozměry odmítne výjimkou \zdrojo{H7}{Matrix}. U součinu stačí, aby první měla tolik sloupců, kolik má druhá řádků. Dochované řešení žádá víc, a platný součin 2×2 a 2×6 proto odmítne.
+
+\pojem{Knihovna funkcí} na faktoriál, prvočísla nebo počet cifer si nic nepamatuje. Všechno dostane v parametru, takže metody jsou statické \zdrojo{H7}{Numbers}. Rozhodni se podle otázky: má objekt mezi dvěma voláními něco držet?}
+
+\otazka{Jak vysvětlit, proč jsi program rozdělil do tříd?}{
+Třemi větami k vlastnímu kódu: \pojem{co třída drží, co hlídá a co by se dělalo při změně}. Příklad: \textit{Třída Mereni drží město a teplotu z jednoho řádku. Neplatnou teplotu odmítne konstruktor, takže v seznamu jsou jen správná data. Kdyby přibyl sloupec s datem, změním jen tuhle třídu a načítání.}
+
+Vyhni se odpovědi, že se to tak dělá. Řekni výhodu, kterou jde v kódu ukázat \dopl.}

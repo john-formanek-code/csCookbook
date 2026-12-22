@@ -1,0 +1,71 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Rekurze a návrh do hloubky}\label{sec:15-dopl-rekurze}
+
+\otazka{Jak si ověříš, že je rekurze správně, když ji nechceš celou krokovat?}{
+Stejnou úvahou jako v matematické indukci. Stačí odpovědět ano na tři otázky:
+\begin{enumerate}
+  \item Je výsledek správný pro nejmenší vstup?
+  \item Když bude správný pro menší vstup, bude správný i pro tento?
+  \item Dojde každý povolený vstup k nejmenšímu?
+\end{enumerate}
+Z první a druhé odpovědi plyne správnost pro 1, z ní pro 2, z ní pro 3 a tak dál. Proto smíš při psaní \pojem{věřit, že menší volání funguje} \dopl.}
+
+\otazka{Pomůže proti přetečení, když je rekurzivní volání poslední příkaz?}{
+\pojem{V Javě ne.} Takové rekurzi se říká koncová. Po návratu se v ní už nic nepočítá, rámec by tedy šel zahodit hned a některé jazyky to opravdu dělají. Java pokaždé přidá nový.
+
+Pokus: součet čísel do sta tisíc koncovou rekurzí skončil chybou \kr{StackOverflowError}, stejně jako obyčejný. Koncovou rekurzi si ale zapamatuj jako znamení, že přepis na cyklus bude triviální: parametry jsou proměnné cyklu \dopl.}
+
+\otazka{Dá se zásobník volání zvětšit?}{
+Ano, při spuštění volbou \kr{-Xss}, například \kr{java -Xss16m Program} \zdrojo{W15h}{-Xss}. Je to ale \pojem{náplast, ne řešení}. Nekonečné rekurzi nepomůže nic a na jiném počítači bude nastavení jiné. Když hloubka roste s velikostí dat, přepiš rekurzi na cyklus nebo na vlastní zásobník \dopl.}
+
+\otazka{Jak backtracking ještě zrychlit?}{
+Změnou \pojem{pořadí, ve kterém možnosti zkoušíš}. Odhadu, který směr je nadějnější, se říká heuristika. Když hledáš jen jedno řešení, najdeš ho díky ní dřív. Nic nezaručuje, ale správnost nepokazí, protože se nakonec stejně projde všechno \zdroj{W15a}{15}.
+
+U sudoku se nejdřív doplňuje políčko s nejmenším počtem možných číslic. Má-li jedinou možnost, větvení tam vůbec nevznikne \dopl.}
+
+\otazka{Proč dynamické programování nepomůže na každou exponenciální úlohu?}{
+Protože musí platit dvě věci najednou: podúlohy se \pojem{opakují} a různých je \pojem{málo}. U mincí je podúloha jen zbývající částka, tedy nejvýš tolik políček, kolik je korun.
+
+U osmi dam by podúlohou bylo celé rozestavění na šachovnici. Těch je obrovské množství a skoro žádné se nezopakuje, takže tabulka by jen zabrala paměť \dopl.}
+
+\section{Testování v praxi}\label{sec:15-dopl-testy}
+
+\otazka{Jak otestuješ víc vstupů, aniž bys psal pro každý zvláštní metodu?}{
+\pojem{Parametrizovaným testem.} Jedna metoda se spustí pro každý řádek tabulky a výsledky se hlásí zvlášť \zdrojo{W15f}{2.16}:
+\kod[firstline=7, lastline=11, gobble=4]{15/NsdTest.java}
+Místo \kr{@Test} je \kr{@ParameterizedTest} a hodnoty z \kr{@CsvSource} se dosadí do parametrů. Tabulku testovacích případů z papíru tak jen přepíšeš \dopl.}
+
+\otazka{Jak otestuješ metodu, která čte ze souboru?}{
+Metodě \pojem{nepředávej název souboru, ale už otevřený \kr{BufferedReader}}. V programu ho otevřeš nad souborem, v testu nad textem v paměti:
+\kod[firstline=18, lastline=22, gobble=4]{15/SoucetTest.java}
+Metodě je to jedno, čte pořád stejně po řádcích. Test nepotřebuje žádný soubor na disku a vstup je vidět přímo v něm. Je to nejsnazší způsob, jak vyzkoušet prázdné a chybné řádky \dopl.}
+
+\otazka{Co je vývoj řízený testy (TDD)?}{
+Postup, při kterém \pojem{test vznikne dřív než program}. Opakují se tři kroky: napiš test, který selže, napiš nejjednodušší kód, se kterým projde, a potom kód uprav, aby byl čitelný \zdroj{W15e}{28}.
+
+Užitečné je hlavně to první. Než začneš psát, musíš přesně říct, co má metoda vrátit. Přesně to se hodí i u zkoušky, i když JUnit nepoužiješ: ke každé metodě si napiš dva příklady vstupu a výstupu \dopl.}
+
+\otazka{Co je pokrytí kódu a stačí stoprocentní?}{
+Pokrytí (code coverage) říká, kolik procent řádků nebo větví se při testech \pojem{aspoň jednou provedlo} \zdroj{W15e}{24}.
+
+Sto procent nestačí. Řádek proběhl, to ale neznamená, že dal správný výsledek pro všechny hodnoty. Chybný test prvočísla má na číslech 13 a 15 pokryté všechny řádky, a přesto se plete u devítky. Nízké pokrytí je naopak jasné varování \dopl.}
+
+\otazka{Čím se liší klíčové slovo assert v Javě od tvrzení v JUnit?}{
+Jen se podobně jmenuje. \kr{assert} je příkaz jazyka, který hlídá předpoklad přímo v programu:
+\kod[firstline=2, lastline=5, gobble=4]{15/AssertKlicove.java}
+Ve výchozím stavu je \pojem{vypnutý}. Zapíná se volbou \kr{-ea} \zdrojo{W15h}{-ea}. Bez ní metoda pro nulový počet vrátí \textit{Infinity}, s ní skončí chybou \kr{AssertionError}.
+
+Vstup od uživatele proto assertem nekontroluj, k tomu je podmínka a výjimka \zdrojo{W15i}{argument checking}. Tvrzení JUnit jsou obyčejné metody a fungují vždy.}
+
+\otazka{Co je podmíněný breakpoint a kdy se hodí?}{
+Zarážka, která zastaví \pojem{jen při splnění podmínky}, například \kr{i == 998}. Nastavuje se ve vlastnostech obyčejného breakpointu.
+
+Hodí se v cyklu, kde chyba nastane až u stého řádku souboru, nebo v rekurzi, když tě zajímá jen volání s \kr{n == 0}. Ušetří desítky kliknutí na pokračovat. Bez něj si pomůžeš dočasným \kr{if} s prázdným příkazem a zarážkou uvnitř \dopl.}
+
+\otazka{Jak spustíš testy JUnit bez vývojového prostředí?}{
+Stačí jeden soubor \kr{junit-platform-console-standalone}, ve kterém je celá knihovna i spouštěč \zdrojo{W15f}{4.3}. Ve složce s programem a testem zadej dva příkazy:
+\begin{enumerate}
+  \item \kr{javac -cp .:junit.jar Vypocty.java VypoctyTest.java}
+  \item \kr{java -jar junit.jar execute -cp . -c VypoctyTest}
+\end{enumerate}
+Místo \kr{junit.jar} napiš skutečné jméno staženého souboru. Ve Windows je v prvním příkazu oddělovač středník, tedy \kr{.;junit.jar}. Výpis končí počtem úspěšných a neúspěšných testů. Ve vývojovém prostředí stačí na testovací třídu kliknout a zvolit Run \dopl.}

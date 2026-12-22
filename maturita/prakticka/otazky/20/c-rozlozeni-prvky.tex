@@ -1,0 +1,90 @@
+% Banka otázek: rozložení a ovládací prvky
+\section{Rozložení a ovládací prvky}\label{sec:20-prvky}
+
+\otazka{Co dělá kontejner a který si vybrat?}{
+Kontejner drží další prvky a \pojem{určuje jejich polohu a velikost}. Vybírej podle toho, jak mají prvky stát:
+\begin{schema}{Jak kontejnery rozmístí prvky}{\zdrojo{W20j}{Using Built-in Layout Panes}}
+\begin{tikzpicture}[zaklad, p/.style={draw, fill=akcent!12, inner sep=0pt}]
+  \foreach \x/\n in {0/HBox,3/VBox,6/BorderPane,9/GridPane,12/StackPane}
+    { \draw (\x,0) rectangle +(2.5,1.7); \node[anchor=north] at (\x+1.25,-0.05) {\n}; }
+  \foreach \i in {0,1,2} \draw[fill=akcent!12] (0.2+\i*0.72,0.6) rectangle +(0.6,0.5);
+  \foreach \i in {0,1,2} \draw[fill=akcent!12] (3.75,0.2+\i*0.46) rectangle +(1,0.36);
+  \draw[fill=akcent!12] (6.1,1.3) rectangle +(2.3,0.3);
+  \draw[fill=akcent!12] (6.1,0.1) rectangle +(2.3,0.3);
+  \draw[fill=akcent!12] (6.1,0.5) rectangle +(0.45,0.7);
+  \draw[fill=akcent!12] (7.95,0.5) rectangle +(0.45,0.7);
+  \draw[fill=akcent!12] (6.65,0.5) rectangle +(1.2,0.7);
+  \foreach \i in {0,1,2} \foreach \j in {0,1,2} \draw[fill=akcent!12] (9.2+\i*0.72,0.17+\j*0.48) rectangle +(0.62,0.38);
+  \draw[fill=akcent!12] (12.3,0.2) rectangle +(1.9,1.3);
+  \draw[fill=white] (12.75,0.55) rectangle +(1,0.6);
+\end{tikzpicture}
+\end{schema}
+\begin{itemize}
+  \item \pojem{HBox} řadí vedle sebe, \pojem{VBox} pod sebe. Mezeru určuje \kr{spacing}.
+  \item \pojem{GridPane} je mřížka: formulář s popisky nebo klávesnice.
+  \item \pojem{BorderPane} má čtyři okraje a střed. Hodí se pro okno s lištou nahoře.
+  \item \pojem{StackPane} skládá prvky na sebe, například text přes obrázek.
+  \item \pojem{AnchorPane} umístí prvek na souřadnice nebo ho ukotví k okraji \zdrojo{W20j}{Using Built-in Layout Panes}.
+\end{itemize}}
+
+\otazka{Kdy stačí AnchorPane a kdy zvolit VBox, HBox nebo GridPane?}{
+\pojem{AnchorPane} stačí pro okno, které se nebude zvětšovat. Prvek stojí tam, kam jsi ho přetáhl, a tak vypadají všechny ukázky z hodin: každý prvek má \kr{layoutX} a \kr{layoutY} \zdrojo{P20}{FXML soubory 01 až 11}. Souřadnice se počítají od levého horního rohu rodiče, \textit{y} roste dolů.
+
+Ostatní kontejnery vyber, když má okno \pojem{držet tvar při zvětšení} nebo když se mění délka textů. Polohu si dopočítají samy, takže se prvky nepřekryjí. Bývá to také rychlejší, když FXML píšeš ručně \dopl.}
+
+\otazka{Který ovládací prvek použít a jak z něj přečíst hodnotu?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{prvek} & \textbf{k čemu} & \textbf{čtení} \\
+\midrule
+TextField & krátký text, číslo & \kr{getText()}, vždy \kr{String} \\
+CheckBox & nezávislé ano/ne & \kr{isSelected()} \\
+RadioButton & jedna z mála možností & \kr{isSelected()} u každého \\
+ComboBox & jedna z mnoha možností & \kr{getValue()}, bez volby \kr{null} \\
+Slider & číslo z rozsahu bez psaní & \kr{getValue()}, vždy \kr{double} \\
+ListView & výběr ze seznamu, který se mění & \kr{getSelectionModel()} a na něm \kr{getSelectedItem()} \\
+Label & výstup, uživatel ho nemění & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Čím méně uživatel píše, tím méně ošetřuješ.} Posuvník od 0 do 255 nepustí ani písmena, ani číslo mimo rozsah \dopl. Příklady: ComboBox \zdrojo{P20}{07\_KNP}, Slider \zdrojo{P20}{03\_ColorMixer}, CheckBox \zdrojo{P20}{05\_KVZ}.}
+
+\otazka{Jaký je rozdíl mezi CheckBox a RadioButton?}{
+U \pojem{CheckBoxu} se každé políčko zaškrtává zvlášť, může jich platit víc nebo žádné. Z \pojem{RadioButtonů} v jedné skupině platí vždy nejvýš jeden.
+
+Dobrá ukázka volby: hra s převozníkem má zaškrtávací pole, i když se smí vézt jen jedna věc. Hráč proto může zaškrtnout dvě a program vezme první podle pořadí podmínek \zdrojo{P20}{05\_KVZ/KVZController.java}. S přepínači ve skupině by to okno samo nedovolilo \dopl.}
+
+\otazka{K čemu je ToggleGroup a co se stane bez něj?}{
+Spojí přepínače do skupiny a \pojem{při zvolení jednoho zruší ostatní}. Bez skupiny je každý RadioButton sám za sebe, po kliknutí na dva svítí oba.
+
+Ve FXML se skupina vytvoří u prvního přepínače a ostatní na ni odkážou znakem \texttt{\$}. Celý zápis je v příkladu s barevnými složkami \viz{sec:20-priklady} \zdrojo{P20}{04\_ColorMixer2/ColorMixer2.fxml}. Jednomu přepínači nastav \kr{selected="true"}, ať nemusíš řešit, že není zvolený žádný \dopl.}
+
+\otazka{Kdy prvek vypnout a kdy skrýt?}{
+\begin{itemize}
+  \item \pojem{setDisable(true)}: prvek zůstane vidět, zešedne a nejde použít. Uživatel ví, že tu možnost je, jen teď nedává smysl. Příklad: tlačítko po skončení hry \zdrojo{P20}{08\_VideoStop}.
+  \item \pojem{setVisible(false)}: prvek není vidět a nereaguje ani na myš \zdrojo{W20n}{visible}. Příklad: terče, na které se právě nestřílí \zdrojo{P20}{11\_Shooter}.
+\end{itemize}
+Oboje předchází chybám levněji než podmínka v metodě: co nejde stisknout, nemusíš ošetřovat. Při resetu ale nezapomeň prvek vrátit zpátky \dopl.}
+
+\otazka{Jak z posuvníku dostaneš celé číslo a na co si dát pozor?}{
+Posuvník pracuje s typem \kr{double}. Celé číslo z něj udělá \pojem{intValue()} \zdrojo{P20}{03\_ColorMixer} nebo přetypování \kr{(int)}. Obojí desetinnou část \pojem{uřízne}, nezaokrouhlí: z 254,9 je 254.
+
+Výchozí rozsah je 0 až 100. Pro barvu proto musíš ve FXML nastavit \kr{max="255.0"}, jinak nikdy nedosáhneš plné barvy. Hodnotu mimo rozsah posuvník sám srovná na nejbližší mez \dopl.}
+
+\otazka{Jak změníš barvu textu, pozadí a rámečku?}{
+\begin{itemize}
+  \item Text popisku: \kr{lbl.setTextFill(Color.RED)}.
+  \item Pozadí jako v hodinách: \kr{setBackground} s objektem \kr{Background} a v něm \kr{BackgroundFill} s barvou, zaoblením a odsazením \zdrojo{P20}{03\_ColorMixer}.
+  \item Cokoli jedním řádkem: \kr{setStyle("-fx-background-color: red;")}. Návrat k původnímu vzhledu je \kr{setStyle("")} \dopl.
+\end{itemize}
+Vlastní barvu ze složek vytvoří \pojem{Color.rgb(red, green, blue)}, každá je od 0 do 255. \kr{Color} importuj z \kr{javafx.scene.paint}.}
+
+\otazka{Jak umístíš prvky do mřížky GridPane?}{
+Každý prvek má \pojem{sloupec a řádek}, obojí se počítá od nuly:
+\begin{itemize}
+  \item ve FXML atributy \kr{GridPane.columnIndex} a \kr{GridPane.rowIndex},
+  \item v kódu \kr{mrizka.add(prvek, sloupec, radek)}, sloupec je první.
+\end{itemize}
+
+Pořadové číslo se na pozici převede zbytkem a dělením: u tří sloupců je sloupec \texttt{i \% 3} a řádek \kr{i / 3}. Pátý prvek (\textit{i} = 4) přijde do sloupce 1 a řádku 1, tedy doprostřed \dopl.}

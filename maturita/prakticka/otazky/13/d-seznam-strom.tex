@@ -1,0 +1,111 @@
+% Banka otázek: spojový seznam a binární strom
+\section{Spojový seznam a binární strom}\label{sec:13-seznam}
+
+\otazka{Co je spojový seznam?}{
+Řada \pojem{uzlů, kde každý nese hodnotu a odkaz na další uzel}. Poslední má odkaz \kr{null}. Program drží jen první uzel, hlavu; prázdný seznam má hlavu \kr{null} \zdroj{L4}{1}.
+
+Uzel v Javě je obyčejná třída, která má atribut svého vlastního typu: \kr{int value} a \kr{Node next}. Není to nekonečné vnoření, protože \kr{next} je jen odkaz \dopl.}
+
+\otazka{Jaké druhy spojového seznamu existují?}{
+\begin{itemize}
+  \item \pojem{Jednosměrný:} uzel zná jen následníka.
+  \item \pojem{Dvousměrný:} zná i předchůdce. Jde procházet oběma směry a uzel se smaže bez hledání předchůdce, stojí to ale druhý odkaz.
+  \item \pojem{Cyklický:} poslední ukazuje zpátky na první.
+\end{itemize}
+Dělení uvádí \zdroj{L4}{1}. Dvousměrnou frontu najdeš i ve cvičení k maturitě \zdrojo{H7}{ZasobnikFronta} a dvousměrný je také \kr{LinkedList} v Javě \zdrojo{W13a}{LinkedList}.}
+
+\otazka{Pole, nebo spojový seznam?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{operace} & \textbf{pole} & \textbf{spojový seznam} \\
+\midrule
+přečtení prvku podle indexu & \(O(1)\) & \(O(n)\), musí se dojít \\
+hledání hodnoty & \(O(n)\) & \(O(n)\) \\
+přidání na začátek & \(O(n)\), posun všech & \(O(1)\) \\
+přidání na konec & když je místo, \(O(1)\) & \(O(1)\) s odkazem na konec \\
+smazání, když znáš místo (předchůdce) & \(O(n)\), posun & \(O(1)\), přepojení odkazu \\
+změna délky & nejde, nové pole & bez omezení \\
+\bottomrule
+\end{tabular}
+\end{center}
+Složitosti seznamu uvádí \zdroj{L4}{1}. U smazání tam najdeš \(O(n)\), protože počítá i hledání uzlu. \pojem{Pole vyhrává v přístupu, seznam ve vkládání.} V seznamu se nevyplatí ani půlit interval, protože k prostřednímu prvku se musí dojít \zdroj{W1}{25}.}
+
+\otazka{Jak se spojový seznam projde a jak se do něj vloží prvek doprostřed?}{
+Průchod začíná u hlavy a skáče po odkazech, dokud nenarazí na \kr{null}:
+\kod[firstline=16, lastline=21, gobble=4]{13/SpojovySeznam.java}
+Vložení za uzel \kr{n} jsou dvě přiřazení v pevném pořadí: \kr{novy.next = n.next;} a potom \kr{n.next = novy;}. Opačně by se ztratil zbytek seznamu, stejně jako u operace push \dopl.}
+
+\otazka{Jak ze spojového seznamu odebrat uzel?}{
+Najdi jeho \pojem{předchůdce} a přepoj ho o uzel dál. Smazaný uzel se tím jen přeskočí.
+\begin{schema}{Odebrání uzlu 30: předchůdce ukáže rovnou na 40}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=11mm, minimum height=6mm}]
+  \node[bunka] (a) {20};
+  \node[bunka, right=14mm of a] (b) {30};
+  \node[bunka, right=14mm of b] (c) {40};
+  \node[right=12mm of c] (nil) {null};
+  \node[below=6mm of a] (p) {pred};
+  \draw[->, dashed] (a) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (c) -- (nil);
+  \draw[->] (a.north) to[bend left=32] (c.north);
+  \draw[->] (p) -- (a);
+\end{tikzpicture}
+\end{schema}
+\kod[firstline=23, lastline=36, gobble=4]{13/SpojovySeznam.java}
+První uzel předchůdce nemá, proto se řeší zvlášť. Smazaný uzel nemusíš rušit. Nevede na něj žádný odkaz, takže ho uklidí \pojem{garbage collector} \dopl.}
+
+\otazka{Co je strom, kořen, list a výška?}{
+Strom jsou uzly propojené \pojem{od jednoho kořene dolů} tak, že ke každému vede právě jedna cesta.
+\begin{itemize}
+  \item \pojem{Kořen} je nejvyšší uzel, nemá předka.
+  \item \pojem{List} je uzel bez potomků.
+  \item \pojem{Hloubka} uzlu je délka cesty od kořene k němu.
+  \item \pojem{Výška} stromu je největší hloubka.
+  \item \pojem{Binární} strom má v každém uzlu nejvýš dva potomky, levého a pravého.
+\end{itemize}
+Pojmy uvádí \zdroj{L4}{1--2}. Strom ze složek na disku binární není, protože složka může mít podsložek kolik chce \dopl.}
+
+\otazka{Co je binární vyhledávací strom?}{
+Binární strom, ve kterém pro každý uzel platí: \pojem{vlevo jsou jen menší hodnoty, vpravo jen větší} \zdroj{W1}{76}.
+
+Pravidlo se týká celých podstromů, ne jen přímých potomků. V levém podstromu kořene 50 nesmí být 55 nikde, ani hluboko pod menším uzlem.}
+
+\otazka{Jak se ve vyhledávacím stromu hledá a jak dlouho to trvá?}{
+Začni v kořeni. Je-li hledaná hodnota menší, jdi vlevo, je-li větší, vpravo. Skončíš shodou, nebo prázdným místem a pak tam hodnota není.
+
+Kroků je nejvýš tolik, kolik má strom pater, tedy \pojem{podle výšky} \zdroj{W1}{77}. V rozloženém stromu s milionem hodnot je pater asi dvacet, protože s každým patrem se počet uzlů zdvojnásobí. Vkládání stojí stejně: nejdřív se místo najde, pak se tam připojí list.}
+
+\otazka{Kdy je vyhledávací strom pomalý?}{
+Když je \pojem{vysoký a úzký}. Vlož do něj čísla 20, 30, 40, 50, 60, 70 v tomto pořadí. Každé je větší než předchozí, takže jde pokaždé vpravo a vznikne jediná větev. Z \(O(\log n)\) se stane \(O(n)\), stejně jako u spojového seznamu \zdroj{L4}{2}.
+
+Pomáhá data před vložením zamíchat nebo použít strom, který se sám vyvažuje. Takový má uvnitř hotová třída \kr{TreeMap} \zdrojo{W13a}{TreeMap}.}
+
+\otazka{Jaké jsou způsoby průchodu binárním stromem?}{
+Liší se tím, \pojem{kdy přijde na řadu sám uzel} \zdroj{L4}{2}. Pro strom z řešeného příkladu (50; 30, 70; 20, 40, 60):
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{průchod} & \textbf{pořadí} & \textbf{výpis} \\
+\midrule
+pre-order & uzel, levý, pravý & 50 30 20 40 70 60 \\
+in-order & levý, uzel, pravý & 20 30 40 50 60 70 \\
+post-order & levý, pravý, uzel & 20 40 30 60 70 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{In-order} vypíše vyhledávací strom seřazený \zdroj{W1}{78}. Post-order se hodí, když potřebuješ nejdřív výsledky podstromů, třeba při sčítání velikosti složek \dopl. Všechny tři jdou do hloubky, po patrech se strom projde pomocí fronty.}
+
+\otazka{Jak se z vyhledávacího stromu maže uzel?}{
+Záleží, kolik má potomků \zdroj{W1}{77}:
+\begin{enumerate}
+  \item \pojem{Žádného:} prostě se odpojí.
+  \item \pojem{Jednoho:} nahradí ho tento potomek i se vším pod ním.
+  \item \pojem{Dva:} nahradí ho největší hodnota z levého podstromu a ta se tam smaže. Najdeš ji jedním krokem vlevo a pak pořád vpravo.
+\end{enumerate}
+Ve třetím případě pravidlo vydrží, protože náhradník je větší než všechno vlevo a menší než všechno vpravo. V příkladu by kořen 50 nahradila čtyřicítka.}
+
+\otazka{Jak uložit binární strom do obyčejného pole?}{
+Kořen dej na index 1. Uzel na indexu \textit{i} má \pojem{levého potomka na 2i a pravého na 2i + 1} \zdroj{W1}{27}. Odkazy nejsou potřeba, polohu spočítáš.
+
+Využívá to převod z morseovky: tečka znamená vynásob index dvěma, čárka vynásob dvěma a přičti jedna. Po přečtení kódu stojíš na indexu, kde je písmeno \zdroj{SR20}{4}. Například \texttt{.-} vede 1 → 2 → 5 a na indexu 5 je A. Celý převod řeší téma 16.}

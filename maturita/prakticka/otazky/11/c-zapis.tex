@@ -1,0 +1,69 @@
+% Banka otázek: zápis a výstup
+\section{Zápis a formátovaný výstup}\label{sec:11-zapis}
+
+\otazka{Co udělá \kr{FileWriter}, když soubor existuje, a co když neexistuje?}{
+Když neexistuje, \pojem{vytvoří ho}. Když existuje, \pojem{celý ho přepíše}, a to už při otevření, ne až při prvním zápisu. Připisovat na konec začne, když mu jako poslední parametr předáš \kr{true} \zdrojo{W11a}{FileWriter}.
+
+Ve cvičení se píše \kr{new FileWriter("out1.txt", false)}. Hodnota \kr{false} tam znamená přepsat a dá se vynechat \zdrojo{VP1}{08\_soubory/zapis/2026-01-03}. Chybějící \textit{složku} ale \kr{FileWriter} nevytvoří a skončí výjimkou.}
+
+\otazka{Čím se liší \kr{FileWriter}, \kr{BufferedWriter} a \kr{PrintWriter}?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.19\textwidth}p{0.33\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\textbf{třída} & \textbf{co přidává} & \textbf{na co myslet} \\
+\midrule
+\kr{FileWriter} & spojení se souborem, metoda \kr{write} & konec řádku píšeš sám \\
+\kr{BufferedWriter} & buffer a metodu \kr{newLine} & obaluje jiný \kr{Writer} \\
+\kr{PrintWriter} & \kr{println} a \kr{printf} jako u \kr{System.out} & chybu zápisu neohlásí výjimkou, musíš se zeptat metodou \kr{checkError} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vlastnosti podle dokumentace \zdrojo{W11a}{BufferedWriter, PrintWriter}. Pro úlohu stačí kterákoli. \kr{PrintWriter} je nejpohodlnější, \kr{BufferedWriter} spolehlivěji ohlásí plný disk.}
+
+\otazka{Jak do souboru zapsat konec řádku?}{
+Metodou \pojem{newLine} u \kr{BufferedWriter}, metodou \kr{println} u \kr{PrintWriter}, nebo značkou \texttt{\%n} ve formátu. Všechny použijí konec řádku podle systému \zdrojo{W11a}{PrintWriter, Formatter}.
+
+Znak \texttt{\textbackslash n} zapíše vždycky jen LF. Dnešní editory si s ním poradí, takže není chybou. Je jen dobré používat v celém souboru jeden způsob \dopl.}
+
+\otazka{Co přesně zapíše tato metoda a proč?}{
+\kod[firstline=6, lastline=14, gobble=4]{11/Zapis.java}
+Do souboru jdou dva řádky: \kr{počet: 65} a \pojem{A}. V prvním případě se číslo spojením s textem převedlo na řetězec. Ve druhém metoda \kr{write} dostala \kr{int} a ten bere jako \pojem{kód znaku}. Kód 65 patří písmenu A.
+
+Číslo proto převeď: \kr{Integer.toString(cislo)}, \kr{String.valueOf(cislo)}, nebo ho připoj k textu. Prvním způsobem to řeší i cvičení \zdrojo{VP1}{08\_soubory/zapis/ZapisTextu.java}.}
+
+\otazka{Jaký je rozdíl mezi \kr{flush} a \kr{close}?}{
+\kr{flush} \pojem{dopíše obsah bufferu na disk a proud nechá otevřený}. \kr{close} udělá totéž a proud zavře, dál se do něj psát nedá. Pokus o zápis po zavření skončí výjimkou \kr{IOException: Stream closed}.
+
+Před \kr{close} tedy \kr{flush} volat nemusíš. Samostatně má smysl u dlouho běžícího programu, aby se průběžné výsledky neztratily při pádu \dopl.}
+
+\otazka{Jak se vypíše číslo na dvě desetinná místa?}{
+Formátem \pojem{\texttt{\%.2f}} v metodě \kr{String.format} nebo \kr{printf} \zdrojo{W11a}{Formatter}. Základní značky:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{značka} & \textbf{pro} & \textbf{příklad} \\
+\midrule
+\texttt{\%d} & celé číslo & \texttt{\%5d}: na 5 znaků doprava \\
+\texttt{\%f} & desetinné číslo & \texttt{\%8.1f}: na 8 znaků, jedno desetinné místo \\
+\texttt{\%s} & text a cokoli jiného & \texttt{\%-10s}: na 10 znaků doleva \\
+\texttt{\%n} & konec řádku & \\
+\texttt{\%\%} & znak procenta & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Typ musí souhlasit. Když dáš \texttt{\%d} hodnotu \kr{double} nebo \texttt{\%f} hodnotu \kr{int}, překladač nic nenamítne, ale program skončí výjimkou \kr{IllegalFormatConversionException}.}
+
+\otazka{Proč program na školním počítači píše čárku a doma tečku?}{
+Protože \kr{String.format} a \kr{printf} bez dalšího nastavení používají \pojem{výchozí Locale}, tedy národní nastavení počítače \zdrojo{W11a}{Formatter}. České vypíše \kr{12,21}, americké \kr{12.21}.
+
+Naopak spojování řetězců (\kr{"" + d}) a \kr{println(d)} vypíšou vždycky tečku. Když na tvaru záleží, Locale uveď jako první parametr: \kr{Locale.US} pro tečku, \kr{Locale.forLanguageTag("cs-CZ")} pro čárku. Program se pak všude chová stejně.}
+
+\otazka{Kde zaokrouhlovat: při výpočtu, nebo až při výpisu?}{
+\pojem{Až při výpisu.} Formát změní jen text, hodnota v proměnné zůstane přesná. Kdybys zaokrouhloval mezivýsledky, chyby se sečtou.
+
+Příklad: tři hodnoty 1,4 dají součet 4,2 a po zaokrouhlení 4. Když každou zaokrouhlíš předem na 1, vyjde 3 \dopl.}
+
+\otazka{Kdy použít \kr{System.out} a kdy \kr{System.err}?}{
+Na \kr{System.out} patří \pojem{výsledky}, na \kr{System.err} \pojem{hlášení o chybách}. V testu to vyučující požaduje výslovně: „všechny chybové výstupy, hlášení, atd. budou striktně do chybového výstupu“ \zdrojo{P7}{zadani.txt}.
+
+Důvod je praktický. Jsou to dva oddělené proudy. Při spuštění příkazem \texttt{java Program > vysledek.txt} se do souboru uloží jen výsledky a chyby zůstanou vidět na obrazovce. V konzoli se oba mísí a jejich pořadí nemusí odpovídat tomu, jak je program vypsal \dopl.}

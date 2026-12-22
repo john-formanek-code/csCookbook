@@ -1,0 +1,147 @@
+% Postupy: MS Access
+\section{Postupy}\label{sec:05-postupy}
+
+Názvy příkazů jsou podle školních zadání. V novějších verzích se karta Vytvořit jmenuje Vytvoření, dialog je jinak stejný.
+
+\postup{Celá úloha od zadání po odevzdání}{
+\begin{enumerate}
+  \item \textbf{Přečti celé zadání} a u každého bodu si poznamenej, který objekt chce: tabulka, relace, dotaz, formulář, sestava.
+  \item \textbf{Zkopíruj si databázi} pod názvem ze zadání a pracuj na kopii. Pak povol obsah, jinak se akční dotazy nespustí.
+  \item \textbf{Tabulky.} Nejdřív si rozmysli typy a klíče, potom tabulku vytvoř nebo naimportuj a doplň vlastnosti.
+  \item \textbf{Relace} se zajištěnou referenční integritou, pokud ji zadání nevylučuje.
+  \item \textbf{Dotazy} od nejjednoduššího. Každý hned spusť a zkontroluj počet řádků.
+  \item \textbf{Formuláře a sestavy} až nad hotovými tabulkami a dotazy.
+  \item \textbf{Kontrola:} názvy objektů znak po znaku podle zadání včetně předpon \kr{QRY_}, \kr{Frm_} a \kr{Rpt_}, formuláře vyzkoušené uložením jednoho záznamu, sestava prohlédnutá v náhledu až na poslední stranu, databáze zavřená a znovu otevřená.
+\end{enumerate}
+Pořadí není náhodné. Každý krok stojí na předchozím, a když typ pole opravíš až po sestavě, musíš předělávat i ji \dopl.}
+
+\postup{Vytvoření tabulky v návrhovém zobrazení}{
+\begin{enumerate}
+  \item Vytvořit $\to$ \textbf{Návrh tabulky}. Do každého řádku napiš název pole a vyber datový typ.
+  \item U typu se rozhodni podle otázky \textbf{budu s tím počítat?} Když ne (telefon, PSČ, rodné číslo), zvol text. Číslo by zahodilo úvodní nulu.
+  \item Dole nastav vlastnosti: \textbf{Velikost pole} (počet znaků, u čísla druh), \textbf{Formát}, \textbf{Vstupní maska}, \textbf{Výchozí hodnota}, \textbf{Ověřovací pravidlo} a \textbf{Ověřovací text}, \textbf{Je nutno zadat}, \textbf{Indexovat}.
+  \item Označ klíčové pole a klepni na \textbf{Primární klíč}. U pole se objeví symbol klíče.
+  \item Pevný seznam hodnot nebo výběr z jiné tabulky udělej přes typ \textbf{Průvodce vyhledáváním}.
+  \item Ulož tabulku a přepni do zobrazení datového listu.
+  \item \textbf{Kontrola:} zapiš jeden správný záznam a jeden záměrně špatný (záporná cena, písmeno v telefonu). Špatný musí Access odmítnout tvou hláškou.
+\end{enumerate}
+Podle zadání tabulek \zdroj{P30}{3--5, 9}.}
+
+\postup{Import tabulky z Excelu}{
+\begin{enumerate}
+  \item V Excelu ověř, že data jsou \textbf{na jednom listu}, v prvním řádku jsou názvy sloupců a nad tabulkou není nadpis ani prázdný řádek.
+  \item Externí data $\to$ \textbf{Excel}, vyber soubor a jednu ze tří možností:
+  \begin{itemize}
+    \item importovat do nové tabulky,
+    \item připojit kopii záznamů k existující tabulce,
+    \item vytvořit propojenou tabulku.
+  \end{itemize}
+  \item Zaškrtni \textbf{První řádek obsahuje hlavičky sloupců}.
+  \item U každého sloupce zkontroluj datový typ, nepotřebný sloupec vynech.
+  \item Primární klíč: nech ho přidat Accessem, vyber vlastní pole, nebo zvol bez klíče. Řiď se zadáním.
+  \item Otevři tabulku v návrhovém zobrazení a uprav velikosti a formáty.
+  \item \textbf{Kontrola:} počet záznamů se rovná počtu řádků v Excelu bez hlavičky a nevznikla tabulka s chybami importu.
+\end{enumerate}
+\zdroj{P30}{4--5}, \zdroj{W05l}{}}
+
+\postup{Vytvoření relace s referenční integritou}{
+\begin{enumerate}
+  \item Urči stranu 1 (záznam je tam jednou) a stranu N (stejná hodnota se opakuje). Na straně 1 musí být pole \textbf{primárním klíčem}, na straně N je to cizí klíč.
+  \item Zkontroluj \textbf{datové typy}. K automatickému číslu patří Číslo s velikostí Dlouhé celé číslo, k textu text.
+  \item Zavři obě tabulky. Databázové nástroje $\to$ \textbf{Relace}, přidej tabulky.
+  \item \textbf{Přetáhni primární klíč na cizí klíč.} Otevře se okno Upravit relace.
+  \item Zkontroluj dvojici polí a dole \textbf{Typ relace}. Má tam být 1:N, u rozdělené tabulky 1:1.
+  \item Zaškrtni \textbf{Zajistit referenční integritu}. Kaskádovou aktualizaci zapni, pokud se klíč může změnit. Kaskádové odstranění jen tehdy, když to zadání chce.
+  \item Vytvořit. Na čáře se musí objevit \textbf{1 a $\infty$}.
+  \item \textbf{Kontrola:} zkus do tabulky na straně N zapsat klíč, který na straně 1 není. Access ho musí odmítnout.
+\end{enumerate}
+Vztah M:N udělej jako dvě relace 1:N do prostřední tabulky. \zdroj{P35}{1--3, 6--7}, \zdroj{W05c}{}}
+
+\postup{Když Access relaci s integritou odmítne}{
+\begin{enumerate}
+  \item \textbf{Typ relace je Neurčitý:} ani jedno pole nemá primární klíč nebo index bez duplicit. Nastav ho na straně 1.
+  \item \textbf{Nesouhlasí typy:} porovnej typ i velikost pole v obou tabulkách. Oprav cizí klíč, ne automatické číslo.
+  \item \textbf{Data porušují pravidlo:} v tabulce N je hodnota, která na straně 1 chybí. Najdi ji dotazem na chybějící záznamy, viz příklad \textit{Zákazníci bez objednávky}, a data oprav.
+  \item \textbf{Tabulka je otevřená} nebo ji používá otevřený formulář. Všechno zavři.
+  \item \textbf{Kontrola:} znovu Upravit relace, zaškrtnout integritu, potvrdit. Čára dostane 1 a $\infty$.
+\end{enumerate}
+Podmínky jsou v nápovědě Microsoftu \zdroj{W05c}{}.}
+
+\postup{Výběrový dotaz s kritérii}{
+\begin{enumerate}
+  \item Podtrhni v zadání, \textbf{co se má zobrazit}, a jinou barvou \textbf{podle čeho se vybírá}. Obojí patří do mřížky.
+  \item Vytvořit $\to$ \textbf{Návrh dotazu}, přidej tabulky, ze kterých něco potřebuješ, a tu, která je propojuje. Mezi všemi musí vést čára.
+  \item Poklepáním přidej pole. Pole, podle kterého jen filtruješ, nech v mřížce, ale zruš u něj \textbf{Zobrazit}.
+  \item Přepiš podmínky: slovo \textbf{a} znamená stejný řádek kritérií, slovo \textbf{nebo} další řádek. Na každý řádek zopakuj podmínky, které mají platit vždycky.
+  \item Nastav \textbf{Řadit}. Když řadíš podle více polí, přednost má to víc vlevo.
+  \item Spusť vykřičníkem a ulož pod názvem ze zadání.
+  \item \textbf{Kontrola:} projdi pár řádků výsledku, jestli splňují všechny podmínky. Potom kritéria smaž a porovnej počet, ať víš, kolik záznamů podmínka vyřadila.
+\end{enumerate}
+\zdroj{P31}{2--4}, \zdroj{W05d}{}}
+
+\postup{Parametrický dotaz}{
+\begin{enumerate}
+  \item Napiš dotaz nejdřív s \textbf{pevnou hodnotou}, třeba \texttt{leden}, a zkontroluj výsledek.
+  \item Hodnotu nahraď výzvou v hranatých závorkách: \texttt{[Zadejte měsíc]}. Text nesmí být názvem existujícího pole a nesmí v něm být tečka ani vykřičník.
+  \item Pro rozmezí použij dva parametry: \texttt{Between [Datum od] And [Datum do]}.
+  \item U čísel, měny a dat nastav typ: Návrh $\to$ \textbf{Parametry}, opiš výzvu přesně stejně a vyber typ.
+  \item \textbf{Kontrola:} spusť dotaz dvakrát s různou hodnotou. Se stejnou hodnotou jako v kroku 1 musí vyjít stejný výsledek.
+\end{enumerate}
+\zdroj{P31}{13--14}, \zdroj{W05q}{}}
+
+\postup{Souhrnný dotaz}{
+\begin{enumerate}
+  \item Doplň větu: chci \textbf{jeden řádek za každé X} a u něj \textbf{spočítat Y}. Z X bude skupina, z Y funkce.
+  \item Do mřížky dej jen pole skupiny a pole pro výpočet. Nic dalšího.
+  \item Klepni na \textbf{Souhrny} ($\Sigma$). U skupiny nech \textbf{Seskupit}, u výpočtu zvol Sum, Avg, Min, Max nebo Count.
+  \item Podmínku na \textbf{jednotlivé záznamy} přidej jako další sloupec s volbou \textbf{Kde}. Podmínku na \textbf{výsledek skupiny} napiš do kritérií přímo u sloupce s funkcí.
+  \item Pojmenuj sloupec: \texttt{Počet žáků: Příjmení}.
+  \item \textbf{Kontrola:} součet počtů ve skupinách se musí rovnat počtu záznamů zdroje. Když nesedí, něco ztratilo spojení tabulek nebo prázdná hodnota.
+\end{enumerate}
+\zdroj{P35}{6--7}, \zdroj{W05z}{}}
+
+\postup{Křížový dotaz v návrhovém zobrazení}{
+\begin{enumerate}
+  \item Přečti zadání jako větu: \textbf{co počítám}, \textbf{podle čeho v řádcích}, \textbf{podle čeho ve sloupcích}. Do sloupců dej hledisko s menším počtem hodnot.
+  \item Návrh dotazu, přidej tři pole a zvol typ \textbf{Křížový}. Přibudou řádky Souhrn a Křížová tabulka.
+  \item První dvě pole: Seskupit, jedno \textbf{hlavička řádku}, druhé \textbf{hlavička sloupce}.
+  \item Třetí pole: funkce (Count, Sum, Avg) a \textbf{hodnota}.
+  \item Podmínku přidej jako čtvrtý sloupec s volbou Kde, řádek Křížová tabulka nech prázdný. Je-li v podmínce parametr, musíš zadat i jeho typ v okně \textbf{Parametry}, jinak ho Access nepřijme.
+  \item Pro součet za řádek přidej pole ještě jednou jako hlavičku řádku se stejnou funkcí.
+  \item \textbf{Kontrola:} sečti všechna čísla v tabulce. U počtu musí vyjít počet vybraných záznamů.
+\end{enumerate}
+\zdroj{P35}{7}, \zdroj{P31}{5--7}, \zdroj{W05e}{}}
+
+\postup{Akční dotaz bez nehody}{
+\begin{enumerate}
+  \item \textbf{Zálohuj} databázi nebo si tabulku zkopíruj.
+  \item Udělej \textbf{výběrový dotaz}, který ukáže přesně záznamy, kterých se změna týká. Zapiš si jejich počet.
+  \item U změny hodnoty si přidej sloupec s \textbf{novou hodnotou} a na prvním záznamu ji přepočítej v ruce.
+  \item Změň typ dotazu: vytvářecí (název nové tabulky), přidávací (cílová tabulka a pole), aktualizační (řádek \textbf{Aktualizovat do}), odstraňovací.
+  \item Spusť \textbf{jednou}. Access ohlásí počet řádků. Musí být stejný jako v kroku 2, jinak zvol Ne.
+  \item \textbf{Kontrola:} otevři cílovou tabulku. Dotaz už znovu neotvírej poklepáním, tím by se spustil podruhé. Do návrhu jdi přes pravé tlačítko.
+\end{enumerate}
+\zdroj{P31}{8--12}, \zdroj{W05i}{}, \zdroj{W05j}{}}
+
+\postup{Formulář s podformulářem}{
+\begin{enumerate}
+  \item Ověř, že mezi tabulkami je relace 1:N. Hlavní formulář bude nad stranou 1, podformulář nad stranou N.
+  \item Průvodcem vytvoř hlavní formulář (typ sloupcový) a podformulář (typ datový list). Do podformuláře nedávej cizí klíč, vyplní se sám.
+  \item Otevři hlavní formulář v návrhovém zobrazení, zvětši tělo a z navigačního podokna do něj \textbf{přetáhni podformulář}.
+  \item U podformuláře zkontroluj vlastnosti \textbf{Řídicí propojovací pole} (klíč hlavního formuláře) a \textbf{Podřízené propojovací pole} (cizí klíč).
+  \item Doplň tlačítka průvodcem (přidat záznam, zavřít formulář) a formulář ulož.
+  \item \textbf{Kontrola:} listuj v hlavním formuláři, podformulář se musí měnit. Zapiš nový záznam nahoře i dole a otevři tabulku N, jestli má vyplněný cizí klíč.
+\end{enumerate}
+\zdroj{P35}{4--6}, \zdroj{W05f}{}}
+
+\postup{Sestava se seskupením a součty}{
+\begin{enumerate}
+  \item Připrav zdroj. Když jsou potřeba pole z více tabulek, udělej nejdřív výběrový dotaz.
+  \item Vytvořit $\to$ \textbf{Průvodce sestavou}: pole, úroveň seskupení, řazení, \textbf{Možnosti souhrnu} (Sum, Avg, Min, Max).
+  \item V návrhovém zobrazení otevři \textbf{Seskupit a seřadit} a pod Další nastav \textbf{s částí záhlaví}, \textbf{s částí zápatí} a \textbf{udržovat celou skupinu pohromadě}.
+  \item Součet skupiny dej do \textbf{zápatí skupiny}: textové pole s výrazem \texttt{=Sum([Hodiny])}. Celkový součet je \textbf{stejný výraz v zápatí sestavy}.
+  \item Do zápatí stránky vlož číslo stránky a datum.
+  \item Uprav popisky, formát měny, šířku na stránku.
+  \item \textbf{Kontrola:} v náhledu sečti součty skupin a porovnej je s celkovým. Podívej se, jestli se netisknou prázdné strany (sestava je širší než papír).
+\end{enumerate}
+\zdroj{P33}{1--7, 15--17}, \zdroj{P35}{7--8}, \zdroj{W05g}{}}

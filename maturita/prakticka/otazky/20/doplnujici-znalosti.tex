@@ -1,0 +1,85 @@
+% Doplňující znalosti k tématu 20
+\section{Doplňující otázky}\label{sec:20-doplnujici}
+
+\otazka{Souvisí FXML s controllerem se vzorem MVC?}{
+Ano, je to jeho část. MVC dělí program na \pojem{model} (data a pravidla), \pojem{view} (vzhled) a \pojem{controller} (reakce na uživatele). FXML je view, třída s příponou Controller je controller.
+
+Model v ukázkách z hodin chybí. Skóre i pravidla hry leží přímo v controlleru, což u malé úlohy nevadí. Jakmile pravidla přesuneš do vlastní třídy, třeba \kr{Hra} s metodami \kr{tah} a \kr{jeKonec}, máš model a dá se vyzkoušet bez okna \dopl.}
+
+\otazka{Kudy projde kliknutí oknem, než se dostane k tlačítku?}{
+Nejdřív \pojem{shora dolů} od okna k cíli a potom \pojem{zpátky nahoru} \zdrojo{W20k}{Event Capturing Phase, Event Bubbling Phase}.
+\begin{schema}{Cesta události: dolů ji vidí filtry, nahoru obsluhy}{\zdrojo{W20k}{Event Delivery Process}}
+\begin{tikzpicture}[zaklad, every node/.append style={font=\footnotesize}]
+  \node[proces, minimum width=22mm] (s) at (0,0) {Stage};
+  \node[proces, minimum width=22mm] (c) at (3.6,0) {Scene};
+  \node[proces, minimum width=22mm] (h) at (7.2,0) {HBox};
+  \node[proces, minimum width=22mm] (b) at (10.8,0) {Button};
+  \foreach \x/\y in {s/c,c/h,h/b} {
+    \draw[tok] ($(\x.east)+(0,0.17)$) -- ($(\y.west)+(0,0.17)$);
+    \draw[tok] ($(\y.west)+(0,-0.17)$) -- ($(\x.east)+(0,-0.17)$); }
+  \node at (5.4,0.85) {cestou k cíli: filtry (capturing)};
+  \node at (5.4,-0.85) {cestou zpět: obsluhy (bubbling)};
+\end{tikzpicture}
+\end{schema}
+\begin{itemize}
+  \item \pojem{Filtr} se přidává metodou \kr{addEventFilter} a dostane událost dřív než cíl.
+  \item \pojem{Obsluha}, tedy to, co připojuje \kr{setOnMouseClicked}, se volá cestou zpátky. Kliknutí na tlačítko proto zachytí i kontejner kolem něj.
+  \item \kr{e.consume()} cestu ukončí, dál už událost nejde.
+\end{itemize}
+Praktický důsledek: jedna obsluha na mřížce může sloužit všem políčkům a \kr{e.getTarget()} prozradí, na které se kliklo \dopl.}
+
+\otazka{Jak ovládat hru klávesami a proč na ně okno někdy nereaguje?}{
+Obsluhu dej celé scéně: \kr{scene.setOnKeyPressed(e -> stisk(e))} a větvi podle \kr{e.getCode()}, třeba \kr{KeyCode.LEFT}.
+
+Klávesu dostane prvek, který má \pojem{fokus}, tedy je právě aktivní. Ke scéně se dostane až cestou zpátky. Ovládací prvky ale většinu vstupů spotřebují pro sebe, například šipky přesouvají fokus mezi tlačítky \zdrojo{W20k}{Target Selection, Consuming of an Event}. Pomůže filtr na scéně, který je na řadě dřív, nebo \kr{setFocusTraversable(false)} u tlačítek \dopl.}
+
+\otazka{Co když se mají dvě hodnoty hlídat navzájem?}{
+Na to je \pojem{obousměrná vazba}: \kr{a.bindBidirectional(b)}. Změna kterékoli z nich se propíše do druhé a obě jde dál měnit ručně \zdrojo{W20o}{bindBidirectional}.
+
+Typický příklad je stejné zaškrtávátko v hlavním okně a v nastavení. Obyčejný \kr{bind} by jedno z nich zamkl, protože navázanou vlastnost nastavit nejde. Dva posluchači, kteří si hodnotu posílají, fungují také, ale je to víc kódu \dopl.}
+
+\otazka{Jak zobrazit seznam objektů v tabulce?}{
+\pojem{TableView} ukazuje jeden objekt na řádek a každému sloupci řekneš, kterou vlastnost z něj má vzít:
+\kod[firstline=18, lastline=28, gobble=4]{20/gui/TabulkaController.java}
+Lambda dostane řádek, \kr{getValue()} vrátí objekt a z něj se vezme text. Sloupec nečeká obyčejný \kr{String}, ale sledovatelnou hodnotu, proto ten obal \kr{SimpleStringProperty} \zdrojo{W20h}{Creating a TableView}.
+
+Výběr řádku funguje stejně jako u ListView. Kratší zápis \kr{new PropertyValueFactory<>("jmeno")} hledá getter podle textu, takže překlep zase pozná až běžící program \dopl.}
+
+\otazka{Jak otevřít druhé okno a předat mu data?}{
+Nové okno je další Stage se scénou z vlastního FXML. Data mu předáš přes \pojem{jeho controller}:
+\kod[firstline=13, lastline=23, gobble=4]{20/gui/DruheOkno.java}
+\begin{enumerate}
+  \item Potřebuješ objekt \kr{FXMLLoader}, statická metoda \kr{load} by ti controller nevydala.
+  \item \kr{getController} volej \pojem{až po} \kr{load}, dřív controller neexistuje.
+  \item Metodu \kr{nastav} píšeš sám. Volá se až po \kr{initialize}, takže tam data ještě nejsou.
+  \item \kr{APPLICATION_MODAL} zablokuje ostatní okna aplikace a \kr{showAndWait} počká na zavření \zdrojo{W20g}{Modality}.
+\end{enumerate}
+Stejnou cestou přečteš výsledek zpátky: po \kr{showAndWait} zavoláš na controlleru getter \dopl.}
+
+\otazka{Jak změnit vzhled celé aplikace najednou?}{
+Styly dej do souboru CSS a připoj ho ke kořeni ve FXML atributem \texttt{stylesheets="@styl.css"}:
+\kod{20/gui/styl.css}
+Funguje to jako na webu, jen vlastnosti začínají \kr{-fx-} \zdrojo{W20c}{CSS and the JavaFX Scene Graph}:
+\begin{itemize}
+  \item \kr{.label} platí pro všechny popisky, třídu mají automaticky podle typu.
+  \item \kr{.chyba} je vlastní třída. Přidáš ji kódem \kr{tf.getStyleClass().add("chyba")} a při dalším pokusu ji zase odebereš.
+  \item \texttt{\#btn\_reset} platí pro jediný prvek s tímto \kr{id}.
+\end{itemize}
+Základy CSS a selektorů najdeš v tématu 09 \dopl.}
+
+\otazka{Barvu jsem nastavil v kódu, ale na okně se nezměnila. Čím to může být?}{
+Přebil ji soubor CSS. Pořadí od nejslabšího je: \pojem{výchozí vzhled, hodnota nastavená v kódu, soubor CSS, setStyle} \zdrojo{W20c}{Scene, Parent and SubScene Stylesheets}.
+
+Když tedy barvu popisků určuje CSS, metoda \kr{setTextFill} nepomůže. Silnější je až zápis \kr{setStyle("-fx-text-fill: red;")}. Lepší je oba způsoby u jedné vlastnosti nemíchat: buď barvu mění kód, nebo přepínáš třídy v CSS \dopl.}
+
+\otazka{Jak spustit dlouhý výpočet, aby okno nezamrzlo?}{
+Ve \pojem{vlastním vlákně} a výsledek poslat zpátky vláknu okna:
+\kod[firstline=14, lastline=24, gobble=4]{20/gui/DlouhyVypocet.java}
+Počítání běží vedle, takže okno dál reaguje. Prvky okna ale smí měnit \pojem{jen vlákno aplikace}, proto se zápis výsledku předává přes \kr{Platform.runLater} \zdrojo{W20f}{runLater}. Tlačítko je mezitím vypnuté, aby výpočet nešel spustit dvakrát.
+
+Kdybys popisek změnil přímo z druhého vlákna, může to skončit výjimkou \textit{Not on FX application thread}. Na děj, který se jen opakuje po čase, vlastní vlákno nepotřebuješ, stačí \kr{Timeline} \dopl.}
+
+\otazka{Kdy místo Timeline použít AnimationTimer?}{
+\pojem{AnimationTimer} volá metodu \kr{handle} při každém vykresleném snímku \zdrojo{W20p}{handle}, na běžném monitoru tedy asi šedesátkrát za sekundu. Hodí se pro plynulý pohyb, například míček nebo padající předmět.
+
+Timeline tiká v intervalu, který určíš, a hodí se na odpočet nebo losování. U AnimationTimeru není jisté, kolik snímků za sekundu proběhne. Posun proto počítej z času, který uplynul od minulého snímku, ne o pevný kus na snímek. Jinak bude hra na rychlejším monitoru rychlejší. Metoda dostane čas snímku v nanosekundách. Minulý si pamatuj v proměnné a odečti ho \dopl.}

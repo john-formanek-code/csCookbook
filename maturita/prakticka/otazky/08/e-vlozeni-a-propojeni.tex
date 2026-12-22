@@ -1,0 +1,83 @@
+\section{Vložený a propojený objekt}\label{sec:08-propojeni}
+
+\otazka{Co je OLE?}{
+\pojem{OLE} \angl{Object Linking and Embedding} je mechanismus, kterým se obsah z jednoho programu dostane do dokumentu jiného programu a přitom zůstane upravitelný. Linking je propojení, embedding vložení. \zdroj{W08b}{}
+
+Bez něj by šla mezi aplikacemi přenášet jen čísla, text a obrázky. S ním je v dokumentu Wordu opravdový list Excelu. Po poklepání se otevře v Excelu, protože dokument ví, který program ho vytvořil. \zdroj{W08b}{}}
+
+\otazka{Jaký je rozdíl mezi obrázkem, vloženým objektem, propojeným objektem a hypertextovým odkazem?}{
+Rozhoduje, \pojem{kde leží data a jestli cíl ví o zdroji}. \zdroj{W08b}{}\zdroj{W08f}{}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.24\textwidth}p{0.22\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{kde jsou data} & \textbf{změna ve zdroji} & \textbf{bez zdroje} \\
+\midrule
+obrázek & nikde, jen vzhled & neprojeví se & funguje \\
+vložený objekt & kopie v cílovém souboru & neprojeví se & funguje, jde upravit \\
+propojený objekt & jen ve zdroji & projeví se po aktualizaci & ukáže poslední stav, aktualizovat nejde \\
+hypertextový odkaz & jen ve zdroji & otevře se aktuální soubor & neotevře se nic \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{schema}{Vložení a propojení: kde je sešit s daty}{\zdroj{W08b}{}}
+\begin{tikzpicture}[vd]
+  \node[proces, minimum width=32mm] (a) {prezentace\\graf + kopie sešitu};
+  \node[proces, minimum width=20mm, right=7mm of a] (b) {trzby.xlsx};
+  \node[proces, minimum width=32mm, right=13mm of b] (c) {prezentace\\vzhled grafu + cesta};
+  \node[proces, minimum width=20mm, right=13mm of c] (d) {trzby.xlsx};
+  \node[znak, below=1.5mm of a] {vloženo: sešity o sobě nevědí};
+  \node[znak, below=1.5mm of c] {propojeno: data jsou jen v sešitu};
+  \draw[tok, dashed] (c) -- node[above, znak]{cesta} (d);
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Kdy objekt propojit a kdy ho vložit?}{
+\pojem{Propojit, když se data ještě budou měnit. Vložit, když soubor půjde sám někam jinam.}
+
+Propojení se vyplatí, když stejná data používá víc dokumentů, protože opravuješ na jednom místě. Podmínkou je, že zdroj zůstane dostupný. \zdroj{W08f}{} Vložený objekt pošleš jedním souborem, ten je ale větší a každá kopie se dál upravuje zvlášť. \zdroj{W08f}{}
+
+V zadání hledej větu typu \textit{změna v tabulce se promítne do zprávy}. To je vždy propojení. \dopl}
+
+\otazka{Co se stane, když na vložený a na propojený objekt poklepeš?}{
+\pojem{V obou případech se otevře původní aplikace, ale upravuješ něco jiného.} U vloženého objektu měníš kopii uvnitř dokumentu. U propojeného se otevře zdrojový soubor a změna platí i pro všechny ostatní dokumenty, které z něj berou. \zdroj{W08b}{}
+
+Tak se dá snadno zjistit, co v dokumentu máš: podívej se na název souboru v okně, které se otevřelo. U grafu poslouží příkaz \textit{Upravit data}. \dopl}
+
+\otazka{Jaké možnosti nabízí vložení grafu z Excelu?}{
+Pět ikon, které kombinují \pojem{dvě rozhodnutí: čí bude vzhled a kde budou data}. \zdroj{W08c}{}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.3\textwidth}p{0.3\textwidth}@{}}
+\toprule
+ & \textbf{data vložit} & \textbf{data propojit} \\
+\midrule
+\textbf{vzhled podle cíle} & Použít cílový motiv a vložit sešit & Použít cílový motiv a propojit data \\
+\textbf{vzhled podle Excelu} & Zachovat zdrojové formátování a vložit sešit & Zachovat zdrojové formátování a propojit data \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pátá možnost je \textit{Obrázek}, ten už upravit nejde. Obyčejné Ctrl+V vloží graf propojený. \zdroj{W08d}{} Hned po vložení proto zkontroluj, jestli to tak chceš.
+
+Vzhled vol skoro vždy podle cíle, graf se pak mění s motivem prezentace. Zdrojové formátování nech, když barvy něco znamenají nebo je zadání předepisuje. \dopl}
+
+\otazka{Jak propojení aktualizovat?}{
+\pojem{U grafu Návrh grafu → Aktualizovat data} \zdroj{W08d}{}, \pojem{u objektu pravé tlačítko → Aktualizovat odkaz} \zdroj{W08a}{}. Všechna propojení najednou najdeš v \textit{Soubor → Informace → Upravit odkazy na soubory}. \zdroj{W08e}{}
+
+Nejdřív ulož sešit, aktualizuje se z uloženého souboru. Při otevření prezentace se program zeptá, jestli propojení aktualizovat. Když odmítneš, uvidíš staré hodnoty. \dopl}
+
+\otazka{Co se stane, když zdrojový sešit přesuneš, přejmenuješ nebo smažeš?}{
+\pojem{Objekt zůstane vidět v posledním stavu, ale nejde aktualizovat.} V dokumentu je uložený jen vzhled a cesta, a ta už nikam nevede. \zdroj{W08b}{}
+
+Když soubor existuje jinde, použij \textit{Změnit zdroj}. Když už neexistuje, propojení zruš: obsah zůstane, jak vypadá, ale už se nezmění. \zdroj{W08e}{} Totéž se hodí před odesláním prezentace bez zdrojů. Vrátit se to nedá, dělej to proto v kopii. \dopl{} Zrádné je, že na snímku chyba není poznat: graf vypadá normálně, jen ukazuje stará čísla. Proto se propojení na konci zkouší změnou hodnoty. \dopl}
+
+\otazka{Propojil jsi sešit a na snímku je jiný list, než čekáš. Proč?}{
+\pojem{Ukazuje se list, který byl aktivní při posledním uložení sešitu.} Týká se to případu, kdy propojíš celý soubor přes \textit{Vložení → Objekt → Vytvořit ze souboru}. \zdroj{W08a}{}
+
+Oprava: v Excelu přepni na správný list, ulož a v prezentaci aktualizuj. Lepší je propojit jen potřebné buňky přes schránku a \textit{Vložit jinak}. Pak se přenese právě vybraná oblast. \dopl}
+
+\otazka{Tabulka z Excelu se po Ctrl+V na snímku nemění. Co se stalo?}{
+\pojem{Buňky se vložily jako obyčejná tabulka, ne jako propojený objekt.} U grafu je propojení výchozí, u buněk ne. \dopl
+
+V PowerPointu použij \textit{Vložit jinak → Vložit propojení} \zdroj{W08f}{}, ve Wordu některou z ikon s propojením. \zdroj{W08c}{} Po vložení otestuj změnu jedné hodnoty.}

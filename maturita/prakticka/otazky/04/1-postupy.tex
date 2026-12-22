@@ -1,0 +1,143 @@
+% Standardní postupy k tématu 04
+\section{Postupy}\label{sec:04-postupy}
+
+\postup{jak začít celou úlohu v Excelu}{
+\begin{enumerate}
+  \item \pojem{Přečti zadání celé} a podtrhni názvy souborů, listů a všechna čísla, která se dají změnit (kurz, sazba, hranice, datum).
+  \item \pojem{Ulož sešit hned} pod předepsaným názvem a listy pojmenuj podle zadání.
+  \item \pojem{Dostaň data do listu.} Textový soubor otevři přes import (Data, Z textu/CSV) nebo ho vlož a rozděl příkazem Data, Text do sloupců.
+  \item \pojem{Zkontroluj typy.} Čísla se bez nastaveného zarovnání drží vpravo, text vlevo. Číslo vlevo je nejspíš text a do součtu se nezapočítá.
+  \item \pojem{Připrav vstupy.} Kurz, sazbu a hranice napiš do samostatných buněk s popisem.
+  \item \pojem{Počítej v prvním řádku}, výsledek ověř ručně a teprve potom vzorec zkopíruj.
+  \item \pojem{Vzhled a grafy nech na konec.} Formáty, ohraničení, podmíněné formátování, graf.
+  \item \pojem{Zkontroluj změnou.} Přepiš jeden vstup, sleduj všechny závislé tabulky i graf a pak ho vrať zpátky.
+\end{enumerate}}
+
+\postup{jak rozhodnout, kam dát dolar}{
+\begin{enumerate}
+  \item Napiš vzorec do první buňky bez dolarů a zkontroluj výsledek.
+  \item Urči, \pojem{kam ho budeš kopírovat}: jen dolů, jen doprava, nebo oběma směry.
+  \item U každého odkazu se zeptej: má se při tom posunout?
+  \begin{itemize}
+    \item Nemá se hnout vůbec (sazba, kurz, celá prohledávaná tabulka): \kr{$D$1}.
+    \item Má zůstat ve svém řádku (záhlaví nahoře, řádek celkem): \kr{D$1}.
+    \item Má zůstat ve svém sloupci (popisky vlevo): \kr{$D1}.
+    \item Má se posouvat s řádkem i sloupcem: \kr{D1}.
+  \end{itemize}
+  \item Při psaní stiskni na odkazu \pojem{F4} tolikrát, až uvidíš správnou podobu.
+  \item Zkontroluj \pojem{poslední buňku} oblasti: klikni do ní, stiskni F2 a podle barevných rámečků ověř, na co ukazuje.
+\end{enumerate}}
+
+\postup{jak sestavit vnořené KDYŽ}{
+\begin{enumerate}
+  \item Vypiš všechny možné výsledky. Je-li jich \textit{n}, potřebuješ \textit{n} -- 1 podmínek.
+  \item Nakresli číselnou osu a na ni hranice. U každé hranice urči, \pojem{do které skupiny patří} (\kr{<} nebo \kr{<=}).
+  \item Seřaď podmínky od jednoho konce osy ke druhému. Buď od nejmenší hranice se znakem \kr{<=}, nebo od největší se znakem \kr{>=}.
+  \item Piš zleva: \kr{KDYŽ(podmínka1;výsledek1;KDYŽ(podmínka2;výsledek2;zbytek))}. Poslední výsledek už podmínku nemá.
+  \item Na konci je tolik pravých závorek, kolik je KDYŽ. Text piš do uvozovek, čísla ne.
+  \item Zkontroluj hodnotu \pojem{v každém pásmu a přesně na každé hranici}.
+\end{enumerate}
+Když jsou pásma víc než tři a výsledkem je hodnota z tabulky, použij radši SVYHLEDAT s přibližnou shodou.}
+
+\postup{jak napsat SVYHLEDAT}{
+\begin{enumerate}
+  \item Urči, \pojem{co hledáš} (kód, jméno, počet kusů) a co má vyjít.
+  \item Podívej se, jestli je hledaný údaj \pojem{v prvním sloupci} tabulky. Když není, vyber oblast tak, aby jím začínala, nebo použij INDEX a POZVYHLEDAT.
+  \item Tabulku označ a ukotvi klávesou F4, například \kr{$A$2:$D$77}.
+  \item Spočítej \pojem{pořadí sloupce} s výsledkem uvnitř označené oblasti. První sloupec oblasti má číslo 1.
+  \item Vyber režim: \kr{NEPRAVDA} pro přesnou shodu, \kr{PRAVDA} pro pásma v tabulce seřazené vzestupně.
+  \item Zkontroluj první a poslední hodnotu a jednu neexistující. Chyba \texttt{\#NENÍ\_K\_DISPOZICI} je u ní v pořádku, vlastní zprávu doplní funkce IFERROR.
+\end{enumerate}}
+
+\postup{jak vytvořit vlastní formát čísla}{
+\begin{enumerate}
+  \item Označ buňky, stiskni \pojem{Ctrl+1} a na kartě Číslo vyber druh Vlastní.
+  \item Rozhodni, kolik částí potřebuješ. Pořadí je \pojem{kladná; záporná; nula; text}.
+  \item Pro každou část napiš číslo: \texttt{0} vynutí číslici, \texttt{\#} ji ukáže, jen když je potřeba. Oddělení tisíců je \texttt{\# \#\#0}, dvě desetinná místa \texttt{\# \#\#0,00}.
+  \item Přidej text v uvozovkách (\texttt{"~Kč"}) a barvu v hranatých závorkách (\kr{[Červená]}).
+  \item U záporné části napiš \pojem{znaménko ručně}. Jakmile má vlastní část, mínus se samo nezobrazí.
+  \item Zkontroluj na čtyřech buňkách: kladné číslo, záporné číslo, nula, text.
+\end{enumerate}}
+
+\postup{jak podmíněně formátovat celé řádky vzorcem}{
+\begin{enumerate}
+  \item Označ data \pojem{bez záhlaví} a zapamatuj si aktivní buňku, obvykle levou horní.
+  \item Domů, Podmíněné formátování, Nové pravidlo, Určit buňky k formátování pomocí vzorce.
+  \item Napiš podmínku \pojem{pro aktivní buňku}, začni rovnítkem. Excel ji sám posune pro ostatní buňky, jako kdybys ji kopíroval.
+  \item Ukotvi sloupec, ve kterém se podmínka čte, například \kr{=$G2>20000}. Bez dolaru by se každý sloupec díval jinam a obarvil by se jen kousek řádku.
+  \item Nastav formát a potvrď.
+  \item Zkontroluj ve Správci pravidel oblast v poli Platí pro a pořadí pravidel. Změň jednu hodnotu přes hranici a sleduj, jestli se řádek přebarví.
+\end{enumerate}}
+
+\postup{jak použít rozšířený filtr}{
+\begin{enumerate}
+  \item Zkopíruj \pojem{záhlaví} sloupců mimo tabulku, nejlíp nad ni nebo na jiný list. Nepřepisuj ho ručně.
+  \item Pod záhlaví napiš podmínky. \pojem{Vedle sebe = A, pod sebou = NEBO}. Podmínka společná pro obě větve se musí zopakovat v každém řádku.
+  \item Klikni do dat a zvol Data, Seřadit a filtrovat, Upřesnit.
+  \item Zkontroluj oblast seznamu včetně záhlaví a do oblasti kritérií označ záhlaví s podmínkami \pojem{bez prázdných řádků}. Prázdný řádek znamená vyber všechno.
+  \item Zvol, jestli se má filtrovat na místě, nebo kopírovat jinam. Kopírovat jde \pojem{jen na aktivní list}. Pokud má výsledek ležet na jiném listu, spusť filtr odtamtud.
+  \item Zkontroluj počet nalezených záznamů ve stavovém řádku a u dvou řádků ověř podmínku ručně.
+\end{enumerate}
+Filtr se po změně dat ani kritérií sám nepřepočítá, musíš ho spustit znovu.}
+
+\postup{jak vložit souhrny}{
+\begin{enumerate}
+  \item \pojem{Seřaď data} podle sloupce, za jehož skupiny chceš mezisoučet.
+  \item Klikni do tabulky a zvol Data, Souhrn. Když je příkaz šedý, je z dat excelová tabulka a musíš ji převést na rozsah.
+  \item Vyplň okno: \pojem{U každé změny ve sloupci} (podle čeho), \pojem{Použít funkci} (Součet, Počet, Průměr), \pojem{Přidat souhrn do sloupce} (co se počítá).
+  \item Druhou úroveň přidáš opakováním příkazu s \pojem{vypnutou volbou Nahradit aktuální souhrny}. Data přitom musí být seřazená podle obou sloupců a větší skupiny se vkládají první.
+  \item Tlačítky 1, 2, 3 vlevo nahoře sbal podrobnosti.
+  \item Zkontroluj, že každá skupina má \pojem{jen jeden} mezisoučet. Když se název skupiny opakuje, data nebyla seřazená. Pak souhrny odeber tlačítkem Odebrat vše, seřaď data a začni znovu.
+\end{enumerate}}
+
+\postup{jak vytvořit kontingenční tabulku a graf}{
+\begin{enumerate}
+  \item Zkontroluj zdroj: jeden řádek záhlaví, žádný prázdný řádek, sloupec ani název sloupce.
+  \item Klikni do dat a zvol Vložení, Kontingenční tabulka. Ověř oblast a vyber umístění.
+  \item Větu ze zadání rozděl na tři části: \pojem{za co} (Řádky, případně Sloupce) a \pojem{co se zjišťuje} (Hodnoty). Omezení celé tabulky patří do Filtrů.
+  \item Přetáhni pole. V Nastavení polí hodnot zvol \pojem{Součet, Počet nebo Průměr} a formát čísla.
+  \item Když chceš součet i průměr stejného pole, přetáhni ho do Hodnot dvakrát.
+  \item Podle potřeby zapni klasické rozložení a na kartě Návrh vyber styl.
+  \item Kontingenční graf vlož z hotové tabulky: karta analýzy kontingenční tabulky, Kontingenční graf.
+  \item Zkontroluj celkový součet proti funkci SUMA nebo POČET2 ve zdrojových datech. Po každé změně zdroje dej \pojem{Aktualizovat}.
+\end{enumerate}}
+
+\postup{jak vytvořit kombinovaný graf s vedlejší osou}{
+\begin{enumerate}
+  \item Připrav souvislou tabulku: vlevo kategorie, nahoře názvy řad, levý horní roh prázdný.
+  \item Označ ji i s názvy a na kartě Vložení zvol kombinovaný graf. U hotového grafu použij Změnit typ grafu.
+  \item Pro každou řadu vyber typ, třeba sloupcový a spojnicový. U řady s jinou jednotkou nebo řádem zaškrtni \pojem{Vedlejší osa}.
+  \item Doplň název grafu a \pojem{názvy obou svislých os i s jednotkou}. Bez nich nejde poznat, ke které ose řada patří.
+  \item Nastav rozsah os, když ho zadání předepisuje, a popisky dat.
+  \item Zkontroluj legendu a u jednoho bodu porovnej hodnotu v grafu s tabulkou na správné ose.
+\end{enumerate}}
+
+\postup{jak vyřešit úlohu finanční funkcí}{
+\begin{enumerate}
+  \item Urči neznámou: budoucí částka BUDHODNOTA, počáteční částka SOUČHODNOTA, počet období POČET.OBDOBÍ, sazba ÚROKOVÁ.MÍRA, pravidelná platba PLATBA.
+  \item Zjisti délku období. Při měsíčním úročení je sazba \pojem{roční sazba / 12} a počet období \pojem{roky krát 12}.
+  \item Doplň tok peněz se znaménky: \pojem{co dáváš, je záporné}.
+  \item Pokud se platí na začátku období, dej poslední argument Typ = 1. Na konci období ho vynech nebo dej 0.
+  \item Argument, který v úloze není, nahraď nulou nebo nech místo mezi středníky prázdné.
+  \item Zkontroluj odhadem: jednorázový vklad 10\,000~Kč s úrokem 5~\% přidá první rok 500~Kč, další roky o něco víc.
+\end{enumerate}}
+
+\postup{jak zadat maticový vzorec}{
+\begin{enumerate}
+  \item Zapiš rozměry obou matic jako řádky × sloupce. \pojem{Vnitřní čísla se musí rovnat}, vnější dají rozměr výsledku.
+  \item Označ přesně takto velkou prázdnou oblast.
+  \item Napiš vzorec, například \kr{=SOUČIN.MATIC(A1:C3;E1:E3)}.
+  \item Potvrď \pojem{Ctrl+Shift+Enter}. Jediné číslo (determinant, skalární součin) stačí potvrdit klávesou Enter.
+  \item Zkontroluj složené závorky v řádku vzorců. Pokud chybějí, potvrdil jsi vzorec jen klávesou Enter.
+  \item Výsledek ověř dosazením. Jednotlivou buňku výsledku nejde přepsat ani smazat, měníš vždy celou oblast.
+\end{enumerate}}
+
+\postup{jak najít chybu ve vzorci}{
+\begin{enumerate}
+  \item Přečti chybovou hodnotu, každá ukazuje na jinou příčinu \viz{sec:04-kontrola}.
+  \item Klikni do buňky a stiskni \pojem{F2}. Barevné rámečky ukážou, které buňky vzorec opravdu čte.
+  \item Podívej se na vstupy: prázdná buňka se počítá jako nula, číslo uložené jako text se do součtu nezapočítá.
+  \item Vnořený vzorec rozlož. Každou část napiš do vlastní buňky, nebo použij Vzorce, Vyhodnotit vzorec.
+  \item Porovnej vzorec v prvním a v posledním řádku. Když druhý čte cizí buňky, chybí dolar.
+  \item Po opravě zkopíruj vzorec znovu na celý sloupec.
+\end{enumerate}}

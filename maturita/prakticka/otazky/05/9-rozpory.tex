@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:05-rozpory}
+
+Školní cvičení jsou pro Access 2007 a poznámky absolventů obsahují chyby. Tohle se týká věcí, které se v kapitole učíš:
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Dotaz „je souhrn určitých dat, která splňují určité kritérium“ \zdroj{P30}{1}. & To je popis výsledku výběrového dotazu. Přesnější je definice z dalšího cvičení, dotaz je sada pokynů \zdroj{P31}{1}. Zahrne i dotazy, které data mění. \\
+Kritérium pro koně se závodem je na obrázku \texttt{IsNull(Not [dostihy]![zavod])} \zdroj{P33}{14}. & Not je pro hodnoty ano a ne, závod je text. Vyplněné hodnoty vybere \texttt{Is Not Null} \zdroj{W05d}{}. Ve cvičných datech je to 25 ze 42 koní. \\
+U sestavy tržeb má být v souhrnu „jen souhrnně“ \zdroj{P33}{4}, ve druhé verzi cvičení „Podrobně a souhrnně“ \zdroj{P34}{4}. & Zadání chce zobrazit i jednotlivé produkty, platí tedy podrobně a souhrnně. Volba jen souhrnně tělo sestavy vynechá \zdroj{W05v}{}. \\
+Typy Text a Memo \zdroj{P30}{3--6}. & V novějších verzích se jmenují Krátký text a Dlouhý text \zdroj{W05k}{}. Vlastnosti jsou stejné. \\
+Mezi akčními dotazy je i sjednocovací, předávací a definiční \zdroj{SA11}{1}. & Akční jsou čtyři. Tyhle tři se jen píšou přímo v SQL. Sjednocovací data nemění, spojuje výsledky pod sebe \zdroj{W05m}{}. \\
+Inner join je „Kartézský součin“ a full outer join „Stejné jako inner join“ \zdroj{SA10}{5}. & Vnitřní spojení vrátí jen dvojice se stejným klíčem, kartézský součin všechny. V příkladu knihovna 5 řádků proti 24. Úplné vnější spojení Access přímo nemá \zdroj{W05m}{}. \\
+Klíč slouží „ke zrychlení vyhledávacích a dotazovacích procesů“ \zdroj{SA10}{4}. & Zrychlení je práce indexu, který klíč dostane automaticky. Smyslem klíče je jednoznačně určit záznam. \\
+\bottomrule
+\end{tabular}
+\end{center}

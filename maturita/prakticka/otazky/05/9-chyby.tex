@@ -1,0 +1,61 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:05-chyby}
+
+\otazka{Dotaz nic nevrátil. Kde hledat?}{
+Nejčastěji \pojem{v kritériích}. Zkontroluj je v tomto pořadí:
+\begin{enumerate}
+  \item \pojem{Dvě hodnoty téhož pole spojené And.} Město nemůže být zároveň Ostrava a Karviná, správně je Or. Zadání přitom často říká \textit{z Ostravy a Karviné} \zdrojo{P37}{Vyberove.doc}.
+  \item \pojem{Překlep nebo mezera} v textu kritéria.
+  \item \pojem{Prázdná hodnota} hledaná jinak než \texttt{Is Null}.
+  \item \pojem{Vnitřní spojení}, když v druhé tabulce protějšky nejsou.
+\end{enumerate}
+Umaž kritéria a vracej je po jednom. Ve cvičných datech vrátí And 0 prodejců a Or 6.}
+
+\otazka{Access hlásí neshodu datových typů ve výrazu kritérií. Co to znamená?}{
+Kritérium má \pojem{jiný typ než pole}. Nejčastěji je kolem čísla nebo data uvozovka: \kr{"2010"} u číselného pole rok.
+
+Text patří do uvozovek, datum mezi křížky, číslo se píše samotné. Stejná hláška se objeví při spojení dvou tabulek přes pole různých typů, třeba číslo s textem. Tam pomůže jen oprava typu v návrhu tabulky \dopl.}
+
+\otazka{V souhrnném dotazu se objeví chyba, že pole není součástí agregační funkce. Proč?}{
+Pole je ve výsledku, ale \pojem{není ani seskupené, ani spočítané}. Access neví, kterou z mnoha hodnot skupiny má ukázat.
+
+Nastane to při psaní v SQL nebo u výrazu s volbou Výraz. Dej pole do seskupení, přidej mu funkci, nebo ho odstraň. U jmen to bývá důkaz, že zadání nechce souhrnný dotaz, ale podrobný a součet až v sestavě.}
+
+\otazka{Součet cen po přidání další tabulky vyskočil. Co se stalo?}{
+Spojením 1:N se \pojem{záznam ze strany 1 zopakoval} tolikrát, kolik má protějšků, a součet ho započítal pokaždé.
+
+V knihovně stojí šest knih dohromady 1~184~Kč. Po spojení s výpůjčkami vyjde 1~344~Kč: dvakrát půjčené knihy jsou v součtu dvakrát a nepůjčené chybí. Sčítej tedy jen hodnoty ze strany N, nebo spočítej součet zvlášť a připoj ho jako druhý dotaz \dopl.}
+
+\otazka{Co se stane, když akční dotaz spustíš dvakrát?}{
+Změna se \pojem{provede znovu}. Sleva 10~\% dvakrát je sleva 19~\%, přidání 19 záznamů dvakrát je 38 záznamů navíc.
+
+Nejčastější příčina je poklepání na dotaz v podokně, aby ses podíval na jeho návrh. Poklepáním se akční dotaz spouští. Do návrhu vede pravé tlačítko. U potvrzení čti počet řádků a při pochybnosti zvol Ne.}
+
+\otazka{Ve formuláři nebo sestavě je místo hodnoty \texttt{\#Název?} nebo \texttt{\#Chyba}. Jak to opravit?}{
+Podle hlášky poznáš, jestli je chyba \pojem{ve jménu, nebo ve výpočtu}:
+\begin{itemize}
+  \item \texttt{\#Název?}: Access \pojem{nezná jméno} ve zdroji prvku. Pole je přejmenované, není ve zdroji záznamů, nebo ve výrazu chybí rovnítko.
+  \item \texttt{\#Chyba}: jméno zná, ale \pojem{výpočet se nepovedl}. Prvek odkazuje sám na sebe, nebo se počítá s textem.
+  \item Řada znaků \texttt{\#\#\#\#}: hodnota je v pořádku, jen se \pojem{nevejde}. Rozšiř pole.
+\end{itemize}
+Otevři Seznam vlastností, kartu Datové, a zdroj vyber ze seznamu, místo abys ho psal ručně \dopl.}
+
+\otazka{Nový záznam nejde uložit, Access chce záznam v jiné tabulce. Proč?}{
+Zapisuješ na \pojem{stranu N dřív než na stranu 1} a referenční integrita to odmítla. Cizí klíč ukazuje na záznam, který ještě není.
+
+Nejdřív ulož hlavní záznam (třídu, čtenáře), potom související. Ve formuláři to zařídí správné pořadí: strana 1 nahoře, strana N v podformuláři. Druhá příčina je výchozí hodnota 0 u číselného cizího klíče. Nula v hlavní tabulce není, a proto selže i pole, kterého ses nedotkl. Výchozí hodnotu smaž.}
+
+\otazka{Proč je vypočítaný věk o rok vyšší?}{
+Vzorec ze cvičení \texttt{=Year(Date())-Year([Datum narození])} \zdroj{P32}{13} odečte jen \pojem{roky a nezná narozeniny}. Kdo se narodil 31.~12.~2008, má podle něj 22.~12.~2026 už 18 let, ve skutečnosti je mu 17.
+
+Když zadání vzorec předepisuje, použij ho. Přesný výpočet je v doplňujících znalostech. Podobně výraz \texttt{=110-[roknar]} z listiny dostihů \zdroj{P33}{12} platí jen pro rok 2010 a dvouciferný rok narození.}
+
+\otazka{Proč nemá být v tabulce uložená částka, která se dá spočítat?}{
+Protože se po změně ceny nebo množství \pojem{rozejde se skutečností}. Access uloženou hodnotu sám nepřepočítá.
+
+Ve cvičné databázi prodejny je u jednoho nákupu cena 15,60~Kč a množství 150, tržba by měla být 2~340~Kč, ale uloženo je 2~430~Kč \zdrojo{P34}{prodejna2007.accdb}. Někdo přehodil číslice a chyba se propsala do součtu dne. Výpočet v dotazu tuhle chybu udělat nemůže. Výjimkou je cena v okamžiku prodeje, ta se uložit má, protože ceník se později změní \dopl.}
+
+\otazka{Sestava tiskne za každou stranou jednu prázdnou. Čím to je?}{
+Šířka sestavy s okraji je \pojem{větší než papír}. Access zbytek přesune na další stranu a na ní nic není.
+
+Papír A4 na výšku má 21 cm. Při okrajích 2 cm smí být sestava široká nejvýš 17 cm. V návrhu zkrať čáry a pole, která přesahují vpravo, potom přitáhni pravý okraj plochy. Prázdné místo dole v těle zase způsobí, že jsou řádky daleko od sebe, protože se tělo tiskne pro každý záznam \dopl.}

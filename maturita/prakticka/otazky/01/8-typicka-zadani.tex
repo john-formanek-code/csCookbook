@@ -1,0 +1,118 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:01-zadani}
+
+\otazka{Co se o úloze na vývojové diagramy ví a co ne?}{
+Ví se, že je za \pojem{15 nebo 10 bodů} a že patří pod předmět APV \zdroj{Z1}{1--4}. Konkrétní zadání z minulých let se mezi dostupnými materiály nedochovalo a škola nezveřejnila ani bodování jednotlivých kroků, ani povolené pomůcky.
+
+Nejlepší vodítko jsou proto cvičení z výuky. Mají dvě podoby: \pojem{nakresli diagram k zadanému programu} \zdrojo{P8}{zadani.txt} a \pojem{naprogramuj úlohu a nakresli k ní diagram} \zdroj{P26}{1}\zdrojo{P43}{list slevy}.}
+
+\otazka{Jak řešit pětici úloh s jedním zadaným číslem?}{
+Zadání chce programy ve VBA a ke každému diagram \zdroj{P26}{1}. Stejná pětice je i v seznamu cvičných úloh k praktické maturitě \zdrojo{H5}{úloha 2}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{konstrukce} & \textbf{na co pozor} \\
+\midrule
+sudé, nebo liché & jedno úplné větvení, A \% 2 == 0 & nula je sudá \\
+kladné, nebo záporné & dvě podmínky, tři výsledky & nula není ani kladná, ani záporná \\
+ciferný součet & podmínka na začátku, sčítač & záporné číslo, celočíselné dělení \\
+prvočíslo & cyklus s příznakem & 1 není prvočíslo, 2 je, mez D * D <= N \\
+dělitelné zadaným & větvení, zbytek po dělení & dělitel nula \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ciferný součet, prvočíslo a dělitelnost jsou celé rozkreslené mezi příklady \viz{sec:01-priklady}.}
+
+\otazka{Co zkouší úloha nakresli diagram k programu?}{
+Jestli \pojem{čteš strukturu kódu}. Nemusíš nic vymýšlet, ale nic nesmí chybět ani přebývat. V úloze na Collatzův problém jsou tři místa, kde se chybuje \zdrojo{P8}{zadani.txt}:
+\begin{itemize}
+  \item zpětná čára musí vést nad podmínku \kr{a > 1}, ne nad přiřazení \kr{a = 1025},
+  \item obě větve \kr{if} se musí spojit před výpisem,
+  \item větev \textbf{−} podmínky cyklu vede rovnou ke K.
+\end{itemize}
+Obměny: vyměněný cyklus za \kr{do while}, výpis přesunutý za cyklus, přidané počítadlo kroků. Každá z nich posune jen jednu čáru nebo přidá jednu značku.}
+
+\otazka{Jak rozebrat další cvičné úlohy?}{
+Úlohy jsou ze seznamu VBA k praktické maturitě \zdrojo{H5}{úlohy 4 až 20}, rozbor je doplněný \dopl.
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.64\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{jak na diagram} \\
+\midrule
+cena z kusů, ceny a DPH & samá sekvence, kontrola záporného počtu \\
+kvadratická rovnice & větvení podle A a podle diskriminantu, bez cyklu \\
+seřazení 10 čísel & dva vnořené cykly, prohození s POM \\
+průměr ze zadaných & sčítač a cyklus s pevným počtem \\
+převod jednotek času & celočíselné dělení a zbytek: 3725 s = 1 h 2 min 5 s \\
+četnost znaku ve větě & průchod textem jako polem, čítač v neúplném větvení \\
+maximum z 10 čísel & zatím nejlepší hodnota, pole není potřeba \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Jak vypadá větvení u kvadratické rovnice?}{
+Vstup jsou koeficienty A, B, C. Rozhoduje se \pojem{nejdřív podle A, potom podle diskriminantu} \(D = B^2 - 4AC\):
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.42\textwidth}p{0.28\textwidth}@{}}
+\toprule
+\textbf{podmínka} & \textbf{výsledek} & \textbf{zkušební vstup} \\
+\midrule
+A == 0 & není kvadratická, vzorec by dělil nulou & 0, 2, \(-4\) \\
+D < 0 & v reálných číslech nemá řešení & 1, 0, 1 \\
+D == 0 & jeden dvojnásobný kořen \(-B/(2A)\) & 1, 2, 1: kořen \(-1\) \\
+jinak & dva kořeny \((-B \pm \sqrt{D})/(2A)\) & 1, \(-5\), 6: kořeny 3 a 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V diagramu je to řetěz tří kosočtverců a výpočet D stojí \pojem{mezi prvním a druhým}. Úloha je v seznamu cvičných úloh, kde se vstupy omylem nazývají kořeny \zdrojo{H5}{úloha 5}.}
+
+\otazka{Jak poznat úlohu, kde počet opakování neznáš?}{
+Ptá se \pojem{za jak dlouho, kolikrát nebo dokud}. Příklad z písemky: „Za kolik let budeš mít na účtu víc než 1.234.567Kč?“ \zdrojo{P6}{Písemka na cykly}.
+
+Počet let je výsledek, takže ho nemůžeš dát do šestiúhelníku. Potřebuješ podmínku na začátku \kr{CASTKA <= 1234567}, čítač ROK a v těle dvě přiřazení: vklad a úrok. Na pořadí těch dvou záleží. Podle zadání se vkládá 1. ledna, takže nejdřív přičti vklad a teprve potom úrok za celý rok \dopl.}
+
+\otazka{Jak najít druhé největší číslo?}{
+Pamatuj si \pojem{dvě nejlepší hodnoty}, M1 a M2. Úloha je z písemky z Javy \zdrojo{P6}{zasobnik}. Pro každé X:
+\begin{enumerate}
+  \item Je X > M1? Dosavadní první se posune na druhé místo: \kr{M2 = M1}, potom \kr{M1 = X}.
+  \item Jinak, je X > M2? Ulož \kr{M2 = X}.
+  \item Jinak nic.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{X} & \textbf{M1} & \textbf{M2} \\
+\midrule
+7 & 7 & zatím žádné \\
+3 & 7 & 3 \\
+9 & 9 & 7 \\
+8 & 9 & 8 \\
+5 & 9 & 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pořadí v bodě 1 je důležité. Opačně by se do obou uložilo X. Pozor na opakované maximum: z čísel 7, 9, 9 vyjde M1 = 9 i M2 = 9, druhá devítka se tedy počítá zvlášť. Má-li být druhé největší \textit{jiné} číslo, přidej do bodu 2 podmínku \kr{X < M1}. Která možnost platí, si ujasni podle zadání \dopl.}
+
+\otazka{Jaké obměny může mít úloha na průchod čísly?}{
+Kostra Z, příprava, cyklus, výpis, K zůstává, mění se jediné místo:
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{obměna zadání} & \textbf{co se v diagramu změní} \\
+\midrule
+součet jen kladných & před přičtením přibude neúplné větvení \\
+čte se, dokud uživatel nezadá 0 & cyklus s podmínkou \kr{X != 0}, první Čti X už před cyklem \\
+průměr, když počet neznáš & k sčítači přibude čítač \\
+minimum místo maxima & otočí se nerovnost \\
+vypiš od konce & \kr{I = N-1, 0, -1} \\
+každý druhý prvek & krok 2 \\
+jsou všechna kladná? & příznak začíná na 1 a záporné ho nastaví na 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+U čtení do nuly je druhé \kr{Čti X} na konci těla. Nula tak ukončí cyklus dřív, než by se přičetla nebo započítala \dopl.}
+
+\otazka{V jakém pořadí na úloze pracovat, aby nezbyla půlka nakreslená?}{
+Nejdřív \pojem{papír, potom počítač}. Na papír patří seznam proměnných, náčrt a krokování na jednom příkladu. Teprve hotový náčrt překresli.
+
+Na počítači začni kostrou a společnými značkami, čáry spojuj až nakonec, protože se značkami budeš hýbat. Když má být k diagramu i program, piš ho podle diagramu a výsledek porovnej se svou tabulkou. Dva nezávislé výsledky, které souhlasí, jsou nejlepší kontrola \dopl.}

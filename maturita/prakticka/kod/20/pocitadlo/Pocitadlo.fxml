@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox alignment="CENTER" spacing="10.0" prefHeight="160.0" prefWidth="320.0"
+    xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="pocitadlo.PocitadloController">
+  <children>
+    <Label fx:id="lbl_pocet" text="0" />
+    <HBox alignment="CENTER" spacing="10.0">
+      <children>
+        <Button fx:id="btn_pridej" onAction="#klik" text="Přidat" />
+        <Button fx:id="btn_uber" onAction="#klik" text="Ubrat" />
+        <Button fx:id="btn_reset" onAction="#klik" text="Vynulovat" />
+      </children>
+    </HBox>
+  </children>
+</VBox>

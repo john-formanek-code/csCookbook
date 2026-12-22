@@ -1,0 +1,46 @@
+% Banka otázek: řazení, filtr, import a export
+\section{Řazení, filtr, import a export}\label{sec:05-razeni}
+
+\otazka{Jaký je rozdíl mezi filtrem a dotazem?}{
+\pojem{Filtr dočasně skryje záznamy} v otevřené tabulce, formuláři nebo sestavě. Dotaz je samostatný objekt, který se dá uložit, spojit s jinými tabulkami a použít jako zdroj.
+
+Podle materiálů filtr omezuje zobrazená data, „aniž by bylo nutné změnit návrh použitého dotazu, formuláře nebo sestavy“ \zdroj{P30}{6}. Na jednorázové zjištění stačí filtr. Když má výsledek pod určitým názvem zůstat, je to dotaz. Rozšířený filtr se dá jako dotaz uložit.}
+
+\otazka{Jaké druhy filtru Access nabízí?}{
+Tři, od nejrychlejšího po nejsilnější:
+\begin{itemize}
+  \item \pojem{Podle výběru:} klepneš na hodnotu a zvolíš rovná se, obsahuje, nebo začíná na.
+  \item \pojem{Podle formuláře:} vyplníš prázdný formulář hodnotami. Pole na jednom listu spojuje AND, ouško Nebo přidá OR \zdroj{P30}{7}.
+  \item \pojem{Rozšířený:} stejná mřížka jako u dotazu, umí i řazení podle více polí.
+\end{itemize}
+Úlohy na filtr chtějí například PSČ začínající pětkou, zákazníky mimo USA nebo objednávky v rozmezí dvou dat seřazené podle dvou polí \zdrojo{P37}{Razeni\_filtr.doc}. Poslední z nich je právě práce pro rozšířený filtr.}
+
+\otazka{Jak v tabulce seřadit podle dvou polí?}{
+Nejdřív seřaď podle \pojem{vnitřního} (méně důležitého) pole a potom podle \pojem{vnějšího} \zdroj{P30}{5--6}.
+
+Seznam podle regionu a uvnitř podle města: nejdřív klepni na řazení podle města, pak podle regionu. Je to obráceně, než se zadání čte. V dotazu a v rozšířeném filtru tohle odpadá, tam prostě dáš region vlevo a město vpravo.}
+
+\otazka{Co se stane s číslem uloženým jako text při řazení?}{
+Řadí se \pojem{po znacích zleva}, takže vyjde 1, 10, 2, 25, 3. Porovnává se první znak a na velikosti čísla nezáleží.
+
+Stejně chybné jsou pak i podmínky: text 9 je větší než text 10. Oprava je změnit typ pole na Číslo. Jen ve výjimečném případě použij ve výrazu \texttt{Val([pole])} \dopl.}
+
+\otazka{Jaký je rozdíl mezi importem a propojením?}{
+\pojem{Import} data zkopíruje a s původním souborem už nesouvisí. \pojem{Propojení} nechá data v Excelu a Access je jen ukazuje.
+
+Změna v Excelu se v propojené tabulce projeví, v importované ne. Propojený list Excelu ale v Accessu nejde upravovat \zdroj{W05l}{}. Třetí možností je připojit záznamy k tabulce, která už existuje \zdroj{P30}{5}. V úloze se většinou chce import, protože databáze má fungovat i bez původního sešitu.}
+
+\otazka{Na čem import z Excelu nejčastěji ztroskotá?}{
+Na \pojem{nepřipraveném listu}. Průvodce potřebuje čistou tabulku s názvy sloupců v prvním řádku.
+\begin{itemize}
+  \item Data nejsou na jednom listu. Průvodce bere při jednom spuštění vždy jen jeden list \zdroj{P30}{4}.
+  \item První řádek je nadpis místo názvů sloupců.
+  \item V jednom sloupci se míchá text a číslo. Access typ odhadne z prvních osmi řádků \zdroj{W05l}{} a zbytek pak může skončit prázdný.
+  \item Při připojování k tabulce nesouhlasí názvy sloupců s názvy polí.
+\end{itemize}
+Proto po importu vždy porovnej počet záznamů a podívej se do návrhu na typy.}
+
+\otazka{Jak dostat data z Accessu ven?}{
+Označ tabulku nebo dotaz a na kartě Externí data vyber ve skupině \pojem{Export} cíl, nejčastěji Excel, textový soubor nebo PDF.
+
+Exportovat jde i dotaz, takže ven pošleš jen vybraná pole a záznamy. Sestava se exportuje do PDF, aby zůstalo rozvržení. Do Excelu patří dotaz, protože tam se s daty dál počítá \dopl. Předávání dat mezi aplikacemi v kombinované úloze popisuje téma 08.}

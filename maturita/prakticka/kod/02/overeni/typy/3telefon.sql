@@ -1,0 +1,3 @@
+CREATE TABLE kontakty (telefon_int INT, telefon_text VARCHAR(15)) ENGINE=InnoDB;
+INSERT INTO kontakty VALUES ('00420567123', '00420567123'), (567123456, '+420567123456');
+SELECT * FROM kontakty;

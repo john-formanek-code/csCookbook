@@ -1,0 +1,112 @@
+% Standardní postupy k tématu 13
+\section{Postupy}\label{sec:13-postupy}
+
+\postup{jak vybrat strukturu pro data}{
+\begin{enumerate}
+  \item \pojem{Podtrhni v zadání, co s daty budeš dělat.} Rozhoduje nejčastější operace, ne to, jak data vypadají.
+  \item \pojem{Hledáš podle klíče?} Jméno, slovo, město, kód. Vezmi \kr{HashMap}. Má-li být výpis seřazený podle klíče, vezmi \kr{TreeMap}.
+  \item \pojem{Zajímá tě jen, jestli tam hodnota je, nebo chceš bez opakování?} Vezmi \kr{HashSet}, pro seřazený výpis \kr{TreeSet}.
+  \item \pojem{Zpracováváš prvky v pořadí příchodu?} Fronta. \pojem{Od posledního?} Zásobník. Obojí zvládne \kr{ArrayDeque}.
+  \item \pojem{Nic z toho?} Znáš-li počet předem a nemění se, stačí pole. Jinak \kr{ArrayList}.
+  \item \pojem{Zkontroluj} na jednom řádku vstupu, že v kolekci najdeš všechno, co má být na výstupu. Když něco chybí, ukládej celé objekty (viz téma 12).
+\end{enumerate}}
+
+\postup{jak pracovat s polem a nevypadnout z mezí}{
+\begin{enumerate}
+  \item \pojem{Řekni si, co znamená index a co hodnota.} Například index je pořadí měření, hodnota je teplota.
+  \item \pojem{Urči délku.} Když ji neznáš, použij \kr{ArrayList}.
+  \item \pojem{Vytvoř pole} a naplň ho. Do té doby jsou v něm nuly, u objektů \kr{null}.
+  \item \pojem{Procházej} od 0 a s ostrou nerovností: \kr{i < pole.length}. Pokud v těle saháš na \kr{pole[i + 1]}, skonči o jedna dřív.
+  \item \pojem{Hledáš-li maximum nebo minimum,} začni prvkem \kr{pole[0]}, ne nulou. Se samými zápornými čísly by nula vyhrála, i když v poli není.
+  \item \pojem{Zkontroluj krajní případy:} prázdné pole, jediný prvek, hledaná hodnota na prvním a na posledním místě.
+\end{enumerate}}
+
+\postup{jak vložit prvek do pole nebo ho smazat}{
+Pole musí mít rezervu a proměnná \kr{pocet} říká, kolik míst je obsazených.
+\begin{enumerate}
+  \item \pojem{Vložení:} zkontroluj, že \kr{pocet < pole.length}.
+  \item Posuň prvky od konce k místu vložení: \kr{pole[i] = pole[i - 1]}. Začíná se \pojem{odzadu}, jinak si prvky přepíšeš.
+  \item Zapiš novou hodnotu a zvyš \kr{pocet}.
+  \item \pojem{Smazání:} posuň prvky za smazaným o jedno doleva, tentokrát \pojem{odpředu}: \kr{pole[i] = pole[i + 1]}.
+  \item Sniž \kr{pocet}. Starý poslední prvek v poli zůstane, ale už se nepočítá.
+  \item \pojem{Zkontroluj} vložení na začátek, na konec a smazání posledního prvku.
+\end{enumerate}}
+
+\postup{jak zpracovat dvourozměrné pole}{
+\begin{enumerate}
+  \item \pojem{Zapiš rozměry} a drž se pořadí \kr{[radek][sloupec]}. Pojmenuj proměnné \kr{r} a \kr{s}, ne \kr{i} a \kr{j}.
+  \item \pojem{Vnější cyklus} jde do \kr{m.length} (počet řádků), \pojem{vnitřní} do \kr{m[r].length} (délka tohoto řádku).
+  \item \pojem{Urči, kam se výsledek ukládá.} Součty řádků mají tolik prvků, kolik je řádků, součty sloupců tolik, kolik je sloupců.
+  \item \pojem{U operace s dvěma maticemi} nejdřív ověř rozměry a při nesouladu vyhoď výjimku.
+  \item \pojem{Zkontroluj na matici, která není čtvercová,} třeba 2 × 3. Prohozené indexy se na čtvercové neprojeví výjimkou.
+\end{enumerate}}
+
+\postup{jak spočítat četnosti}{
+\begin{enumerate}
+  \item \pojem{Co se počítá?} Je-li to malé celé číslo nebo písmeno A až Z, stačí pole počítadel. Jinak mapa.
+  \item \pojem{Pole:} délka je největší možná hodnota plus jedna. U písmen je index \kr{znak - 'A'}. V cyklu proveď \kr{pocet[hodnota]++}.
+  \item \pojem{Mapa:} \kr{pocty.put(slovo, pocty.getOrDefault(slovo, 0) + 1)}. Druhý parametr řeší první výskyt.
+  \item \pojem{Nejčastější hodnota:} v prvním průchodu najdi maximum, ve druhém vypiš všechny, které ho mají. Jedním průchodem bys při shodě vypsal jen jednu.
+  \item \pojem{Zkontroluj,} že součet všech četností je počet vstupních hodnot.
+\end{enumerate}}
+
+\postup{jak seskupit záznamy podle klíče}{
+Pro úlohy typu \textit{pro každé město vypiš průměr}.
+\begin{enumerate}
+  \item \pojem{Klíč} je to, co stojí za slovem \textit{každý}. \pojem{Hodnota} je seznam: \kr{Map<String, List<Double>>}.
+  \item Projdi řádky a rozděl je na části (viz téma 11).
+  \item Když klíč v mapě ještě není, vlož k němu \pojem{prázdný seznam}. Pak do seznamu přidej hodnotu.
+  \item Po načtení projdi mapu přes \kr{entrySet()} a z každého seznamu spočítej výsledek.
+  \item \pojem{Zkontroluj} klíč s jediným záznamem a součet velikostí všech seznamů proti počtu řádků.
+\end{enumerate}}
+
+\postup{jak bezpečně smazat prvky ze seznamu}{
+\begin{enumerate}
+  \item \pojem{Stačí jednoduchá podmínka?} Napiš \kr{seznam.removeIf(x -> x < 0)} a je hotovo.
+  \item \pojem{Potřebuješ s mazaným prvkem ještě něco udělat?} Vezmi iterátor a \kr{it.remove()}.
+  \item \pojem{Procházíš podle indexu?} Jdi od konce k začátku. Posunou se jen prvky, které už máš za sebou.
+  \item \pojem{Nikdy} nevolej \kr{seznam.remove} uvnitř cyklu for-each.
+  \item \pojem{Zkontroluj} data, kde jsou dva mazané prvky hned vedle sebe. Na nich se chyba pozná.
+\end{enumerate}
+Tři správné způsoby vedle dvou špatných, seznam je vždy 4, 6, 7, 8, 8, 5 a mažou se sudá čísla:
+\kod[firstline=13, lastline=43, gobble=8]{13/MazaniVCyklu.java}
+Program vypíše:
+\kod{13/MazaniVCyklu.out}}
+
+\postup{jak naprogramovat zásobník spojovým seznamem}{
+\begin{enumerate}
+  \item \pojem{Třída uzlu:} hodnota a odkaz \kr{next} na další uzel.
+  \item \pojem{Jediný atribut zásobníku} je \kr{vrchol}. Na začátku je \kr{null} a to zároveň znamená prázdný zásobník.
+  \item \pojem{push:} vytvoř uzel, \pojem{nejdřív} mu nastav \kr{next} na dosavadní vrchol, \pojem{potom} na něj přesuň vrchol.
+  \item \pojem{pop:} ověř, že zásobník není prázdný. Zapamatuj si hodnotu, vrchol posuň na \kr{vrchol.next} a hodnotu vrať.
+  \item \pojem{peek:} jen vrať hodnotu vrcholu, nic neměň.
+  \item \pojem{Zkontroluj:} vlož tři hodnoty, vyber je a porovnej, že jdou v opačném pořadí. Čtvrté vybrání musí vyhodit tvou výjimku.
+\end{enumerate}
+Hotový kód najdeš v bance otázek \viz{sec:13-zasobnik}.}
+
+\postup{jak naprogramovat frontu spojovým seznamem}{
+\begin{enumerate}
+  \item Uzel je stejný jako u zásobníku. Atributy jsou dva: \kr{qOut} (první, odtud se odebírá) a \kr{qIn} (poslední, sem se přidává).
+  \item \pojem{Přidání do prázdné fronty:} na nový uzel ukazují oba odkazy.
+  \item \pojem{Přidání do neprázdné:} dosavadní poslední ukáže na nový uzel a teprve potom se \kr{qIn} přesune.
+  \item \pojem{Odebrání:} ověř prázdnost, zapamatuj hodnotu a posuň \kr{qOut} na další uzel.
+  \item \pojem{Odešel-li poslední prvek,} nastav na \kr{null} i \kr{qIn}.
+  \item \pojem{Zkontroluj} hlavně posloupnost přidej, odeber, přidej, odeber. Právě v ní se projeví zapomenutý krok 5.
+\end{enumerate}}
+
+\postup{jak krokovat spojovou strukturu na papíře}{
+\begin{enumerate}
+  \item Každý uzel nakresli jako obdélník se dvěma částmi, hodnotou a šipkou.
+  \item Proměnné (\kr{vrchol}, \kr{qIn}, \kr{tmp}) piš mimo a veď z nich šipku na uzel. Proměnná není uzel, je to jen odkaz.
+  \item Proveď \pojem{jeden řádek kódu} a překresli jen tu šipku, kterou změnil. Pravou stranu přiřazení čti jako \textit{kam ukazuje}, levou jako \textit{čí šipka se mění}.
+  \item Uzel, na který už nevede žádná šipka, škrtni. Program ho ztratil a uklidí ho garbage collector.
+  \item \pojem{Zkontroluj} prázdnou strukturu a strukturu s jediným prvkem. Většina chyb je v nich.
+\end{enumerate}}
+
+\postup{jak postavit binární vyhledávací strom}{
+\begin{enumerate}
+  \item První hodnota je kořen.
+  \item Každou další porovnej s kořenem: menší jde vlevo, větší vpravo.
+  \item Na dalším uzlu porovnávej znovu, dokud nenarazíš na \pojem{prázdné místo}. Tam hodnotu připoj. Nový uzel je vždycky list, nic se nepřesouvá.
+  \item \pojem{Zkontroluj} výpisem v pořadí levý podstrom, uzel, pravý podstrom. Hodnoty musí vyjít seřazené.
+\end{enumerate}}

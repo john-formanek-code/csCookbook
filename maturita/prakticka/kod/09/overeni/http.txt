@@ -1,0 +1,13 @@
+== cookies
+počet: 1
+počet: 2
+počet: 3
+== session
+počet: 1
+počet: 2
+počet: 3
+== reset session
+počet: 1
+== přesměrování
+HTTP/1.1 302 Found
+Location: hotovo.php

@@ -1,0 +1,12 @@
+[3.5] -> 3.5
+[3,5] -> 3.5
+[ 7 ] -> 7.0
+[-2] -> -2.0
+[] -> NumberFormatException
+[abc] -> NumberFormatException
+[1 000] -> NumberFormatException
+Infinity
+NaN
+ArithmeticException: / by zero
+java.lang.NumberFormatException: For input string: "3,5"
+java.lang.NumberFormatException: For input string: "3.5"

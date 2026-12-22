@@ -1,0 +1,32 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:04-chyby}
+
+\otazka{V dochovaném řešení cvičení vrátilo KDYŽ slovo malé, ačkoli hodnota byla mezi hranicemi. Jak to?}{
+Podmínka v jednom místě odkazovala na \pojem{prázdnou buňku}. Prázdná buňka se při porovnání s číslem chová jako \pojem{nula}, a ta je menší než 100, takže podmínka na malé platila.
+
+Vzorec přitom žádnou chybu nehlásil. Při vnořeném KDYŽ proto zkontroluj, že \pojem{všechny podmínky čtou stejnou buňku}, a vyzkoušej hodnotu z každého pásma. Pokud může vstup chybět, přidej na začátek test \kr{C31=""} \dopl.}
+
+\otazka{Hranice 10 dní: někdo dostane slevu a jiný ne. Co zkontrolovat?}{
+Jestli máš \kr{<}, nebo \kr{<=}. Slova \pojem{do, nejvýše a včetně} znamenají, že krajní hodnota patří dovnitř, \pojem{více než, nad a pod} ji vylučují.
+
+V úloze s penále dodržela jedna firma přesně horní mez 162\,000 kWh. S \kr{>=} by platila 4\,374~Kč zbytečně \zdrojo{P43}{list energie}.}
+
+\otazka{V buňce stojí 10~\% ceny skutečného odběru a vzorec s ní hlásí chybu. Proč?}{
+Protože buňka obsahuje \pojem{text, ne číslo}. Násobit se dá jen buňka, ve které je samotné číslo.
+
+Do buňky napiš \texttt{10\%} a vysvětlení do sousední. Ve školním sešitu je popis i s číslem v jedné buňce \zdrojo{P43}{list energie}. Některá řešení to obešla tím, že 0,1 zapsala přímo do vzorce. Výsledek sedí, ale při změně sazby se musí přepisovat všechny vzorce.}
+
+\otazka{Maticový vzorec ukázal jen jedno číslo. Co s tím?}{
+Buď byla označená \pojem{jen jedna buňka}, nebo jsi vzorec potvrdil samotným Enter. V nové verzi Excelu se výsledek rozlije sám, ve starší ne.
+
+Označ celou výslednou oblast, stiskni F2 a potvrď Ctrl+Shift+Enter \zdroj{P51}{1}. Když je naopak označená oblast větší než výsledek, přebytečné buňky ukážou \texttt{\#NENÍ\_K\_DISPOZICI}.}
+
+\otazka{Čím se zbytečně ztrácí čas a pravděpodobně i body?}{
+\begin{itemize}
+  \item Přehlédnutý požadavek: název listu, barva ouška, jednotka v popisku osy. Odškrtávej si je v zadání.
+  \item Graf jako objekt na listu, když má být \pojem{na vlastním listu}.
+  \item Opsané číslo místo odkazu. Zkouška změnou ho odhalí.
+  \item Pozdní uložení nebo špatný název souboru.
+  \item Ruční obarvení místo podmíněného formátování.
+\end{itemize}
+Seznam vychází z požadavků přípravné úlohy \zdroj{H4}{1--6}. Kolik bodů za co je, škola neuvádí \dopl.}

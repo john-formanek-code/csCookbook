@@ -1,0 +1,91 @@
+% Standardní postupy k tématu 20
+\section{Postupy}\label{sec:20-postupy}
+
+\postup{jak založit projekt v Eclipse a rozběhnout prázdné okno}{
+Podle návodu z hodin \zdrojo{P20}{00\_Instalace/Instalace.html}. Předpokládá Eclipse s doplňkem e(fx)clipse a uživatelskou knihovnu s rozbaleným JavaFX.
+\begin{enumerate}
+  \item \pojem{File → New → Other}, v kategorii JavaFX vyber JavaFX Project.
+  \item Zadej jméno projektu, vyber JDK a potvrď Next. V Java Settings nic neměň.
+  \item Zvol Desktop, jazyk \pojem{FXML} a kořen \pojem{AnchorPane}. Vyplň jméno balíčku, souboru a controlleru a dej Finish.
+  \item Vyměň výchozí knihovnu: pravým na projekt, Properties, Java Build Path, záložka Libraries. Odeber JavaFX SDK, klikni na Modulepath, Add Library, User Library a vyber svou knihovnu.
+  \item V \kr{module-info.java} zkontroluj \kr{requires javafx.controls} a \kr{requires javafx.fxml}. Balíček s aplikací musí být otevřený přes \kr{opens}.
+  \item \pojem{Zkontroluj.} Spusť \kr{Main}. Musí se ukázat prázdné okno a konzole musí být bez chyb. Teprve teď začni přidávat prvky.
+\end{enumerate}
+\obr[0.62\textwidth]{20/pruvodce-eclipse}{Krok 3: průvodce vytvoří balíček, FXML i controller najednou}{\zdrojo{P20}{00\_Instalace/obrazky/11.png}}}
+
+\postup{jak vyřešit okenní úlohu od zadání po kontrolu}{
+\begin{enumerate}
+  \item \pojem{Vypiš prvky a akce.} Podstatná jména v zadání jsou prvky okna, slovesa jsou akce uživatele.
+  \item \pojem{Nakresli okno} a každému prvku, se kterým bude program pracovat, dej jméno s předponou: \kr{lbl_skore}, \kr{btn_hraj}, \kr{tf_cislo}.
+  \item \pojem{Sepiš stav.} Které hodnoty si program musí pamatovat mezi dvěma kliknutími a jaké mají na začátku?
+  \item \pojem{Ke každé akci napiš jednu větu:} co přečte, co ve stavu změní a co ukáže.
+  \item Založ projekt a rozběhni prázdné okno.
+  \item Naklikej prvky, nastav jim \kr{fx:id} a soubor FXML ulož.
+  \item V controlleru založ proměnné s \kr{@FXML} a proměnné stavu. Napiš metodu \kr{prekresli} a zavolej ji z \kr{initialize}.
+  \item Výpočty napiš jako metody, které nesahají na okno. Vyzkoušej je na papírových příkladech.
+  \item Přidávej akce \pojem{po jedné} a po každé program spusť.
+  \item Doplň ošetření vstupu, konec hry a reset.
+  \item \pojem{Zkontroluj okno jako uživatel:} prázdné pole, písmena, nula, záporné číslo, krajní poloha posuvníku, dvojí kliknutí, reset uprostřed hry. V konzoli se nesmí objevit žádná výjimka.
+\end{enumerate}}
+
+\postup{jak přidat prvek a propojit ho s kódem}{
+\begin{enumerate}
+  \item Vlož prvek do FXML. Ve Scene Builderu ho přetáhni z knihovny vlevo.
+  \item Nastav mu \kr{fx:id}, ve Scene Builderu vpravo v části Code.
+  \item V controlleru přidej proměnnou \pojem{stejného jména a typu} a nad ni \kr{@FXML}. Import musí začínat \kr{javafx}, nikdy \kr{java.awt}.
+  \item Má-li prvek reagovat, napiš do \kr{onAction} křížek a jméno metody. Metodu založ v controlleru, také s \kr{@FXML}.
+  \item Oba soubory ulož. Když jsi FXML měnil mimo Eclipse, obnov projekt klávesou F5.
+  \item \pojem{Zkontroluj.} Do metody dej na chvíli \kr{System.out.println} a klikni. Když se text vypíše, propojení funguje.
+\end{enumerate}}
+
+\postup{jak přečíst a ověřit číslo z textového pole}{
+\begin{enumerate}
+  \item Zruš zvýraznění z minulého pokusu a smaž starý výsledek.
+  \item Vezmi text a ořízni mezery: \kr{tf.getText().trim()}.
+  \item U desetinných čísel nahraď čárku tečkou.
+  \item Převod dej do bloku \kr{try}: \kr{Integer.parseInt} pro celá čísla, \kr{Double.parseDouble} pro desetinná.
+  \item Při \kr{NumberFormatException} zvýrazni pole, napiš hlášku a metodu ukonči příkazem \kr{return}.
+  \item Ověř, že číslo dává smysl: dělitel není nula, počet není záporný, hodnota je v rozsahu.
+  \item Teprve teď počítej.
+  \item \pojem{Zkontroluj} hodnoty 5, 3,5, 0, záporné číslo, prázdné pole a písmena.
+\end{enumerate}}
+
+\postup{jak obsloužit víc tlačítek jednou metodou}{
+\begin{enumerate}
+  \item Každému tlačítku dej jiné \kr{fx:id} a všem stejné \kr{onAction}.
+  \item V metodě zjisti, kdo ji zavolal: \kr{String id = ((Button) e.getSource()).getId();}
+  \item Větvi příkazem \kr{switch} podle \kr{id}. Každou větev ukonči příkazem \kr{break}.
+  \item Společný konec, tedy \kr{prekresli()}, napiš až za \kr{switch}.
+  \item \pojem{Zkontroluj.} Vypiš \kr{id} do konzole a klikni postupně na všechna tlačítka.
+\end{enumerate}
+Když tlačítka odpovídají pozicím v poli, dej jim ve FXML atribut \kr{id} s číslem. Index pak získáš převodem \kr{Integer.parseInt(id)}.}
+
+\postup{jak reagovat na posuvník}{
+\begin{enumerate}
+  \item Ve FXML nastav \kr{min} a \kr{max}, u barvy 0 a 255.
+  \item V \kr{initialize} přidej posluchače: \kr{sld_red.valueProperty().addListener((obs, stara, nova) -> ukaz(nova.intValue()));}
+  \item V obslužné metodě (tady \kr{ukaz}) ulož hodnotu do proměnné stavu a překresli.
+  \item Na konci \kr{initialize} zavolej \kr{prekresli()} i přímo. Posluchač se ozve až při první změně, ne při startu.
+  \item \pojem{Zkontroluj} obě krajní polohy.
+\end{enumerate}}
+
+\postup{jak udělat odpočet nebo opakovaný děj}{
+\begin{enumerate}
+  \item Založ proměnné \kr{Timeline tl} a \kr{int zbyva} v controlleru, ne v metodě.
+  \item V \kr{initialize} osu \pojem{jednou} vytvoř: \kr{tl = new Timeline(new KeyFrame(Duration.seconds(1), ev -> tik()));}
+  \item Nastav počet opakování: \kr{tl.setCycleCount(10)}, nebo \kr{Animation.INDEFINITE} pro děj bez konce.
+  \item V metodě tlačítka Start nastav výchozí stav, tlačítko vypni a zavolej \kr{tl.playFromStart()}.
+  \item V metodě \kr{tik} změň stav, překresli a zkontroluj konec.
+  \item Na konci osu bez omezení zastav \kr{tl.stop()} a tlačítko Start zase zapni.
+  \item \pojem{Zkontroluj} podruhé spuštěnou hru: musí začít od plného času a běžet stejně rychle.
+\end{enumerate}}
+
+\postup{jak najít chybu podle výpisu v konzoli}{
+\begin{enumerate}
+  \item Najdi \pojem{poslední řádek, který začíná Caused by}. To je skutečná příčina. Řádky nad ním jen říkají, kudy se výjimka dostala ven.
+  \item Přečti typ výjimky a text za dvojtečkou. Nejčastější hlášky vysvětluje tabulka \viz{sec:20-chyby}.
+  \item Pod ním najdi první řádek s názvem \pojem{tvého balíčku}. V závorce je soubor a číslo řádku.
+  \item U \kr{LoadException} je místo toho cesta k FXML, často i s číslem řádku.
+  \item Oprav jednu věc a spusť program znovu.
+  \item Konzole je prázdná, a přesto se nic neděje? Metoda se vůbec nezavolala. Zkontroluj \kr{onAction}.
+\end{enumerate}}

@@ -1,0 +1,83 @@
+% Banka otázek: kritéria a výrazy
+\section{Kritéria a výrazy}\label{sec:05-kriteria}
+
+\otazka{Jak v mřížce zapíšeš podmínky, které mají platit zároveň, a jak ty, z nichž stačí jedna?}{
+\pojem{Stejný řádek je a, další řádek je nebo} \zdroj{W05d}{}. Přesně tak funguje i filtr podle formuláře s ouškem Nebo \zdroj{P30}{7}.
+
+Čti mřížku po řádcích: Access vezme záznam, který splní všechno v prvním řádku, nebo všechno ve druhém. Podmínka z prvního řádku na druhém neplatí, dokud ji tam nenapíšeš. Dvě možnosti u jednoho pole zapiš raději do jednoho políčka: \kr{"A" Or "B"}.
+
+V zobrazení SQL mřížku nahrazují závorky, protože \pojem{And má přednost před Or}. Výraz \textit{km a Ford nebo Škoda} bez závorek znamená (km a Ford) nebo Škoda.}
+
+\otazka{Jaké operátory a zápisy se v kritériích používají?}{
+Porovnání, rozsah, výběr ze seznamu, \pojem{vzor pro text} a test na prázdnou hodnotu \zdroj{W05d}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.33\textwidth}p{0.57\textwidth}@{}}
+\toprule
+\textbf{Kritérium} & \textbf{Vybere} \\
+\midrule
+\texttt{>1000}, \texttt{<>0} & větší než 1000, různé od nuly \\
+\texttt{Between 10 And 20} & od 10 do 20 včetně obou krajů \\
+\kr{In ("Brno";"Jihlava")} & jednu z hodnot \\
+\kr{Not "Jihlava"} & všechno vyplněné kromě Jihlavy \\
+\kr{Like "No*"} & texty začínající na No \\
+\kr{Like "?a*"} & druhé písmeno a \\
+\texttt{Is Null}, \texttt{Is Not Null} & prázdné, vyplněné \\
+\texttt{\#1.1.2001\#} & přesné datum \\
+\bottomrule
+\end{tabular}
+\end{center}
+Uvozovky u textu a křížky u data si Access v mřížce většinou doplní sám. V zobrazení SQL je musíš napsat.}
+
+\otazka{Jaký je rozdíl mezi Is Null a prázdnými uvozovkami?}{
+\pojem{Null znamená, že hodnota není}, dvojice uvozovek \kr{""} je text dlouhý nula znaků. Na obrazovce vypadají stejně.
+
+Nevyplněné pole je Null, proto se na něj ptáš \texttt{Is Null} \zdroj{W05d}{}. Zápis \texttt{=Null} nenajde nikdy nic, protože porovnání s neznámou hodnotou není pravda ani nepravda. Ve školních datech 74 pracovníků z 99 nemá titul. S kritériem \kr{""} by nevyšel žádný, protože jejich pole je Null.}
+
+\otazka{Vrátí kritérium Not Jihlava i čtenáře bez vyplněného města?}{
+\pojem{Nevrátí.} Prázdná hodnota se s ničím neporovná, takže není ani rovna, ani různá.
+
+Když je chceš také, přidej druhou možnost: \kr{Not "Jihlava" Or Is Null}. Totéž platí u čísel: \texttt{<>0} vynechá prázdná políčka. Pokud ti počty shodných a různých nedají dohromady celou tabulku, chybí právě záznamy s Null \dopl.}
+
+\otazka{Jaký je rozdíl mezi rovná se a Like?}{
+Rovnost hledá \pojem{přesnou shodu}, Like porovnává se \pojem{vzorem}. Hvězdička zastupuje libovolný počet znaků, otazník právě jeden.
+
+Kritérium \texttt{Novák} najde jen Nováka. Kritérium \kr{Like "Novák*"} najde i Novákovou \zdroj{W05d}{}. Hvězdička bez Like by se brala doslova. V MySQL se místo hvězdičky píše \texttt{\%} a místo otazníku podtržítko (viz téma 03).}
+
+\otazka{Jak vybrat záznamy z období?}{
+Nejčastěji \texttt{Between \#1.1.2001\# And \#20.1.2001\#}. Krajní dny jsou zahrnuté \zdroj{W05d}{}. Školní úloha chce přesně toto období, 15 objednávek, a potom obě data nahradit parametry \zdrojo{P37}{Parametricke.docx}.
+
+Další užitečné zápisy: \texttt{<Date()} pro minulost, \texttt{Date()-30} pro datum před třiceti dny, \texttt{Year([Datum])} jako vypočítané pole s kritériem 2026. Pokud pole obsahuje i čas, poslední den se zahrne jen do půlnoci na jeho začátku, takže piš \texttt{<} následující den \dopl.}
+
+\otazka{Jak zapsat podmínku ve výrazu?}{
+Funkcí \pojem{IIf(podmínka; hodnota když ano; hodnota když ne)}. Odpovídá funkci KDYŽ v Excelu.
+
+Příklad: \kr{Stav: IIf([vraceno] Is Null;"půjčeno";"vráceno")}. Pro tři možnosti se IIf vloží do třetího argumentu: \kr{IIf([Cena]>200;"drahé";IIf([Cena]>100;"střední";"levné"))}. Testuj od nejpřísnější podmínky, protože první pravdivá rozhodne \zdroj{W05p}{}.}
+
+\otazka{Které funkce se v úlohách opakují?}{
+Hlavně funkce pro \pojem{datum, zaokrouhlení a prázdné hodnoty} \zdroj{P31}{9}, \zdroj{P35}{7--8}, \zdroj{W05p}{}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Funkce} & \textbf{Výsledek} \\
+\midrule
+\texttt{Date()}, \texttt{Now()} & dnešní datum, datum s časem \\
+\texttt{Year([d])}, \texttt{Month([d])} & rok, číslo měsíce \\
+\kr{DateDiff("d";[od];[do])} & počet dní mezi daty \\
+\kr{DateAdd("yyyy";5;[d])} & datum o pět let později \\
+\texttt{Round([x];2)} & zaokrouhlení \\
+\texttt{Nz([x];0)} & nula místo prázdné hodnoty \\
+\texttt{Left([t];3)}, \texttt{Len([t])} & začátek textu, délka \\
+\bottomrule
+\end{tabular}
+\end{center}
+Data se dají i odečítat: \texttt{[vraceno]-[pujceno]} je počet dní. Výpůjčka od 10. do 24. září trvá 14 dní.}
+
+\otazka{Jak posunout datum o pět let?}{
+Funkcí \kr{DateAdd("yyyy";5;[Datum_prodeje])}. Datum je uvnitř \pojem{číslo dne}, proto jde také prostě přičíst počet dní.
+
+Školní řešení používá druhý způsob: \texttt{[VYDAJE]![Datum\_prodeje]+365*5+1} \zdroj{P31}{9}. Jednička navíc je přestupný den 29.~2.~2008. Pro data ze cvičení z května a června 2004 to vyjde přesně. Datum z ledna 2004 by se posunulo o den méně, protože by do pěti let spadly přestupné dny dva. DateAdd počítá podle kalendáře, takže tuhle chybu neudělá \dopl.}
+
+\otazka{Proč se ve výrazech jednou píše středník a jindy čárka?}{
+Záleží, \pojem{kde výraz píšeš}. V návrhové mřížce a ve vlastnostech platí české nastavení Windows: argumenty dělí středník a desetinná je čárka. V zobrazení SQL a v kódu VBA je to čárka a desetinná tečka.
+
+Totéž platí pro data. V mřížce napíšeš \texttt{\#24.12.2026\#}, v SQL \texttt{\#12/24/2026\#}, tedy měsíc první. Když si výraz kopíruješ z SQL do mřížky, tohle je první věc, kterou zkontroluj \dopl.}

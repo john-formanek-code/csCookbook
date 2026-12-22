@@ -1,0 +1,99 @@
+% Banka otázek: FXML a controller
+\section{FXML a controller}\label{sec:20-fxml}
+
+\otazka{Co je FXML a proč se okno nepíše rovnou v Javě?}{
+FXML je \pojem{značkovací jazyk založený na XML, který popisuje strom prvků okna}. Zanoření značek odpovídá zanoření uzlů, takže z textu vidíš, co je v čem \zdrojo{W20a}{Overview}.
+
+V Javě by šlo totéž, ale dlouze: každý prvek vytvořit, nastavit mu vlastnosti a přidat ho rodiči. S FXML navíc dostaneš \pojem{oddělení vzhledu od chování} a můžeš použít Scene Builder. Přímo v kódu se vyplatí vytvářet prvky, kterých je hodně a vznikají v cyklu \dopl.}
+
+\otazka{Kterými třemi vazbami je FXML propojené s controllerem?}{
+\begin{schema}{Propojení tří souborů: názvy na obou stranách musí být stejné}{\zdrojo{P20}{02\_Counter}}
+\begin{tikzpicture}[zaklad, every node/.append style={font=\footnotesize}]
+  \node[proces, minimum width=26mm, minimum height=30mm, align=center] (m) at (0,0) {\textbf{Main}\\[2pt]start};
+  \node[proces, minimum width=46mm, minimum height=30mm, align=left] (f) at (5.4,0)
+    {\textbf{Pocitadlo.fxml}\\[4pt]\kr{fx:controller}\\[5pt]\kr{fx:id}\\[5pt]\kr{onAction}};
+  \node[proces, minimum width=48mm, minimum height=30mm, align=left] (c) at (12.2,0)
+    {\textbf{PocitadloController.java}\\[4pt]název třídy\\[5pt]proměnná\\[5pt]metoda};
+  \draw[tok] (m) -- node[above]{načte} (f);
+  \draw[tok] ($(f.east)+(0,0.42)$) -- ($(c.west)+(0,0.42)$);
+  \draw[tok] ($(f.east)+(0,-0.18)$) -- ($(c.west)+(0,-0.18)$);
+  \draw[tok] ($(f.east)+(0,-0.78)$) -- ($(c.west)+(0,-0.78)$);
+\end{tikzpicture}
+\end{schema}
+\begin{itemize}
+  \item \pojem{fx:controller} na kořeni určuje třídu, i s balíčkem: \kr{pocitadlo.PocitadloController}.
+  \item \pojem{fx:id} pojmenuje prvek. Do proměnné stejného jména se vloží odkaz na něj.
+  \item \pojem{onAction} s křížkem určuje metodu, která se zavolá po kliknutí \zdrojo{W20a}{Controllers}.
+\end{itemize}}
+
+\otazka{Co znamená značka @FXML a kdy je povinná?}{
+Povoluje FXMLLoaderu přístup k \pojem{soukromé} proměnné nebo metodě controlleru \zdrojo{W20a}{@FXML}. Bez ní by se k \kr{private} členům nedostal.
+
+U veřejných členů povinná není. V ukázkách z hodin jsou ale proměnné i metody soukromé, takže ji mají všude \zdrojo{P20}{01\_HelloWorld}. Piš ji vždycky, zapouzdření ti zůstane a člen je na první pohled označený jako propojený s oknem. Pozor: platí jen pro deklaraci \pojem{těsně pod sebou}, každý další řádek ji potřebuje znovu \dopl.}
+
+\otazka{V jakém pořadí vznikne controller a kdy už smíš používat prvky okna?}{
+\begin{enumerate}
+  \item \pojem{Konstruktor} controlleru. Proměnné s \kr{@FXML} jsou ještě \kr{null}.
+  \item \pojem{Naplnění} proměnných podle \kr{fx:id} a připojení metod.
+  \item \pojem{initialize}, zavolá se jednou, když je celé FXML načtené \zdrojo{W20a}{Controllers}.
+\end{enumerate}
+Prvky tedy smíš používat od \kr{initialize} dál. Ověřený výpis pokusu, kde má popisek ve FXML text 0: v konstruktoru je proměnná \kr{null}, v \kr{initialize} už vrátí nulu. Ze stejného důvodu nejde napsat \kr{private String text = lbl_pocet.getText();} jako atribut, protože atributy se nastavují při konstrukci \dopl.}
+
+\otazka{Co patří do initialize a jakými dvěma způsoby se zapisuje?}{
+Patří tam \pojem{příprava okna}: naplnění seznamů, posluchači posuvníků, vytvoření časové osy a první vykreslení \zdrojo{P20}{07\_KNP, 08\_VideoStop}.
+
+Dva zápisy se stejným účinkem:
+\begin{itemize}
+  \item Třída \kr{implements Initializable} a metoda \kr{initialize(URL arg0, ResourceBundle arg1)}. Tak to mají ukázky z hodin. Parametry v nich zůstávají nevyužité \zdrojo{P20}{03\_ColorMixer}.
+  \item Metoda \kr{initialize()} bez parametrů a bez rozhraní, jen se značkou \kr{@FXML}. Je to kratší \zdrojo{VP6}{RgbController.java}.
+\end{itemize}
+Překlep v názvu nepoznáš u druhého zápisu: metoda se prostě nikdy nezavolá. U prvního tě překladač upozorní, že chybí metoda rozhraní \dopl.}
+
+\otazka{Jaký je rozdíl mezi fx:id a id?}{
+\begin{itemize}
+  \item \pojem{fx:id} je jméno pro controller, hledá se podle něj proměnná.
+  \item \pojem{id} je vlastnost samotného prvku. Vrací ji \kr{getId()} a používá ji CSS.
+\end{itemize}
+Když \kr{id} neuvedeš, FXMLLoader do něj hodnotu \kr{fx:id} zkopíruje \zdrojo{W20a}{Variable Resolution}. Proto v počítadle funguje \kr{getId()}, i když je ve FXML napsané jen \kr{fx:id} \zdrojo{P20}{02\_Counter}.
+
+Přesouvání šipek má obojí: \kr{id="0"} a \kr{fx:id="imgv_0"}. Proměnná v Javě nesmí začínat číslicí, ale \kr{id} ano, a metoda ho pak převede na index do pole \zdrojo{P20}{09\_Sipky}.}
+
+\otazka{Co znamenají znaky \#, \$ a @ na začátku hodnoty ve FXML?}{
+\begin{center}\small
+\begin{tabular}{@{}llp{0.52\textwidth}@{}}
+\toprule
+\textbf{znak} & \textbf{příklad} & \textbf{význam} \\
+\midrule
+\texttt{\#} & \texttt{onAction="\#klik"} & metoda controlleru \\
+\texttt{\$} & \texttt{toggleGroup="\$barva"} & odkaz na objekt, který má \kr{fx:id="barva"} \\
+\texttt{@} & \texttt{url="@terc.png"} & cesta k souboru vedle tohoto FXML \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bez znaku je hodnota obyčejný text nebo číslo \zdrojo{W20a}{Attributes}. Kdo v \kr{onAction} křížek zapomene, neodkáže na metodu a FXML se nenačte \dopl.}
+
+\otazka{Přečti tenhle řádek FXML. Co se stane po kliknutí?}{
+\kod[firstline=14, lastline=14, gobble=8]{20/pocitadlo/Pocitadlo.fxml}
+Zavolá se metoda \pojem{klik} v controlleru, stejně jako u ostatních dvou tlačítek. Teprve ona podle \kr{getId()} zjistí, že přišlo \kr{btn_uber}, a sníží počet.
+
+Samotné FXML nic nepočítá. Z řádku poznáš jen, že je v okně tlačítko s nápisem Ubrat, že na něj program může sáhnout přes \kr{btn_uber} a která metoda ho obslouží \zdrojo{P20}{02\_Counter}.}
+
+\otazka{Musí mít obslužná metoda parametr ActionEvent?}{
+Nemusí. Buď má \pojem{jeden parametr typu události}, nebo žádný. Vracet nic nesmí, musí být \kr{void} \zdrojo{W20a}{Controller Method Event Handlers}.
+
+Parametr potřebuješ jen tehdy, když se ptáš, kdo událost vyvolal, nebo kde se kliklo. Metoda pro jediné tlačítko ho mít nemusí. V ukázkách z hodin je napsaný vždy, i když ho metoda nepoužije \zdrojo{P20}{05\_KVZ}.}
+
+\otazka{Co je Scene Builder a co v něm nastavíš?}{
+Program, ve kterém se \pojem{okno skládá myší a výsledkem je soubor FXML}. Podle něj jsou i ukázky z hodin plné přesných souřadnic. Pro propojení s kódem stačí znát čtyři místa:
+\begin{itemize}
+  \item vlevo nahoře knihovna, ze které prvky přetahuješ,
+  \item vlevo dole část \pojem{Controller}, kam patří název třídy,
+  \item vpravo \pojem{Properties} a \pojem{Layout}: text, písmo, poloha a velikost,
+  \item vpravo \pojem{Code}: \kr{fx:id} a \kr{On Action} \zdrojo{W20i}{Library Panel, Inspector Panel}.
+\end{itemize}
+Po každé úpravě soubor ulož, jinak Eclipse spustí starou podobu okna. Jestli bude Scene Builder u zkoušky, škola nezveřejnila. Uměj proto napsat jednoduché FXML i ručně \dopl.}
+
+\otazka{Proč překladač neodhalí překlep ve fx:id nebo v onAction?}{
+Protože FXML je pro překladač \pojem{jen text}. Nečte ho a neví, že k controlleru patří. Jména se porovnávají až za běhu, když FXMLLoader okno sestavuje.
+
+Podle toho se liší i následky. Špatné jméno metody v \kr{onAction} ohlásí loader hned a okno se neukáže. Špatné \kr{fx:id} mlčky přejde, proměnná jen zůstane \kr{null} a chyba vyskočí až při prvním použití \dopl.}

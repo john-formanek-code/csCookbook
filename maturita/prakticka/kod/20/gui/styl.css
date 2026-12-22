@@ -1,0 +1,9 @@
+.label {
+    -fx-font-size: 18px;
+}
+.chyba {
+    -fx-border-color: red;
+}
+#btn_reset {
+    -fx-text-fill: gray;
+}

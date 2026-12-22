@@ -1,0 +1,95 @@
+% Banka otázek: numerický výpočet a přesnost
+\section{Numerický výpočet a přesnost}\label{sec:18-presnost}
+
+\otazka{Co je numerická matematika a k čemu je?}{
+Hledá řešení úloh \pojem{opakovaným počítáním s čísly} místo úprav vzorců. Hodí se tam, kde vzorec neexistuje nebo je příliš složitý.
+
+Absolvent školy to shrnuje tak, že se využívá „neúnavnosti počítače (opakování výpočtů)“ \zdroj{SR24}{1}. Příkladem je rovnice \(2^x = -4x + 3\): vzorec na ni nemáš, ale 14 půlení ti dá kořen na čtyři desetinná místa.}
+
+\otazka{Jaký je rozdíl mezi přesným a numerickým řešením?}{
+\begin{itemize}
+  \item \pojem{Přesné} řešení dostaneš úpravami nebo vzorcem. U \(x^2 = 2\) je to \(\sqrt{2}\).
+  \item \pojem{Numerické} řešení je číslo s předem danou přesností, třeba 1,4142.
+\end{itemize}
+Přesný zápis je hezčí, ale do výpočtu nebo na výkres stejně potřebuješ číslo. I kalkulačka, která odmocninu ukáže, ji počítá numericky \dopl.}
+
+\otazka{Co je iterace, aproximace a konvergence?}{
+\begin{itemize}
+  \item \pojem{Iterace} je jedno opakování výpočtu, v úlohách se mu říká průchod.
+  \item \pojem{Aproximace} je přibližná hodnota, kterou průchod vydal.
+  \item \pojem{Konvergence} znamená, že se aproximace blíží ke správnému výsledku.
+\end{itemize}
+Konvergovat nemusí každé opakování. V písemce byla posloupnost \kr{novy = -2 * stary + 3} s prvním členem 3 \zdrojo{P6}{Závěrečná písemka}. Vychází 3, −3, 9, −15, 33 a čísla se od nuly pořád vzdalují, tedy \pojem{divergují}. Proto numerický cyklus potřebuje pojistku.}
+
+\otazka{Odkud se ve výsledku berou chyby?}{
+Hlavně ze tří míst \zdroj{W18a}{10}:
+\begin{itemize}
+  \item \pojem{ze vstupních dat}, protože měření není přesné,
+  \item \pojem{z metody}, protože nekonečné přibližování v nějakém průchodu utneš,
+  \item \pojem{ze zaokrouhlování}, protože počítač uloží jen omezený počet číslic.
+\end{itemize}
+Chybu metody zmenšíš menším epsilonem. Zaokrouhlovací chybu ne, ta tvoří podlahu, pod kterou se s typem \kr{double} nedostaneš.}
+
+\otazka{Čím se liší absolutní a relativní chyba?}{
+\pojem{Absolutní chyba} je rozdíl mezi přesnou a přibližnou hodnotou. \pojem{Relativní} je tento rozdíl vydělený hodnotou a udává se často v procentech \zdroj{W18a}{10}.
+
+Příklad: chyba 1 cm u stolu dlouhého 1 m je 1\,\%, u kilometrové silnice 0,001\,\%. Absolutní chyba je stejná, význam úplně jiný. Údaj \textit{přesnost 0,0001} v zadání se běžně chápe jako absolutní chyba \dopl.}
+
+\otazka{Co vypíše tento kód a proč?}{
+\kod[firstline=9, lastline=17, gobble=8]{18/Presnost.java}
+Výpis:
+\kod{18/Presnost.out}
+\begin{itemize}
+  \item Desetina se ve dvojkové soustavě nedá zapsat konečným počtem číslic \zdrojo{W18d}{BigDecimal(double)}. Uloží se nejbližší možné číslo a malé chyby se sečtou. Proto \kr{0.1 + 0.2} není přesně 0,3 a porovnání dá \kr{false}.
+  \item \kr{1 / 7} dělí celá čísla, takže vyjde 0. Stačí jedno desetinné: \kr{1.0 / 7}.
+  \item U posledního řádku je jednička proti \(10^{16}\) tak malá, že se do šestnácti číslic nevejde a zmizí \dopl.
+\end{itemize}}
+
+\otazka{Jak správně porovnáš dvě desetinná čísla v Javě?}{
+Podle toho, jestli je jejich \pojem{rozdíl menší než epsilon}:
+\kod[firstline=4, lastline=6, gobble=4]{18/Presnost.java}
+Absolutní hodnota je nutná. Bez ní by podmínku splnil i velký záporný rozdíl, tedy každé \textit{a} výrazně menší než \textit{b}. Pro peníze se \kr{double} nepoužívá vůbec, Oracle na to doporučuje \kr{BigDecimal} \zdrojo{W18c}{double}.}
+
+\otazka{Kolik číslic si \kr{double} pamatuje a co z toho plyne?}{
+\pojem{Asi 16 platných číslic} \zdroj{W18a}{10}, a to celkem, ne za desetinnou čárkou. Typ \kr{float} jich má jen kolem sedmi, proto ho na numerické úlohy neber.
+
+V písemce byl úkol vydělit 1/7 na 500 desetinných míst \zdrojo{P6}{Písemka na cykly if, switch, random a rozklad na cifry}. S \kr{double} to nejde, správných číslic dostaneš šestnáct. Nápověda proto radí naprogramovat postup písemného dělení, který číslice počítá jednu po druhé v celých číslech.}
+
+\otazka{Jaké zastavovací podmínky se používají?}{
+Tři \zdroj{W3}{5--6}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.3\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{podmínka} & \textbf{co hlídá} & \textbf{kdy se hodí} \\
+\midrule
+\(|x_{\text{nové}} - x| < \varepsilon\) & jestli se odhad ještě mění & běžná volba u Newtonovy metody a u sečen \\
+\(|x_{\text{nové}} - x| : |x_{\text{nové}}| < \varepsilon\) & totéž poměrně k velikosti & kořen velmi velký nebo blízký nule \\
+\(|f(x)| < \varepsilon\) & jestli je hodnota blízko nule & rychlá kontrola výsledku \\
+\bottomrule
+\end{tabular}
+\end{center}
+Půlení intervalu má navíc vlastní a nejspolehlivější podmínku: délku intervalu.}
+
+\otazka{Zaručí splněná podmínka, že je chyba menší než epsilon?}{
+\pojem{Ne}, s výjimkou délky intervalu u půlení. Ostatní podmínky jsou jen odhad \zdroj{W3}{5}.
+
+\begin{itemize}
+  \item \pojem{Plochý graf} oklame podmínku \(|f(x)| < \varepsilon\). Funkce \((x - 1)^4\) má v bodě 1,09 hodnotu 0,00007, ale kořen je o 0,09 vedle.
+  \item \pojem{Pomalá metoda} oklame rozdíl dvou odhadů. Kroky jsou malé, přestože je kořen ještě daleko.
+\end{itemize}
+Jistotu dá kontrola znamének: když mají \(f(x - \varepsilon)\) a \(f(x + \varepsilon)\) opačná znaménka, leží kořen mezi nimi \dopl.}
+
+\otazka{Proč omezit počet průchodů, když už mám epsilon?}{
+Protože podmínka s epsilonem \pojem{nemusí nastat nikdy}. Metoda se může zacyklit mezi dvěma body, utíkat do nekonečna, nebo kvůli zaokrouhlování požadované přesnosti nedosáhnout \zdroj{W3}{6}.
+
+Bez pojistky program zamrzne a neodevzdáš nic. S pojistkou skončí a řekne, co se stalo.}
+
+\otazka{Jak malý epsilon má ještě smysl?}{
+Takový, který je \pojem{znatelně větší než mezera mezi sousedními čísly typu double}. U kořene kolem 0,4 je mezera asi \(6 \cdot 10^{-17}\), rozumná mez je tedy kolem \(10^{-12}\).
+
+Když napíšeš \kr{1e-20}, půlení se nezastaví. Kraje intervalu se dostanou na dvě sousední čísla, střed se zaokrouhlí na jedno z nich a interval už se nezkrátí. U velkých čísel přijde problém dřív: kolem bilionu je mezera větší než 0,0001 \dopl.}
+
+\otazka{Na kolik desetinných míst výsledek vypsat?}{
+Na tolik, \pojem{kolik odpovídá přesnosti}. Pro 0,0001 jsou to čtyři, tedy \texttt{System.out.printf("\%.4f\%n", x)}. Dalších číslic ve výpisu by sice bylo víc, ale nic neznamenají.
+
+Oddělovač určuje nastavení počítače: v českém prostředí \kr{printf} vypíše čárku, kdežto \kr{println} vždycky tečku. Podrobnosti jsou v tématu 11 \dopl.}

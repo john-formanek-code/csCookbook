@@ -1,0 +1,80 @@
+% Banka otázek: soubor, cesta, proud
+\section{Soubor, cesta a proud}\label{sec:11-soubory}
+
+\otazka{Co je soubor a čím se liší textový a binární?}{
+Soubor je \pojem{pojmenovaná posloupnost bajtů na disku}. Absolvent školy to říká takhle: „Pojmenovaná sada dat uložených na paměťovém médiu, se kterou lze pracovat jako s jedním celkem“ \zdroj{SV16}{1}.
+\begin{itemize}
+  \item \pojem{Textový} (\kr{.txt}, \kr{.java}, \kr{.csv}): bajty se podle kódování čtou jako znaky a dá se otevřít v poznámkovém bloku.
+  \item \pojem{Binární} (\kr{.jpg}, \kr{.exe}): bajty znamenají barvy, zvuk nebo instrukce. Jako text vypadají nesmyslně.
+\end{itemize}
+Na disku mezi nimi rozdíl není. Je jen v tom, jak se data mají vykládat \dopl.}
+
+\otazka{K čemu je v Javě třída \kr{File} a co neumí?}{
+\kr{File} představuje \pojem{cestu k souboru nebo složce}, ne jeho obsah. Umí zjistit, jestli soubor existuje, jak je velký, a umí ho smazat. Číst ani zapisovat neumí, na to jsou proudy \zdroj{SR17}{1}.
+
+Příkaz \kr{new File("data.txt")} proto žádný soubor nevytvoří ani neotevře. Nespadne, ani když soubor neexistuje. Chyba přijde až ve chvíli, kdy se nad ním otevírá proud \zdrojo{W11a}{File, FileReader}.}
+
+\otazka{Čím se liší absolutní a relativní cesta a kterou použít?}{
+\begin{itemize}
+  \item \pojem{Absolutní} obsahuje všechno od disku nebo kořene: \texttt{C:\textbackslash temp\textbackslash mereni.txt}. Na jiném počítači přestane platit.
+  \item \pojem{Relativní} se skládá s \pojem{pracovní složkou}, tedy obvykle se složkou, ze které byl program spuštěn \zdrojo{W11a}{File}.
+\end{itemize}
+Do odevzdávané úlohy dej relativní cestu a soubor k programu přilož. Program pak bude fungovat i na počítači toho, kdo ho opravuje \dopl.}
+
+\otazka{Program hlásí, že soubor nenašel, i když v projektu je. Jak zjistíš proč?}{
+Vypiš si, \pojem{kde ho opravdu hledá}. Celou cestu vrátí \kr{new File("data.txt").getAbsolutePath()}.
+
+Nejčastěji uvidíš kořen projektu, zatímco soubor leží vedle zdrojového kódu ve složce \kr{src}. Buď soubor přesuň, nebo cestu doplň, například \kr{src/data.txt}. Druhá častá příčina je skrytá přípona: soubor se jmenuje \kr{data.txt.txt}, protože Windows známé přípony nezobrazují \dopl.}
+
+\otazka{Proč se v cestě ve Windows píšou v Javě dvě zpětná lomítka?}{
+Protože zpětné lomítko v řetězci \pojem{uvozuje speciální znak}. Zápis \texttt{\textbackslash t} je tabulátor a \texttt{\textbackslash n} nový řádek. Jedno skutečné lomítko se proto píše jako dvě. Ve cvičeních je to například cesta \texttt{".\textbackslash\textbackslash data\textbackslash\textbackslash data.txt"} \zdrojo{VP1}{08\_soubory/cteni}.
+
+Jednodušší je psát obyčejné lomítko: \kr{"data/data.txt"}. Java ho ve Windows přijme taky a program poběží i jinde \dopl.}
+
+\otazka{Co má smysl zkontrolovat, než soubor otevřeš?}{
+Že cesta \pojem{existuje, je to soubor a dá se číst}: metody \kr{exists}, \kr{isFile} a \kr{canRead} \zdroj{SR17}{1}\zdrojo{W11a}{File}. Díky tomu vypíšeš přesnější hlášení než jen obecnou chybu.
+
+Výjimku to ale nenahradí. Soubor může zmizet mezi kontrolou a otevřením a překladač na ošetření výjimky stejně trvá. Spolehlivý základ je tedy \kr{catch}, kontrola předem je navíc \dopl.}
+
+\otazka{Co je proud a jaké druhy znáš?}{
+Proud (stream) je \pojem{spojení mezi programem a zdrojem nebo cílem dat}, kterým data tečou postupně \zdroj{SV16}{1}. Proudy v Javě vedou jedním směrem, na čtení je jiný než na zápis \zdrojo{W11b}{Character Streams}.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{čtení} & \textbf{zápis} & \textbf{co přenáší} \\
+\midrule
+bajtové & \kr{InputStream} & \kr{OutputStream} & bajty, pro obrázky a jiná binární data \\
+znakové & \kr{Reader} & \kr{Writer} & znaky, pro text \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znakový proud uvnitř používá bajtový. Přečte bajty a podle kódování je převede na znaky \zdrojo{W11b}{Character Streams}. Třída \kr{FileReader} je proto potomkem \kr{Reader} a \kr{FileWriter} potomkem \kr{Writer} \zdrojo{W11a}{FileReader}.}
+
+\otazka{K čemu je buffer a proč se proudy zabalují do sebe?}{
+Buffer je \pojem{kus paměti mezi programem a diskem}. Bez něj by každé čtení mohlo znamenat samostatný požadavek na disk, a ten je pomalý. S ním se načte větší blok najednou a další čtení jdou z paměti \zdrojo{W11b}{Buffered Streams}.
+
+Každá vrstva přidává jednu schopnost:
+\begin{schema}{Cesta textu ze souboru do programu}{\zdrojo{W11a}{FileReader, BufferedReader}}
+\begin{tikzpicture}[zaklad, node distance=9mm]
+  \node[proces, minimum width=24mm] (d) {soubor\\na disku};
+  \node[proces, minimum width=30mm, right=of d] (r) {FileReader\\dekóduje znaky};
+  \node[proces, minimum width=34mm, right=of r] (b) {BufferedReader\\skládá řádky};
+  \node[proces, minimum width=24mm, right=of b] (p) {program};
+  \draw[tok] (d) -- (r); \draw[tok] (r) -- (b); \draw[tok] (b) -- (p);
+  \node[znak, below=1.5mm of d] {C5 BE C3 A1 6B};
+  \node[znak, below=1.5mm of r] {ž, á, k};
+  \node[znak, below=1.5mm of b] {readLine()};
+  \node[znak, below=1.5mm of p] {String „žák“};
+\end{tikzpicture}
+\end{schema}
+Zápis funguje obráceně: \kr{BufferedWriter} sbírá text a \kr{FileWriter} ho po větších kusech kóduje na bajty.}
+
+\otazka{Proč se proud musí zavřít a co přesně se stane, když to neuděláš?}{
+Protože zavření \pojem{dopíše zbytek bufferu na disk a uvolní soubor}. V poznámkách absolventa stojí, že jinak „Pokud se neuzavře výstupní proud, data se neuloží“ \zdroj{SV16}{1}.
+
+Přesněji: uloží se jen to, co se z bufferu stihlo přelít. Pokus to ukazuje. Po zápisu čtyř znaků bez zavření měl soubor 0 bajtů, po zápisu 20\,000 znaků jich měl 8192. Soubor tedy existuje, ale chybí mu konec \dopl. U čtení se data neztratí, jen soubor zůstane otevřený a ve Windows ho třeba nepůjde smazat.}
+
+\otazka{Co dělá try-with-resources?}{
+\pojem{Zavře proudy samo}, ať blok skončí normálně, příkazem \kr{return}, nebo výjimkou. Proudy se otevřou v závorce za \kr{try}, oddělené středníkem. Zavírají se v opačném pořadí, než se otevřely \zdrojo{W11b}{Exceptions}\zdroj{SR18}{2}.
+
+Bez něj musíš volat \kr{close} v bloku \kr{finally}, předtím otestovat, že proud není \kr{null}, a ošetřit výjimku, kterou může vyhodit i samo zavření. Je to asi deset řádků, ve kterých se snadno udělá chyba. V závorce může být jen objekt, který implementuje rozhraní \kr{AutoCloseable}. Všechny proudy i \kr{Scanner} ho mají.}

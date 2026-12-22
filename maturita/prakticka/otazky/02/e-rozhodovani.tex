@@ -1,0 +1,67 @@
+% Banka otázek: rozhodování při návrhu
+\section{Rozhodování při návrhu}\label{sec:02-rozhodovani}
+
+\otazka{V jakých krocích se databáze navrhuje?}{
+Od účelu přes tabulky ke kontrole. Postup Microsoftu má osm kroků \zdroj{W02e}{} a stejně ho shrnují poznámky absolventa \zdroj{SA10}{3}:
+\begin{enumerate}
+  \item určit účel databáze,
+  \item sehnat všechny potřebné informace,
+  \item rozdělit je do tabulek,
+  \item určit sloupce,
+  \item zadat primární klíče,
+  \item nastavit vztahy,
+  \item návrh vyzkoušet a upravit,
+  \item použít normalizační pravidla.
+\end{enumerate}
+Důležité je, že \pojem{normalizace je až kontrola}. Nejdřív musíš mít tabulky a klíče.}
+
+\otazka{V jakém pořadí tabulky vytváříš, plníš a mažeš?}{
+Vytváříš a plníš \pojem{od těch, na které se odkazuje}: autor, kniha, čtenář a až nakonec výpůjčka. Mažeš \pojem{opačně}.
+
+Důvod je referenční integrita. Kniha s autorem 5 jde vložit, až když autor 5 existuje. A tabulku autorů databáze nesmaže, dokud na ni ukazuje cizí klíč z knih \dopl.}
+
+\otazka{Jak pojmenovat tabulky a sloupce?}{
+\pojem{Jednotně, bez diakritiky a bez mezer.} Jestli jednotné, nebo množné číslo, je na tobě, jen to nestřídej. Z názvu cizího klíče má být vidět, kam ukazuje: \kr{id_uzivatel}.
+
+V databázi k úloze Kino začíná každý sloupec názvem své tabulky: \kr{kino_rezervace_idSal} \zdrojo{H1}{07\_25b\_Kino\_RezervaceSedadel}. Je to delší, ale při spojení tabulek se žádné dva sloupce nejmenují stejně. Vyhni se slovům, která v SQL něco znamenají, třeba \kr{order} nebo \kr{group} \dopl.}
+
+\otazka{Jak uložit, že je uživatel správce?}{
+Když jsou role dvě nebo tři a každý má jednu, stačí \pojem{sloupec role} v tabulce uživatelů, třeba \kr{ENUM('uzivatel', 'admin')}.
+
+Když může mít člověk rolí víc, je to M:N: tabulka rolí a spojovací tabulka. Samostatná tabulka administrátorů s vlastním loginem a heslem je horší. Měl bys dvě místa pro přihlášení a jeden člověk by mohl být v obou \dopl.}
+
+\otazka{Košík bere cenu z tabulky zboží. Proč si ji objednávka uloží zvlášť?}{
+Protože to jsou \pojem{dva různé údaje}. V tabulce zboží je cena, za kterou se prodává dnes. V položce objednávky je cena, za kterou zákazník nakoupil.
+
+Kdybys ji v objednávce neměl, zdražení by zpětně změnilo staré faktury. Redundance to není: cena v objednávce se od té aktuální smí lišit a nejde z ní odvodit. Závisí na objednávce i zboží, takže ve spojovací tabulce položek stojí podle 2NF správně \dopl.}
+
+\otazka{Máš ukládat počet volných míst, nebo ho počítat?}{
+Podle normalizace \pojem{počítat}: ulož kapacitu a volná místa jsou kapacita minus počet přihlášek. Číslo pak nemůže nesouhlasit.
+
+V dochované půjčovně knih je to naopak: sloupec s počtem kusů se při půjčení snižuje a při vrácení zvyšuje \zdrojo{H8}{05\_25b\_Knihovna\_Pujcovna}. Funguje to, ale obě změny se musí povést společně, jinak se počet rozejde se skutečností. Když vybíráš tuhle variantu, patří obě změny do jedné transakce, viz téma 10 \dopl.}
+
+\otazka{Čtenář knihu vrátil. Smažeš řádek výpůjčky, nebo ho necháš?}{
+Rozhoduje, \pojem{jestli má databáze znát historii}.
+\begin{itemize}
+  \item \pojem{Nechat} a vyplnit datum vrácení. Aktuální výpůjčky poznáš podle \kr{vraceno IS NULL} a můžeš zjistit, co se půjčuje nejčastěji. Tak je navržená ukázková knihovna.
+  \item \pojem{Smazat.} Tabulka obsahuje jen to, co platí teď, a dotazy jsou jednodušší. Tak to dělá dochovaná půjčovna \zdrojo{H8}{05\_25b\_Knihovna\_Pujcovna}.
+\end{itemize}
+Když zadání chce přehled minulých výpůjček nebo statistiku, smazat nesmíš \dopl.}
+
+\otazka{Každý uživatel smí hlasovat jen jednou. Jak to zařídíš v návrhu?}{
+Dvě možnosti:
+\begin{itemize}
+  \item \pojem{Příznak} u uživatele, že už hlasoval. Tak je to v dochované úloze Prezident \zdrojo{H8}{06\_25b\_Prezident}. Pravidlo hlídá jen program a v dochovaném řešení nefunguje, protože příznak mění u špatného čísla.
+  \item \pojem{Tabulka hlasů} s cizím klíčem uživatele, který je zároveň primární klíč nebo \kr{UNIQUE}. Druhý hlas odmítne databáze sama a počet hlasů se spočítá dotazem.
+\end{itemize}
+Druhá možnost je spolehlivější, ale uloží i to, kdo koho volil. U tajného hlasování by to vadilo \dopl.}
+
+\otazka{Domácnosti a firmy v telefonním seznamu: jedna tabulka, nebo dvě?}{
+Dochovaná databáze má \pojem{dvě} \zdrojo{H1}{05\_25b\_TelefonniSeznam}. Firma má navíc IČO a na stránce jsou dva oddělené výpisy. Každá tabulka má jen sloupce, které opravdu využije.
+
+Jedna tabulka se sloupcem typ by zjednodušila hledání čísla v obou skupinách najednou, ale IČO by bylo u domácností vždy prázdné. Vodítko: \pojem{čím víc se sloupce liší, tím spíš dvě tabulky}. Čím častěji s nimi pracuješ dohromady, tím spíš jedna \dopl.}
+
+\otazka{Má mít každý uživatel, den nebo kategorie vlastní tabulku?}{
+\pojem{Nikdy.} Tabulka patří druhu věcí, ne jednotlivé věci. Co by odlišovalo tabulky \kr{rezervace_pondeli} a \kr{rezervace_utery}, je údaj, a ten patří do sloupce den.
+
+Poznáš to podle toho, že by ses s novými daty musel pustit do vytváření tabulky. Přibýt mají řádky, struktura zůstává stejná. Ze stejného důvodu nemá mít tabulka sloupce \kr{po}, \kr{ut}, \kr{st} \dopl.}

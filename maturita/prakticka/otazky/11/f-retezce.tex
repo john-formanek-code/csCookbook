@@ -1,0 +1,96 @@
+% Banka otázek: řetězce
+\section{Řetězce}\label{sec:11-retezce}
+
+\otazka{Co znamená, že je \kr{String} neměnný?}{
+Že \pojem{obsah hotového řetězce už nejde změnit}. Každá metoda, která ho zdánlivě upravuje, vytvoří a vrátí nový \zdroj{SR13}{1}\zdrojo{W11a}{String}.
+
+Proto samotný řádek \kr{s.trim();} nic neudělá. Výsledek vznikne a zahodí se. Správně je \kr{s = s.trim();}. Výhoda neměnnosti je bezpečnost: když řetězec předáš metodě nebo ho použiješ jako klíč v mapě, nikdo ti ho pod rukama nezmění.}
+
+\otazka{Proč se řetězce neporovnávají pomocí \kr{==}?}{
+Protože \kr{==} zjišťuje, jestli jde o \pojem{tentýž objekt}, a ne jestli mají stejný text \zdroj{SR13}{1}. Text porovnává metoda \kr{equals}.
+\kod[firstline=5, lastline=7, gobble=8]{11/Retezce.java}
+Vypíše se \kr{false true}. Zrádné je, že u textů zapsaných přímo v programu \kr{==} často vyjde, protože je Java ukládá jen jednou. Řetězec načtený ze souboru je ale běžně nový objekt, takže na \kr{==} se spolehnout nedá. Když může být proměnná \kr{null}, piš \kr{"Praha".equals(mesto)}. Bez ohledu na velikost písmen porovnává \kr{equalsIgnoreCase} \dopl.}
+
+\otazka{Které metody třídy \kr{String} budeš v úloze potřebovat?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{metoda} & \textbf{co vrátí} & \textbf{pro \kr{"Tower:a8"}} \\
+\midrule
+\kr{length()} & počet znaků & 8 \\
+\kr{charAt(i)} & znak na pozici, první má index 0 & \kr{charAt(6)} je \kr{a} \\
+\kr{indexOf(':')} & první pozici, nebo −1 & 5 \\
+\kr{substring(6)} & text od pozice do konce & \kr{a8} \\
+\kr{substring(0, 5)} & text od první pozice, druhá už tam není & \kr{Tower} \\
+\kr{split(":")} & pole částí & \kr{Tower}, \kr{a8} \\
+\kr{replace('8', '1')} & text s vyměněnými znaky & \kr{Tower:a1} \\
+\kr{toUpperCase()} & velká písmena & \kr{TOWER:A8} \\
+\kr{contains("a8")} & jestli obsahuje text & \kr{true} \\
+\bottomrule
+\end{tabular}
+\end{center}
+U \kr{substring(od, po)} si pamatuj, že délka výsledku je \pojem{po − od}. Vlastnosti metod \zdroj{SR13}{1}\zdrojo{W11a}{String}, formát řádku ze šachové úlohy \zdrojo{H7}{Chess\_SachovnicePozice}.}
+
+\otazka{Proč \kr{"1.2.3".split(".")} vrátí prázdné pole?}{
+Protože parametr metody \kr{split} je \pojem{regulární výraz} a tečka v něm znamená libovolný znak. Oddělovačem je tedy všechno a nezbude nic.
+
+Speciální význam mají hlavně znaky \kr{.}, \kr{|}, \kr{*}, \kr{+}, \kr{?} a závorky. Před takový znak patří dvě zpětná lomítka: \texttt{split("\textbackslash\textbackslash.")} dá správně 1, 2, 3. Středník, čárka, dvojtečka a tabulátor speciální nejsou, ty piš rovnou \dopl.}
+
+\otazka{K čemu je v \kr{split(";", -1)} ta minus jednička?}{
+Zařídí, že se \pojem{zachovají prázdné položky na konci}. Bez ní je metoda zahodí \zdrojo{W11a}{String}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{řádek} & \kr{split(";")} & \kr{split(";", -1)} \\
+\midrule
+\kr{a;b;;} & 2 části & 4 části, poslední dvě prázdné \\
+\kr{Praha;} & 1 část & 2 části, druhá prázdná \\
+\kr{;5} & 2 části & 2 části \\
+\bottomrule
+\end{tabular}
+\end{center}
+S \kr{-1} se počet částí rovná počtu oddělovačů plus jedna. Kontrola počtu položek je tak spolehlivá a nevyplněný poslední údaj poznáš \dopl.}
+
+\otazka{Jak rozdělit čísla oddělená různým počtem mezer?}{
+Podle \pojem{jedné nebo víc mezer za sebou}: \texttt{radek.trim().split("\textbackslash\textbackslash s+")}. Zápis \texttt{\textbackslash s} znamená mezeru nebo tabulátor a \kr{+} znamená jednou nebo víckrát.
+
+Obyčejné \kr{split(" ")} na textu se třemi mezerami za sebou vytvoří mezi nimi prázdné položky a převod na číslo na nich spadne. Metodu \kr{trim} dej dopředu, protože mezera na začátku řádku by vytvořila prázdnou první část \dopl.}
+
+\otazka{Čím se liší \kr{trim}, \kr{isEmpty} a \kr{isBlank}?}{
+\begin{itemize}
+  \item \kr{trim()} vrátí text \pojem{bez mezer na začátku a na konci}. Mezery uvnitř nechá.
+  \item \kr{isEmpty()} je pravda, jen když má text nula znaků.
+  \item \kr{isBlank()} je pravda i pro text ze samých mezer a tabulátorů \zdrojo{W11a}{String}.
+\end{itemize}
+Na přeskočení prázdných řádků je vhodná \kr{isBlank}. Řádek, na kterém někdo omylem nechal mezeru, vypadá v editoru taky prázdně. Ve starší Javě než 11 napiš \kr{radek.trim().isEmpty()} \dopl.}
+
+\otazka{Jak porovnat dva řetězce podle abecedy?}{
+Metodou \kr{compareTo}. Vrátí \pojem{záporné číslo, nulu, nebo kladné číslo} podle toho, jestli je první text před druhým, stejný, nebo za ním \zdroj{SR13}{1}\zdrojo{W11a}{String}. Operátory \kr{<} a \kr{>} na řetězce použít nejde.
+
+Dvě překvapení:
+\begin{itemize}
+  \item Porovnává se po znacích, takže text \kr{10} je před \kr{9}. Čísla nejdřív převeď.
+  \item Rozhodují kódy znaků, proto je \textit{Čech} až za \textit{Zdeňkem} a velká písmena jsou před malými. Správné české pořadí umí třída \kr{Collator} \dopl.
+\end{itemize}}
+
+\otazka{Proč skládat dlouhý text přes \kr{StringBuilder}, a ne pomocí \kr{+=}?}{
+Protože \kr{String} je neměnný a každé \kr{+=} \pojem{zkopíruje celý dosavadní text do nového objektu}. Čím delší text, tím dražší přidání jednoho znaku. \kr{StringBuilder} má uvnitř pole s rezervou a jen připisuje na konec.
+
+V pokusu s 30\,000 připojenými znaky trvalo \kr{+=} stovky milisekund, \kr{StringBuilder} jednotky \dopl. Pro spojení pár hodnot na jednom řádku je ale \kr{+} v pořádku.
+
+Základní metody jsou \kr{append}, \kr{insert}, \kr{reverse}, \kr{deleteCharAt} a nakonec \kr{toString} \zdrojo{W11a}{StringBuilder}.}
+
+\otazka{Jaký je rozdíl mezi \kr{StringBuffer} a \kr{StringBuilder}?}{
+Mají stejné metody. \kr{StringBuffer} je navíc \pojem{bezpečný, když s ním pracuje víc vláken najednou}, a kvůli tomu pomalejší. Dokumentace doporučuje v běžném programu \kr{StringBuilder} \zdrojo{W11a}{StringBuilder}.
+
+\kr{StringBuffer} je starší. Poznámky absolventa uvádějí jen jej \zdroj{SR13}{1}, zadání ústní zkoušky jmenuje obě třídy \zdroj{Z2}{3}.}
+
+\otazka{Co dělá metoda \kr{toString} a kdy se zavolá sama?}{
+Vrátí \pojem{textovou podobu objektu}. Volá se automaticky, když objekt vypisuješ přes \kr{println} nebo ho spojuješ s textem.
+
+Když ji ve své třídě nepřepíšeš, uvidíš název třídy a za zavináčem číslo, například \kr{Bod@1b6d3586}. Vyučující ji proto do svých tříd píše vždy s označením \kr{@Override} \zdrojo{P5}{tridy/Student.java}. V souborové úloze je to dobré místo pro tvar výstupního řádku. Pole \kr{toString} přepsané nemá, vypiš ho metodou \kr{Arrays.toString} \dopl.}
+
+\otazka{Co vypíše \kr{"" + 1 + 2 + " " + (1 + 2)}?}{
+\kr{12 3}. Vyhodnocuje se \pojem{zleva doprava}, a jakmile je jedna strana řetězec, znamená \kr{+} spojování. Jednička i dvojka se tedy připojí k textu. Závorka se vyhodnotí dřív, a protože jsou v ní dvě čísla, sečtou se.
+
+Stejná past je ve výpisu \kr{"Součet: " + a + b}. Správně má být \kr{"Součet: " + (a + b)} \dopl.}

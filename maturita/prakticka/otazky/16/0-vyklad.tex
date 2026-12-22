@@ -1,0 +1,70 @@
+% Výklad k tématu 16
+\section{Výklad}\label{sec:16-vyklad}
+
+\subsection*{Co mají ty úlohy společného}
+
+Morseovka, šifry, losování a prvočísla vypadají jako čtyři různé věci. V programu je spojuje jedno: počítáš s celými čísly a rozhoduje \pojem{zbytek po dělení}. Posun v abecedě se zbytkem vrátí na začátek, převod soustavy ze zbytků skládá číslice, náhodné číslo se zbytkem vejde do rozsahu a prvočíslo poznáš podle toho, že žádný zbytek nevyšel nula.
+
+U zkoušky to většinou nebývá celá úloha, ale její jádro. Načteš řádek ze souboru, převedeš ho a výsledek zapíšeš. Čtení a zápis jsou pořád stejné, mění se jen metoda uprostřed.
+
+\subsection*{Znak je číslo}
+
+Typ \kr{char} neukládá obrázek písmene, ale jeho pořadové číslo v tabulce znaků. Písmeno A má číslo 65, B 66 a tak dál bez mezery až do Z. Malá písmena začínají na 97, číslice na 48. Protože jdou za sebou, výraz \kr{znak - 'A'} vrátí \pojem{pořadí písmene v abecedě}: pro A je to 0, pro Z 25.
+
+Opačně k pořadí přičteš \kr{'A'} a výsledek přetypuješ na \kr{char}. Bez přetypování bys dostal číslo, protože Java při každém počítání se znaky přejde na typ \kr{int}.
+
+Díky tomu nepotřebuješ dvacet šest podmínek. Stačí pole, ve kterém leží na indexu 0 údaj pro A a na indexu 25 údaj pro Z. Místo hledání rovnou sáhneš na správné místo.
+
+\subsection*{Morseova abeceda je kódování, ne šifra}
+
+Morseovka nahrazuje každý znak skupinou teček a čárek. Je to \pojem{kódování}: pravidlo zná každý a nic neskrývá, jen převádí text do tvaru, který jde přenést světlem nebo zvukem. Častá písmena mají krátký kód, E je jediná tečka, vzácná mají dlouhý.
+
+Úsporné kódy mají háček. Kód jednoho písmene bývá začátkem jiného: tečka a čárka může být A, ale také E a za ním T. Proto se mezi písmena píše \pojem{oddělovač}, v našich úlohách lomítko, a mezi slova dvě.
+
+Z textu na morseovku převádíš přes pole. Zpátky potřebuješ z kódu zjistit znak, a na to jsou dvě rychlé cesty. První je \pojem{mapa}, která ke kódu rovnou vydá písmeno. Druhá je \pojem{binární strom}: začneš v kořeni, tečka tě pošle doleva, čárka doprava, a kde se zastavíš, tam je písmeno. Procházet kvůli každému znaku celou tabulku je zbytečné.
+
+\subsection*{Caesarova šifra: posun v kruhu}
+
+\pojem{Šifra} převádí text tak, aby ho přečetl jen ten, kdo zná tajnou hodnotu, \pojem{klíč}. U Caesarovy šifry je klíčem počet míst, o která se každé písmeno posune. Při posunu tři se z A stane D.
+
+Abeceda je tu kruh jako ciferník hodin, po Z následuje zase A. O návrat na začátek se postará zbytek po dělení počtem písmen, tedy 26. Dešifrování je stejný posun zpátky. Tady čeká past: v Javě má záporné číslo i záporný zbytek, takže odečtením můžeš z abecedy vypadnout. Proto se k rozdílu nejdřív přičte 26, nebo se použije metoda \kr{Math.floorMod}.
+
+Bezpečná tahle šifra není. Použitelných posunů je jen dvacet pět, takže je prostě všechny vyzkoušíš, čemuž se říká \pojem{hrubá síla}. Navíc se stejné písmeno zašifruje pokaždé stejně. Které písmeno bylo nejčastější v textu, to je pod jiným jménem nejčastější i v šifře, a podle něj posun odhadneš. To je \pojem{frekvenční analýza}.
+
+\subsection*{VIC: z písmen různě dlouhá čísla}
+
+Šifra VIC začíná tabulkou, která písmena mění na číslice. Nahoře je deset číslic v tajném pořadí, pod nimi klíč ze tří slov, dohromady osm různých písmen a dvě mezery. Tahle písmena mají kód \pojem{jednomístný}. Číslice nad mezerami se nepoužijí jako kód, ale označí další dva řádky se zbytkem abecedy. Písmena odtud mají kód \pojem{dvoumístný}: řádek a sloupec.
+
+Oddělovače tu nejsou potřeba. Jakmile narazíš na číslici, která označuje řádek, víš, že k ní patří ještě jedna. Útočník tabulku nezná, a tak neví, kde kód začíná a kde končí. Skutečná šifra k tomu přidávala ještě dvojí zpřeházení číslic. Samotná tabulka je slabá, protože je to pořád jen nahrazení znaku znakem.
+
+\subsection*{Číselné soustavy}
+
+V desítkové soustavě má číslice na každém dalším místě desetkrát větší váhu, ve dvojkové dvakrát. Když číslo vydělíš základem, zbytek je poslední číslice a podíl zbytek zápisu. Opakuješ to, dokud nezbude nula. \pojem{Číslice tak vznikají odzadu}, a proto se na konci otočí. Zpátky to jde ještě snáz: dosavadní výsledek vynásobíš základem a přičteš další číslici.
+
+\subsection*{Náhoda, která náhodná není}
+
+Program jen provádí předpis, takže skutečnou náhodu sám nevymyslí. Generátor začne s číslem zvaným \pojem{seed} (semínko) a každé další číslo spočítá z předchozího stavu. Posloupnost vypadá náhodně, ale je celá předem určená. Proto se mluví o číslech \pojem{pseudonáhodných}. Stejný seed dá pokaždé stejnou řadu, což se hodí při ladění. Když ho nezadáš, Java zvolí při každém spuštění prakticky vždy jiný.
+
+Metoda \kr{nextInt(n)} vrací čísla od nuly do \textit{n} minus jedna, každé se stejnou pravděpodobností. Číslo v závorce tedy říká, kolik je možností. Jiný rozsah z toho uděláš posunutím: pro kostku chceš šest možností od jedničky, tedy \kr{nextInt(6) + 1}.
+
+Stejná šance platí jen pro jedno losování. Součet tří kostek už rovnoměrný není, protože desítku jde hodit mnoha způsoby, trojku jediným. Kdo má simulovat kostky, musí je opravdu hodit každou zvlášť.
+
+\subsection*{Permutace a míchání}
+
+\pojem{Permutace} je jedno konkrétní pořadí všech prvků. Tři prvky se dají seřadit šesti způsoby, deset už více než třemi miliony. Na první místo totiž můžeš dát kterýkoli prvek, na druhé kterýkoli ze zbylých a tak dál, takže se možnosti násobí a jejich počet je \pojem{faktoriál}. Všechny permutace proto jde projít jen pro malý počet prvků.
+
+Náhodnou permutaci potřebuješ, když losuješ bez opakování: pořadí zkoušených, zamíchané karty, hlavičku šifry VIC. Nejjednodušší je losovat a už použitá čísla zahazovat. Ke konci ale zbývá volných čísel málo a většina pokusů přijde vniveč. Lepší je \pojem{míchání}: naplň pole čísly po řadě a potom ho projdi od konce. Každý prvek přitom prohoď s náhodně vybraným z těch, které ještě nemají své místo. Každé losování je platné, takže stačí jediný průchod.
+
+\subsection*{Prvočísla: kde se dá ušetřit}
+
+\pojem{Prvočíslo} má právě dva dělitele, jedničku a samo sebe. Jednička má jediného, takže prvočíslo není. Hrubá síla zkusí všechna čísla od dvou výš. Chytřejší verze si všimne, že dělitelé chodí po dvojicích: když 91 dělí sedmička, dělí ho i třináctka. Menší z dvojice nikdy není větší než odmocnina. \pojem{Stačí tedy zkoušet do odmocniny}, a ze sudých jen dvojku.
+
+Když potřebuješ všechna prvočísla do nějaké meze, neptej se na každé zvlášť. \pojem{Eratosthenovo síto} napíše čísla do řady a postupně škrtá násobky. Co zůstane, je prvočíslo. Vystačíš přitom s jedním polem a sčítáním, nic se nedělí.
+
+A když dělitele nejen hledáš, ale číslo jím hned i vydělíš a pokračuješ s tím, co zbylo, dostaneš \pojem{prvočíselný rozklad}. Největšího společného dělitele dvou čísel ale rozkladem hledat nemusíš. \pojem{Eukleidův algoritmus} jen opakovaně nahrazuje větší číslo zbytkem po dělení menším, dokud nevyjde nula. Poslední nenulový zbytek je výsledek, protože společný dělitel dvou čísel dělí i jejich zbytek.
+
+\subsection*{K čemu to využiješ u zkoušky}
+
+Napiš si převod jako samostatnou metodu, která dostane znak nebo číslo a vrátí výsledek. Nejdřív ji ověř na malém příkladu, který umíš spočítat na papíře, a teprve potom ji zavolej nad souborem. U každého převodu vyzkoušej i cestu zpátky: když se text po zašifrování a dešifrování vrátí beze změny, máš jistotu.
+
+\poznamky{\textbf{Zdroje:} znaky a Morseova abeceda \zdroj{SR20}{1--5}\zdrojo{H7}{Morseovka}\zdroj{W16k}{5.6}\zdroj{W16b}{45}; Caesarova šifra a její prolomení \zdroj{SR21}{1}\zdroj{W16b}{34}\zdroj{W16b}{44}; VIC \zdroj{SR21}{2}\zdroj{W16c}{2--6}; soustavy \zdrojo{S25}{Číselné soustavy}\zdrojo{W16h}{parseInt, toString}; náhodná čísla \zdroj{L2}{1}\zdrojo{W16e}{popis třídy, nextInt}; permutace \zdroj{SR22}{1}\zdrojo{H7}{PermutationGenerator}\zdrojo{W16f}{shuffle}; prvočísla \zdroj{W16p}{3}\zdrojo{W16n}{snímek 4}\zdrojo{W16a}{Síto na prvočísla}. Přirovnání k ciferníku a postup u zkoušky jsou doplněné \dopl.}

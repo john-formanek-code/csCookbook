@@ -1,0 +1,69 @@
+% Banka otázek: topologické uspořádání, eulerovský tah, backtracking
+\section{Pořadí, jeden tah a zkoušení možností}\label{sec:17-dalsi}
+
+\otazka{Co je topologické uspořádání?}{
+Takové pořadí uzlů orientovaného grafu, ve kterém \pojem{všechny šipky vedou zleva doprava}, tedy od dřívějšího k pozdějšímu \zdroj{W1}{40}. Hodí se všude, kde jedna věc musí být hotová před druhou: oblékání, předměty s návazností, překlad souborů programu.
+
+Existuje jen v grafu \pojem{bez cyklu}. Když A čeká na B a B na A, začít nejde ničím.}
+
+\otazka{Jak topologické uspořádání najít?}{
+Opakovaně \pojem{odeber uzel, do kterého nevede žádná šipka}, a zapiš ho do pořadí. S uzlem zmizí i jeho šipky, takže se uvolní další \zdroj{W17a}{128}.
+
+V programu se nic nemaže. Stačí pole vstupních stupňů, u následníků se odečítá jednička a kdo klesne na nulu, jde do fronty. Když se fronta vyprázdní a nějaké uzly zbyly, je mezi nimi cyklus.
+
+Kuchařka KSP postupuje zrcadlově: odebírá uzly, ze kterých žádná šipka nevede, a čísluje je od konce \zdroj{W1}{40--41}. Výsledek je rovněž správný.}
+
+\otazka{Jak poznat, jestli jde obrázek nakreslit jedním tahem?}{
+Spočítej, \pojem{kolik uzlů má lichý stupeň} \zdroj{W1}{110--112}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{lichých uzlů} & \textbf{jde to?} & \textbf{kde začít} \\
+\midrule
+0 & ano, skončíš tam, kde jsi začal & kdekoli \\
+2 & ano, ale nevrátíš se na začátek & v jednom z lichých \\
+4 a víc & ne & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Obrázek navíc musí být souvislý. Lichý počet lichých uzlů vyjít nemůže, to by znamenalo chybu v počítání.
+
+Důvod je jednoduchý: do každého uzlu uprostřed tahu přijdeš a zase z něj odejdeš, takže spotřebuješ hrany po dvojicích.}
+
+\otazka{Má graf z výkladu eulerovský tah?}{
+Má. Stupně jsou A 2, B 4, C 3, D 4, E 2, F 3, G 2, takže liché jsou právě \pojem{C a F}. Tah musí začít v jednom a skončit ve druhém.
+
+Například C, A, B, C, F, D, B, E, D, G, F. Má deset hran a každá je tam jednou. Ověřeno programem \dopl.}
+
+\otazka{Co je backtracking?}{
+\pojem{Zkoušení možností s návratem.} Řešení se skládá po krocích a jakmile je jasné, že rozpracovaná část nikam nevede, poslední krok se zruší a zkusí se jiný \zdrojo{W17b}{Backtracking}.
+
+Absolvent školy ho shrnuje slovy \textit{organizovaná hrubá síla} a staví ho do protikladu k hladovému algoritmu \zdroj{SR23}{1}. Hladový se nevrací nikdy, backtracking podle potřeby. Rekurzi, na které stojí, i postup, jak ho napsat krok za krokem, má téma 15.}
+
+\otazka{Jak souvisí backtracking s DFS?}{
+Je to \pojem{DFS v grafu, který se nikam neukládá}. Uzel je rozpracované řešení, hrana jedno rozhodnutí. Průchod jde do hloubky, dokud to jde, a ze slepé uličky se vrací o krok zpátky.
+
+Rozdíl je v označování. DFS značku na uzlu nechá, protože stačí navštívit ho jednou. Backtracking změnu při návratu \pojem{vrací zpátky}, protože tentýž prvek může být součástí jiného řešení \dopl.}
+
+\otazka{Čím je backtracking lepší než vyzkoušení všeho?}{
+Zahodí naráz \pojem{celou skupinu možností}. Když se první dvě dámy ohrožují, nemá smysl zkoušet žádné rozmístění zbylých.
+
+U osmi dam je všech rozmístění po řádcích \(8^8\), tedy 16\,777\,216. Backtracking potřebuje 15\,720 testů a najde všech 92 řešení \dopl. Pořád ale platí, že práce roste exponenciálně \zdrojo{W17b}{Backtracking}. Pro velká zadání proto nestačí.}
+
+\otazka{Jaká je kostra backtrackingu v Javě?}{
+Rekurzivní metoda, která má tři části: \pojem{konec, cyklus přes možnosti, test}. Stejně jsou postavené i dámy v řešeném příkladu:
+\kod[firstline=6, lastline=21, gobble=4]{17/Damy.java}
+Stejné názvy \kr{bt} a \kr{test} používá vlastní cvičení s doplňováním čísel do kříže, kde \kr{level} je číslo kroku \zdrojo{VP1}{KrizBT.java}. Při změně úlohy přepisuješ jen seznam možností a metodu \kr{test}.}
+
+\otazka{Dá se cesta jezdce na šachovnici řešit jako graf?}{
+Ano. \pojem{Uzly jsou políčka, hrana spojuje dvě políčka vzdálená jedním tahem jezdce.} Pak záleží na otázce:
+\begin{itemize}
+  \item \pojem{Nejméně tahů z jednoho pole na druhé:} BFS. Z rohu a1 do protějšího rohu h8 je potřeba 6 tahů.
+  \item \pojem{Projít všechna pole, každé jednou:} backtracking. Tuhle úlohu uvádí absolvent školy jako příklad na DFS \zdroj{SR23}{1}.
+\end{itemize}
+V programu se použije stejný trik jako v bludišti, jen má pole posunů osm dvojic. Počet tahů spočítal program \dopl.}
+
+\otazka{Jak souvisí hra patnáctka nebo Rubikova kostka s grafem?}{
+\pojem{Uzel je celé rozložení hry, hrana jeden tah} \zdroj{W17a}{108}. Vyřešit hlavolam znamená najít cestu z výchozího rozložení do složeného, nejkratší řešení najde BFS.
+
+Takovému grafu se říká stavový prostor. Bývá obrovský, a proto se neukládá celý. Sousedy si program spočítá, až když na ně přijde řada.}

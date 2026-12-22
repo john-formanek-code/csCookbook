@@ -1,0 +1,111 @@
+% Banka otázek: kolekce, ArrayList, generika, procházení
+\section{Kolekce a ArrayList}\label{sec:13-kolekce}
+
+\otazka{Co jsou kolekce a proč je používat místo polí?}{
+Hotové třídy z balíčku \kr{java.util} pro \pojem{ukládání skupin objektů}. Velikost se mění sama a operace jako hledání, mazání nebo řazení jsou napsané a vyzkoušené.
+
+Z toho plyne i dobrá rada pro praktickou úlohu. Vlastní strukturu piš jen tehdy, když ji zadání výslovně chce. Jinak použij hotovou a čas věnuj zpracování dat \dopl.}
+
+\otazka{Jaké jsou hlavní druhy kolekcí?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.38\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\textbf{rozhraní} & \textbf{co umí} & \textbf{obvyklá třída} \\
+\midrule
+\kr{List} & pořadí, index, stejné prvky smí být víckrát & \kr{ArrayList} \\
+\kr{Set} & každý prvek nejvýš jednou & \kr{HashSet}, seřazená \kr{TreeSet} \\
+\kr{Map} & dvojice klíč a hodnota, klíč jen jednou & \kr{HashMap}, seřazená \kr{TreeMap} \\
+\kr{Queue}, \kr{Deque} & fronta a zásobník & \kr{ArrayDeque} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Za nejčastější volbu označuje dokumentace \kr{ArrayList}, \kr{HashSet} a \kr{HashMap} \zdrojo{W13c}{Implementations}. Zapamatuj si je jako tři základní otázky: \pojem{v jakém pořadí? je to tam? co k tomu patří?} Přesně řečeno, \kr{Map} nedědí z rozhraní \kr{Collection}, protože neukládá jednotlivé prvky, ale dvojice \dopl.}
+
+\otazka{Čím se liší pole a ArrayList?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.32\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{pole} & \textbf{ArrayList} \\
+\midrule
+velikost & pevná & mění se přidáváním a mazáním \\
+prvky & i primitivní typy (\kr{int}) & jen objekty (\kr{Integer}) \\
+čtení a zápis & \kr{p[i]}, \kr{p[i] = x} & \kr{s.get(i)}, \kr{s.set(i, x)} \\
+počet prvků & \kr{p.length} & \kr{s.size()} \\
+vložení, smazání & ručně, posunem & \kr{s.add(i, x)}, \kr{s.remove(i)} \\
+výpis & \kr{Arrays.toString(p)} & \kr{System.out.println(s)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pole zvol, když délku znáš a jde o čísla, a pro tabulky. Jinak je pohodlnější seznam. Pozor, u textu je to do třetice jinak: \kr{text.length()} má závorky \dopl.}
+
+\otazka{Čím se liší add, set a remove u seznamu? Co vypíše tento kód?}{
+\kod[firstline=6, lastline=15, gobble=8]{13/Seznam.java}
+Vypíše:
+\kod{13/Seznam.out}
+\kr{add(1, …)} vloží Telč mezi Prahu a Brno, \pojem{nic nepřepíše}. \kr{set(0, …)} naopak Prahu \pojem{přepíše} Plzní. Po smazání Brna jsou v seznamu tři města.
+
+Ve druhém řádku je Telč na indexu 1, Jihlava na indexu 2, Praha už v seznamu není. Metoda \kr{indexOf} v tom případě vrací -1. Vždycky výsledek ověř, než ho použiješ jako index \dopl.}
+
+\otazka{Jak je možné, že ArrayList roste, když pole neumí změnit délku?}{
+Uvnitř má \pojem{pole s rezervou}. Když se zaplní, vytvoří větší, prvky do něj zkopíruje a staré zahodí. O kolik se zvětší, dokumentace záměrně neurčuje, zaručuje jen, že přidání na konec je v průměru konstantní \zdrojo{W13a}{ArrayList}.
+
+Z vnitřního pole plynou všechny jeho vlastnosti: \kr{get(i)} je okamžitý, přidání na konec levné, ale vložení na začátek a \kr{remove(0)} posouvají všechno ostatní.}
+
+\otazka{Proč se píše List<Integer> a ne List<int>?}{
+Protože kolekce umí ukládat \pojem{jen objekty}. \kr{int} je primitivní typ, proto se použije jeho obalová třída \kr{Integer}. Stejně tak \kr{Double}, \kr{Character} a \kr{Boolean}.
+
+Převod dělá překladač sám. Při \kr{cisla.add(5)} číslo zabalí (\textit{autoboxing}), při \kr{int x = cisla.get(0)} ho rozbalí (\textit{unboxing}) \zdrojo{W13e}{Autoboxing and Unboxing}. Dvě místa, kde to není vidět a bolí to, jsou porovnání přes \kr{==} a rozbalení hodnoty \kr{null} \viz{sec:13-chyby}.}
+
+\otazka{K čemu jsou generika?}{
+Typ prvků se předá jako parametr v \pojem{špičatých závorkách}. Jedna třída pak funguje pro každý typ a překladač přitom hlídá, co do ní vkládáš \zdrojo{W13d}{Why Use Generics?}.
+\kod[firstline=1, lastline=19]{13/Zasobnik.java}
+Písmeno \kr{T} se nahradí až při použití: \kr{Zasobnik<String>} drží texty, \kr{Zasobnik<Integer>} čísla. Díky tomu:
+\begin{itemize}
+  \item se chyba typu objeví při překladu, ne až za běhu,
+  \item se při čtení nemusí přetypovávat,
+  \item stačí jedna třída místo zvláštního zásobníku na čísla a na texty.
+\end{itemize}}
+
+\otazka{Proč se píše \kr{List<String> s = new ArrayList<>()} a ne ArrayList na obou stranách?}{
+Vlevo je \pojem{rozhraní}, tedy co od proměnné potřebuješ, vpravo konkrétní provedení. Když zjistíš, že se hodí jiná třída, změníš jediné místo. Doporučuje to i dokumentace \zdrojo{W13c}{Implementations}.
+
+U metod to platí ještě víc. Metoda s parametrem \kr{List<String>} přijme jakýkoli seznam. Prázdné závorky \kr{<>} vpravo znamenají, že si typ překladač doplní zleva.}
+
+\otazka{ArrayList, nebo LinkedList?}{
+Skoro vždy \pojem{ArrayList}. Čte podle indexu okamžitě, zatímco \kr{LinkedList} musí k prvku dojít po odkazech. Dokumentace říká, že \kr{ArrayList} bývá rychlejší, a při pochybnostech radí měřit \zdrojo{W13c}{List Implementations}.
+
+\kr{LinkedList} vyhrává při častém přidávání a mazání na začátku nebo při mazání během průchodu iterátorem. Na frontu je ale vhodnější \kr{ArrayDeque}, takže k němu v běžné úloze důvod nemáš. Rozhodně ho neprocházej přes \kr{get(i)}: každé volání jde znovu od kraje a z průchodu je \(O(n^2)\).}
+
+\otazka{Jakými způsoby se dá projít seznam?}{
+\begin{itemize}
+  \item \pojem{for-each:} \kr{for (String m : mesta)}. Základní volba, když jen čteš.
+  \item \pojem{for s indexem:} \kr{for (int i = 0; i < mesta.size(); i++)}. Potřebuješ pozici nebo prvek nahradit přes \kr{set}.
+  \item \pojem{Iterátor:} objekt s metodami \kr{hasNext()}, \kr{next()} a \kr{remove()}. Umí prvek během průchodu i bezpečně smazat \zdrojo{W13c}{The Collection Interface}.
+\end{itemize}
+Cyklus for-each používá iterátor také, jen ho nevidíš. Množinu a mapu přes index projít nejde, protože žádné pozice nemají \dopl.}
+
+\otazka{Proč remove uvnitř for-each vyhodí ConcurrentModificationException?}{
+Skrytý iterátor si pamatuje, kolikrát se seznam změnil. Když ho změníš \pojem{jinak než přes iterátor}, při dalším kroku zjistí nesoulad a radši skončí, než aby přeskakoval prvky \zdrojo{W13a}{ArrayList}.
+
+Slovo \textit{concurrent} mate. Nejde o vlákna, stačí jediný cyklus a jeden příkaz \kr{remove}. Výjimka přitom není zaručená, je to jen pomůcka k nalezení chyby. Správné způsoby ukazuje postup \textit{jak bezpečně smazat prvky ze seznamu} \viz{sec:13-postupy}.}
+
+\otazka{Jak převést pole na seznam a zpátky?}{
+\begin{itemize}
+  \item \pojem{Pole na seznam:} \kr{new ArrayList<>(Arrays.asList(pole))}.
+  \item \pojem{Seznam na pole:} \kr{seznam.toArray(new String[0])}.
+  \item \pojem{Pole primitivních typů} (\kr{int[]}) cyklem po jednom prvku.
+\end{itemize}
+Samotné \kr{Arrays.asList(pole)} nestačí. Je to jen pohled na původní pole, má pevnou velikost a \kr{add} skončí výjimkou \zdrojo{W13a}{Arrays}. Vyzkoušel to i tento kód:
+\kod[firstline=7, lastline=19, gobble=8]{13/Prevody.java}
+Vypíše \textit{nejde přidat} a potom 3 3 2: seznam i nové pole mají tři prvky, původní pole zůstalo beze změny.}
+
+\otazka{Jak seřadit seznam? Co vypíše tento kód?}{
+Metodou \pojem{Collections.sort(seznam)}, nebo \pojem{seznam.sort(pravidlo)}, když chceš jiné než přirozené pořadí.
+\kod[firstline=8, lastline=15, gobble=8]{13/RazeniSeznamu.java}
+Vypíše:
+\kod{13/RazeniSeznamu.out}
+\begin{itemize}
+  \item \pojem{Přirozené pořadí} (rozhraní \kr{Comparable}) mají čísla a texty samy.
+  \item \pojem{Vlastní pořadí} určí \kr{Comparator}: podle čeho se porovnává, případně obráceně (\kr{reversed}) a co rozhodne při shodě (\kr{thenComparing}).
+\end{itemize}
+Obojí popisuje dokumentace \zdrojo{W13c}{Object Ordering}. Vlastní řazení a řazení objektů najdeš v tématu 14.}

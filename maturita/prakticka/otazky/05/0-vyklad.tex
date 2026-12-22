@@ -1,0 +1,87 @@
+% Výklad: MS Access
+\section{Výklad: jak spolu objekty databáze souvisejí}\label{sec:05-vyklad}
+
+MS Access je databázový program. Databáze je v něm jeden soubor, ve kterém jsou data i všechno, čím se s nimi pracuje. Celé téma drží pohromadě jedna myšlenka: \pojem{data jsou uložená jen v tabulkách} a všechny ostatní objekty se na ně jen dívají, mění je nebo je tisknou. Když ji pochopíš, budeš u každého zadání vědět, čím začít.
+
+\subsection*{Čtyři základní objekty}
+
+\pojem{Tabulka} data ukládá. \pojem{Dotaz} se tabulek na něco zeptá, spočítá výsledek, nebo data hromadně změní. \pojem{Formulář} slouží k pohodlnému zadávání a prohlížení záznamů na obrazovce. \pojem{Sestava} připraví data pro tisk. K automatizaci jsou pak makra a moduly s kódem, o těch je téma 06.
+
+Vezmi si knihovnu. Autoři, knihy, čtenáři a výpůjčky jsou čtyři tabulky. Seznam nevrácených knih je dotaz. Okno, ve kterém knihovnice zapisuje novou výpůjčku, je formulář. Vytištěný přehled výpůjček podle čtenářů je sestava.
+
+Důležité je, jak na sebe objekty navazují. Dotaz čte z tabulek a jeho výsledek vypadá zase jako tabulka. Proto se na dotaz může napojit formulář, sestava nebo další dotaz. Dotaz přitom data neukládá, ukládá se jen jeho předpis. Při každém otevření se spočítá znovu, takže je vždycky aktuální.
+
+\begin{schema}{Data jsou jen v tabulkách. Ostatní objekty z nich čtou, nebo do nich zapisují.}{}
+\begin{tikzpicture}[zaklad, node distance=11mm and 17mm]
+  \node[proces] (tab) {Tabulky\\a relace};
+  \node[proces, left=of tab] (xls) {Excel, jiná\\databáze};
+  \node[proces, right=of tab] (dot) {Dotaz};
+  \node[proces, right=of dot] (ses) {Sestava};
+  \node[proces, below=of tab] (akc) {Akční dotaz};
+  \node[proces, below=of dot] (frm) {Formulář};
+  \draw[->] (xls) -- node[above, font=\scriptsize] {import} (tab);
+  \draw[->] (tab) -- node[above, font=\scriptsize] {čte} (dot);
+  \draw[->] (dot) -- node[above, font=\scriptsize] {tisk} (ses);
+  \draw[->] (dot) -- (frm);
+  \draw[<->] (tab) -- (frm);
+  \draw[->] (akc) -- node[left, font=\scriptsize] {mění data} (tab);
+\end{tikzpicture}
+\end{schema}
+
+\subsection*{Tabulka: nejdřív návrh, potom data}
+
+Sloupec tabulky se jmenuje \pojem{pole}, řádek je \pojem{záznam}. V návrhovém zobrazení dáš každému poli název a \pojem{datový typ}, například krátký text, číslo, měnu, datum nebo ano/ne. Typ rozhoduje, co se do pole dá zapsat, jak se řadí a jestli se s ním dá počítat. Číslo se řadí podle velikosti, text po znacích. Kdyby byly počty kusů uložené jako text, byla by desítka před devítkou.
+
+Pod seznamem polí jsou \pojem{vlastnosti pole}. Slouží k tomu, aby se do tabulky nedostal nesmysl. \pojem{Vstupní maska} hlídá tvar při psaní, třeba tři trojice číslic v telefonu. \pojem{Ověřovací pravidlo} hlídá hodnotu, třeba cenu větší než nula, a k němu patří text chybové zprávy. \pojem{Výchozí hodnota} se vyplní sama u nového záznamu. \pojem{Formát} oproti tomu nehlídá nic, mění jen vzhled.
+
+Každá tabulka má mít \pojem{primární klíč}, tedy pole, které záznam jednoznačně určí. Většinou se bere automatické číslo. Access ho u každého nového záznamu vyplní sám. Dvě stejné hodnoty klíče nikdy nepřipustí.
+
+Data nemusíš přepisovat ručně. \pojem{Import} z Excelu udělá z listu novou tabulku nebo přidá řádky k existující. Access při něm typy jen odhaduje podle prvních řádků, proto je po importu vždy zkontroluj v návrhu. \pojem{Propojení} je něco jiného: data zůstanou v Excelu a Access je jen ukazuje.
+
+\subsection*{Relace: jak se tabulky propojí}
+
+Autora nemá smysl vypisovat u každé jeho knihy. Je v tabulce autorů jednou a kniha si pamatuje jen jeho číslo. Tomuto číslu v tabulce knih se říká \pojem{cizí klíč}. Jeden autor, více knih, to je vztah \pojem{1:N}. Když může mít čtenář více knih a kniha postupně více čtenářů, jde o vztah \pojem{M:N}. Ten se rozdělí na dva vztahy 1:N přes prostřední tabulku, v knihovně přes výpůjčky.
+
+V okně Relace přetáhneš primární klíč jedné tabulky na cizí klíč druhé. Podstatné je zaškrtnutí \pojem{Zajistit referenční integritu}. Access potom nedovolí zapsat výpůjčku neexistujícího čtenáře ani smazat čtenáře, který má výpůjčky. Povolit se dají dvě výjimky: změna klíče se přenese do souvisejících záznamů, nebo se související záznamy smažou s ním. Druhá možnost je nebezpečná, protože jedním smazáním přijdeš o celou historii.
+
+\subsection*{Dotaz: otázka nad daty}
+
+\pojem{Výběrový dotaz} sestavíš v návrhové mřížce. Nahoře jsou tabulky spojené čarou, dole sloupce s řádky Pole, Řadit, Zobrazit a Kritéria. Do kritérií napíšeš podmínku. Co je v jednom řádku kritérií, musí platit najednou. Co je na dalším řádku, stačí jako druhá možnost. Tohle rozhoduje o správnosti většiny úloh, protože podmínka \textit{Ford nebo Škoda, ale jen nad 89~000~km} potřebuje kilometry na obou řádcích.
+
+Místo hodnoty může být v kritériu text v hranatých závorkách. Access takové pole nenajde, a proto se na hodnotu zeptá uživatele. To je \pojem{parametrický dotaz}: jeden návrh poslouží pro každého autora, město nebo období.
+
+V mřížce se dá i počítat. Do řádku Pole napíšeš název, dvojtečku a výraz, například cenu vynásobenou sazbou. Vzniká \pojem{vypočítané pole}. Do tabulky se neukládá, protože po změně ceny by uložený výsledek zůstal starý.
+
+Dvě drobnosti rozhodnou skoro každou podmínku. Prázdné políčko není nula ani prázdný text, je to neznámá hodnota \pojem{Null} a hledá se zápisem Is Null. A když dotaz spojuje dvě tabulky, ve výsledku chybí záznamy, které v druhé tabulce nemají protějšek. Čtenář bez jediné výpůjčky se v seznamu neobjeví, dokud u spojovací čáry nezvolíš, že chceš všechny čtenáře.
+
+Na jednorázové hledání dotaz nepotřebuješ. Stačí \pojem{filtr}, který v otevřené tabulce nebo formuláři nevyhovující záznamy dočasně skryje. Dotaz děláš tehdy, když má otázka zůstat uložená nebo na ni naváže sestava.
+
+\subsection*{Souhrny a křížový dotaz}
+
+Tlačítko Souhrny přidá do mřížky řádek, ve kterém určíš, co se seskupí a co se spočítá. \pojem{Souhrnný dotaz} pak místo jednotlivých výpůjček vrátí jeden řádek za každého čtenáře a k němu počet. Seskupuje se podle toho, za co výsledek chceš. Do dotazu proto patří jen pole skupiny a pole, ze kterého se počítá. Každé další pole by skupiny rozdrobilo.
+
+\pojem{Křížový dotaz} dělá totéž podle dvou hledisek najednou. Jedno je v řádcích, druhé v záhlaví sloupců a v průsečíku je součet, počet nebo průměr. Hodí se na otázku typu kolik výpůjček měla která města v jednotlivých měsících.
+
+\subsection*{Akční dotazy: změna mnoha záznamů najednou}
+
+Výběrový dotaz data jen ukazuje. \pojem{Akční dotaz} je mění a existují čtyři druhy. Vytvářecí udělá z výsledku novou tabulku, přidávací připíše záznamy do existující, aktualizační změní hodnoty a odstraňovací smaže záznamy. Žádný z nich nejde vzít zpět.
+
+Proto se vždycky postupuje stejně: nejdřív výběrový dotaz, kontrola, že vybral správné záznamy, a teprve potom změna typu a spuštění. Každé další spuštění změnu zopakuje. Zdražení o deset procent spuštěné dvakrát je zdražení o jednadvacet.
+
+\subsection*{Formulář a podformulář}
+
+Formulář má \pojem{zdroj záznamů}, tedy tabulku nebo dotaz, a ovládací prvky napojené na jednotlivá pole. Co do něj zapíšeš, uloží se rovnou do tabulky. Oproti tabulce může nabízet hodnoty v rozbalovacím seznamu, mít tlačítka, zamknout pole nebo zobrazit vypočítaný věk.
+
+Pro vztah 1:N je určený \pojem{podformulář}. Hlavní formulář ukazuje jednu třídu, podformulář její žáky. Obě části drží pohromadě propojovací pole: podformulář zobrazí jen záznamy, jejichž cizí klíč se rovná klíči nahoře, a novému záznamu tento klíč sám doplní.
+
+\subsection*{Sestava}
+
+Sestava potřebuje zdroj záznamů stejně jako formulář, ale data v ní nejde měnit. Skládá se z pásů, kterým se říká sekce. Záhlaví sestavy se vytiskne jednou na začátku, záhlaví stránky na každé straně, tělo pro každý záznam, zápatí sestavy na konci.
+
+Přidáním \pojem{seskupení} vznikne záhlaví a zápatí skupiny. Stejný výraz pro součet potom dává jiný výsledek podle toho, kde stojí. V zápatí skupiny sečte skupinu, v zápatí sestavy úplně všechno.
+
+\subsection*{Jak to jde za sebou v úloze}
+
+Pořadí prací plyne ze schématu výš. Nejdřív tabulky a jejich typy, potom relace, teprve pak data, na nich dotazy a nakonec formuláře a sestavy. Chyba v tabulce se totiž propíše do všeho nad ní. Špatný datový typ zjistíš u součtu v sestavě, ale opravit ho musíš dole.
+
+\poznamky{\textbf{Zdroje:} \zdroj{P30}{1--8}, \zdroj{P31}{1--14}, \zdroj{P32}{1--14}, \zdroj{P33}{1--17}, \zdroj{P35}{1--12}, \zdroj{W05c}{}, \zdroj{W05g}{}, \zdroj{W05h}{}, \zdroj{W05i}{}, \zdroj{W05q}{}. Schéma objektů je doplněné. Společný příklad knihovna je stejný jako v tématech 02, 03 a 10. Kde se příkazy v pásu karet mezi verzemi liší, kapitola používá české názvy ze školních zadání (Access 2007) a z nápovědy Microsoftu.}

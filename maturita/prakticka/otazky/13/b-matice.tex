@@ -1,0 +1,52 @@
+% Banka otázek: dvourozměrné pole
+\section{Dvourozměrné pole}\label{sec:13-matice}
+
+\otazka{Co je dvourozměrné pole v Javě?}{
+\pojem{Pole, jehož prvky jsou další pole} \zdroj{SR12}{2}. Hlavní pole drží odkazy na řádky a každý řádek je obyčejné jednorozměrné pole.
+\begin{schema}{Tabulka 2 × 3 v paměti: pole odkazů na řádky}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=9mm, minimum height=6mm}]
+  \node[bunka] (r0) {•};
+  \node[bunka, below=0mm of r0] (r1) {•};
+  \node[left=1mm of r0] {[0]};
+  \node[left=1mm of r1] {[1]};
+  \node[above=1mm of r0] {m};
+  \node[bunka, above right=2mm and 18mm of r0.center] (a0) {1};
+  \node[bunka, right=0mm of a0] (a1) {2};
+  \node[bunka, right=0mm of a1] (a2) {3};
+  \node[bunka, below right=2mm and 18mm of r1.center] (b0) {4};
+  \node[bunka, right=0mm of b0] (b1) {5};
+  \node[bunka, right=0mm of b1] (b2) {6};
+  \draw[->] (r0.center) -- (a0.west);
+  \draw[->] (r1.center) -- (b0.west);
+\end{tikzpicture}
+\end{schema}
+Prvek se zapisuje dvěma indexy, první je řádek a druhý sloupec: \kr{m[1][0]} je 4. Pojem řádek a sloupec je jen dohoda. Java zná jen vnější a vnitřní pole.}
+
+\otazka{Co vrátí \kr{m.length} a co \kr{m[0].length}?}{
+\kr{m.length} je délka vnějšího pole, tedy \pojem{počet řádků}. \kr{m[0].length} je délka prvního řádku, tedy \pojem{počet sloupců}.
+
+Ve vnitřním cyklu piš \kr{m[r].length}. Platí i pro pole, kde řádky nejsou stejně dlouhé. Pro tabulku \kr{new int[2][3]} je to 2 a 3 \dopl.}
+
+\otazka{Jak spočítat součty řádků a součty sloupců?}{
+Průchod je pokaždé stejný, liší se jen \pojem{index počítadla}. Pro řádky se přičítá do \kr{vysledek[r]}, pro sloupce do \kr{vysledek[s]}.
+\kod[firstline=4, lastline=22, gobble=4]{13/Matice.java}
+Pro tabulku 1 2 3 / 4 5 6 vyjdou řádky 6 a 15, sloupce 5, 7 a 9. Kontrola: 6 + 15 = 5 + 7 + 9 = 21 \dopl.}
+
+\otazka{Může mít každý řádek jinou délku?}{
+Ano, protože řádky jsou samostatná pole \zdrojo{W13b}{Arrays}. Vytvoří se jen vnější pole a řádky se doplní zvlášť:
+\kod[firstline=3, lastline=9, gobble=8]{13/Trojuhelnik.java}
+Vznikne trojúhelník:
+\kod{13/Trojuhelnik.out}
+Samotné \kr{new int[4][]} řádky nevytvoří, jsou v něm jen odkazy \kr{null}. Kdo do nich hned zapíše, dostane výjimku \kr{NullPointerException}. Stejný tvar vypisuje školní úloha \zdrojo{P6}{Písemka programy}, na pouhý výpis ale pole nepotřebuje.}
+
+\otazka{Jak se dělá transpozice matice a hlavní diagonála?}{
+\pojem{Transpozice} prohodí řádky a sloupce: \kr{t[s][r] = m[r][s]}. Výsledek má prohozené i rozměry, z matice 2 × 3 vznikne 3 × 2, proto potřebuje nové pole. Je mezi operacemi cvičení Matrix \zdrojo{H7}{Matrix}.
+
+\pojem{Hlavní diagonála} čtvercové matice jsou prvky se stejným řádkem a sloupcem, stačí tedy jeden cyklus: \kr{m[i][i]}. Vedlejší diagonála je \kr{m[i][n - 1 - i]} \dopl.}
+
+\otazka{Jak převést pole šachovnice, třeba e2, na indexy?}{
+Písmeno je sloupec, číslice řádek. Oba znaky se odečtením změní na číslo:
+\kod[firstline=2, lastline=6, gobble=4]{13/Sachovnice.java}
+\kr{a8} dá [0][0], \kr{h1} dá [7][7] a \kr{e2} dá [6][4]. Osmá řada má index 0, protože se vypisuje nahoře.
+
+Pozor na pořadí. Dochované řešení úlohy se šachovnicí ukládá \kr{[sloupec][řádek]}, takže šachovnice leží ve výpisu na boku \zdrojo{H7}{Chess\_SachovnicePozice}. A vstup nejdřív ověř: dva znaky, a až h, 1 až 8.}

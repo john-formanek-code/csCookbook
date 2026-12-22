@@ -1,0 +1,5 @@
+odpředu:  [6, 7, 8, 5]
+for-each: ConcurrentModificationException
+odzadu:   [7, 5]
+iterátor: [7, 5]
+removeIf: [7, 5]

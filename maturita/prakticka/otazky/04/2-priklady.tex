@@ -1,0 +1,278 @@
+% Řešené příklady k tématu 04
+\section{Řešené příklady}\label{sec:04-priklady}
+
+\priklad{výnos obilí a absolutní odkaz}{Čtyři pole mají 100, 150, 400 a 80 ha a leží ve výšce 200, 800, 1000 a 1500 m. Výnos v nulové výšce je 8,5 t/ha a klesá o 0,5~\% na každých 100 m. Kolik se sklidí celkem \zdroj{P42}{1}?}{
+\begin{enumerate}
+  \item \pojem{Vstupy} do vlastních buněk: B1 = 8,5 (výnos t/ha), B2 = 0,5~\% (pokles na 100 m).
+  \item \pojem{Tabulka} od řádku 5: A rozměr, B výška, C pokles, D výnos bez poklesu, E výnos po poklesu.
+  \item \pojem{Vzorce} pro první pole a součet:
+\end{enumerate}
+\kod{04/obili.txt}
+B1 a B2 mají dolary, protože se nesmí posunout. A5, B5, C5 a D5 se posouvat mají. Po zkopírování do řádku 8:
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{rozměr (ha)} & \textbf{výška (m)} & \textbf{pokles} & \textbf{bez poklesu (t)} & \textbf{po poklesu (t)} \\
+\midrule
+100 & 200 & 1~\% & 850 & 841,5 \\
+150 & 800 & 4~\% & 1\,275 & 1\,224 \\
+400 & 1000 & 5~\% & 3\,400 & 3\,230 \\
+80 & 1500 & 7,5~\% & 680 & 629 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Součet je \pojem{5\,924,5 t}, stejně jako na obrázku s výsledky \zdroj{P42}{3}. \pojem{Kontrola bez dolarů:} v C6 by vzorec četl \kr{B3}, což je prázdná buňka, a pokles by vyšel nula.}
+
+\priklad{kurz a podíl z celku: absolutní a smíšený odkaz}{Na listu TOP5 je v C4:M8 tabulka prodejů pěti firem po čtvrtletích, v řádku 9 součet všech firem a v D11 kurz 24,250~Kč. Přepočti prodeje na koruny a spočítej podíl každé firmy na celku \zdroj{H4}{3--4}.}{
+\obr[0.8\textwidth]{04/top5-eur}{List TOP5: prodeje v eurech, součet všech firem v řádku 9 a kurz v D11}{\zdroj{H4}{4}}
+\begin{enumerate}
+  \item \pojem{Koruny.} Do C15 napiš \kr{=C4*$D$11}. Kurz je jeden pro celou tabulku, proto drží řádek i sloupec. Zkopíruj do C15:M20.
+  \item \pojem{Podíly.} Do C24 napiš \kr{=C4/C$9}. Při kopírování doprava se musí měnit čtvrtletí, takže sloupec zůstává volný. Při kopírování dolů se pořád dělí součtem z řádku 9, proto má dolar řádek.
+  \item Podíly mají záhlaví v řádku 23 a stejné rozložení sloupců:
+  \obr[0.8\textwidth]{04/top5-podily}{List TOP5: podíly na prodeji}{\zdroj{H4}{4}}
+  Formát: procenta na dvě desetinná místa. Kontrola podle sloupce celkem: 51,18 / 459,39 = \pojem{11,14~\%}.
+\end{enumerate}
+Zkus si druhou možnost: s \kr{=C4/$C$9} by se prodeje ze všech čtvrtletí dělily součtem prvního z nich. První sloupec by vyšel dobře a zbytek špatně, a právě proto se taková chyba snadno přehlédne.
+
+Všimni si také zaokrouhlení. Firma A má v prvním čtvrtletí na listu 193 tisíc €, jenže 193 · 24,25 je 4\,680, zatímco tabulka ukazuje 4\,673. Obě čísla jsou v pořádku: v buňce je přibližně 192,7 a formát jen skryl desetiny \dopl.}
+
+\priklad{penále za odběr energie a vnořené KDYŽ}{Firma má smluvený odběr s tolerancí 8~\% a platí 1,35~Kč za kWh. Když odebere méně než dolní mez, platí penále 10~\% ceny skutečného odběru, když více než horní mez, 2~\% \zdrojo{P43}{list energie}.}{
+\begin{enumerate}
+  \item \pojem{Vstupy:} D1 = 8~\%, D2 = 1,35, D3 = 10~\%, D4 = 2~\%. Do D3 a D4 patří jen číslo, popis do vedlejší buňky. Zadaný sešit má celý text v jedné buňce, a s tím se počítat nedá.
+  \item \pojem{Možné výsledky} jsou tři: penále za překročení, penále za podkročení, nic. Stačí dvě podmínky.
+  \item \pojem{Vzorce} pro první firmu (B smluvený, C maximální, D minimální, E skutečný odběr):
+\end{enumerate}
+\kod{04/energie.txt}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{firma} & \textbf{smluvený} & \textbf{max.} & \textbf{min.} & \textbf{skutečný} & \textbf{cena} & \textbf{penále} \\
+\midrule
+Tesco & 56\,000 & 60\,480 & 51\,520 & 62\,000 & 83\,700 & 1\,674 \\
+Modeta & 800\,000 & 864\,000 & 736\,000 & 760\,000 & 1\,026\,000 & 0 \\
+Alfatex & 500\,000 & 540\,000 & 460\,000 & 420\,000 & 567\,000 & 56\,700 \\
+ICOM & 150\,000 & 162\,000 & 138\,000 & 162\,000 & 218\,700 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čtyři vybrané řádky pokrývají všechny případy: nad mezí, uvnitř, pod mezí a \pojem{přesně na mezi}. ICOM penále neplatí, protože podmínka má \kr{>}, ne \kr{>=}. Za všech 17 firem vyjde cena s penále \pojem{10\,408\,419~Kč} \zdrojo{P43}{list vzor energie}.}
+
+\priklad{sleva podle trvanlivosti}{Ke dni 20. 4. 2005 slev výrobky s trvanlivostí do 10 dní o 20~\% a do 5 dní o 40~\%. Spočítej ztrátu podniku v procentech \zdrojo{P43}{list slevy}.}{
+Datum je v L4, slevy v F5 (20~\%) a F6 (40~\%). Sloupce: C trvanlivost do, D cena, E počet kusů, F celková cena, G zbývá dní, H sleva, I nová cena, J ztráta. Zadání chce i vývojový diagram výpočtu slevy:
+
+\begin{schema}{Výpočet slevy: přísnější hranice se testuje první}{\zdrojo{P43}{list slevy}}
+\begin{tikzpicture}[vd, node distance=5mm and 16mm]
+  \node[mezni] (z) {Z};
+  \node[vstup, below=of z] (v) {cena, trvanlivost, datum};
+  \node[proces, below=of v] (d) {dny = trvanlivost -- datum};
+  \node[podm, below=of d] (p1) {dny \(\le\) 5};
+  \node[podm, below=9mm of p1] (p2) {dny \(\le\) 10};
+  \node[proces, right=of p1] (a) {sleva = cena · 40 \%};
+  \node[proces, right=of p2] (b) {sleva = cena · 20 \%};
+  \node[proces, below=9mm of p2] (c) {sleva = 0};
+  \node[vstup, below=8mm of c] (o) {sleva};
+  \node[mezni, below=of o] (k) {K};
+  \draw[tok] (z) -- (v); \draw[tok] (v) -- (d); \draw[tok] (d) -- (p1);
+  \draw[tok] (p1) -- node[znak, above]{+} (a);
+  \draw[tok] (p1) -- node[znak, right]{-} (p2);
+  \draw[tok] (p2) -- node[znak, above]{+} (b);
+  \draw[tok] (p2) -- node[znak, right]{-} (c);
+  \draw[tok] (c) -- coordinate[pos=0.4] (s) (o);
+  \draw[tok] (o) -- (k);
+  \coordinate (q) at ($(s)+(1,0)$);
+  \draw[tok] (a.east) -- ++(8mm,0) -- ($(s)!($(a.east)+(8mm,0)$)!(q)$) -- (s);
+  \draw (b.south) -- ($(s)!(b.south)!(q)$);
+\end{tikzpicture}
+\end{schema}
+
+\kod{04/slevy.txt}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{výrobek} & \textbf{do} & \textbf{cena} & \textbf{ks} & \textbf{dní} & \textbf{sleva} & \textbf{nová cena} & \textbf{ztráta} \\
+\midrule
+3. & 24. 4. & 15 & 40 & 4 & 6 & 9 & 240 \\
+19. & 25. 4. & 12 & 410 & 5 & 4,80 & 7,20 & 1\,968 \\
+7. & 30. 4. & 14 & 200 & 10 & 2,80 & 11,20 & 560 \\
+1. & 1. 5. & 6,50 & 200 & 11 & 0 & 6,50 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po součtu všech 20 výrobků je v F31 hodnota 33\,536,80~Kč a v J31 ztráta 4\,270~Kč. Podíl je \pojem{12,73~\%}, což souhlasí se vzorem \zdrojo{P43}{list vzor slevy}. Slovo \textit{do} se tu bere včetně krajního dne, proto \kr{<=}. Kdybys otočil pořadí podmínek, výrobek se 4 dny by dostal jen 20~\%, protože 4 je také menší než 10.}
+
+\priklad{cena a sleva v objednávce funkcí SVYHLEDAT}{Na listu Sklad je v A2:D77 ceník (číslo, výkres, název, cena). Ve formuláři je v O12 číslo vybraného výrobku a v M19 druh slevy 1 až 5, slevy jsou v A11:B15. Najdi cenu a výši slevy \zdrojo{P56}{listy Formulář a Sklad}. Počítej pro výrobek 9 a slevu druhu 3.}{
+\begin{enumerate}
+  \item \pojem{Cena.} Hledá se číslo výrobku, to je v prvním sloupci ceníku. Cena je čtvrtá, shoda musí být přesná: \kr{=SVYHLEDAT(O12;Sklad!$A$2:$D$77;4;NEPRAVDA)}. Pro číslo 9 vrátí \pojem{280~Kč}.
+  \item \pojem{Sazba slevy.} \kr{=SVYHLEDAT(M19;$A$11:$B$15;2;NEPRAVDA)}. Druhu 3 odpovídá 0,4, tedy 40~\%.
+  \item \pojem{Výše slevy} je cena krát sazba, 280 · 0,4 = \pojem{112~Kč}. K zaplacení zbývá 280 -- 112 = 168~Kč.
+  \item \pojem{Kontrola:} číslo 500 v ceníku není a vzorec skončí chybou \texttt{\#NENÍ\_K\_DISPOZICI}. Hlášku pro uživatele doplní \kr{=IFERROR(SVYHLEDAT(O12;Sklad!$A$2:$D$77;4;NEPRAVDA);"neznámý výrobek")}.
+\end{enumerate}
+Vzorec v sešitu má místo NEPRAVDA prázdné místo za posledním středníkem. Prázdný argument Excel bere jako nulu, tedy přesnou shodu. Kdybys ale vynechal i středník, platila by přibližná shoda \zdroj{W04b}{}.
+
+\pojem{Obměna s pásmy:} sleva podle počtu kusů, od 1 kusu 0~\%, od 10 kusů 5~\%, od 50 kusů 10~\%. Do prvního sloupce tabulky napiš jen dolní meze 1, 10, 50 a použij PRAVDA. Pro 49 kusů se najde řádek 10, tedy 5~\%, pro 50 kusů už 10~\% \dopl.}
+
+\priklad{rozbor rodného čísla}{V A2 je text \kr{736028/5163}. Ověř platnost a zjisti pohlaví a datum narození. Pravidla a kontrola dělitelnosti jsou ze školního materiálu \zdroj{P52}{1--2}.}{
+\kod{04/rodne-cislo.txt}
+\begin{enumerate}
+  \item \pojem{Číslice bez lomítka} (B2): \kr{7360285163}. Je to text, proto se před dělením převádí funkcí HODNOTA.
+  \item \pojem{Zbytek po dělení 11} je 0, číslo je v pořádku. Zkouška zpaměti: na lichých místech 26, na sudých 15, rozdíl 11 je dělitelný jedenácti \zdroj{P52}{2}.
+  \item \pojem{Měsíc} (D2) je 60, tedy víc než 50. Jde o ženu a skutečný měsíc je 10.
+  \item \pojem{Rok} (G2) je 73, a protože je aspoň 54, patří do 20. století: 1973.
+  \item \pojem{Datum} (I2) složí funkce DATUM: 28. 10. 1973.
+\end{enumerate}
+Druhá kontrola na jiných číslech: \kr{050622/3223} dá zbytek 0, muže a 22. 6. 2005, \kr{025313/1249} dá zbytek 8, tedy chybu. Vzorec platí pro desetimístná čísla, tedy pro ročníky od 1954. Starší čísla mají jen devět číslic a dělitelnost se u nich nekontroluje.}
+
+\priklad{spoření a půjčka finančními funkcemi}{Vyřeš šest úloh ze školního sešitu \zdrojo{P44}{list Finanční} a k nim měsíční splátku půjčky.}{
+\pojem{Rozbor na úloze 5.} Neznámá je částka na konci, tedy BUDHODNOTA. Pak doplň argumenty:
+\begin{itemize}
+  \item \pojem{Sazba:} úročí se každý měsíc, takže 6~\% / 12 = 0,5~\%.
+  \item \pojem{Počet období:} dva roky po dvanácti měsících, 24.
+  \item \pojem{Splátka:} -1\,000. Peníze dáváš z ruky, proto mínus.
+  \item \pojem{Souč\_hod:} -10\,000 vložených hned na začátku, ze stejného důvodu záporně.
+  \item \pojem{Typ:} 1, protože se ukládá na počátku měsíce.
+\end{itemize}
+Stejně se rozeberou i ostatní úlohy:
+\begin{center}\small
+\begin{tabular}{@{}p{0.35\textwidth}p{0.38\textwidth}r@{}}
+\toprule
+\textbf{úloha} & \textbf{vzorec} & \textbf{výsledek} \\
+\midrule
+1. 100\,000~Kč na 12 let, 7,5~\% ročně. Kolik bude? & \texttt{=BUDHODNOTA(7,5\%;12;0;-100000)} & 238\,177,96~Kč \\
+2. Kolik uložit, aby za 25 let při 8~\% byl milion? & \texttt{=SOUČHODNOTA(8\%;25;0;1000000)} & -146\,017,90~Kč \\
+3. Za jak dlouho se z 10\,000 stane 20\,000 při 5~\%? & \texttt{=POČET.OBDOBÍ(5\%;0;-10000;20000)} & 14,21 roku \\
+4. Jaký úrok udělá z 500\,000 za 8 let 800\,000? & \texttt{=ÚROKOVÁ.MÍRA(8;0;-500000;800000)} & 6,05~\% \\
+5. 10\,000~Kč na začátku a 1\,000~Kč na počátku každého měsíce, 2 roky, 6~\% ročně & \texttt{=BUDHODNOTA(6\%/12;24;-1000;\allowbreak-10000;1)} & 36\,830,71~Kč \\
+6. 1\,000~Kč na konci každého měsíce, 1 rok, 2,5~\% ročně & \texttt{=BUDHODNOTA(2,5\%/12;12;-1000)} & 12\,138,46~Kč \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Úloha 3} chce celé roky. ZAOKROUHLIT dá 14, jenže po 14 letech je na účtu jen 19\,799,32~Kč. Dvacet tisíc tam bude až po 15 letech, správně tedy patří zaokrouhlení nahoru funkcí ROUNDUP. \pojem{V úloze 5} rozhoduje poslední argument Typ = 1. Bez něj vyjde 36\,703,55~Kč, protože by se vklady braly na konci měsíce.
+
+\pojem{Půjčka} 100\,000~Kč na 12 měsíců při 6~\% ročně: \texttt{=PLATBA(6\%/12;12;100000)} dá -8\,606,64~Kč. V prvním měsíci je úrok 100\,000 · 0,5~\% = 500~Kč a zbylých 8\,106,64~Kč umoří dluh. Ve druhém se úrok počítá už jen z 91\,893,36~Kč, takže klesne na 459,47~Kč. Za rok zaplatíš 103\,279,72~Kč, z toho 3\,279,72~Kč jsou úroky \zdroj{W04c}{}\dopl.}
+
+\priklad{soustava rovnic maticovým vzorcem}{Vyřeš v Excelu soustavu 3x\textsubscript{1} -- 2x\textsubscript{2} + 2x\textsubscript{3} = 12, 5x\textsubscript{1} + 3x\textsubscript{2} -- 3x\textsubscript{3} = 1, 8x\textsubscript{1} + 2x\textsubscript{2} -- 3x\textsubscript{3} = 3 \zdroj{P51}{3}.}{
+\pojem{Zápis:} A · x = b, tedy x = A\textsuperscript{-1} · b. Matici A napiš do A1:C3, pravou stranu do E1:E3.
+\begin{center}\small
+\begin{tabular}{@{}rrr@{\hspace{3em}}r@{\hspace{3em}}r@{}}
+\toprule
+\textbf{A} & \textbf{B} & \textbf{C} & \textbf{E (pravá strana)} & \textbf{G (výsledek)} \\
+\midrule
+3 & -2 & 2 & 12 & 2 \\
+5 & 3 & -3 & 1 & 4 \\
+8 & 2 & -3 & 3 & 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item \pojem{Má řešení?} \kr{=DETERMINANT(A1:C3)} vrátí -19. Není to nula, inverzní matice existuje.
+  \item \pojem{Rozměr výsledku:} A\textsuperscript{-1} je 3 × 3, b je 3 × 1. Vnitřní čísla se rovnají, výsledek je 3 × 1. Označ G1:G3.
+  \item Napiš \kr{=SOUČIN.MATIC(INVERZE(A1:C3);E1:E3)} a potvrď Ctrl+Shift+Enter.
+  \item Vyjde \pojem{x\textsubscript{1} = 2, x\textsubscript{2} = 4, x\textsubscript{3} = 7}.
+  \item \pojem{Zkouška} první rovnicí: 3 · 2 -- 2 · 4 + 2 · 7 = 6 -- 8 + 14 = 12.
+\end{enumerate}
+Pořadí se nesmí otočit. b · A\textsuperscript{-1} má rozměry 3 × 1 a 3 × 3, vnitřní čísla 1 a 3 se nerovnají a Excel vrátí \texttt{\#HODNOTA!}.}
+
+\priklad{rozšířený filtr s A a NEBO}{V tabulce 30 zaměstnanců najdi dělníky s platem nad 13\,000 NEBO s praxí pod 15 let. Potom dělníky, kteří splňují obě podmínky \zdroj{P46}{1}.}{
+Kritéria napiš mimo data. Vlevo je varianta NEBO, vpravo varianta A:
+\begin{center}\small
+\begin{tabular}{@{}lll@{\hspace{3em}}lll@{}}
+\toprule
+\textbf{Funkce} & \textbf{Plat} & \textbf{Délka praxe} & \textbf{Funkce} & \textbf{Plat} & \textbf{Délka praxe} \\
+\midrule
+dělník & \texttt{>13000} & & dělník & \texttt{>13000} & \texttt{<15} \\
+dělník & & \texttt{<15} & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Dělníků je v tabulce 14. Plat nad 13\,000 má 8 z nich, praxi pod 15 let také 8.
+  \item Obě podmínky zároveň splňují 4. To je výsledek druhého filtru: \pojem{4 lidé}.
+  \item První filtr dá 8 + 8 -- 4 = \pojem{12 lidí}. Čtyři společní se nesmí počítat dvakrát.
+\end{enumerate}
+Slovo \textit{dělník} musí být v obou řádcích levé tabulky. Kdyby ve druhém chybělo, přibyli by všichni lidé s praxí pod 15 let, i referenti a mistři. Dělník s platem přesně 13\,000 neprojde, protože podmínka je ostře větší. Počet si ověříš vzorcem:
+
+\kr{=COUNTIFS(F2:F31;"dělník";G2:G31;">13000";I2:I31;"<15")} vrátí 4.}
+
+\priklad{souhrn průměrného platu podle funkcí}{Na stejných datech zjisti souhrnem průměrný plat za jednotlivé funkce \zdroj{P49}{1}.}{
+\begin{enumerate}
+  \item Seřaď data podle sloupce \pojem{Funkce}.
+  \item Data, Souhrn: u každé změny ve sloupci \textit{Funkce}, použít funkci \textit{Průměr}, přidat souhrn do sloupce \textit{Plat}.
+  \item Tlačítkem 2 vlevo nahoře skryj jednotlivé zaměstnance.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{funkce} & \textbf{lidí} & \textbf{průměrný plat (Kč)} \\
+\midrule
+dělník & 14 & 13\,214,29 \\
+mistr & 4 & 19\,475,00 \\
+referent & 5 & 18\,160,00 \\
+ředitel & 1 & 35\,000,00 \\
+sekretářka & 1 & 15\,000,00 \\
+vedoucí oddělení & 5 & 21\,040,00 \\
+\midrule
+\textbf{celkový průměr} & 30 & \textbf{16\,963,33} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Celkový průměr se počítá ze všech 30 platů: 508\,900 / 30. Průměr šesti průměrů by vyšel 20\,314,88, a to je špatně, protože ředitel by vážil stejně jako čtrnáct dělníků. Excel to sám počítá správně, vzorec v posledním řádku čte podrobná data, ne mezisoučty \zdroj{W04d}{}.}
+
+\priklad{kontingenční tabulka a skupiny praxe}{Rozděl zaměstnance podle délky praxe na skupiny A (0--1), B (2--4), C (5--9), D (10--19), E (20--29), F (30--39) a G (od 40 let). Pak zjisti, kolik lidí které funkce do nich spadá \zdroj{P47}{3}.}{
+\begin{enumerate}
+  \item Do J1 napiš záhlaví \textit{Skupina}. Bez něj by sloupec do kontingenční tabulky nešel zařadit.
+  \item Do J2 patří vnořené KDYŽ. Praxe je celé číslo, takže stačí testovat horní hranice:
+\kod{04/skupina.txt}
+  \item Vložení, Kontingenční tabulka, zdroj A1:J31. Sloupce: \textit{Skupina}, Řádky: \textit{Funkce}, Hodnoty: \textit{Skupina}. Pole je textové, takže Excel sám nabídne Počet.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{funkce} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} & \textbf{celkem} \\
+\midrule
+dělník & & 1 & 4 & 4 & 5 & & 14 \\
+mistr & & 1 & 1 & & 1 & 1 & 4 \\
+referent & 1 & & 1 & 1 & 1 & 1 & 5 \\
+ředitel & & & & & & 1 & 1 \\
+sekretářka & & & & 1 & & & 1 \\
+vedoucí oddělení & & 1 & & 1 & 2 & 1 & 5 \\
+\midrule
+\textbf{celkem} & 1 & 3 & 6 & 7 & 9 & 4 & \textbf{30} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sloupec G v tabulce není, protože nikdo nemá 40 a víc let praxe. \pojem{Kontrola:} součet vpravo dole je 30 jako počet řádků zdroje.}
+
+\priklad{databázové funkce s kritérii}{Tabulka vozidel leží v B4:H11 a má záhlaví Prostředek, staří, cena, spotřeba, najeto, jméno, rok výroby. Zjisti údaje o autech podle ceny \zdrojo{P56}{databázové funkce, list zdroj}.}{
+Auta jsou v tabulce tři, zbylé řádky jsou motorky a kola:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Prostředek} & \textbf{staří} & \textbf{cena} & \textbf{spotřeba} & \textbf{najeto} & \textbf{jméno} \\
+\midrule
+auto & 20 & 400 & 5 & 10\,000 & Škoda \\
+auto & 5 & 2\,000 & 5 & 100\,000 & Fiat \\
+auto & 7 & 4\,000 & 6 & 40\,000 & (prázdné) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item \pojem{Kritéria} napiš do P4:Q5: nahoře záhlaví \textit{Prostředek} a \textit{cena}, pod ně \textit{auto} a \texttt{>500}. Vyhoví dvě auta, za 2\,000 a za 4\,000~Kč.
+  \item Všechny funkce mají stejné argumenty: \pojem{databáze i se záhlavím; název sloupce; kritéria}.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}p{0.52\textwidth}p{0.22\textwidth}r@{}}
+\toprule
+\textbf{vzorec} & \textbf{co zjišťuje} & \textbf{výsledek} \\
+\midrule
+\kr{=DMAX($B$4:$H$11;"spotřeba";P4:Q5)} & nejvyšší spotřeba & 6 \\
+\kr{=DPRŮMĚR($B$4:$H$11;"spotřeba";P4:Q5)} & průměrná spotřeba & 5,5 \\
+\kr{=DSUMA($B$4:$H$11;"cena";P4:Q5)} & součet cen & 6\,000 \\
+\kr{=DPOČET($B$4:$H$11;"cena";P4:Q5)} & počet čísel ve sloupci & 2 \\
+\kr{=DPOČET2($B$4:$H$11;"jméno";P4:Q5)} & počet vyplněných jmen & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item DPOČET2 vrátí 1, protože auto za 4\,000~Kč jméno nemá. Na počet záznamů proto vyber sloupec, který je vždy vyplněný.
+  \item \kr{=DZÍSKAT($B$4:$H$11;"cena";P4:Q5)} skončí chybou \texttt{\#ČÍSLO!}, protože vyhovují dva záznamy. S podmínkou \texttt{>2500} zůstane jeden a vrátí se 4\,000.
+\end{itemize}}

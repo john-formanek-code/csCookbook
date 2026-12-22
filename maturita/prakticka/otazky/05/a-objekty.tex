@@ -1,0 +1,54 @@
+% Banka otázek: objekty databáze
+\section{Objekty databáze}\label{sec:05-objekty}
+
+\otazka{Z jakých objektů se skládá databáze v Accessu?}{
+Ze \pojem{tabulek, dotazů, formulářů, sestav, maker a modulů} \zdroj{SA11}{1}.
+\begin{itemize}
+  \item \pojem{Tabulka} data ukládá.
+  \item \pojem{Dotaz} z nich vybírá, počítá, nebo je mění.
+  \item \pojem{Formulář} je okno pro zadávání a prohlížení.
+  \item \pojem{Sestava} je podoba dat pro tisk.
+  \item \pojem{Makro} je řada hotových akcí bez programování, \pojem{modul} obsahuje kód VBA (viz téma 06).
+\end{itemize}
+Data leží jen v tabulkách. Když smažeš formulář, o žádný záznam nepřijdeš. Když smažeš tabulku, přestane fungovat všechno, co je na ni napojené \dopl.}
+
+\otazka{Jak vyučující definují tabulku, záznam a pole?}{
+\pojem{Záznam} je řádek, \pojem{pole} je sloupec a \pojem{tabulka} je celek. Školní materiál říká: „Záznam obsahuje všechny údaje o jedné položce databáze“ a „Pole je jedna určitá kategorie záznamu“ \zdroj{P30}{1}.
+
+V telefonním seznamu je záznam všechno o jednom člověku, pole je třeba příjmení, které má každý záznam. Pole má jeden datový typ pro všechny řádky, a tím se tabulka liší od listu v Excelu, kde může být v každé buňce něco jiného.}
+
+\otazka{Co je relace?}{
+\pojem{Pravidlo, jak k sobě patří záznamy dvou tabulek.} Školní definice: „Relace – je předpis jak lze různé tabulky spolu provázat“ \zdroj{P30}{1}.
+
+Prakticky je to dvojice polí se stejnou hodnotou: číslo čtenáře v tabulce čtenářů a stejné číslo u výpůjčky. V Accessu se relace kreslí čarou v okně Relace. Teorie vztahů je v tématu 02.}
+
+\otazka{Co je dotaz a proč je pokaždé aktuální?}{
+Uložená \pojem{otázka nad daty}. Vyučující ho popisují takto: „Dotaz je sada pokynů, kterou je možné použít pro práci s daty“ \zdroj{P31}{1}.
+
+Ukládají se jen pokyny, ne výsledek. Při každém otevření Access pokyny provede znovu, takže nově přidaný záznam se objeví sám. Na pozadí je příkaz v jazyce SQL, který si přes zobrazení SQL můžeš přečíst i upravit.}
+
+\otazka{Proč zadávat data formulářem, a ne rovnou do tabulky?}{
+Protože formulář \pojem{usnadní zápis a zabrání části chyb}. Zadávání přímo do tabulky je podle materiálů činnost „poměrně nepohodlná“ \zdroj{P32}{1}.
+
+Formulář ukáže jeden záznam přehledně, nabídne hodnoty ze seznamu, zamkne pole, která se měnit nemají, a dá se do něj vložit tlačítko nebo výpočet. Zapsaná hodnota se přitom uloží do tabulky, formulář sám nic neukládá.}
+
+\otazka{Čím se liší sestava od formuláře?}{
+Sestava je \pojem{pro tisk a data v ní nejde měnit}. Formulář je pro obrazovku a zápis.
+
+Podle materiálů „lze v sestavách vytvářet tzv. úrovně seskupení dat“ \zdroj{P33}{1}. Každá skupina dostane vlastní záhlaví a zápatí, a tím i součet za skupinu. Společné mají to, že oba objekty potřebují zdroj záznamů, tedy tabulku nebo dotaz.}
+
+\otazka{Jaká zobrazení mají objekty a kdy které použít?}{
+Nejdůležitější dvojice je \pojem{návrhové zobrazení} pro stavbu a zobrazení s daty pro práci:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Objekt} & \textbf{Stavba} & \textbf{Data} \\
+\midrule
+Tabulka & Návrhové zobrazení & Zobrazení datového listu \\
+Dotaz & Návrhové zobrazení, SQL & Zobrazení datového listu \\
+Formulář & Návrhové zobrazení, rozložení & Formulářové zobrazení \\
+Sestava & Návrhové zobrazení, rozložení & Náhled, sestava \\
+\bottomrule
+\end{tabular}
+\end{center}
+V \pojem{zobrazení rozložení} vidíš při úpravách skutečná data, proto se v něm dobře nastavuje šířka polí. Návrhové zobrazení ukáže sekce a dovolí všechny změny \zdroj{W05y}{}.}

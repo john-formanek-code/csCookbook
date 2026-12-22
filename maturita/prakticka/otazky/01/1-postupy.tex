@@ -1,0 +1,102 @@
+% Standardní postupy k tématu 01
+\section{Postupy}\label{sec:01-postupy}
+
+\postup{jak ze slovního zadání udělat diagram}{
+\begin{enumerate}
+  \item \pojem{Vypiš vstupy a výstupy.} Co se načte a co se má vypsat? Každému dej název proměnné.
+  \item \pojem{Vyřeš to ručně} na malém příkladu, třeba na čtyřech číslech, a sleduj, co přesně děláš.
+  \item \pojem{Najdi opakování a rozhodování.} Slova každý, všechny, dokud a postupně znamenají cyklus. Slova jestli, pokud, jinak a nejvýš znamenají podmínku.
+  \item \pojem{Vypiš pomocné proměnné,} jejich roli a počáteční hodnotu: čítač 0, sčítač 0, součin 1, příznak 0, maximum první prvek.
+  \item \pojem{Nakresli kostru:} Z, vstup, příprava proměnných, cyklus, výstup, K.
+  \item \pojem{Doplň tělo cyklu.} Co se stane s jednou hodnotou? Teprve teď přijdou podmínky dovnitř.
+  \item \pojem{Doplň ošetření vstupu:} nulový počet, dělení nulou, záporné číslo.
+  \item \pojem{Zkontroluj krokováním} na příkladu z bodu 2 a na jednom krajním případu.
+\end{enumerate}}
+
+\postup{jak vybrat správný cyklus}{
+\begin{enumerate}
+  \item Znáš před začátkem počet opakování (N čísel, všechny prvky pole, od 1 do 100)? \pojem{Cyklus s pevným počtem}, šestiúhelník.
+  \item Neznáš a může se stát, že není co opakovat? \pojem{Podmínka na začátku.}
+  \item Neznáš a tělo musí proběhnout aspoň jednou, protože teprve v něm vznikne hodnota pro podmínku? \pojem{Podmínka na konci.}
+  \item Znáš nejvyšší počet, ale chceš skončit dřív, jakmile je výsledek jasný? Podmínka na začátku složená ze dvou částí: příznak a mez.
+  \item \pojem{Zkontroluj,} který příkaz v těle mění proměnnou z podmínky. Když žádný, cyklus neskončí.
+\end{enumerate}}
+
+\postup{jak diagram krokovat}{
+\begin{enumerate}
+  \item Zvol malý vstup, u kterého znáš správný výsledek.
+  \item Udělej tabulku. Sloupce jsou čítač, podmínka a všechny proměnné, které se v cyklu mění.
+  \item Do prvního řádku napiš \pojem{hodnoty před cyklem}.
+  \item Choď prstem po čárách. Jeden průchod cyklem je jeden řádek.
+  \item U podmínky dosaď čísla, zapiš \textbf{+}, nebo \textbf{−} a jdi jen tou větví, kterou to určuje.
+  \item U přiřazení nejdřív spočítej pravou stranu se \pojem{starými hodnotami} a teprve výsledek zapiš jako nový.
+  \item Zapiš i poslední vyhodnocení podmínky, které cyklus ukončí.
+  \item Porovnej výstup se správným výsledkem. Když nesedí, najdi první řádek, kde se hodnota liší od očekávané. Chyba je tam.
+\end{enumerate}}
+
+\postup{jak nakreslit diagram podle hotového kódu}{
+\begin{enumerate}
+  \item Vynech, co do postupu nepatří: hlavičku třídy a metody, import, deklarace bez hodnoty.
+  \item Začátek metody je \pojem{Z}, její konec \pojem{K}. Příkaz \kr{return} uprostřed vede čárou ke K.
+  \item Přiřazení je obdélník. Několik přiřazení za sebou můžeš dát do jednoho.
+  \item Čtení a výpis je kosodélník: Čti, Piš.
+  \item \kr{if} je kosočtverec. Větev \kr{else} je \textbf{−}. Když \kr{else} chybí, vede \textbf{−} rovnou za podmínku.
+  \item \kr{while} je kosočtverec nad tělem a z konce těla se vrací čára \pojem{nad něj}.
+  \item \kr{do while} je kosočtverec pod tělem, větev \textbf{+} se vrací nad tělo.
+  \item \kr{for} s čítačem je dvojice šestiúhelníků.
+  \item Volání vlastní metody je obdélník se zdvojenými boky.
+  \item \pojem{Zkontroluj počty:} kolik je v kódu cyklů, tolik musí být v diagramu zpětných čar.
+\end{enumerate}}
+
+\postup{jak přepsat diagram do kódu}{
+\begin{enumerate}
+  \item Najdi všechny \pojem{čáry, které vedou nahoru}. Každá je jeden cyklus.
+  \item Podívej se, kam čára míří. Nad kosočtverec, ze kterého pokračuje tělo: \kr{while}. Nad obdélník nebo vstup a vychází z kosočtverce dole: \kr{do while}. Do šestiúhelníku: \kr{for}.
+  \item Kosočtverec, ze kterého čára nahoru nevede, je \kr{if}. Najdi místo, kde se větve spojí. Vše mezi tím patří dovnitř.
+  \item Piš odshora dolů a každé tělo odsaď.
+  \item Doplň typy proměnných podle toho, jaké hodnoty v nich budou. Průměr potřebuje desetinný typ.
+  \item \pojem{Zkontroluj} program na datech, na kterých jsi krokoval diagram. Musí vyjít totéž.
+\end{enumerate}}
+
+\postup{jak zjistit, co dělá cizí diagram}{
+\begin{enumerate}
+  \item Najdi vstup a výstup. Která proměnná se nakonec vypíše?
+  \item Najdi, kde se tato proměnná mění, a odhadni její roli: součet, počet, součin, maximum, příznak?
+  \item Odkrokuj malý vstup.
+  \item Vyslov domněnku jednou větou, například \textit{počítá sudá čísla}.
+  \item \pojem{Ověř ji} na dalším vstupu a na krajním případu. Teprve potom ji napiš.
+\end{enumerate}}
+
+\postup{jak v diagramu projít pole}{
+\begin{enumerate}
+  \item Načtení celého pole zapiš jako podprogram \textit{Načti vektor Pole[N]}.
+  \item Připrav proměnnou pro výsledek.
+  \item Rozhodni, od kterého indexu začneš. Od 0, když se zpracuje každý prvek. Od 1, když první prvek slouží jako počáteční hodnota.
+  \item Rozhodni, kde skončíš. Na N~−~1, nebo na N~−~2, když v těle saháš i na Pole[I+1].
+  \item Uvnitř cyklu pracuj s Pole[I], ne s I.
+  \item \pojem{Zkontroluj} první a poslední průchod: dosaď nejmenší a největší I a ověř, že všechny indexy leží mezi 0 a N~−~1.
+\end{enumerate}}
+
+\postup{jak diagram nakreslit na počítači}{
+Školní zadání chtějí kreslit „v aplikaci DIA nebo Word“ \zdroj{P26}{1}. Který program bude u zkoušky, škola nezveřejnila. Nejdřív si diagram načrtni na papír a na počítači ho už jen překresli.
+\begin{enumerate}
+  \item \pojem{Word:} na kartě Vložení klikni na Obrazce a dole na Nové kreslicí plátno. Na plátno pak vkládej obrazce ze skupiny vývojových diagramů \zdroj{W01d}{}.
+  \item Obrazec vyber a rovnou piš. Stejné značky kopíruj, ať mají stejnou velikost.
+  \item Mezi značkami táhni \pojem{spojnice} z části Čáry, ne obyčejné čáry. Spojnice chytá za body na okraji značky, a když značku posuneš, zůstane připojená. Na zpětné čáry se hodí lomená \dopl.
+  \item Značky \textbf{+} a \textbf{−} přidej jako malá textová pole bez ohraničení.
+  \item Obrazce vyber s klávesou Ctrl a použij Zarovnat. Nakonec je seskup \zdroj{W01d}{}.
+  \item \pojem{Dia:} vyber sadu značek Flowchart a spojuj je čarou Zigzagline, která se láme v pravém úhlu. Konec čáry po připojení zčervená. Když je zelený, čára připojená není \zdroj{W01e}{17--18}.
+  \item \pojem{Zkontroluj:} posuň jednu značku. Čáry se musí posunout s ní.
+\end{enumerate}}
+
+\postup{jak zkontrolovat hotový diagram}{
+\begin{enumerate}
+  \item Je tam jedno Z a aspoň jedno K?
+  \item Vedou z každého kosočtverce právě dvě čáry a jsou popsané \textbf{+} a \textbf{−}?
+  \item Vede z každé jiné značky právě jedna čára? Výjimky jsou jen K, ze kterého nevede žádná, a dolní šestiúhelník cyklu, ze kterého vede čára zpátky a čára dál.
+  \item Má každá proměnná hodnotu dřív, než se poprvé použije?
+  \item Mění se v každém cyklu proměnná, na které závisí podmínka?
+  \item Je příprava proměnných před cyklem a výpis výsledku za ním?
+  \item Odpovídá výpis tomu, co zadání chtělo, i když se nic nenašlo?
+  \item Projde diagramem krajní vstup: 0, 1 prvek, záporné číslo?
+\end{enumerate}}

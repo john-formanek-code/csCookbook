@@ -1,0 +1,55 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Text a čísla pod povrchem}\label{sec:11-dopl-text}
+
+\otazka{Jak program pozná, kolik bajtů patří v UTF-8 k jednomu znaku?}{
+Z \pojem{prvního bajtu znaku}. Začátek jeho dvojkového zápisu říká délku:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{první bajt} & \textbf{délka znaku} & \textbf{příklad} \\
+\midrule
+\kr{0xxxxxxx} & 1 bajt & k = 01101011 = 6B \\
+\kr{110xxxxx} & 2 bajty & á = 11000011 10100001 = C3 A1 \\
+\kr{1110xxxx} & 3 bajty & € = E2 82 AC \\
+\kr{11110xxx} & 4 bajty & emoji \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pokračovací bajty začínají vždycky \kr{10}. Díky tomu se pozná i chyba. Když po bajtu ohlašujícím delší znak nepřijde pokračovací, nejde o platné UTF-8. Proto Java u souboru ve Windows-1250 ukáže náhradní znak, zatímco při opačné záměně se skoro každý bajt za nějaký znak vydávat dá a chybu nic neohlásí \dopl.}
+
+\otazka{Kde přesně se v desetinném čísle bere nepřesnost?}{
+Zlomek ve zkráceném tvaru má konečný zápis, jen když \pojem{jmenovatel tvoří pouze prvočísla, ze kterých je složený základ soustavy}. V desítkové jsou to 2 a 5, ve dvojkové jen 2. Jedna desetina má ve jmenovateli pětku, takže ve dvojkové soustavě vyjde nekonečný rozvoj a počítač ho musí useknout. Polovina, čtvrtina nebo osmina jsou přesné.
+
+Proto \kr{0.5 + 0.25} vyjde přesně a \kr{0.1 + 0.2} ne. Když potřebuješ desetinná čísla bez chyby, má Java třídu \kr{BigDecimal}, která počítá v desítkové soustavě. Je pomalejší a vytváří se z textu: \kr{new BigDecimal("0.1")} \dopl.}
+
+\otazka{Proč \kr{==} u řetězců někdy funguje?}{
+Protože texty zapsané přímo ve zdrojovém kódu Java ukládá do společné zásoby (string pool) a \pojem{stejný text použije víckrát}. Dvě proměnné s hodnotou \kr{"Praha"} pak ukazují na tentýž objekt a \kr{==} vrátí \kr{true}.
+
+Řetězec ze souboru, z klávesnice nebo z metody \kr{split} v zásobě není. Program tak projde zkouškou s textem v kódu a selže až se skutečnými daty. Podobně se chovají objekty \kr{Integer}: hodnoty od −128 do 127 se sdílejí \zdrojo{W11a}{Integer}, takže \kr{==} funguje pro 127, a pro 1000 obvykle ne.}
+
+\section{Spolehlivější a kratší zápis}\label{sec:11-dopl-zapis}
+
+\otazka{Co se stane, když výjimka nastane v bloku a další při zavírání?}{
+U try-with-resources se vyhodí \pojem{ta první, z bloku}. Výjimka ze zavírání se k ní připojí jako potlačená a dá se zjistit metodou \kr{getSuppressed} \zdrojo{W11b}{Exceptions}.
+
+Při ručním zavírání ve \kr{finally} je to naopak. Druhá výjimka tu první přepíše a ty se dozvíš, že se nepovedlo zavřít soubor, ale ne proč se nepovedlo ho zpracovat. To je hlavní důvod, proč nový zápis vznikl. Není to jen úspora řádků.}
+
+\otazka{Jak neztratit starý výstup, když program uprostřed zápisu selže?}{
+Zapisuj do \pojem{dočasného souboru} a teprve po úspěšném zavření ho přejmenuj na cílový: \kr{Files.move} s volbou \kr{REPLACE_EXISTING}. Když se cokoli pokazí, původní soubor zůstane nedotčený.
+
+Stejně to dělá většina editorů a databází. Neúplný výstup je nebezpečnější než žádný, protože na první pohled vypadá v pořádku \dopl.}
+
+\otazka{Proč metoda \kr{split} nestačí na skutečné CSV z Excelu?}{
+Protože v CSV může být \pojem{oddělovač i uvnitř hodnoty}, když je hodnota v uvozovkách: \kr{"Novák; syn";25}. Metoda \kr{split} uvozovky nezná a rozdělí text i uvnitř nich.
+
+Řešení je číst řádek po znacích a pamatovat si, jestli jsi uvnitř uvozovek. To je konečný automat se dvěma stavy, viz téma~19. V praxi se používá hotová knihovna. V zadáních ze školních písemek uvozovky nejsou, takže tam \kr{split} stačí \dopl.}
+
+\otazka{Jak totéž zapíše modernější Java?}{
+Pomocí \pojem{streamu}, tedy řady kroků, kterými řádky postupně procházejí. Neprázdné řádky spočítá \kr{Files.lines(cesta).filter(r -> !r.isBlank()).count()}. S datovými proudy ze čtení souborů má společné jen jméno.
+
+Pro součty a filtry je to krátké a čitelné. Ohlásit číslo vadného řádku nebo zapisovat průběžně se v něm ale dělá hůř než v obyčejném cyklu. Na zkoušku proto stačí umět cyklus \dopl. Pozor, i \kr{Files.lines} se musí zavřít, patří tedy do závorky za \kr{try}.}
+
+\otazka{Co je \kr{record} a proč se hodí na řádky souboru?}{
+Zkrácený zápis třídy, která \pojem{jen drží data}: \kr{record Mereni(String mesto, double teplota) { }}. Java k ní sama vytvoří konstruktor, metody na čtení hodnot, \kr{equals}, \kr{hashCode} i \kr{toString}. Hodnoty se po vytvoření nedají změnit.
+
+Na záznam ze souboru to stačí, protože ten se jen přečte a dál používá. K dispozici je od Javy 16. Když si nejsi jistý verzí, napiš obyčejnou třídu \dopl.}

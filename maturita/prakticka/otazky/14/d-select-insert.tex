@@ -1,0 +1,129 @@
+% Banka otázek: Select sort a Insert sort
+\section{Select sort a Insert sort}\label{sec:14-select-insert}
+
+\otazka{Jaký je princip Select sortu?}{
+V neseřazené části pole se \pojem{najde minimum nebo maximum a prohodí se s prvním, respektive posledním prvkem}. Postup se opakuje s vynecháním tohoto prvku \zdroj{P2}{14}.
+\kod[firstline=31, lastline=43, gobble=4]{14/Razeni.java}
+Česky se mu říká řazení výběrem \zdroj{P2}{14}. Po každé fázi je aspoň jeden prvek na konečném místě, stačí tedy \textit{n} \(-\) 1 fází \zdroj{P2}{17}.}
+
+\otazka{Čím se liší dvě varianty Select sortu z hodin?}{
+\begin{itemize}
+  \item \pojem{Minimum na začátek} má kód Sorts.java: hotová část roste zleva, vnitřní cyklus začíná na \kr{i + 1} \zdrojo{P4}{Sorts.java}.
+  \item \pojem{Maximum na konec} má prezentace a vývojový diagram: hotová část roste zprava, vnitřní cyklus začíná vždy od nuly a končí před hotovou částí \zdroj{P2}{18}\zdrojo{P3}{SELECT, s. 2}.
+\end{itemize}
+Počet výměn je stejný a porovnání také. Kód na snímku jich má v každé fázi o jedno víc, protože projde i poslední prvek, kterým hledání maxima začalo. Výsledek to nezmění. Při krokování ale vypadá pole po průchodech úplně jinak, takže se nejdřív podívej, kterou variantu máš. Druhá v Javě:
+\kod[firstline=45, lastline=58, gobble=4]{14/Razeni.java}}
+
+\otazka{Proč si Select sort pamatuje index, a ne hodnotu minima?}{
+Protože na konci průchodu musí vědět, \pojem{kam má dát prvek, který z prvního místa odchází}. Z hodnoty samotné by nepoznal, kde minimum leželo.
+
+Hodnotu si z indexu přečte kdykoli: \kr{data[minValueIndex]}. Jeden z diagramů vyučujících si pamatuje obojí, index K i hodnotu X. Ušetří tím čtení z pole, výsledek je stejný \zdrojo{P3}{SELECT, s. 3}.}
+
+\otazka{Kolik porovnání a přesunů udělá Select sort a kdy se kvůli tomu hodí?}{
+\begin{itemize}
+  \item \pojem{Porovnání:} vždycky \(\frac{1}{2}(n^2-n)\), i na seřazeném poli.
+  \item \pojem{Přesuny:} \(3(n-1)\), protože v každé z \textit{n} \(-\) 1 fází je jedna výměna a ta znamená tři přesuny \zdroj{P2}{20}.
+\end{itemize}
+Porovnání je tedy stejně jako u Bubble sortu, přesunů řádově méně. Hodí se, když je \pojem{přesun prvku drahý} a porovnání levné \dopl.}
+
+\otazka{V učebnicovém diagramu se prohazuje hned, jak se najde menší prvek. Je to taky Select sort?}{
+Řadí správně, ale \pojem{ztrácí hlavní výhodu}. Prvek na pozici I se porovnává se všemi dalšími a při každém menším se hned prohodí \zdrojo{P3}{SELECT, s. 1}. Výměn tak může být v jednom průchodu mnoho, ne jen jedna.
+
+Klasický Select sort si jen pamatuje index a mění až na konci průchodu. V diagramu to poznáš podle toho, že výměna stojí \pojem{za} koncem vnitřního cyklu, ne uvnitř.}
+
+\otazka{Jaký je princip Insert sortu?}{
+Prvky se procházejí postupně a \pojem{každý se zařadí na správné místo do už seřazené části}. Aby bylo kam vkládat, „první prvek se považuje za setříděný a začne se od druhého“ \zdroj{P2}{22}.
+\kod[firstline=60, lastline=70, gobble=4]{14/Razeni.java}
+Jeden prvek se nepřesouvá výměnami. Odloží se do \kr{key}, větší prvky se posunou o místo doprava a \kr{key} se zapíše jednou, až je jasné kam \zdrojo{P4}{Sorts.java}.}
+
+\otazka{Proč musí být v podmínce Insert sortu nejdřív \kr{j >= 0} a teprve potom \kr{data[j] > key}?}{
+Protože se podmínka vyhodnocuje zleva a \pojem{když neplatí první část, druhá se vůbec nezkouší}. Vkládá-li se nejmenší prvek, dojde \kr{j} až na \(-1\) a \kr{data[-1]} by vyhodilo výjimku \zdroj{W1}{15}.
+
+Obráceně napsaná podmínka bude na většině dat fungovat a spadne až ve chvíli, kdy má některý prvek přijít na úplný začátek. Proto pole pozpátku patří mezi testovací vstupy \dopl.}
+
+\otazka{Kolik porovnání a přesunů udělá Insert sort?}{
+Hodně záleží na \pojem{pořadí vstupu} \zdroj{P2}{29}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{seřazené pole (min)} & \textbf{pole pozpátku (max)} \\
+\midrule
+porovnání & \(n-1\) & \(\frac{1}{2}(n^2-n)\) \\
+přesuny & \(2(n-1)\) & \(\frac{1}{2}(n^2+n-2)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Minimum přesunů 2(\textit{n} \(-\) 1) vzniká tak, že se každý prvek odloží do \kr{key} a zase vrátí. Maximum se u různých autorů o pár přesunů liší \viz{sec:14-rozpory}. Podstatné je, že kvadraticky roste jen nejhorší a průměrný případ, nejlepší je lineární.}
+
+\otazka{Nakresli vývojové diagramy Select a Insert sortu a řekni, čím se liší.}{
+Oba mají vnější cyklus s pevným počtem opakování. \pojem{Uvnitř má Select další cyklus s pevným počtem, Insert cyklus s podmínkou}, který může skončit dřív.
+
+\begin{schema}{Select sort (maximum na konec) a Insert sort podle diagramů vyučujících}{\zdrojo{P3}{SELECT, s. 2; INSERT, s. 1}}
+\begin{tikzpicture}[vd, node distance=3.6mm and 12mm,
+    cyklus/.style={draw, chamfered rectangle, chamfered rectangle xsep=20mm, minimum width=32mm, minimum height=7mm, inner sep=2pt, align=center}]
+  % Select
+  \node[mezni] (z) {Z};
+  \node[podprogram, minimum width=36mm, below=of z] (n) {Načti vektor Pole[N]};
+  \node[cyklus, below=of n] (ci) {I = 0, N-2, 1};
+  \node[proces, below=of ci] (im) {I\_MAX = N-1-I};
+  \node[cyklus, below=of im] (cj) {J = 0, N-1-I, 1};
+  \node[podm, below=of cj] (r) {Pole[J] >\\Pole[I\_MAX]};
+  \node[proces, below=of r] (a) {I\_MAX = J};
+  \node[cyklus, below=of a] (kj) {Konec cyklu J};
+  \node[proces, below=of kj] (v) {POM = Pole[N-1-I]\\Pole[N-1-I] = Pole[I\_MAX]\\Pole[I\_MAX] = POM};
+  \node[cyklus, below=of v] (ki) {Konec cyklu I};
+  \node[podprogram, minimum width=36mm, below=of ki] (t) {Tiskni vektor Pole[N]};
+  \node[mezni, below=of t] (k) {K};
+  \draw (z)--(n) (n)--(ci) (ci)--(im) (im)--(cj) (cj)--(r) (a)--(kj) (kj)--(v) (v)--(ki) (ki)--(t) (t)--(k);
+  \draw (r) -- node[znak, right]{+} (a);
+  \draw (cj.west) -- ++(-8mm,0) coordinate (jl) -- (jl |- kj.west) -- (kj.west);
+  \draw (r.west) -- node[znak, above, pos=0.4]{-} (r.west -| jl);
+  \draw (ci.west) -- ++(-14mm,0) coordinate (il) -- (il |- ki.west) -- (ki.west);
+  % Insert
+  \begin{scope}[xshift=82mm]
+  \node[mezni] (z2) {Z};
+  \node[podprogram, minimum width=32mm, below=of z2] (n2) {Načti vektor P[N]};
+  \node[cyklus, below=of n2] (c2) {I = 1, N-1, 1};
+  \node[proces, below=of c2] (p2) {INS = P[I]\\J = I - 1};
+  \node[podm, below=7mm of p2] (r2) {J >= 0 \&\&\\P[J] > INS};
+  \node[proces, below=of r2] (b2) {P[J+1] = P[J]\\J = J - 1};
+  \node[proces, below=10mm of b2] (v2) {P[J+1] = INS};
+  \node[cyklus, below=of v2] (k2) {Konec cyklu I};
+  \node[podprogram, minimum width=32mm, below=of k2] (t2) {Tiskni vektor P[N]};
+  \node[mezni, below=of t2] (e2) {K};
+  \draw (z2)--(n2) (n2)--(c2) (c2)--(p2) (p2)--(r2) (v2)--(k2) (k2)--(t2) (t2)--(e2);
+  \draw (r2) -- node[znak, right]{+} (b2);
+  \coordinate (pr) at ($(p2.south)!0.5!(r2.north)$);
+  \draw[tok] (b2.west) -- ++(-7mm,0) coordinate (bl) -- (bl |- pr) -- (pr);
+  \coordinate (bv) at ($(b2.south)!0.5!(v2.north)$);
+  \draw (r2.east) -- node[znak, above, pos=0.4]{-} ++(5mm,0) coordinate (rr) -- (rr |- bv) -- (bv) -- (v2.north);
+  \draw (c2.west) -- ++(-11mm,0) coordinate (cl) -- (cl |- k2.west) -- (k2.west);
+  \end{scope}
+\end{tikzpicture}
+\end{schema}
+
+Zápis \textit{I = 0, N-2, 1} v šestiúhelníku znamená počáteční hodnotu, koncovou hodnotu včetně a krok.}
+
+\otazka{Je po polovině Insert sortu polovina prvků na konečném místě?}{
+\pojem{Ne.} Začátek pole je sice seřazený, ale jen \pojem{sám mezi sebou}. Přijde-li na konci nejmenší prvek, posune je všechny. „Dokud ale neproběhne všech N-1 fází nemůžeme s jistotou říci, že je posloupnost setříděná.“ \zdroj{P2}{26}
+
+U Select a Bubble sortu je to jinak: po \textit{i} fázích je \textit{i} prvků hotových definitivně. Proto se třeba třetí největší číslo hledá Select sortem, a ne Insert sortem.}
+
+\otazka{Kdy zvolit z kvadratických algoritmů Insert sort?}{
+\begin{itemize}
+  \item Pole je \pojem{malé}, řádově desítky prvků.
+  \item Pole je \pojem{skoro seřazené}, například jsi k seřazenému seznamu připojil pár nových záznamů.
+  \item Data \pojem{přicházejí postupně} a chceš je mít průběžně seřazená.
+\end{itemize}
+V měření vyučujících vyšel z těchto tří nejrychleji: 100\,000 prvků za 29~s, Select 49~s, Bubble 89~s \zdroj{P2}{43}.}
+
+\otazka{Co je binární Insert sort a co ušetří?}{
+Místo pro vkládaný prvek hledá \pojem{bisekcí}, protože levá část už seřazená je \zdroj{P2}{30}. Porovnání tím klesne z \textit{i} na asi \(\log_2 i\).
+
+\pojem{Posuny ale zůstanou}, větší prvky se pořád musí odsunout po jednom. Proto je algoritmus dál kvadratický, i když ho prezentace označuje za nejrychlejší z kvadratických \zdroj{P2}{30}.}
+
+\otazka{Co vypíše tato jedna fáze Insert sortu?}{
+\kod[firstline=28, lastline=37, gobble=8]{14/CoVypise.java}
+Vypíše nejdřív \pojem{[2, 5, 5, 7, 1] j = 0} a potom \pojem{[2, 4, 5, 7, 1]}.
+
+Vkládá se čtyřka. Sedmička i pětka se posunuly doprava, na dvojce se cyklus zastavil. První výpis zachytil okamžik, kdy je pětka v poli dvakrát a čtyřka jen v proměnné \kr{key}. Mezera je na indexu \kr{j + 1} \dopl.}

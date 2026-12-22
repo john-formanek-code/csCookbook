@@ -1,0 +1,109 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:06-zadani}
+
+\otazka{Jaké úlohy z VBA se dochovaly?}{
+Dvě sady, obě jsou cvičné:
+\begin{itemize}
+  \item \pojem{Školní cvičení} s formulářem v Accessu a pěti programy pro jedno číslo: sudé a liché, kladné a záporné, ciferný součet, prvočíslo, dělitelnost. Ke každému se kreslí vývojový diagram \zdroj{P26}{1}.
+  \item \pojem{Seznam devatenácti úloh} v Accessu z archivu absolventa \zdrojo{H5}{Seznam.utf8.txt}. Vznikl jako příprava na maturitu 2016. Druhá úloha v něm je přesně tahle pětice.
+\end{itemize}
+Ostré zadání za 25, 15 ani 10 bodů se nedochovalo. Kolik takových úloh se ve zkoušce spojí do jedné a zda bude v Accessu, nebo v Excelu, škola nezveřejnila. Obě dochované sady jsou v Accessu, sešity z hodin v Excelu \zdrojo{P57}{Klasifikace.xlsm}. Připrav se na obojí.}
+
+\otazka{Jak ze zadání poznáš, co budeš potřebovat?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.37\textwidth}p{0.29\textwidth}p{0.25\textwidth}@{}}
+\toprule
+\textbf{v zadání stojí} & \textbf{mechanismus} & \textbf{úlohy v seznamu} \\
+\midrule
+dělitelné, číslice, převod jednotek & \texttt{\textbackslash} a \kr{Mod} & 2, 11, 14 \\
+spočítej cenu, obsah, objem & vzorec, \kr{Format} & 4, 10, 18 \\
+rovnice, zatřiď, vyber operaci & \kr{If}, \kr{Select Case} & 5, 15 \\
+deset hodnot, seřaď, najdi největší & pole a cyklus & 6, 20 \\
+věta, počet znaků, četnost & \kr{Len}, \kr{Mid} & 17 \\
+matice, řádky a sloupce & pole 2D, \kr{ReDim}, dva cykly & 12, 13 \\
+posuvník, barva & událost \kr{Change}, \kr{RGB} & 1, 3 \\
+otevři, zavři, vytvoř tabulku & \kr{DoCmd} & 7, 9 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čísla odpovídají seznamu \zdrojo{H5}{Seznam.utf8.txt}. Většina mechanismů je vyřešená krok za krokem \viz{sec:06-priklady}.}
+
+\otazka{Jaké obměny může mít pětice úloh s jedním číslem?}{
+\begin{itemize}
+  \item \pojem{Součet dělitelů a dokonalé číslo:} cyklus od 1 do n \textbackslash{} 2, přičítej, když je zbytek nula.
+  \item \pojem{Počet číslic, největší číslice, obrácené číslo:} stejný cyklus jako ciferný součet. Obrácené číslo skládáš \kr{r = r * 10 + n Mod 10}.
+  \item \pojem{Převod do dvojkové soustavy:} místo deseti děl dvěma a zbytky skládej odzadu do textu.
+  \item \pojem{Prvočísla do n:} cyklus kolem hotové funkce \kr{JePrvocislo}.
+  \item \pojem{Největší společný dělitel:} opakuj zbytek po dělení, dokud nevyjde nula.
+\end{itemize}
+Všechno stojí na dvojici \texttt{\textbackslash} a \kr{Mod}. Kdo umí krokovat ciferný součet, zvládne i ostatní \dopl.}
+
+\otazka{Jak rozebrat úlohu Kalkulačka?}{
+Zkouší \pojem{Select Case, dělení nulou a převod vstupu} \zdrojo{H5}{úloha 15}. V sešitu z hodin má dvě textová pole, ComboBox s operací, tlačítko a popisek na výsledek \zdrojo{P57}{Klasifikace.xlsm}. Jádro je jediná funkce:
+\kod{06/Vypocti.bas}
+Kolem ní zbývá:
+\begin{enumerate}
+  \item naplnit seznam operací při otevření formuláře,
+  \item ověřit obě čísla a to, že je operace vybraná,
+  \item před dělením vyloučit nulu,
+  \item výsledek vypsat do popisku.
+\end{enumerate}
+Obměna s tlačítky 0 až 9 je těžší. Číslice se připojují k textu v displeji (\kr{lblDisplej.Caption & "7"}) a první číslo s operací si musíš zapamatovat v proměnné na úrovni modulu, protože mezi dvěma klepnutími procedura skončí \dopl.}
+
+\otazka{Jak rozebrat úlohy na převod jednotek a měn?}{
+Převáděj \pojem{přes jednu základní jednotku}. Hodnotu vynásob na základ a pak vyděl cílovou jednotkou:
+
+výsledek = hodnota · koeficient z / koeficient na
+
+U času je základem sekunda: minuta 60, hodina 3600, den 86\,400. Tři hodiny na minuty jsou 3 · 3600 / 60 = 180. U měn je základem koruna a koeficientem kurz.
+
+Díky tomu stačí jeden koeficient na jednotku. Bez základu bys pro pět jednotek potřeboval dvacet různých vzorců. Koeficient vrátí funkce se \kr{Select Case} podle vybrané položky seznamu, dvakrát zavolaná \zdrojo{H5}{úlohy 14 a 18}.}
+
+\otazka{Jak rozebrat úlohu s maticemi?}{
+\begin{enumerate}
+  \item Načti a ověř počet řádků a sloupců. Musí to být kladná celá čísla.
+  \item Pole zaveď na začátku modulu, aby na něj viděla i ostatní tlačítka, a velikost mu dej přes \kr{ReDim}.
+  \item Naplň ho dvěma cykly v sobě: přes \kr{InputBox}, nebo náhodnými čísly.
+  \item Vypiš ho jako text, sloupce odděl tabulátorem a řádky \kr{vbCrLf}.
+  \item Před sčítáním zkontroluj stejné rozměry, před násobením to, že sloupce první jsou řádky druhé.
+\end{enumerate}
+Zadání \zdrojo{H5}{úloha 13} chce i \pojem{dělení matic}. To se běžně nedefinuje. Může se myslet dělení po prvcích, nebo násobení inverzní maticí. Na takovou nejasnost se zeptej, případně napiš do komentáře, jak ji chápeš \dopl.}
+
+\otazka{Jak rozebrat úlohu, která vytvoří tabulku, a když už existuje, nabídne přepsání?}{
+\begin{enumerate}
+  \item Zjisti, jestli tabulka je. Projdi kolekci tabulek databáze:
+\end{enumerate}
+\kod{06/ExistujeTabulka.bas}
+\begin{enumerate}[resume]
+  \item Když existuje, zeptej se přes \kr{MsgBox} s \kr{vbYesNo}. Při odpovědi Ne skonči.
+  \item Při odpovědi Ano starou tabulku smaž: \kr{DoCmd.RunSQL "DROP TABLE ZACI"}.
+  \item Vytvoř novou příkazem \kr{CREATE TABLE}.
+\end{enumerate}
+Zkouší se tu hlavně \pojem{rozhodování podle odpovědi uživatele} a pořadí kroků \zdrojo{H5}{úloha 7}. Druhá cesta je tabulku rovnou smazat a chybu, že neexistuje, přeskočit přes \kr{On Error Resume Next}. Dotaz pro uživatele ale stejně potřebuješ \dopl.}
+
+\otazka{Jak rozebrat počítání s komplexními čísly?}{
+Každé číslo je \pojem{dvojice}: reálná a imaginární část, tedy čtyři textová pole. S každou částí se počítá zvlášť \zdrojo{H5}{úloha 19}:
+\begin{itemize}
+  \item součet: \((a+bi)+(c+di) = (a+c)+(b+d)i\),
+  \item součin: \((a+bi)(c+di) = (ac-bd)+(ad+bc)i\), protože \(i^2=-1\),
+  \item absolutní hodnota: \(\sqrt{a^2+b^2}\), ve VBA \kr{Sqr(a ^ 2 + b ^ 2)}.
+\end{itemize}
+Kontrola: \((2+3i)^2 = 4-9+12i = -5+12i\). Při výpisu ošetři zápornou imaginární část, jinak vyjde \kr{2 + -3i}.}
+
+\otazka{Co mohou znamenat „na sebe navazující tlačítka“?}{
+Zadání je jen tahle věta \zdrojo{H5}{úloha 8}, řešení se nedochovalo. Nejspíš jde o to, že \pojem{další tlačítko se zpřístupní až po předchozím}.
+
+Dělá se to vlastností \kr{Enabled}: na začátku má druhé tlačítko False a první ho po úspěchu přepne na True. V praxi tak zabráníš tomu, aby uživatel řadil pole, které ještě nenačetl \dopl.}
+
+\otazka{Co zkontrolovat, než úlohu odevzdáš?}{
+\begin{enumerate}
+  \item Reaguje na klepnutí \pojem{každé tlačítko}? Zkus všechna po novém otevření souboru.
+  \item Přežije program prázdné pole, písmeno, nulu a záporné číslo?
+  \item Sedí výsledek s příkladem spočítaným na papíře?
+  \item Je v každém modulu \kr{Option Explicit} a projde \textit{Debug}, \textit{Compile}?
+  \item Mají prvky srozumitelná jména a kód odsazení? Vyučující doporučuje asi čtyři mezery \zdroj{P21}{18}.
+  \item Je u funkcí krátký komentář za apostrofem?
+  \item V Excelu: je soubor uložený jako \kr{.xlsm}?
+  \item Když je v zadání vývojový diagram: odpovídá hotovému kódu?
+\end{enumerate}
+Jak se hodnotí jednotlivé kroky, škola nezveřejňuje. Nedodělané části proto aspoň načrtni v komentáři a nech program spustitelný \dopl.}

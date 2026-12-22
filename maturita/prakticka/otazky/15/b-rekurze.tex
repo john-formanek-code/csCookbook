@@ -1,0 +1,131 @@
+% Banka otázek: rekurze
+\section{Rekurze}\label{sec:15-rekurze}
+
+\otazka{Co je rekurze?}{
+Situace, kdy metoda \pojem{volá sama sebe}. Prezentace vyučujících ji popisuje jako „případ kdy funkce volá sama sebe (obvykle na jednodušší zadání)“ \zdroj{P2}{33}.
+
+Ta závorka je podstatná. Smysl má jen tehdy, když je volané zadání menší než původní. Slovo pochází nejspíš z latinského \textit{recurso}, vrátit se \zdroj{P2}{33}, a návrat je opravdu druhá polovina výpočtu.}
+
+\otazka{Jaké dvě části musí mít každá rekurzivní metoda?}{
+\begin{enumerate}
+  \item \pojem{Ukončovací podmínku:} nejmenší případ, který se vyřeší přímo, bez dalšího volání.
+  \item \pojem{Rekurzivní krok:} volání se zadáním, které je blíž ukončovací podmínce, a složení výsledku.
+\end{enumerate}
+Podmínka musí stát před voláním, jinak se k ní program nedostane. Absolvent k tomu dodává: „Důležité je nalezení vztahu mezi řešenými problémy“ \zdroj{SR08}{1}. Jde o to, jak z výsledku menší úlohy vznikne výsledek větší.}
+
+\otazka{Co se děje v paměti při volání metody?}{
+Pro každé volání vznikne \pojem{rámec} a položí se na vrchol \pojem{zásobníku volání}. Jsou v něm lokální proměnné, mezivýsledky a údaje potřebné k návratu \zdrojo{W15g}{2.5.2}. Když metoda skončí, rámec se odebere a pokračuje ta, která je pod ním.
+
+\begin{schema}{Zásobník volání při výpočtu faktoriálu tří}{\dopl}
+\begin{tikzpicture}[zaklad, ramec/.style={draw, minimum width=30mm, minimum height=6mm, inner sep=0pt}]
+  \foreach \x/\popis/\pocet in {0/zanořování/2, 45/nejhlubší místo/3, 90/návrat/2} {
+    \node[ramec] at (\x mm, 0) {main};
+    \node[ramec] at (\x mm, 6mm) {faktorial, n = 3};
+    \node[ramec] at (\x mm, 12mm) {faktorial, n = 2};
+    \node at (\x mm, -6mm) {\popis}; }
+  \node[ramec, vybrany] at (45mm, 18mm) {faktorial, n = 1};
+  \draw[->] (17mm, 12mm) -- node[above] {volá} (28mm, 12mm);
+  \draw[->] (62mm, 12mm) -- node[above] {vrátí 1} (73mm, 12mm);
+\end{tikzpicture}
+\end{schema}
+Poslední přidaný rámec se odebírá první. Proto se rekurze vrací v opačném pořadí, než se zanořovala. Absolvent zmiňuje „vytvoření nové sady lokálních proměnných“ jako nevýhodu \zdroj{SR08}{1}. Zároveň je to ale důvod, proč rekurze vůbec funguje.}
+
+\otazka{Metoda má proměnnou n a zavolá sama sebe s n − 1. Změní se tím n v původním volání?}{
+\pojem{Nezmění.} Každé volání má svůj rámec a v něm vlastní \textit{n}. Vnitřní volání dostane kopii hodnoty, původní proměnná zůstane.
+
+Proto může faktoriál po návratu správně vynásobit svým \textit{n}. Jiné je to se statickou proměnnou nebo s polem: ty mají všechna volání společné. U backtrackingu se toho využívá, ale zapsanou volbu pak musíš po návratu vrátit zpátky \dopl.}
+
+\otazka{Jaký je rozdíl mezi přímou a nepřímou rekurzí?}{
+\begin{itemize}
+  \item \pojem{Přímá:} metoda volá sama sebe, A → A → A.
+  \item \pojem{Nepřímá:} metody se volají navzájem dokola, A → B → A → B \zdroj{L2}{1}.
+\end{itemize}
+Příklad nepřímé: číslo je sudé, když je o jedna menší číslo liché, a naopak.
+\kod[firstline=2, lastline=10, gobble=4]{15/SudeLiche.java}
+Pro 5 se střídavě volá \kr{jeSude(5)}, \kr{jeLiche(4)}, \dots, až \kr{jeLiche(0)} vrátí \textit{false}. V praxi bys použil zbytek po dělení dvěma, ukázka jen předvádí princip \dopl.}
+
+\otazka{Jaký je rozdíl mezi lineární a stromovou rekurzí?}{
+\begin{itemize}
+  \item \pojem{Lineární:} metoda se v jednom průchodu zavolá nejvýš jednou. Volání tvoří řadu. Příklad: faktoriál, největší společný dělitel, mocnina půlením.
+  \item \pojem{Stromová:} zavolá se vícekrát a volání se větví \zdroj{L2}{1}. Příklad: Fibonacciho čísla, Hanojské věže, Quick sort.
+\end{itemize}
+Rozhoduje to o ceně. Lineární rekurze s krokem \(n - 1\) udělá \textit{n} volání. Stromová se dvěma voláními na \(n - 1\) jich udělá řádově \(2^n\). Když se ale úloha při větvení půlí, jako u dobře rozděleného Quick sortu, žádná exponenciála nevznikne \dopl.}
+
+\otazka{Co je hloubka rekurze a proč na ní záleží?}{
+Kolik volání je \pojem{najednou rozpracovaných}, tedy kolik rámců leží v zásobníku. Určuje, kolik paměti rekurze spotřebuje.
+
+Celkový počet volání je něco jiného, ten určuje čas. Fibonacciho číslo \(F_{40}\) holou rekurzí udělá 331 milionů volání, ale hloubka je jen 40. Paměť tedy stačí, jen se dlouho čeká. Naopak součet pole se sto tisíci prvky po jednom prvku má volání málo, ale hloubku sto tisíc, a na tom program spadne \dopl.}
+
+\otazka{Co je StackOverflowError a co ho způsobí?}{
+Chyba, kterou Java vyvolá, když rekurze \pojem{zaplní zásobník volání} \zdrojo{W15g}{2.5.2}. Příčiny jsou dvě:
+\begin{itemize}
+  \item \pojem{Nekonečná rekurze:} chybí ukončovací podmínka, nebo ji volání přeskočí. To je častější.
+  \item \pojem{Příliš hluboká rekurze:} skončila by, ale hloubka je pro zásobník moc velká.
+\end{itemize}
+Poznáš ji podle výpisu, ve kterém se stále opakuje stejný řádek. Zásobník má na 64bitovém Linuxu obvykle 1 MB \zdrojo{W15h}{-Xss}. Jednoduché metodě to při ověření stačilo asi na deset tisíc vnoření, přesné číslo závisí na počítači i na metodě \dopl.}
+
+\otazka{Rekurze, nebo cyklus: podle čeho se rozhodneš?}{
+Podle toho, jestli se úloha \pojem{větví}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{rekurze} & \textbf{cyklus} \\
+\midrule
+paměť & rámec na každé volání & pár proměnných \\
+rychlost & režie volání & rychlejší \\
+zápis & krátký u větvených úloh & krátký u jednoduchého opakování \\
+riziko & přetečení zásobníku & nekonečný cyklus \\
+hodí se & strom, složky, Quick sort, backtracking & faktoriál, součet, průchod souborem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Když se metoda volá jen jednou, piš cyklus. Když víckrát a cyklus by potřeboval vlastní zásobník, piš rekurzi. Náročnost rekurze na paměť uvádějí \zdroj{SR08}{1}\zdroj{L2}{1}, zbytek \dopl.}
+
+\otazka{Dá se každá rekurze přepsat na cyklus?}{
+\pojem{Ano,} „pomoci cyklů, podmínek, zásobníku“ \zdroj{SR08}{1}. Lineární rekurzi nahradí obyčejný cyklus. U stromové potřebuješ vlastní zásobník, do kterého si ukládáš, co zbývá zpracovat, například \kr{ArrayDeque}.
+
+Tím uděláš ručně to, co jinak dělá zásobník volání. Výhoda je, že vlastní zásobník je na haldě, takže nepřeteče při deseti tisících položek. Přesně takhle se píše průchod grafem do hloubky bez rekurze, viz téma 17 \dopl.}
+
+\otazka{Proč je rekurzivní výpočet Fibonacciho čísla tak pomalý?}{
+Protože \pojem{počítá stejné hodnoty znovu a znovu}. Pro \(F_5\) se \(F_3\) počítá dvakrát a \(F_2\) třikrát, s větším \textit{n} se to násobí. Počet volání roste exponenciálně \zdroj{W1}{65--66}.
+
+Rekurze sama za to nemůže, vadí opakování. Když si metoda výsledky pamatuje v poli, zůstane rekurzivní a je lineární \zdroj{W1}{66}. Ve sbírce z přípravy na maturitu je rekurzivní verze zakomentovaná jako nevhodná a používá se cyklus \zdrojo{H7}{Numbers}.}
+
+\otazka{Co vrátí tahle metoda pro 4 a co počítá?}{
+Prohlédni si kód a výsledek zkus říct dřív, než budeš číst dál:
+\kod[firstline=2, lastline=5, gobble=4]{15/Kratke.java}
+Vrátí \pojem{10}, součet čísel od 1 do \textit{n}. Rozepsáno: 4 + (3 + (2 + (1 + 0))).
+
+Ukončovací podmínka vrací 0, protože nula součet nezmění. U násobení musí vracet 1. Kdybys v ní u součinu nechal 0, vyjde vždycky nula \dopl.}
+
+\otazka{Co udělá tahle metoda pro záporné číslo?}{
+Zkus si dosadit \(-1\) a sleduj, jestli se dostaneš k ukončovací podmínce:
+\kod[firstline=7, lastline=10, gobble=4]{15/Kratke.java}
+Skončí chybou \pojem{\kr{StackOverflowError}}. Z −1 se volá −2, −3 a dál, nule se to jen vzdaluje.
+
+Pomůže podmínka \kr{n <= 1}, která zachytí i záporná čísla. Lepší je nesmyslný vstup odmítnout výjimkou, protože faktoriál záporného čísla neexistuje. Stejná past číhá u kroku o dva: pro liché číslo se podmínka \kr{n == 0} přeskočí \dopl.}
+
+\otazka{Jak rekurzivně sečteš prvky pole?}{
+Metoda dostane pole a \pojem{index, od kterého má sčítat}: \textit{součet od i je prvek i plus součet od i + 1}.
+\kod[firstline=12, lastline=15, gobble=4]{15/Kratke.java}
+Pole se nezmenšuje, mění se jen index. Kopírovat kratší pole by bylo zbytečně drahé. Volá se \kr{soucet(p, 0)}. Je to dobré cvičení, v programu ale piš cyklus, protože dlouhé pole by zaplnilo zásobník \dopl.}
+
+\otazka{Jak rekurzivně otočíš text?}{
+\pojem{Otočený text je otočený zbytek a za ním první znak.} Prázdný text je ukončovací podmínka.
+\kod[firstline=17, lastline=20, gobble=4]{15/Kratke.java}
+Pro \textit{abc}: otoč(bc) + a, otoč(c) + b, otoč(prázdný) + c. Cestou zpátky se skládá \textit{c}, \textit{cb}, \textit{cba}. V Javě to jinak udělá \kr{new StringBuilder(s).reverse()} \dopl.}
+
+\otazka{Jak funguje binární vyhledávání rekurzivně?}{
+Metoda dostane pole a \pojem{meze úseku}, ve kterém má hledat. Podívá se na prostřední prvek a zavolá se na jednu polovinu.
+\begin{itemize}
+  \item \pojem{Konec:} levá mez je větší než pravá, číslo v poli není. Nebo je prostřední prvek hledané číslo.
+  \item \pojem{Krok:} je-li hledané číslo menší, volá se na levou polovinu, jinak na pravou.
+\end{itemize}
+Volá se vždy jen jedna polovina, rekurze je tedy lineární a hloubka logaritmická: pro milion prvků asi 20. Binární vyhledávání uvádí mezi použitími rekurze i absolvent \zdroj{SR08}{1}. Běžnější je verze s cyklem, viz téma 14 \dopl.}
+
+\otazka{K čemu se rekurze v praxi používá?}{
+Všude, kde jsou \pojem{data nebo úloha vnořené samy do sebe}. Absolvent uvádí faktoriál, Hanojské věže, binární vyhledávání, převod do dvojkové soustavy, Fibonacciho posloupnost a Quick sort \zdroj{SR08}{1}.
+
+V programech mimo školu jsou častější jiné případy: průchod složkami na disku, stromové menu, komentáře s odpověďmi, rozbor vnořených závorek. Hloubka tam bývá malá, takže zásobník nehrozí, a zápis cyklem by byl nepřehledný \dopl.
+
+Prezentace vyučujících ji používá v řadicích algoritmech Quick sort a Merge sort \zdroj{P2}{33}\zdroj{P2}{42}. Při přípravě na praktickou zkoušku se s ní proto potkáš hlavně u řazení (téma~14), dál u permutací (téma~16) a u průchodu grafem do hloubky (téma~17).}

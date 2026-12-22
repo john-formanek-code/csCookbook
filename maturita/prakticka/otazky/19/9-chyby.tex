@@ -1,0 +1,34 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:19-chyby}
+
+\otazka{Automat přijme i nesmyslný vstup. Čím to bývá?}{
+Nejčastěji chybí \pojem{kontrola stavu po skončení cyklu}. Program jen projde vstup a předpokládá, že všechno dobře dopadlo.
+
+Oprava: po cyklu porovnej stav s přijímajícím. Druhá možná příčina je chybějící větev \kr{default}. Neznámý znak se pak přeskočí a automat zůstane, kde byl \dopl.}
+
+\otazka{Proč sčítačka zapomene poslední jedničku?}{
+Protože po posledním řádu ještě zbývá \pojem{přenos}. 1111 + 0001 je 10000, ale bez zpracování konce vyjde 0000.
+
+Proto je potřeba značka konce vstupu. Ve stavu s přenosem se při ní ještě vypíše jednička \zdrojo{H7}{BinarySum}.}
+
+\otazka{V čem je chyba, když je pro každé možné číslo zvláštní stav?}{
+Automat si pamatuje \pojem{něco, co k rozhodnutí nepotřebuje}. Stavů by muselo být nekonečně mnoho, a to už není konečný automat.
+
+Zeptej se znovu: co z minulosti ovlivní další krok? U dělitelnosti třemi je to jen zbytek, tedy tři stavy, ne celé číslo \dopl.}
+
+\otazka{Jaké chyby se dělají v \kr{switch} podle stavu?}{
+\begin{itemize}
+  \item \pojem{Chybí break.} Program propadne do větve dalšího stavu a provede i ji.
+  \item \pojem{Stav se mění mimo \kr{switch}.} Pak ho jeden znak změní dvakrát.
+  \item \pojem{Místo \kr{else if} jsou samostatné \kr{if}.} Druhá podmínka se vyhodnotí už pro nový stav.
+\end{itemize}
+Pomůže metoda, která dostane stav a znak a nový stav vrátí. Příkaz \kr{return} větev rovnou ukončí \dopl.}
+
+\otazka{Jaké chyby se dělají při určování složitosti?}{
+\begin{itemize}
+  \item \pojem{Sčítání místo násobení} u vnořených cyklů.
+  \item \pojem{Ponechaná konstanta:} neříká se \(O(2n)\), ale \(O(n)\).
+  \item \pojem{Záměna nejhoršího a průměrného případu,} hlavně u Quick sortu.
+  \item \pojem{Zapomenutý předpoklad:} binární vyhledávání má \(O(\log n)\) jen nad seřazeným polem.
+  \item \pojem{Přehlédnutá metoda v cyklu.} Volání, které samo prochází seznam, je skrytý vnořený cyklus \dopl.
+\end{itemize}}

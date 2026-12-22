@@ -1,0 +1,140 @@
+% Banka otázek: zásobník a fronta
+\section{Zásobník a fronta}\label{sec:13-zasobnik}
+
+\otazka{Co je abstraktní datový typ?}{
+Popis struktury \pojem{jen pomocí operací a jejich chování}. Říká, co umí push nebo pop, ale neříká, jestli jsou data v poli, nebo ve spojovém seznamu.
+
+K čemu to je: vnitřek můžeš vyměnit a program, který zásobník používá, se nezmění. V Javě tuhle roli hrají rozhraní. \kr{List} říká, co seznam umí, \kr{ArrayList} a \kr{LinkedList} jsou dvě různá provedení \dopl.}
+
+\otazka{Jaký je rozdíl mezi zásobníkem a frontou?}{
+V tom, \pojem{který prvek odejde jako první}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{zásobník} & \textbf{fronta} \\
+\midrule
+princip & LIFO: poslední dovnitř, první ven & FIFO: první dovnitř, první ven \\
+přidání & push, na vrchol & add, na konec \\
+odebrání & pop, z vrcholu & remove, ze začátku \\
+po vložení A, B, C odejde & C & A \\
+přirovnání & stoh talířů & lidé u pokladny \\
+použití & prohledávání do hloubky (DFS) & prohledávání do šířky (BFS) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Operace i použití uvádějí poznámky absolventa \zdroj{SR15}{2}\zdroj{SR16}{1}, princip stejně popisuje i \zdroj{W1}{36}.}
+
+\otazka{Jaké jsou základní operace zásobníku a fronty?}{
+\pojem{Zásobník} \zdroj{SR15}{2}:
+\begin{itemize}
+  \item push: přidá prvek na vrchol,
+  \item pop: vrchní prvek odebere a vrátí,
+  \item top (v Javě peek): vrchní prvek jen ukáže,
+  \item isEmpty: zjistí, jestli je prázdný.
+\end{itemize}
+\pojem{Fronta} \zdroj{SR16}{1}:
+\begin{itemize}
+  \item add: přidá na konec,
+  \item remove: odebere první,
+  \item first a last: ukáže první a poslední,
+  \item isEmpty.
+\end{itemize}
+Žádná z nich nepotřebuje procházet ostatní prvky, takže každá trvá \pojem{stejně dlouho} bez ohledu na velikost.}
+
+\otazka{K čemu se zásobník a fronta hodí v praxi?}{
+\pojem{Zásobník} tam, kde se vracíš v opačném pořadí:
+\begin{itemize}
+  \item kontrola párových závorek a značek HTML,
+  \item krok zpět v editoru nebo v prohlížeči,
+  \item volání metod: naposledy zavolaná skončí první (viz téma 15),
+  \item průchod grafem do hloubky (viz téma 17) \zdroj{SR15}{2}.
+\end{itemize}
+\pojem{Fronta} tam, kde se zpracovává v pořadí příchodu:
+\begin{itemize}
+  \item tisk, požadavky na server, čekání na obsluhu,
+  \item průchod grafem do šířky, nejdřív všichni bližší sousedé \zdroj{SR16}{1},
+  \item kruh: odeber ze začátku a vrať na konec, jako u Josephova problému \dopl.
+\end{itemize}}
+
+\otazka{Jak se zásobník realizuje spojovým seznamem?}{
+Stačí si pamatovat odkaz na \pojem{vrchol}. Nový uzel se připojí před něj, odebírá se tamtéž. Princip i názvy odpovídají vlastnímu cvičení \zdrojo{VP1}{MujZasobnikDDS.java} a poznámkám \zdroj{SR15}{1--3}.
+\kod[firstline=2, lastline=8, gobble=4]{13/ZasobnikSeznam.java}
+Přidání a odebrání jsou vždy dva kroky v pevném pořadí:
+\kod[firstline=14, lastline=27, gobble=4]{13/ZasobnikSeznam.java}
+Metoda \kr{isEmpty} vrací \kr{vrchol == null} a \kr{peek} vypadá jako \kr{pop} bez posunutí vrcholu.}
+
+\otazka{Proč v metodě push záleží na pořadí dvou přiřazení?}{
+Protože by se \pojem{ztratil zbytek zásobníku}. Nejdřív musí nový uzel ukázat na starý vrchol, potom se vrchol přesune.
+\begin{schema}{push(30): 1. nový uzel ukáže na starý vrchol, 2. vrchol se přesune}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=11mm, minimum height=6mm}]
+  \node[bunka] (n) {30};
+  \node[bunka, right=16mm of n] (a) {20};
+  \node[bunka, right=16mm of a] (b) {10};
+  \node[right=12mm of b] (nil) {null};
+  \node[below=8mm of a] (v1) {vrchol (předtím)};
+  \node[below=8mm of n] (v2) {vrchol (potom)};
+  \node[left=10mm of n] (t) {tmp};
+  \draw[->] (n) -- node[above]{1.} (a);
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (nil);
+  \draw[->, dashed] (v1) -- (a);
+  \draw[->] (v2) -- node[right]{2.} (n);
+  \draw[->] (t) -- (n);
+\end{tikzpicture}
+\end{schema}
+V opačném pořadí by \kr{vrchol = tmp} přepsalo jediný odkaz na dvacítku. Příkaz \kr{tmp.next = vrchol} by pak ukázal uzel sám na sebe a průchod zásobníkem by nikdy neskončil \dopl.}
+
+\otazka{Jak se zásobník realizuje polem?}{
+Drží se pole a počet obsazených míst. \pojem{Počet je zároveň index prvního volného místa}, takže push zapíše na \kr{data[pocet]} a zvýší ho, pop ho nejdřív sníží a pak čte \zdroj{SR15}{2}.
+\kod[firstline=4, lastline=25, gobble=4]{13/ZasobnikPole.java}
+Po pěti vloženích do pole délky 4 se pole jednou zdvojnásobilo na 8.}
+
+\otazka{Zásobník v poli, nebo ve spojovém seznamu?}{
+\begin{itemize}
+  \item \pojem{Pole:} prvky leží u sebe, nejsou potřeba odkazy, v praxi bývá rychlejší. Občas se ale musí zvětšit.
+  \item \pojem{Spojový seznam:} roste po jednom, nic se nekopíruje. Každý prvek ale zabere navíc paměť na odkaz.
+\end{itemize}
+Obě verze mají push i pop v konstantním čase. V úloze zvol tu, kterou bezpečně napíšeš. V hotové třídě \kr{ArrayDeque} je uvnitř pole \zdrojo{W13a}{ArrayDeque}.}
+
+\otazka{Jak se fronta realizuje spojovým seznamem?}{
+Pamatují se \pojem{dva odkazy}: na první prvek, odkud se odebírá, a na poslední, za který se přidává \zdroj{SR16}{1}. Názvy \kr{qOut} a \kr{qIn} jsou z vlastního cvičení \zdrojo{VP1}{MojeFrontaDDS.java}.
+\kod[firstline=8, lastline=35, gobble=4]{13/FrontaSeznam.java}
+Uzel je stejný jako u zásobníku. Odkaz \kr{next} teď vede od starších k novějším.}
+
+\otazka{Proč má fronta dva odkazy a proč se odebírá ze začátku?}{
+Bez odkazu na konec by se při každém přidání musel projít celý seznam, tedy \(O(n)\) místo \(O(1)\) \zdroj{L4}{1}.
+
+Obráceně to nejde. Kdyby se odebíralo z konce, musel by se \kr{qIn} posunout na předposlední uzel, a na ten žádný odkaz nevede, protože uzly znají jen svého následníka. Muselo by se k němu dojít od začátku \dopl.}
+
+\otazka{Jak udělat frontu z pole, aby se nemuselo pořád posouvat?}{
+Pole se používá \pojem{dokola}. Odebírání posune jen index začátku a uvolněná místa na začátku se využijí znovu. Říká se tomu kruhové pole \zdroj{L3}{1}.
+\kod[firstline=6, lastline=22, gobble=4]{13/FrontaKruh.java}
+Zbytek po dělení vrátí index za koncem zpátky na nulu. Příklad pro pole délky 4: vlož 1 až 4, dvakrát odeber a vlož 5 a 6. V poli je pak [5, 6, 3, 4], začátek je na indexu 2 a odebírá se 3, 4, 5, 6 \dopl.}
+
+\otazka{Co má udělat pop na prázdném zásobníku?}{
+\pojem{Vyhodit výjimku} se srozumitelnou hláškou. Kdo chce mít jistotu, zeptá se předem metodou \kr{isEmpty}.
+
+Bez kontroly spadne program na \kr{vrchol.next} s \kr{NullPointerException} a ta příčinu neřekne. Vracet \kr{null} jako \zdroj{SR15}{3} jde jen u objektů. U zásobníku na \kr{int} by to nebylo možné a vrácená nula by se nedala odlišit od skutečné nuly \dopl.}
+
+\otazka{Které hotové třídy v Javě použít na zásobník a frontu? Co vypíše tento kód?}{
+Na obojí stačí třída \pojem{ArrayDeque} \zdrojo{W13a}{ArrayDeque}.
+\kod[firstline=7, lastline=26, gobble=8]{13/ZasobnikFrontaJava.java}
+Vypíše:
+\kod{13/ZasobnikFrontaJava.out}
+Zkratka \textit{deque} znamená obousměrná fronta: přidávat i odebírat jde na obou koncích. Rozhraní \kr{Deque} použiješ pro zásobník (\kr{push}, \kr{pop}), \kr{Queue} pro frontu (\kr{add}, \kr{remove}).
+
+Starší třída \kr{Stack} funguje také, dokumentace ale místo ní doporučuje právě \kr{Deque} \zdrojo{W13a}{Stack}.}
+
+\otazka{Čím se liší remove, poll a peek?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{metoda} & \textbf{co udělá} & \textbf{na prázdné frontě} \\
+\midrule
+\kr{remove()} & odebere a vrátí první & výjimka NoSuchElementException \\
+\kr{poll()} & odebere a vrátí první & vrátí null \\
+\kr{peek()} & první jen ukáže & vrátí null \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozdíl popisuje dokumentace \zdrojo{W13a}{Queue}. Cyklus \kr{while (!fronta.isEmpty())} s \kr{remove()} je nejčitelnější a výjimka v něm nastat nemůže.}

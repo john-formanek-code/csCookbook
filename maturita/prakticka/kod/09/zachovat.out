@@ -1,0 +1,6 @@
+<select name="barva">
+<option value="cervena">červená</option>
+<option value="zelena" selected>zelená</option>
+<option value="modra">modrá</option>
+</select>
+<input type="checkbox" name="tucne" value="1" checked> tučně

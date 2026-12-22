@@ -1,0 +1,79 @@
+% Banka otázek: znaky a Morseova abeceda
+\section{Znaky a Morseova abeceda}\label{sec:16-znaky}
+
+\otazka{Proč se dá se znaky počítat a co je výsledkem?}{
+Protože \kr{char} je v Javě celočíselný typ, ve kterém je uložené \pojem{pořadové číslo znaku}. Při sčítání, odčítání i dělení se \kr{char} převede na \kr{int} a výsledek je také \kr{int} \zdroj{W16k}{5.6}. Zpátky na znak ho musíš přetypovat.
+
+Co vypíše tenhle kód?
+\kod[firstline=3, lastline=10, gobble=8]{16/Znaky.java}
+Postupně 66, B, A1, 7, 103 a B. Ve třetím řádku je první operand řetězec, takže se nesčítá, ale spojuje. Příkaz \kr{c++} přetypování nepotřebuje, udělá ho sám.}
+
+\otazka{Jak převedeš znak číslice na číslo a zpátky?}{
+Odečteš nebo přičteš \pojem{znak nula}: \kr{'7' - '0'} je 7 a \kr{(char) (7 + '0')} je znak 7. Funguje to, protože číslice leží v tabulce znaků za sebou.
+
+Bez odečtení dostaneš pořadové číslo znaku. Součet číslic čísla 25 by pak nebyl 7, ale \(50 + 53 = 103\) \dopl.}
+
+\otazka{Proč je bezpečnější testovat písmeno rozsahem než metodou \kr{Character.isLetter}?}{
+Protože \kr{isLetter} vrátí \kr{true} i pro \pojem{písmena s diakritikou}, a ta v tabulce s 26 prvky místo nemají. Písmeno ř má číslo 345, po odečtení \kr{'a'} vyjde index 248 a program skončí výjimkou \kr{ArrayIndexOutOfBoundsException}.
+
+Podmínka \kr{c >= 'A' && c <= 'Z'} pustí dál přesně těch 26 písmen, pro která je tabulka připravená \dopl.}
+
+\otazka{Čím se liší kódování a šifrování?}{
+\pojem{Kódování} mění zápis podle veřejně známého pravidla, aby šla data přenést nebo uložit. Přečte je každý. \pojem{Šifrování} mění text tak, aby ho přečetl jen ten, kdo zná klíč.
+
+Morseovka, zápis znaků v UTF-8 nebo klávesy telefonu jsou kódování. Caesarova šifra a VIC jsou šifry \dopl.}
+
+\otazka{Proč mají písmena v morseovce různě dlouhé kódy?}{
+Aby byla zpráva co nejkratší: \pojem{častá písmena mají krátký kód}. Absolvent školy píše, že abeceda „vyplývá ze statistiky a pravděpodobnosti“ \zdroj{SR20}{1}. V angličtině jsou nejčastější E a T, proto mají jedinou tečku a jedinou čárku \zdroj{W16b}{45}.
+
+Stejný princip používá bezeztrátová komprese: častým hodnotám krátký zápis, vzácným dlouhý \dopl.}
+
+\otazka{Proč nejde zprávu v morseovce přečíst bez oddělovačů?}{
+Protože \pojem{kód jednoho znaku bývá začátkem jiného}. Zápis \kr{.-} může být A, ale i E a T. Zápis \kr{...} je S, ale také tři E nebo I a E.
+
+Na zápisu bez oddělovačů proto žádný program nepozná, co bylo původně napsané. Informace o hranicích se ztratila už při kódování \dopl.}
+
+\otazka{Jak se v morseovce odděluje písmeno, slovo a věta?}{
+V zápisu na počítači \pojem{jedním, dvěma a třemi lomítky} \zdroj{SR20}{1}. Při vysílání se odděluje pauzou: mezi písmeny trvá tři tečky, mezi slovy sedm. Čárka je dlouhá jako tři tečky \zdroj{W16i}{3}.
+
+V programu z toho plyne jednoduché pravidlo. Za každým písmenem je jedno lomítko a mezera přidá další. Dvě lomítka za sebou tak vzniknou sama \zdrojo{H7}{Morseovka}.}
+
+\otazka{Která datová struktura se hodí na kterou stranu převodu?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.2\textwidth}p{0.43\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{směr} & \textbf{kolik práce na jeden znak} \\
+\midrule
+pole podle indexu \kr{c - 'A'} & text → kód & pořád stejně, žádné hledání \\
+\kr{HashMap} kód → znak & kód → text & v průměru pořád stejně \\
+binární strom v poli & kód → text & tolik kroků, kolik má kód teček a čárek, nejvýš 5 \\
+enum nebo seznam dvojic & oba & hledá se od začátku, až tolik kroků, kolik je znaků \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední způsob je nejjednodušší na napsání, ale absolvent u něj uvádí nevýhodu „Pomalý (Vyhledávání)“ \zdroj{SR20}{2}. Slovo \pojem{efektivní} v zadání ústní otázky míří na první tři \dopl.}
+
+\otazka{Proč je ve stromu v poli tečka krát dva a čárka krát dva plus jedna?}{
+Protože \pojem{každý uzel má dva potomky a každému musí patřit jiné místo}. Kořen je na pozici 1, jeho potomci na 2 a 3, jejich potomci na 4 až 7. Potomci uzlu \(p\) jsou vždy \(2p\) a \(2p + 1\) a žádné dva uzly nedostanou stejné číslo \zdroj{SR20}{4}.
+
+Od nuly by se začít nedalo: dvojnásobek nuly je zase nula a cesta doleva by se nehnula z místa \dopl.}
+
+\otazka{Jak velké pole strom potřebuje, když mají být i číslice?}{
+\pojem{64 míst.} Mezi písmeny a číslicemi mají nejdelší kód číslice, pět znaků, tedy pět zdvojnásobení. Největší pozici má nula, pět čárek: 1, 3, 7, 15, 31, 63.
+
+Písmena mají nejvýš čtyři znaky, pro ně samotná by stačilo 32 míst. Interpunkce má znaků až šest, třeba tečka \kr{.-.-.-} \zdroj{W16i}{3}, takže s ní by jich bylo potřeba 128. Místo 0 zůstává volné, protože kořen má pozici 1 \dopl.}
+
+\otazka{Jak si zapamatovat kódy číslic?}{
+Mají vždy \pojem{pět znaků a pravidelný tvar}. U 1 až 5 udává číslice počet teček na začátku, zbytek jsou čárky: 2 je \kr{..---}. U 6 až 9 začínají čárky: 6 má jednu, 9 čtyři. Nula je pět čárek \zdroj{W16i}{2}.
+
+V programu je proto nemusíš opisovat, jdou poskládat přes \kr{".".repeat(d) + "-".repeat(5 - d)} \dopl.}
+
+\otazka{Co vrátí \kr{"./..//.-//".split("/")}?}{
+Pole se čtyřmi prvky: kód E (\kr{.}), kód I (\kr{..}), prázdný řetězec a kód A (\kr{.-}). Mezi dvěma lomítky nic není, a proto vznikne \pojem{prázdný řetězec}. Podle něj dekodér pozná mezeru mezi slovy.
+
+Prázdné řetězce na konci \kr{split} zahodí. Závěrečná lomítka tedy ve výsledku nejsou a není potřeba je ošetřovat \dopl.}
+
+\otazka{Co s českými znaky a s CH?}{
+Základní tabulka má jen 26 písmen bez diakritiky, takže se text předem \pojem{zbaví háčků a čárek}, nebo se jiné znaky vynechají či nahradí otazníkem. Rozhodni se podle zadání a chování napiš do komentáře.
+
+České CH má v morseovce vlastní kód \kr{----} \zdroj{SR20}{1}. Program ho musí zkontrolovat dřív než samotné C: podívá se, jestli po C následuje H, a pak o jeden znak poskočí \dopl.}

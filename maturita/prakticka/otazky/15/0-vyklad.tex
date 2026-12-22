@@ -1,0 +1,66 @@
+% Výklad k tématu 15
+\section{Výklad}\label{sec:15-vyklad}
+
+\subsection*{Od zadání k algoritmu}
+
+U zkoušky dostaneš zadání v češtině a máš odevzdat program. Mezi tím leží krok, který rozhoduje: vymyslet postup. Přesnému postupu, který vede od vstupu k výsledku, se říká \pojem{algoritmus}. Musí skončit po konečném počtu kroků, každý krok musí být jednoznačný a pro stejný vstup má vyjít stejný výsledek. A nemá řešit jediný případ, ale celou třídu úloh, tedy ne součet 3 + 5, ale součet libovolných dvou čísel.
+
+Tohle téma odpovídá na tři otázky. Jak takový postup vymyslet, jak ho v Javě zapsat, když se úloha skládá z menších kopií sebe sama, a jak si ověřit, že funguje.
+
+\subsection*{Shora dolů a zdola nahoru}
+
+Velkou úlohu nejde napsat najednou. Při návrhu \pojem{shora dolů} ji rozdělíš na několik menších: načti soubor, spočítej statistiku, zapiš výsledek. Každou zapíšeš jako volání metody, která zatím neexistuje, a teprve potom ji doplníš. Když je i ta moc velká, rozdělíš ji znovu. Od začátku tak máš jasno v celku a podrobnosti necháváš na potom.
+
+Opačně se postupuje \pojem{zdola nahoru}. Nejdřív napíšeš a vyzkoušíš malé metody, o kterých víš, že je budeš potřebovat, a z nich skládáš větší. Výhoda je, že stavíš jen na vyzkoušených dílech. V praxi se obojí míchá: rozvrh uděláš shora, ale metody píšeš a testuješ od těch nejjednodušších.
+
+\subsection*{Rekurze: úloha, která obsahuje sama sebe}
+
+Někdy se při dělení objeví zvláštní věc. Menší úloha je stejná jako ta původní, jen má menší vstup. Faktoriál čtyř je čtyři krát faktoriál tří. V takové chvíli nemusíš psát novou metodu, protože metoda může zavolat \pojem{sama sebe} s menším zadáním. To je \pojem{rekurze}.
+
+Aby to fungovalo, musí v metodě být dvě části. První je \pojem{ukončovací podmínka}: případ tak malý, že odpověď znáš rovnou. Faktoriál jedné je jedna. Druhá je \pojem{rekurzivní krok}: vyřeš menší zadání a z jeho výsledku slož svůj. Přitom se každým voláním musíš ukončovací podmínce přiblížit. Když jedna z těch věcí chybí, metoda se volá pořád dál.
+
+Při psaní pomáhá jeden trik. Nesnaž se v hlavě sledovat všechna vnoření. Předpokládej, že metoda pro menší vstup už správně funguje, a ptej se jen, jak z jejího výsledku dostaneš ten svůj.
+
+\subsection*{Co se při tom děje v paměti}
+
+Každé volání metody dostane v paměti vlastní \pojem{rámec}. Jsou v něm jeho parametry, lokální proměnné a informace, kam se vrátit. Rámce se kladou na sebe do \pojem{zásobníku volání}. Proměnná \textit{n} v jednom volání proto nijak nesouvisí s \textit{n} v dalším volání, jsou to dvě různé krabičky se stejným jménem.
+
+Výpočet má díky tomu dvě fáze. Nejdřív se \pojem{zanořuje}: přidávají se rámce a každé volání čeká na to vnitřní. Když se dojde k ukončovací podmínce, začne \pojem{návrat}: rámce se odebírají od posledního a každé čekající volání dopočítá svůj výsledek. Příkaz napsaný před rekurzivním voláním se tedy provede cestou dolů, příkaz za ním až cestou zpátky. Proto stejná metoda s prohozenými dvěma řádky vypíše čísla v opačném pořadí.
+
+Zásobník má omezenou velikost. Když se rekurze nezastaví nebo je příliš hluboká, místo dojde a Java program ukončí chybou \kr{StackOverflowError}.
+
+\subsection*{Rekurze, nebo cyklus?}
+
+Cokoli jde napsat rekurzí, jde napsat i cyklem, a naopak. Když metoda volá sama sebe jen jednou, mluví se o \pojem{lineární rekurzi} a cyklus bývá stejně krátký, jen nespotřebuje zásobník. U faktoriálu je proto lepší cyklus.
+
+Když se volá vícekrát, vzniká \pojem{stromová rekurze} a každé volání se větví. Tam rekurze pomáhá, protože větve si za tebe pamatuje zásobník: průchod stromem složek, Quick sort nebo Hanojské věže bys cyklem psal s vlastním zásobníkem. Větvení má ale i nebezpečí. Fibonacciho čísla podle definice počítají totéž znovu a znovu, takže čtyřicáté číslo stojí přes tři sta milionů volání.
+
+\subsection*{Pět způsobů, jak na řešení přijít}
+
+Jak postup vymyslet, na to existuje několik ověřených strategií. Zadání jim říká \pojem{paradigmata}.
+
+Nejjednodušší je \pojem{hrubá síla}: vyzkoušej všechny možnosti a nech si ty, které vyhovují. Je spolehlivá a snadno se píše, jen možností rychle přibývá. \pojem{Backtracking} je hrubá síla s rozumem. Řešení skládá po částech a po každé části zkontroluje, jestli ještě může vyjít. Když ne, poslední volbu zruší, vrátí se o krok a zkusí jinou. Celé skupiny marných pokusů tak vůbec nezačne.
+
+\pojem{Hladový algoritmus} naopak nic nezkouší. V každém kroku vezme to, co teď vypadá nejlépe, a už se k tomu nevrací. Peníze v obchodě vracíš hladově: nejdřív největší bankovku, která se vejde. S našimi penězi to vyjde, s jinými hodnotami mincí vyjít nemusí. Rychlost se platí tím, že správnost musíš umět zdůvodnit.
+
+\pojem{Rozděl a panuj} úlohu rozdělí na menší nezávislé části stejného druhu, ty vyřeší rekurzivně a výsledky spojí. Takhle pracuje Quick sort. Když se ale menší úlohy opakují, je škoda řešit je znovu. \pojem{Dynamické programování} si proto každý výsledek zapíše do tabulky a příště ho jen přečte. Nebo tabulku rovnou vyplňuje od nejmenších úloh k největší. Z Fibonacciho čísel se tím stane jeden krátký cyklus.
+
+\subsection*{Od programu k softwaru}
+
+Program na jednu hodinu zvládneš sám. Velký systém píše víc lidí několik let a pak ho někdo další opravuje. \pojem{Softwarové inženýrství} jsou zásady, jak takovou práci zorganizovat, aby se dala zvládnout. Každý software projde stejnými fázemi: zjištění požadavků, návrh, programování, testování, nasazení a údržba.
+
+Metodiky se liší hlavně v tom, jak se fáze skládají za sebe. \pojem{Vodopádový model} dokončí jednu a teprve pak začne další. Dobře se plánuje, ale zákazník uvidí výsledek až na konci. \pojem{Agilní vývoj} dodává po malých kouscích, po každém se zeptá zákazníka a plán podle toho upraví.
+
+\subsection*{Jak poznáš, že program funguje}
+
+Že se program přeložil, znamená jen to, že je správně zapsaný. Jestli počítá správně, ukáže až \pojem{test}: známý vstup, předem určený výsledek a porovnání. Nestačí běžný případ. Chyby se drží na okrajích, takže zkoušej nulu, jedničku, prázdný soubor, poslední prvek a nesmyslný vstup.
+
+Když takové zkoušky vypisuješ do konzole, musíš výsledky pokaždé porovnávat očima. \pojem{JUnit} to dělá za tebe. Pro metodu napíšeš testovací metody s anotací \kr{@Test} a v nich tvrzení, například že faktoriál pěti je 120. Po každé úpravě programu je spustíš všechny najednou a hned vidíš, co přestalo platit. Zkouší se vždy jedna malá část samostatně, proto se tomu říká \pojem{jednotkové testování}.
+
+Test ti řekne, že je něco špatně, ne kde. Na to je \pojem{ladění}: program zastavíš na zvoleném řádku, krokuješ ho a sleduješ, kdy se proměnná poprvé liší od toho, co čekáš.
+
+\subsection*{K čemu to využiješ u zkoušky}
+
+U pětadvacetibodové úlohy si nejdřív rozepiš metody shora dolů. Ke každé si řekni, jestli stačí obyčejný průchod daty, nebo je potřeba některá ze strategií. Pak piš zdola a každou hotovou metodu hned vyzkoušej na malém vstupu, u kterého výsledek znáš. Chybu tak hledáš v deseti řádcích, ne ve dvou stech.
+
+\poznamky{\textbf{Zdroje:} algoritmus \zdroj{L2}{1}\zdrojo{L30}{definice\_alg.md}; shora dolů a zdola nahoru \zdroj{W15b}{2--3}; rekurze \zdroj{P2}{33}\zdroj{SR08}{1}\zdroj{L2}{1}; zásobník volání \zdrojo{W15g}{2.5.2}; paradigmata \zdroj{W1}{57}\zdroj{W1}{65--67}\zdroj{W15a}{1--9}\zdroj{W15c}{169}\zdroj{SR23}{1}\zdrojo{H7}{VraceniPenez}; softwarové inženýrství \zdroj{SR25}{1}\zdrojo{L30}{faze\_vyvoje.md}\zdroj{W15d}{17}\zdroj{W15d}{35}; testování a ladění \zdroj{L25}{1}\zdroj{W15e}{13--14}\zdrojo{W15f}{2.1, 2.5}. Doporučení, jak postupovat u zkoušky, je doplněné \dopl.}

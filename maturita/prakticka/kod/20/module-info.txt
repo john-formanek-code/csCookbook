@@ -1,0 +1,6 @@
+module Pocitadlo {
+    requires javafx.controls;
+    requires javafx.fxml;
+
+    opens pocitadlo to javafx.graphics, javafx.fxml;
+}

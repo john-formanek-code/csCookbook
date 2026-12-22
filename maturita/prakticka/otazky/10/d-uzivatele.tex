@@ -1,0 +1,44 @@
+% Přihlášení, hesla, role a oprávnění
+\section{Uživatelé a oprávnění}\label{sec:10-uzivatele}
+
+\otazka{Jaký je rozdíl mezi autentizací a autorizací?}{
+\pojem{Autentizace zjišťuje, kdo jsi, autorizace, co smíš.} Přihlášení loginem a heslem je autentizace. Kontrola, že rezervaci ruší její vlastník nebo správce, je autorizace. V aplikaci potřebuješ obojí a obojí se dělá na serveru. \dopl}
+
+\otazka{Jak projde přihlášení krok za krokem?}{
+\pojem{Najdi uživatele podle loginu, ověř heslo, ulož id do session, přesměruj.} V dotazu je jen login, heslo ověří \kr{password_verify} v PHP. Při neúspěchu zůstane na stránce hláška. Od té doby každá stránka pozná přihlášeného podle toho, že v session existuje klíč \kr{uziv_id}. Kód je mezi příklady \viz{sec:10-priklady}. \zdroj{W10d}{} \dopl}
+
+\otazka{Co patří do session po přihlášení?}{
+\pojem{Id uživatele, a pro pohodlí login a role.} Podle id se hledají jeho záznamy, login se vypisuje do panelu. Heslo ani hash tam nepatří. Data jsou uložená na serveru, prohlížeč zná jen číslo session, proto je uživatel nemůže přepsat. \zdroj{P18}{21--23}}
+
+\otazka{Proč se v databázi neukládá heslo, ale hash?}{
+Aby \pojem{po úniku databáze nikdo hesla nepřečetl}. Hash je výsledek jednosměrné funkce, zpátky na heslo ho převést nejde. Při přihlášení se spočítá znovu a porovná. Šifrování je něco jiného, to se s klíčem dá vrátit, a proto se na hesla nehodí. \zdroj{W10c}{} \dopl}
+
+\otazka{Proč má stejné heslo pokaždé jiný hash?}{
+Protože \pojem{password\_hash přidá pokaždé jinou náhodnou sůl}. Dva uživatelé se stejným heslem tak mají různé hashe a útočník nemůže použít předem spočítanou tabulku. Sůl i nastavení jsou součástí výsledku, takže \kr{password_verify} má všechno, co potřebuje. Z toho plyne, že \kr{WHERE heslo = ?} s novým hashem nikdy nic nenajde. \zdroj{W10c}{}\zdroj{W10d}{}}
+
+\otazka{Jak dlouhý má být sloupec pro heslo?}{
+\pojem{VARCHAR(255).} Hash z \kr{password_hash} má teď 60 znaků a v budoucnu může být delší. Do sloupce \kr{VARCHAR(50)}, který měly školní databáze, se nevejde. Databáze ohlásí chybu 1406, nebo ho při volnějším nastavení ořízne, a pak nejde přihlásit nikdo. \zdroj{W10c}{}\zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel} \dopl}
+
+\otazka{Co když dostaneš databázi, kde jsou hesla jako MD5?}{
+\pojem{Porovnávej stejnou funkcí, jakou hesla vznikla:} \kr{md5($heslo) === $uziv["uziv_heslo"]}. Poznáš je podle 32 znaků z číslic a písmen a až f. Funkce \kr{password_verify} by je nepřijala. K tomu do komentáře napiš, že MD5 je na hesla zastaralé, protože je příliš rychlé a bez soli, a že ve vlastní databázi patří \kr{password_hash}. \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel} \dopl}
+
+\otazka{Co udělá session\_regenerate\_id a kdy ho volat?}{
+\pojem{Vymění číslo session za nové a data v ní nechá.} Volá se hned po úspěšném přihlášení. Kdyby útočník předem podstrčil oběti číslo, které zná, po přihlášení už mu nebude k ničemu. Hodnota \kr{true} v závorce smaže starou session. \zdroj{W10f}{}\zdroj{W10g}{}}
+
+\otazka{Proč při neúspěchu neříct, jestli je špatně login, nebo heslo?}{
+Aby \pojem{útočník nepoznal, které loginy existují}. Hláška má být jedna: \textit{Neplatný login nebo heslo.} Kdyby případy rozlišovala, stačilo by zkoušet loginy a hesla hádat jen u těch platných. \dopl}
+
+\otazka{Jak správně odhlásit?}{
+\pojem{Smaž data session, zruš ji a přesměruj.} Tedy \kr{session_unset()}, \kr{session_destroy()}, \kr{header} a \kr{exit}. I tady musí být předtím \kr{session_start}, jinak není co rušit. Tlačítko Odhlásit je malý formulář s metodou POST. \zdroj{SV25}{1} \dopl}
+
+\otazka{Stačí nepřihlášenému schovat odkaz na úpravu?}{
+\pojem{Nestačí, adresu může napsat ručně.} Skrytý odkaz je jen vzhled. Kontrola musí být v samotném \kr{upravit.php}, ještě před dotazem. V jednom žákovském telefonním seznamu odkazy vidět nebyly, ale adresa \kr{smazat.php} se správným id smazala záznam komukoli. \zdrojo{H1}{2015, 05\_25b\_TelefonniSeznam}}
+
+\otazka{Jak zařídit, aby uživatel rušil jen své rezervace?}{
+\pojem{Přidej jeho id do podmínky dotazu:} \kr{WHERE id_rezervace = ? AND uziv_id = ?}. Id ber ze session, nikdy z formuláře. Pro cizí rezervaci dotaz nenajde žádný řádek, \kr{rowCount} vrátí nulu a nic se nestane. Je to jistější než načíst záznam a porovnávat v PHP, protože se na to nedá zapomenout. \dopl}
+
+\otazka{Jak udělat role?}{
+\pojem{Sloupcem v tabulce účtů}, například s hodnotami \kr{ctenar} a \kr{admin}. Při přihlášení roli ulož do session a na stránkách správce ji ověř. Pro dvě role stačí jeden sloupec. Kdyby jeden uživatel měl rolí víc, potřebuješ vazební tabulku M:N. Změna role se projeví až po novém přihlášení, protože v session je stará. \dopl}
+
+\otazka{Potřebuje školní aplikace registraci?}{
+\pojem{Jen když ji zadání chce.} Na snímcích vzorových aplikací z let 2015 a 2016 registrace není, účty byly připravené v databázi. Když ji máš udělat, stačí login, heslo dvakrát, kontrola shody a vložení s hashem. Obsazený login ohlídá \kr{UNIQUE}. \zdrojo{H1}{2016, úlohy za 25 b}}

@@ -1,0 +1,53 @@
+% Banka otázek: algoritmus a metody návrhu
+\section{Algoritmus a metody návrhu}\label{sec:15-algoritmus}
+
+\otazka{Co je algoritmus?}{
+\pojem{Přesný postup, který vede od vstupu k výsledku konečným počtem jednoznačných kroků.} Zdroje ho popisují jako „schématický postup pro řešení určitého problému“ \zdroj{L2}{1} nebo jako „posloupnost konečných kroků, který vede k žádanému cíli“ \zdrojo{L30}{definice\_alg.md}.
+
+Program je algoritmus zapsaný v programovacím jazyce. Stejný algoritmus jde zapsat i slovně nebo vývojovým diagramem. V Javě obvykle odpovídá jedné metodě: parametry jsou vstup, návratová hodnota je výsledek \dopl.}
+
+\otazka{Jaké vlastnosti musí algoritmus mít?}{
+\begin{itemize}
+  \item \pojem{Konečnost:} skončí po konečném počtu kroků. Nekonečný cyklus ji porušuje.
+  \item \pojem{Determinovanost:} v každé chvíli je jasné, co se udělá dál.
+  \item \pojem{Elementárnost:} skládá se z příkazů, které umí vykonavatel provést bez dalšího vysvětlování.
+  \item \pojem{Obecnost} (hromadnost): řeší celou třídu úloh, ne jediný případ.
+  \item \pojem{Resultativnost:} vždy dá výsledek, třeba i hlášku, že řešení neexistuje.
+  \item \pojem{Opakovatelnost:} stejný vstup dá stejný výsledek \zdroj{L2}{1}\zdrojo{L30}{definice\_alg.md}.
+\end{itemize}
+Názvy se v učebnicích trochu liší, umět musíš hlavně příklad. Recept na bábovku algoritmus není: \textit{peč dozlatova} porušuje determinovanost, \textit{peč 45 minut na 180 stupňů} už ne \dopl.}
+
+\otazka{Co znamená návrh shora dolů?}{
+Úlohu \pojem{rozkládáš na menší podúlohy} a voláš přitom metody, které zatím neexistují. Ty potom doplníš, a když jsou pořád složité, rozložíš je stejně \zdroj{W15b}{2}.
+
+Příklad: \kr{main} obsahuje jen \kr{nactiData}, \kr{spoctiPrumery} a \kr{zapisVysledek}. V takovém programu je na první pohled vidět, co dělá, a podrobnosti čteš, jen když je potřebuješ.
+
+Aby šel program přeložit hned, dá se do prázdné metody \pojem{náhradní obsah}, například \kr{return 0} \zdroj{W15b}{3}.}
+
+\otazka{Co znamená návrh zdola nahoru?}{
+Nejdřív napíšeš \pojem{malé podprogramy, o kterých víš, že je budeš potřebovat}, a z nich skládáš větší celky až k hlavní úloze \zdroj{W15b}{2}.
+
+Malé metody vyzkoušíš hned, a to krátkým testovacím programem \zdroj{W15b}{3}. Když se potom něco pokazí, víš, že chyba je v nové vrstvě, ne v té pod ní. Nebezpečí je, že napíšeš něco, co se nakonec nepoužije \dopl.}
+
+\otazka{Porovnej návrh shora dolů a zdola nahoru. Který použiješ u zkoušky?}{
+\pojem{Shora dolů začíná celkem, zdola nahoru nejmenšími díly.} U zkoušky se hodí oboje:
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+& \textbf{shora dolů} & \textbf{zdola nahoru} \\
+\midrule
+začíná & celou úlohou & nejmenšími díly \\
+výhoda & nezapomeneš na žádnou část, díly na sebe navazují & každý díl je hned vyzkoušený \\
+nevýhoda & dlouho není co spustit & díly nemusí do celku zapadnout \\
+zkoušení & náhradní obsah chybějících metod & malé testovací programy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metody si rozvrhni shora, ale piš a zkoušej je zdola. Nejdřív například vyzkoušíš, že \kr{rozeberRadek} správně rozdělí jeden řádek, a teprve pak čteš celý soubor. Způsoby zkoušení \zdroj{W15b}{3}, zbytek \dopl.}
+
+\otazka{Co znamená slovo paradigma?}{
+\pojem{Vzor, podle kterého se postupuje.} V informatice se používá dvojím způsobem a u zkoušky se vyplatí říct, který myslíš:
+\begin{itemize}
+  \item \pojem{Paradigma návrhu algoritmu} říká, jak na řešení přijít. Zadání ústní zkoušky jmenuje rozděl a panuj, hladový algoritmus, dynamické programování, hrubou sílu a backtracking \zdroj{Z2}{3}.
+  \item \pojem{Programovací paradigma} říká, jakým stylem je program napsaný. Imperativní popisuje, jak postupovat krok za krokem, a patří k němu i objektové programování. Deklarativní popisuje, co má být výsledkem \zdroj{L1}{1}. Java je hlavně objektová, SQL je deklarativní \dopl.
+\end{itemize}}

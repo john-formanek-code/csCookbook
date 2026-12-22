@@ -1,0 +1,73 @@
+% Banka otázek: souhrny a křížový dotaz
+\section{Souhrnné a křížové dotazy}\label{sec:05-souhrny}
+
+\otazka{Co dělá souhrnný dotaz?}{
+\pojem{Rozdělí záznamy do skupin a za každou vrátí jeden řádek} s vypočítanou hodnotou. Zapíná se tlačítkem Souhrny se znakem $\Sigma$.
+
+U každého pole pak musíš zvolit jednu z možností: Seskupit, funkci (Sum, Avg, Min, Max, Count), Výraz, nebo Kde. Příklad ze školy je počet žáků ve třídě: Zkratka a Třídní mají Seskupit, Příjmení má Count \zdroj{P35}{7}. V SQL je to totéž jako GROUP BY (viz téma 03).}
+
+\otazka{Proč souhrnný dotaz vrací víc řádků, než čekáš?}{
+Protože je v něm \pojem{pole navíc}, které skupiny rozdělí. Skupinu tvoří každá různá kombinace seskupených polí.
+
+Chceš součet hodin za třídu a necháš v mřížce i příjmení. Skupinou se tak stane skoro každý žák a místo tří řádků jich dostaneš desítky. Náprava: pole odstraň, nebo mu dej funkci. Pokud slouží jen k podmínce, zvol Kde \zdroj{W05z}{}.}
+
+\otazka{Jaký je rozdíl mezi Kde a podmínkou u sloupce s funkcí?}{
+\pojem{Kde vybírá záznamy před seskupením}, kritérium u funkce vybírá hotové skupiny.
+\begin{itemize}
+  \item Tržby za jednotlivá města, ale jen z letošních prodejů: Datum, Kde, \texttt{>=\#1.1.2026\#}.
+  \item Jen města s celkovou tržbou nad 70~000~Kč: kritérium \texttt{>70000} u sloupce Sum.
+\end{itemize}
+Ve cvičných datech mají Karviná 62~456~Kč, Brno 66~375~Kč, Ostrava 86~029~Kč a Vyškov 125~417~Kč \zdrojo{P37}{VyberoveDotazy.accdb}. Druhá podmínka z nich nechá Ostravu a Vyškov. V SQL tomu odpovídá WHERE a HAVING.}
+
+\otazka{Jak se funkce Count chová k prázdným hodnotám?}{
+\pojem{Count(pole) počítá jen vyplněné hodnoty}, Count(*) všechny záznamy.
+
+Tabulka čtenářů v příkladu knihovna má 4 řádky a jeden čtenář nemá e-mail. Count(*) vrátí 4, Count(email) 3. Ze stejného důvodu Avg dělí jen počtem vyplněných hodnot. Pro počet záznamů proto vyber pole, které je vždy vyplněné, nejlépe primární klíč \zdroj{W05z}{}.}
+
+\otazka{Jak spočítat, kolikrát byla půjčená každá kniha, včetně nepůjčených?}{
+Spoj knihy s výpůjčkami typem \pojem{všechny záznamy z tabulky kniha} a počítej \pojem{klíč výpůjčky}, ne hvězdičku.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Kniha} & \textbf{Count([id\_vypujcka])} & \textbf{Count(*)} \\
+\midrule
+R.U.R. & 2 & 2 \\
+Válka s mloky & 1 & 1 \\
+Babička & 1 & 1 \\
+1984 & 2 & 2 \\
+Farma zvířat & 0 & 1 \\
+Sborník povídek & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nepůjčená kniha má ve výsledku spojení jeden řádek s prázdnou výpůjčkou. Hvězdička ho započítá jako jedničku, klíč ne \dopl.}
+
+\otazka{Co je křížový dotaz a z čeho se skládá?}{
+\pojem{Souhrn podle dvou hledisek} zobrazený jako tabulka. Potřebuje tři role \zdroj{P31}{5--6}:
+\begin{itemize}
+  \item \pojem{hlavička řádku}: hodnoty prvního hlediska, například měsíc,
+  \item \pojem{hlavička sloupce}: hodnoty druhého hlediska, například produkt,
+  \item \pojem{hodnota}: co se v průsečíku počítá, například průměrná cena.
+\end{itemize}
+Hlaviček řádků může být víc, záhlaví sloupců a hodnota jsou vždy jen jedna \zdroj{W05e}{}. Sloupce výsledku nejsou pole tabulky, vznikají z dat. Přibude nový produkt a přibude sloupec.}
+
+\otazka{Kdy stačí souhrnný dotaz a kdy je lepší křížový?}{
+Souhrnný stačí na \pojem{jedno hledisko}, křížový je přehlednější na \pojem{dvě}. Údaje jsou stejné, mění se uspořádání.
+
+Počet žáků podle třídy a roku narození: souhrnný dotaz se dvěma skupinami dá řádky 1.A 1985, 1.A 1986 a tak dál, křížový má roky v řádcích a třídy ve sloupcích.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Rok} & \textbf{1.A} & \textbf{1.B} & \textbf{1.C} \\
+\midrule
+1985 & 14 & 8 & 14 \\
+1986 & 16 & 22 & 16 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V zadání je hlavička řádku výraz \texttt{Rok: Year([Datnar])} \zdroj{P35}{6--7}. Pro další počítání, třeba v sestavě, je pohodlnější souhrnný.}
+
+\otazka{Proč jsou měsíce v křížovém dotazu ve špatném pořadí?}{
+Protože jsou uložené \pojem{jako text a řadí se podle abecedy}: březen, duben, leden, únor.
+
+Řešení jsou dvě. Pokud máš datum, použij \texttt{Month([Datum])}, čísla se seřadí správně. Pokud jsou měsíce ve sloupcích, vypiš je ve vlastnosti dotazu \pojem{Záhlaví sloupců} v pořadí, které chceš: \kr{"leden";"únor";"březen"} \zdroj{W05e}{}. Měsíc, který ve výpisu chybí, se ale nezobrazí vůbec.}

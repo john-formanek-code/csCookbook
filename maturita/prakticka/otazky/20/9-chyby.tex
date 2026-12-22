@@ -1,0 +1,78 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:20-chyby}
+
+\otazka{Co znamenají nejčastější hlášky v konzoli?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.45\textwidth}p{0.48\textwidth}@{}}
+\toprule
+\textbf{hláška (za Caused by)} & \textbf{příčina a oprava} \\
+\midrule
+Location is required. & Soubor FXML se nenašel. Zkontroluj název, velikost písmen a že leží ve stejném balíčku jako \kr{Main}. \\
+Error resolving onAction='\#klikk' & V controlleru není metoda toho jména, chybí u ní \kr{@FXML}, nebo jsi zapomněl křížek. \\
+No controller specified. & Kořeni ve FXML chybí \kr{fx:controller}. \\
+ClassNotFoundException & Ve \kr{fx:controller} je překlep nebo chybí název balíčku. \\
+Slider is not a valid type. & Ve FXML chybí \kr{<?import javafx.scene.control.*?>}. \\
+Can not set Label field \dots\ to Button & Typ proměnné neodpovídá prvku, nebo je importovaný z \kr{java.awt}. \\
+\dots\ because \texttt{"this.lbl\_pocet"} is null & Jméno se liší od \kr{fx:id}, chybí \kr{@FXML}, nebo jsi prvek použil v konstruktoru. \\
+NumberFormatException: For input string & Uživatel nezadal číslo a výjimku nikdo nezachytil. \\
+argument type mismatch & Obsluha má jiný typ události, třeba \kr{ActionEvent} místo \kr{MouseEvent}. \\
+IllegalAccessException \dots\ module & V \kr{module-info.java} chybí \kr{opens} pro tvůj balíček. \\
+A bound value cannot be set. & Hodnota je svázaná přes \kr{bind}. Zruš vazbu, nebo ji neměň ručně. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znění hlášek je ověřené pokusem v JavaFX 17 \dopl.}
+
+\otazka{Program běží, ale okno se neukázalo. Proč?}{
+Načtení FXML skončilo výjimkou dřív, než se zavolalo \kr{show}. \kr{Main} z hodin ji zachytí a jen vypíše, takže program \pojem{nespadne}. Čeká na zavření posledního okna, jenže žádné okno nikdy nevzniklo, a tak běží pořád.
+
+Podívej se do konzole a program ručně ukonči červeným čtverečkem. Jinak ti po několika pokusech poběží na pozadí víc kopií naráz \dopl. Totéž bez výpisu znamená, že v \kr{start} chybí \kr{primaryStage.show()}.}
+
+\otazka{Tlačítko nic nedělá a konzole je prázdná. Kde hledat?}{
+V tomhle pořadí:
+\begin{enumerate}
+  \item Má tlačítko ve FXML vůbec \pojem{onAction}? Samotná metoda v controlleru nestačí.
+  \item Je FXML \pojem{uložené}? Změna ze Scene Builderu bez uložení se neprojeví.
+  \item Zavolá se metoda? Dej na její začátek kontrolní výpis.
+  \item Odpovídají texty ve \kr{switch} přesně tomu, co vrací \kr{getId()}? Bez větve \kr{default} překlep nic nehlásí.
+  \item Změnil se stav, ale \pojem{chybí překreslení}?
+\end{enumerate}
+Když v konzoli výjimka je, čti nejdřív ji \dopl.}
+
+\otazka{Proč je po importu z java.awt všechno špatně?}{
+\kr{Button}, \kr{Label}, \kr{TextField}, \kr{Color} i \kr{ActionEvent} existují \pojem{v JavaFX i ve starší knihovně AWT}. Jmenují se stejně, ale jsou to jiné třídy. Eclipse při automatickém doplnění nabídne obě.
+
+S třídou \kr{Label} z AWT se kód klidně přeloží a chyba se ukáže až při načtení FXML. Drž se pravidla, že všechny importy pro okno začínají slovem \pojem{javafx}. Ovládací prvky jsou v \kr{javafx.scene.control}, barva v \kr{javafx.scene.paint}, událost v \kr{javafx.event} \dopl.}
+
+\otazka{Proč hra po druhém stisku Start běží dvakrát rychleji?}{
+Metoda tlačítka pokaždé vytvoří \pojem{novou Timeline} a uloží ji do stejné proměnné. Ta stará ale běží dál, jen už na ni nemáš odkaz. Odpočet pak snižují obě a za sekundu ubydou dva dílky.
+
+Osu vytvoř jednou v \kr{initialize} a v obsluze ji jen pouštěj. Tlačítko Start za běhu navíc vypni \dopl. VideoStop to řeší tak, že jediné tlačítko přepíná mezi PLAY a STOP \zdrojo{P20}{08\_VideoStop}.}
+
+\otazka{Proč zůstane pole červené, i když už je v něm správné číslo?}{
+Protože se zvýraznění nastavilo při chybě a \pojem{nikdo ho nezrušil}. Prvek si vzhled pamatuje, dokud ho nezměníš.
+
+Na začátku každého pokusu proto vrať běžný vzhled a teprve potom převáděj. Kalkulačka z hodin nejdřív nastaví bílé pozadí a červené jen při výjimce \zdrojo{P20}{06\_Calculator}. Podobně smaž starý výsledek, jinak vedle chybného vstupu svítí číslo z minulého výpočtu \dopl.}
+
+\otazka{Proč reset nevrátí hru úplně na začátek?}{
+Reset obvykle vynuluje jen to, co je vidět. Zapomíná se na:
+\begin{itemize}
+  \item tlačítko, které konec hry vypnul,
+  \item text tlačítka změněný na konec hry,
+  \item pomocné proměnné, třeba minulé hodnoty nebo zbývající čas,
+  \item běžící časovou osu.
+\end{itemize}
+Jistota: napiš metodu, která nastaví \pojem{úplně celý počáteční stav}, a volej ji z \kr{initialize} i z resetu. Tak začíná přesouvání šipek, kde start aplikace jen zavolá \kr{reset(null)} \zdrojo{P20}{09\_Sipky}.}
+
+\otazka{Obrázek se nezobrazí, ale žádná chyba se neobjeví. Čím to je?}{
+Cesta zapsaná přes \kr{new File} vede na soubor, který neexistuje. \kr{Image} v tom případě \pojem{výjimku nevyhodí}, jen zůstane prázdný. Zjistíš to dotazem \kr{img.isError()}.
+
+Zkontroluj velikost písmen v názvu, příponu a složku. S \kr{getResource} je chyba vidět hned: vrátí \kr{null} a další volání skončí výjimkou \dopl. Na velikost písmen upozorňuje i popis školních projektů \zdrojo{P20}{README.md}.}
+
+\otazka{Jaké chyby se dělají v podmínkách her?}{
+\begin{itemize}
+  \item \pojem{Dvojice před trojicí.} Tři stejné splní už podmínku pro dvě a větev pro trojici se nikdy neprovede.
+  \item \pojem{Texty porovnané přes ==.} Porovnají se odkazy, ne obsah. Patří tam \kr{equals}, viz téma 11.
+  \item \pojem{Samostatná if místo else if.} Tah se vyhodnotí dvakrát, podruhé už se změněným stavem.
+  \item \pojem{Kontrola konce před změnou stavu.} Výhra se ohlásí až o tah později \dopl.
+\end{itemize}}

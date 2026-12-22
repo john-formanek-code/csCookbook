@@ -1,0 +1,69 @@
+% Banka otázek: Bubble sort
+\section{Bubble sort}\label{sec:14-bubble}
+
+\otazka{Co je řazení a co k němu potřebuješ znát?}{
+\pojem{Přerovnání prvků podle zadaného pravidla.} K řazení čísel stačí jejich velikost, obecně „by nám měla postačit jakákoliv funkce, která pro dva prvky určí jejich pořadí“ \zdroj{P2}{3}.
+
+Díky tomu jde stejným algoritmem řadit čísla, texty i objekty, mění se jen porovnávací pravidlo. Druhý předpoklad je pole, ve kterém se k libovolnému prvku dostaneš hned, přes index.}
+
+\otazka{Jaký je princip Bubble sortu?}{
+Pole se prochází od začátku, \pojem{porovnávají se dva sousední prvky} a je-li levý větší než pravý, prohodí se \zdroj{P2}{6}. Po první fázi je největší prvek na konci pole a postup se opakuje se zbytkem \zdroj{P2}{8}.
+\kod[firstline=4, lastline=14, gobble=4]{14/Razeni.java}
+Název odkazuje na bublinky: velké hodnoty postupně stoupají na konec pole \zdroj{W1}{15}. Vývojový diagram je v tématu 01.}
+
+\otazka{Vysvětli meze obou cyklů: proč \kr{i < data.length - 1} a \kr{j < data.length - i - 1}?}{
+\pojem{Vnější cyklus} proběhne (\textit{n} \(-\) 1)krát. Každý průchod dá na místo aspoň jeden prvek, a když jich je na místě \textit{n} \(-\) 1, na poslední zbývá jen to správné.
+
+\pojem{Vnitřní cyklus} se zkracuje ze dvou různých důvodů:
+\begin{itemize}
+  \item \kr{- 1} proto, že se čte i prvek \kr{data[j + 1]}. Bez toho program sáhne za konec pole a spadne.
+  \item \kr{- i} proto, že po \textit{i} průchodech je na konci \textit{i} největších prvků na svém místě. Bez toho seřadí správně, jen udělá asi dvakrát víc porovnání \dopl.
+\end{itemize}}
+
+\otazka{Jak funguje Bubble sort s kontrolou seřazení?}{
+Pamatuje si, jestli v průchodu \pojem{proběhla aspoň jedna výměna}. „Když se neprovede žádná výměna, je seřazeno.“ \zdroj{P2}{12}
+\kod[firstline=16, lastline=29, gobble=4]{14/Razeni.java}
+Žádná výměna totiž znamená, že každý prvek je menší nebo roven svému sousedovi vpravo, a to je přesně definice seřazeného pole. Proměnná \kr{swapped} se musí nulovat \pojem{na začátku každého průchodu} \zdrojo{P4}{Sorts.java}.}
+
+\otazka{Kdy kontrola seřazení opravdu pomůže?}{
+Když je pole \pojem{seřazené nebo skoro seřazené a žádný malý prvek nestojí daleko vpravo}. Seřazené pole vyřeší jediný průchod.
+
+Malý prvek se za průchod posune jen o jedno místo doleva, takže rozhoduje, kolik větších prvků má před sebou. Potřebných průchodů je o jeden víc (ten poslední potvrdí, že je hotovo), nejvýš ale \textit{n} \(-\) 1:
+\begin{itemize}
+  \item 5, 1, 2, 3, 4: každý malý prvek má před sebou jen pětku, stačí \pojem{2} průchody,
+  \item 2, 3, 4, 5, 1: jednička má před sebou čtyři větší, je potřeba všech \pojem{4}.
+\end{itemize}
+Na náhodných datech kontrola skoro nepomáhá, což je vidět i v měření vyučujících: pro 100\,000 prvků 89 s bez kontroly a 90 s s ní \zdroj{P2}{43}. Pravidlo o průchodech ověřil program na všech pořadích do osmi prvků \dopl.}
+
+\otazka{Kolik porovnání a výměn udělá Bubble sort?}{
+\begin{itemize}
+  \item \pojem{Porovnání:} v prvním průchodu \textit{n} \(-\) 1, v dalším o jedno méně, dohromady \((n-1) + (n-2) + \dots + 1 = \frac{1}{2}(n^2-n)\).
+  \item \pojem{Výměny:} od 0 (seřazené pole) do \(\frac{1}{2}(n^2-n)\) (pole pozpátku, prohodí se úplně každá porovnaná dvojice).
+\end{itemize}
+Složitost je přibližně \(n^2\) \zdroj{P2}{11}. Pro 10 prvků je to 45 porovnání, pro 1000 už 499\,500. S kontrolou klesne nejlepší případ na \textit{n} \(-\) 1 porovnání.}
+
+\otazka{Co vypíše tento kód? Kolik průchodů Bubble sortu to je?}{
+\kod[firstline=16, lastline=24, gobble=8]{14/CoVypise.java}
+Vypíše \pojem{[2, 6, 4, 3, 9]}. Je to jediný průchod: 6 a 2 se prohodí, 6 a 9 ne, 9 a 4 ano, 9 a 3 ano.
+
+Devítka je na místě, ale zbytek seřazený není. Celé řazení potřebuje ještě vnější cyklus \dopl.}
+
+\otazka{K čemu je při výměně pomocná proměnná? Co vypíše kód bez ní?}{
+\kod[firstline=58, lastline=61, gobble=8]{14/CoVypise.java}
+Vypíše \pojem{[4, 4]}. První příkaz přepsal devítku čtyřkou a původní hodnota už nikde není.
+
+Proto se hodnota, která se přepíše jako první, uloží stranou: \kr{pom = data[0]}, \kr{data[0] = data[1]}, \kr{data[1] = pom} \dopl.}
+
+\otazka{Jak změníš řazení ze vzestupného na sestupné?}{
+\pojem{Otočením jediné podmínky.} V Bubble sortu z \kr{data[j] > data[j + 1]} uděláš \kr{data[j] < data[j + 1]}, na konec pak putuje nejmenší prvek. U Select sortu se místo minima hledá maximum a u Insert sortu se posouvají menší prvky.
+
+Pozor na Quick sort, tam se musí otočit \pojem{obě} podmínky, \kr{data[i] > pivot} i \kr{data[j] < pivot} \zdrojo{H7}{Sorty}. Porovnání indexů \kr{i <= j} se nemění.}
+
+\otazka{Jak se dá Bubble sort ještě vylepšit?}{
+Prezentace uvádí tři další úpravy \zdroj{P2}{12}:
+\begin{itemize}
+  \item \pojem{Ripple sort} si pamatuje, kde nastala první výměna, a příště začne těsně před ní. Začátek pole, kde se nic neměnilo, přeskočí.
+  \item \pojem{Shake sort} prochází pole střídavě zleva a zprava. Pomáhá malým prvkům, které stojí na konci.
+  \item \pojem{Shuttle sort} po výměně protlačí menší prvek hned až na jeho místo. Tím se podobá Insert sortu.
+\end{itemize}
+Všechny zůstávají kvadratické. Pro 100\,000 prvků ušetřila nejlepší z nich, Shuttle sort, asi polovinu času \zdroj{P2}{43}.}

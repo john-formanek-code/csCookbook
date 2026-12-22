@@ -1,0 +1,105 @@
+% Standardní postupy k tématu 09
+\section{Postupy}\label{sec:09-postupy}
+
+\postup{jak vyřešit formulářovou úlohu od zadání po kontrolu}{
+\begin{enumerate}
+  \item \pojem{Vypiš si obrazovky.} Kolik jich je a co se na každé zadává? Texty nadpisů, popisků a tlačítek opiš přesně.
+  \item \pojem{Sepiš vstupy.} U každého: jméno (\kr{name}), typ prvku, povolené hodnoty, co když je prázdný.
+  \item \pojem{Spočítej jeden příklad na papíře.} Bude to tvoje kontrola.
+  \item \pojem{Napiš formulář} a místo výpočtu jen \kr{print_r($_POST)}. Odešli ho a ověř, že přišlo všechno.
+  \item \pojem{Přidej podmínku \kr{isset}} a kontrolu vstupu.
+  \item \pojem{Výpočet napiš jako funkci,} která výsledek vrací a sama nic nevypisuje.
+  \item \pojem{Vypiš výsledek} v podobě, jakou chce zadání (zaokrouhlení, oddělovač, tabulka).
+  \item \pojem{Zkontroluj:} první otevření stránky bez varování, příklad z papíru, prázdné pole, text místo čísla, nula, krajní povolená hodnota.
+\end{enumerate}}
+
+\postup{jak napsat formulář}{
+\begin{enumerate}
+  \item Založ \kr{<form action="" method="post">}. Metodu GET zvol, jen když má být výsledek v adrese.
+  \item Pro každý vstup vyber prvek: text nebo číslo \kr{input}, jedna možnost z mála \kr{radio}, jedna z mnoha \kr{select}, libovolně mnoho \kr{checkbox}, dlouhý text \kr{textarea}.
+  \item Každému dej \kr{name}. Skupina \kr{radio} má jméno společné, skupina \kr{checkbox} společné s \kr{[]} na konci.
+  \item U \kr{radio}, \kr{checkbox} a \kr{option} doplň \kr{value}. Právě tahle hodnota se odešle.
+  \item Přidej popisky \kr{<label for="...">}, případně \kr{fieldset} a \kr{legend}.
+  \item Vlož \kr{<input type="submit" value="...">} a formulář ukonči.
+  \item Zkontroluj: odešli ho a porovnej výpis \kr{print_r($_POST)} se seznamem vstupů.
+\end{enumerate}}
+
+\postup{jak zpracovat data na téže stránce}{
+\begin{enumerate}
+  \item Na začátek souboru, ještě před HTML, nastav výchozí hodnoty: vstup \kr{""}, chyba \kr{""}, výsledek \kr{null}.
+  \item Zeptej se \kr{isset($_POST["pole"])}. Když ne, přeskoč na krok 6.
+  \item Načti hodnotu do proměnné.
+  \item Zkontroluj ji. Nevyhovuje? Ulož text chyby a nepočítej.
+  \item Vyhovuje? Převeď ji na číslo, spočítej a ulož výsledek.
+  \item Pod tím začni HTML: nadpis, formulář s vrácenou hodnotou, potom chyba \pojem{nebo} výsledek.
+  \item Zkontroluj všechny tři cesty: první otevření, chybný vstup, správný vstup.
+\end{enumerate}}
+
+\postup{jak ověřit číslo z formuláře}{
+\begin{enumerate}
+  \item Desetinné číslo: nahraď čárku tečkou a zeptej se \kr{is_numeric}. Celé číslo: použij \kr{filter_var} s \kr{FILTER_VALIDATE_INT}.
+  \item Výsledek \kr{filter_var} porovnávej \pojem{třemi rovnítky} s \kr{false}, jinak neprojde platná nula.
+  \item Teprve potom převáděj typ: \kr{(float)$text}.
+  \item Zkontroluj rozsah. Smí být záporné? Smí být nula, když se jí dělí? Jaké je maximum?
+  \item Zkontroluj vstupy: prázdný, \kr{abc}, \kr{12abc}, \kr{0}, záporný, nejmenší a největší povolený.
+\end{enumerate}}
+
+\postup{jak vyřešit úlohu na víc kroků (počet, hodnoty, výsledek)}{
+\begin{enumerate}
+  \item Urči, podle čeho skript pozná krok: podle toho, \pojem{které pole přišlo}. Nic = krok 1, \kr{pocet} = krok 2, \kr{hodnota} = krok 3.
+  \item Krok 1: formulář s počtem.
+  \item Krok 2: počet ověř a omez na maximum ze zadání. Cyklem vypiš tolik polí \kr{name="hodnota[]"} a další volby.
+  \item Krok 3: projdi \kr{$_POST["hodnota"]} cyklem \kr{foreach}, každou položku zkontroluj a spočítej výsledek.
+  \item Podmínky piš od posledního kroku k prvnímu, ať se nepotkají dva najednou.
+  \item Potřebuješ v kroku 3 i něco z kroku 1? Pošli to skrytým polem, nebo ulož do session.
+  \item Zkontroluj počet 0, 1, maximum a víc než maximum.
+\end{enumerate}}
+
+\postup{jak vrátit vyplněné hodnoty do formuláře}{
+\begin{enumerate}
+  \item Text a číslo: \kr{value="<?php echo htmlspecialchars($vstup); ?>"}.
+  \item \kr{textarea}: hodnota patří mezi otevírací a zavírací značku, atribut \kr{value} nemá.
+  \item \kr{select}: u možnosti, která se rovná odeslané hodnotě, vypiš \kr{selected}.
+  \item \kr{radio} a \kr{checkbox}: stejně, jen slovem \kr{checked}.
+  \item Zkontroluj, že při prvním otevření je zvolená výchozí možnost a políčka jsou prázdná.
+\end{enumerate}}
+
+\postup{jak vypsat výsledek tabulkou}{
+\begin{enumerate}
+  \item Před cyklem vypiš \kr{<table>} a řádek hlaviček \kr{<th>}.
+  \item Vnější cyklus jde po řádcích: na začátku \kr{<tr>}, na konci \kr{</tr>}.
+  \item Vnitřní cyklus jde po sloupcích: \kr{<td>} s hodnotou a \kr{</td>}.
+  \item Za cykly vypiš \kr{</table>}.
+  \item Ohraničení dej do CSS: \kr{table, th, td} s vlastností \kr{border}.
+  \item Zkontroluj ve zdroji stránky, že každý řádek má stejně buněk.
+\end{enumerate}}
+
+\postup{jak si pamatovat údaj mezi stránkami}{
+\begin{enumerate}
+  \item \pojem{Vyber místo.} Říká zadání jak? Drž se ho. Nesmí to uživatel změnit nebo je to pole? Session. Má to vydržet po zavření prohlížeče? Cookie. Stačí to poslat o stránku dál? Odkaz.
+  \item Úplně nahoru do souboru dej \kr{session_start()}. U cookies buď pracuj před HTML, nebo začni \kr{ob_start()}.
+  \item \pojem{Reset:} přišel požadavek na vynulování? Smaž uložené.
+  \item \pojem{Načti} uložený údaj. Když není, jde o první návštěvu a platí výchozí hodnota.
+  \item \pojem{Zpracuj} formulář nebo zvyš počítadlo.
+  \item \pojem{Ulož} novou hodnotu a teprve pak ji \pojem{vypiš} z proměnné.
+  \item Zkontroluj první návštěvu, druhou návštěvu, přechod na jinou stránku a reset.
+\end{enumerate}}
+
+\postup{jak přesměrovat na jinou stránku}{
+\begin{enumerate}
+  \item Zpracuj a ulož data dřív, než vypíšeš cokoli z HTML.
+  \item Zavolej \kr{header("Location: hotovo.php");}.
+  \item Hned na dalším řádku napiš \kr{exit;}, ať se zbytek skriptu neprovede.
+  \item Data, která má cílová stránka ukázat, předej v session nebo v adrese za otazníkem.
+  \item Zkontroluj, že se změnila adresa a že obnovení cílové stránky nic neodešle znovu.
+\end{enumerate}}
+
+\postup{jak najít chybu, když stránka nefunguje}{
+\begin{enumerate}
+  \item Prázdná stránka: chyba je skrytá. Její zobrazení zapneš na začátku skriptu příkazem \kr{ini_set("display_errors", 1);}. Na chybu v syntaxi to nestačí, tu ukáže \kr{php -l soubor.php} v příkazovém řádku.
+  \item Přečti hlášku: říká soubor a řádek. Chybějící středník bývá \pojem{o řádek výš}.
+  \item Ověř vstup: \kr{print_r($_POST);}. Chybí klíč? Oprav \kr{name} nebo \kr{method}.
+  \item Ověř mezivýsledky: \kr{var_dump($x);} ukáže hodnotu i typ.
+  \item Rozbitý vzhled: zobraz si zdrojový kód stránky a hledej neuzavřenou značku nebo uvozovku.
+  \item Po opravě znovu projdi všechny kontrolní vstupy a výpisy smaž.
+\end{enumerate}}

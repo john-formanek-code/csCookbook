@@ -1,0 +1,70 @@
+% Výklad k tématu 10
+\section{Výklad}\label{sec:10-vyklad}
+
+\subsection*{Tři účastníci jedné stránky}
+
+Obyčejná HTML stránka je pořád stejná. Webová aplikace s databází se při každém otevření \pojem{poskládá znovu z aktuálních dat}. Pracují na ní tři programy. \pojem{Prohlížeč} zobrazuje stránku a posílá požadavky. \pojem{PHP} běží na serveru, rozhoduje a skládá HTML. \pojem{Databázový server} drží data v tabulkách a odpovídá na dotazy v jazyce SQL.
+
+Prohlížeč s databází nikdy nemluví přímo. Zná jen stránky. Všechno, co s daty udělá, projde přes PHP, a právě proto je PHP místo, kde se kontroluje vstup i oprávnění.
+
+\subsection*{Co se stane po jednom kliknutí}
+
+Klikneš na odkaz upravit. Prohlížeč pošle požadavek na adresu \kr{upravit.php?id=3}. Server spustí skript, ten se připojí k databázi a zeptá se na knihu číslo 3. Databáze vrátí jeden řádek. PHP ho vloží do formuláře, hotové HTML odejde do prohlížeče a skript skončí.
+
+Slovo \pojem{skončí} je důležité. Protokol HTTP je bezestavový, takže server si po odeslání stránky nic nepamatuje. Spojení s databází se zavře, proměnné zmizí. Příští kliknutí začíná od nuly. Co má přežít, musí být v databázi, v adrese, ve skrytém poli formuláře, nebo v \pojem{session}, tedy v datech, která server uchovává zvlášť pro každého návštěvníka.
+
+\subsection*{Připojení k databázi}
+
+V PHP se k databázi připojíš přes objekt třídy \pojem{PDO}. Při vytvoření mu řekneš čtyři věci: kde server běží, jak se databáze jmenuje, pod jakým uživatelem se hlásíš a jeho heslo. Když něco nesedí, PDO vyhodí výjimku. Zachytíš ji a skript ukončíš, protože bez databáze nemá co ukázat.
+
+Školní prezentace pracují s PDO, proto je v celé kapitole. Existuje i druhá cesta, rozhraní \pojem{mysqli}. Umí totéž, jen se jeho příkazy trochu jinak jmenují. V jedné aplikaci si vyber jednu z nich a nemíchej je.
+
+Připojení potřebuje každá stránka. Napiš ho proto jednou do samostatného souboru, třeba \kr{db_connect.php}, a na začátku ostatních ho jen vlož. Když se pak změní heslo, opravuješ jediné místo.
+
+\subsection*{Příkaz odděleně od hodnot}
+
+Nabízí se složit dotaz jako text a hodnotu z formuláře do něj přilepit. To je ale nejnebezpečnější chyba celého tématu. Uživatel totiž nemusí napsat jméno, může napsat kus SQL. Databáze nepozná, kde končí tvůj příkaz a kde začíná jeho text, a provede obojí. Říká se tomu \pojem{SQL injection}. Útočník se tak přihlásí bez hesla nebo smaže tabulku.
+
+Obrana je oddělit příkaz od dat. V \pojem{připraveném dotazu} (prepared statement) napíšeš místo každé hodnoty otazník. Příkazem \kr{prepare} předáš šablonu dotazu a teprve pak příkazem \kr{execute} hodnoty. Ať uživatel napíše cokoli, zůstane to hodnotou a nikdy se z toho nestane příkaz. Navíc ti přestanou vadit apostrofy ve jménech.
+
+\subsection*{Od řádků tabulky k tabulce na stránce}
+
+Výsledek dotazu SELECT si představ jako hromádku lístků. Příkaz \kr{fetch} vezme vrchní lístek a dá ti ho jako pole, kde klíčem je název sloupce. Příště vezme další. Když lístky dojdou, vrátí \kr{false}. Proto se výpis píše jako cyklus \kr{while}: dokud je co brát, vypiš jeden řádek tabulky.
+
+Texty z databáze před vypsáním projdou funkcí \kr{htmlspecialchars}. Napsal je nějaký uživatel a mohou obsahovat značky HTML. Bez úpravy by se značka provedla v prohlížeči každému, kdo si stránku otevře.
+
+\subsection*{Přidat, upravit, smazat}
+
+Všechny tři změny mají stejný průběh: \pojem{přijmi data, ověř je, proveď dotaz, přesměruj}. Liší se jen příkazem SQL a tím, jestli potřebují vědět, kterého řádku se týkají.
+
+Při úpravě a mazání musíš poslat \pojem{id záznamu}. Do odkazu se připíše za otazník, do formuláře se dá jako skryté pole. Uživatel ho nevidí, ale může ho změnit, takže mu na serveru nevěř. Úprava má navíc jeden krok předem: nejdřív záznam načteš a formulář jím předvyplníš.
+
+Přesměrování na konci není ozdoba. Kdybys výpis ukázal rovnou, uživatel by klávesou F5 odeslal formulář podruhé a v tabulce by byly dva stejné záznamy. Po přesměrování obnovuje jen obyčejnou stránku s výpisem.
+
+Když záznam patří k jinému, například kniha k autorovi, nenechávej uživatele psát číslo autora. Načti autory z databáze a nabídni je v rozbalovacím seznamu. Vidět je jméno, odesílá se id.
+
+\subsection*{Kdo to vlastně kliká}
+
+Přihlášení má dvě části. Nejdřív ověříš heslo, potom si zapamatuješ, kdo se přihlásil. V databázi nemá být heslo, ale jeho \pojem{hash}, výsledek jednosměrné funkce. Z hesla ho spočítáš snadno, zpátky to nejde. Funkce \kr{password_hash} ho vytvoří při registraci a \kr{password_verify} při přihlášení porovná.
+
+Id přihlášeného uživatele uložíš do session. Od té chvíle víš na každé stránce, kdo ji otevřel, a nemusíš se ho ptát znovu. Do formuláře ani do odkazu ho nedávej, protože ty si může každý přepsat.
+
+Schovat odkaz před nepřihlášeným nestačí. Adresu může napsat ručně. \pojem{Každý skript, který něco mění, se proto sám zeptá}, jestli je někdo přihlášen, jestli na to má roli a jestli je ten záznam jeho.
+
+\subsection*{Stejná stránka, pro každého jiná}
+
+Školní úlohy na tom stojí. U volného místa vidí návštěvník slovo Volno, přihlášený odkaz Rezervovat, u svého místa odkaz Zrušit a u cizího text Obsazeno. Nejsou to čtyři stránky, ale jedna podmínka. Pro každé políčko zjistíš, čí je, a porovnáš to s id v session.
+
+\subsection*{Všechno, nebo nic}
+
+Půjčení knihy jsou dva příkazy: ubrat kus a zapsat výpůjčku. Kdyby druhý selhal, kus by zmizel a nikdo by ho neměl. \pojem{Transakce} oba spojí. Buď se na konci potvrdí všechno, nebo se vrátí původní stav.
+
+A ještě jedna věc se pozná až s více lidmi. Dva uživatelé mohou kliknout na poslední volné místo ve stejnou chvíli. Kontrola v PHP oběma řekne, že je volno. Spolehlivě to rozhodne až databáze, třeba omezením \kr{UNIQUE}, které druhý zápis odmítne.
+
+\subsection*{Jak k úloze přistoupit}
+
+Zadání si nejdřív prohlédni a hledej v něm podstatná jména a slovesa. Podstatná jména, například učebna, uživatel nebo rezervace, budou tabulky. Slovesa, například rezervovat, zrušit nebo přihodit, budou skripty, které něco mění.
+
+Začni od dat, ne od vzhledu. Nejdřív tabulky se zkušebními řádky, pak připojení, pak výpis pro nepřihlášeného. Teprve potom přihlášení a nakonec akce jedna po druhé. Po každém kroku máš stránku, která funguje a dá se ukázat.
+
+\poznamky{\textbf{Zdroje:} bezestavový protokol \zdroj{P16}{5--7}, data v session na serveru \zdroj{P18}{21--23}, předání id odkazem a skript pro mazání \zdroj{P12}{20--32}, vložení a připravený dotaz \zdroj{P11}{20--32}, úprava záznamu \zdroj{P13}{19--33}, soubor s připojením \zdroj{SV26}{1}, SQL injection \zdroj{W10b}{}, hash hesla \zdroj{W10c}{}\zdroj{W10d}{}, přesměrování \zdroj{W10e}{}\zdroj{W10s}{}, transakce \zdroj{W10h}{}, stavy políček podle vzorových aplikací školy \zdrojo{H1}{2016, úlohy za 25 b}. Přirovnání k lístkům a pořadí práce jsou doplněné \dopl.}

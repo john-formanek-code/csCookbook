@@ -1,0 +1,7 @@
+GET /soucin.php?a=6&b=7 HTTP/1.1
+Host: localhost:8000
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+
+<p>Součin: 42</p>

@@ -1,0 +1,106 @@
+% Banka otázek: polynom a Hornerovo schéma
+\section{Polynom a Hornerovo schéma}\label{sec:18-horner}
+
+\otazka{Co je polynom, jeho stupeň a koeficienty?}{
+Polynom je \pojem{součet násobků celých nezáporných mocnin} proměnné, například \(2x^3 - 6x^2 + 2x - 1\).
+\begin{itemize}
+  \item \pojem{Koeficienty} jsou čísla před mocninami, tady 2, −6, 2 a −1. Znaménko k nim patří.
+  \item \pojem{Stupeň} je nejvyšší mocnina, tady 3.
+  \item Poslední koeficient, který u sebe nemá \textit{x}, je \pojem{absolutní člen}.
+\end{itemize}
+Výrazy \(2^x\), \(\sqrt{x}\) nebo \(1/x\) polynomy nejsou, takže na ně Hornerovo schéma nefunguje \dopl.}
+
+\otazka{Jak se polynom uloží v programu?}{
+Jako \pojem{pole koeficientů}, mocnina se pozná z indexu. Polynom stupně \textit{n} potřebuje \(n + 1\) prvků.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{pořadí} & \textbf{\(x^3 - 4x + 1\)} & \textbf{mocnina prvku \kr{a[i]}} \\
+\midrule
+od nejvyšší mocniny & \kr{{1, 0, -4, 1}} & \kr{a.length - 1 - i} \\
+od nejnižší mocniny & \kr{{1, -4, 0, 1}} & \kr{i} \\
+\bottomrule
+\end{tabular}
+\end{center}
+První možnost odpovídá zápisu na papíře a Horner jde zleva doprava. U druhé je index rovnou mocnina, ale Horner musí začít na konci pole: \kr{s = a[a.length - 1]} a cyklus jde dolů k nule. Správné jsou obě, jen musí být \pojem{popsané v komentáři} \dopl.}
+
+\otazka{Proč musí být v poli i nulové koeficienty?}{
+Protože \pojem{mocninu určuje jen pozice}. Když nulu vynecháš, všechny vyšší mocniny se o jednu sníží.
+
+Z \(x^3 - 4x + 1\) by pole \kr{{1, -4, 1}} udělalo \(x^2 - 4x + 1\). V bodě 2 pak místo správné 1 vyjde −3 \dopl.}
+
+\otazka{Pole \kr{{-3, 5, -11, 4, -2, 0}}: jaký polynom to je?}{
+\pojem{Bez domluvy o pořadí se to nedá říct.}
+\begin{itemize}
+  \item Od nejvyšší mocniny: \(-3x^5 + 5x^4 - 11x^3 + 4x^2 - 2x\), v bodě 2 je to −92.
+  \item Od nejnižší: \(-3 + 5x - 11x^2 + 4x^3 - 2x^4\), v bodě 2 je to −37.
+\end{itemize}
+Ve druhém případě by nula na konci byla zbytečná, protože říká jen \(0 \cdot x^5\). To napovídá, že autor myslel pořadí od nejvyšší mocniny \dopl.}
+
+\otazka{Co Hornerovo schéma počítá a kdy ho použiješ?}{
+\pojem{Hodnotu polynomu v zadaném bodě} \zdroj{W2}{1}. Navíc bez další práce dá podíl po dělení výrazem \(x - x_0\).
+
+Použiješ ho, když máš polynom vyhodnotit, ověřit, jestli je číslo kořen, snížit stupeň polynomu po nalezení kořene, získat hodnotu i derivaci pro Newtonovu metodu nebo převést číslo z jiné soustavy.}
+
+\otazka{Proč Hornerovo schéma funguje?}{
+Protože jen \pojem{jinak uzávorkuje tentýž výraz}. Z členů s \textit{x} postupně vytýkáš \textit{x} \zdroj{W2}{3}:
+\[ 3x^3 + 2x^2 - 2x + 5 = (3x^2 + 2x - 2)x + 5 = ((3x + 2)x - 2)x + 5 \]
+Počítá se od vnitřní závorky. Pro \textit{x} = 2 je to \(3 \cdot 2 + 2 = 8\), \(8 \cdot 2 - 2 = 14\) a \(14 \cdot 2 + 5 = 33\). Každá závorka je jeden sloupec schématu.}
+
+\otazka{O kolik práce Hornerovo schéma ušetří?}{
+Pro polynom stupně \textit{n} stačí \pojem{\textit{n} násobení a \textit{n} sčítání}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{způsob} & \textbf{počet násobení} & \textbf{stupeň 5} \\
+\midrule
+každá mocnina se počítá znovu & \(\frac{1}{2}n(n + 1)\) & 15 \\
+mocnina se průběžně pamatuje & \(2n - 1\) & 9 \\
+Hornerovo schéma & \(n\) & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Časová složitost je \(O(n)\), protože pole projdeš jednou. Naivní výpočet s mocněním od začátku je \(O(n^2)\). Druhý zisk je přesnost: méně operací znamená méně zaokrouhlení \dopl.}
+
+\otazka{Krokuj metodu \kr{hodnota} pro pole \kr{{3, 2, -2, 5}} a bod 2.}{
+Proměnná \kr{s} začíná na prvním koeficientu a cyklus proběhne třikrát.
+\begin{center}\small
+\begin{tabular}{@{}rrlr@{}}
+\toprule
+\textbf{i} & \textbf{a[i]} & \textbf{výpočet} & \textbf{s} \\
+\midrule
+ & & \kr{s = a[0]} & 3 \\
+1 & 2 & \(3 \cdot 2 + 2\) & 8 \\
+2 & −2 & \(8 \cdot 2 - 2\) & 14 \\
+3 & 5 & \(14 \cdot 2 + 5\) & 33 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vrátí \pojem{33}, stejně jako přednáška, ze které je příklad \zdroj{W2}{3--5}. Cyklus začíná od 1, protože nultý koeficient už je v \kr{s}.}
+
+\otazka{Co znamenají jednotlivá čísla ve třetím řádku?}{
+\begin{itemize}
+  \item \pojem{Poslední} je hodnota polynomu v bodě \(x_0\), a zároveň zbytek po dělení výrazem \(x - x_0\).
+  \item \pojem{Ostatní} jsou koeficienty podílu. Jeho stupeň je o jednu nižší \zdroj{W18b}{13}.
+\end{itemize}
+Důvod: polynom se dá napsat jako \(P(x) = Q(x) \cdot (x - x_0) + r\). Když dosadíš \(x_0\), závorka je nula a zůstane jen zbytek \textit{r}.}
+
+\otazka{Jak Hornerovým schématem poznáš kořen a k čemu ti pak je?}{
+\pojem{Poslední číslo vyjde nula.} Polynom je pak beze zbytku dělitelný výrazem \(x - x_0\) \zdroj{W18b}{13}.
+
+Třetí řádek rovnou nabídne menší polynom se zbylými kořeny. Z kubické rovnice zbude kvadratická a tu dořešíš vzorcem. Má-li polynom celočíselné koeficienty, zkoušej jako celočíselné kořeny jen dělitele absolutního členu, jiné být nemohou \dopl.}
+
+\otazka{Jak z Hornerova schématu dostaneš derivaci?}{
+\pojem{Použiješ ho podruhé} na řádek součtů bez posledního čísla. Poslední číslo druhého schématu je \(P'(x_0)\) \zdroj{W18b}{16--17}.
+
+Proč: zderivuj \(P(x) = Q(x)(x - x_0) + r\). Vyjde \(P'(x) = Q'(x)(x - x_0) + Q(x)\) a po dosazení \(x_0\) zbude jen \(Q(x_0)\). Derivace v bodě je tedy hodnota podílu v tomtéž bodě. Newtonova metoda takhle získá obě potřebná čísla jedním průchodem pole.}
+
+\otazka{Jak souvisí Hornerovo schéma s převodem soustav?}{
+Zápis čísla \pojem{je polynom, do kterého se dosazuje základ}. Osmičkové 2563 je \(2 \cdot 8^3 + 5 \cdot 8^2 + 6 \cdot 8 + 3\) \zdroj{W18b}{15}.
+
+Hornerem: 2, potom \(2 \cdot 8 + 5 = 21\), \(21 \cdot 8 + 6 = 174\) a \(174 \cdot 8 + 3 = 1395\). Stejný řádek \kr{s = s * zaklad + cislice} skládá číslo i z textu po jednotlivých znacích.}
+
+\otazka{Zkus si: \(5x^5 - 3x^4 + 2x^3 + 7x^2 - x + 2\) v bodě 3.}{
+Zadání je z přednášky ČVUT \zdroj{W2}{6}, řešení v ní není. Třetí řádek schématu vyjde \pojem{5, 12, 38, 121, 362, 1088}. Hodnota je 1088.
+
+Kontrola: \(1215 - 243 + 54 + 63 - 3 + 2 = 1088\) \dopl.}

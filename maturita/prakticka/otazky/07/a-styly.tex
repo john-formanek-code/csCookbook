@@ -1,0 +1,86 @@
+% Banka otázek: styly a struktura dokumentu
+\section{Styly a struktura dokumentu}\label{sec:07-styly}
+
+\otazka{Jaký je rozdíl mezi textovým editorem a textovým procesorem?}{
+Textový editor ukládá \pojem{jen znaky}, textový procesor i \pojem{vzhled}: písmo, odstavce, obrázky, tabulky \zdrojo{SA06}{editor X procesor}.
+
+Poznámkový blok je editor, Word procesor. Proto se zdrojový kód píše v editoru. Procesor by do souboru přidal formátování, kterému překladač nerozumí \dopl.}
+
+\otazka{Co je styl?}{
+\pojem{Pojmenovaná sada formátů}, která se používá jako celek. Styl Nadpis 1 může znamenat velikost 16, tučné písmo, mezeru před odstavcem 6 bodů a za ním 3 body \zdroj{H3}{2}.
+
+Odstavec si pamatuje jen jméno stylu. Když styl upravíš, změní se vzhled u všech odstavců, které ho mají \zdrojo{W07a}{Úprava stylu}.}
+
+\otazka{Proč používat styly, když ručně to vypadá stejně?}{
+Protože styl nese i význam a dá se měnit najednou. Přesněji:
+\begin{itemize}
+  \item \pojem{Jedna změna, celý dokument.} Písmo nadpisů opravíš na jednom místě.
+  \item \pojem{Jednotný vzhled.} Žádný nadpis nezapomeneš.
+  \item \pojem{Automatické funkce.} Obsah, číslování kapitol, osnova i navigační podokno hledají odstavce podle nadpisových stylů.
+  \item \pojem{Přenos.} Styly uložíš do šablony a použiješ jinde \zdroj{P61}{1}.
+\end{itemize}
+Třetí bod rozhoduje. Ručně zvětšený text se do obsahu nikdy nedostane \zdrojo{W07k}{chybí položky}.}
+
+\otazka{Jaký je rozdíl mezi stylem odstavce a stylem znaku?}{
+Styl odstavce platí pro \pojem{celý odstavec} a určuje i zarovnání, odsazení, mezery a číslování. Styl znaku platí jen pro \pojem{označený text} a určuje jen písmo.
+
+V přípravné úloze je Běžný text styl odstavce a Výrazné styl znaku. Výrazné má ztučnit jen slova o hlavním panelu uprostřed věty \zdroj{H3}{2}. Kdybys ho založil jako styl odstavce, ztučněl by celý odstavec. Typ hotového stylu už změnit nejde, musel bys vytvořit nový.}
+
+\otazka{Co znamená styl následujícího odstavce?}{
+Určuje, jaký styl dostane odstavec, který vznikne \pojem{po stisknutí Enter} na konci tohoto.
+
+U Nadpisu 1 se nastavuje Běžný text \zdroj{H3}{2}, protože za nadpisem skoro vždycky následuje text. U běžného textu je to zase Běžný text. Bez tohoto nastavení bys po každém nadpisu musel styl přepínat ručně \dopl.}
+
+\otazka{Co znamená, že je styl založený na jiném?}{
+Styl \pojem{zdědí všechno} z výchozího stylu a ukládá si jen rozdíly. Výrazné má vypadat jako běžný text, jen tučně \zdroj{P60}{3}, takže si stačí pamatovat tučné písmo.
+
+Důsledek: když změníš písmo výchozího stylu, změní se i styly na něm založené. Neplatí to jen pro vlastnost, kterou má odvozený styl nastavenou sám \dopl.}
+
+\otazka{Proč se číslování kapitol dělá víceúrovňovým seznamem propojeným se styly?}{
+Protože číslo pak určuje \pojem{úroveň nadpisu a jeho pořadí}, ne ty. Každá úroveň seznamu patří jednomu stylu: první Nadpisu 1, druhá Nadpisu 2 \zdrojo{W07b}{víceúrovňový seznam}.
+
+Když přidáš nebo přesuneš kapitolu, čísla se opraví sama. Obyčejné číslování by u každé podkapitoly začínalo znovu nebo pokračovalo dál bez ohledu na kapitolu. Ručně napsaná čísla se neopraví vůbec \dopl.}
+
+\otazka{Jak poznáš ruční formát a jak ho odstraníš?}{
+Klikni do něj a podívej se, \pojem{který styl je v galerii zvýrazněný}. Nadpis formátovaný ručně ukáže Normální.
+
+Podezřelý je i odstavec, který se po úpravě stylu nezměnil. Má na sobě ruční formát a ten má přednost \dopl.
+
+Odstraníš ho tak, že text označíš a stiskneš \pojem{Ctrl+mezerník} pro písmo a \pojem{Ctrl+Q} pro odstavec \zdrojo{W07o}{formátování}. Vlastnosti ze stylu zůstanou. Hodí se hlavně u textu zkopírovaného z webu.}
+
+\otazka{Proč se mezery mezi odstavci nedělají prázdnými řádky?}{
+Protože prázdný řádek je \pojem{další odstavec}. Posouvá se s textem, může zůstat na začátku stránky a jeho výška závisí na písmu.
+
+Správně se nastaví mezera před odstavcem a za ním, nejlépe ve stylu. Školní zadání ji udává v bodech, například 6 bodů před nadpisem a 3 za ním \zdroj{H3}{2}. Nápověda Wordu radí totéž \zdrojo{W07c}{Tip}.}
+
+\otazka{Co dělají volby pro stránkování odstavce?}{
+\begin{itemize}
+  \item \pojem{Svázat s následujícím} (v nápovědě Svázat s dalším): odstavec zůstane na stejné stránce jako ten za ním. Patří k nadpisům.
+  \item \pojem{Svázat řádky:} odstavec se nerozdělí na dvě stránky.
+  \item \pojem{Kontrola osamocených řádků:} na stránce nezůstane jediný řádek odstavce \zdrojo{W07c}{stránkování}.
+\end{itemize}
+Školní zadání chce svázání u všech nadpisů a kontrolu osamocených řádků u běžného textu \zdroj{P68}{1}. Nastavuje se v okně Odstavec na druhé kartě, nejlépe přímo ve stylu.}
+
+\otazka{K čemu je zobrazení osnovy?}{
+Ukáže dokument jako \pojem{strom nadpisů}. Kapitolu v něm sbalíš, změníš její úroveň nebo přesuneš i s celým textem. V přípravné úloze takhle přesouváš podkapitolu 1.1 za 1.3 \zdroj{H3}{5}.
+
+Podobně funguje navigační podokno po straně okna. Obojí pracuje jen s nadpisovými styly. Když je osnova prázdná, nadpisy styl nemají \dopl.}
+
+\otazka{Co patří písmu, co odstavci a co stránce?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.42\textwidth}p{0.28\textwidth}@{}}
+\toprule
+\textbf{úroveň} & \textbf{vlastnosti} & \textbf{platí pro} \\
+\midrule
+písmo & druh, velikost, řez, barva, mezery mezi znaky & označené znaky \\
+odstavec & zarovnání, odsazení, mezery, řádkování, tabulátory, ohraničení & celý odstavec \\
+stránka & okraje, orientace, sloupce, záhlaví, čísla stran & celý oddíl \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podle toho poznáš, kde nastavení hledat. \textit{Mezery mezi znaky zvětšit o 3 body} \zdroj{H3}{1} je vlastnost písma na kartě Upřesnit, mezera za odstavcem 3 body je vlastnost odstavce. Rozdělení na skupiny uvádí i přehled absolventa \zdrojo{SA06}{Formátování}.}
+
+\otazka{Proč zadání rozlišuje pozadí textu a pozadí odstavce?}{
+Protože ohraničení a stínování může platit pro \pojem{text}, nebo pro \pojem{odstavec}. U textu obepíná jen slova, u odstavce sahá od okraje k okraji.
+
+Zadání upozorňuje: „Pracujte s pozadím a ohraničením jen textu, ne celého odstavce!“ \zdroj{P60}{1} V okně Ohraničení a stínování to přepíná pole \textit{Použít na}. Pozor při označování. Když vezmeš i značku ¶, Word nabídne odstavec \dopl.}

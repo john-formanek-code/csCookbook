@@ -1,0 +1,64 @@
+% Banka otázek: reprezentace grafu
+\section{Reprezentace grafu v programu}\label{sec:17-reprezentace}
+
+\otazka{Jakými způsoby se graf ukládá v programu?}{
+Nejčastěji třemi:
+\begin{itemize}
+  \item \pojem{Matice sousednosti:} dvourozměrné pole, v políčku řádku \textit{u} a sloupce \textit{v} je hrana mezi nimi \zdroj{W17a}{112}.
+  \item \pojem{Seznam sousedů:} pro každý uzel seznam uzlů, do kterých z něj vede hrana \zdroj{W17a}{113}.
+  \item \pojem{Seznam hran:} každá hrana jako trojice odkud, kam, váha \dopl.
+\end{itemize}
+Všechny obsahují stejnou informaci a dají se mezi sebou převést.}
+
+\otazka{Co je matice sousednosti a jak se čte?}{
+Čtvercová tabulka, kde \pojem{řádek je výchozí uzel a sloupec cílový}. V políčku je 1, když hrana existuje, jinak 0 \zdroj{W17a}{112}. U ohodnoceného grafu je místo jedničky váha.
+
+Řádek uzlu ti řekne, kam se z něj dá jít. Sloupec řekne, odkud se do něj dá přijít. V Javě je to \kr{int[][] graf}, první index je řádek a druhý sloupec.}
+
+\otazka{Proč je matice neorientovaného grafu souměrná?}{
+Protože hrana mezi A a B vede \pojem{oběma směry}, a tak je zapsaná dvakrát: v řádku A i v řádku B \zdroj{W17a}{112}. Levá dolní polovina je zrcadlem pravé horní.
+
+U orientovaného grafu to neplatí. Šipka z A do B vyplní jen políčko v řádku A a sloupci B. Souměrnost je proto rychlá kontrola, jestli jsi na opačný směr nezapomněl.}
+
+\otazka{Kdy zvolit matici a kdy seznam sousedů?}{
+\pojem{Malý nebo hustý graf uloží matice,} velký s málo hranami seznam.
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.29\textwidth}p{0.29\textwidth}@{}}
+\toprule
+ & \textbf{matice sousednosti} & \textbf{seznam sousedů} \\
+\midrule
+paměť & \(n \cdot n\) políček, i když hran je málo & podle počtu uzlů a hran \\
+je mezi \textit{u} a \textit{v} hrana? & hned, jedno přečtení & projít sousedy \textit{u} \\
+projít sousedy \textit{u} & vždy celý řádek & jen skuteční sousedé \\
+zápis v Javě & \kr{int[][]} & \kr{List<List<Integer>>} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vlastnosti obou uvádějí skripta \zdroj{W17a}{112--113}. Příklad: 1000 měst a 3000 silnic zabere v matici milion políček, v seznamech 6000 čísel. Pro úlohu s deseti uzly na tom nezáleží, tam rozhoduje jednoduchost \dopl.}
+
+\otazka{Jak převést matici na seznam sousedů?}{
+Projdi každý řádek a \pojem{do seznamu přidej čísla sloupců, kde není nula}. Procházíš zleva doprava, takže sousedé vyjdou rovnou seřazení.
+\kod[firstline=17, lastline=28, gobble=4]{17/Graf.java}
+Opačně to jde stejně snadno: pro každého souseda \textit{v} v seznamu uzlu \textit{u} zapiš jedničku do \kr{matice[u][v]} \dopl.}
+
+\otazka{K čemu se hodí seznam hran?}{
+Když algoritmus pracuje \pojem{s hranami jako takovými}, ne se sousedy jednoho uzlu. Typicky Kruskalův algoritmus, který si je potřebuje seřadit podle váhy. V Javě stačí pole trojic \kr{int[][] hrany = {{0, 1, 10}, {0, 2, 9}}}.
+
+Je to také běžný tvar vstupního souboru: na každém řádku jedna hrana \zdroj{W1}{113}. Na průchod grafem se nehodí, protože pro každého souseda bys musel projít všechny hrany \dopl.}
+
+\otazka{Jak v matici rozlišit, že hrana neexistuje, když může mít váhu nula?}{
+Zvol pro chybějící hranu \pojem{hodnotu, kterou skutečná váha mít nemůže}, například \(-1\). S nulou to funguje jen tehdy, když jsou všechny váhy kladné.
+
+Kuchařka KSP používá právě \(-1\) \zdroj{W1}{47}. Volbu napiš do komentáře a drž ji v celém programu, hlavně v podmínce, která sousedy hledá \dopl.}
+
+\otazka{Jak si poradit s názvy uzlů, když pole mají číselné indexy?}{
+Přiřaď každému názvu \pojem{číslo od nuly}. U písmen to jde výpočtem: \kr{'C' - 'A'} je 2 a \kr{(char) ('A' + 2)} je C, protože písmena jdou v tabulce znaků za sebou.
+
+U názvů měst použij mapu z názvu na index a pole nebo seznam pro cestu zpátky. Nový název dostane další volné číslo. Zbytek programu pak pracuje jen s čísly \dopl. O mapách je téma 13.}
+
+\otazka{Co vypíše tenhle úsek pro graf z výkladu?}{
+Vypíše \pojem{sousedy každého uzlu s váhou a jeho stupeň}. Úsek je z metody \kr{main} programu, který graf načítá:
+\kod[firstline=24, lastline=33, gobble=8]{17/NacteniGrafu.java}
+Výstup:
+\kod{17/NacteniGrafu.out}
+Takový kontrolní výpis si udělej vždycky dřív, než začneš psát samotný algoritmus \dopl.}

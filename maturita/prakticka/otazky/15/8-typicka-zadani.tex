@@ -1,0 +1,82 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:15-zadani}
+
+\otazka{Podle jakých slov v zadání poznáš vhodnou strategii?}{
+Podle slov, která říkají, \pojem{kolik řešení se chce a z čeho se skládají}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.48\textwidth}@{}}
+\toprule
+\textbf{v zadání stojí} & \textbf{zkus} \\
+\midrule
+vypiš všechny možnosti, kolika způsoby & hrubou sílu, u skládání po částech backtracking \\
+doplň tak, aby platilo & backtracking \\
+co nejmenší počet, nejlevnější & hladový algoritmus, když umíš zdůvodnit správnost, jinak dynamické programování \\
+závisí na předchozích členech & cyklus se dvěma proměnnými nebo tabulku \\
+vnořené bloky, závorky, složky & rekurzi \\
+použij vhodný cyklus & cyklus, i kdyby rekurze šla také \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek je skutečná věta z písemky na součin 10 · 9 · \dots · 1 \zdrojo{P6}{Písemka programy}. \pojem{Co zadání předepisuje, to má přednost} před tím, co se ti líbí víc \dopl.}
+
+\otazka{Vypiš prvních 10 členů posloupnosti: nový = −2 · starý + 3, první člen je 3.}{
+Úloha je ze závěrečné písemky \zdrojo{P6}{Závěrečná písemka}. Každý člen závisí jen na předchozím, takže stačí \pojem{jedna proměnná a cyklus}. Pořadí je důležité: nejdřív vypiš, pak přepočítej, jinak chybí první člen.
+\kod[firstline=23, lastline=27, gobble=8]{15/Kratke.java}
+Výsledek: 3, −3, 9, −15, 33, −63, 129, −255, 513, −1023. Kontrola: −2 · 3 + 3 = −3.
+
+\pojem{Obměny:} vypiš jen n-tý člen, sečti je, skonči, když absolutní hodnota přesáhne mez. Rekurzivně by to šlo také, ale výpis by vyžadoval pozor na pořadí \dopl.}
+
+\otazka{Jak rozebrat úlohu na vracení peněz?}{
+Částku z konzole máš rozložit na bankovky a mince s co nejmenším počtem kusů. Dochovalo se jen žákovské řešení z přípravy na maturitu, zadání je z něj odvozené \zdrojo{H7}{VraceniPenez}. Zkouší \pojem{hladový algoritmus, pole hodnot a celočíselné dělení se zbytkem}.
+\begin{enumerate}
+  \item Hodnoty dej do pole sestupně, ať je postup jediný cyklus.
+  \item Počet kusů je \kr{castka / hodnota}, zbytek \texttt{castka \% hodnota}.
+  \item Vypisuj jen hodnoty, které se použily.
+  \item Ošetři vstup: záporná částka a text místo čísla.
+\end{enumerate}
+Dochované řešení na bodu 4 selže: při záporné částce se zacyklí, protože odčítání nikdy nenastane, a na textu spadne s \kr{InputMismatchException} \zdrojo{H7}{VraceniPenez}.
+
+\pojem{Obměny:} částky čti ze souboru, některých bankovek je omezený počet (použij menší z čísel \textit{kolik se vejde} a \textit{kolik jich mám}), jiná měna. Pozor, s omezenými kusy hladový postup nemusí dát nejmenší počet: bez desítek a pětek složí 60~Kč jako 50 a pět dvoukorun, stačí přitom třikrát 20 \dopl.}
+
+\otazka{Jak rozebrat úlohu, která chce všechny možnosti nákupu?}{
+Zkouší, jestli poznáš \pojem{hrubou sílu} a rozumně omezíš cykly \zdrojo{P6}{Závěrečná písemka}.
+\begin{enumerate}
+  \item Každý druh zboží je jeden cyklus od 0 do \textit{peníze děleno cena}.
+  \item Podmínka uvnitř porovná součet s částkou, tady přesně.
+  \item Poslední druh zboží dopočítej, místo abys ho zkoušel.
+\end{enumerate}
+\pojem{Obměny:} tři druhy zboží (dva cykly a dopočet), \textit{nejvýš} za danou částku místo přesně, jen nákup s nejmenším počtem kusů. Když počet druhů není předem známý, cykly nejde napsat pevně a nastoupí rekurze: jedna úroveň je jeden druh \dopl.}
+
+\otazka{Jak rozebrat úlohu na rozbalení textu podle vzoru?}{
+Úloha je v dochované přípravě na maturitu \zdrojo{H7}{PermutationGenerator} i v novějších cvičeních na zásobník \zdrojo{VP1}{StringExpander.java}. Zkouší \pojem{rekurzi nad textem} a práci s indexy.
+\begin{itemize}
+  \item Hledej konec bloku počítáním úrovně, ne první středník. Ten patří k vnitřnímu bloku.
+  \item Do rekurze pošli jen vnitřek, bez číslice a bez středníku.
+  \item Výsledek vracej jako text, nevypisuj ho uvnitř. Jinak nejde zapsat do souboru ani otestovat.
+\end{itemize}
+Dochované řešení přidává na konci každé úrovně mezeru navíc \zdrojo{H7}{PermutationGenerator}. \pojem{Kontrola:} pro \kr{A69A49A;;;;} musí mít výsledek 1999 znaků. \pojem{Obměny:} víceciferný počet, jiné závorky, kontrola správného uzávorkování \dopl.}
+
+\otazka{Jak rozebrat úlohu na doplnění čísel podle podmínek?}{
+Zkouší \pojem{backtracking}. Ve cvičení to byl kříž s pěti čísly od 1 do 8 \zdrojo{VP1}{KrizBacktracking.java}.
+\begin{enumerate}
+  \item Očísluj políčka tak, aby se podmínky daly kontrolovat co nejdřív. Políčka, která spolu souvisejí, dej za sebe.
+  \item Metoda pro pozici zkusí všechny hodnoty, metoda na kontrolu má \kr{switch} podle pozice.
+  \item Počítej řešení i kontroly, čísla se hodí k porovnání s hrubou silou.
+\end{enumerate}
+Cvičné řešení drží pozici ve statické proměnné, kterou na začátku zvyšuje a na konci snižuje. Funguje to, parametr je ale přehlednější a nejde ho zapomenout vrátit. \pojem{Obměny:} čísla se nesmějí opakovat (přidej pole použitých), osm dam, sudoku 4 × 4 \dopl.}
+
+\otazka{Jak téma využiješ v úloze za 25 bodů se souborem?}{
+Hlavně jako \pojem{postup práce}, ne jako zvláštní algoritmus.
+\begin{enumerate}
+  \item Rozvrhni metody shora dolů: načtení, rozbor řádku, výpočet, zápis.
+  \item Výpočet odděl od souboru, ať ho můžeš vyzkoušet na poli zadaném v kódu.
+  \item Připrav si malý vstupní soubor s případy na hranici: prázdný řádek, jediný řádek, chybná hodnota, poslední řádek bez odřádkování.
+  \item Spočítej výsledek pro něj ručně a porovnej.
+  \item Až potom spusť program na celém souboru.
+\end{enumerate}
+Přesně tento tvar má dochovaná úloha na Josephův problém: soubor se třemi čísly, výpočet, výstupní soubor \zdrojo{H7}{Josephus}. Práci se souborem podrobně rozebírá téma 11 \dopl.}
+
+\otazka{Zkoušející se zeptá, proč jsi použil právě tenhle postup. Co odpovíš?}{
+Řekni \pojem{strategii, důvod a cenu}. Například: \textit{Použil jsem backtracking. Podmínky jde kontrolovat hned po každém čísle, takže program většinu kombinací vůbec nezačne. V nejhorším případě je exponenciální, ale tady je možností málo.}
+
+U hladového algoritmu přidej, proč dává nejlepší výsledek. U rekurze řekni, jakou má hloubku a proč ses nebál přetečení zásobníku \dopl.}

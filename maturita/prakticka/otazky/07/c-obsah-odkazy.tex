@@ -1,0 +1,104 @@
+% Banka otázek: pole, obsah, titulky, odkazy, rejstřík, citace
+\section{Pole, obsah, odkazy a rejstřík}\label{sec:07-obsah}
+
+\otazka{Co je pole?}{
+Předpis, podle kterého Word \pojem{sám doplní obsah}: číslo strany, datum, obsah, číslo titulku, součet nebo údaj z tabulky adresátů. Skládá se z kódu ve složených závorkách a z výsledku, který vidíš.
+
+Výsledek se dá kdykoli přepočítat z aktuálního stavu dokumentu. To je celý smysl polí \zdrojo{W07m}{pole}.}
+
+\otazka{Jaké klávesy potřebuješ pro práci s poli?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.6\textwidth}@{}}
+\toprule
+\textbf{klávesy} & \textbf{co udělají} \\
+\midrule
+F9 & aktualizuje vybraná pole \\
+Ctrl+A, F9 & aktualizuje pole v textu dokumentu \\
+Alt+F9 & přepne všechna pole mezi kódem a výsledkem \\
+Shift+F9 & přepne jen vybrané pole \\
+Ctrl+F9 & vloží prázdné závorky pro nové pole \\
+Ctrl+Shift+F9 & zruší propojení, z pole zbude obyčejný text \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přehled uvádí nápověda \zdrojo{W07o}{Práce s poli}. Poslední řádek používej opatrně, obsah už potom neaktualizuješ.
+
+Když místo čísel stran uvidíš \kr{PAGE} ve složených závorkách, nic není rozbité. Je jen zapnuté zobrazení kódů, stiskni Alt+F9 \zdrojo{W07l}{Poznámka}. Kódy pomáhají při hledání chyby, třeba když nevíš, jestli je číslo pole, nebo ho někdo napsal ručně \dopl.}
+
+\otazka{Z čeho Word sestaví obsah?}{
+Z odstavců, které mají styl \pojem{Nadpis 1, Nadpis 2, Nadpis 3}. Vezme jejich text, číslo a stránku, na které leží \zdrojo{W07k}{Vložení obsahu}.
+
+Vloží se přes \textit{Reference > Obsah}. Je to jediné pole, takže úpravy, které uděláš přímo v něm, se při aktualizaci ztratí. Opravuj nadpis v textu, ne v obsahu \dopl.
+
+V nabídce je hned vedle i \pojem{ruční obsah}. To je jen předepsaný vzhled, do kterého si nadpisy a čísla píšeš sám, a Word ho neaktualizuje \zdrojo{W07k}{Poznámka}.}
+
+\otazka{Jaký je rozdíl mezi aktualizací čísel stránek a celé tabulky?}{
+Volba \pojem{jen čísla stránek} opraví čísla u položek, které v obsahu už jsou. Volba \pojem{celá tabulka} načte nadpisy znovu, takže přidá nové, odebere smazané a opraví přejmenované \zdrojo{W07k}{Aktualizace}.
+
+Před odevzdáním volej vždycky celou tabulku. První volba se hodí jen tehdy, když sis obsah ručně naformátoval a nadpisy se neměnily \dopl.}
+
+\otazka{V obsahu chybí kapitola, nebo je v něm prázdná položka. Kde je chyba?}{
+Nejspíš její nadpis \pojem{nemá nadpisový styl}, je jen zvětšený a tučný \zdrojo{W07k}{chybí položky}. Klikni do něj, přiřaď Nadpis 1 a aktualizuj celou tabulku.
+
+Druhá možnost je, že kapitola přibyla po poslední aktualizaci. Třetí, že má úroveň, kterou obsah nezobrazuje, například Nadpis 4 \dopl.
+
+\pojem{Prázdnou položku} vytvoří prázdný odstavec se stylem Nadpis 1. V obsahu dochovaného řešení přípravné úlohy taková položka zůstala \zdrojo{H3}{dochované řešení}. Odstavci odeber styl a teprve pak aktualizuj, jinak se položka vloží znovu.}
+
+\otazka{Z čeho se skládá titulek a kam se dává?}{
+Titulek „obsahuje číslo položky a název“ \zdroj{P61}{1}. Před číslem je popisek, například Obrázek nebo Tabulka. Číslo je pole, které počítá pořadí \zdrojo{W07l}{Přidání titulků}.
+
+Umístění podle vyučující: \pojem{obrázky se popisují dolů, tabulky nahoru} \zdroj{P61}{1}. Tabulka se čte shora, takže nejdřív musíš vědět, co v ní je. Obrázek nejdřív uvidíš a potom hledáš vysvětlení \dopl.}
+
+\otazka{Jak vznikne seznam obrázků a seznam tabulek?}{
+Word projde titulky \pojem{s vybraným popiskem} a vypíše je s čísly stran, podobně jako obsah. Příkaz je \textit{Reference > Vložit seznam obrázků}, i když jde o tabulky.
+
+Pro dva seznamy ho vložíš dvakrát: jednou s popiskem Obrázek, podruhé s popiskem Tabulka. Zadání je chce za posledním odstavcem \zdroj{P61}{2}. Když je seznam prázdný, popisky jsi napsal ručně, nebo jsi vybral jiný popisek \dopl.}
+
+\otazka{Jaký je rozdíl mezi křížovým odkazem, hypertextovým odkazem a záložkou?}{
+Odkaz může být každý z nich \zdrojo{SA06}{Odkazy}, ale dělají něco jiného:
+\begin{itemize}
+  \item \pojem{Záložka} je pojmenované místo v dokumentu. Sama není vidět, slouží jako cíl.
+  \item \pojem{Hypertextový odkaz} přenese čtenáře na web, do souboru nebo na záložku. Jeho text píšeš sám a sám se nezmění.
+  \item \pojem{Křížový odkaz} vezme text nebo číslo z cíle, třeba Tab. 1. Po aktualizaci se opraví \zdrojo{W07m}{vložení}.
+\end{itemize}
+Na tabulku, obrázek nebo kapitolu tedy patří křížový odkaz. Cíl už musí existovat, jinak ho Word nenabídne. Ve starším zadání se jmenuje obecný odkaz \zdroj{H3}{4}.}
+
+\otazka{Jak vložíš odkaz na záložku?}{
+\begin{enumerate}
+  \item Označ cíl, \textit{Vložení > Záložka}, napiš název a \textit{Přidat}. Název musí začínat písmenem a \pojem{nesmí v něm být mezera}.
+  \item Klikni na místo odkazu, \textit{Vložení > Odkaz > Místo v tomto dokumentu} a vyber záložku.
+  \item Nahoře napiš text odkazu.
+\end{enumerate}
+V přípravné úloze vedou takhle odkazy s texty Nadpis úpravy a Nadpis tabulky na záložky Úpravy a Tabulky \zdroj{H3}{5}. Pravidla pro název platí obecně \dopl.}
+
+\otazka{Jak vzniká rejstřík?}{
+Ve dvou krocích. Nejdřív v textu \pojem{označíš položky} a Word ke každé vloží skryté pole \kr{XE}. Potom rejstřík \pojem{sestavíš} a Word pole posbírá, seřadí podle abecedy, doplní čísla stran a vynechá opakování na stejné stránce \zdroj{P63}{1}.
+
+Word sám nepozná, která slova jsou důležitá. Bez prvního kroku proto rejstřík nemá z čeho vzniknout.}
+
+\otazka{Co je vnořená položka rejstříku?}{
+Položka \pojem{druhé úrovně} pod společným heslem. Slovo Tabulky je hlavní položka a pod ním odsazené vnořené tabulky \zdroj{P62}{3}.
+
+Čtenář tak najde příbuzné pojmy pohromadě. V poli úrovně odděluje dvojtečka:
+
+\kr{{ XE "tabulky:vnořené tabulky" }}
+
+Třetí úroveň přidáš další dvojtečkou za vnořenou položkou \zdroj{P63}{2}.}
+
+\otazka{Jaký je rozdíl mezi tlačítky Označit a Označit vše?}{
+\textit{Označit} vloží položku \pojem{jen k vybranému místu}, \textit{Označit vše} ke \pojem{všem výskytům} stejného textu \zdroj{P63}{2}.
+
+Označit vše ale hledá přesný tvar. Najde \textit{směrnice}, ale ne \textit{směrnicím}. V češtině proto skloňované tvary označuj zvlášť a hlavní položku přepiš na první pád \dopl.}
+
+\otazka{Kdy použiješ poznámku pod čarou, vysvětlivku a komentář?}{
+\begin{itemize}
+  \item \pojem{Poznámka pod čarou} (Ctrl+Alt+F): vysvětlení pro čtenáře na konci téže strany.
+  \item \pojem{Vysvětlivka} (Ctrl+Alt+D): totéž, ale na konci dokumentu \zdrojo{W07o}{Práce s odkazy}.
+  \item \pojem{Komentář:} vzkaz pro autora nebo spolupracovníka. Do hotového textu nepatří.
+\end{itemize}
+Poznámka je na kartě Reference, komentář na kartě Revize \zdroj{P62}{2}. Číslo poznámky je pole, po přesunu odstavce se přečísluje.}
+
+\otazka{Jaký je rozdíl mezi citací a bibliografií?}{
+\pojem{Citace} je krátký odkaz přímo v textu, který říká, odkud myšlenka pochází. \pojem{Bibliografie} je seznam všech použitých zdrojů na konci.
+
+Obojí vzniká ze stejných údajů. Pramen vyplníš jednou, Word z něj udělá citaci i položku seznamu a vzhled určí zvolený styl, například ISO 690 \zdrojo{W07p}{Bibliografie}. Oba prvky jsou na kartě Reference \zdrojo{SA06}{Reference}.}

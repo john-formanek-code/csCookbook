@@ -1,0 +1,44 @@
+\section{Doplňující otázky}\label{sec:08-doplnujici}
+
+\otazka{Co je uvnitř souboru .pptx?}{
+\pojem{Archiv ZIP se složkou souborů XML.} Každý snímek, předloha i rozložení je samostatný soubor a obrázky leží vedle nich. Vyzkoušej to: zkopíruj prezentaci, změň příponu na \kr{.zip} a otevři ji. \dopl
+
+Vysvětluje to dvě věci. Dědění funguje proto, že v souboru snímku barva nadpisu vůbec není, je jen v předloze. Ruční formát ji tam zapíše, a proto má přednost. A když se prezentace nedá otevřít, dají se z archivu aspoň vytáhnout obrázky. \dopl}
+
+\otazka{Proč může být vložený graf problém pro soukromí?}{
+\pojem{S grafem se do prezentace vloží celý sešit}, tedy i listy, které na snímku vidět nejsou. Kdo prezentaci dostane, poklepe na graf a prohlédne si je. Microsoft na to upozorňuje spolu s tím, že prezentace naroste. \zdroj{W08a}{}
+
+V souboru je opravdu uložený jako \kr{.xlsx} ve složce \kr{ppt/embeddings}. Při posílání ven proto vlož obrázek, udělej PDF, nebo graf před kopírováním přenes do sešitu, kde nic jiného není. \dopl}
+
+\otazka{Proč propojení vydrží přesun celé složky jen někdy?}{
+Záleží, jestli je uložená \pojem{cesta úplná, nebo jen název souboru}. Úplná cesta začíná diskem a po přesunu vede na staré místo. \dopl
+
+Office se při otevření někdy podívá i do složky vedle dokumentu a soubor najde. Spolehnout se na to nedá. Horší je opačný případ na stejném počítači: zkopíruješ složku a propojení v kopii dál míří do originálu. Upravuješ pak jeden sešit a díváš se na druhý. Proto se kontroluje cesta v seznamu odkazů, ne jen vzhled.}
+
+\otazka{Jde načíst data z Accessu do Excelu tak, aby se dala obnovit?}{
+Ano, \pojem{načtením z Excelu místo exportu z Accessu}: \textit{Data → Načíst data → Z databáze → Z databáze Microsoft Accessu}. \zdroj{W08ah}{}
+
+Excel si zapamatuje spojení s databází a příkazem \textit{Aktualizovat vše} si data načte znovu. Celý řetěz až na snímek je pak živý: databáze, sešit, graf. Export je jednodušší a pro jednorázovou úlohu stačí, po každé opravě se ale musí opakovat. \dopl{} Opakování zkrátí volba \textit{Uložit kroky exportu} na konci průvodce, příště ho spustíš bez nastavování. \zdroj{W08x}{}}
+
+\otazka{Proč se program ptá, jestli má propojení aktualizovat?}{
+\pojem{Protože by jinak sám četl cizí soubor.} Propojení může vést na síťové místo, o kterém nevíš, a podvržený soubor by mohl do dokumentu dostat jiná data. \dopl
+
+U vlastních souborů aktualizaci povol. U prezentace z e-mailu se nejdřív podívej, kam odkazy vedou. Stejný důvod má Chráněné zobrazení: dokud nepovolíš úpravy, propojení se neaktualizují.}
+
+\otazka{Jak udělat prezentaci čitelnou i pro toho, kdo špatně vidí nebo nerozliší barvy?}{
+\pojem{Nespoléhej jen na barvu.} Když je dobrý výsledek zelený a špatný červený, část lidí rozdíl neuvidí. Přidej slovo, značku nebo popisek přímo u sloupce. \dopl
+
+Pomůže i silný kontrast, písmo aspoň 18 bodů a jedinečný nadpis na každém snímku, podle kterého se orientuje čtečka obrazovky. Obrázkům se dá doplnit alternativní text. Projektor navíc barvy zesvětlí, takže světle šedá na bílé zmizí všem. \dopl}
+
+\otazka{Jaký je rozdíl mezi propojením v Office a cizím klíčem v databázi?}{
+Myšlenka je stejná: \pojem{údaj je uložený jednou a ostatní na něj odkazují}. Proto se po opravě na jednom místě opraví všude. \dopl
+
+Rozdíl je v hlídání. Databáze s nastavenou referenční integritou nedovolí smazat záznam, na který něco odkazuje. Office nic takového nehlídá, sešit smažeš a na nefunkční propojení přijdeš až při aktualizaci. Kontrolu proto musíš udělat ty.}
+
+\otazka{Kde se mezi Excelem a databází ztrácí informace?}{
+Excel a Access mají \pojem{jiná pravidla pro typy}. V Accessu má typ celý sloupec, v Excelu každá buňka zvlášť. \dopl
+\begin{itemize}
+  \item Při \pojem{importu} musí Access zvolit pro sloupec jeden typ a co neodpovídá, zahodí. \zdroj{W08y}{}
+  \item Při \pojem{exportu} zmizí vztahy mezi tabulkami, klíče a vzorce. Z vypočítaného pole zbude výsledek. \zdroj{W08x}{}
+\end{itemize}
+Cesta tam a zpátky tedy není bez ztrát. Databáze má zůstat hlavní a Excel pracovat s její kopií.}

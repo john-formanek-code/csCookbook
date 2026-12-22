@@ -1,0 +1,104 @@
+% Banka otázek: algoritmus, ošetření vstupu, převod do kódu
+\section{Algoritmus a převod do kódu}\label{sec:01-kod}
+
+\otazka{Co je algoritmus?}{
+\pojem{Přesný postup, který vyřeší určitý typ úloh v konečném počtu kroků.} Poznámky jiné školy ho popisují jako „schématický postup pro řešení určitého problému“ prováděný pomocí konečného množství přesně definovaných kroků \zdroj{L2}{1}.
+
+Program je algoritmus zapsaný v programovacím jazyce, vývojový diagram je tentýž algoritmus nakreslený. Kuchařský recept s pokynem \textit{osol podle chuti} algoritmus není, protože není přesný \dopl.}
+
+\otazka{Jaké vlastnosti má mít algoritmus a jak je zkontroluješ v diagramu?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.34\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{vlastnost} & \textbf{co znamená} & \textbf{kontrola v diagramu} \\
+\midrule
+konečnost & skončí po konečném počtu kroků & každý cyklus má změnu, která ho ukončí \\
+determinovanost & v každém kroku je jasné, co dál & z kosočtverce vedou obě popsané větve, z ostatních značek je jasné pokračování \\
+obecnost & řeší celou skupinu úloh & místo čísel jsou proměnné ze vstupu \\
+resultativnost & vždy vrátí výsledek & každá cesta vede přes výpis ke konci \\
+opakovatelnost & stejný vstup dá stejný výsledek & všechny proměnné mají počáteční hodnotu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Názvy a význam podle \zdroj{L2}{1}\zdroj{W01c}{1}, kontroly v diagramu jsou doplněné \dopl.}
+
+\otazka{Jaké výhody a nevýhody má diagram proti kódu a pseudokódu?}{
+\pojem{Výhoda} je názornost: větvení a návrat cyklu vidíš na první pohled a nepotřebuješ znát jazyk. \pojem{Nevýhody} jsou pracnost, špatná upravitelnost a nepřehlednost u složitějších úloh \zdroj{W01b}{220}\zdroj{W01b}{224}.
+
+Pseudokód je postup zapsaný slovy a odsazením, bez přesné syntaxe jazyka. Napíše se rychleji a má blíž k programu. Diagram proto kresli na jeden mechanismus, ne na celou aplikaci.}
+
+\otazka{Jak se značky diagramu přepíšou do Javy a do VBA?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.21\textwidth}p{0.36\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{diagram} & \textbf{Java} & \textbf{VBA} \\
+\midrule
+Čti N & \kr{n = cti.nextInt();} & \kr{N = InputBox("Zadej N")} \\
+Piš F & \kr{System.out.println(f);} & \kr{MsgBox F} \\
+kosočtverec, spojení dole & \kr{if (a > b) { … } else { … }} & \kr{If A > B Then … Else … End If} \\
+podmínka na začátku & \kr{while (c > 0) { … }} & \kr{Do While C > 0 … Loop} \\
+podmínka na konci & \kr{do { … } while (n < 1);} & \kr{Do … Loop While N < 1} \\
+šestiúhelník I = 1, N, 1 & \kr{for (int i = 1; i <= n; i++)} & \kr{For I = 1 To N … Next I} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zápisy VBA podle prezentací vyučujících \zdroj{P21}{21}\zdroj{P21}{25--27}\zdroj{P24}{1}. Proměnná \kr{cti} je v Javě \kr{Scanner} nad vstupem z klávesnice.}
+
+\otazka{Které operátory se v Javě a ve VBA píšou jinak?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{význam} & \textbf{Java} & \textbf{VBA} \\
+\midrule
+rovná se (porovnání) & \kr{==} & \kr{=} \\
+nerovná se & \kr{!=} & \kr{<>} \\
+zbytek po dělení & \texttt{\%} & \kr{Mod} \\
+celočíselné dělení & \kr{/} mezi dvěma \kr{int} & \texttt{\textbackslash} \\
+a zároveň, nebo, negace & \kr{&&}, \kr{||}, \kr{!} & \kr{And}, \kr{Or}, \kr{Not} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sloupec VBA podle přehledu operátorů \zdroj{P25}{1--3}. Nejzrádnější je dělení: \kr{10 / 4} je ve VBA 2,5 \zdroj{P25}{1}, v Javě mezi celými čísly 2. V diagramu si proto k dělení poznamenej, jestli má být celočíselné.}
+
+\otazka{Jak v diagramu ošetřit chybný vstup?}{
+Dvěma způsoby. Buď \pojem{čti znovu, dokud není vstup správný}, nebo \pojem{ohlas chybu a skonči}.
+\begin{schema}{Vlevo opakované čtení, vpravo ohlášení chyby a konec}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[vstup] (v) at (0,-0.8) {Čti N};
+  \node[podm] (d) at (0,-2.5) {N < 1 || N > 100};
+  \node[proces] (p) at (0,-4.1) {zpracování N};
+  \draw[tok] (0,0.4) -- (v); \draw[tok] (v) -- (d);
+  \draw[tok] (d.west) -- node[vetev, above]{+} (-2.7,-2.5) |- (0,0.05);
+  \draw[tok] (d) -- node[vetev, right]{−} (p); \draw[tok] (p) -- (0,-5.5);
+  \node[vstup] (v2) at (6.6,-0.8) {Čti N};
+  \node[podm] (d2) at (6.6,-2.5) {N < 1 || N > 100};
+  \node[proces] (p2) at (6.6,-4.1) {zpracování N};
+  \node[vstup] (h) at (11.3,-2.5) {Piš „chybný počet“};
+  \draw[tok] (6.6,0.4) -- (v2); \draw[tok] (v2) -- (d2); \draw[tok] (d2) -- node[vetev, right]{−} (p2);
+  \draw[tok] (d2) -- node[vetev, above]{+} (h); \draw (h.south) |- (6.6,-4.9); \draw[tok] (p2) -- (6.6,-5.5);
+\end{tikzpicture}
+\end{schema}
+\misto{11\baselineskip}
+První způsob je cyklus s podmínkou na konci, protože číst se musí aspoň jednou. V podmínce stojí, kdy je vstup \pojem{špatně}, a větev \textbf{+} se vrací. Druhý způsob je obyčejné větvení a hodí se tam, kde nemá kdo hodnotu zadat znovu, třeba u souboru. V Javě:
+\kod[firstline=6, lastline=10, gobble=8]{01/OsetreniVstupu.java}
+Pro vstupy 0, \(-5\), 101 a 7 se zeptá čtyřikrát a přijme 7.}
+
+\otazka{Které vstupy je potřeba ošetřit?}{
+Ty, při kterých by další krok \pojem{nešel provést nebo nedával smysl}:
+\begin{itemize}
+  \item dělitel nula,
+  \item počet prvků nula nebo záporný, protože první prvek neexistuje a průměr by dělil nulou,
+  \item záporné číslo u faktoriálu a pod odmocninou,
+  \item koeficient A = 0 u kvadratické rovnice.
+\end{itemize}
+Kontrola patří \pojem{hned za čtení}, před první použití. Jestli uživatel napsal místo čísla text, se v diagramu obvykle neřeší. V programu ano, v Javě výjimkou a ve VBA funkcí \kr{IsNumeric} \dopl.}
+
+\otazka{Jak se do kódu přepíše řetěz kosočtverců?}{
+Jako \kr{if}, \kr{else if}, \kr{else}, protože každý další kosočtverec visí na větvi \textbf{−} předchozího. Ve VBA je to \kr{If}, \kr{ElseIf}, \kr{Else} \zdroj{P21}{21}.
+
+Když se ve všech podmínkách porovnává \pojem{tatáž proměnná s konstantami}, hodí se \kr{switch}, ve VBA \kr{Select Case} \zdroj{P21}{23--24}. Diagram zůstává stejný. Pozor na rozsahy: \kr{Case 1 To 5} ve VBA jde, klasický \kr{switch} v Javě takový zápis nemá \dopl.}
+
+\otazka{Má úloha jen jeden správný diagram?}{
+Ne. Správný je každý, který \pojem{pro všechny povolené vstupy dojde ke správnému výsledku} a používá značky podle pravidel. Maximum najdeš od začátku i od konce, větev \textbf{+} může jít dolů i doprava.
+
+Proto se vyplatí umět svůj diagram obhájit krokováním. Tabulka s hodnotami je přesvědčivější než tvrzení, že to funguje \dopl.}

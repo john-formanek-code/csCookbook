@@ -1,0 +1,95 @@
+% Banka otázek: dědičnost, přepisování, Object
+\section{Dědičnost a třída Object}\label{sec:12-dedicnost}
+
+\otazka{Co je dědičnost a k čemu je?}{
+Nová třída (\pojem{potomek}) převezme atributy a metody existující třídy (\pojem{předka}) a dopíše jen to, čím se liší. Zapisuje se slovem \kr{extends} \zdroj{SR09}{1}.
+
+Přináší dvě věci. Společný kód je \pojem{napsaný jednou}, takže se i opravuje na jednom místě. A potomka jde použít \pojem{všude, kde se čeká předek}, což je základ polymorfismu \zdrojo{W12b}{Inheritance}.}
+
+\otazka{Co přesně potomek od předka dostane?}{
+Všechny \kr{public} a \kr{protected} atributy a metody, ve stejném balíčku i ty bez modifikátoru. \pojem{Konstruktory se nedědí}, dají se jen zavolat přes \kr{super} \zdrojo{W12b}{Inheritance}.
+
+Zvláštní případ jsou \pojem{soukromé atributy}. Střelec odvozený od vojáka jméno, sílu i životy v paměti má, konstruktor předka mu je přece vyplnil. Přímo na ně ale nesáhne, musí přes gettery a settery předka \zdrojo{P5}{dedicnost/Shooter.java}\zdrojo{W12d}{8.2, 12.5}.}
+
+\otazka{K čemu slouží slovo \kr{super}?}{
+\begin{itemize}
+  \item \kr{super(name, power, armor, hp);} zavolá \pojem{konstruktor předka}. Musí být prvním příkazem konstruktoru potomka \zdrojo{P5}{dedicnost/Shooter.java}.
+  \item \kr{super.vypisInfo();} zavolá \pojem{původní verzi} přepsané metody. Hodí se, když má potomek k výpisu předka jen něco přidat \zdrojo{VP1}{Manazer.java}.
+\end{itemize}
+Bez \kr{super} by volání \kr{vypisInfo()} uvnitř téže metody volalo samo sebe pořád dokola.}
+
+\otazka{V jakém pořadí se provedou konstruktory předka a potomka?}{
+\pojem{Nejdřív předek, potom potomek.} Každý konstruktor začíná voláním konstruktoru o patro výš, až k \kr{Object}, a teprve pak pokračuje svým tělem \zdrojo{W12b}{Using the Keyword super}.
+
+Má to logiku: potomek může hned ve svém konstruktoru používat to, co předek připravil. Staví se odspodu, základy dřív než patro.}
+
+\otazka{Proč se potomek nepřeloží, i když jsi v něm žádné \kr{super} nenapsal?}{
+Když \kr{super(...)} chybí, doplní překladač sám \pojem{\kr{super()} bez parametrů}. Pokud má předek jen konstruktor s parametry, není co zavolat a překlad skončí hláškou \textit{constructor \dots\ cannot be applied to given types} \zdrojo{W12b}{Using the Keyword super}.
+
+Totéž se stane, když v potomkovi nenapíšeš konstruktor vůbec. Oprava je jediná: zavolat \kr{super} se správnými parametry.}
+
+\otazka{Jaké podmínky musí splnit přepsaná metoda?}{
+\begin{enumerate}
+  \item \pojem{Stejné jméno a parametry} jako u předka. S jinými parametry je to přetížení.
+  \item Stejný návratový typ, případně jeho potomek.
+  \item \pojem{Viditelnost stejná nebo širší.} Veřejnou metodu nejde přepsat jako soukromou.
+  \item Metoda předka nesmí být \kr{final}, \kr{static} ani \kr{private}.
+\end{enumerate}
+Příklad ke třetímu bodu: \kr{toString} je v \kr{Object} veřejná, takže tvoje verze bez \kr{public} se nepřeloží \zdrojo{W12b}{Overriding and Hiding}.}
+
+\otazka{K čemu je \kr{@Override}, když to bez něj funguje také?}{
+Je to \pojem{pojistka proti překlepu}. Říká překladači: tahle metoda má nějakou přepisovat, zkontroluj to \zdroj{SR09}{1}.
+
+Když omylem napíšeš \kr{tostring()} s malým s, bez anotace vznikne nová metoda, kterou nikdo nevolá, a výpis zůstane divný. S anotací dostaneš hned chybu \textit{method does not override or implement a method from a supertype} \dopl.}
+
+\otazka{Co je třída \kr{Object} a co od ní má každá třída?}{
+\pojem{Společný předek všech tříd.} Kdo nenapíše \kr{extends}, dědí rovnou od ní \zdroj{SR09}{1}. Nejčastěji potkáš:
+\begin{itemize}
+  \item \kr{toString()}: textová podoba objektu,
+  \item \kr{equals(Object o)}: jsou objekty stejné?
+  \item \kr{hashCode()}: číslo pro rychlé hledání v \kr{HashMap} a \kr{HashSet},
+  \item \kr{getClass()}: skutečná třída objektu.
+\end{itemize}
+První tři se obvykle přepisují, protože zděděné verze o tvých atributech nic nevědí \zdrojo{W12c}{Object}.}
+
+\otazka{Co dělá \kr{toString()} a proč ji přepsat?}{
+\pojem{Vrací text, který objekt popisuje.} Zavolá se sama, když objekt předáš \kr{println} nebo ho připojíš k řetězci znaménkem plus.
+
+Zděděná verze vrátí jméno třídy, zavináč a číslo v šestnáctkové soustavě, třeba \kr{Koule@1b6d3586}. Není to adresa v paměti, ale \kr{hashCode} \zdrojo{W12c}{Object}. Po přepsání se vypíše, co sám určíš: \kr{koule o polomeru: 2.5} \zdrojo{P5}{koule/Koule.java}. V úloze se souborem může vracet rovnou výstupní řádek.
+
+Když se vypisuje dál divný text, je v přepsané metodě překlep. Zkontroluj velké S, prázdné závorky a \kr{public String}.}
+
+\otazka{Jaký je rozdíl mezi \kr{==} a \kr{equals} u objektů?}{
+\kr{==} se ptá, jestli je to \pojem{tentýž objekt}. \kr{equals} se má ptát, jestli mají objekty \pojem{stejný obsah}.
+
+Slovo \textit{má} je podstatné. Zděděný \kr{equals} dělá totéž co \kr{==}, dokud ho nepřepíšeš \zdrojo{W12c}{Object}. Třída \kr{String} ho přepsaný má, proto se texty porovnávají přes \kr{equals} (viz téma 11). U primitivních typů se používá \kr{==}, žádné metody nemají.}
+
+\otazka{Proč se s \kr{equals} přepisuje i \kr{hashCode}?}{
+Protože platí dohoda, že \pojem{stejné objekty musí mít stejný hashCode} \zdrojo{W12c}{Object}.
+
+\kr{HashSet} a \kr{HashMap} podle \kr{hashCode} nejdřív vyberou přihrádku a \kr{equals} v ní volají jen u prvků se stejným číslem. Když dva stejné body vrátí různá čísla, \kr{equals} se vůbec nezavolá. V množině pak máš tentýž bod dvakrát, i když \kr{equals} funguje \dopl.}
+
+\otazka{Co udělá \kr{final} u metody a u třídy?}{
+\begin{itemize}
+  \item \kr{final} u metody: potomek ji \pojem{nesmí přepsat}.
+  \item \kr{final} u třídy: \pojem{nejde z ní dědit}. Taková je třeba \kr{String}.
+\end{itemize}
+Používá se tam, kde by změněné chování rozbilo zbytek programu \zdrojo{W12b}{Final Classes and Methods}. U proměnné znamená \kr{final} něco jiného: hodnotu jde přiřadit jen jednou.}
+
+\otazka{Kolik předků může třída mít a proč?}{
+\pojem{Přímého jediného.} Předek ale může mít svého předka, takže řada může být dlouhá \zdrojo{W12b}{Inheritance}.
+
+Kdyby byli dva a oba měli metodu \kr{vypis()}, nebylo by jasné, kterou potomek zdědil. Java tomu předešla. Kdo potřebuje zastat víc rolí, použije \pojem{rozhraní}, kterých může být kolik chceš \zdroj{SR09}{2}.}
+
+\otazka{Co je specializace a generalizace?}{
+Dva směry, jak se k dědičnosti dostat \zdroj{SR09}{1}:
+\begin{itemize}
+  \item \pojem{Specializace:} máš obecnou třídu a vytváříš zvláštní případ. Z \kr{Soldier} vznikne \kr{Shooter} s přesností střelby.
+  \item \pojem{Generalizace:} máš několik podobných tříd a společné části vytáhneš do předka. Z tříd \kr{Kruh} a \kr{Obdelnik} vznikne \kr{Tvar}.
+\end{itemize}
+Druhá cesta je přirozená, když zadání vztah neprozradí: opakovaný kód uvidíš, až ho máš napsaný dvakrát \dopl.}
+
+\otazka{Kdy dědičnost nepoužít?}{
+Když věta s \textit{je} nedává smysl a jde ti jen o to, abys ušetřil opisování. Auto není motor, třída \kr{Trida} není \kr{ArrayList} žáků. Správně je \pojem{má}: atribut typu \kr{Motor}, atribut se seznamem žáků.
+
+Zděděním bys dostal i metody, které tam nepatří. Kdokoli by mohl na třídě žáků zavolat \kr{clear()} a obejít tvoje kontroly \dopl.}

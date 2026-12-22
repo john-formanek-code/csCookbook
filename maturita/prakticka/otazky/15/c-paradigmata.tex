@@ -1,0 +1,105 @@
+% Banka otázek: paradigmata návrhu algoritmů
+\section{Paradigmata návrhu algoritmů}\label{sec:15-paradigmata}
+
+\otazka{Která paradigmata návrhu algoritmů znáš a čím se liší?}{
+Zadání ústní zkoušky jich jmenuje \pojem{pět} \zdroj{Z2}{3}. Liší se tím, jak zacházejí s možnostmi a s menšími úlohami:
+\begin{center}\small
+\begin{tabular}{@{}p{0.21\textwidth}p{0.37\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{paradigma} & \textbf{myšlenka} & \textbf{příklad} \\
+\midrule
+hrubá síla & vyzkoušej všechny možnosti & nákup přesně za 206 Kč \\
+backtracking & skládej po částech, slepou uličku opusť hned & osm dam, sudoku \\
+hladový algoritmus & vezmi, co je teď nejlepší, a nevracej se & vracení peněz, minimální kostra \\
+rozděl a panuj & rozděl na nezávislé části, vyřeš, spoj & Quick sort, mocnina půlením \\
+dynamické programování & opakované podúlohy si zapisuj & Fibonacciho čísla, mince \\
+\bottomrule
+\end{tabular}
+\end{center}
+První dvě prohledávají možnosti, třetí se rozhoduje bez hledání a poslední dvě skládají výsledek z menších úloh \dopl.}
+
+\otazka{Co je hrubá síla a kdy ji použít?}{
+\pojem{Vyzkoušení všech možností a výběr těch, které vyhovují.} Použiješ ji, když je možností málo, nebo když jiný postup neznáš.
+
+Výhody: snadno se napíše a zaručeně najde všechna řešení. Nevýhoda: počet možností se násobí. Dvě vnořené smyčky po stu hodnotách jsou deset tisíc kroků, pět smyček už deset miliard.
+
+Úloha s houskami a žvýkačkami za 206 Kč má jen 798 dvojic, hrubá síla je tam v pořádku \zdrojo{P6}{Závěrečná písemka}. Hodí se i ke kontrole: chytřejší program porovnáš na malém vstupu s hrubou silou \dopl.}
+
+\otazka{Jak spočítáš, kolik možností bude hrubá síla zkoušet?}{
+\begin{itemize}
+  \item \pojem{Nezávislé volby se násobí:} pětimístné číslo z cifer 1 až 8 má \(8^5 = 32\,768\) možností.
+  \item \pojem{Každý prvek ano, nebo ne:} \(2^n\) výběrů.
+  \item \pojem{Všechna pořadí:} \(n!\). Pro 10 měst je to 3,6 milionu, pro 15 už přes bilion.
+\end{itemize}
+Počítač zvládne řádově stovky milionů jednoduchých kroků za sekundu. Deset měst tedy projde hned, patnáct ne. V cvičení na obchodního cestujícího je měst deset a program zkouší všechna pořadí \zdrojo{VP1}{ObchodniCestujici.java}. Permutace podrobně v tématu 16 \dopl.}
+
+\otazka{Jak hrubou sílu zrychlit, aniž bys změnil postup?}{
+\pojem{Nezkoušej to, co jde dopočítat nebo vyloučit předem.}
+\begin{itemize}
+  \item Poslední neznámou dopočítej. U nákupu za 206 Kč zmizí celý vnitřní cyklus a z 798 pokusů je 19.
+  \item Zmenši meze. Dělitele stačí hledat do odmocniny.
+  \item Vynech zrcadlové možnosti. Dvojici (2, 5) a (5, 2) zkoušej jednou, vnitřní cyklus začne od indexu vnějšího.
+  \item Skonči hned po prvním řešení, pokud zadání nechce všechna \dopl.
+\end{itemize}}
+
+\otazka{Co je backtracking?}{
+Prohledávání, které \pojem{skládá řešení po krocích, a když rozdělané řešení nejde dokončit, vrátí se o krok zpátky} a zkusí další možnost. Česky prohledávání s návratem \zdroj{W15a}{1--2}. Absolvent ho trefně nazývá „Organizovaná hrubá síla“ \zdroj{SR23}{1}.
+
+Najde stejná řešení jako hrubá síla, jen marné větve opustí dřív. U osmi dam na šachovnici je to rozdíl mezi čtyřmi miliardami výběrů polí a zlomkem té práce \zdroj{W15a}{9}.}
+
+\otazka{Čím přesně backtracking ušetří práci?}{
+Tím, že podmínku zkontroluje \pojem{hned po každé části, ne až na konci}. Jakmile první dvě čísla nevyhovují, nezačne vůbec zkoušet třetí. Odřízne celý podstrom najednou, proto se tomu říká \pojem{ořezávání} \zdroj{W15a}{8}.
+
+Z toho plyne rada: podmínky kontroluj co nejdřív. Kdybys v úloze s křížem všechny přesunul až za poslední číslo, dostaneš obyčejnou hrubou sílu. V nejhorším případě, když podmínky nic nevyřadí, je backtracking stejně pomalý jako ona \dopl.}
+
+\otazka{Proč se v backtrackingu volba po návratu ruší?}{
+Protože další možnost se musí zkoušet \pojem{ze stejného výchozího stavu}. Pole s rozdělaným řešením je společné pro všechna volání, takže po neúspěchu v něm zůstane stará hodnota.
+
+Když se zapisuje na pevnou pozici, další hodnota ji přepíše sama. Když si ale označuješ použitá čísla nebo navštívená políčka, musíš značku po návratu odebrat. Zapomenuté odznačení je nejčastější chyba: program některá řešení vůbec nenajde \dopl.}
+
+\otazka{Co je hladový algoritmus?}{
+Postup, který v každém kroku vybere \pojem{možnost, která je právě teď nejlepší, a už ji nezmění} \zdroj{W15c}{169}. Nic nezkouší a nevrací se.
+
+Je proto rychlý a krátký. Příkladem je vracení peněz, kde bereš vždy největší bankovku, která se vejde \zdrojo{H7}{VraceniPenez}. Dalším je hledání minimální kostry grafu, viz téma 17. Absolvent staví backtracking jako „Opak hladového algoritmu“ \zdroj{SR23}{1}: jeden se vrací, druhý nikdy.}
+
+\otazka{Kdy hladový algoritmus nedá nejlepší výsledek?}{
+Když výhodná volba teď \pojem{pokazí to, co přijde potom}. S mincemi 1, 3 a 4 zaplatí hladově částku 6 třemi kusy (4, 1, 1), ale stačí dva (3, 3).
+
+Hladový postup vyjde nejlépe jen u některých úloh a pokaždé je třeba to zdůvodnit \zdroj{W15c}{169}. České bankovky a mince mezi ně patří, což pro částky do 20\,000 potvrdil program. Tvar protipříkladu si pamatuj, u zkoušky je to nejkratší důkaz, že chápeš rozdíl \dopl.}
+
+\otazka{Co je metoda rozděl a panuj?}{
+Úlohu \pojem{rozdělíš na menší úlohy stejného druhu, vyřešíš je stejným postupem a výsledky spojíš} \zdroj{W1}{57}. Končí se u tak malé úlohy, že je odpověď vidět. Skoro vždycky se zapisuje rekurzí.
+
+Tři kroky se dají ukázat na Quick sortu: rozdělit pole na menší a větší než pivot, každou část seřadit stejně, spojovat už není co. Vyučující to říká takto: „Pokud budou obě části samostatně seřazeny, je seřazené i celé pole“ \zdroj{P2}{33}. Merge sort má naopak dělení triviální a práce je ve spojování. Řazení podrobně v tématu 14.}
+
+\otazka{Proč je rozděl a panuj rychlé?}{
+Protože půlením se rychle dostaneš k malým úlohám: \pojem{milion prvků má jen asi 20 úrovní}. Na každé úrovni se dohromady projdou všechny prvky, takže celkem je to \(n \cdot \log n\) místo \(n^2\) \zdroj{W1}{58}.
+
+Podmínka je, že části jsou zhruba stejně velké. Když se pokaždé oddělí jen jeden prvek, úrovní je \textit{n} a výhoda zmizí. To je nejhorší případ Quick sortu \zdroj{P2}{39}.}
+
+\otazka{Co je dynamické programování?}{
+Způsob, jak \pojem{každou podúlohu vyřešit jen jednou a výsledek si zapsat}, nejčastěji do pole. Vychází z rekurze, ve které se stejné podúlohy opakují \zdroj{W1}{65--67}.
+
+Postup má čtyři kroky: najdi pomalou rekurzi, všimni si opakování, zapisuj výsledky do tabulky, a nakonec tabulku vyplň cyklem od nejmenších hodnot \zdroj{W15c}{301}. Název s psaním programů nesouvisí, slovo programování tu znamenalo plánování \zdroj{W15c}{299}.}
+
+\otazka{Čím se liší dynamické programování od metody rozděl a panuj?}{
+\pojem{Rozhoduje, jestli se podúlohy opakují.} Obě metody úlohu dělí na menší.
+\begin{itemize}
+  \item U \pojem{rozděl a panuj} jsou části nezávislé. Levá a pravá část pole u Quick sortu nemají nic společného, není co si pamatovat.
+  \item U \pojem{dynamického programování} se potkáváš pořád se stejnými podúlohami. Hodnotu \(F_3\) potřebuje výpočet \(F_5\) i \(F_4\), tak se spočítá jednou a uloží \zdroj{W15c}{299}.
+\end{itemize}}
+
+\otazka{Jaké jsou dva způsoby zápisu dynamického programování?}{
+\begin{itemize}
+  \item \pojem{Shora s pamětí:} rekurzivní metoda se nejdřív podívá do pole. Když tam výsledek je, vrátí ho, jinak ho spočítá a uloží.
+  \item \pojem{Zdola tabulkou:} cyklus vyplní pole od nejmenších hodnot, rekurze zmizí \zdroj{W1}{66--67}.
+\end{itemize}
+První se snáz píše, když už rekurzi máš, a počítá jen to, co je potřeba. Druhý nemůže přetéct zásobník a bývá rychlejší. Obě verze ukazuje řešený příklad \viz{sec:15-priklady}. Paměť na tabulku se vyplatí: pro \(F_{40}\) je to 41 čísel místo 331~milionů volání. Často stačí i méně, Fibonacciho číslo potřebuje jen dvě předchozí hodnoty \zdroj{W1}{67} \dopl.}
+
+\otazka{Které paradigma zvolíš: rozdělit 100 úkolů, najít cestu bludištěm, vyplnit sudoku, spočítat výplatu bankomatu?}{
+\begin{itemize}
+  \item \pojem{Sudoku:} backtracking. Doplňuje se po políčkách a špatná číslice se pozná hned.
+  \item \pojem{Výplata bankomatu} v českých bankovkách: hladový algoritmus. Kdyby některá hodnota došla nebo byly hodnoty neobvyklé, dynamické programování.
+  \item \pojem{Cesta bludištěm:} jakákoli cesta backtrackingem, nejkratší průchodem do šířky, viz téma 17.
+  \item \pojem{Rozdělit 100 úkolů} spravedlivě na dva lidi: hrubá síla ne, výběrů je \(2^{100}\). S malými celými čísly pomůže dynamické programování, přibližně to udělá hladově i seřazení od největšího \dopl.
+\end{itemize}}

@@ -1,0 +1,90 @@
+% Banka otázek: stav, vstup a vlastnosti
+\section{Stav, vstup a sledování hodnot}\label{sec:20-stav}
+
+\otazka{Co je stav aplikace a proč ho nedržet v popiscích?}{
+Stav je \pojem{všechno, co si program musí pamatovat mezi dvěma událostmi}. Patří do proměnných controlleru, například \kr{private int score = 10;} \zdrojo{P20}{08\_VideoStop}.
+
+Kdybys počet četl zpátky z popisku, musel bys převádět text na číslo při každém kliknutí. A jakmile popisek změníš na \textit{Skóre: 10}, převod přestane fungovat. Proměnná je zdroj pravdy, popisek jen její zobrazení \dopl.
+
+Lokální proměnná v obsluze nestačí. Vznikne při každém kliknutí znovu a po skončení metody zmizí.}
+
+\otazka{Proč mít na vykreslení jednu společnou metodu?}{
+Protože okno pak \pojem{odpovídá stavu po každé akci stejně}. Obsluha jen změní proměnné a zavolá překreslení. Nemůžeš zapomenout upravit druhý popisek nebo znovu zapnout tlačítko.
+
+Tak jsou napsané hry z hodin: převozník má metodu \kr{malujScenu} a přesouvání šipek \kr{nakresliSipky}, obě se volají na začátku, po tahu i po resetu \zdrojo{P20}{05\_KVZ, 09\_Sipky}. Reset je díky tomu na pár řádků: vrátit výchozí hodnoty a překreslit.}
+
+\otazka{Proč \kr{Double.parseDouble} odmítne 3,5 a jak to vyřešit?}{
+Převod očekává \pojem{desetinnou tečku} bez ohledu na nastavení počítače. S čárkou skončí výjimkou \kr{NumberFormatException: For input string: "3,5"}. Kalkulačka z hodin tedy pole s českou čárkou obarví červeně \zdrojo{P20}{06\_Calculator}.
+
+Řešení je nahradit čárku před převodem: \kr{text.replace(',', '.')}. Pozor na opačný směr: \texttt{String.format("\%.2f", x)} v českém prostředí čárku naopak napíše, takže takový text už zpátky bez úpravy nepřevedeš \dopl.}
+
+\otazka{Kde chybu vstupu zachytit, když čteš víc polí?}{
+Na dvou místech, každé má jinou práci:
+\begin{enumerate}
+  \item \pojem{Pomocná metoda} čte jedno pole. Ví, které pole je vadné, a zvýrazní ho. Výsledek ale vrátit nemůže, proto výjimku pošle dál.
+  \item \pojem{Obsluha tlačítka} výjimku zachytí a skončí, protože bez obou čísel počítat nejde.
+\end{enumerate}
+Přesně takhle spolupracují \kr{getOperand} a \kr{btn_handle} v kalkulačce z hodin \zdrojo{P20}{06\_Calculator}. Kdyby pomocná metoda místo výjimky vrátila nulu, program by počítal s číslem, které nikdo nezadal \dopl.}
+
+\otazka{Co se stane při dělení nulou v okně?}{
+Záleží na typu:
+\begin{itemize}
+  \item \pojem{double}: výjimka nevznikne, \kr{5.0 / 0} je \kr{Infinity} a \kr{0.0 / 0} je \kr{NaN}. Kalkulačka z hodin tedy napíše \kr{Infinity} \zdrojo{P20}{06\_Calculator}.
+  \item \pojem{int}: vznikne \kr{ArithmeticException: / by zero} a v okně se nestane nic.
+\end{itemize}
+Ani jedno uživatel nečeká. Dělitele ověř podmínkou před výpočtem a napiš srozumitelnou hlášku \dopl.}
+
+\otazka{Co je property a k čemu je posluchač?}{
+\pojem{Property} je vlastnost prvku, která umí ohlásit změnu. Posuvník má \kr{valueProperty()}, textové pole \kr{textProperty()}. \pojem{Posluchač} (listener) je kód, který se při změně zavolá a dostane starou i novou hodnotu \zdrojo{P20}{03\_ColorMixer}.
+
+U tlačítka posluchač nepotřebuješ, protože má \kr{onAction}. U posuvníku je nutný, když se má okno měnit \pojem{už během tažení}. Bez něj by bylo potřeba další tlačítko Použij \dopl.}
+
+\otazka{Zavolá se posluchač i tehdy, když hodnotu změní program?}{
+Ano, posluchač nerozlišuje, kdo hodnotu změnil. Zavolá ho i \pojem{setValue}. Nezavolá se naopak při startu a tehdy, když nastavíš stejnou hodnotu, jaká už tam je.
+
+Z toho plynou dvě věci:
+\begin{itemize}
+  \item Počáteční vzhled musíš vykreslit sám. Míchání barev proto na konci \kr{initialize} volá \kr{setBackgroundColor()} \zdrojo{P20}{03\_ColorMixer}.
+  \item Druhá verze míchání po přepnutí složky zapisuje popisek zvlášť a nespoléhá na posluchače \zdrojo{P20}{04\_ColorMixer2}. Kdyby obě složky měly stejnou hodnotu, posluchač by se neozval \dopl.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi posluchačem a metodou bind?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{posluchač} & \textbf{bind} \\
+\midrule
+co dělá & spustí tvůj kód & udržuje dvě hodnoty stejné \\
+kdy použít & uložit stav, počítat, měnit víc prvků & jedna vlastnost jen kopíruje jinou \\
+při startu & neozve se & hodnota se nastaví hned \\
+ruční změna & jde kdykoli & cílová vlastnost nastavit nejde, skončí to výjimkou \\
+\bottomrule
+\end{tabular}
+\end{center}
+Popisek, který ukazuje hodnotu posuvníku, a tlačítko, které je vypnuté, dokud je pole prázdné:
+\kod[firstline=22, lastline=23, gobble=8]{20/gui/Vazby.java}
+Druhý řádek ušetří celé ošetření prázdného vstupu: co nejde stisknout, nemusíš kontrolovat \dopl. Vazbu zruší \kr{unbind()} \zdrojo{W20o}{bind, unbind}.}
+
+\otazka{Kdy použít dialog Alert a jaké má typy?}{
+\pojem{Alert} je hotové malé okno se zprávou. Použij ho, když uživatel \pojem{nesmí zprávu přehlédnout} nebo se musí rozhodnout. Běžné chyby vstupu piš raději do popisku v okně, dialog po každém překlepu obtěžuje.
+\begin{itemize}
+  \item \kr{INFORMATION}: oznámení, například výsledek hry.
+  \item \kr{WARNING} a \kr{ERROR}: varování a chyba, třeba neuložený soubor.
+  \item \kr{CONFIRMATION}: otázka s tlačítky OK a Cancel \zdrojo{W20d}{popis třídy}. Česky jsou, jen když text nastavíš sám.
+\end{itemize}
+Ve starších cvičeních ze Swingu dělá totéž \kr{JOptionPane}, hrací automat jím ohlašuje dvojici a trojici \zdrojo{H7}{VykradenoZjaru, Automat}.}
+
+\otazka{Jaký je rozdíl mezi show a showAndWait?}{
+\pojem{show} okno ukáže a metoda pokračuje hned dál. \pojem{showAndWait} metodu zastaví, dokud se okno nezavře, a u dialogu pak vrátí stisknuté tlačítko \zdrojo{W20d}{popis třídy}.
+
+Na otázku \textit{Opravdu smazat?} proto patří \kr{showAndWait}. S \kr{show} by se smazalo dřív, než uživatel odpoví \dopl.
+
+V tiku časové osy ale \kr{showAndWait} volat nejde. Program vyhodí \kr{IllegalStateException} \zdrojo{W20g}{showAndWait}. Konec odpočtu proto oznam popiskem nebo přes \kr{show}.}
+
+\otazka{Proč oddělovat výpočet od okna, když je úloha malá?}{
+\begin{itemize}
+  \item \pojem{Dá se vyzkoušet bez okna.} Metodu \kr{noveSkore(10, 4, 4, 7)} zavoláš z \kr{main} a hned vidíš 20. V okně bys čekal, až dvojice padne.
+  \item \pojem{Víš, kde hledat.} Když je výpočet ověřený, chyba je v propojení.
+  \item \pojem{Jde použít znovu,} třeba se zadáním ze souboru místo z okna.
+\end{itemize}
+Pravidlo: metoda s výpočtem dostane hodnoty jako parametry, vrátí výsledek a nikde v ní není \kr{lbl_} ani \kr{tf_} \dopl.}

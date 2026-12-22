@@ -1,0 +1,51 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:19-zadani}
+
+\otazka{Podle čeho v zadání poznáš, že pomůže konečný automat?}{
+Podle toho, že se text čte \pojem{postupně po znacích a význam znaku závisí na tom, co bylo před ním}. Typické formulace:
+\begin{itemize}
+  \item zkontroluj, jestli má řádek správný tvar,
+  \item spočítej slova oddělená libovolným počtem mezer,
+  \item vynech text v uvozovkách nebo komentáře,
+  \item zpracuj vstup, dokud nepřijde ukončovací znak.
+\end{itemize}
+Naopak když stačí rozdělit řádek podle středníku a převést čísla, automat nepotřebuješ \dopl.}
+
+\otazka{Jak rozebrat úlohu na sečtení dvou binárních čísel konečným automatem?}{
+Je to cvičná úloha z přípravy na praktickou maturitu \zdrojo{H7}{BinarySum}. Zkouší tři věci: \pojem{návrh stavů}, zápis pomocí \kr{enum} a \kr{switch} a ošetření chybného vstupu.
+\begin{enumerate}
+  \item Čti čísla od konce, protože sčítání začíná na nejnižším řádu.
+  \item Na začátek řetězců dej značku konce, ať se vypíše i poslední přenos.
+  \item Sestav tabulku přechodů a teprve potom piš kód.
+  \item Výstup ukládej do proměnné a na konci ho obrať.
+  \item Zkontroluj, že automat skončil ve stavu konec.
+\end{enumerate}
+Na bodu 4 dochované řešení ztrácí: vypisuje číslice rovnou, takže výsledek vyjde pozpátku \zdrojo{H7}{BinarySum}. Celou tabulku i krokování najdeš \viz{sec:19-priklady}.}
+
+\otazka{Jaké obměny binární sčítačky můžou přijít?}{
+\begin{itemize}
+  \item \pojem{Různě dlouhá čísla:} kratší doplň zleva nulami.
+  \item \pojem{Odčítání:} místo přenosu si pamatuješ výpůjčku, stavy jsou zase dva.
+  \item \pojem{Přičtení jedničky:} začni ve stavu s přenosem a druhé číslo jsou samé nuly.
+  \item \pojem{Čísla v souboru:} na každém řádku dvojice, výsledky do dalšího souboru, chybný řádek ohlásit.
+  \item \pojem{Desítková soustava:} přenos je pořád jen 0 nebo 1, stavy zůstanou stejné. Změní se jen výpočet číslice \dopl.
+\end{itemize}}
+
+\otazka{Navrhni automat, který spočítá slova v řádku.}{
+Pamatovat si stačí, \pojem{jestli jsi právě uvnitř slova}. Stavy: MEZERA (počáteční) a SLOVO.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{stav} & \textbf{přišla mezera} & \textbf{přišlo písmeno} \\
+\midrule
+MEZERA & MEZERA & SLOVO, počet + 1 \\
+SLOVO & MEZERA & SLOVO \\
+\bottomrule
+\end{tabular}
+\end{center}
+Počítá se jen přechod z MEZERA do SLOVO, tedy začátek slova. Díky tomu nevadí víc mezer za sebou ani mezera na začátku a na konci. Řádek \kr{_ahoj__svete_} (podtržítko tu značí mezeru) dá správně 2. Počítání mezer by dalo 4 \dopl.}
+
+\otazka{Jak odpovědět na otázku, proč jsi použil zrovna tenhle algoritmus?}{
+Ve třech větách: \pojem{co dělá, jakou má složitost a co potřebuje}. Příklad: \textit{Použil jsem binární vyhledávání. Udělá nejvýš asi log\textsubscript{2} n porovnání, takže u milionu prvků kolem dvaceti. Potřebuje seřazené pole, a to zadání zaručuje.}
+
+Stejné tři informace patří do dokumentačního komentáře metody. Vyučující ho v úloze na vyhledávání výslovně chce \zdrojo{P7}{zadani.txt}.}

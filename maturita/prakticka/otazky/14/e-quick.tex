@@ -1,0 +1,74 @@
+% Banka otázek: Quick sort
+\section{Quick sort}\label{sec:14-quick}
+
+\otazka{Jaký je princip Quick sortu?}{
+Pole se \pojem{rozdělí na dvě části podle pivota}: v jedné jsou čísla menší, ve druhé větší než zvolená hodnota. Obě části se pak rekurzivně řadí stejným postupem \zdroj{P2}{32--33}.
+
+Když je seřazená levá i pravá část a nic vlevo není větší než cokoli vpravo, je seřazené celé pole. Nic se nemusí spojovat. Je to ukázka metody \pojem{rozděl a panuj} \zdroj{W1}{17}, víc o ní je v tématu 15.}
+
+\otazka{Jak se Quick sort zapíše v Javě?}{
+\kod[firstline=4, lastline=24, gobble=4]{14/Quick.java}
+Kód má tři části: \pojem{ukončovací podmínku} rekurze, \pojem{rozdělení} pomocí dvou ukazatelů a \pojem{dvě volání} na vzniklé části \zdrojo{P4}{Sorts.java}. Poprvé se volá na celé pole: \kr{quickSort(data, 0, data.length - 1)}. Poslední parametr je index, ne délka.}
+
+\otazka{Co je pivot a jak se volí?}{
+\pojem{Hodnota, podle které se pole dělí} na menší a větší prvky \zdroj{P2}{32}. Kód vyučujících bere prvek uprostřed úseku, \kr{data[(leftIndex + rightIndex) / 2]} \zdroj{P2}{37}.
+
+Nejlepší pivot by byl medián, tedy hodnota, která rozdělí prvky na poloviny. Hledat ho se ale nevyplatí, trvalo by to déle, než kolik ušetří. Proto se bere prostřední nebo náhodný prvek \zdroj{W1}{17--18}. Funguje jakákoli volba, mění se jen rychlost.}
+
+\otazka{Co dělají ukazatele \kr{i} a \kr{j}?}{
+Jdou proti sobě a \pojem{hledají dvojici prvků, které stojí na špatné straně}. Levý se posouvá, dokud nachází prvky menší než pivot, pravý, dokud nachází větší \zdroj{P2}{34}.
+
+Když se oba zastaví a nepřekřížily se, prvky se prohodí a oba ukazatele se posunou o jedno místo \zdroj{P2}{35}. Jedna výměna tak opraví dva prvky naráz.}
+
+\otazka{Proč jsou u posunu ukazatelů ostré nerovnosti, \kr{data[i] < pivot} a ne \kr{<=}?}{
+Pivot sám slouží jako \pojem{zarážka}. Ukazatel se na něm (nebo na stejné hodnotě) určitě zastaví, takže nemusí hlídat konec pole. Ukazatel je tak v bezpečí i později: po výměně je na každé straně aspoň jeden prvek, o který se zarazí.
+
+S \kr{<=} by se \kr{i} přes pivota přehoupl. Kdyby byl pivot největší v poli, vyběhl by za konec a program by spadl na \kr{ArrayIndexOutOfBoundsException} \dopl.}
+
+\otazka{Čím končí rekurze a proč se nezacyklí?}{
+Úsekem s \pojem{nejvýš jedním prvkem}, ten už je seřazený: \kr{if ((rightIndex - leftIndex) <= 0) return;} \zdrojo{P4}{Sorts.java}.
+
+K tomu se určitě dojde, protože každé rozdělení proběhne aspoň s jednou výměnou, po ní se oba ukazatele posunou, a obě části jsou proto kratší než původní úsek. Verze v prezentaci testuje totéž jinde: metodu na prázdnou část vůbec nezavolá \zdroj{P2}{37}.}
+
+\otazka{Jakou má Quick sort složitost?}{
+\begin{itemize}
+  \item \pojem{Nejlepší a průměrný případ:} \(n \cdot \log_2 n\).
+  \item \pojem{Nejhorší případ:} \(n^2\) \zdroj{P2}{39}.
+\end{itemize}
+Vysvětlení: na každém patře dělení se projdou všechny prvky, tedy \textit{n} kroků. Půlí-li se úseky, je pater \(\log_2 n\). Ukrojí-li se pokaždé jen jeden prvek, je jich skoro \textit{n} \zdroj{W1}{17--18}.
+
+Pro \textit{n} = 1000 to v ověřovacím programu dalo 12\,760 porovnání na náhodných datech, zatímco Bubble sort jich potřebuje 499\,500 \dopl.}
+
+\otazka{Které faktory Quick sort ovlivňují?}{
+Otázku klade přímo zadání ústní zkoušky \zdroj{Z2}{2}. Nejdůležitější je \pojem{volba pivota} \zdroj{P2}{33}:
+\begin{enumerate}
+  \item \pojem{Pivot.} Dobrý dělí na podobně velké části, špatný ukrojí jediný prvek.
+  \item \pojem{Uspořádání dat} vzhledem k volbě pivota. Seřazené pole je pro prostřední prvek nejlepší, pro první prvek nejhorší případ.
+  \item \pojem{Velikost pole.} Na malých úsecích převáží režie rekurze a Insert sort je tam stejně rychlý nebo rychlejší.
+  \item \pojem{Hloubka rekurze.} Každé volání zabírá místo na zásobníku, při nevyváženém dělení může přetéct.
+  \item \pojem{Varianta rozdělení.} Hoareova dělá méně přesunů než Lomutova \zdroj{P2}{40}.
+\end{enumerate}
+Body 2 až 4 jsou doplněné vysvětlení \dopl.}
+
+\otazka{Kdy nastane u Quick sortu nejhorší případ?}{
+Když je pivot \pojem{pokaždé nejmenší nebo největší prvek} úseku. Z \textit{n} prvků se tak ukrojí jediný a zbytek se dělí znovu.
+\begin{itemize}
+  \item \pojem{Pivot je první prvek a pole je už seřazené.} Pro 1000 čísel vyšlo 501\,498 porovnání a hloubka rekurze 999. S prostředním pivotem to bylo 9009 porovnání a hloubka 9. U 100\,000 prvků skončil pokus chybou \kr{StackOverflowError}.
+  \item \pojem{Pivot je prostřední prvek a data jsou schválně nešťastná,} například 2, 6, 5, 1, 8, 4, 3, 7. Uprostřed je jednička a podobně to vychází dál, hloubka je 7 místo asi 3.
+\end{itemize}
+První situace je běžná, druhá vznikne náhodou jen výjimečně. Prostřední prvek je proto bezpečnější volba \dopl{} a bere ho i kód vyučujících \zdroj{P2}{37}. Čísla pocházejí z ověřovacího programu \dopl. Pivota z prvního prvku mají poznámky absolventa školy \zdrojo{S25}{Sortovací a řadící algoritmy}.}
+
+\otazka{Čím se liší varianta Lomuto od Hoareovy?}{
+Hoareova varianta posílá dva ukazatele \pojem{proti sobě}. Lomutova prochází pole \pojem{jedním směrem} a prvky menší než pivot postupně přidává do levé části, která se tím zvětšuje.
+
+Podle prezentace vykazuje méně porovnání, ale více přesunů a na volbě pivota závisí stejně \zdroj{P2}{40}. V měření byla o něco pomalejší: milion prvků za 0,43 s proti 0,30 s \zdroj{P2}{43}.}
+
+\otazka{Co vypíše toto jedno rozdělení Quick sortu?}{
+\kod[firstline=41, lastline=54, gobble=8]{14/CoVypise.java}
+Vypíše \pojem{[2, 1, 5, 6, 9, 8, 7] i = 3, j = 2}. Pivot je 5.
+\begin{enumerate}
+  \item \kr{i} stojí na 8 (index 0), \kr{j} přeskočí 7 a stojí na 2 (index 5). Prohodí se.
+  \item \kr{i} přeskočí 1 a stojí na 6 (index 2), \kr{j} přeskočí 9 a stojí na 5 (index 3). Prohodí se.
+  \item \kr{i} = 3 a \kr{j} = 2, ukazatele se překřížily.
+\end{enumerate}
+Dál se řadí části 0 až 2 a 3 až 6 \dopl.}

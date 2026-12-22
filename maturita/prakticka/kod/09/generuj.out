@@ -1,0 +1,8 @@
+<form action="vysledek.php" method="post">
+Den: 001 <input type="text" name="teplota[]"><br>
+Den: 002 <input type="text" name="teplota[]"><br>
+Den: 003 <input type="text" name="teplota[]"><br>
+Den: 004 <input type="text" name="teplota[]"><br>
+Den: 005 <input type="text" name="teplota[]"><br>
+<input type="submit" value="Počítej">
+</form>

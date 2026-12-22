@@ -1,0 +1,83 @@
+% Banka otázek: metody, přetěžování, parametry
+\section{Metody a parametry}\label{sec:12-metody}
+
+\otazka{Z čeho se skládá hlavička metody?}{
+Ukázka \kr{public static int secti(int a, int b)} zleva doprava \zdroj{SR06}{1--2}:
+\begin{itemize}
+  \item \kr{public}: \pojem{modifikátor přístupu}, kdo smí metodu volat,
+  \item \kr{static}: patří třídě, k volání není potřeba objekt (nepovinné),
+  \item \kr{int}: \pojem{návratový typ}; když metoda nic nevrací, je tu \kr{void},
+  \item \kr{secti}: \pojem{jméno}, sloveso s malým písmenem na začátku,
+  \item \kr{(int a, int b)}: \pojem{parametry} s typem; závorky se píšou, i když jsou prázdné.
+\end{itemize}}
+
+\otazka{Co dělá \kr{return} a co znamená \kr{void}?}{
+\kr{return} metodu \pojem{ihned ukončí} a předá hodnotu tomu, kdo ji zavolal. Vrátit jde jen jednu hodnotu a její typ musí odpovídat hlavičce.
+
+\kr{void} znamená, že metoda nic nevrací. I v ní se dá napsat samotné \kr{return;} a skončit dřív, třeba když mrtvý voják nemá bojovat \zdroj{SR06}{1}. Metoda s návratovým typem musí hodnotu vrátit v každé větvi, jinak se nepřeloží.}
+
+\otazka{Má metoda výsledek vrátit, nebo vypsat?}{
+Skoro vždycky \pojem{vrátit}. Vrácenou hodnotu můžeš vypsat na obrazovku, zapsat do souboru, porovnat i sečíst. S vypsanou už program nic neudělá.
+
+Ve třídě \kr{Koule} proto \kr{objem()} číslo vrací a tiskne ho až \kr{TestKoule} \zdrojo{P5}{koule/Koule.java}. V úloze s výstupním souborem je to rozhodující: metodu, která tiskne na konzoli, bys musel přepisovat \dopl.}
+
+\otazka{Kdy udělat metodu statickou?}{
+Když ke své práci \pojem{nepotřebuje žádný atribut objektu}, vystačí s parametry. Příkladem je \kr{Math.sqrt(x)} nebo vlastní \kr{jePrvocislo(int n)}.
+
+Jakmile metoda pracuje s atributy, musí být instanční. Kontrola: dává smysl ji zavolat bez objektu? \textit{Spočítej odmocninu z devíti} ano, \textit{spočítej objem} ne, protože chybí které koule \dopl. Statická metoda nesmí použít \kr{this} ani instanční složky \zdrojo{W12a}{Class Members}.}
+
+\otazka{Co je signatura metody?}{
+\pojem{Jméno a typy parametrů} v daném pořadí, například \kr{secti(int, int)}. V jedné třídě nesmí být dvě metody se stejnou signaturou \zdroj{SR06}{1}.
+
+Návratový typ ani jména parametrů do ní \pojem{nepatří} \zdrojo{W12a}{Defining Methods}. Metody \kr{int f(int a)} a \kr{double f(int b)} proto vedle sebe být nemůžou. Z volání \kr{f(5)} by se nedalo poznat, kterou myslíš.}
+
+\otazka{Co je přetěžování metod a k čemu je?}{
+Víc metod \pojem{se stejným jménem a různými parametry} v jedné třídě. Překladač vybere tu, která odpovídá hodnotám v závorce \zdroj{SR06}{3}.
+
+Díky tomu si pamatuješ jedno jméno pro jednu činnost. \kr{println} zvládne číslo, text i objekt, protože jich je pod tím jménem několik. Přetěžuj jen metody, které dělají totéž. Když dělají něco jiného, patří jim jiné jméno \dopl.}
+
+\otazka{Co vypíše tento kód?}{
+\kod[firstline=2, lastline=12, gobble=4]{12/volani/Pretizeni.java}
+\kod[firstline=15, lastline=18, gobble=8]{12/volani/Pretizeni.java}
+\begin{itemize}
+  \item \pojem{7}: dvě celá čísla, první verze.
+  \item \pojem{7.0}: jedno číslo je \kr{double}. První verze nejde, protože by se část čísla ztratila. Pětka se rozšíří na 5.0.
+  \item \pojem{8}: tři parametry.
+  \item \pojem{66}: znak se rozšíří na svoje pořadové číslo 65 a přičte se 1 \dopl.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi přetížením a přepsáním?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.36\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{přetížení} (overload) & \textbf{přepsání} (override) \\
+\midrule
+kde & obvykle v jedné třídě & u předka a u potomka \\
+jméno & stejné & stejné \\
+parametry & \pojem{musí se lišit} & \pojem{musí být stejné} \\
+kdo vybírá & překladač podle typů v závorce & za běhu podle skutečného objektu \\
+smysl & táž činnost pro různá data & potomek dělá totéž po svém \\
+\bottomrule
+\end{tabular}
+\end{center}
+Oficiální témata chtějí obojí \zdroj{Z2}{2}, slova \textit{přetěžování} a \textit{přepisování} si proto nepleť. Místo přepsání se v některých knihách píše překrytí. Vlastnosti v tabulce \zdroj{SR06}{3}\zdroj{SR09}{1}\zdrojo{W12b}{Overriding and Hiding}.}
+
+\otazka{Co jsou formální a skutečné parametry?}{
+\pojem{Formální} jsou proměnné v hlavičce metody, \pojem{skutečné} jsou hodnoty, které předáš při volání \zdroj{SR07}{1}.
+
+V \kr{secti(int a, int b)} jsou formální \kr{a} a \kr{b}. Ve volání \kr{secti(10, x)} jsou skutečné 10 a hodnota proměnné \kr{x}. Jména se shodovat nemusí, rozhoduje pořadí a typ.}
+
+\otazka{Předává Java parametry hodnotou, nebo odkazem?}{
+\pojem{Vždycky hodnotou.} U primitivního typu se zkopíruje číslo, u objektu a pole se zkopíruje reference \zdrojo{W12a}{Passing Information}.
+
+Kopie reference vede na stejný objekt, takže metoda změní jeho atributy a volající to uvidí. Odtud pochází zjednodušení, že objekty se předávají odkazem \zdroj{SR07}{2}. Důkaz, že to přesné není: když metoda do parametru přiřadí nový objekt, volajícího se to nedotkne. Při skutečném předání odkazem by se jeho proměnná změnila také.}
+
+\otazka{Jak z metody dostat změněné číslo, když se předává kopie?}{
+\pojem{Vrať ho a výsledek ulož:} \kr{cislo = zvys(cislo);}. Samotné volání \kr{zvys(cislo);} výsledek zahodí.
+
+Když potřebuješ vrátit víc hodnot najednou, třeba minimum i jeho pozici, vrať objekt nebo pole. To je jeden z důvodů, proč si zakládat malé třídy \dopl.}
+
+\otazka{Co znamená zápis \kr{int... a} v parametrech?}{
+Metoda přijme \pojem{libovolný počet} hodnot daného typu, i žádnou. Uvnitř se s \kr{a} pracuje jako s polem \zdroj{SR06}{2}\zdrojo{W12a}{Passing Information}.
+
+\kr{sectiNeomez(5, 6, 8, 12)} tedy vrátí 31. Takový parametr může být jen jeden a musí být poslední. Díky tomu má i \kr{printf} za formátem tolik hodnot, kolik potřebuješ.}

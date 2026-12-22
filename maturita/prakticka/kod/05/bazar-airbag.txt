@@ -1,0 +1,6 @@
+TRANSFORM Count(čísloauta)
+SELECT rokvyroby
+FROM bazar
+WHERE rokvyroby Between 1996 And 1998
+GROUP BY rokvyroby
+PIVOT airbag;

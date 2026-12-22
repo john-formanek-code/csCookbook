@@ -1,0 +1,81 @@
+% Banka otázek: projekt, okno, spuštění
+\section{Projekt a spuštění}\label{sec:20-projekt}
+
+\otazka{Co je programování řízené událostmi a čím se liší od konzolového programu?}{
+Program nemá pevné pořadí kroků, \pojem{reaguje na to, co udělá uživatel}. Konzolový neboli sekvenční program provádí příkazy v pořadí, v jakém jsou napsané \zdrojo{L30}{tvorba\_gui.md}.
+
+V okně neurčuješ, kdy se metoda zavolá, jen co má udělat. Uživatel může kliknout na Vyhodnotit dřív, než cokoli vyplní, nebo dvakrát za sebou. Každá metoda proto musí počítat s tím, že nastane kdykoli \dopl.}
+
+\otazka{Co je Stage, Scene a Node?}{
+\begin{itemize}
+  \item \pojem{Stage} je okno: rám, titulek, křížek. První okno vytvoří JavaFX a předá ho metodě \kr{start}, další si můžeš vytvořit sám \zdrojo{W20g}{popis třídy}.
+  \item \pojem{Scene} je obsah okna. Drží jediný kořenový uzel.
+  \item \pojem{Node} je každý prvek na scéně: popisek, tlačítko, obrázek i kontejner.
+\end{itemize}
+Uzly tvoří strom, kterému se říká \pojem{graf scény}. Tak ho popisují i poznámky z jiné školy \zdrojo{L30}{tvorba\_gui.md}. Graf počítadla z řešených příkladů:
+\begin{schema}{Graf scény: v okně je scéna, ve scéně kořen a v něm další uzly}{\dopl}
+\begin{tikzpicture}[zaklad, level distance=11mm,
+  level 3/.style={sibling distance=52mm}, level 4/.style={sibling distance=32mm},
+  edge from parent/.style={draw, ->}, every node/.style={proces, minimum width=24mm, font=\footnotesize}]
+  \node {Stage}
+    child { node {Scene}
+      child { node {VBox (kořen)}
+        child { node {Label} }
+        child { node {HBox}
+          child { node {Button Přidat} }
+          child { node {Button Ubrat} }
+          child { node {Button Vynulovat} } } } };
+\end{tikzpicture}
+\end{schema}
+Každý uzel smí být ve stromu \pojem{jen jednou}. Přidáš-li totéž tlačítko podruhé do stejného kontejneru, program skončí výjimkou. Když ho přidáš do jiného, z původního tiše zmizí \zdrojo{W20n}{popis třídy}.}
+
+\otazka{Co přesně dělá třída Main?}{
+Načte FXML, složí okno a ukáže ho. Víc v ní být nemá:
+\kod[firstline=10, lastline=25, gobble=4]{20/pocitadlo/Main.java}
+\begin{enumerate}
+  \item \kr{Main} dědí z třídy \pojem{Application}, proto musí mít metodu \kr{start}.
+  \item \kr{FXMLLoader.load} vytvoří z FXML hotové prvky a vrátí jejich kořen. Přetypování musí odpovídat kořeni: ukázky z hodin mají \kr{AnchorPane}, tady je \kr{VBox}.
+  \item Kořen se vloží do scény, scéna do okna a \kr{show} okno ukáže. Bez \kr{show} se nestane nic.
+\end{enumerate}
+Stejně vypadá \kr{Main} ve všech ukázkách z hodin, mění se hlavně název FXML \zdrojo{P20}{01\_HelloWorld/Main.java}.}
+
+\otazka{Co se děje od spuštění do ukončení okenní aplikace?}{
+\begin{enumerate}
+  \item \kr{main} zavolá \kr{launch} a ta spustí JavaFX.
+  \item Vytvoří se instance třídy \kr{Main} a zavolá se její metoda \kr{init}. Obvykle ji nepíšeš, sama nic nedělá.
+  \item Zavolá se \pojem{start} a dostane hotový Stage. Tady vzniká okno.
+  \item Aplikace \pojem{čeká na události}, dokud se nezavře poslední okno nebo se nezavolá \kr{Platform.exit()}.
+  \item Nakonec proběhne metoda \kr{stop}, která se hodí třeba na uložení dat \zdrojo{W20b}{Life-cycle}.
+\end{enumerate}
+Příkaz napsaný v \kr{main} až za \kr{launch} se provede teprve po zavření okna \dopl.}
+
+\otazka{Proč nestačí mít nainstalované JDK 17?}{
+Protože JavaFX \pojem{od verze 11 není součástí JDK}, musí se přidat jako samostatná knihovna \zdrojo{W20l}{Removal of JavaFX from the Oracle JDK}. Návod z hodin ji proto nechává stáhnout, rozbalit a zapsat v Eclipse jako User Library ze všech souborů JAR ve složce \kr{lib} \zdrojo{P20}{00\_Instalace/Instalace.html}.
+
+Když knihovna v projektu chybí, Eclipse podtrhne všechny importy začínající \kr{javafx}. Když ji vidí jen překladač, ale ne spouštění, dostaneš hlášku \textit{JavaFX runtime components are missing} \dopl.}
+
+\otazka{K čemu je soubor module-info.java a co v něm musí být?}{
+Popisuje \pojem{modul}, tedy celou aplikaci: které knihovny potřebuje a komu dovolí nahlížet do svých tříd. Pro počítadlo z řešených příkladů:
+\kod{20/module-info.txt}
+\begin{itemize}
+  \item \pojem{requires} říká, co aplikace používá. Zvuk potřebuje navíc \kr{javafx.media} \zdrojo{P20}{10\_Lakatos/module-info.java}.
+  \item \pojem{opens} otevře balíček knihovnám JavaFX. \kr{javafx.graphics} vytváří instanci tvé třídy \kr{Main} a \kr{javafx.fxml} plní proměnné controlleru.
+\end{itemize}
+Bez \kr{requires} projekt nejde přeložit. Bez \kr{opens} se přeloží, ale po spuštění skončí výjimkou \kr{IllegalAccessException} \dopl.}
+
+\otazka{Jaké předpony jmen prvků se používají v ukázkách z hodin?}{
+Předpona prozradí \pojem{typ prvku} a v nápovědě Eclipse se prvky řadí k sobě.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{předpona} & \textbf{prvek} & \textbf{předpona} & \textbf{prvek} \\
+\midrule
+\kr{lbl_} & Label & \kr{rad_} & RadioButton \\
+\kr{btn_} & Button & \kr{check_} & CheckBox \\
+\kr{tf_} & TextField & \kr{cmb_} & ComboBox \\
+\kr{sld_} & Slider & \kr{imgv_} & ImageView \\
+\kr{pnl_} & Pane & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidlo to není, program poběží i bez předpon. Důležité je mít jméno ve FXML a v controlleru úplně stejné \zdrojo{P20}{controllery 02 až 09}.}

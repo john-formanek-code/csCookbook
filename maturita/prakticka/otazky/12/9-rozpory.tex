@@ -1,0 +1,24 @@
+% Rozpory mezi zdroji
+\section{Na co si dát pozor ve zdrojích}\label{sec:12-rozpory}
+
+Poznámky absolventa školy jsou dobrý přehled, ale některá tvrzení v nich neplatí nebo zastarala. Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{ordinal()} „Vrátí všechny hodnoty enumu“ a \kr{values()} „Vrátí pořadové číslo pro konkrétní hodnotu“ \zdroj{SR14}{1}. & \pojem{Je to prohozené.} \kr{values()} vrací všechny hodnoty, \kr{ordinal()} pořadí od nuly \zdrojo{W12c}{Enum}. \\
+Enum jde porovnat přes \kr{==}, „jelikož enum implementuje Comparable“ \zdroj{SR14}{1}. & Důvod je jiný: každá hodnota existuje jen jednou. \kr{Comparable} přidává \kr{compareTo}. \\
+„Odkazem se předávají parametry objektového typu“ \zdroj{SR07}{2}. & Hodnotou se předává i reference. Objekt jde změnit, proměnnou volajícího ne \zdrojo{W12a}{Passing Information}. \\
+„Existují 3 modifikátory přístupu“ \zdroj{SR06}{1}. & Úrovně jsou čtyři, čtvrtá se zapisuje vynecháním slova. Jinde to má absolvent správně \zdroj{SR09}{2}. \\
+V tabulce viditelnosti sloupec třída znamená, „jestli je metoda (proměnná) vidět z jiné třídy“ \zdroj{SR09}{2}. & Tabulka je správně, vysvětlivky ne. Sloupec třída je táž třída, balíček je týž balíček \zdrojo{W12a}{Controlling Access}. \\
+V rozhraní „žádná deklarovaná metoda nesmí obsahovat zdrojový kód“ \zdroj{SR10}{1}. & Platilo do Javy 7. Dnes kód smí mít metody \kr{default} a \kr{static} \zdrojo{W12b}{Default Methods}. \\
+Třída je abstraktní „právě tehdy, když obsahuje alespoň jednu abstraktní metodu“ \zdroj{SR10}{2}. & S abstraktní metodou abstraktní být musí. Může jí ale být i bez ní, stačí slovo \kr{abstract} \zdrojo{W12b}{Abstract Methods and Classes}. \\
+„Nejvíce přetěžovaná metoda je toString()“ \zdroj{SR06}{3}. & \kr{toString} se \pojem{přepisuje}, parametry nemá. Přetížená je třeba \kr{println}. \\
+Finalizér se spustí, když garbage collector ruší objekt \zdroj{SR03}{2}. & Metoda \kr{finalize} je od Javy 9 zavržená a nemusí se spustit vůbec \zdrojo{W12c}{Object}. Nepoužívej ji. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Komentář v ukázce z hodiny říká, že střelec zdědil jméno, zbroj, sílu i životy, i když jsou u vojáka soukromé \zdrojo{P5}{dedicnost/Shooter.java}. Specifikace jazyka slovo \textit{dědí} pro soukromé složky nepoužívá \zdrojo{W12d}{8.2}. Obojí popisuje tutéž situaci: v paměti objektu ty hodnoty jsou, ale potomek k nim musí přes metody.

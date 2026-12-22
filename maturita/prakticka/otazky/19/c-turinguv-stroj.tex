@@ -1,0 +1,63 @@
+% Banka otázek: Turingův stroj a vyčíslitelnost
+\section{Turingův stroj a Church-Turingova teze}\label{sec:19-turing}
+
+\otazka{Co je Turingův stroj a z čeho se skládá?}{
+Teoretický model počítače, který má \pojem{konečné řízení, ale neomezenou paměť}. Tvoří ho:
+\begin{itemize}
+  \item \pojem{řídicí jednotka} s konečně mnoha stavy, tedy vlastně konečný automat,
+  \item \pojem{páska} rozdělená na políčka, neomezeně dlouhá; na začátku je na ní vstup,
+  \item \pojem{hlava}, která políčko pod sebou přečte, přepíše a posune se \zdroj{W19a}{51}\zdroj{SR19}{2}.
+\end{itemize}}
+
+\otazka{Jak vypadá jeden krok Turingova stroje?}{
+Podle \pojem{stavu} a \pojem{znaku pod hlavou} se provedou tři věci \zdroj{W19a}{51}:
+\begin{enumerate}
+  \item zapíše se znak na aktuální políčko,
+  \item hlava se posune doleva, doprava, nebo zůstane stát,
+  \item řídicí jednotka přejde do dalšího stavu.
+\end{enumerate}
+Výpočet končí přechodem do koncového stavu. Pokud do něj stroj nikdy nedojde, běží navěky.}
+
+\otazka{Čím se Turingův stroj liší od konečného automatu?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{konečný automat} & \textbf{Turingův stroj} \\
+\midrule
+paměť & jen aktuální stav & stav a neomezená páska \\
+vstup & jen čte & čte i přepisuje \\
+pohyb & jen dopředu & doleva i doprava \\
+konec & po přečtení vstupu & v koncovém stavu, nebo nikdy \\
+umí & rozpoznat jednoduché vzory & provést jakýkoli algoritmus \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozhodující je \pojem{paměť, do které se dá zapisovat a vracet se k ní}. Díky ní stroj porovná třeba počet levých a pravých závorek: jednu škrtne, dojede k druhé, škrtne ji a opakuje \dopl. Vlastnosti obou modelů \zdroj{W19a}{4}\zdroj{W19a}{51}.}
+
+\otazka{Co říká Church-Turingova teze?}{
+Že \pojem{každý algoritmus lze provést na Turingově stroji}. V poznámkách absolventa: „každý algoritmus ekvivalentní Touringův stroj“ \zdroj{SR19}{2}.
+
+Důsledek: když dokážeš, že něco nezvládne Turingův stroj, nezvládne to žádný počítač ani programovací jazyk. Java, PHP i C jsou z tohoto pohledu stejně silné. Liší se pohodlím a rychlostí, ne tím, co se v nich dá spočítat \dopl.}
+
+\otazka{Proč je to teze, a ne věta?}{
+Protože se \pojem{nedá dokázat}. Na jedné straně stojí přesně definovaný Turingův stroj, na druhé jen představa, co je algoritmus. A že něco odpovídá představě, se matematicky dokázat nedá \zdroj{W19b}{2}.
+
+Věří se jí ze dvou hlavních důvodů. Vzniklo víc úplně odlišných modelů výpočtu a všechny vyšly stejně silné. A nikdo nenašel postup, který by šel mechanicky provést, ale Turingův stroj by ho nezvládl \zdroj{W19b}{2}.}
+
+\otazka{Co je problém zastavení?}{
+Úkol rozhodnout pro \pojem{libovolný} program a jeho vstup, jestli program někdy skončí, nebo poběží navždy. Turing dokázal, že \pojem{obecný algoritmus na to neexistuje} \zdroj{SR19}{2}\zdroj{W19a}{66}.
+
+Neznamená to, že to nepoznáš nikdy. U konkrétního jednoduchého programu to vidět je. Neexistuje jen jeden postup, který by vždy a správně odpověděl pro všechny programy. Proto tě vývojové prostředí neumí spolehlivě varovat před každým nekonečným cyklem \dopl.}
+
+\otazka{Dá se Turingův stroj postavit nebo naprogramovat?}{
+Přesně ne, protože \pojem{skutečná páska nemůže být nekonečná}. V Javě ho ale snadno nasimuluješ: páska je pole nebo seznam, hlava je index a řízení je \kr{switch} podle stavu a znaku. Simulace funguje, dokud stačí paměť \dopl.
+
+Smysl má hlavně jako model. Nepoužívá se k výpočtům, ale k úvahám o tom, co vůbec spočítat jde. Absolvent školy ho popisuje jako „Pouze teoretický návrh“ \zdroj{SR19}{2}.}
+
+\otazka{Jak souvisí vyčíslitelnost a složitost?}{
+Jsou to dvě po sobě jdoucí otázky:
+\begin{enumerate}
+  \item \pojem{Vyčíslitelnost:} dá se úloha algoritmem vůbec vyřešit?
+  \item \pojem{Složitost:} když ano, kolik kroků a paměti to stojí?
+\end{enumerate}
+Problém zastavení neprojde první otázkou. Zkoušení všech pořadí 30 měst u obchodního cestujícího první otázkou projde, ale druhou ne: algoritmus existuje, jen by neskončil v rozumném čase \dopl.}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="gui.BarvaController">
+   <children>
+      <Pane fx:id="pnl_barva" prefHeight="80.0" />
+      <RadioButton fx:id="rad_red" onAction="#prepnuto" selected="true" text="Red">
+         <toggleGroup>
+            <ToggleGroup fx:id="barva" />
+         </toggleGroup>
+      </RadioButton>
+      <RadioButton fx:id="rad_green" onAction="#prepnuto" text="Green" toggleGroup="$barva" />
+      <Slider fx:id="sld_hodnota" max="255.0" />
+      <Label fx:id="lbl_hodnota" />
+   </children>
+</VBox>

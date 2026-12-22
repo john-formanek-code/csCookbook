@@ -1,0 +1,49 @@
+% Standardní postupy k tématu 19
+\section{Postupy}\label{sec:19-postupy}
+
+\postup{jak navrhnout konečný automat}{
+\begin{enumerate}
+  \item \pojem{Vypiš abecedu.} Co všechno může přijít na vstup? Znaky, které se chovají stejně, sluč do skupin (číslice, znaménko, ostatní).
+  \item \pojem{Zeptej se, co si musíš pamatovat.} Každá různá odpověď je jeden stav. Pojmenuj ho podle významu, ne q1 a q2.
+  \item \pojem{Urči počáteční stav.} Odpovídá situaci, kdy ještě nic nepřišlo.
+  \item \pojem{Doplň tabulku.} Řádky jsou stavy, sloupce skupiny vstupů. V každém políčku musí být právě jeden další stav, případně i výstup.
+  \item \pojem{Označ přijímající stavy.} Ve kterých stavech smí vstup skončit?
+  \item \pojem{Přidej stav pro chybu.} Vedou do něj všechny nedovolené vstupy a ven z něj nic nevede.
+  \item \pojem{Zkontroluj.} Projdi běžný vstup, prázdný vstup, jediný znak a jeden chybný vstup. Prázdné políčko v tabulce znamená zapomenutý případ.
+\end{enumerate}}
+
+\postup{jak přepsat automat do Javy}{
+\begin{enumerate}
+  \item Stavy zapiš jako \kr{enum}.
+  \item Založ proměnnou \kr{stav} s počátečním stavem.
+  \item Projdi vstup cyklem po znacích.
+  \item V cyklu dej \kr{switch} podle stavu a uvnitř rozhodni podle znaku. Každá větev nastaví nový stav.
+  \item Větev \kr{default} vede do stavu pro chybu.
+  \item Po cyklu zkontroluj, jestli je stav přijímající. Teprve to je výsledek.
+\end{enumerate}
+Když je stavů i znaků hodně, nahraď \kr{switch} polem: \kr{stav = prechod[stav][znak]}.}
+
+\postup{jak krokovat automat na papíře}{
+\begin{enumerate}
+  \item Nakresli tabulku se sloupci krok, stav, vstup, výstup, nový stav.
+  \item Do prvního řádku napiš počáteční stav a první vstup.
+  \item Najdi v tabulce přechodů políčko pro tuto dvojici a opiš výstup a nový stav.
+  \item Nový stav přepiš na další řádek a pokračuj, dokud vstup neskončí.
+  \item Podle posledního stavu rozhodni, jestli automat vstup přijal.
+\end{enumerate}}
+
+\postup{jak určit časovou složitost z kódu}{
+\begin{enumerate}
+  \item Urči, co je \textit{n}: počet prvků pole, řádků souboru nebo znaků.
+  \item Vyber krok, který se opakuje nejčastěji. Obvykle je to porovnání v nejvnitřnějším cyklu.
+  \item Spočítej, kolikrát proběhne:
+  \begin{itemize}
+    \item jeden cyklus přes všechny prvky: \(n\),
+    \item cyklus v cyklu: počty vynásob, \(n \cdot n\),
+    \item dva cykly za sebou: počty sečti, \(n + n\),
+    \item proměnná se pokaždé dělí dvěma: \(\log_2 n\).
+  \end{itemize}
+  \item Nech jen nejrychleji rostoucí člen a zahoď konstanty. Z \(\frac{1}{2}n^2 - \frac{1}{2}n\) zůstane \(O(n^2)\).
+  \item Řekni, pro který případ to platí. Bez upřesnění se myslí \pojem{nejhorší případ}.
+  \item Zkontroluj zdvojnásobením: kolikrát se zvýší počet kroků, když \textit{n} zdvojnásobíš?
+\end{enumerate}}

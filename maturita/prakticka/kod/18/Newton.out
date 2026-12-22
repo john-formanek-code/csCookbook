@@ -1,0 +1,5 @@
+start    4:   5 průchodů, x = 0,416361, f(x) = 1,6e-12
+start   88:  63 průchodů, x = 0,416361, f(x) = 7,1e-15
+start  500: 348 průchodů, x = 0,416361, f(x) = 1,3e-09
+start -500:   4 průchodů, x = 0,416361, f(x) = 5,8e-12
+start  -40:   4 průchodů, x = 0,416361, f(x) = 5,8e-12

@@ -1,0 +1,54 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:17-chyby}
+
+\otazka{BFS se neukončí nebo vypisuje uzly víckrát. Co je špatně?}{
+Uzel se \pojem{neoznačil hned při vložení do fronty}. Než na něj přijde řada, vloží ho tam další sousedé znovu. Bez značky úplně by průchod nikdy neskončil.
+
+V grafu z výkladu by se E do fronty dostalo z B i z D. Oprava: značka i vzdálenost se zapisují na stejném místě jako \kr{fronta.add(v)} a start se označí ještě před cyklem \dopl.}
+
+\otazka{Program nenajde cestu, která v obrázku je. Kde hledat?}{
+Nejdřív v \pojem{načtení grafu}, ne v algoritmu. Vypiš matici a zkontroluj:
+\begin{itemize}
+  \item Je neorientovaná hrana zapsaná oběma směry?
+  \item Nečísluje soubor uzly od 1, zatímco pole od 0? Pak se odečte jednička.
+  \item Načetly se všechny hrany, i ta poslední?
+\end{itemize}
+Čísla od 1 bez odečtení navíc skončí výjimkou \textit{Index 7 out of bounds for length 7} \dopl.}
+
+\otazka{Dijkstra vrací záporné vzdálenosti, i když jsou všechny váhy kladné. Proč?}{
+\pojem{Přeteklo nekonečno.} K \kr{Integer.MAX_VALUE} se přičetla váha a výsledek je záporné číslo, které vyhraje každé porovnání.
+
+Stane se to, když se počítá i s nedosažitelným uzlem. Před součtem ověř, že vzdálenost není nekonečno, nebo výpočet ukonči, jakmile je nejmenší nehotová vzdálenost nekonečná \dopl.}
+
+\otazka{Vyšla mi delší trasa, než je v zadání možná. Co jsem mohl splést?}{
+Nejčastěji \pojem{BFS na ohodnoceném grafu}. Najde nejméně hran, ne nejmenší součet. V příkladu by z A do G vyšla trasa 25 místo 18.
+
+Druhá možnost: v Dijkstrově tabulce jsi vybral uzel, který se právě objevil, místo toho s \pojem{nejmenší vzdáleností ze všech} nehotových. Tím může být i uzel objevený o několik kroků dřív, jako B v příkladu \dopl.}
+
+\otazka{Kostra má správný počet hran, ale není to kostra. Jak je to možné?}{
+Někde vznikla \pojem{kružnice a jiný uzel zůstal nepřipojený}. Samotný počet hran jako kontrola nestačí.
+
+Projdi vybrané hrany a ověř, že se z jednoho uzlu dostaneš do všech. V Kruskalově algoritmu bývá příčina ve skupinách: při spojení se musí změnit číslo \pojem{všem} členům skupiny, ne jen dvěma koncům hrany \dopl.}
+
+\otazka{Program spadl na StackOverflowError. Co s tím?}{
+Rekurze šla \pojem{příliš hluboko}. Dvě možné příčiny:
+\begin{itemize}
+  \item Uzel se neoznačil před voláním, takže se dva sousedé volají navzájem donekonečna. To je chyba v programu.
+  \item Graf je dlouhý řetěz s desítkami tisíc uzlů. Pak je program správně, ale potřebuje vlastní zásobník místo rekurze, nebo BFS.
+\end{itemize}
+U malého grafu jde téměř jistě o první případ \dopl.}
+
+\otazka{Výsledek je správný jen pro část grafu. Co jsem zapomněl?}{
+Že graf \pojem{nemusí být souvislý}. Jeden průchod projde jen komponentu, ve které leží start.
+
+Když úloha chce všechny uzly, obal průchod cyklem přes všechny uzly a spusť ho pro každý neoznačený \zdroj{W1}{37}. Když chce kostru, nesouvislý graf ji nemá a program to má oznámit.}
+
+\otazka{V bludišti nebo na šachovnici program padá na okraji. Proč?}{
+Podmínky jsou ve \pojem{špatném pořadí}. Nejdřív se musí ověřit, že souřadnice leží v mapě, a teprve pak se smí číst políčko.
+
+Java vyhodnocuje \kr{||} a \kr{&&} zleva a jakmile je výsledek jasný, dál nepokračuje. Kontrola mezí proto patří vlevo nebo do samostatné podmínky před ostatní. Druhá častá chyba je prohozený řádek a sloupec, na čtvercové mapě se neprojeví \dopl.}
+
+\otazka{Na papíře mi vyšlo jiné pořadí než ve vzoru. Je to chyba?}{
+Nemusí být. Pořadí průchodu, topologické uspořádání i eulerovský tah mívají \pojem{víc správných řešení} podle toho, v jakém pořadí bereš sousedy.
+
+Jednoznačné jsou vzdálenosti, počet komponent a váha minimální kostry. Ty musí souhlasit. Proto vždycky napiš, jaké pravidlo pro pořadí používáš \dopl.}

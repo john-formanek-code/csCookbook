@@ -1,0 +1,44 @@
+% Místa, kde zdroje nesouhlasí s praxí nebo mezi sebou
+\section{Na co si dát pozor ve zdrojích}\label{sec:10-rozpory}
+
+Zdroje k tomuto tématu obsahují několik nepřesností. První tabulka se týká školních prezentací.
+
+\begin{center}\small
+\begin{tabular}{p{0.37\textwidth}p{0.56\textwidth}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je}\\
+\midrule
+Po \kr{header("Location: ./Pridat.php")} kód bez dalšího příkazu pokračuje \zdroj{P11}{23}\zdroj{P13}{24}. & Funkce jen připraví hlavičku, skript běží dál. Přidej \kr{exit;} \zdroj{W10e}{}\\
+\addlinespace
+V kontrole je \kr{id == ""} bez dolaru \zdroj{P13}{24}. & Správně \kr{$id == ""}. Bez dolaru je to neznámá konstanta a skript skončí chybou \dopl.\\
+\addlinespace
+U \kr{prepare} s příkazem INSERT chybí koncová závorka \zdroj{P11}{31}. & Závorky jsou dvě: jedna končí VALUES uvnitř textu, druhá volání funkce \dopl.\\
+\addlinespace
+Mazání se spouští odkazem s id \zdroj{P12}{21}. & Odkaz funguje a vzorové aplikace ho mají také. Změna dat ale nemá jít přes GET, lepší je tlačítko ve formuláři s POST \zdroj{W10r}{}.\\
+\addlinespace
+Data se čtou z \kr{$_REQUEST} \zdroj{P12}{24}\zdroj{P15}{74}. & Funguje pro GET i POST. Přesnější je \kr{$_POST} nebo \kr{$_GET}, z kódu je hned vidět, odkud hodnota přišla \dopl.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Druhá skupina jsou poznámky absolventů, materiály jiné školy a databáze ke starším úlohám.
+
+\begin{center}\small
+\begin{tabular}{p{0.37\textwidth}p{0.56\textwidth}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je}\\
+\midrule
+V komentáři je konstanta \kr{PDO::ERR_MODE_EXCEPTION} \zdroj{SV26}{1}. & Existuje jen \kr{PDO::ERRMODE_EXCEPTION}. Od PHP 8.0 je to výchozí nastavení \zdroj{W10i}{}.\\
+\addlinespace
+Při chybě připojení se vypíše \kr{getTraceAsString()} a skript běží dál \zdroj{SV26}{1}. & Výpis příčinu neřekne a skript spadne o kus dál, protože \kr{$db} neexistuje. Při ladění vypiš \kr{getMessage()} a ukonči ho přes \kr{die} \dopl.\\
+\addlinespace
+Čeština se nastavuje příkazem \kr{SET NAMES utf8} \zdroj{SV26}{1}. & Stačí \kr{charset=utf8mb4} v připojovacím řetězci \zdroj{W10j}{}. Konstanta pro starší způsob je od PHP 8.5 zastaralá \dopl.\\
+\addlinespace
+Session je trvalé síťové spojení \zdroj{SV25}{1}. & HTTP je bezestavové. Session jsou data na serveru, ke kterým se prohlížeč hlásí svým id \zdroj{P18}{21--23}.\\
+\addlinespace
+Heslo má být šifrované, nejčastěji pomocí SHA \zdroj{L20}{1}. & Heslo se nešifruje, ale hashuje. V PHP funkcí \kr{password_hash} \zdroj{W10c}{}.\\
+\addlinespace
+Školní databáze mají ve sloupci s heslem MD5 loginu \zdrojo{H1}{2016, 07\_25b\_Kino\_RezervaceSedadel}. & Pro hotovou databázi musíš porovnávat \kr{md5($heslo)}. Ve vlastní použij \kr{password_hash} a sloupec delší než 60 znaků \zdroj{W10c}{}.\\
+\bottomrule
+\end{tabular}
+\end{center}

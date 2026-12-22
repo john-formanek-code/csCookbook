@@ -1,0 +1,58 @@
+% Banka otázek: události
+\section{Události}\label{sec:20-udalosti}
+
+\otazka{Co je událost a co její obsluha?}{
+\pojem{Událost} je objekt se zprávou, že se něco stalo: kdo ji vyvolal a co přesně to bylo. \pojem{Obsluha} (handler) je metoda, která se jako odpověď zavolá \zdrojo{W20k}{Events}.
+
+Ty píšeš jen obsluhu. Kdy se má zavolat, hlídá JavaFX. Obsluha má být krátká, protože než skončí, okno nereaguje \dopl.}
+
+\otazka{Čím se liší ActionEvent a MouseEvent?}{
+\begin{itemize}
+  \item \pojem{ActionEvent} znamená, že byl prvek použit. Tlačítko ho vyšle po kliknutí i po stisku mezerníku. Připojuje se přes \kr{onAction}.
+  \item \pojem{MouseEvent} je událost myši a zná i její polohu a tlačítko. Připojuje se přes \kr{onMouseClicked} a má ho každý uzel.
+\end{itemize}
+Obrázek \kr{ImageView} žádné \kr{onAction} nemá, protože to není ovládací prvek. Kliknutí na šipku nebo terč proto ukázky z hodin chytají přes \kr{onMouseClicked} a metoda má parametr \kr{MouseEvent} \zdrojo{P20}{09\_Sipky, 11\_Shooter}. Kdo tam nechá \kr{ActionEvent}, dostane po kliknutí výjimku \textit{argument type mismatch}, protože typ parametru neodpovídá \dopl.}
+
+\otazka{Vysvětli po částech řádek, který zjistí stisknuté tlačítko.}{
+\kod[firstline=22, lastline=22, gobble=8]{20/pocitadlo/PocitadloController.java}
+\begin{enumerate}
+  \item \kr{e.getSource()} vrátí prvek, který událost vyvolal. Jeho typ je \pojem{Object}, protože zdrojem může být cokoli.
+  \item \kr{(Button)} ho \pojem{přetypuje}. Metoda \kr{getId} na typu \kr{Object} není, překladač by ji nepustil.
+  \item \kr{getId()} vrátí text, který jde dát do \kr{switch}.
+\end{enumerate}
+Závorka kolem přetypování je nutná, jinak by se přetypovával až výsledek \kr{getId}. Stejný zápis má počítadlo z hodin \zdrojo{P20}{02\_Counter}. Kdyby metodu volal i jiný prvek než tlačítko, skončí to výjimkou \kr{ClassCastException} \dopl.}
+
+\otazka{Co vypíše tenhle program a proč tlačítko Přidat nic nedělá?}{
+\kod[firstline=2, lastline=19, gobble=4]{20/logika/BezBreak.java}
+Vypíše 5, 4 a 0. Za první větví \pojem{chybí break}, takže po zvýšení na 6 program propadne do další větve a zase sníží na 5.
+
+V okně to vypadá, že tlačítko není připojené. Rozliší to kontrolní výpis \kr{id} v konzoli: když se \kr{btn_pridej} vypíše, propojení je v pořádku a chyba je až ve \kr{switch} \dopl. Tenhle kontrolní výpis mají i ukázky z hodin \zdrojo{P20}{02\_Counter}.}
+
+\otazka{Kdy dát tlačítkům společnou metodu a kdy každému vlastní?}{
+\begin{itemize}
+  \item \pojem{Společná}, když dělají totéž s malou obměnou nebo mají stejný začátek a konec. Kalkulačka načte obě čísla, podle tlačítka vybere operaci a výsledek ukáže vždy stejně \zdrojo{P20}{06\_Calculator}.
+  \item \pojem{Vlastní}, když spolu akce nesouvisí. Hra s převozníkem má zvlášť \kr{prevez} a \kr{reset} \zdrojo{P20}{05\_KVZ}.
+\end{itemize}
+Vlastní metody se snáz čtou a nepotřebují \kr{switch} ani přetypování. Společná zase ušetří opakování \dopl.}
+
+\otazka{Co znamená zápis se šipkou a čím nahrazuje dlouhou verzi z hodin?}{
+Je to \pojem{lambda}, zkrácený zápis metody bez jména. Vlevo od šipky jsou parametry, vpravo to, co se má provést. Tyhle dvě metody dělají totéž:
+\kod[firstline=11, lastline=23, gobble=4]{20/gui/Posluchace.java}
+První verze vytváří \pojem{anonymní třídu}, která plní rozhraní \kr{ChangeListener}. Tak to mají posluchači posuvníků z hodin \zdrojo{P20}{03\_ColorMixer}. Časová osa už je tam zapsaná lambdou \zdrojo{P20}{08\_VideoStop}.
+
+Lambda jde použít jen tam, kde má rozhraní jedinou metodu. Překladač pak pozná, kterou z nich píšeš \dopl.}
+
+\otazka{Jak připojíš obsluhu tlačítku, které vznikne až v programu?}{
+Metodou \pojem{setOnAction}. Hodí se to, když je tlačítek hodně a liší se jen číslem, třeba na klávesnici:
+\kod[firstline=16, lastline=21, gobble=8]{20/gui/MrizkaTlacitek.java}
+Každé tlačítko si zapamatuje svou číslici, takže není potřeba \kr{getId} ani \kr{switch}. Pomocná proměnná \kr{cislice} je nutná: lambda smí číst jen lokální proměnné, které se už nemění, a \kr{i} se mění \dopl.}
+
+\otazka{Co se stane, když obsluha vyhodí výjimku a nikdo ji nezachytí?}{
+Obsluha se přeruší, výjimka se vypíše do konzole a \pojem{okno běží dál} \zdrojo{W20b}{Threading}. Příští kliknutí se zpracuje normálně.
+
+Je to jiné než v konzolovém programu, který by skončil. Uživatel o chybě neví a vidí jen, že se nic nestalo. Zrádné je, že stav může zůstat napůl změněný: co se provedlo před výjimkou, platí \dopl.}
+
+\otazka{Jak zařídit, aby se výpočet spustil i klávesou Enter?}{
+Textové pole má také \pojem{onAction} a volá ho po stisku klávesy Enter. Stačí mu ve FXML dát stejnou metodu jako tlačítku.
+
+Metoda pak nesmí přetypovávat zdroj na \kr{Button}, protože zdrojem může být i \kr{TextField}. Buď se na zdroj vůbec neptej, nebo přetypuj na \kr{Node}, který má \kr{getId} taky \dopl.}

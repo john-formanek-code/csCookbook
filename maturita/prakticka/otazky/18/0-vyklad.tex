@@ -1,0 +1,73 @@
+% Výklad k tématu 18
+\section{Výklad}\label{sec:18-vyklad}
+
+\subsection*{Proč se rovnice počítá, místo aby se vyřešila}
+
+Kvadratickou rovnici vyřešíš vzorcem. Zkus ale najít \textit{x} v rovnici \(2^x = -4x + 3\). Neznámá je jednou v exponentu a jednou mimo něj, takže ji běžnými úpravami nedostaneš samotnou na jednu stranu. Řešení přitom existuje a stačí vědět, že je to přibližně 0,4164.
+
+Právě na tohle je \pojem{numerická matematika}. Místo vzorce hledá postup, který výsledek krok za krokem zpřesňuje. Jeden krok je jednoduchý, ale opakuje se mnohokrát, a opakovat bez únavy umí počítač nejlíp. Každému průchodu se říká \pojem{iterace} a každému mezivýsledku \pojem{aproximace}, tedy přiblížení.
+
+Výsledek proto nikdy není úplně přesný. Ty si předem určíš, jaká chyba ti nevadí. Značí se \(\varepsilon\) (epsilon) a v zadání stojí třeba jako \textit{přesnost 0,0001}. Menší epsilon znamená víc průchodů. Celé téma je tak vyvažování mezi přesností a časem.
+
+\subsection*{Počítač navíc zaokrouhluje}
+
+Typ \kr{double} si pamatuje asi 16 platných číslic a ukládá čísla ve dvojkové soustavě. Obyčejná desetina v ní má nekonečný rozvoj, podobně jako třetina v desítkové. Uloží se tedy jen přibližně a součet \({0{,}1 + 0{,}2}\) nevyjde přesně 0,3.
+
+Pro tebe z toho plyne jedno pravidlo: desetinná čísla \pojem{neporovnávej na rovnost}. Ptej se, jestli je jejich rozdíl menší než epsilon.
+
+\subsection*{Polynom je v programu obyčejné pole}
+
+Druhá půlka tématu je o \pojem{polynomech}, tedy o výrazech jako \(2x^3 - 6x^2 + 2x - 1\). Čísla před mocninami jsou \pojem{koeficienty} a nejvyšší mocnina udává \pojem{stupeň}. Mocniny samy ukládat nemusíš, protože je pozná index. Stačí pole \kr{{2, -6, 2, -1}}.
+
+Podstatné jsou dvě věci. Chybějící mocnina má koeficient nula a ta v poli být musí, jinak se všechno posune. A musíš si říct, odkud pole čteš. Tady bude na začátku vždy nejvyšší mocnina, protože tak se polynom píše i počítá.
+
+\subsection*{Hornerovo schéma: mocniny bez mocnění}
+
+Chceš hodnotu polynomu v bodě 3. Při přímém výpočtu umocňuješ zvlášť \(x^3\) a zvlášť \(x^2\), takže část násobení děláš dvakrát. Jde to chytřeji: postupně vytkni \textit{x} a dostaneš \(((2x - 6)x + 2)x - 1\). To je totéž číslo, ale mocniny zmizely.
+
+Zevnitř ven pak opakuješ stále stejnou dvojici operací. \pojem{Vynásob bodem a přičti další koeficient.} V bodě 3 začneš číslem 2, potom \(2 \cdot 3 - 6 = 0\), dál \(0 \cdot 3 + 2 = 2\) a nakonec \(2 \cdot 3 - 1 = 5\). V Javě je to jeden cyklus a jeden řádek v něm. Pro stupeň \textit{n} stačí \textit{n} násobení.
+
+Mezivýsledky nejsou odpad. Poslední číslo je hodnota polynomu a čísla před ním jsou koeficienty podílu, když polynom vydělíš výrazem \(x - 3\). Když poslední číslo vyjde nula, je zadaný bod \pojem{kořen}, tedy místo, kde má polynom nulovou hodnotu. A když schéma použiješ na ten podíl ještě jednou, dostaneš derivaci, která se za chvíli bude hodit.
+
+\subsection*{Každou rovnici převeď na hledání nuly}
+
+Numerické metody umějí jedinou úlohu: najít, kde se funkce rovná nule. Všechno proto převeď na jednu stranu. Z \(2^x = -4x + 3\) je \(f(x) = 2^x + 4x - 3\) a hledáš \textit{x}, pro které \(f(x) = 0\). Na grafu je to místo, kde křivka protíná vodorovnou osu.
+
+Potom potřebuješ vědět, kde přibližně hledat. Dosazuj celá čísla a sleduj znaménko. V bodě 0 vyjde −2 a v bodě 1 vyjde 3. Graf je nakreslený jedním tahem, takže mezi záporným a kladným bodem musel osu protnout. Téhle přípravě se říká \pojem{separace kořene} a souvislému grafu \pojem{spojitá funkce}. Kdyby v grafu byla díra, křivka by mohla osu přeskočit a závěr by neplatil.
+
+\subsection*{Půlení intervalu: jistota po malých krocích}
+
+Hádej číslo od 1 do 500 a na každý tip dostaneš odpověď víc, nebo míň. Nejrychlejší je ptát se vždy na prostředek. \pojem{Půlení intervalu} dělá totéž.
+
+Vezmi střed a podívej se na znaménko funkce v něm. Kořen leží v té polovině, na jejíchž krajích jsou znaménka opačná. Druhou zahodíš a pokračuješ. U naší rovnice vyjde ve středu 0,5 hodnota 0,41, tedy plus. V nule bylo mínus, kořen je proto vlevo a hledá se dál mezi 0 a 0,5. Interval se pokaždé zkrátí přesně na polovinu, takže předem spočítáš, kolik průchodů bude potřeba. Z délky 1 na přesnost 0,0001 je to 14.
+
+Metoda se nemůže splést, když na začátku platí opačná znaménka a spojitost. Je ale pomalá, protože ze samotné hodnoty funkce využije jen znaménko.
+
+\subsection*{Newtonova metoda tečen: využij, kam graf míří}
+
+Newtonova metoda si všímá i toho, jak je graf strmý. Z bodu na křivce vede \pojem{tečnu}, přímku, která se křivky dotýká a míří stejným směrem. Tečna je u kořene skoro k nerozeznání od křivky, ale její průsečík s osou spočítáš hned. Ten se stane dalším odhadem.
+
+Strmost v bodě udává \pojem{derivace} \(f'(x)\). Říká, o kolik se změní výška, když se posuneš o jedna. Stojíš-li ve výšce \(f(x)\), dojdeš po tečně k ose za \(f(x) : f'(x)\). Odtud je celý vzorec:
+\[ x_{\text{nové}} = x - \frac{f(x)}{f'(x)} \]
+
+Vyzkoušej si to ze startu 4. Hodnota funkce je tam 29 a graf stoupá zhruba o 15,1 na jeden dílek. Posuneš se tedy o \(29 : 15{,}1\), což je asi 1,92, a další odhad je 2,08. Po pěti takových průchodech máš kořen 0,4164.
+
+Blízko kořene se s každým průchodem zhruba zdvojnásobí počet správných číslic. Zatímco půlení potřebovalo 14 průchodů, z bodu 1 tady stačí tři.
+
+\subsection*{Za rychlost se platí jistotou}
+
+Newtonova metoda žádný interval nehlídá, takže může i selhat. Kde je graf vodorovný, je derivace nula a vzorec dělí nulou. Z nešikovného startu může odskočit k jinému kořeni nebo přebíhat pořád mezi dvěma body. A z velké dálky se může plazit: naše rovnice ze startu 500 potřebuje 348 průchodů.
+
+Pomáhají dvě věci. Začni blízko kořene, tedy až po separaci. A do programu dej \pojem{největší povolený počet průchodů}. Když ho cyklus vyčerpá, program oznámí, že kořen nenašel, místo aby běžel donekonečna.
+
+Když derivaci neznáš nebo se špatně počítá, nahraď tečnu \pojem{sečnou}, tedy přímkou přes dva body grafu. To je metoda sečen. Je o něco pomalejší, ale stačí jí samotná funkce.
+
+\subsection*{Kdy přestat}
+
+Skutečnou chybu neznáš, protože neznáš přesný kořen. Sleduješ proto něco náhradního: délku intervalu u půlení, vzdálenost dvou po sobě jdoucích odhadů u Newtona. Když klesne pod epsilon, skončíš. Tomu se říká \pojem{zastavovací podmínka}.
+
+\subsection*{Jak to využiješ v úloze}
+
+Desetibodová úloha se vejde do několika krátkých metod. Napiš si funkci, případně její derivaci, ověř změnu znaménka, spusť cyklus s epsilonem a pojistkou a vypiš výsledek i počet průchodů. Nakonec výsledek dosaď zpátky. Když vyjde číslo blízké nule, víš, že máš správně, aniž bys znal řešení od učitele.
+
+\poznamky{\textbf{Zdroje:} proč numericky a přesnost proti rychlosti \zdroj{SR24}{1}; rovnice \(2^x = -4x + 3\) je jedno ze dvou možných čtení úlohy z písemky \zdrojo{P6}{pisemnka 1.pol}, viz řešené příklady; Hornerovo schéma \zdroj{SR24}{1}\zdroj{W2}{1--5}\zdroj{W18b}{12--17}; separace, zastavovací podmínky a dělení metod \zdroj{W3}{3--6}; půlení \zdroj{SR24}{2}\zdroj{W3}{8}; Newtonova metoda a její selhání \zdroj{W3}{16--18}\zdroj{W18a}{27--30}; metoda sečen \zdroj{W3}{19}; typ double \zdrojo{W18d}{BigDecimal(double)}. Přirovnání k hádání čísla je doplněné \dopl.}

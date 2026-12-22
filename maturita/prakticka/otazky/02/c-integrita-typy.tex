@@ -1,0 +1,119 @@
+% Banka otázek: integrita a datové typy
+\section{Integrita a datové typy}\label{sec:02-integrita}
+
+\otazka{Co je integrita dat a jaké má druhy?}{
+Integrita znamená, že \pojem{data odpovídají pravidlům a neodporují si}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.14\textwidth}p{0.36\textwidth}p{0.4\textwidth}@{}}
+\toprule
+\textbf{druh} & \textbf{co zaručuje} & \textbf{čím ji zapíšeš} \\
+\midrule
+entitní & každý záznam jde jednoznačně určit \zdroj{W02b}{6} & \kr{PRIMARY KEY} \\
+doménová & ve sloupci jsou jen přípustné hodnoty \dopl & datový typ, \kr{NOT NULL}, \kr{ENUM}, \kr{CHECK} \\
+referenční & cizí klíč ukazuje na existující záznam \zdroj{W02b}{6} & \kr{FOREIGN KEY … REFERENCES …} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Těmhle pravidlům se dohromady říká \pojem{integritní omezení}. Tenhle pojem používá i ústní okruh SQL \zdroj{Z2}{2}. \pojem{Doména} je obor hodnot, kterých smí sloupec nabývat \zdroj{SA10}{3}.}
+
+\otazka{Co přesně zakazuje referenční integrita?}{
+Tři věci:
+\begin{enumerate}
+  \item \pojem{Vložit nebo změnit} cizí klíč na hodnotu, která v hlavní tabulce není.
+  \item \pojem{Smazat} záznam, na který něco ukazuje.
+  \item \pojem{Změnit jeho primární klíč,} dokud na něj něco ukazuje.
+\end{enumerate}
+Tak se chová výchozí nastavení \zdroj{W02f}{}. Druhý a třetí bod jde změnit volbami \kr{ON DELETE} a \kr{ON UPDATE}. Dovolené je nechat cizí klíč prázdný, pokud to sloupec připouští \zdroj{W02f}{}.}
+
+\otazka{Co se může stát s podřízenými záznamy, když smažeš hlavní?}{
+Podle toho, co je za \kr{ON DELETE} \zdroj{W02b}{6}\zdroj{W02f}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.38\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{volba} & \textbf{co se stane} & \textbf{hodí se na} \dopl \\
+\midrule
+\kr{RESTRICT} (výchozí) & smazání se odmítne & zboží, které už je v objednávkách \\
+\kr{CASCADE} & smažou se také & odpovědi u příspěvku, položky košíku \\
+\kr{SET NULL} & zůstanou, cizí klíč bude \kr{NULL} & knihy po smazání kategorie \\
+\bottomrule
+\end{tabular}
+\end{center}
+Volbu \kr{SET NULL} jde zapsat jen u sloupce, který smí být prázdný.}
+
+\otazka{Podle čeho se rozhodneš mezi \kr{CASCADE} a \kr{RESTRICT}?}{
+Zeptej se: \pojem{dává podřízený záznam smysl i bez hlavního?}
+\begin{itemize}
+  \item Odpověď bez příspěvku nedává. Můžeš ji smazat s ním.
+  \item Objednávka zákazníka, který zrušil účet, ano. Firma ji potřebuje do účetnictví.
+\end{itemize}
+\kr{CASCADE} je pohodlné, ale nebezpečné: jediný příkaz může potichu smazat stovky řádků v několika tabulkách. Když si nejsi jistý, nech výchozí \kr{RESTRICT} \dopl.}
+
+\otazka{Jak stejná pravidla vypadají v Accessu?}{
+Jako \pojem{tři zaškrtávací políčka} v okně Upravit relace.
+\obr[0.8\textwidth]{02/relace-okno}{Relace mezi třídami a žáky: referenční integrita s aktualizací v kaskádě}{\zdroj{P35}{7}}
+\begin{itemize}
+  \item \pojem{Zajistit referenční integritu:} totéž co \kr{FOREIGN KEY}.
+  \item \pojem{Aktualizace souvisejících polí v kaskádě:} \kr{ON UPDATE CASCADE}. Přejmenuješ třídu a u žáků se změní také.
+  \item \pojem{Odstranění souvisejících polí v kaskádě:} \kr{ON DELETE CASCADE}. Na obrázku je vypnuté, takže třídu, ve které jsou žáci, smazat nejde \dopl.
+\end{itemize}
+Jak se k oknu doklikáš, najdeš v tématu 05.}
+
+\otazka{Proč nestačí, že data zkontroluje program v PHP?}{
+Protože PHP je jen \pojem{jedna z cest do databáze}. Data se mění i přes phpMyAdmin, importem nebo jiným skriptem, ve kterém na kontrolu zapomeneš.
+
+Jak to dopadne, ukazuje dochovaná databáze k úloze Hotel. Uživatelé v ní mají čísla 1 až 3, ale tři rezervace patří uživateli 4 \zdrojo{H1}{06\_25b\_RezervacePokoju\_Hotel}. Příkaz \kr{FOREIGN KEY} v ní chybí, stejně jako v ostatních dochovaných databázích. S ním by takové řádky nevznikly. Kontrola v PHP má smysl také, ale kvůli srozumitelné hlášce pro uživatele \dopl.}
+
+\otazka{Proč se za tabulku píše \kr{ENGINE = InnoDB}?}{
+Určuje, \pojem{který úložný modul s tabulkou pracuje}. InnoDB cizí klíče hlídá. Starší MyISAM je v příkazu přečte, ale ignoruje \zdroj{W02g}{}. Nedostaneš žádnou chybu a myslíš si, že je vztah hlídaný.
+
+InnoDB uvádí i vzorový příkaz vyučujícího \zdroj{P10}{20}. V dochovaném řešení Eshopu jsou zboží a košík v MyISAM \zdrojo{H1}{01\_25b\_Eshop}. Tam by nepomohlo ani dopsat cizí klíč, dokud nezměníš modul \dopl.}
+
+\otazka{Jaký datový typ zvolíš pro který údaj?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.2\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{údaj} & \textbf{typ v MySQL} & \textbf{důvod} \dopl \\
+\midrule
+číselný primární klíč & \kr{INT} & rychlé porovnání, číslo přidělí databáze \\
+jméno, název, login & \kr{VARCHAR(50)} & zabere jen tolik, kolik má znaků \\
+text příspěvku & \kr{TEXT} & délku předem neznáš \\
+cena, plat & \kr{DECIMAL(10,2)} & přesné desetinné číslo \zdroj{W02h}{} \\
+počet kusů, kapacita & \kr{INT} & celé číslo, počítá se s ním \\
+datum výpůjčky & \kr{DATE} & porovnávání, řazení a rozdíl dnů \\
+čas odeslání příspěvku & \kr{DATETIME} & datum i čas v jednom sloupci \\
+telefon, PSČ, IČO & \kr{VARCHAR} & nepočítá se s nimi a nuly vpředu musí zůstat \\
+pohlaví, stav objednávky & \kr{ENUM} & pár pevných možností \zdroj{P10}{20} \\
+\bottomrule
+\end{tabular}
+\end{center}
+V Accessu zvolíš na peníze typ Měna a na telefon typ Text se vstupní maskou, stejně jako cvičení DSE 08 \zdroj{P30}{3}.}
+
+\otazka{Proč cena nemá být \kr{VARCHAR}?}{
+Protože text se \pojem{porovnává znak po znaku}. Ceny 7500, 14000 a 78500 by se seřadily jako 14000, 7500, 78500, protože znak 1 je před znakem 7. Do sloupce by navíc šlo napsat \textit{levné} a databáze by neprotestovala \dopl.
+
+Přesto má dochované řešení Eshopu sloupec \kr{cena_zbozi varchar(20)} \zdrojo{H1}{01\_25b\_Eshop}. Stejné pravidlo platí i pro datum uložené jako text ve tvaru 15.\,3.\,2010.}
+
+\otazka{Proč cena nemá být ani \kr{FLOAT}?}{
+Protože \kr{FLOAT} ukládá desetinná čísla \pojem{ve dvojkové soustavě jen přibližně}. Součet částek 0,10 + 0,20 + 0,70 z takového sloupce vyšel při pokusu 0,99999999, z \kr{DECIMAL} přesně 1,00 \dopl.
+
+Dokumentace MySQL doporučuje \kr{DECIMAL} právě na peněžní údaje. V zápisu \kr{DECIMAL(5,2)} je první číslo počet všech číslic a druhé počet desetinných míst, největší hodnota je tedy 999,99 \zdroj{W02h}{}.}
+
+\otazka{Proč je telefon text, když jsou v něm samé číslice?}{
+Protože \pojem{s ním nikdy nebudeš počítat} a záleží na každém znaku. Číslo zahodí nuly vpředu: z 00420567123 zbude 420567123. Znak + do něj nejde uložit a číslo i s předvolbou 420 se do \kr{INT} ani nevejde \dopl.
+
+Školní cvičení má telefon také jako text dlouhý 12 znaků s maskou pro trojice číslic \zdroj{P30}{3}. V dochované databázi Telefonní seznam je \kr{int(11)} \zdrojo{H1}{05\_25b\_TelefonniSeznam}. Na devítimístná čísla bez předvolby to stačilo.}
+
+\otazka{Co znamená číslo ve \kr{VARCHAR(50)} a co se stane, když text přesáhne?}{
+Je to \pojem{největší dovolený počet znaků}. Kratší text zabere jen svou délku, takže rozumná rezerva nic nestojí.
+
+Delší text v běžném (striktním) režimu databáze odmítne chybou \kr{Data too long for column} \zdroj{W02i}{}. Dochovaný Eshop má název zboží \kr{varchar(20)}. Názvy na obrázku ze zadání, například \textit{Intel Six-Core XEON X5680}, by se do něj nevešly \zdrojo{H1}{01\_25b\_Eshop}. Délku proto vždycky změř na datech ze zadání.}
+
+\otazka{Kdy použiješ \kr{ENUM} a kdy radši samostatnou tabulku?}{
+\kr{ENUM} na \pojem{pár možností, které se nezmění}. Vyučující ho ukazuje na pohlaví: \kr{ENUM('male', 'female')} \zdroj{P10}{20}.
+
+Tabulku zvol, když má možnosti přidávat uživatel, když jich je hodně, nebo když k nim patří další údaje. Nová kategorie v tabulce je obyčejné vložení řádku. Nová hodnota v \kr{ENUM} znamená změnit strukturu tabulky \dopl.}
+
+\otazka{Které sloupce označíš \kr{NOT NULL}?}{
+Všechny, bez kterých \pojem{záznam nedává smysl}: login, heslo, název zboží, cenu a cizí klíče povinných vztahů.
+
+Prázdné nech jen to, co opravdu chybět může: datum vrácení, titul, druhý telefon. Každý sloupec, který smí být \kr{NULL}, ti přidá práci v dotazech i ve výpisu, protože s prázdnou hodnotou musíš počítat \dopl.}

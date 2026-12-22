@@ -1,0 +1,9 @@
+zkontrolováno polí: 51694, vše seřazeno a nalezeno správně: true
+počet průchodů Bubble s kontrolou = nejdelší cesta doleva + 1 (nejvýš n - 1): true
+nejhorší pole pro Quick s prostředním pivotem, n = 8: [2, 6, 5, 1, 8, 4, 3, 7], porovnání 48, hloubka 7
+seřazené n = 10: pivot uprostřed 31 porovnání, hloubka 3; pivot první 63 porovnání, hloubka 9
+seřazené n = 1000: pivot uprostřed 9009 porovnání, hloubka 9; pivot první 501498 porovnání, hloubka 999
+bisekce n = 8: nejvýš 4 kroků
+bisekce n = 1024: nejvýš 11 kroků
+bisekce n = 1048576: nejvýš 21 kroků
+bisekce n = 1000 změřeno: nejvýš 10 kroků

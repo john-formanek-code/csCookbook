@@ -1,0 +1,134 @@
+% Banka otázek: SELECT nad jednou tabulkou
+\section{SELECT: výběr, podmínky a řazení}\label{sec:03-select}
+
+\otazka{Z čeho se skládá příkaz SELECT a co je povinné?}{
+Vždycky je v něm \pojem{co} a \pojem{odkud}: za \kr{SELECT} seznam sloupců, za \kr{FROM} tabulka \zdroj{P14}{19}\zdroj{P14}{24}. Ostatní části jsou nepovinné, ale jejich pořadí je pevné:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{část} & \textbf{otázka} & \textbf{příklad} \\
+\midrule
+SELECT & co vypsat & \kr{nazev, cena} \\
+FROM & odkud & \kr{kniha} \\
+WHERE & které řádky & \kr{cena < 200} \\
+GROUP BY & po jakých skupinách & \kr{id_autor} \\
+HAVING & které skupiny & \kr{COUNT(*) > 1} \\
+ORDER BY & v jakém pořadí & \kr{cena DESC} \\
+LIMIT & kolik řádků & \kr{3} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pořadí HAVING a LIMIT doplňuje dokumentace \zdrojo{W03a}{Syntax}. Povinná je v MySQL přísně vzato jen část \kr{SELECT}: \kr{SELECT NOW();} vypíše čas i bez tabulky.}
+
+\otazka{Co je projekce a co restrikce?}{
+\pojem{Projekce} vybírá sloupce, je to seznam za slovem \kr{SELECT} \zdroj{P14}{19}. \pojem{Restrikce} neboli selekce vybírá řádky a zajišťuje ji podmínka \kr{WHERE} \zdroj{L16}{1}.
+
+Obě jsou nezávislé. Podmínka může používat i sloupec, který se nevypisuje, například \kr{SELECT nazev FROM kniha WHERE cena < 200}.}
+
+\otazka{Kdy použít hvězdičku a kdy vyjmenovat sloupce?}{
+Hvězdička znamená \pojem{všechny sloupce} \zdroj{P14}{20} a hodí se na rychlé prohlédnutí dat. Do odevzdaného dotazu vyjmenuj právě ty sloupce, které chce zadání, a v pořadí, v jakém je uvádí.
+
+Dotaz s hvězdičkou navíc po přidání sloupce začne vracet něco jiného a u spojených tabulek vypíše cizí klíč i primární klíč, tedy totéž dvakrát \dopl.}
+
+\otazka{Co je alias a kde ho smíš použít?}{
+\pojem{Dočasné jméno} sloupce nebo tabulky v jednom dotazu. Zapisuje se za slovo \kr{AS}, u tabulek se často vynechává.
+\kod{03/projekce.sql}
+\kod{03/projekce.out}
+Alias sloupce můžeš použít v \kr{GROUP BY}, \kr{HAVING} a \kr{ORDER BY}, ale \pojem{ne ve \kr{WHERE}} \zdrojo{W03a}{Select Expressions}. Podmínka se vyhodnotí dřív, než alias vznikne. Výpočet v ní proto musíš zopakovat: \kr{WHERE cena * 1.1 > 200}.
+
+V tabulce se nic nezměnilo, \kr{nova_cena} existuje jen ve výpisu.}
+
+\otazka{Jaké operátory se používají ve WHERE?}{
+\begin{itemize}
+  \item porovnání: \kr{=}, \kr{<>} (nerovná se, jde psát i \kr{!=}), \kr{<}, \kr{>}, \kr{<=}, \kr{>=},
+  \item rozsah: \kr{BETWEEN 1936 AND 1949},
+  \item seznam: \kr{IN ('Jihlava', 'Telč')},
+  \item vzor v textu: \texttt{LIKE 'Nov\%'},
+  \item chybějící hodnota: \kr{IS NULL}, \kr{IS NOT NULL},
+  \item spojky: \kr{AND}, \kr{OR}, \kr{NOT}.
+\end{itemize}
+Přehled je v poznámkách absolventa \zdrojo{S25}{5.SQL}. \kr{IN} je kratší zápis několika \kr{OR}: podmínka výše vybere Dvořáka, Nováka a Novákovou, tedy čtenáře z obou měst.}
+
+\otazka{Patří do BETWEEN i krajní hodnoty?}{
+Ano, \pojem{obě meze jsou včetně}. Podmínka \kr{rok BETWEEN 1936 AND 1949} je totéž co \kr{rok >= 1936 AND rok <= 1949}. V knihovně najde Válku s mloky (1936), Farmu zvířat (1945) i 1984 (1949) \dopl.
+
+Menší hodnota musí být první, jinak dotaz nevrátí nic. Úlohy s rozsahem tvoří v cvičné sadě samostatnou kapitolu \zdrojo{H6}{04 Dotazy s klauzulí BETWEEN}.}
+
+\otazka{Proč tyto dva dotazy vrátí něco jiného?}{
+\kod{03/and_or.sql}
+Protože \pojem{AND má přednost před OR}, stejně jako má násobení přednost před sčítáním.
+\kod{03/and_or.out}
+První dotaz znamená: knihy starší než rok 1900 bez ohledu na cenu, a k nim levné knihy po roce 1940. Babička za 199 prošla díky první části. Ve druhém platí cena pro obě skupiny.
+
+Kdykoli se v podmínce potká \kr{AND} s \kr{OR}, napiš závorky \dopl.}
+
+\otazka{Jak hledat jen část textu?}{
+Operátorem \pojem{LIKE} se zástupnými znaky: \texttt{\%} nahradí libovolný počet znaků, i žádný, a podtržítko právě jeden znak \zdrojo{W03h}{Description}.
+\kod{03/like.sql}
+\kod{03/like.out}
+Vzor \texttt{'Nov\%'} znamená začíná na Nov, \texttt{'\%k'} končí na k, \texttt{'\%Karel\%'} obsahuje Karel. U e-mailu piš do vzoru i zavináč, \texttt{'\%@seznam.cz'}. Bez něj by prošla i adresa na \kr{mojeseznam.cz}.
+
+Když znáš celou hodnotu, piš rovnítko. Zadání chce příjmení Petru a žákovská odpověď má \texttt{LIKE '\%Petru'} \zdrojo{H6}{06 Dotazy s agregačními funkcemi}. Taková podmínka je širší, než má být, a našla by i jiné příjmení s tímto koncem.}
+
+\otazka{Co je NULL a jak se na něj ptát?}{
+\pojem{Neznámá nebo chybějící hodnota.} Není to nula ani prázdný text \zdrojo{W03c}{NULL Values}. Ptáš se \kr{IS NULL} nebo \kr{IS NOT NULL}.
+
+Zápis \kr{= NULL} nenajde nikdy nic, ani řádky, kde hodnota opravdu chybí. Porovnání s neznámou hodnotou totiž dá zase \kr{NULL} \zdrojo{W03c}{Comparison Operators} a \kr{WHERE} propustí jen řádky, kde vyšla pravda.}
+
+\otazka{Dotaz má vypsat knihy, které nenapsal autor 1. Proč jedna chybí?}{
+\kod[lastline=1]{03/null_negace.sql}
+\kod[lastline=7]{03/null_negace.out}
+Chybí Sborník povídek, protože má \kr{id_autor} \kr{NULL}. Výraz \kr{NULL = 1} není nepravda, ale \pojem{neznámo}, a záporem neznáma je zase neznámo. Řádek tedy neprojde ani podmínkou, ani jejím opakem.
+
+Když tam má být, řekni si o něj:
+\kod[firstline=2]{03/null_negace.sql}
+Totéž se stane u podmínky na e-mail. Kdo e-mail nemá vyplněný, nevypíše se u podmínky \kr{=} ani u podmínky \kr{<>} \dopl.}
+
+\otazka{Co dělá DISTINCT a na co se vztahuje?}{
+Odstraní z výpisu \pojem{opakující se řádky} \zdroj{P14}{50}. Porovnává celý řádek, tedy všechny vypsané sloupce dohromady, ne jen první z nich.
+\kod{03/distinct.sql}
+\kod{03/distinct.out}
+Ve druhém výpisu je Jihlava dvakrát, protože dvojice město a příjmení se liší. Závorky za \kr{DISTINCT} na tom nic nezmění, není to funkce.}
+
+\otazka{Jak se výsledek seřadí podle dvou sloupců?}{
+Za \kr{ORDER BY} je napíšeš \pojem{v pořadí důležitosti} a ke každému zvlášť směr. \kr{ASC} znamená vzestupně, \kr{DESC} sestupně \zdroj{P14}{36}. Bez uvedení směru se řadí vzestupně.
+\kod{03/razeni.sql}
+\kod{03/razeni.out}
+Podle příjmení se řadí jen řádky se stejným městem. \kr{DESC} platí pouze pro sloupec, za kterým stojí. Hodnoty \kr{NULL} jsou při vzestupném řazení první \zdrojo{W03c}{Ordering}.}
+
+\otazka{K čemu je LIMIT a co je na něm zrádné?}{
+Omezí výpis na \pojem{prvních několik řádků}, s \kr{OFFSET} se jich několik přeskočí \zdroj{L16}{1}. Tak se dělá stránkování webu.
+\kod{03/limit.sql}
+\kod{03/limit.out}
+Smysl má jen s \kr{ORDER BY}, jinak není dané, které řádky jsou první. Zrádný je u shody: \kr{LIMIT 1} vypíše jednu nejdražší knihu, i když stojí stejně dvě. Když mají být ve výpisu všechny, použij porovnání s maximem \viz{sec:03-agregace} \dopl.}
+
+\otazka{Jak v SQL pracovat s datem?}{
+Datum se zapisuje \pojem{jako text ve tvaru rok-měsíc-den} v apostrofech, například \kr{'2026-10-01'}. Dá se porovnávat, odečítat a rozložit na části:
+\kod{03/datum.sql}
+\kod{03/datum.out}
+Český zápis \kr{'10. 12. 2026'} server odmítne chybou 1292. Dnešní datum vrací \kr{CURDATE()}, datum s časem \kr{NOW()} \zdrojo{L32}{NOW}, počet dní mezi daty \kr{DATEDIFF(pozdější, dřívější)}.}
+
+\otazka{Jak vypsat délku výpůjčky a datum v českém tvaru?}{
+Počet dní dá \kr{DATEDIFF}, podobu data určí \kr{DATE_FORMAT} se značkami pro den, měsíc a rok:
+\kod{03/delka_vypujcky.sql}
+\kod{03/delka_vypujcky.out}
+Pozor na řazení: naformátované datum je už \pojem{text}. Podle něj by byl 10. září před 5. říjnem jen proto, že jednička je menší než pětka. Řaď proto podle původního sloupce \dopl.}
+
+\otazka{Které funkce pro text se hodí znát?}{
+\begin{itemize}
+  \item \kr{CONCAT(a, ' ', b)} spojí texty,
+  \item \kr{UPPER}, \kr{LOWER} změní velikost písmen,
+  \item \kr{LEFT(text, 1)} vezme znaky zleva, \kr{SUBSTRING(text, 3, 2)} zprostředka,
+  \item \kr{CHAR_LENGTH(text)} spočítá znaky, \kr{REPLACE} nahradí část textu,
+  \item \kr{IFNULL(hodnota, náhrada)} dosadí text místo \kr{NULL}.
+\end{itemize}
+\kod{03/text_funkce.sql}
+\kod{03/text_funkce.out}
+Texty nejde spojovat plusem jako v Javě, \kr{+} v MySQL sčítá čísla. A když je jedna část \kr{NULL}, vrátí \kr{CONCAT} také \kr{NULL} \dopl.}
+
+\otazka{Záleží v podmínce na velikosti písmen a na diakritice?}{
+Rozhoduje \pojem{porovnávání (collation)}, které má sloupec nastavené. S českým \kr{utf8mb4_czech_ci} vyjde:
+\kod{03/porovnani_retezcu.sql}
+Výsledky jsou 2, 1 a 0. Na velikosti písmen nezáleží, to říká koncovka \kr{ci}. Čárka nad \textit{a} se zanedbá, takže Novak najde Nováka. Písmena s háčkem \textit{č, ř, š, ž} jsou ale v české abecedě samostatná, a Capek proto Čapka nenajde.
+
+S jiným nastavením, například \kr{utf8mb4_unicode_ci}, by se našel i Čapek. Spolehni se na jediné: opiš hodnotu přesně tak, jak je v datech \dopl.}

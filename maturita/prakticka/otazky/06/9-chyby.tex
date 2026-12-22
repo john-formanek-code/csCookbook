@@ -1,0 +1,79 @@
+% Časté chyby
+\section{Časté chyby}\label{sec:06-chyby}
+
+\otazka{Tlačítko nic nedělá. Čím to je?}{
+\begin{itemize}
+  \item \pojem{Přejmenoval jsi ho až po napsání kódu.} Procedura má staré jméno. Přepiš jméno procedury, nebo ji založ znovu.
+  \item \pojem{Ve vlastnosti Při klepnutí nic není.} V Accessu proceduru k události připoj přes tři tečky.
+  \item \pojem{Makra jsou vypnutá.} Po otevření souboru povol obsah v panelu s upozorněním.
+\end{itemize}
+Rychlý test: na první řádek procedury dej \kr{MsgBox "jsem tu"}. Když se neukáže, problém je ve spojení, ne ve výpočtu \dopl.}
+
+\otazka{Co znamenají nejčastější chybová hlášení?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.63\textwidth}@{}}
+\toprule
+\textbf{hlášení} & \textbf{co hledat} \\
+\midrule
+Type mismatch (13) & převod textu, který není číslo; chybí \kr{IsNumeric} \\
+Invalid use of Null (94) & prázdné pole v Accessu uložené do proměnné jiného typu než Variant \\
+Overflow (6) & Integer místo Long, i v mezivýsledku; také podíl 0 / 0 \\
+Division by zero (11) & nezkontrolovaný dělitel, u \kr{Mod} také \\
+Subscript out of range (9) & index mimo pole nebo překlep ve jménu listu \\
+Object variable not set (91) & chybí \kr{Set} \\
+Variable not defined & překlep, nebo chybí \kr{Dim}; tohle hlášení je díky \kr{Option Explicit} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čísla jsou z dokumentace \zdroj{W06w}{}. V okně s chybou zvol \textit{Debug}. Editor označí řádek, na kterém se to stalo, a najetím myší uvidíš hodnoty proměnných \dopl.}
+
+\otazka{Program běží bez chyby, ale výsledek je špatně. Podle čeho najdeš příčinu?}{
+Podle toho, \pojem{jak} je výsledek špatně:
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.42\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{co vyšlo} & \textbf{příčina} & \textbf{oprava} \\
+\midrule
+123 místo 15 & plus spojilo texty 12 a 3 ze dvou polí \zdroj{P25}{2} & \kr{CDbl} na obě hodnoty \\
+2 místo 2,5 & \kr{Val} skončí u čárky \zdroj{W06e}{}, má to i kalkulačka z hodin \zdrojo{P57}{Klasifikace.xlsm} & \kr{IsNumeric} a \kr{CDbl} \\
+6 místo 5,5 & desetinné číslo uložené do Long & typ Double \\
+funkce vrací pořád 0 & výsledek není přiřazený jejímu jménu & \kr{Funkce = vysledek} \\
+součet se nezvětšuje & překlep založil jinou proměnnou & \kr{Option Explicit} \\
+napoprvé dobře, pak víc & proměnná v modulu si pamatuje minulý součet & na začátku ji vynuluj \\
+jen hranice je špatně & \kr{>} místo \kr{>=} & zkus přesně 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Když nepomůže ani jeden řádek, krokuj \viz{sec:06-postupy}.}
+
+\otazka{Program se zasekl v cyklu. Co s tím?}{
+Přeruš ho klávesami \pojem{Ctrl+Break}, případně podrž Esc. Pak hledej, proč se podmínka nemění:
+\begin{itemize}
+  \item v \kr{Do While} chybí zvětšení čítače nebo zkrácení čísla,
+  \item u záznamů chybí \kr{MoveNext},
+  \item podmínka čeká na přesnou rovnost s desetinným číslem.
+\end{itemize}
+Před prvním spuštěním cyklu soubor ulož. Když se program zavře násilím, o neuloženou práci přijdeš \dopl.}
+
+\otazka{Proč podmínka \texttt{1 < x < 10} platí vždycky?}{
+Protože se vyhodnocuje zleva \pojem{po jednom porovnání}. Nejdřív \kr{1 < x} dá True nebo False. To jsou uvnitř čísla −1 a 0, a obě jsou menší než 10.
+
+Matematický zápis rozepiš na dvě podmínky: \kr{If x > 1 And x < 10 Then}. Java takový zápis odmítne, VBA ho bez varování spočítá \dopl.}
+
+\otazka{Proč skončí chybou \texttt{If b <> 0 And a / b > 1}, i když je b nula?}{
+VBA vyhodnotí \pojem{vždy obě strany} operátoru \kr{And}. Dělení nulou se tedy provede, přestože o výsledku rozhodla už první podmínka. V Javě by \kr{&&} druhou stranu přeskočilo.
+
+Řešením je vnořený \kr{If}: vnější otestuje \kr{b <> 0}, dělí se až uvnitř. Totéž platí pro dvojici \kr{IsNumeric(t)} a \kr{CDbl(t) > 0} \dopl.}
+
+\otazka{Jaké chyby se dělají u úlohy na prvočíslo?}{
+\begin{itemize}
+  \item \pojem{Jednička vyjde jako prvočíslo.} Cyklus pro ni neproběhne, takže se nenajde žádný dělitel. Čísla menší než 2 vyluč předem.
+  \item \pojem{Cyklus začíná jedničkou nebo končí u n.} Jedničkou i samým sebou je dělitelné všechno, a výsledek je proto vždycky \textit{není}.
+  \item \pojem{Hlášení je uvnitř cyklu.} Program vypíše \textit{je prvočíslo} u každého dělitele, který nevyjde. Rozhodnout jde až po dokončení celého cyklu.
+\end{itemize}
+Zkoušej vždy 1, 2, 9 a 97. Číslo 9 odhalí špatnou horní mez \dopl.}
+
+\otazka{Proč nefunguje kód zkopírovaný z prezentace?}{
+Obsahuje \pojem{typografické uvozovky}. V kódu musí být rovné, na snímcích jsou ale české nebo smíšené \zdroj{P21}{21}. Stejně dopadne pomlčka místo znaménka minus.
+
+Editor takový řádek obarví červeně. Uvozovky přepiš ručně. Totéž platí pro kód zkopírovaný z Wordu nebo z PDF.}

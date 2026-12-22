@@ -1,0 +1,70 @@
+% Výklad k tématu 06
+\section{Výklad}\label{sec:06-vyklad}
+
+\subsection*{K čemu VBA je}
+
+Excel, Access i Word toho umí hodně samy. Narazíš ve chvíli, kdy potřebuješ něco, na co tlačítko neexistuje: zjistit, jestli je zadané číslo prvočíslo, projít tisíc řádků a každý posoudit zvlášť, nebo se uživatele nejdřív na něco zeptat. Pro to je v Office zabudovaný programovací jazyk \pojem{VBA}, Visual Basic for Applications. Program v něm není samostatný soubor. Žije uvnitř sešitu nebo databáze a bez Excelu či Accessu ho nespustíš.
+
+O VBA se říká, že je \pojem{zaměřený na události a objekty}. V téhle větě je schovaná většina toho, co v něm budeš dělat.
+
+\subsection*{Události: program čeká}
+
+Program v Javě začne metodou \kr{main} a běží od začátku do konce. Ve VBA nic takového není. Formulář se otevře a čeká. Uživatel klepne na tlačítko, tím nastane \pojem{událost}, a Office se podívá, jestli k ní existuje \pojem{událostní procedura}. Když ano, provede ji a zase čeká.
+
+Které proceduře událost patří, se pozná podle jména. Skládá se z názvu prvku, podtržítka a názvu události. Procedura \kr{tlSude_Click} se tedy spustí po klepnutí na tlačítko, které se jmenuje \kr{tlSude}. Z toho plyne praktická rada: prvky pojmenuj dřív, než k nim napíšeš kód. Když tlačítko přejmenuješ až potom, procedura zůstane u starého jména a klepnutí neudělá nic.
+
+\subsection*{Objekty: s čím program pracuje}
+
+Všechno, čeho se VBA dotýká, je \pojem{objekt}: formulář, textové pole, list, buňka, tabulka. Objekt má \pojem{vlastnosti}, tedy údaje jako text, barva nebo hodnota, a \pojem{metody}, tedy příkazy, které umí vykonat. Obojí se píše přes tečku. \kr{txtCislo.Value} je obsah textového pole, \kr{lblVysledek.Caption} text popisku a \kr{DoCmd.OpenForm} otevře formulář.
+
+Objekty jsou v sobě zanořené. V sešitu jsou listy a na listu buňky. Zápis čti zleva jako adresu. \kr{Worksheets("List1").Range("B2").Value} je list List1, na něm buňka B2 a z ní hodnota.
+
+\subsection*{Vstup je vždycky text}
+
+Skoro každá úloha má stejnou kostru: přečti vstup, ověř ho, převeď na číslo, spočítej a ukaž výsledek. Nejvíc chyb vzniká v ověření a převodu. Do textového pole může uživatel napsat cokoli, nebo ho nechat prázdné. A i když napíše 12, je to text složený ze znaků 1 a 2. Stejně tak funkce \kr{InputBox} vrací text.
+
+VBA je v tom benevolentní a text na číslo často převede sama. Jenže ne vždycky tak, jak čekáš. Když sečteš znaménkem plus dvě textová pole s hodnotami 12 a 3, může vyjít 123, protože plus mezi dvěma texty znamená spojení. Hodnotu proto nejdřív zkontroluj funkcí \pojem{IsNumeric}, potom převeď funkcí \pojem{CDbl} nebo \pojem{CLng} a teprve pak s ní počítej. Na spojování textů je zvláštní operátor \kr{&}, u kterého k záměně nedojde.
+
+\subsection*{Proměnné a datové typy}
+
+Proměnná je pojmenované místo v paměti. Zavedeš ji příkazem \pojem{Dim} a řekneš jí typ, například \kr{Dim cislo As Long}. Typ určuje, co se do proměnné vejde a jak se s tím zachází. Pro celá čísla je Long, pro desetinná Double, pro peníze Currency, pro text String, pro ano a ne Boolean a pro datum Date. Typ Integer je také celočíselný, ale končí už na 32\,767. Větší hodnota program zastaví chybou přetečení.
+
+Když typ vynecháš, dostane proměnná typ \pojem{Variant}, do kterého se vejde cokoli. VBA ti dokonce dovolí vynechat celou deklaraci. Vypadá to pohodlně, ale překlep v názvu pak založí novou prázdnou proměnnou a program tiše počítá špatně. Proto na začátek modulu patří \pojem{Option Explicit}. Od té chvíle musí být každá proměnná zavedená a překlep se ohlásí ještě před spuštěním.
+
+Záleží i na tom, kde proměnná vznikne. Uvnitř procedury je \pojem{lokální}: vznikne při spuštění a po skončení zmizí. Zavedená na začátku modulu slouží všem procedurám v něm a se slovem Public celému projektu.
+
+\subsection*{Rozhodování a opakování}
+
+Větví se příkazem \pojem{If}. Když jednu hodnotu porovnáváš s mnoha možnostmi, je přehlednější \pojem{Select Case}. V obou se provede jen první větev, která vyhoví, takže na pořadí záleží.
+
+Cyklus \pojem{For} má předem daný počet průchodů. \pojem{Do While} opakuje, dokud podmínka platí, \pojem{Do Until}, dokud platit nezačne. Podmínka může stát i na konci a pak tělo proběhne aspoň jednou. To se hodí při čtení vstupu: nejdřív se zeptej, potom zkontroluj, a když je to špatně, ptej se znovu.
+
+V úlohách s celými čísly se pořád vracejí dva operátory. Zpětné lomítko dělí celočíselně a \pojem{Mod} dá zbytek. Sedmnáct děleno pěti jsou tři a zbytek dva. Sudé číslo má po dělení dvěma zbytek nula. A když dělíš deseti, je zbytek poslední číslice a podíl zbytek čísla bez ní. Stejná dvojice operátorů tak rozebere číslo na číslice i sekundy na hodiny a minuty.
+
+Víc hodnot stejného druhu patří do \pojem{pole}. \kr{Dim cisla(1 To 10) As Double} je deset čísel pod jedním jménem a cyklus je projde přes index. Pozor na zkrácený zápis \kr{Dim cisla(9)}: bez uvedené dolní meze se počítá od nuly, takže má taky deset prvků.
+
+\subsection*{Procedury a funkce}
+
+\pojem{Sub} něco provede. \pojem{Function} navíc vrátí hodnotu, a to tak, že ji přiřadíš jejímu vlastnímu jménu. Příkaz \kr{return}, jaký znáš z Javy, tu hodnotu nevrací.
+
+Vyplatí se výpočet oddělit. Napiš ho jako funkci, která o formuláři nic neví: dostane číslo a vrátí výsledek. Událostní procedura pak jen přečte vstup, funkci zavolá a výsledek zobrazí. Takovou funkci vyzkoušíš samostatně a v Excelu ji použiješ i ve vzorci v buňce.
+
+Parametry se ve VBA běžně předávají \pojem{odkazem}. Funkce tedy pracuje přímo s proměnnou, kterou dostala, a může ji změnit. Když to nechceš, napiš před parametr \pojem{ByVal} a dostaneš jen kopii.
+
+\subsection*{Access a Excel: stejný jazyk, jiné objekty}
+
+V Accessu je formulář objekt databáze. Prvky do něj vložíš v návrhovém zobrazení a ke kódu se dostaneš přes seznam vlastností na kartě Událostní. Prázdné textové pole tam má zvláštní hodnotu \pojem{Null}, která neznamená ani nulu, ani prázdný text.
+
+V Excelu pracuješ hlavně s buňkami přes \kr{Range} a \kr{Cells}. Vlastní okno se jmenuje \pojem{UserForm} a kreslí se přímo v editoru VBA. Excel navíc umí makro \pojem{zaznamenat}: předvedeš postup myší a on k němu napíše kód. Podmínku ani cyklus ale zaznamenat nejde, ty musíš dopsat.
+
+\subsection*{Když se něco pokazí}
+
+Chyby jsou tří druhů. Špatně napsaný příkaz najde editor. \pojem{Běhová chyba} nastane až při spuštění, třeba dělení nulou, a program se zastaví s hlášením. \pojem{Logickou chybu} nenajde nikdo: program doběhne, ale výsledek je špatně. Odhalíš ji jen vstupem, u kterého správný výsledek znáš.
+
+Běhovým chybám nejlíp předejdeš kontrolou vstupu. Co předvídat nejde, zachytí \pojem{On Error GoTo}: při chybě program skočí na označené místo, kde chybu ohlásíš. Na logické chyby je krokování. Program zastavíš na zarážce, pouštíš ho po řádcích a díváš se, jak se mění proměnné.
+
+\subsection*{Jak to použiješ u zkoušky}
+
+Dochovaná cvičná zadání jsou krátké úlohy s číslem, polem, textem nebo maticí a jednoduchým formulářem. Rozhodují dvě věci: jestli z věty v zadání dokážeš udělat postup a jestli tvůj program přežije prázdné pole, písmeno a nulu. Kostra je pokaždé stejná, mění se jen prostřední část s výpočtem.
+
+\poznamky{\textbf{Zdroje:} VBA, události, objekty \zdroj{P21}{9--10}\zdroj{P21}{37}; datové typy a proměnné \zdroj{P23}{1--2}\zdroj{P21}{14--17}\zdroj{W06c}{}\zdroj{W06v}{}; operátory \zdroj{P25}{1--3}; převody \zdroj{P22}{7}\zdroj{W06b}{}\zdroj{W06d}{}\zdroj{W06x}{}; řídící příkazy \zdroj{P21}{19--31}; procedury, funkce a předávání parametrů \zdroj{P21}{35--36}\zdroj{W06l}{}; formuláře v Accessu \zdroj{P21}{5--8}\zdroj{W06o}{}; UserForm a práce s buňkami \zdrojo{P57}{Dinosaur form.xlsm}; záznam makra \zdroj{W06s}{}; zachycování chyb \zdroj{P21}{33}; cvičná zadání \zdroj{P26}{1}\zdrojo{H5}{Seznam.utf8.txt}. Srovnání s Javou a rady k postupu jsou doplněné \dopl.}

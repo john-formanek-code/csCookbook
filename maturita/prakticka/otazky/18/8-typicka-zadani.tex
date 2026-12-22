@@ -1,0 +1,81 @@
+% Typická zadání a jejich obměny
+\section{Typická zadání a jejich obměny}\label{sec:18-zadani}
+
+\otazka{Co se dá od desetibodové úlohy čekat?}{
+\pojem{Přesné znění škola nezveřejnila.} V seznamu variant je jen název úlohy \zdroj{Z1}{1--2}. Nevíš tedy předem, jestli dostaneš jednu rovnici, polynom, nebo obojí, ani jaké pomůcky budou povolené.
+
+Vodítka jsou tři:
+\begin{itemize}
+  \item ústní okruh: uložení polynomu, Hornerovo schéma, půlení intervalu a Newtonova metoda tečen \zdroj{Z2}{3},
+  \item úloha z písemky: kořen rovnice Newtonovou metodou a počet průchodů z různých startů \zdrojo{P6}{pisemnka 1.pol},
+  \item cvičení z archivu absolventa, okno na Hornerovo schéma \zdrojo{H7}{HornerovoSchema}.
+\end{itemize}
+Úloha patří k předmětu PRM, takže počítej s programem v Javě. Postup ale zvládni i na papíře, na malém příkladu si jím program zkontroluješ \dopl.}
+
+\otazka{Jak rozebrat úlohu z písemky na Newtonovu metodu?}{
+Zadání chce kořen rovnice, danou přesnost a počet průchodů pro několik startů \zdrojo{P6}{pisemnka 1.pol}. Zkouší \pojem{převod na nulový tvar, derivaci a správně napsaný cyklus}.
+\begin{enumerate}
+  \item Převeď rovnici a na papír si napiš \(f\) a \(f'\).
+  \item Napiš metodu, která dostane start a vrátí kořen. Počet průchodů ukládej stranou.
+  \item Vyzkoušej ji na startu, který máš spočítaný ručně.
+  \item Teprve potom ji zavolej v cyklu pro všechny zadané starty.
+  \item Vypiš start, počet průchodů, kořen a jako kontrolu \(f\) v kořeni.
+\end{enumerate}
+Láme se to na pojistce. Je-li v rovnici \(2^x\), potřebuje start 500 celých 348 průchodů a mez 100 by ho zastavila předčasně. Celý výpočet je v řešených příkladech \viz{sec:18-priklady}.}
+
+\otazka{Jak rozebrat úlohu na okno s Hornerovým schématem?}{
+Zadání se nedochovalo, dá se jen zpětně sestavit z řešení. Okno má pole pro \(x_0\) a čtyři koeficienty kubického polynomu, tlačítka Pocitej a Reset a pod nimi celou tabulku schématu. Nečíselný vstup zbarví pole červeně a zobrazí hlášku \zdrojo{H7}{HornerovoSchema}. Zkouší \pojem{převod textu na číslo a rozložení výpočtu na mezivýsledky}, matematika je na pár řádků.
+\begin{enumerate}
+  \item Výpočet napiš jako samostatnou metodu nad polem, okno ho jen zavolá.
+  \item Metoda vrací celý třetí řádek, z něj dopočítáš i druhý.
+  \item Čtení každého pole obal kontrolou a ohlas, které pole je špatně.
+\end{enumerate}
+Dochované žákovské řešení má pro každý koeficient vlastní proměnnou typu \kr{float} a stejný blok kontroly pětkrát pod sebou \zdrojo{H7}{HornerMoje.java}. Pro jiný stupeň by se muselo přepsat celé. Samotné okno řeší téma 20.}
+
+\otazka{Jaké obměny úlohy s rovnicí můžou přijít?}{
+Postup zůstává stejný, mění se \(f\), derivace a start.
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{rovnice} & \textbf{f(x)} & \textbf{f′(x)} & \textbf{start} & \textbf{kořen} \\
+\midrule
+\(x^3 + x = 1\) & \(x^3 + x - 1\) & \(3x^2 + 1\) & 1 & 0,6823 \\
+\(\cos x = x\) & \(\cos x - x\) & \(-\sin x - 1\) & 1 & 0,7391 \\
+\(\mathrm{e}^x = 3x\) & \(\mathrm{e}^x - 3x\) & \(\mathrm{e}^x - 3\) & 0 a 2 & 0,6191 a 1,5121 \\
+\(\ln x = 2 - x\) & \(\ln x + x - 2\) & \(1/x + 1\) & 1 & 1,5571 \\
+\(x^2 = 10\) & \(x^2 - 10\) & \(2x\) & 4 & 3,1623 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zkus si je spočítat a porovnat. Třetí rovnice má dva kořeny, bez separace bys jeden přehlédl. U čtvrté nesmí start ani kraj intervalu být nula nebo záporné číslo, logaritmus tam není definovaný \dopl.}
+
+\otazka{Jaké obměny úlohy s polynomem můžou přijít?}{
+\begin{itemize}
+  \item \pojem{Libovolný stupeň:} velikost pole určí uživatel, cyklus zůstane stejný.
+  \item \pojem{Tabulka hodnot} na intervalu s daným krokem: metodu \kr{hodnota} voláš v cyklu.
+  \item \pojem{Je číslo kořenem?} Rozhodne poslední číslo schématu, s \kr{double} porovnané přes epsilon.
+  \item \pojem{Celočíselné kořeny:} zkoušej dělitele absolutního členu.
+  \item \pojem{Hodnota derivace:} druhé schéma na řádek součtů.
+  \item \pojem{Koeficienty ze souboru:} řádek rozdělíš a převedeš na čísla, viz téma 11.
+  \item \pojem{Kořen polynomu Newtonem:} spojení obou částí okruhu \dopl.
+\end{itemize}}
+
+\otazka{V jakém pořadí úlohu programovat?}{
+Tak, abys měl \pojem{co nejdřív něco, co běží a dá se zkontrolovat}.
+\begin{enumerate}
+  \item Metoda \kr{f(x)} a výpis několika hodnot. Porovnej je s kalkulačkou.
+  \item Tabulka znamének, z ní interval nebo start.
+  \item Cyklus metody s pevným počtem pěti průchodů a výpisem každého z nich.
+  \item Zastavovací podmínka a pojistka.
+  \item Teprve nakonec vstup od uživatele, ošetření chyb a úprava výpisu.
+\end{enumerate}
+Když v kroku 3 vidíš, že se \(f(x)\) blíží k nule, máš hlavní část hotovou. Kdybys začal čtením vstupu, zjistíš chybu ve výpočtu až na konci \dopl.}
+
+\otazka{Jak poznáš metodu, když ji zadání nejmenuje?}{
+\begin{itemize}
+  \item \textit{Hodnota polynomu v bodě}: Hornerovo schéma.
+  \item \textit{Na intervalu od a do b najdi kořen}: půlení intervalu.
+  \item \textit{Startovací bod, derivace}: Newtonova metoda.
+  \item \textit{Dva počáteční body}: metoda sečen.
+\end{itemize}
+Když není nic, zvol půlení. Napíšeš ho rychle, nepotřebuje derivaci a při správně zvoleném intervalu nemůže selhat. Volbu jednou větou zdůvodni v komentáři \dopl.}

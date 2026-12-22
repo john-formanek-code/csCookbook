@@ -1,0 +1,33 @@
+příprava: 200
+tajná stránka bez přihlášení: 302 -> prihlaseni.php
+   obsahuje [tajné]: ne
+špatné heslo: 200
+   obsahuje [Neplatný login]: ano
+správné heslo: 302 -> prihlaseni.php
+   id session se změnilo: ano
+tajná stránka po přihlášení: 200
+   obsahuje [tajné: eva]: ano
+správa s rolí ctenar: 403
+   obsahuje [nemáš oprávnění]: ano
+odhlášení: 302 -> prihlaseni.php
+tajná stránka po odhlášení: 302 -> prihlaseni.php
+registrace obsazeného loginu: 200
+   obsahuje [už existuje]: ano
+registrace nového loginu: 200
+   obsahuje [ok]: ano
+vložení: 302 -> 02_vypis.php
+výpis: 200
+   obsahuje [<td>&lt;b&gt;Krakatit&lt;/b&gt;</td><td>neznámý</td><td>159.50</td>]: ano
+úprava: 302 -> 02_vypis.php
+výpis: 200
+   obsahuje [<td>Krakatit</td><td>Čapek</td><td>159.50</td>]: ano
+smazání: 302 -> 02_vypis.php
+výpis: 200
+   obsahuje [Krakatit]: ne
+úprava neexistující knihy: 200
+   obsahuje [neexistuje]: ano
+prázdný název, přesměrování bez exit: 302 -> 04_vlozit.php
+výpis: 200
+   obsahuje [<tr><td></td><td>neznámý</td><td>0.00</td></tr>]: ano
+hlavička po výpisu: 200
+   obsahuje [Cannot modify header information - headers already sent by (output started at]: ano

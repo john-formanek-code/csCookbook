@@ -1,0 +1,57 @@
+% Banka otázek: akční dotazy
+\section{Akční dotazy}\label{sec:05-akcni}
+
+\otazka{Jaké jsou akční dotazy a co který udělá?}{
+Čtyři \zdroj{P31}{8--12}, \zdroj{W05q}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.40\textwidth}p{0.33\textwidth}@{}}
+\toprule
+\textbf{Dotaz} & \textbf{Účinek} & \textbf{Kdy} \\
+\midrule
+vytvářecí & z výsledku udělá novou tabulku & kopie, archiv, opravená data \\
+přidávací & připíše záznamy do existující tabulky & květnové produkty k ostatním \\
+aktualizační & změní hodnoty v existujících záznamech & zdražení, +5 hodin \\
+odstraňovací & smaže celé záznamy & prázdní přepravci \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zvláštní ikona s vykřičníkem v navigačním podokně varuje, že otevření dotazu změní data.}
+
+\otazka{Jaký je rozdíl mezi přidávacím a aktualizačním dotazem?}{
+Přidávací \pojem{zvětší počet řádků}, aktualizační \pojem{mění hodnoty} a počet nechá. Vyučující: „Přidávací dotazy nelze použít ke změně dat do jednotlivých polí ve stávajících záznamech“ \zdroj{P31}{11}.
+
+Ve cvičení se do tabulky Produkty s 82 záznamy přidá 19 květnových, takže výsledek má 101 \zdroj{P31}{12}. Kdyby se dotaz spustil znovu, bylo by jich 120 a květen by tam byl dvakrát.}
+
+\otazka{Jak se liší vytvářecí dotaz od přidávacího?}{
+Vytvářecí \pojem{založí novou tabulku}, přidávací potřebuje, aby cílová tabulka \pojem{už existovala}.
+
+Při opakovaném spuštění vytvářecího dotazu Access původní tabulku po potvrzení smaže a udělá novou. Přidávací data přidá podruhé, nebo skončí chybou, když by se opakoval primární klíč. Nová tabulka navíc nepřevezme klíč ani vlastnosti jako ověřovací pravidlo, musíš je doplnit v návrhu \dopl.}
+
+\otazka{Jak otestovat akční dotaz, aniž bys změnil data?}{
+Přepni ho do \pojem{zobrazení datového listu}, místo abys klepl na Spustit. Access ukáže dotčené záznamy a nic neudělá \zdroj{W05w}{}.
+
+U aktualizačního dotazu uvidíš staré hodnoty měněného pole, ne nové. Novou hodnotu si proto ověř ve výběrovém dotazu jako vypočítané pole. Tlačítko Spustit s vykřičníkem je až to, co data změní.}
+
+\otazka{Proč se akční dotaz nespustí a nahoře je žlutý pruh?}{
+Databáze \pojem{není důvěryhodná} a Access v ní akční dotazy blokuje. Stačí v pruhu povolit obsah \zdroj{W05j}{}. Ve školních cvičeních je to první krok po otevření souboru \zdroj{P31}{1}.
+
+Po povolení musíš dotaz spustit znovu. Když pruh zavřeš bez povolení, dotaz jen tiše neproběhne a ve stavovém řádku zůstane zpráva o blokování.}
+
+\otazka{Co všechno může přidávací dotaz odmítnout?}{
+Záznamy, které by porušily pravidla cílové tabulky:
+\begin{itemize}
+  \item \pojem{porušení klíče}: opakovaný primární klíč nebo cizí klíč bez protějšku,
+  \item \pojem{ověřovací pravidlo} nebo prázdné povinné pole,
+  \item \pojem{převod typu}: text v číselném poli.
+\end{itemize}
+Access předem ohlásí, kolika záznamů se to týká, a nabídne pokračovat bez nich. Neber to jako formalitu. Zvol Ne, najdi příčinu a teprve potom dotaz spusť \dopl. Automatické číslo do přidávacího dotazu nedávej, cílová tabulka si ho vytvoří sama.}
+
+\otazka{Jak odstranit záznamy, které mají všechna pole prázdná?}{
+Kritérium \texttt{Is Null} napiš \pojem{ke všem polím na stejný řádek}. Podmínky pak platí najednou a smažou se jen záznamy, které nemají vyplněné nic.
+
+Úloha s přepravci chce prázdná všechna pole kromě kódu \zdrojo{P37}{Akcni.doc}. Z 20 záznamů jich vyhoví 15 a zůstane 5. Kdybys podmínky dal na různé řádky, smazal by se každý přepravce, kterému chybí jen telefon.}
+
+\otazka{Smaže odstraňovací dotaz jen vybraná pole?}{
+\pojem{Ne, vždy maže celé záznamy.} Pole v mřížce slouží jen k podmínce.
+
+Když chceš vymazat obsah jednoho pole a záznam nechat, použij aktualizační dotaz a do řádku Aktualizovat do napiš \texttt{Null}. Odstraňovací dotaz bez kritérií vyprázdní celou tabulku, struktura zůstane \zdroj{W05j}{}.}

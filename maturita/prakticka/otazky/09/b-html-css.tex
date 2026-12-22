@@ -1,0 +1,97 @@
+% Banka otázek: základy HTML a CSS k formuláři
+\section{HTML a CSS, které k úloze potřebuješ}\label{sec:09-html}
+
+\otazka{Co je HTML, co je CSS a proč jsou oddělené?}{
+\pojem{HTML} je značkovací jazyk, který popisuje \pojem{obsah a strukturu} stránky. \pojem{CSS} je jazyk stylů a popisuje \pojem{vzhled} \zdrojo{S25}{1. HTML + CSS}.
+
+Oddělení má praktický důvod. Barvu všech tabulek změníš jedním pravidlem v CSS, místo abys ji opravoval u každé značky. Stejný soubor se styly navíc může používat víc stránek \dopl.}
+
+\otazka{Jaká je základní struktura stránky v HTML?}{
+Deklarace typu dokumentu, kořenový prvek \kr{html} a v něm \pojem{hlavička} a \pojem{tělo}:
+\kod[firstline=20, lastline=26]{09/teplota.php}
+\begin{itemize}
+  \item \kr{<!DOCTYPE html>} říká, že jde o současné HTML.
+  \item \kr{head} obsahuje údaje o stránce: kódování, titulek, styly. V okně se nezobrazují, titulek je vidět na záložce.
+  \item \kr{body} je to, co uživatel vidí.
+  \item \kr{meta charset} určuje kódování. Bez správného UTF-8 se rozbije čeština \dopl.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi párovou a nepárovou značkou?}{
+\pojem{Párová} obaluje obsah a musí se ukončit, například \kr{<p>text</p>}. \pojem{Nepárová} žádný obsah nemá, například \kr{<br>}, \kr{<input>}, \kr{<img>} \zdrojo{S25}{1. HTML + CSS}\zdrojo{VP5}{HTML.docx}.
+
+Značky se nesmějí křížit \zdroj{SV14}{1}. Která se otevřela poslední, zavře se první. Funguje to jako závorky: \kr{<b><i>text</i></b>} je správně, \kr{<b><i>text</b></i>} špatně.}
+
+\otazka{Které značky kromě formuláře se hodí umět zpaměti?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.73\textwidth}@{}}
+\toprule
+\textbf{k čemu} & \textbf{zápis} \\
+\midrule
+nadpis, odstavec & \kr{<h1>Nadpis</h1>}, \kr{<p>Text</p>} \\
+zvýraznění & \kr{<strong>tučně</strong>}, \kr{<em>kurzíva</em>} \\
+index & \kr{x<sub>1</sub>}, \kr{x<sup>2</sup>} \\
+seznam & \kr{<ul><li>položka</li></ul>}, číslovaný má \kr{<ol>} \\
+odkaz & \kr{<a href="index.php">Zpět</a>} \\
+obrázek & \kr{<img src="foto.jpg" alt="popis">} \\
+tabulka & \kr{<table><tr><th>Jméno</th></tr><tr><td>Eva</td></tr></table>} \\
+\bottomrule
+\end{tabular}
+\end{center}
+V tabulce je \kr{tr} řádek, \kr{th} buňka hlavičky a \kr{td} buňka s daty \zdrojo{S25}{1. HTML + CSS}. Buňku přes víc sloupců roztáhne \kr{colspan}, přes víc řádků \kr{rowspan} \zdrojo{VP5}{HTML2.docx}.}
+
+\otazka{K čemu je validace HTML?}{
+Je to kontrola, jestli je kód \pojem{napsaný podle pravidel jazyka}: uzavřené značky, správné vnoření, existující atributy. Oficiální validátor provozuje W3C \zdroj{SV14}{1}.
+
+Prohlížeč chyby tiše opravuje podle svého. Stránka tak může vypadat dobře a přitom se jinde rozsypat, nebo se kvůli nezavřené značce neodešle část formuláře. Pozor na slovo: validace HTML kontroluje kód stránky, validace formuláře data od uživatele \dopl.}
+
+\otazka{Jakými způsoby se CSS vkládá do stránky?}{
+Třemi \zdroj{SV15}{1}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.45\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{zápis} & \textbf{platí pro} \\
+\midrule
+přímo v prvku & \kr{<p style="color: red">} & jediný prvek \\
+v hlavičce & \kr{<style> p { color: red; } </style>} & jednu stránku \\
+externí soubor & \kr{<link rel="stylesheet" href="styl.css">} & všechny stránky, které ho připojí \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejlepší je externí soubor, protože vzhled celého webu se pak mění na jednom místě. K úloze o jedné stránce bohatě stačí \kr{style} v hlavičce \dopl.}
+
+\otazka{Jaké jsou základní selektory CSS?}{
+Selektor říká, \pojem{kterých prvků se pravidlo týká} \zdroj{SV15}{2}:
+\begin{itemize}
+  \item \pojem{podle značky:} \kr{td { padding: 4px; }} platí pro všechny buňky,
+  \item \pojem{podle třídy:} \kr{.chyba { color: red; }} platí pro prvky s \kr{class="chyba"}, může jich být víc,
+  \item \pojem{podle id:} \texttt{\#vysledek \{ font-weight: bold; \}} platí pro jediný prvek s \kr{id="vysledek"}.
+\end{itemize}
+Víc selektorů spojíš čárkou: \kr{table, th, td { border: 1px solid black; }} \zdroj{SV15}{3}.}
+
+\otazka{Který styl vyhraje, když si dvě pravidla odporují?}{
+Vyhraje \pojem{přesnější selektor}: id má přednost před třídou a třída před značkou. Styl zapsaný přímo v atributu \kr{style} přebije všechny selektory. Při shodě platí pravidlo, které je v souboru \pojem{později} \zdroj{W09s}{}.
+
+Příklad: \kr{p { color: black; }} a \kr{.chyba { color: red; }}. Odstavec se třídou \kr{chyba} bude červený bez ohledu na pořadí pravidel.}
+
+\otazka{Co je box model a jak široký prvek ve skutečnosti bude?}{
+Každý prvek je obdélník ze čtyř vrstev. Uvnitř je \pojem{content} (obsah), kolem něj \pojem{padding} (vnitřní okraj), \pojem{border} (rámeček) a \pojem{margin} (vnější okraj, mezera k sousedům) \zdrojo{S25}{1. HTML + CSS}.
+\begin{schema}{Vrstvy box modelu pro width 200, padding 10, border 2 a margin 5 pixelů}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \draw[dashed] (0,0) rectangle (9.4,3.5);
+  \draw[line width=1.4pt] (0.7,0.55) rectangle (8.7,2.95);
+  \draw[dotted] (1.5,1.1) rectangle (7.9,2.4);
+  \node at (4.7,1.75) {content: 200 px};
+  \node at (4.7,2.67) {padding: 10 px};
+  \node at (4.7,3.22) {margin: 5 px};
+  \node[right] (b) at (9.9,1.75) {border: 2 px};
+  \draw[->] (b.west) -- (8.76,1.75);
+\end{tikzpicture}
+\end{schema}
+Vlastnost \kr{width} nastavuje jen obsah. Viditelná šířka je 200 + 2 · 10 + 2 · 2 = \pojem{224 px} a s vnějším okrajem zabere 234 px.
+
+Když nastavíš \kr{box-sizing: border-box}, znamená \kr{width} šířku i s paddingem a rámečkem. Prvek bude mít 200 px a na obsah zbude 176 px \zdroj{W09r}{}.}
+
+\otazka{K čemu jsou v úloze \kr{label}, \kr{fieldset} a \kr{legend}?}{
+\pojem{\kr{label}} spojí popisek s políčkem: \kr{for} popisku musí být stejné jako \kr{id} políčka. Kliknutí na text pak políčko vybere, což se hodí hlavně u malých přepínačů \zdroj{W09q}{}.
+
+\pojem{\kr{fieldset}} ohraničí skupinu políček rámečkem a \pojem{\kr{legend}} do něj vloží nadpis \zdrojo{P9}{cv3}. Rámeček s nadpisem mají všechny tři školní patnáctibodové úlohy, takže ho poznáš hned ze snímku zadání \zdrojo{H1}{úlohy 01 až 03 za 15 b}.}
