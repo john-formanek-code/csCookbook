@@ -1,0 +1,95 @@
+% Podotázka a: Prvočíslo a jeho vlastnosti, prvočíselný rozklad čísla
+\section{Prvočíslo a prvočíselný rozklad}\label{sec:25-prvocislo}
+
+\otazka{Co je prvočíslo?}{
+Přirozené číslo, které má \pojem{právě dva různé dělitele}, jedničku a samo sebe \zdroj{W16p}{3}. Dělitel je číslo, kterým se dá dělit beze zbytku.
+
+Prvočísla jsou 2, 3, 5, 7, 11, 13 a tak dál. Číslo s více děliteli je \pojem{složené}, například 15 má dělitele 1, 3, 5 a 15 \dopl.}
+
+\otazka{Proč jednička není prvočíslo?}{
+Podle definice proto, že má \pojem{jen jednoho dělitele}, a ne dva různé \zdroj{W16p}{3}. Složená ale také není.
+
+Smysl to má kvůli rozkladu. Kdyby prvočíslem byla, dala by se do součinu připsat kolikrát chceš: \(12 = 2 \cdot 2 \cdot 3 = 1 \cdot 2 \cdot 2 \cdot 3 = 1 \cdot 1 \cdot 2 \cdot 2 \cdot 3\). Rozklad by pak nebyl jediný \zdrojo{W125a}{Prvočíselnost jedničky}.}
+
+\otazka{Proč nestačí říct, že prvočíslo se dá dělit jen jedničkou a samo sebou?}{
+Protože tomu \pojem{vyhoví i jednička}. Přednáška ČVUT takovou zkrácenou definici používá: „prvočíslo je dělitelné pouze sebou samým nebo jedničkou“ \zdroj{W2}{7}. Jednička se také dělí jen jedničkou a sebou, jenže je to pokaždé totéž číslo. Správně se proto dodává \pojem{dva různé} dělitele, nebo že číslo je větší než jedna.
+
+V programu z toho plyne podmínka \kr{if (n < 2) return false;}. Bez ní cyklus pro jedničku ani jednou neproběhne a metoda vrátí, že prvočíslo je \dopl.}
+
+\otazka{Proč je dvojka jediné sudé prvočíslo?}{
+Protože každé další sudé číslo má dělitele \pojem{1, 2 a samo sebe}, tedy aspoň tři. Jen u dvojky druhý a třetí splynou \dopl.
+
+Pro test je to výhoda. Jediným dělením vyřídíš polovinu všech čísel a dál už zkoušíš jen liché dělitele.}
+
+\otazka{Jaké důležité vlastnosti prvočísla mají?}{
+\begin{itemize}
+  \item Je jich \pojem{nekonečně mnoho}.
+  \item Každé složené číslo se z nich dá \pojem{složit násobením, a to jediným způsobem}.
+  \item Když prvočíslo dělí součin dvou čísel, dělí \pojem{aspoň jedno z nich} \zdrojo{W125a}{Vlastnosti}. Pro složené číslo to neplatí: 6 dělí \(4 \cdot 9 = 36\), ale nedělí 4 ani 9.
+  \item Směrem k větším číslům \pojem{řídnou}, i když nepravidelně \zdroj{W125b}{1}.
+\end{itemize}}
+
+\otazka{Jak dokážeš, že je prvočísel nekonečně mnoho?}{
+Sporem. Předpokládej, že máš \pojem{úplný seznam všech prvočísel}. Vynásob je a přičti jedničku. Výsledek dá po dělení každým z nich zbytek 1, takže ho žádné nedělí. Je tedy sám prvočíslo, nebo ho dělí prvočíslo, které v seznamu chybí. Seznam úplný nebyl \zdrojo{W125a}{Výskyt prvočísel}.
+
+Pozor, výsledek sám prvočíslem být nemusí: \(2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 \cdot 13 + 1 = 30\,031 = 59 \cdot 509\). Obě tato prvočísla ale v seznamu chyběla \dopl.}
+
+\otazka{Jak hustě prvočísla mezi ostatními čísly leží?}{
+Čím dál řidčeji. Kolem čísla \textit{n} je prvočíslem zhruba \pojem{jedno z ln \textit{n} čísel}, kde ln je přirozený logaritmus \zdroj{W1}{160}.
+\begin{center}\small
+\begin{tabular}{@{}rrl@{}}
+\toprule
+\textbf{do čísla} & \textbf{prvočísel} & \textbf{v průměru} \\
+\midrule
+100 & 25 & každé čtvrté \\
+1 000 & 168 & každé šesté \\
+10 000 & 1 229 & každé osmé \\
+1 000 000 & 78 498 & každé třinácté \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidelnost v nich přesto není. Vedle sebe leží 11 a 13, ale mezi 113 a 127 žádné prvočíslo není \dopl.}
+
+\otazka{Jak v programu poznáš, že jedno číslo dělí druhé?}{
+Operátorem \pojem{modulo}, tedy \texttt{\%}, který vrací zbytek po celočíselném dělení. Dělitel dá \pojem{zbytek nula}: \texttt{n~\%~i~==~0}.
+
+Příklad: \texttt{91 \% 7} je 0, sedmička tedy 91 dělí. \texttt{91 \% 5} je 1, pětka ne. Dělení \kr{91 / 5} v celých číslech vrátí 18 a o zbytku nic neřekne \dopl.}
+
+\otazka{Co je prvočíselný rozklad?}{
+Zápis čísla jako \pojem{součinu prvočísel}. Říká se mu také faktorizace \zdrojo{W125a}{Vlastnosti}. Opakující se činitele zapíšeš mocninou:
+\[ 360 = 2 \cdot 2 \cdot 2 \cdot 3 \cdot 3 \cdot 5 = 2^3 \cdot 3^2 \cdot 5 \]
+Rozklad prvočísla je ono samo. Každé číslo od dvou výš má \pojem{právě jeden} rozklad, když nehledíš na pořadí. Pomáhá si to představit jako stavebnici: prvočísla jsou kostky, které už dál rozebrat nejdou \dopl.}
+
+\otazka{Jak se rozklad počítá?}{
+\begin{enumerate}
+  \item Začni dělitelem 2.
+  \item \pojem{Dokud to jde}, číslo jím děl a dělitele si zapisuj.
+  \item Přejdi na dalšího dělitele a opakuj.
+  \item Skonči, až je dělitel na druhou větší než zbylé číslo.
+  \item Když zbylo číslo větší než 1, \pojem{připiš ho}. Je to poslední prvočíselný činitel.
+\end{enumerate}
+Pro 84: 84 : 2 = 42, 42 : 2 = 21, 21 : 3 = 7. Na sedmičku už by se zkoušelo 3 na druhou, tedy 9, a to je víc než 7. Zbylá sedmička se připíše: \(84 = 2 \cdot 2 \cdot 3 \cdot 7\) \dopl.}
+
+\otazka{Jak rozklad naprogramuješ?}{
+Vnější cyklus vybírá dělitele, vnitřní \kr{while} jím dělí, \pojem{dokud to jde}:
+\kod[firstline=5, lastline=15, gobble=4]{25/Rozklad.java}
+Uvnitř nesmí být jen \kr{if}. Pro 8 by našel jedinou dvojku a další dvě by ztratil. Pro 360 metoda vrátí 2, 2, 2, 3, 3, 5 \dopl.}
+
+\otazka{Proč rozklad najde jen prvočísla, když zkouší i čtyřku nebo šestku?}{
+Protože v okamžiku, kdy na čtyřku dojde, jsou z čísla \pojem{všechny dvojky už vydělené}. Zbylé číslo je liché a čtyřka ho dělit nemůže. Šestka by potřebovala dvojku i trojku, a ani jedna tam není.
+
+Obecně: každý složený dělitel by se skládal z menších prvočísel a ta už v čísle nejsou. Program proto nemusí předem znát žádný seznam \dopl.}
+
+\otazka{Proč se na konci rozkladu připisuje zbytek větší než 1?}{
+Protože cyklus končí \pojem{u odmocniny ze zbylého čísla}. Co v tu chvíli zbylo, nemá menšího dělitele, takže je to prvočíslo. Bez poslední podmínky by z rozkladu 84 zmizela sedmička a prvočíslo 97 by mělo rozklad prázdný.
+
+Větší než odmocnina z původního čísla může být nejvýš jeden prvočíselný činitel. Dva takové by daly součin větší než celé číslo \dopl.}
+
+\otazka{K čemu je prvočíselný rozklad dobrý?}{
+\begin{itemize}
+  \item \pojem{Největší společný dělitel}: vezmeš jen činitele, které mají obě čísla společné.
+  \item \pojem{Nejmenší společný násobek}: vezmeš všechny činitele, každého v počtu, v jakém je víckrát.
+  \item \pojem{Krácení zlomků}: společné činitele nahoře i dole škrtneš.
+  \item \pojem{Šifrování}: některé šifry stojí na tom, že rozložit velmi velké číslo je pomalé \viz{sec:25-dopl-velka}.
+\end{itemize}
+Pro 360 a 84 vyjde společný dělitel 12 a násobek 2520. Výpočet je v praktických úlohách \viz{sec:25-ulohy} \dopl.}

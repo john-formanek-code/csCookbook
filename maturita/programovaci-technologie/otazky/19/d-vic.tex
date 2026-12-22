@@ -1,0 +1,102 @@
+% Podotázka b, třetí část: šifra VIC
+\section{Šifra VIC}\label{sec:19-vic}
+
+\otazka{Co je šifra VIC?}{
+\pojem{Ruční šifra, která písmena mění na jednu nebo dvě číslice.} Absolvent školy ji popisuje jako „Ruská šifra z 50. Let 20. Století“ \zdroj{SR21}{2}. Používali ji sovětští agenti, protože jim stačila tužka, papír a pár údajů, které se daly zapamatovat \zdroj{W16c}{16}.
+
+Jeho poznámky učí \pojem{zjednodušenou podobu}, jedinou tabulku se třemi řádky a deseti sloupci \zdroj{SR21}{2}. Ve skutečné šifře to byl jen první krok a po něm se číslice ještě dvakrát zpřeházely \zdroj{W16c}{6}.}
+
+\otazka{Co musí obě strany znát, aby se VIC domluvily?}{
+Pro tabulku dvě věci, dohromady tvoří \pojem{klíč}:
+\begin{itemize}
+  \item \pojem{Hlavička:} číslice 0 až 9 v domluveném pořadí, tedy jedna jejich permutace.
+  \item \pojem{Klíčová slova:} „Tři slova oddělená mezerami (každé písmeno právě jednou)“, i s mezerami deset znaků \zdroj{SR21}{2}.
+\end{itemize}
+Bez kterékoli z nich tabulku nesestavíš. Kdyby se písmeno v klíči opakovalo, mělo by dva kódy \dopl.}
+
+\otazka{Jak se sestaví tabulka VIC?}{
+\begin{enumerate}
+  \item Napiš \pojem{hlavičku}, deset číslic v tajném pořadí: 4719036285.
+  \item Pod ni napiš \pojem{klíč} KDO JE TAM, každý znak i mezeru do jednoho sloupce.
+  \item \pojem{Číslice nad mezerami} (9 a 6) napiš jako označení druhého a třetího řádku.
+  \item Do těchto řádků doplň po řadě \pojem{zbytek abecedy}. Poslední dvě místa jsou pro mezeru a značku začátku a konce \zdroj{SR21}{2}.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{@{}c|cccccccccc@{}}
+\toprule
+& \textbf{4} & \textbf{7} & \textbf{1} & \textbf{9} & \textbf{0} & \textbf{3} & \textbf{6} & \textbf{2} & \textbf{8} & \textbf{5} \\
+\midrule
+& K & D & O & & J & E & & T & A & M \\
+\textbf{9} & B & C & F & G & H & I & L & N & P & Q \\
+\textbf{6} & R & S & U & V & W & X & Y & Z & mezera & α \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hlavička i klíč jsou vymyšlené pro tento příklad. U zkoušky si zvol vlastní, nebo se nauč tyhle \dopl.}
+
+\otazka{Proč má mít klíč právě osm písmen a dvě mezery?}{
+Aby v tabulce \pojem{vyšlo místo přesně na celou abecedu}. První řádek dá 8 jednomístných kódů. Dva další řádky dají \(2 \cdot 10 = 20\) dvoumístných. Dohromady je to 28 znaků, tedy 26 písmen, mezera a značka.
+
+S jedinou mezerou by míst bylo jen \(9 + 10 = 19\), a to na abecedu nestačí. Skutečná šifra používala ruskou abecedu, ta je delší, a proto měla v prvním řádku volná místa tři a pod ním tři další řádky \zdroj{W16c}{3}. Výpočet je doplněný \dopl.}
+
+\otazka{Jak se tabulkou VIC šifruje?}{
+Každý znak se vyhledá v tabulce \zdroj{W16c}{3}:
+\begin{itemize}
+  \item Písmeno z prvního řádku má \pojem{jednu číslici}, tu nad ním: A je 8.
+  \item Písmeno z ostatních řádků má \pojem{dvě}, nejdřív číslo řádku, potom sloupce: H je 90.
+\end{itemize}
+Zpráva začíná i končí značkou α \zdroj{SR21}{2}. AHOJ se tedy zapíše 65 8 90 1 0 65 a odešle bez mezer jako \pojem{658901065} \dopl.}
+
+\otazka{Jak se VIC dešifruje?}{
+Číslice se čtou \pojem{zleva} a u každé se ptáš na jedinou věc: označuje řádek?
+\begin{enumerate}
+  \item \pojem{Ne} (v našem příkladu všechny kromě 9 a 6): je to celý kód, písmeno najdeš v prvním řádku.
+  \item \pojem{Ano:} přečti ještě jednu číslici. První je řádek, druhá sloupec.
+  \item Pokračuj další číslicí, dokud zpráva neskončí.
+\end{enumerate}
+Příklad 658901065: 6 označuje řádek, tedy 65 je α. Osmička ne, je to A. Devítka ano, 90 je H. Pak 1 je O, 0 je J a 65 zase α \dopl.}
+
+\otazka{Proč VIC nepotřebuje oddělovače, a přesto se dá jednoznačně přečíst?}{
+Protože \pojem{žádný kód není začátkem jiného}. Číslice, které označují řádky, se samostatně nikdy nepoužijí. V prvním řádku je nad nimi mezera v klíči, ne písmeno. Jakmile na takovou číslici narazíš, víš, že kód má dvě místa. Jinak má jedno.
+
+U morseovky je to naopak. E je začátkem A, a proto bez lomítek nevystačí \dopl.}
+
+\otazka{Proč se do klíče VIC hodí častá písmena?}{
+Protože písmena z klíče mají \pojem{jen jednu číslici}, takže se šifra zkrátí. V popsaném případě tvořila písmena klíčového slova asi 40~\% běžného textu. Šifra pak byla delší než text jen o 62~\%, a ne o 100~\% \zdroj{W16c}{16}.
+
+KDO JE TAM je dobrý klíč, obsahuje E, O, A i T. Slova plná X, Q a W by šifru zbytečně prodloužila \dopl.}
+
+\otazka{Stačí samotná tabulka k bezpečnému šifrování?}{
+\pojem{Ne.} Každý znak má pořád stejnou náhradu, takže je to jen substituce a prozradí ji četnosti. Podle rozboru šifry sama tabulka neposkytuje prakticky žádnou bezpečnost \zdroj{W16c}{6}.
+
+Útočníka zdrží jen to, že \pojem{neví, kde jeden kód končí a druhý začíná} \zdroj{W16c}{15}. Když rozdělí číslice po dvou, trefí se jen do některých kódů a četnosti mu nevyjdou.}
+
+\otazka{Čím se liší skutečná šifra VIC od zjednodušené tabulky?}{
+Hlavně tím, že se číslice z tabulky ještě \pojem{dvakrát zpřeházely}. Zapsaly se do nové tabulky po řádcích a přečetly po sloupcích v pořadí podle klíče, a pak ještě jednou složitějším způsobem \zdroj{W16c}{6}.
+
+Tím se od sebe odtrhly číslice, které patřily k jednomu písmenu. Útočník nemá co počítat, dokud pořadí nesloží zpátky. Americké úřady tak zachycenou zprávu čtyři roky nepřečetly. Pomohl jim až přeběhlík, který postup prozradil \zdroj{W16c}{1}.
+
+Druhý rozdíl je v klíči. Pořadí číslic v hlavičce si strany nedomlouvaly přímo, ale vypočítaly ho z údajů, které si agent pamatoval, a z pětice číslic vložené do zprávy. Pro každou zprávu tak zřejmě vyšlo jiné \zdroj{W16c}{9--15}.
+
+Tabulku zvládneš celou předvést na tabuli. Zpřeházení by ručně trvalo dlouho, stačí ho popsat slovy \dopl.}
+
+\otazka{K čemu je značka α na začátku a na konci?}{
+\pojem{Ohraničuje zprávu.} Příjemce pozná, kde text začíná a končí, i kdyby kolem byly další číslice. Zároveň je to kontrola: když na obou krajích vyjde α, seděl klíč i počet číslic \dopl.
+
+Podobný znak měla i skutečná šifra. Zpráva se před šifrováním rozřízla a obě části se prohodily, aby útočník nenašel obvyklé oslovení a rozloučení. Znak ukazoval, kde je opravdový začátek \zdroj{W16c}{3, 15}.}
+
+\otazka{Jak se VIC naprogramuje?}{
+Z tabulky se jednou vytvoří \pojem{dvě mapy}: znak → kód pro šifrování a kód → znak pro dešifrování. Žádné hledání v řádcích a sloupcích už pak není potřeba.
+\kod[firstline=33, lastline=44, gobble=4]{19/Vic.java}
+V řetězci \kr{radky} jsou číslice, které označují řádky, tedy 9 a 6. Jediná podmínka v cyklu rozhodne, jestli má kód jedno, nebo dvě místa \dopl.}
+
+\otazka{Co se stane, když se při opisování jedna číslice ztratí?}{
+Posunou se \pojem{hranice kódů za ní}. Ztratí-li se ve zprávě 658901065 devítka, čte se dál 0 jako J místo 90 jako H a vyjde AJOJ.
+
+U tabulky se hranice většinou hned zase srovnají a poškodí se jen jedno nebo dvě písmena. Ve skutečné šifře by byl následek mnohem horší: při skládání zpřeházených číslic zpátky by se posunula velká část zprávy \dopl.}
+
+\otazka{Jaké má šifra VIC výhody a nevýhody?}{
+\begin{itemize}
+  \item \pojem{Výhody:} nepotřebuje žádný přístroj, klíč se dá zapamatovat, šifra je kratší, než kdyby každé písmeno mělo dvě číslice, a s dvojím zpřeházením byla na svou dobu velmi silná \zdroj{W16c}{14--16}.
+  \item \pojem{Nevýhody:} šifrování celé zprávy je pracné, klíč se musí předem předat a samotná tabulka je slabá \dopl.
+\end{itemize}}

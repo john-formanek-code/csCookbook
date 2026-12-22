@@ -1,0 +1,83 @@
+% Výpočty a praktické úlohy k otázce 15
+\section{Výpočty a praktické úlohy}\label{sec:15-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře, potom porovnej.
+
+\otazka{Odvoď rozsah typu, který má 4 bity, a ověř postup na typu \kr{short}.}{
+\begin{enumerate}
+  \item Čtyři bity dají \(2^4 = 16\) kombinací.
+  \item Polovina, tedy 8, připadne na záporná čísla: −8 až −1.
+  \item Druhých 8 připadne na nulu a kladná: 0 až 7.
+\end{enumerate}
+Rozsah je \pojem{−8 až 7}. U typu \kr{short} je to stejné: \(2^{16} = 65\,536\), polovina je 32\,768, takže −32\,768 až 32\,767 \dopl.}
+
+\otazka{Ukaž ve dvojkové soustavě, proč \kr{byte} s hodnotou 127 po přičtení jedničky ukáže −128.}{
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+\texttt{0111 1111} & 127 \\
+\texttt{+\ 0000 0001} & 1 \\
+\midrule
+\texttt{1000 0000} & jako \kr{byte} je to −128 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Jednička se přenese přes všechny pozice až do nejvyššího bitu. Sčítání proběhlo správně, jen má \pojem{nejvyšší bit zápornou váhu} −128 a ostatní jsou nulové. V programu to dělá \kr{b++}, které vypíše \kr{-128} \dopl.}
+
+\otazka{Urči výsledek a typ těchto výrazů.}{
+\begin{center}\small
+\begin{tabular}{@{}lllp{0.44\textwidth}@{}}
+\toprule
+\textbf{výraz} & \textbf{výsledek} & \textbf{typ} & \textbf{proč} \\
+\midrule
+\kr{7 / 2} & 3 & \kr{int} & dvě celá čísla \\
+\kr{7 / 2.0} & 3.5 & \kr{double} & jeden operand je desetinný \\
+\kr{(double) 7 / 2} & 3.5 & \kr{double} & přetypuje se jen sedmička, a to stačí \\
+\kr{(double) (7 / 2)} & 3.0 & \kr{double} & napřed se celočíselně vydělí \\
+\texttt{-7 \% 2} & −1 & \kr{int} & znaménko podle dělence \\
+\kr{(int) 3.99} & 3 & \kr{int} & usekne se \\
+\kr{'A' + 1} & 66 & \kr{int} & počítá se s číslem znaku \\
+\kr{(char) ('A' + 1)} & B & \kr{char} & číslo zpátky na znak \\
+\kr{1 + 2 + "a"} & 3a & \kr{String} & sečte se dřív, než přijde text \\
+\kr{"a" + 1 + 2} & a12 & \kr{String} & od textu dál se jen spojuje \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dvě otázky, které vždy pomůžou: \pojem{jakého typu jsou operandy a v jakém pořadí se to počítá} \dopl.}
+
+\otazka{Pootoč řetězec \kr{ABCDE} o jeden znak doprava.}{
+Úloha je z písemné práce \zdrojo{P6}{Závěrečná písemka} a je i mezi cvičeními \zdrojo{VP1}{RotaceRetezce.java}. Poslední znak půjde dopředu, zbytek za něj.
+\kod[firstline=2, lastline=5, gobble=4]{15/Rotace.java}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{krok} & \textbf{výraz} & \textbf{hodnota} \\
+\midrule
+index posledního znaku & \kr{s.length() - 1} & 4 \\
+poslední znak & \kr{s.charAt(4)} & E \\
+vše kromě něj & \kr{s.substring(0, 4)} & ABCD \\
+spojení & znak + text & \pojem{EABCD} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Druhý parametr metody \kr{substring} už do výsledku nepatří, proto stačí předat rovnou index posledního znaku. Pro prázdný řetězec metoda skončí výjimkou \dopl.}
+
+\otazka{Zjisti, jestli je slovo palindrom, tedy jestli se čte stejně zepředu i zezadu.}{
+Dva indexy jdou z krajů proti sobě a porovnávají znaky:
+\kod[firstline=7, lastline=16, gobble=4]{15/Rotace.java}
+Pro \kr{kroky} se hned první dvojice k a y liší, výsledek je \kr{false}. Pro \kr{krk} se shodne k a k, indexy se potkají uprostřed a výsledek je \kr{true}. 
+
+Jde to i bez cyklu: text otočí \kr{new StringBuilder(s).reverse()} a výsledek se po převodu metodou \kr{toString} porovná s původním přes \kr{equals}. Bez převodu by se porovnával \kr{StringBuilder} s řetězcem a vyšlo by vždy \kr{false} \dopl.}
+
+\otazka{Kolik znaků se opíše, když pomocí \kr{+=} složíš text z 1000 znaků?}{
+Při přidání prvního znaku se neopíše nic, u druhého 1, u třetího 2, u posledního 999:
+\[0 + 1 + 2 + \dots + 999 = \frac{999 \cdot 1000}{2} = 499\,500\]
+\pojem{Skoro půl milionu opsaných znaků kvůli tisícovce.} Program napočítal totéž \dopl.
+
+Proč na tom záleží, ukazuje úloha z písemné práce: čísla se píšou za sebe jako jeden dlouhý text a hledá se, co je na pozici milion \zdrojo{P6}{Závěrečná písemka}. S \kr{+=} by se opsalo přes 87 miliard znaků, se \kr{StringBuilderem} jde o zlomek sekundy \dopl.}
+
+\otazka{Vypiš všechny barvy semaforu s délkou svícení a spočítej, jak dlouho trvá celý cyklus.}{
+Výčet \kr{Semafor} s údajem v závorce a metodou \kr{dalsi} je v oddílu o výčtu \viz{sec:15-enum}. Všechny hodnoty se projdou přes \pojem{values()}:
+\kod[firstline=23, lastline=28, gobble=8]{15/Semafor.java}
+\kod{15/Semafor.out}
+Kontrola: 30 + 25 + 3 = 58. Jméno hodnoty se vypíše samo, protože \kr{toString} u výčtu vrací právě jméno. Kdyby někdo přidal čtvrtou barvu, cyklus se měnit nemusí. Příklad je zjednodušený, skutečný semafor svítí žlutě i před zelenou \dopl.}

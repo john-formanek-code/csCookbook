@@ -1,0 +1,126 @@
+% Banka 06 b: datové typy, proměnné, konstanty, operátory
+\section{Datové typy, proměnné a konstanty}\label{sec:06-typy}
+
+\otazka{Co datový typ určuje?}{
+Tři věci: \pojem{kolik paměti hodnota zabere, jaký má rozsah a co se s ní dá dělat} \zdroj{P23}{1}, \zdroj{W106h}{}.
+
+Znaky 12 jsou jako číslo dvanáct a dá se k nim přičíst. Jako text jsou to dva znaky a plus k nim připíše další. Počítač sám z jedniček a nul nepozná, co znamenají, informaci mu dá až typ \dopl.}
+
+\otazka{Jaké jsou nejdůležitější datové typy VBA?}{
+Nejčastěji \pojem{Long, Double, String, Boolean a Date}. Důležité je vědět, na co typ slouží, a u celých čísel zhruba rozsah \zdroj{P23}{1}.
+
+\begin{center}\small
+\begin{tabular}{@{}llp{0.34\textwidth}p{0.28\textwidth}@{}}
+\toprule
+\textbf{Typ} & \textbf{Bajtů} & \textbf{Rozsah} & \textbf{Použití} \\
+\midrule
+Byte & 1 & 0 až 255 & malé číslo, složka barvy \\
+Integer & 2 & −32~768 až 32~767 & malá celá čísla \\
+Long & 4 & asi ±2 miliardy & celá čísla obecně \\
+Single & 4 & desetinná, menší přesnost & málokdy \\
+Double & 8 & desetinná, větší přesnost & výpočty, měření \\
+Currency & 8 & 4 desetinná místa přesně & peníze \\
+Boolean & 2 & True, False & odpověď ano, ne \\
+Date & 8 & datum i čas & datum narození \\
+String & 10 + délka & až 2 miliardy znaků & text \\
+Object & 4 & odkaz na objekt & list, formulář \\
+Variant & 16 a víc & cokoli & typ předem neznáš \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Kdy Integer nestačí a co se stane?}{
+Když hodnota překročí 32~767. Program se zastaví s chybou \pojem{přetečení} \zdroj{W06v}{}.
+
+Důvod je velikost: do 2 bajtů, tedy 16 bitů, se vejde jen \(2^{16} = 65\,536\) různých hodnot a polovina je záporných. Přetéct může i mezivýsledek. Výraz \kr{2000 * 365} skončí chybou, i když se ukládá do Long, protože obě čísla jsou Integer a násobí se v jeho rozsahu \zdroj{W06v}{}. Pro celá čísla proto rovnou používej Long.}
+
+\otazka{Proč jsou peníze v Currency, a ne v Double?}{
+Protože Double ukládá čísla ve dvojkové soustavě a \pojem{většinu desetinných zlomků jen přibližně}. Jedna desetina má ve dvojkové soustavě nekonečný rozvoj, podobně jako třetina v desítkové.
+
+Porovnání \kr{0.1 + 0.2 = 0.3} proto vyjde False. U tisíců položek by se drobné odchylky sečetly. Currency uchovává čtyři desetinná místa přesně \zdroj{P23}{1}, \zdroj{W106h}{}. Na délky, úhly a statistiku patří naopak Double, má mnohem větší rozsah \dopl.}
+
+\otazka{Co je typ Variant a proč se mu vyhýbat?}{
+Typ, který \pojem{pojme cokoli a přizpůsobí se uložené hodnotě}. Proměnná ho dostane automaticky, když typ neuvedeš \zdroj{P23}{1--2}.
+
+Nevýhody: zabere aspoň 16 bajtů, pracuje se s ním pomaleji \zdroj{W106f}{} a hlavně zakryje chybu, kterou by přesný typ ohlásil. Užitečný je tam, kde typ opravdu neznáš. Buňka v Excelu může obsahovat číslo, text i nic, a proto se nejdřív načte do Variantu, zkontroluje a až pak převede \dopl.}
+
+\otazka{Jak se hodnota převede na jiný typ?}{
+Funkcí, která začíná C a zkratkou typu: \pojem{\kr{CInt}, \kr{CLng}, \kr{CDbl}, \kr{CStr}, \kr{CDate}} \zdroj{P22}{7}.
+
+Nejčastěji se převádí text z formuláře na číslo. Když text číslo není, převod skončí chybou, a proto se předem ptá \kr{IsNumeric}, u data \kr{IsDate} \zdroj{P22}{11}, \zdroj{W06d}{}. VBA někdy převádí i samo, jenže pak nemáš jistotu, na který typ. Je to vidět na rozdílu mezi plus a \texttt{\&}.}
+
+\otazka{Co je proměnná a jak se deklaruje?}{
+\pojem{Pojmenované místo v paměti}, jehož hodnota se může měnit. Deklaruje se příkazem \kr{Dim}, jménem a typem: \kr{Dim a As Integer} \zdroj{P21}{15}.
+
+Deklarace vyhradí místo a řekne, co do něj patří. Dokud nic nepřiřadíš, má proměnná výchozí hodnotu: číslo nulu, text prázdný řetězec, objekt \kr{Nothing} \zdroj{W106d}{}. V jednom \kr{Dim} musí mít typ každá proměnná zvlášť. V zápisu \kr{Dim a, b As Integer} je a Variant \zdroj{W06j}{}.}
+
+\otazka{Co se stane, když proměnnou nedeklaruješ, a jak tomu zabrání Option Explicit?}{
+VBA ji založí samo jako \pojem{prázdný Variant}. Horší je, že to udělá i s každým překlepem. V řádku \kr{soucet = soucte + 1} vznikne nová prázdná proměnná \kr{soucte} a součet zůstane 1, aniž by se objevila chyba.
+
+\pojem{Option Explicit} na začátku modulu deklaraci vynutí. Překlep pak editor ohlásí ještě před spuštěním \zdroj{W06c}{}. Chyba v zápisu, kterou odhalí překladač, je vždycky lepší než špatný výsledek \dopl.}
+
+\otazka{Jaký je rozdíl mezi lokální a globální proměnnou?}{
+V \pojem{rozsahu platnosti}, tedy v tom, kdo ji vidí \zdroj{P21}{14--16}, \zdroj{W106c}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.27\textwidth}p{0.29\textwidth}@{}}
+\toprule
+\textbf{Kde je deklarovaná} & \textbf{Kdo ji vidí} & \textbf{Kdy zanikne} \\
+\midrule
+\kr{Dim} v proceduře & jen tahle procedura & na konci procedury \\
+\kr{Dim} nebo \kr{Private} nahoře v modulu & procedury v modulu & se zavřením projektu, v modulu formuláře se zavřením formuláře \\
+\kr{Public} nahoře v modulu & celý projekt & se zavřením projektu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Proměnné nahoře v modulu se tedy liší hlavně viditelností, hodnotu si mezi voláními drží obě \zdroj{W106d}{}. Pravidlo: \pojem{co nejužší rozsah}. Dvě procedury pak můžou mít stejně pojmenovanou proměnnou a neovlivní se. U globální může hodnotu změnit kterýkoli podprogram, takže se chyba hledá v celém projektu \dopl.}
+
+\otazka{K čemu je proměnná Static?}{
+Je \pojem{vidět jen v proceduře, ale mezi voláními si pamatuje hodnotu}. Slovo \kr{Static} stojí místo \kr{Dim} \zdroj{W106d}{}.
+\kod{06/PocitadloKlepnuti.bas}
+S \kr{Dim} by proměnná při každém klepnutí začala od nuly a popisek by pořád ukazoval 1. Druhá cesta by byla globální proměnná, tu by ale mohl přepsat kdokoli. Materiály uvádějí \kr{Static} před celou procedurou, pak platí pro všechny její proměnné \zdroj{P21}{35}.}
+
+\otazka{Co je pole a jak se deklaruje?}{
+\pojem{Víc hodnot stejného typu pod jedním jménem}, rozlišených indexem \zdroj{W106e}{}.
+\begin{itemize}
+  \item \kr{Dim MojePole(9) As Boolean} má deset prvků, indexy 0 až 9. V závorce je poslední index, ne počet.
+  \item \kr{Dim cisla(1 To 10) As Double} má zadané obě meze.
+  \item \kr{Dim pole(1 To 6, 1 To 6) As String * 5} je dvojrozměrné, 6 řádků a 6 sloupců \zdroj{P21}{15}.
+\end{itemize}
+Bez uvedení dolní meze se čísluje od nuly \zdroj{W106e}{}. V Javě naproti tomu znamená číslo v závorce počet prvků. Když se to splete, sahá program na prvek, který neexistuje.}
+
+\otazka{Co když velikost pole předem neznáš?}{
+Deklaruješ ho s \pojem{prázdnými závorkami} a velikost určíš za běhu příkazem \pojem{ReDim} \zdroj{P21}{17}: \kr{Dim body() As Long} a potom \kr{ReDim body(1 To n)}.
+
+\kr{ReDim} dosavadní obsah smaže. Se slovem \kr{Preserve} ho zachová, měnit se ale smí jen horní mez posledního rozměru \zdroj{W06k}{}. Meze hotového pole vrátí funkce \kr{LBound} a \kr{UBound}, takže cyklus funguje pro pole libovolné délky.}
+
+\otazka{Co je konstanta a proč ji použít místo čísla?}{
+\pojem{Pojmenovaná hodnota, která se za běhu nedá změnit.} \kr{Const PI = 3.14} je lokální, \kr{Public Const A = 5} globální \zdroj{P21}{13}.
+
+Číslo tím dostane \pojem{význam} a je zapsané \pojem{na jednom místě}. V programu, kde se třikrát objeví 50, nepoznáš, jestli jde pokaždé o hranici úspěchu. Konstantu navíc nepřepíšeš omylem \zdroj{W106g}{}. Hodnota musí být známá předem, takže proměnná ani výsledek funkce v ní být nesmí.
+
+Hotové konstanty má i samo VBA a aplikace. \kr{vbCrLf} je přechod na nový řádek \zdroj{P22}{6}, \kr{vbYesNo} nastaví v okně MsgBox tlačítka Ano a Ne \zdroj{P24}{1--2}. Předpona prozradí původ: \kr{vb} patří jazyku, \kr{xl} Excelu a \kr{ac} Accessu, třeba \kr{acForm} v příkazu na zavření formuláře \zdroj{P21}{38}.}
+
+\otazka{Jaký je rozdíl mezi operátory /, \texttt{\textbackslash} a Mod?}{
+\kr{/} dělí s desetinnou částí, \texttt{\textbackslash} vrátí \pojem{jen celou část podílu} a \kr{Mod} \pojem{zbytek} \zdroj{P25}{1}. Pro 17 a 5 vyjde 3,4, potom 3 a 2.
+
+Kontrola: podíl krát dělitel plus zbytek je původní číslo, 3 · 5 + 2 = 17. \kr{Mod} se používá na sudost a dělitelnost, dvojice \texttt{\textbackslash 10} a \kr{Mod 10} na rozklad čísla na číslice. Java na celočíselné dělení zvláštní znak nemá, rozhodují typy čísel \dopl.}
+
+\otazka{Proč se texty spojují pomocí \texttt{\&}, a ne plusem?}{
+Protože \kr{&} \pojem{vždycky spojuje}, kdežto \kr{+} se řídí tím, co dostane \zdroj{P25}{2}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Hodnoty} & \textbf{s \texttt{+}} & \textbf{s \texttt{\&}} \\
+\midrule
+text \kr{"34"} a číslo 6 & 40 & \kr{346} \\
+text \kr{"34"} a text \kr{"6"} & \kr{346} & \kr{346} \\
+číslo 34 a číslo 6 & 40 & \kr{346} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hodnoty z formuláře jsou text, takže jejich součet plusem dopadne jako prostřední řádek. Pravidlo: na texty \kr{&}, na čísla \kr{+} až po převodu.}
+
+\otazka{V jakém pořadí se vyhodnocují operátory?}{
+\pojem{Aritmetické, spojování textu, porovnání a nakonec logické} \zdroj{P25}{3}, \zdroj{W06y}{}. Díky tomu podmínka \kr{a + 1 > b And c < 5} funguje bez závorek.
+
+Rovnítko má dva významy. Na začátku příkazu přiřazuje, uvnitř výrazu porovnává, takže \kr{a = 2 = 3} uloží do a hodnotu False \zdroj{P25}{3}. Nerovná se píše \kr{<>}. Kde pořadí není jasné na první pohled, dej závorky.}

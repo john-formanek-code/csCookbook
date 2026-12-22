@@ -1,0 +1,68 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 19
+\section{Doplňující otázky zkoušejícího}\label{sec:19-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Porovnej morseovku, Caesarovu šifru a VIC.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.21\textwidth}p{0.24\textwidth}p{0.24\textwidth}@{}}
+\toprule
+& \textbf{morseovka} & \textbf{Caesarova šifra} & \textbf{VIC (tabulka)} \\
+\midrule
+co to je & kódování & šifra & šifra \\
+klíč & žádný & posun 1 až 25 & hlavička a klíčová slova \\
+výstup & tečky a čárky & písmena & číslice \\
+délka kódu & 1 až 5 značek & 1 písmeno & 1 nebo 2 číslice \\
+oddělovače & nutné & nejsou potřeba & nejsou potřeba \\
+slabina & nic netají & málo klíčů, četnosti & četnosti \\
+v programu & pole a mapa & zbytek po dělení & dvě mapy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Údaje jsou z \zdroj{SR20}{1} a \zdroj{SR21}{1--2}, porovnání je doplněné \dopl.}
+
+\otazka{Spolužák tvrdí, že poslal tajnou zprávu, protože ji napsal v morseovce. Má pravdu?}{
+\pojem{Nemá.} Morseovka je kódování bez klíče a její tabulka je veřejná. Zprávu si přečte každý, kdo tabulku najde.
+
+Nepomůže ani zašifrovat text Caesarovou šifrou a výsledek převést do morseovky. Útočník morseovku převede zpátky a řeší jen Caesara. \pojem{Bezpečnost přidává klíč, ne počet převodů} \dopl.}
+
+\otazka{Proč se text před převodem mění na velká písmena?}{
+Protože tabulka má \pojem{index spočítaný od velkého A}. Malé a má číslo 97, takže \kr{'a' - 'A'} je 32. Pole má ale jen indexy 0 až 25 a program by skončil výjimkou.
+
+Druhá možnost je počítat malá písmena zvlášť od \kr{'a'}. U morseovky to není potřeba, velikost písmen nerozlišuje. U Caesarovy šifry to smysl má, aby se velikost po dešifrování neztratila \dopl.}
+
+\otazka{Co se stane, když dekodér dostane kód, který neexistuje?}{
+Záleží na struktuře:
+\begin{itemize}
+  \item \pojem{Mapa} vrátí \kr{null}, nebo náhradní znak, když se použije \kr{getOrDefault}.
+  \item \pojem{Strom v poli} dojde na prázdné místo. U kódu delšího než pět značek, třeba u interpunkce, pozice vyjde mimo pole o 64 místech a program skončí výjimkou.
+\end{itemize}
+Ve stromu se proto musí hlídat, jestli je pozice menší než délka pole. Rozumný výstup je v obou případech otazník a pokračovat dalším kódem \dopl.}
+
+\otazka{Co udělá Caesarova šifra s posunem 0, 26, 29 a \(-3\)?}{
+\begin{itemize}
+  \item \pojem{0 a 26:} text se nezmění, takže to nejsou použitelné klíče.
+  \item \pojem{29:} totéž co 3, protože \(29 - 26 = 3\).
+  \item \pojem{\(-3\):} posun opačným směrem, tedy totéž co 23. Je to dešifrování šifry s posunem 3.
+\end{itemize}
+V programu to správně zvládne \kr{Math.floorMod}. Vzorec s obyčejným \texttt{\%} vydá při záporném součtu znak mimo abecedu \dopl.}
+
+\otazka{Útočník zná jedno slovo z původní zprávy. Pomůže mu to?}{
+\pojem{U Caesarovy šifry stačí jediné písmeno.} Když ví, že D zastupuje A, zná posun 3 a přečte všechno.
+
+U tabulky VIC získá kódy jen těch písmen, která slovo obsahuje. Zbytek dopočítá podle četností a podle toho, jaká slova dávají smysl. Útoku, při kterém útočník zná část textu, se říká útok se znalostí otevřeného textu \zdroj{W16b}{43}. Předvídatelný začátek zprávy, třeba oslovení, je proto nebezpečný \dopl.}
+
+\otazka{Dala by se některá z těchto šifer použít dnes?}{
+K ochraně dat \pojem{ne}. Caesarovu šifru prolomí kdokoli během chvilky. Samotná tabulka VIC padne na četnosti. Celá VIC byla silná hlavně proto, že útočník neznal postup. Kdyby ho znal a měl dost zpráv, mohl by ji podle jejího rozboru rozluštit počítač \zdroj{W16c}{16}.
+
+Dnešní symetrické šifry, například AES, ale používají stejné dva stavební kameny: nahrazují a přehazují. Dělají to s bity, v mnoha kolech za sebou a s obrovským počtem klíčů \dopl.}
+
+\otazka{Jak ověříš, že převod funguje?}{
+\pojem{Převodem tam a zpátky.} Když se text po zašifrování a dešifrování nezmění, sedí obě metody k sobě.
+
+Samo to ale nestačí, protože obě můžou mít stejnou chybu. Přidej proto případ spočítaný na papíře a kraje: A a Z, mezeru, malé písmeno, prázdný text a znak, který v tabulce není. U Caesarovy šifry ještě posun, který přeteče přes Z \dopl.}
+
+\otazka{Dá se rychlé hledání ukázat i na Caesarově šifře?}{
+Ano, \pojem{náhrada se nehledá, ale počítá}. Tabulka o dvou řádcích je dobrá na papír. V programu by se musela prohledávat, kdežto výraz s posunem a zbytkem po dělení dá výsledek hned.
+
+Všechny tři převody tak spojuje stejná myšlenka: ze znaku udělat číslo a s ním sáhnout přímo na výsledek \dopl.}

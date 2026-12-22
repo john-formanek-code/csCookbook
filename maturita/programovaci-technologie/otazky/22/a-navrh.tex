@@ -1,0 +1,69 @@
+% Podotázka a: Algoritmus a metody návrhu
+\section{Algoritmus a metody návrhu}\label{sec:22-navrh}
+
+\otazka{Co je algoritmus?}{
+\pojem{Přesný postup, který vede od vstupu k výsledku konečným počtem jednoznačných kroků.} V poznámkách jiné školy je to „schématický postup pro řešení určitého problému“ \zdroj{L2}{1}.
+
+Důležité je slovo přesný. Kdo postup provádí, nemusí přemýšlet ani se na nic ptát, jen dělá krok za krokem \zdrojo{L30}{definice\_alg.md}. Proto ho může vykonat i počítač.}
+
+\otazka{Jaké vlastnosti musí algoritmus mít?}{
+\begin{itemize}
+  \item \pojem{Konečnost:} skončí po konečném počtu kroků. Porušuje ji nekonečný cyklus.
+  \item \pojem{Determinovanost:} v každé chvíli je jasné, co se udělá dál. Porušuje ji pokyn \textit{peč dozlatova}.
+  \item \pojem{Elementárnost:} skládá se z kroků, které umí vykonavatel provést bez vysvětlování.
+  \item \pojem{Obecnost} (hromadnost): řeší celou skupinu úloh, tedy součet libovolných dvou čísel, ne jen 3 + 5.
+  \item \pojem{Resultativnost:} vždy dá výsledek, třeba i zprávu, že řešení neexistuje.
+  \item \pojem{Opakovatelnost:} stejný vstup dá stejný výsledek.
+\end{itemize}
+Seznam vlastností je z poznámek jiných škol \zdroj{L2}{1}\zdrojo{L30}{definice\_alg.md}, příklady jsou doplněné \dopl. Názvy se v učebnicích trochu liší, důležité je umět je vysvětlit na příkladu.}
+
+\otazka{Jak se dá algoritmus zapsat a čím se liší od programu?}{
+\pojem{Slovně, vývojovým diagramem, pseudokódem, nebo programem} \zdrojo{L30}{definice\_alg.md}. Program je jen jeden z možných zápisů, a to v jazyce, kterému rozumí počítač.
+
+Jeden algoritmus proto může mít mnoho programů. Vyučující stejné vyhledávání ukazují jako vývojový diagram i jako metodu v Javě \zdrojo{P1}{NAIVNI.pdf, Search.java}. Diagram je dobrý na vysvětlení, protože se v něm neztratíš ve středníkách a typech \dopl.}
+
+\otazka{Proč se velká úloha rozděluje na menší?}{
+Protože \pojem{malou část dokážeš celou promyslet, napsat a vyzkoušet}. Rozdělování se říká \pojem{dekompozice} a v programu z ní vznikají podprogramy, v Javě metody a třídy.
+
+Program se pak lépe čte, snadněji opravuje \zdrojo{L30}{fce\_pred\_par.md} a jednou napsaná metoda se dá použít opakovaně \zdroj{L7}{1}. Práci si navíc může rozdělit víc lidí. Rozdělovat se dá dvěma směry: shora dolů, nebo zdola nahoru \dopl.}
+
+\otazka{Jak se postupuje při návrhu shora dolů?}{
+Úloha se \pojem{rozkládá na menší podúlohy} a program přitom volá metody, které zatím neexistují. Ty se doplní potom, a když jsou pořád složité, rozloží se stejným způsobem \zdroj{W15b}{2}.
+
+Příklad: program na průměr známek má nejdřív jen tři volání \kr{nactiZnamky}, \kr{spoctiPrumer} a \kr{vypis}. Už z nich je vidět, co dělá. Podrobnosti, třeba jak rozdělit řádek na čísla, se řeší až uvnitř metod \dopl.}
+
+\otazka{Jak se postupuje při návrhu zdola nahoru?}{
+Nejdřív vzniknou \pojem{malé podprogramy, o kterých je jasné, že budou potřeba}. Z nich se skládají větší celky, až vznikne hlavní program \zdroj{W15b}{2}.
+
+Příklad: napíšeš metodu na průměr jednoho pole a hned ji vyzkoušíš na známkách 1, 2, 3. Teprve potom přidáš čtení souboru. Když se program pokazí, chyba je skoro jistě v té nové vrstvě, protože ta spodní už fungovala \dopl.}
+
+\otazka{Porovnej návrh shora dolů a zdola nahoru.}{
+\pojem{Shora dolů začíná celkem, zdola nahoru nejmenšími díly.}
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{shora dolů} & \textbf{zdola nahoru} \\
+\midrule
+výhoda & přehled o celku, díly na sebe navazují & každý díl je hned vyzkoušený a dá se použít i jinde \\
+nevýhoda & dlouho není co spustit & díly nemusí do celku zapadnout nebo budou zbytečné \\
+zkoušení & náhradní obsah chybějících metod & malé testovací programy \\
+hodí se, když & znáš zadání, ale ne podrobnosti & máš hotové díly nebo nevíš, jestli půjdou udělat \\
+\bottomrule
+\end{tabular}
+\end{center}
+V praxi se obojí kombinuje: rozvrh shora, psaní a zkoušení zdola. Způsoby zkoušení \zdroj{W15b}{3}, ostatní srovnání \dopl.}
+
+\otazka{Jak vyzkoušíš program, který ještě není celý?}{
+Chybějící část se \pojem{něčím nahradí} \zdroj{W15b}{3}:
+\begin{itemize}
+  \item \pojem{Shora:} nehotová metoda dostane náhradní obsah, například \kr{return 0}. Hlavní program jde přeložit a je vidět, jestli volá metody ve správném pořadí.
+  \item \pojem{Zdola:} hotovou metodu zavolá krátký testovací program s daty, u kterých znáš výsledek.
+\end{itemize}
+Druhý způsob je předchůdce jednotkového testu. JUnit dělá totéž, jen výsledek vyhodnotí sám \dopl.}
+
+\otazka{Co znamená slovo paradigma?}{
+\pojem{Vzor, podle kterého se postupuje.} V informatice se používá ve dvou významech:
+\begin{itemize}
+  \item \pojem{Paradigma návrhu algoritmu} říká, jak na řešení přijít. O těch je tahle otázka: rozděl a panuj, hladový algoritmus, dynamické programování, hrubá síla a backtrack \zdroj{Z2}{3}.
+  \item \pojem{Programovací paradigma} říká, jakým stylem je program napsaný. Imperativní popisuje, jak postupovat krok za krokem, deklarativní popisuje, co má být výsledkem \zdroj{L1}{1}. Java je imperativní a objektová, SQL deklarativní \dopl.
+\end{itemize}}

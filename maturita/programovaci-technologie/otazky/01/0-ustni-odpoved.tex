@@ -1,0 +1,91 @@
+% Ústní odpověď na celou otázku 1. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:01-ustni}
+
+\subsection*{O čem otázka je}
+
+Počítač umí pracovat jen s čísly. Text, fotka, video i písnička se proto musí převést na čísla a tomu převodu se říká \pojem{kódování dat}. U každého druhu dat vysvětlím, jak se na čísla převede, co určuje jeho kvalitu a jak se potom zmenší, aby se dal uložit a poslat.
+
+\subsection*{Text, soubory a komprese}
+
+Nejmenší jednotka informace je \pojem{bit}, tedy nula, nebo jednička. Osm bitů tvoří \pojem{bajt}. Každý bit má dvě možnosti, takže jeden bajt může mít 256 různých hodnot.
+
+U textu dostane každý znak svoje číslo podle \pojem{kódovací tabulky}. Základní je \pojem{ASCII}. Má 128 znaků, hlavně anglická písmena, číslice a znaménka. Česká písmena s háčky a čárkami v ní nejsou.
+
+Přidala se proto do druhé poloviny bajtu, jenže každý to udělal trochu jinak. Windows používal tabulku \pojem{Windows-1250}, Linux \pojem{ISO 8859-2}, a liší se zrovna v písmenech š, ť a ž. Když se text uloží podle jedné tabulky a přečte podle druhé, objeví se místo nich nesmysly. Říká se tomu \pojem{rozsypaný čaj}.
+
+Vyřešil to \pojem{Unicode}, jedna společná tabulka pro všechna písma světa. Znaků je v ní ale mnohem víc, než se vejde do jednoho bajtu. Ukládají se proto kódováním \pojem{UTF-8}, kde má znak jeden až čtyři bajty. Anglické písmeno zabere jeden bajt, stejně jako v ASCII, české písmeno s háčkem nebo čárkou dva. Dnes se používá skoro všude.
+
+V souboru jsou tedy vždycky jen bajty a co znamenají, určuje \pojem{formát souboru}. \pojem{Textový} soubor obsahuje jen znaky a přečtu ho v poznámkovém bloku. \pojem{Binární} soubor, třeba obrázek nebo zvuk, má vlastní stavbu a potřebuje program, který jí rozumí. Formát se pozná podle přípony, spolehlivěji ale podle prvních bajtů souboru, kterým se říká \pojem{hlavička}.
+
+Obrázky, zvuk a hlavně video zabírají hodně místa, proto se používá \pojem{komprese}, zmenšení objemu dat. \pojem{Bezeztrátová} najde v datech opakování a zapíše ho kratším způsobem. Místo sta bílých bodů za sebou uložím jen stokrát bílá. Nebo dá častým znakům kratší kód než těm vzácným, to je \pojem{Huffmanovo kódování}.
+
+Po rozbalení dostanu přesně původní data. U textu nebo programu nic jiného použít nejde, tam nesmí chybět ani znak. Takhle pracuje ZIP a z obrázků třeba PNG.
+
+\pojem{Ztrátová} komprese část informace úplně vypustí, a to takovou, které si člověk skoro nevšimne. Soubor je mnohem menší, ale původní data už nikdy nezískám. Používá ji JPEG u fotek a MP3 u zvuku.
+
+\subsection*{Rastrová grafika}
+
+\pojem{Rastrový} neboli bitmapový obrázek je mřížka barevných bodů, kterým se říká \pojem{pixely}. Každý má svoje místo a barvu. Kvalitu určují hlavně dvě věci, rozlišení a barevná hloubka.
+
+\pojem{Rozlišení} je počet pixelů, například 1920 krát 1080. S velikostí na papíře ho spojuje \pojem{DPI}, počet bodů na palec, tedy na dva a půl centimetru. Na monitoru se tradičně uvádí 72~DPI, pro tisk se počítá s 300. Fotka široká 3000 bodů se tak hezky vytiskne na šířku deseti palců, asi 25 centimetrů. Když ji roztáhnu na plakát, bodů nepřibude, jen budou větší, a uvidím kostičky.
+
+\pojem{Barevná hloubka} říká, kolik bitů má jeden pixel na barvu. S osmi bity mám 256~barev, s dvaceti čtyřmi přes 16 milionů a tomu se říká \pojem{TrueColor}. Velikost nekomprimovaného obrázku spočítám snadno: šířka krát výška krát počet bitů na pixel, děleno osmi. Full HD obrázek vyjde zhruba na šest megabajtů.
+
+Výhoda rastru je, že se \pojem{snadno pořídí}, stačí fotoaparát, mobil nebo skener, a zachytí i složitou předlohu, třeba krajinu. Nevýhoda je velký objem dat a ztráta kvality při zvětšení, protože nové body si program musí domyslet.
+
+Z formátů je \pojem{BMP} obvykle nekomprimovaný, a tedy velký. \pojem{JPEG} je ztrátový a hodí se na fotky. \pojem{PNG} je bezeztrátový a umí průhlednost, takže ho použiju na snímek obrazovky, kde by JPEG rozmazal ostré hrany písma. \pojem{GIF} má jen 256~barev, zato umí jednoduchou animaci. Pro tisk se používá \pojem{TIFF}. Rastr se upravuje třeba ve Photoshopu nebo v GIMPu.
+
+\subsection*{Vektorová grafika a barevné modely}
+
+\pojem{Vektorová} grafika neukládá body, ale \pojem{tvary popsané matematicky}: úsečky, křivky a mnohoúhelníky, jejich obrys a výplň. Kruh je tedy jen střed, poloměr a barva. Když ho potřebuju větší, počítač ho spočítá znovu a zůstane ostrý v jakékoli velikosti.
+
+Obecné tvary se kreslí \pojem{Bézierovou křivkou}. Má dva kotevní body, kde začíná a končí, a dva kontrolní body, které ji k sobě přitahují a tím ohýbají.
+
+Výhody jsou \pojem{zvětšení bez ztráty kvality}, malý soubor a snadné úpravy, protože každý tvar můžu měnit zvlášť. Na fotku se vektor nehodí, na tisíce drobných odstínů by bylo potřeba příliš mnoho tvarů. A na monitor se stejně musí převést na pixely. Tomu se říká \pojem{rasterizace}.
+
+Vektorově se proto dělají loga, písma, výkresy a diagramy. Na webu se používá formát \pojem{SVG}. Formát AI ukládá program Adobe Illustrator a CDR program CorelDRAW. Zdarma je Inkscape.
+
+Barvu musím v obou případech zapsat čísly a k tomu slouží \pojem{barevný model}. Popisuje barvu pomocí několika složek. \pojem{RGB} skládá červené, zelené a modré světlo. Je \pojem{aditivní}, světla se sčítají, a když svítí všechna naplno, vznikne bílá. Používají ho monitory, protože samy svítí.
+
+Papír nesvítí, jen světlo odráží, a barva na něm část světla pohltí. Tiskárny proto používají \pojem{CMYK}, tedy azurovou, purpurovou, žlutou a černou. Tenhle model je \pojem{subtraktivní}, každá další barva světlo ubírá. Černá je zvlášť, protože ze tří barev kvalitní černá nevyjde a navíc je levnější.
+
+RGB a CMYK nepokryjí stejné barvy, takže vytištěná fotka vypadá trochu jinak než na monitoru. Při úpravách je pohodlnější model \pojem{HSV}, který má odstín, sytost a jas. Video používá \pojem{YUV}, kde je zvlášť jas a zvlášť barva. Lidské oko totiž vnímá jas přesněji než barvu, takže se barva může uložit hruběji a nikdo to nepozná.
+
+\subsection*{Video}
+
+Video jsou rychle po sobě jdoucí obrázky, většinou se zvukem. Kvalitu určuje \pojem{rozlišení}, \pojem{počet snímků za sekundu}, v evropské televizi 25, a \pojem{datový tok}, tedy kolik bitů připadá na jednu sekundu.
+
+\pojem{Normy} vznikly kvůli televizi, aby vysílač a přijímač používaly totéž. Analogová barevná televize měla tři: ve většině Evropy \pojem{PAL}, v Severní Americe a Japonsku \pojem{NTSC}, ve Francii a dřív i u nás \pojem{SECAM}. Lišily se hlavně tím, jak přenášejí barvu, NTSC i počtem řádků a snímků. Dnes se vysílá digitálně podle norem \pojem{DVB}, u nás z pozemních vysílačů DVB-T2.
+
+Z televize pochází i \pojem{prokládání}. Snímek se rozdělí na liché a sudé řádky a střídavě se posílá jedna a druhá polovina. Na staré televizi je pohyb plynulejší, ale na počítači má pohybující se předmět roztřepené hrany. \pojem{Progresivní} režim ukáže celý snímek najednou. To znamená to p v označení 1080p.
+
+Nekomprimované Full HD video má při 25~snímcích přes \pojem{jeden gigabit za sekundu}, minuta by zabrala asi devět gigabajtů. Bez komprese to nejde a používají se dva principy. \pojem{Intraframe} zmenší každý snímek zvlášť, podobně jako JPEG. \pojem{Interframe} využije toho, že se sousední snímky skoro neliší, a uloží jen rozdíly. Když před kamerou projde člověk, pozadí se nemusí ukládat znovu.
+
+Celý je proto jen občasný \pojem{klíčový snímek}, značí se I. Od něj se dá video začít přehrávat. \pojem{P-snímek} obsahuje rozdíly proti předchozímu a \pojem{B-snímek} se dopočítává z předchozího i z následujícího.
+
+Program, který video komprimuje a zase rozbaluje, je \pojem{kodek}, například pro H.264 nebo úspornější H.265. Výsledek se uloží do \pojem{kontejneru}, což je obálka, která drží pohromadě obraz, zvuk a titulky. Kontejnery jsou \pojem{MP4}, \pojem{MKV} nebo starší \pojem{AVI}. Když mi tedy MP4 nejde přehrát, nejspíš chybí kodek. Video se stříhá třeba v Premiere Pro nebo DaVinci Resolve a přehrává ve VLC.
+
+\subsection*{Zvuk}
+
+Zvuk je \pojem{mechanické vlnění}, nejčastěji vzduchu. Frekvence, tedy počet kmitů za sekundu, určuje výšku tónu. Velikost výchylky neboli amplituda určuje hlasitost, která se měří v decibelech. Člověk slyší zhruba od 20 hertzů do 20 kilohertzů.
+
+Mikrofon z něj udělá spojitý elektrický signál a ten se musí \pojem{digitalizovat}. Má to dva kroky. Při \pojem{vzorkování} se v pravidelných okamžicích změří hodnota signálu. Při \pojem{kvantizaci} se zaokrouhlí na nejbližší povolenou úroveň a zapíše jako číslo. Dělá to \pojem{A/D převodník} ve zvukové kartě, zpátky na signál čísla mění D/A převodník. Výhoda je, že čísla se dají kopírovat bez ztráty kvality.
+
+Kolikrát za sekundu se měří, říká \pojem{vzorkovací frekvence}. Musí být víc než dvojnásobkem nejvyšší frekvence, kterou chci zachytit. Jinak vznikne \pojem{aliasing}, falešný hlubší tón, který v původním zvuku nebyl. Proto má hudební CD 44,1 kilohertzu: slyšíme do dvaceti, dvojnásobek je čtyřicet a zbytek je rezerva pro filtr, který vyšší tóny předem odřízne. Telefonu stačí 8 kilohertzů, protože řeči rozumím i bez vysokých tónů.
+
+\pojem{Bitová hloubka} určuje, kolik úrovní je k dispozici. CD má 16~bitů, tedy přes 65 tisíc úrovní. Méně bitů znamená hrubší zaokrouhlení a to je slyšet jako \pojem{šum}. Každý bit navíc ho ztiší zhruba o 6 decibelů. Víc bitů a vyšší frekvence mají smysl hlavně ve studiu, kde se zvuk bude ještě upravovat.
+
+Když vynásobím vzorkovací frekvenci, bitovou hloubku a dva kanály pro stereo, vyjde datový tok 1,4 megabitu za sekundu. Nekomprimovaně zvuk ukládá \pojem{WAV}, vhodný pro úpravy. \pojem{FLAC} ho bezeztrátově zmenší zhruba na polovinu, ztrátové \pojem{MP3} přibližně na desetinu.
+
+MP3 vynechá, co by člověk stejně neslyšel, třeba tichý tón schovaný za hlasitým. Jeho nástupce je \pojem{AAC}. Zvuk se nahrává a stříhá například v programu Audacity.
+
+Všude se tedy opakuje totéž. Data převedu na čísla, víc bitů znamená lepší kvalitu a větší soubor, a komprese hledá, co se dá zapsat kratším způsobem nebo úplně vynechat.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Na tabuli se hodí vzorec pro velikost obrázku, křivka se vzorky a řada snímků I, B, B, P. Když čas dochází, vynech Bézierovu křivku, prokládání a rozdíl mezi P- a B-snímkem.\par
+\textbf{Zdroje k odpovědi.}
+Text, soubory, komprese: \zdroj{SA01}{1--2}, \zdrojo{S25}{1.Kódování dat}, \zdroj{W101b}{}, \zdroj{P74}{2--5}, \zdroj{P76}{5--7}.
+Rastr: \zdroj{P74}{9--30}.
+Vektor a barvy: \zdroj{P74}{9--15, 32}, \zdroj{SA03}{1--2}, \zdrojo{L34}{Vektorová grafika}, \zdroj{P75}{2--11, 18}.
+Video: \zdroj{SA04}{1--2}, \zdroj{W101p}{}, \zdroj{P78}{2--5, 13, 25}, \zdroj{P79}{2--8, 32--34}, \zdroj{VP9}{7--9}, \zdrojo{S25}{1.Kódování dat}.
+Zvuk: \zdroj{SA05}{1}, \zdroj{P77}{7--22, 26--30, 44}, \zdroj{P76}{3, 10--19}, \zdroj{P83}{36}.
+Příklady a výpočty jsou doplněné.}

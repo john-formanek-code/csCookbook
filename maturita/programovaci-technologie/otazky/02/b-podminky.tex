@@ -1,0 +1,50 @@
+% Banka otázek b: logické funkce, COUNTIF a SUMIF
+\section{Podmínky ve vzorcích}\label{sec:02-podminky}
+
+\otazka{Jak funguje funkce KDYŽ?}{
+Vyhodnotí podmínku a vrátí \pojem{jeden ze dvou výsledků}: \kr{KDYŽ(podmínka;ano;ne)}. Podmínka je cokoli, co skončí jako PRAVDA nebo NEPRAVDA, nejčastěji porovnání dvou hodnot \zdroj{W04h}{}.
+
+Příklad ze školního sešitu na přijímací zkoušky: \kr{=KDYŽ(F4>=150;"přijat";"nepřijat")}. Text se píše do uvozovek, číslo a odkaz bez nich \zdrojo{P91}{list Přijímací zkoušky}.
+
+V programování mu odpovídá podmínka if a else. Rozdíl je v tom, že KDYŽ \pojem{nic neprovádí}, jen vrací hodnotu do své buňky. Nejblíž je mu tedy v Javě podmíněný výraz s otazníkem a dvojtečkou \dopl.}
+
+\otazka{Jak se napíše rozhodování o třech a více možnostech?}{
+Další KDYŽ se vloží \pojem{na místo třetího argumentu}. Hodnota v C31, která je nad 200 velká, pod 100 malá a jinak mezi:
+
+\kr{=KDYŽ(C31>200;"velké";KDYŽ(C31<100;"malé";"mezi"))}
+
+Pro \textit{n} možností stačí \textit{n} -- 1 podmínek, poslední výsledek je všechno, co zbylo. Vnořování má i nevýhodu: víc než tři čtyři úrovně se špatně čtou a každá změna hranice znamená zásah do vzorce. Pak je lepší tabulka mezí a funkce SVYHLEDAT (viz otázka 3) \dopl.}
+
+\otazka{Proč u vnořeného KDYŽ záleží na pořadí podmínek?}{
+Protože Excel jde zleva a \pojem{skončí u první splněné podmínky}, další už nečte. Přísnější hranice proto musí být první.
+
+Školní úloha slevuje zboží s trvanlivostí do 5 dní o 40~\% a do 10 dní o 20~\%. Výrobku zbývají 4 dny, takže splňuje obě podmínky. Kdyby se ptalo nejdřív na 10 dní, dostal by jen 20~\% a k druhé podmínce by se výpočet nedostal \zdrojo{P43}{list slevy}.}
+
+\otazka{Kdy použiješ A a kdy NEBO?}{
+\pojem{A} vrátí PRAVDA, když platí všechny podmínky, \pojem{NEBO}, když platí aspoň jedna. Obě jsou funkce, takže se píšou před závorku a vkládají se do první části KDYŽ.
+
+Školní úloha zjišťuje, jestli má někdo dnes narozeniny. Musí sednout den i měsíc, proto A \zdroj{P42}{4}:
+
+\kr{=KDYŽ(A(B2=DEN(DNES());C2=MĚSÍC(DNES()));"MÁ";"NEMÁ")}
+
+S funkcí NEBO by člověku narozenému 1. května vyskočilo blahopřání každého prvního v měsíci a k tomu po celý květen.}
+
+\otazka{Proč nefunguje podmínka \kr{10<=B2<=20}?}{
+Protože ji Excel počítá \pojem{po krocích zleva}. Nejdřív vyhodnotí \kr{10<=B2} a dostane PRAVDA nebo NEPRAVDA. Tu pak porovnává s číslem 20, a logická hodnota je v Excelu vždy větší než číslo. Výsledkem je proto pokaždé NEPRAVDA.
+
+Každá mez musí být samostatné porovnání: \kr{=KDYŽ(A(B2>=10;B2<=20);"ano";"ne")} \dopl.}
+
+\otazka{Co dělá COUNTIF a co SUMIF?}{
+\pojem{COUNTIF počítá buňky, SUMIF sčítá hodnoty.} V zadání jsou popsané takto: „vrátí počet buněk splňujících kritérium“ a „sečte buňky vybrané podle zadaných kritérií“ \zdroj{P40}{1}.
+
+Na tabulce třiceti zaměstnanců, kde je ve sloupci C oddělení a ve sloupci G plat:
+\begin{itemize}
+  \item \kr{=COUNTIF(C2:C31;"elektro")} vrátí 10, tolik lidí tam pracuje.
+  \item \kr{=SUMIF(C2:C31;"elektro";G2:G31)} vrátí 150\,600, tolik dohromady berou.
+\end{itemize}
+SUMIF má dvě oblasti: kde se testuje a co se sčítá. Mají být stejně dlouhé a začínat na stejném řádku. Když je jedna posunutá, sečtou se platy jiných lidí a chyba se neohlásí \dopl.}
+
+\otazka{Jak se zapisuje kritérium v COUNTIF a SUMIF?}{
+Porovnání se píše \pojem{do uvozovek jako text}: \kr{">55"}, \kr{"<>75"}. Když je mez v buňce, spojí se znak s odkazem: \kr{">"&B4}. Zápis \kr{">B4"} by porovnával s textem B4, ne s hodnotou v buňce \zdroj{P41}{1}.
+
+Prostá rovnost operátor nepotřebuje, stačí \kr{"jablka"}. V textu fungují \pojem{zástupné znaky}: hvězdička za libovolný počet znaků a otazník za právě jeden. Kritérium \kr{"jab*"} tedy najde všechno, co začíná na jab \zdroj{P41}{1}.}

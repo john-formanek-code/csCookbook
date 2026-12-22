@@ -1,0 +1,61 @@
+% Podotázka a: Polynom a jeho uložení v programu
+\section{Polynom a jeho uložení v programu}\label{sec:21-polynom}
+
+\otazka{Co je polynom?}{
+Součet mocnin proměnné \textit{x}, z nichž je každá \pojem{vynásobená nějakým číslem} \zdroj{W2}{2}. Exponenty jsou celá nezáporná čísla. Česky se mu říká mnohočlen. Příklad: \(2x^3 - 6x^2 + 2x - 1\).
+\begin{itemize}
+  \item \pojem{Koeficienty} jsou čísla před mocninami, tady 2, −6, 2 a −1. Znaménko k nim patří.
+  \item \pojem{Stupeň} je nejvyšší mocnina, tady 3.
+  \item \pojem{Absolutní člen} je číslo, které u sebe \textit{x} nemá, tady −1.
+\end{itemize}
+Výrazy \(2^x\), \(\sqrt{x}\) nebo \(1/x\) polynomy nejsou. V prvním je \textit{x} v exponentu, v dalších dvou nemá celý nezáporný exponent \dopl.}
+
+\otazka{Proč se s polynomy v počítači počítá tak často?}{
+Protože na ně \pojem{stačí násobení a sčítání}, tedy operace, které procesor umí přímo.
+
+Polynomem se popisuje třeba dráha hozeného míče nebo hladká křivka přes několik bodů. Polynom je dokonce i obyčejný zápis čísla: 352 je \(3 \cdot 10^2 + 5 \cdot 10 + 2\) \dopl.}
+
+\otazka{Jak se polynom uloží v programu?}{
+Jako \pojem{pole koeficientů}, mocnina se pozná z indexu. Polynom stupně \textit{n} má \(n + 1\) koeficientů, protože je tam i nultá mocnina. Takové pole máš i ve svém projektu \zdrojo{VP7}{App.java}. Pořadí může být dvojí:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{pořadí} & \textbf{\(x^3 - 4x + 1\)} & \textbf{mocnina u prvku \kr{a[i]}} \\
+\midrule
+od nejvyšší mocniny & \kr{{1, 0, -4, 1}} & \kr{a.length - 1 - i} \\
+od nejnižší mocniny & \kr{{1, -4, 0, 1}} & \kr{i} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prvky bývají typu \kr{double}, protože koeficienty nemusejí být celé \dopl.}
+
+\otazka{Které pořadí koeficientů je lepší?}{
+Záleží na tom, \pojem{co s polynomem děláš}.
+\begin{itemize}
+  \item \pojem{Od nejvyšší mocniny} odpovídá zápisu na papíře a Hornerovo schéma pak jde polem zleva doprava.
+  \item \pojem{Od nejnižší mocniny} je index rovnou mocnina. Snáz se tak polynomy sčítají a derivují, i když mají různý stupeň.
+\end{itemize}
+Správné je obojí. Důležité je pořadí dodržet v celém programu a napsat ho do komentáře. Dál se tu používá pořadí od nejvyšší mocniny \dopl.}
+
+\otazka{Proč musí být v poli i nulové koeficienty?}{
+Protože \pojem{mocninu určuje jen pozice v poli}. Když nulu vynecháš, mocniny před ní se o jednu sníží.
+
+Z \(x^3 - 4x + 1\) by pole \kr{{1, -4, 1}} udělalo \(x^2 - 4x + 1\). V bodě 2 pak vyjde −3 místo správné 1 \dopl.}
+
+\otazka{Proč je lepší pole než samostatné proměnné \kr{a}, \kr{b}, \kr{c}, \kr{d}?}{
+Protože \pojem{jeden cyklus zvládne polynom libovolného stupně}, stačí změnit délku pole.
+
+Dochované žákovské řešení má pro každý koeficient kubického polynomu vlastní proměnnou \zdrojo{H7}{HornerMoje.java}. Funguje, ale pro čtvrtý stupeň by se musel přepsat celý výpočet. S polem se nezmění ani řádek \dopl.}
+
+\otazka{Jaký polynom je v poli \kr{{-3, 5, -11, 4, -2, 0}}?}{
+\pojem{Bez domluveného pořadí to nejde říct.} Pole je z tvého rozepsaného projektu a komentář v něm chybí \zdrojo{VP7}{App.java}.
+\begin{itemize}
+  \item Od nejvyšší mocniny: \(-3x^5 + 5x^4 - 11x^3 + 4x^2 - 2x\), v bodě 2 je to −92.
+  \item Od nejnižší: \(-3 + 5x - 11x^2 + 4x^3 - 2x^4\), v bodě 2 je to −37.
+\end{itemize}
+Pravděpodobnější je první možnost. Ve druhé by poslední nula znamenala jen \(0 \cdot x^5\) a byla by zbytečná \dopl.}
+
+\otazka{Jak z pole koeficientů získáš derivaci polynomu?}{
+Každý koeficient \pojem{vynásobíš jeho mocninou a mocninu o jednu snížíš}. Absolutní člen zmizí, takže nové pole je o prvek kratší.
+
+Z \(x^3 - 4x + 1\), tedy \kr{{1, 0, -4, 1}}, vznikne \(1 \cdot 3\), \(0 \cdot 2\), \(-4 \cdot 1\), tedy \kr{{3, 0, -4}}. To je \(3x^2 - 4\). Hodí se to pro Newtonovu metodu, která derivaci potřebuje \viz{sec:21-newton} \dopl.}

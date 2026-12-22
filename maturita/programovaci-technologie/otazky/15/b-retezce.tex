@@ -1,0 +1,156 @@
+% Podotázka b: String (metody a operátory), toString, StringBuffer, StringBuilder
+\section{Datový typ String}\label{sec:15-string}
+
+\otazka{Co je \kr{String} a jak řetězec vznikne?}{
+Třída, jejíž objekt \pojem{drží řadu znaků}. Není to primitivní typ, i když se s ním pracuje podobně pohodlně \zdroj{SR13}{1}.
+
+Obvykle ho vytvoříš zápisem textu do uvozovek: \kr{String mesto = "Jihlava";}. Zápis \kr{new String("Jihlava")} funguje také, jen zbytečně vyrobí další objekt. Znaky mají indexy od 0 do \kr{length() - 1}, první je tedy \kr{charAt(0)} \zdroj{SR13}{1}.}
+
+\otazka{Co znamená, že je \kr{String} neměnný?}{
+Že \pojem{obsah hotového řetězce už nejde změnit}. Absolvent školy to píše o spojování řetězců: „nemění se původní instance, ale pouze se vytváří nová instance“ \zdroj{SR13}{1}. Platí to pro každou metodu, která text zdánlivě upravuje.
+\kod[firstline=3, lastline=8, gobble=8]{15/Nemennost.java}
+Vypíše \kr{ahoj} a potom \kr{AHOJ ahoj}. První volání \kr{toUpperCase} nový text vytvořilo, ale nikdo si ho neuložil. Ve druhém případě se změnila \pojem{proměnná} \kr{a}: teď ukazuje na nový řetězec. Starý zůstal beze změny a \kr{b} na něj ukazuje dál \dopl.}
+
+\otazka{Proč je \kr{String} neměnný? K čemu je to dobré?}{
+\begin{itemize}
+  \item \pojem{Dá se bezpečně sdílet.} Stejný text stačí mít v paměti jednou a může na něj ukazovat víc proměnných \zdrojo{W11a}{String}.
+  \item \pojem{Nikdo ti ho nezmění pod rukama.} Když řetězec předáš metodě, máš jistotu, že se vrátíš ke stejnému textu.
+  \item \pojem{Hodí se jako klíč v mapě.} Kdyby se klíč po vložení změnil, mapa by ho už nenašla (viz otázka 23). Řetězec si navíc svůj hash zapamatuje a nepočítá ho znovu \zdrojo{W115a}{hash}.
+  \item \pojem{Nevadí víc vláken.} Co se nemění, to se nemůže rozbít současným zápisem \dopl.
+\end{itemize}
+Cenou je pomalé skládání dlouhého textu v cyklu. Proto existuje \kr{StringBuilder}.}
+
+\otazka{Čím je neměnnost zajištěná?}{
+Třída \kr{String} má znaky v \pojem{soukromém poli}, které je \kr{final}, a \pojem{žádnou metodu, která by do něj zapsala} \zdrojo{W115a}{value}. Samotná třída je také \kr{final}, takže nikdo nenapíše potomka, který by zápis přidal.
+
+Stejně uděláš neměnnou i vlastní třídu: atributy \kr{private final}, žádné settery a místo změny vracet nový objekt \dopl.}
+
+\otazka{Jaký je rozdíl mezi \kr{==} a \kr{equals} u řetězců?}{
+\kr{==} porovná \pojem{odkazy}, tedy jestli jde o tentýž objekt. \kr{equals} porovná \pojem{text} \zdroj{SR13}{1}.
+\kod[firstline=3, lastline=11, gobble=8]{15/Shoda.java}
+Vypíše se \kr{true true}, \kr{false true} a \kr{false true}. Text je všude stejný, ale objekty jsou tři:
+
+\begin{schema}{Dvě proměnné sdílejí jeden řetězec, další dvě mají každá svůj}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=8mm, minimum height=6mm, inner sep=1pt}, objekt/.style={draw, rounded corners=1.5pt, minimum width=20mm, minimum height=6.5mm}]
+  \foreach \n/\y in {a/0, b/-0.85, c/-1.7, d/-2.55} {
+    \node[bunka] (\n) at (0,\y) {};
+    \node[left=1mm of \n] {\texttt{\n}};
+  }
+  \node[objekt] (o1) at (4,-0.42) {Praha};
+  \node[objekt] (o2) at (4,-1.7) {Praha};
+  \node[objekt] (o3) at (4,-2.55) {Praha};
+  \draw[->] (a.center) -- (o1.west);
+  \draw[->] (b.center) -- (o1.west);
+  \draw[->] (c.center) -- (o2.west);
+  \draw[->] (d.center) -- (o3.west);
+  \node[right=3mm of o1] {společná zásoba řetězců};
+  \node[right=3mm of o2] {vytvořil \texttt{new}};
+  \node[right=3mm of o3] {vznikl spojením za běhu};
+\end{tikzpicture}
+\end{schema}
+Pravidlo pro praxi: text vždy přes \kr{equals}, bez ohledu na velikost písmen přes \kr{equalsIgnoreCase}.}
+
+\otazka{Proč \kr{==} u řetězců někdy funguje?}{
+Protože stejný text zapsaný v programu na víc místech uloží Java \pojem{jen jednou} do společné zásoby (string pool) a všechny proměnné ukazují na tentýž objekt. Platí to i pro spojení samých konstant: \kr{"Pra" + "ha"} složí už překladač, takže je to stejný objekt jako \kr{"Praha"} \zdrojo{W12d}{3.10.5}.
+
+Text z klávesnice, ze souboru nebo ze spojení s proměnnou vzniká až za běhu, a to je nový objekt. Program proto při zkoušení s textem v kódu funguje a se skutečnými daty přestane \dopl.}
+
+\otazka{Co dělá operátor \kr{+} u řetězců?}{
+\pojem{Spojuje.} Stačí, aby řetězcem byla jedna strana. Druhá se na text převede sama, objekt metodou \kr{toString} \zdrojo{W12d}{15.18.1}. Stejně funguje metoda \kr{concat}, ta ale bere jen řetězec \zdroj{SR13}{1}.
+
+Vyhodnocuje se zleva doprava. Výraz \kr{1 + 2 + "a" + 1 + 2} dá \kr{3a12}: nejdřív se sečtou dvě čísla, a jakmile se objeví text, všechno další se už jen připojuje. Proto se ve výpisu píše \kr{"Součet: " + (a + b)} se závorkou \dopl.
+
+Dál jde použít \kr{+=}, které připojí a výsledek uloží zpátky, a \kr{==} s \kr{!=}, ty ale porovnají jen odkazy. Operátory \kr{-} nebo \kr{<} řetězce nemají.}
+
+\otazka{Které metody třídy \kr{String} se používají nejčastěji?}{
+Příklady jsou pro \kr{s = "Jan Novák"}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{metoda} & \textbf{co vrátí} & \textbf{příklad} \\
+\midrule
+\kr{length()} & počet znaků & 9 \\
+\kr{charAt(i)} & znak na indexu & \kr{s.charAt(4)} je \kr{N} \\
+\kr{indexOf(x)} & první pozici, nebo −1 & \kr{s.indexOf(' ')} je 3 \\
+\kr{substring(od, po)} & část, znak na indexu \kr{po} už ne & \kr{s.substring(0, 3)} je \kr{Jan} \\
+\kr{substring(od)} & část až do konce & \kr{s.substring(4)} je \kr{Novák} \\
+\kr{contains(t)} & jestli text obsahuje & \kr{s.contains("Nov")} je \kr{true} \\
+\kr{replace(a, b)} & text s náhradou & \kr{s.replace('a', 'e')} je \kr{Jen Novák} \\
+\kr{toUpperCase()} & velká písmena & \kr{JAN NOVÁK} \\
+\kr{split(t)} & pole částí & \kr{s.split(" ")} má 2 prvky \\
+\kr{trim()} & bez mezer na krajích & \\
+\kr{equals(t)} & jestli je text stejný & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metody \zdroj{SR13}{1}\zdrojo{W11a}{String}, výsledky ověřil program. Metody, které text upravují, \pojem{vracejí nový} a původní nechají být.}
+
+\otazka{Jak funguje \kr{substring} a kde se v něm chybuje?}{
+\kr{substring(od, po)} vrátí znaky od indexu \kr{od} \pojem{po index} \kr{po - 1}. Délka výsledku je tedy \kr{po - od} \zdrojo{W11a}{String}.
+
+Chybuje se o jedničku a na koncích. Poslední znak je \kr{s.substring(s.length() - 1)}. Pro prázdný řetězec by začátek vyšel −1 a program skončí výjimkou \kr{StringIndexOutOfBoundsException}. Prázdný text proto ošetři předem \dopl.}
+
+\otazka{Jak porovnat dva řetězce podle abecedy?}{
+Metodou \kr{compareTo}. Vrátí \pojem{záporné číslo, nulu, nebo kladné číslo} podle toho, jestli je první text před druhým, stejný, nebo za ním \zdroj{SR13}{1}. Operátory \kr{<} a \kr{>} na řetězce použít nejde.
+
+Porovnávají se čísla znaků v Unicode \zdrojo{W11a}{String}. Plynou z toho dvě překvapení. Text \kr{10} je před \kr{9}, protože rozhodne hned první znak. A \textit{Čech} skončí až za \textit{Zdeňkem}, protože Č má v tabulce vyšší číslo než Z. České pořadí umí třída \kr{Collator} \dopl.}
+
+\otazka{Jak převést text na číslo a číslo na text?}{
+\begin{itemize}
+  \item \pojem{Text na číslo:} \kr{Integer.parseInt("42")}, \kr{Double.parseDouble("3.5")}. Když text číslo není, přijde \kr{NumberFormatException} \zdrojo{W11a}{Integer}.
+  \item \pojem{Číslo na text:} \kr{String.valueOf(42)}, nebo kratší \kr{"" + 42} \dopl.
+\end{itemize}
+\kr{parseInt} nesnese ani mezeru, proto se před ním volá \kr{trim}. \kr{parseDouble} chce desetinnou tečku, u českých dat se čárka napřed vymění: \kr{s.replace(',', '.')} \dopl.}
+
+\otazka{Čím se liší prázdný řetězec a \kr{null}?}{
+Prázdný řetězec \kr{""} je \pojem{opravdový objekt}, jen má délku nula. \kr{null} znamená, že \pojem{žádný objekt není}.
+
+Na prázdném se dá volat cokoli, třeba \kr{"".length()} je 0. Volání na \kr{null} skončí výjimkou \kr{NullPointerException}. Pevný text se proto píše dopředu: \kr{"Praha".equals(mesto)} vrátí pro \kr{null} prostě \kr{false} \dopl.}
+
+\section{toString, StringBuilder a StringBuffer}\label{sec:15-builder}
+
+\otazka{Co dělá metoda \kr{toString} a kdy se zavolá?}{
+Vrátí \pojem{textovou podobu objektu}. Volá se sama, když objekt vypisuješ přes \kr{println} nebo ho spojuješ s textem. Má ji každá třída, protože ji dědí od třídy \kr{Object} \zdrojo{W12c}{Object}.
+
+Vyučující ji píše do svých tříd skoro pokaždé: student se vypíše jako jméno, příjmení, věk a pohlaví, koule jako text s poloměrem \zdrojo{P5}{tridy/Student.java, koule/Koule.java}.}
+
+\otazka{Proč se \kr{toString} přepisuje a co vypíše, když to neuděláš?}{
+Zděděná verze o tvých atributech nic neví. Vypíše \pojem{název třídy, zavináč a číslo} v šestnáctkové soustavě, například \kr{Bod@1b6d3586}. To číslo je \kr{hashCode}, ne adresa v paměti \zdrojo{W12c}{Object}.
+\kod[firstline=10, lastline=13, gobble=4]{15/Bod.java}
+Teď \kr{System.out.println(b)} vypíše \kr{[3, 4]}. Označení \kr{@Override} hlídá překlep: když napíšeš \kr{tostring}, překladač to ohlásí. Bez něj by potichu vznikla nová metoda a vypisovala by se dál ta zděděná \dopl.}
+
+\otazka{Proč je spojování v cyklu pomocí \kr{+=} pomalé?}{
+Protože \kr{String} je neměnný a každé připojení \pojem{opíše celý dosavadní text do nového objektu}. Při \textit{n} znacích se opíše 0 + 1 + 2 + … + (\textit{n} − 1), tedy asi \(\frac{1}{2}n^2\) znaků.
+\kod{15/Kopirovani.out}
+U dvojnásobné délky je práce čtyřnásobná, složitost je \(O(n^2)\). \kr{StringBuilder} roste jen úměrně délce. Počty kopírovaných znaků spočítal program \dopl. Také absolvent školy označuje spojování za náročnou operaci a pro časté použití doporučuje \kr{StringBuffer} \zdroj{SR13}{1}.}
+
+\otazka{Jak funguje \kr{StringBuilder} uvnitř?}{
+Má \pojem{pole s rezervou}. Metoda \kr{append} zapíše znaky na první volné místo a zvýší počítadlo délky. Nic se nekopíruje.
+
+Teprve když rezerva dojde, vytvoří se pole zhruba \pojem{dvakrát větší} a obsah se přesune \zdrojo{W115b}{newCapacity}. Dvojnásobek je volba OpenJDK, dokumentace slibuje jen to, že se pole zvětší samo \zdrojo{W11a}{StringBuilder}. Stává se to čím dál vzácněji, takže na jeden přidaný znak vychází pořád stejně málo práce. Stejný trik používá \kr{ArrayList} (viz otázka 23).}
+
+\otazka{Které metody má \kr{StringBuilder}?}{
+\kod[firstline=3, lastline=10, gobble=8]{15/Upravy.java}
+Vypíše \kr{xAbc1} a \kr{1cbAx}. Metoda \kr{append} přijme cokoli, i číslo. Hotový text získáš metodou \kr{toString} \zdrojo{W11a}{StringBuilder}.
+
+Na rozdíl od řetězce tyhle metody \pojem{mění přímo ten objekt}. Vracejí ho zpátky, a proto se dají psát za sebou: \kr{sb.append(1).append('d')} \dopl.}
+
+\otazka{Čím se liší \kr{String}, \kr{StringBuilder} a \kr{StringBuffer}?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.23\textwidth}p{0.24\textwidth}p{0.26\textwidth}@{}}
+\toprule
+& \kr{String} & \kr{StringBuilder} & \kr{StringBuffer} \\
+\midrule
+obsah & neměnný & měnitelný & měnitelný \\
+víc vláken & bezpečný & ne & ano, je synchronizovaný \\
+připojení v cyklu & pomalé & nejrychlejší & o něco pomalejší \\
+kdy & hotový text & skládání textu & skládá víc vláken společně \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Synchronizovaný} znamená, že metodu smí v jednu chvíli provádět jen jedno vlákno a ostatní čekají. Hlídání stojí čas, a proto dokumentace pro běžný případ jednoho vlákna doporučuje \kr{StringBuilder} \zdrojo{W11a}{StringBuilder, StringBuffer}. Metody mají obě třídy stejné.}
+
+\otazka{Kdy \kr{StringBuilder} použít a kdy stačí plus?}{
+\kr{StringBuilder} patří tam, kde se text \pojem{skládá v cyklu} a předem nevíš, kolik částí bude. Ve cvičení se tak skládají náhodná hesla po jednom znaku \zdrojo{VP1}{GeneratorHesel.java, Ukol4.java}.
+
+Pro pár hodnot na jednom řádku je plus v pořádku a čte se líp. Takhle skládá výpis i vyučující ve svých metodách \kr{toString} \zdrojo{P5}{tridy/Student.java}. Java smí celý takový výraz spojit naráz a mezivýsledky nevyrábět \zdrojo{W12d}{15.18.1}.}

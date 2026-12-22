@@ -1,0 +1,194 @@
+% Binární vyhledávací strom: operace, průchody, seřazená data
+\section{Binární vyhledávací strom}\label{sec:16-bvs}
+
+\otazka{Co je binární vyhledávací strom?}{
+Binární strom, kde pro každý uzel platí: \pojem{vlevo pod ním jsou jen menší hodnoty, vpravo jen větší} \zdroj{W16d}{186}\zdroj{L4}{2}. Zkratka je BVS, anglicky BST.
+
+Slova \textit{pod ním} znamenají celý podstrom, ne jen nejbližšího potomka. Vlevo od padesátky nesmí být číslo 55 ani o tři patra níž. Díky tomu jediné porovnání řekne, ve které polovině stromu má smysl hledat.}
+
+\otazka{Jak se do vyhledávacího stromu vkládá?}{
+\pojem{Hledáš místo, kde by hodnota měla být, a tam ji připojíš jako nový list} \zdroj{W16d}{187}\zdroj{W1}{77}. Menší jde vlevo, větší vpravo, dokud nenarazíš na volné místo.
+
+Pro čísla 50, 30, 70, 20, 40, 60 to vypadá takhle:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{vkládá se} & \textbf{porovnání cestou} & \textbf{kam se připojí} \\
+\midrule
+50 & žádné, strom je prázdný & kořen \\
+30 & 30 < 50 & vlevo pod 50 \\
+70 & 70 > 50 & vpravo pod 50 \\
+20 & 20 < 50, 20 < 30 & vlevo pod 30 \\
+40 & 40 < 50, 40 > 30 & vpravo pod 30 \\
+60 & 60 > 50, 60 < 70 & vlevo pod 70 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Žádný starý uzel se přitom nehýbe. Změní se jediný odkaz, ten, který byl předtím \kr{null}.}
+
+\otazka{Jak vypadá vkládání v kódu a co udělá s hodnotou, která už ve stromu je?}{
+Nejkratší je \pojem{rekurzivní} verze. Metoda dostane kořen podstromu, vloží do něj hodnotu a kořen zase vrátí.
+\kod[firstline=11, lastline=16, gobble=4]{16/BinarniStrom.java}
+Volá se \kr{koren = vloz(koren, 50)}. Přiřazení \kr{u.levy = vloz(…)} vypadá zbytečně, ale právě ono \pojem{připojí nový uzel k rodiči}. Na volném místě totiž metoda vrátí nově vytvořený uzel. Jinde vrátí stejný uzel, jaký dostala, a nic se nezmění.
+
+Stejná hodnota nesplní ani jednu podmínku, takže se \pojem{podruhé neuloží} a strom se chová jako množina \zdroj{W16d}{187}. Když jsou opakované hodnoty potřeba, přidá se do uzlu počítadlo výskytů, nebo se dávají vždycky na jednu dohodnutou stranu. Hledání se pak musí řídit stejným pravidlem \dopl.
+
+Místo rekurze jde použít i \pojem{cyklus}, který začne v kořeni a sestupuje, dokud nenajde volné místo. Je delší, ale nehrozí u něj přetečení zásobníku \dopl.}
+
+\otazka{Jak se ve vyhledávacím stromu hledá?}{
+Začneš v kořeni a při každém porovnání jdeš \pojem{vlevo, když hledáš menší, vpravo, když hledáš větší}. Skončíš, když hodnotu najdeš, nebo když dojdeš na prázdné místo \zdroj{W1}{76--77}.
+\kod[firstline=18, lastline=24, gobble=4]{16/BinarniStrom.java}
+\begin{itemize}
+  \item Hledání 40: menší než 50, větší než 30, nalezeno. Tři porovnání.
+  \item Hledání 65: větší než 50, menší než 70, větší než 60, tam už nic není. Hodnota ve stromu \pojem{není}.
+\end{itemize}
+Prázdné místo je důkaz. Kdyby ve stromu 65 bylo, muselo by ležet právě tam.}
+
+\otazka{Jak se ve stromu najde nejmenší a největší hodnota?}{
+Nejmenší najdeš, když jdeš od kořene \pojem{pořád doleva}, dokud to jde. Největší naopak \pojem{pořád doprava} \zdroj{W16d}{187}.
+
+V našem stromu je to cesta 50, 30, 20 a cesta 50, 70. Nic se neporovnává, stačí sledovat odkazy. Nejmenší hodnota nemusí být list, může mít ještě pravého potomka \dopl.}
+
+\otazka{Jaké průchody stromem existují?}{
+Tři průchody do hloubky se liší tím, \pojem{kdy přijde na řadu sám uzel} \zdroj{L4}{2}. Čtvrtý jde po patrech.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{průchod} & \textbf{pořadí} & \textbf{výpis našeho stromu} \\
+\midrule
+pre-order & uzel, levý, pravý & 50 30 20 40 70 60 \\
+in-order & levý, uzel, pravý & 20 30 40 50 60 70 \\
+post-order & levý, pravý, uzel & 20 40 30 60 70 50 \\
+po patrech & shora dolů, zleva doprava & 50 30 70 20 40 60 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůcka: \textit{pre} znamená před, \textit{in} uvnitř, \textit{post} po. Vždycky jde o polohu uzlu vůči jeho podstromům, levý podstrom je před pravým ve všech třech. Výpisy pocházejí ze spuštěného programu \dopl.}
+
+\otazka{Jak se průchod stromem naprogramuje?}{
+\pojem{Rekurzí}, protože levý i pravý podstrom je zase strom.
+\kod[firstline=26, lastline=45, gobble=4]{16/BinarniStrom.java}
+Všechny tři metody se liší jen tím, na kterém řádku je výpis. Podmínka \kr{u == null} rekurzi zastaví. Každý uzel se vypíše jednou, takže průchod trvá \(O(n)\) \zdroj{W16d}{186--188}.}
+
+\otazka{Proč vypíše in-order vyhledávací strom seřazeně?}{
+Protože před každým uzlem vypíše \pojem{všechno menší} (levý podstrom) a po něm \pojem{všechno větší} (pravý podstrom) \zdroj{W1}{78--79}. To platí v kořeni i ve všech podstromech, takže na správném místě skončí každá hodnota.
+
+Vyhledávací strom tím umí i řadit: vložit všechna čísla a vypsat je in-order. U obyčejného binárního stromu bez pravidla o menších a větších in-order seřazený výpis nedá \dopl.}
+
+\otazka{K čemu se hodí pre-order a post-order?}{
+\begin{itemize}
+  \item \pojem{Pre-order} vezme rodiče dřív než potomky. Hodí se na kopírování nebo uložení stromu: když čísla v tomto pořadí znovu vložíš do prázdného stromu, vznikne stejný strom.
+  \item \pojem{Post-order} vezme potomky dřív než rodiče. Hodí se, když uzel potřebuje jejich výsledky: velikost složky z velikostí podsložek, hodnota výrazu z hodnot jeho operandů \dopl.
+\end{itemize}}
+
+\otazka{Jak se projde strom po patrech?}{
+Místo rekurze použiješ \pojem{frontu}. Vložíš do ní kořen. Pak pořád dokola odebereš uzel, vypíšeš ho a na konec fronty přidáš jeho potomky.
+\kod[firstline=47, lastline=56, gobble=4]{16/BinarniStrom.java}
+Fronta drží pořadí: potomci se zařadí až za všechny uzly vyššího patra. Je to průchod do šířky, který u obecného grafu rozebírá otázka 20 \dopl.}
+
+\otazka{Jak se z vyhledávacího stromu maže?}{
+Záleží na tom, \pojem{kolik má mazaný uzel potomků} \zdroj{W1}{77--78}\zdroj{W16d}{187--188}:
+\begin{itemize}
+  \item \pojem{Žádného:} uzel se odpojí. Smazání 20.
+  \item \pojem{Jednoho:} potomek se posune na jeho místo. Po smazání 70 visí 60 přímo pod 50.
+  \item \pojem{Dva:} na jeho místo se dá \pojem{největší hodnota z levého podstromu} a původní uzel s ní se smaže. Ten má nejvýš jednoho potomka, takže je to některý z předchozích případů. Místo 50 přijde 40.
+\end{itemize}
+\begin{schema}{Smazání kořene 50: nahradí ho 40, největší hodnota vlevo}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel, vybrany] (a) at (0,0) {50};
+  \node[uzel] (b) at (-1.5,-1.1) {30};
+  \node[uzel] (c) at (1.5,-1.1) {70};
+  \node[uzel] (d) at (-2.3,-2.2) {20};
+  \node[uzel, vybrany] (e) at (-0.7,-2.2) {40};
+  \node[uzel] (f) at (0.7,-2.2) {60};
+  \draw (a) -- (b) -- (d);
+  \draw (b) -- (e);
+  \draw (a) -- (c) -- (f);
+  \draw[->] (2.6,-1.1) -- (3.8,-1.1);
+  \node[uzel, vybrany] (g) at (6.4,0) {40};
+  \node[uzel] (h) at (4.9,-1.1) {30};
+  \node[uzel] (i) at (7.9,-1.1) {70};
+  \node[uzel] (j) at (4.1,-2.2) {20};
+  \node[uzel] (k) at (7.1,-2.2) {60};
+  \draw (g) -- (h) -- (j);
+  \draw (g) -- (i) -- (k);
+\end{tikzpicture}
+\end{schema}
+Stejně dobře jde použít nejmenší hodnotu z pravého podstromu, tady 60.}
+
+\otazka{Proč se smí na místo smazaného uzlu dát právě největší hodnota zleva?}{
+Protože jako jediná zleva \pojem{neporuší pravidlo stromu}. Je větší než všechno ostatní v levém podstromu, takže to může zůstat vlevo od ní. A je menší než celý pravý podstrom, protože ležela vlevo od smazaného uzlu.
+
+Kdyby přišla na místo 50 třeba třicítka, zůstala by čtyřicítka vlevo od ní, a to je špatně. V seřazeném výpisu jsou správní náhradníci přesně dva sousedé mazané hodnoty: u 20, 30, 40, \pojem{50}, 60, 70 je to 40 a 60 \dopl.}
+
+\otazka{Co se stane, když se do stromu vkládají seřazená data?}{
+Vznikne \pojem{jedna dlouhá větev}, vlastně spojový seznam \zdroj{W16d}{188--189}\zdroj{W1}{79}. Každé další číslo je větší než všechna předchozí, takže jde pokaždé úplně doprava.
+\begin{schema}{Stejná čísla ve dvou pořadích: vlevo 50, 30, 70, 20, 40, 60, vpravo seřazená}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (a) at (0,0) {50};
+  \node[uzel] (b) at (-1.4,-1.1) {30};
+  \node[uzel] (c) at (1.4,-1.1) {70};
+  \node[uzel] (d) at (-2.1,-2.2) {20};
+  \node[uzel] (e) at (-0.7,-2.2) {40};
+  \node[uzel] (f) at (0.7,-2.2) {60};
+  \draw (a) -- (b) -- (d);
+  \draw (b) -- (e);
+  \draw (a) -- (c) -- (f);
+  \node[znak] at (0,-3) {výška 2};
+  \node[uzel] (s1) at (4,0.4) {20};
+  \node[uzel] (s2) at (5.1,-0.2) {30};
+  \node[uzel] (s3) at (6.2,-0.8) {40};
+  \node[uzel] (s4) at (7.3,-1.4) {50};
+  \node[uzel] (s5) at (8.4,-2) {60};
+  \node[uzel] (s6) at (9.5,-2.6) {70};
+  \draw (s1) -- (s2) -- (s3) -- (s4) -- (s5) -- (s6);
+  \node[znak] at (5.4,-2.6) {výška 5};
+\end{tikzpicture}
+\end{schema}
+Pravidlo stromu pořád platí a výsledky jsou správné, jen je hledání pomalé. Stejně dopadnou i čísla seřazená sestupně, větev jen půjde doleva.
+
+O kolik je takový strom horší, ukázal program. Čísla od 1 do \(n\) vložil nejdřív seřazená, potom náhodně zamíchaná \dopl:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{počet čísel} & \textbf{výška, seřazená} & \textbf{výška, zamíchaná} & \textbf{nejmenší možná výška} \\
+\midrule
+7 & 6 & 4 & 2 \\
+1\,000 & 999 & 20 & 9 \\
+10\,000 & 9\,999 & 31 & 13 \\
+\bottomrule
+\end{tabular}
+\end{center}
+U seřazených dat roste výška stejně rychle jako počet čísel. Zamíchaná nedají ideální strom, ale na desetkrát víc čísel přibude jen \pojem{asi deset pater}.}
+
+\otazka{Jak rychlé jsou operace vyhledávacího stromu?}{
+Vložení, hledání i mazání projdou jednu cestu shora dolů, takže stojí \pojem{tolik, kolik je výška stromu} \zdroj{W16d}{188}.
+\begin{itemize}
+  \item Dobře rozvětvený strom: \(O(\log n)\), pro milion hodnot asi 20 kroků.
+  \item Strom ze seřazených dat: \(O(n)\), pro milion hodnot až milion kroků.
+\end{itemize}
+Rozmezí \(O(\log n)\) až \(O(n)\) uvádí i \zdroj{L4}{2}. Průchod celým stromem je vždycky \(O(n)\), protože se navštíví všechny uzly.}
+
+\otazka{Proč nestačí seřazené pole nebo spojový seznam?}{
+Každý z nich umí dobře \pojem{jen jednu ze dvou věcí}, strom obě \zdroj{W1}{75}.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{hledání} & \textbf{vložení} & \textbf{co vkládání brzdí} \\
+\midrule
+seřazené pole & \(O(\log n)\) půlením & \(O(n)\) & posouvání prvků \\
+spojový seznam & \(O(n)\) & \(O(1)\) na začátek & hledání správného místa \\
+rozvětvený vyhledávací strom & \(O(\log n)\) & \(O(\log n)\) & nic, změní se jeden odkaz \\
+\bottomrule
+\end{tabular}
+\end{center}
+Půlení v seřazeném poli je stejná myšlenka jako hledání ve stromu, obojí \pojem{při každém porovnání zahodí část dat}. Pole ale půlí vždycky přesně, kdežto strom jen tak dobře, jak dobře je postavený.
+
+Když se data nemění a jen se v nich hledá, stačí seřazené pole (viz otázka 9). Strom se vyplatí tam, kde se hodnoty průběžně přidávají a mažou.}
+
+\otazka{Jak se dá dlouhé větvi předejít?}{
+\begin{itemize}
+  \item Data před vložením \pojem{zamíchat}. Funguje to, jen když jsou všechna známá předem.
+  \item Vkládat \pojem{od prostředku}: prostřední hodnota je kořen, z levé půlky se stejným způsobem postaví levý podstrom, z pravé pravý. Vznikne dokonale vyvážený strom \zdroj{W16d}{189}. Z čísel 20, 30, 40, 50, 60, 70, 80 vyjde kořen 50, pod ním 30 a 70 a dole zbytek. Výška je 2, při vkládání popořadě by byla 6.
+  \item Použít \pojem{samovyvažovací strom}, který se po vložení sám upraví \zdroj{W1}{79}. V Javě je to hotová třída \kr{TreeMap}, která zaručuje \(O(\log n)\) \zdrojo{W13a}{TreeMap}.
+\end{itemize}}

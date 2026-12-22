@@ -1,0 +1,24 @@
+<form action="rezervace.php" method="post">
+  <fieldset>
+    <legend>Rezervace knihy</legend>
+    <p><label for="jmeno">Jméno:</label>
+       <input type="text" id="jmeno" name="jmeno" required></p>
+    <p><label for="dny">Počet dnů:</label>
+       <input type="number" id="dny" name="dny" value="14" min="1" max="30"></p>
+    <p>Kniha:
+       <select name="kniha">
+         <option value="4">1984</option>
+         <option value="3" selected>Babička</option>
+       </select></p>
+    <p>Převzetí:
+       <input type="radio" id="osobne" name="kde" value="osobne" checked>
+       <label for="osobne">osobně</label>
+       <input type="radio" id="posta" name="kde" value="posta">
+       <label for="posta">poštou</label></p>
+    <p><input type="checkbox" id="zprava" name="zprava" value="1">
+       <label for="zprava">poslat upozornění</label></p>
+    <p>Vzkaz: <textarea name="vzkaz" rows="2" cols="30"></textarea></p>
+    <input type="hidden" name="krok" value="1">
+    <input type="submit" name="odeslat" value="Rezervovat">
+  </fieldset>
+</form>

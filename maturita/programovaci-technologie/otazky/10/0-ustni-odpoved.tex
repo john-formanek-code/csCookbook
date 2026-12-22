@@ -1,0 +1,109 @@
+% Ústní odpověď na celou otázku 10. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:10-ustni}
+
+\subsection*{K čemu je řazení}
+
+Řazení znamená \pojem{přerovnat prvky pole podle nějakého pravidla}, třeba čísla od nejmenšího po největší nebo jména podle abecedy. Dělá se hlavně proto, aby se v datech dalo rychle hledat a aby se v nich vyznal člověk.
+
+Algoritmu stačí umět dvě věci: \pojem{porovnat} dva prvky a \pojem{přesunout} je. U každého mě pak zajímá \pojem{složitost}. Ta říká, jak přibývá práce, když přibývá prvků.
+
+Řadit jde cokoli, u čeho se dá říct, co patří dřív. Pro knihy to může být cena, název nebo rok vydání. Algoritmus zůstane stejný, změní se jen to \pojem{porovnání}.
+
+Všechny postupy ukážu na stejném poli pěti čísel: sedm, dva, pět, devět, jedna. Řadit budu vzestupně.
+
+\subsection*{Bubble sort}
+
+\pojem{Bubble sort}, česky bublinkové řazení, porovnává vždycky \pojem{dva sousední prvky}. Když je levý větší než pravý, prohodí je. Takhle projde celé pole až na konec.
+
+V mém poli se sedmička prohodí s dvojkou a potom s pětkou. S devítkou už ne, ta je větší. Devítka se nakonec prohodí s jedničkou. Vyjde dva, pět, sedm, jedna, devět. Největší číslo tím doputovalo na konec, podobně jako bublinka stoupá k hladině.
+
+Jednomu takovému průchodu se říká \pojem{fáze}. Po první je na svém místě největší prvek, po druhé druhý největší. Každá další fáze tak může být o jedno porovnání kratší. Pro pět prvků stačí čtyři.
+
+Sečteno to dělá čtyři, tři, dvě a jedno porovnání, dohromady deset. Výměn může být od nuly až po stejný počet jako porovnání. Nejvíc jich je v poli seřazeném pozpátku, protože se prohodí úplně každá dvojice.
+
+Bubble sort jde vylepšit. Zapamatuju si, jestli se v průchodu \pojem{něco prohodilo}. Když ne, je každý prvek menší nebo stejný jako jeho pravý soused, pole je tedy seřazené a můžu skončit. Na už seřazeném poli pak stačí jediný průchod. Na náhodných datech to ale skoro nepomůže.
+
+\subsection*{Select sort}
+
+\pojem{Select sort} je řazení výběrem. V neseřazené části najdu \pojem{nejmenší prvek} a prohodím ho s prvním prvkem této části. Potom první místo vynechám a postup zopakuju.
+
+V mém poli je nejmenší jednička. Prohodím ji se sedmičkou a mám jedna, dva, pět, devět, sedm. Ve zbytku je nejmenší dvojka, ta už na svém místě stojí, a pětka také. Nakonec se prohodí devítka se sedmičkou a je hotovo. Stejně dobře jde hledat \pojem{maximum} a dávat ho na konec.
+
+Důležité je, že při hledání nic neprohazuju. Pamatuju si jen \pojem{index} zatím nejmenšího prvku a prohodím až na konci fáze. Select sort má proto \pojem{nejméně výměn}, nejvýš jednu na fázi. To se hodí, když jsou prvky velké a jejich přesouvání něco stojí.
+
+Porovnávat ale musí pořád stejně, i když je pole seřazené od začátku. Že je nějaký prvek nejmenší, totiž pozná až po prohlédnutí celého zbytku.
+
+\subsection*{Insert sort}
+
+\pojem{Insert sort} je řazení vkládáním. Funguje tak, jak si člověk rovná karty v ruce. Vezme další kartu a zasune ji mezi ty, které už srovnané má.
+
+Pole si rozdělím na \pojem{seřazenou část} vlevo a zbytek. Na začátku je v seřazené části jen první prvek, protože jeden prvek je seřazený vždycky. Potom beru další prvky jeden po druhém a každý zařadím na správné místo.
+
+Zařadit prvek znamená odložit si ho stranou a všechny větší \pojem{posunout o místo doprava}. Do mezery, která vznikne, ho pak zapíšu. Při posouvání hlídám i začátek pole, aby program při vkládání nejmenšího prvku nesáhl před něj.
+
+V mém poli zařadím dvojku před sedmičku, pětku mezi ně a devítku nechám stát. Zbývá jednička a kvůli té se musí posunout všechna čtyři předchozí čísla.
+
+Kolik práce to dá, záleží na datech. Ve skoro seřazeném poli se skoro nic neposouvá, takže je tam Insert sort \pojem{velmi rychlý}. V poli seřazeném pozpátku musí každý prvek až na začátek.
+
+Pozor na jeden rozdíl. U Bubble sortu a Select sortu jsou prvky hotové části už na svém \pojem{konečném místě}. U Insert sortu ne, ta část je seřazená jen sama mezi sebou. Moje jednička přišla až jako poslední, a přesto posunula všechny.
+
+\subsection*{Porovnání základních algoritmů}
+
+Všechny tři mají složitost \pojem{kvadratickou}, O od n na druhou. Důvod je jednoduchý: mají dva cykly v sobě. Dvojnásobek prvků proto znamená čtyřnásobek práce. Pro tisíc prvků to může být skoro \pojem{půl milionu} porovnání.
+
+Společnou mají i výhodu. Řadí přímo v původním poli, takže jim stačí pár pomocných proměnných a \pojem{žádná paměť navíc}.
+
+Liší se tím, co jim jde nejlépe. Bubble sort je nejjednodušší, ale v praxi z nich nejpomalejší. Select sort šetří výměny. Insert sort bývá z těch tří \pojem{nejrychlejší} a nejlíp využije to, že jsou data částečně seřazená. Pro malé pole stačí kterýkoli, pro velké se nehodí žádný.
+
+\subsection*{Princip algoritmu Quick sort}
+
+\pojem{Quick sort} na to jde jinak. Velký problém rozdělí na dva menší. Vybere si jednu hodnotu, které se říká \pojem{pivot}, a pole přeskládá tak, aby vlevo byly prvky menší a vpravo větší. Na pořadí uvnitř obou částí zatím nezáleží.
+
+Proč to pomůže? Protože u kvadratického řazení stojí poloviční pole jen \pojem{čtvrtinu práce}. Dvě poloviny tedy dají dohromady polovinu. A když rozdělím i je, ušetřím znovu. Takovému postupu se říká \pojem{rozděl a panuj}.
+
+Potom se stejným způsobem seřadí levá část a pravá část. Metoda tedy volá sama sebe na menší úsek a to je \pojem{rekurze}. Skončí u úseku s jediným prvkem, protože ten už řadit nemusí. Spojovat se pak nic nemusí, části na sebe rovnou navazují.
+
+Samotné dělení dělají \pojem{dva ukazatele}, které jdou z obou konců proti sobě. Levý přeskakuje prvky menší než pivot a zastaví se na tom, který vlevo nemá co dělat. Pravý dělá totéž s většími. Oba nalezené prvky prohodím, ukazatele posunu a pokračuju, dokud se nepotkají. Jedna výměna tak opraví dva prvky najednou a může je přesunout přes celé pole. Bubble sort by je tam posouval \pojem{po jednom místě}.
+
+\subsection*{Ukázka}
+
+Vezmu znovu sedm, dva, pět, devět, jedna. Jako pivota zvolím prostřední prvek, tedy \pojem{pětku}. Levý ukazatel se zastaví hned na sedmičce, protože není menší než pět. Pravý se zastaví na jedničce, protože není větší. Prohodím je a vyjde jedna, dva, pět, devět, sedm.
+
+Ukazatele se posunou. Levý přeskočí dvojku, pravý přeskočí devítku a potkají se na pětce. Vlevo teď zůstala \pojem{jednička s dvojkou}, vpravo \pojem{devítka se sedmičkou} a pětka uprostřed už je na svém místě.
+
+Levá část je v pořádku. V pravé se devítka prohodí se sedmičkou a pole je seřazené. Stačilo na to jediné velké dělení a dvě malá.
+
+\subsection*{Co Quick sort ovlivňuje}
+
+Na jednom patře dělení se projdou všechny prvky, tedy n kroků. Rozhoduje, \pojem{kolik těch pater je}. Když se pole pokaždé rozdělí na poloviny, je jich jen logaritmus n, pro tisíc prvků asi deset. Průměrná složitost je proto \pojem{n krát logaritmus n}. Pro tisíc náhodných čísel to dělá asi třináct tisíc porovnání místo půl milionu.
+
+Hlavním faktorem je tedy \pojem{volba pivota}. Ideální by byl medián, hodnota přesně uprostřed podle velikosti. Jenže jeho hledání by trvalo moc dlouho, takže se bere prostřední nebo náhodný prvek.
+
+Když je pivot pokaždé nejmenší nebo největší, oddělí se vždycky jen jeden prvek. Pater je pak skoro tolik co prvků a složitost se zhorší na \pojem{n na druhou}, stejně jako u Bubble sortu.
+
+S tím souvisí druhý faktor, \pojem{uspořádání dat}. Kdyby byl pivotem vždycky první prvek, nastal by nejhorší případ u pole, které už je seřazené. To je v praxi běžné. Prostřední prvek naopak seřazené pole rozdělí ideálně.
+
+Třetí faktor je \pojem{velikost pole a hloubka rekurze}. Každé volání zabere kousek paměti na zásobníku. Při špatném dělení velkého pole jich může být tolik, že zásobník přeteče a program spadne. Na malých polích se zase režie rekurze nevyplatí a rychlejší je Insert sort.
+
+A nakonec záleží na tom, \pojem{jak se pole dělí}. Dva ukazatele proti sobě jsou původní, Hoareova varianta. Lomutova varianta jde jedním směrem a menší prvky sbírá doleva. Porovnává méně, ale víc přesouvá, a na volbě pivota závisí taky.
+
+\subsection*{Který kdy použít}
+
+Rozdíl ukazuje měření z hodin. Milion prvků řadil Bubble sort přes \pojem{dvě a půl hodiny}, Quick sort \pojem{třetinu sekundy}. Lepší algoritmus tu znamená mnohem víc než rychlejší počítač.
+
+Quick sort má i nevýhody. Je složitější na napsání a není \pojem{stabilní}, takže prvky se stejnou hodnotou může mezi sebou přehodit. To vadí třeba tehdy, když mám lidi seřazené podle jména a řadím je podruhé podle věku. Insert sort a Bubble sort stabilní jsou.
+
+Existují i další rychlé algoritmy. \pojem{Heap sort} a \pojem{Merge sort} mají n krát logaritmus n zaručené i v nejhorším případě, jenže Merge sort k tomu potřebuje druhé stejně velké pole. \pojem{Counting sort} prvky vůbec neporovnává, jen počítá, kolikrát se která hodnota vyskytla. Hodí se proto jen na celá čísla z malého rozsahu.
+
+Jak tedy vybírat? Na malá nebo skoro seřazená data se hodí Insert sort, na velká Quick sort. V běžném programu zavolám hotovou metodu \pojem{Arrays.sort}, která čísla řadí vylepšeným Quick sortem.
+
+\poznamky{\textbf{Čas.} Odpověď má asi 1\,390 slov, to je při klidné řeči necelých 11 minut. Na tabuli si napiš pole 7 2 5 9 1 a pod něj piš jeho stav po každé fázi, u Quick sortu připiš pod prvky ukazatele i a j. Když čas dochází, vynech variantu Lomuto, další rychlé algoritmy a odstavec o stabilitě.\par
+\textbf{Zdroje k odpovědi.}
+Co je řazení a složitost: \zdroj{P2}{2--4}.
+Bubble sort: \zdroj{P2}{6--12}.
+Select sort: \zdroj{P2}{14--20}, \zdrojo{P4}{Sorts.java}.
+Insert sort: \zdroj{P2}{22--29}.
+Quick sort: \zdroj{P2}{32--39}, pivot \zdroj{W1}{17--18}.
+Měření: \zdroj{P2}{43}.
+Stabilita: \zdroj{W14d}{61}, \zdroj{W14d}{78}. Varianta Lomuto a další algoritmy: \zdroj{P2}{40--42}. Metoda Arrays.sort: \zdroj{W14a}{}.
+Faktory kromě volby pivota a varianty dělení jsou doplněné, materiály vyučujících je nevypisují. Krokování na pěti číslech ověřil program.}

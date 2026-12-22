@@ -1,0 +1,61 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 21
+\section{Doplňující otázky zkoušejícího}\label{sec:21-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Kterou metodu na rovnici zvolíš?}{
+\begin{itemize}
+  \item Lineární nebo kvadratická rovnice: \pojem{vzorec}, žádná numerická metoda.
+  \item Máš interval s opačnými znaménky a chceš jistotu: \pojem{půlení}.
+  \item Umíš derivaci a víš přibližně, kde kořen leží: \pojem{Newton}.
+  \item Derivaci nemáš nebo je složitá: \pojem{sečny} nebo zase půlení.
+\end{itemize}
+Přednáška VUT radí metody spojit: nejdřív pomalá a jistá na přibližnou polohu, potom rychlá na zpřesnění \zdroj{W3}{6}.}
+
+\otazka{Co má Hornerovo schéma společného s řešením rovnic?}{
+Newtonova metoda potřebuje \pojem{v každém kroku hodnotu funkce i derivaci}. Je-li funkce polynom, dá schéma obojí dvojím použitím \zdroj{W18b}{16--17} a derivaci nemusíš počítat ručně.
+
+Druhá souvislost: jakmile jeden kořen najdeš, schéma ho z polynomu oddělí. Další kořeny pak hledáš v polynomu nižšího stupně \dopl.}
+
+\otazka{Proč potřebuje rovnice \(2^x = -4x + 3\) ze startu 500 celých 348 průchodů, ale ze startu −500 jen 4?}{
+Protože rozhoduje \pojem{tvar grafu, ne vzdálenost od kořene}.
+\begin{itemize}
+  \item \pojem{Vpravo} převládne \(2^x\) a graf je obrovsky strmý. Tečna proto osu protne hned vedle: hodnota dělená sklonem je tam skoro přesně \(1 : \ln 2\), asi 1,44. Z 500 se jde ke kořeni po těchto malých krocích.
+  \item \pojem{Vlevo} je \(2^x\) skoro nula a zbývá přímka \(4x - 3\). Tečna k přímce je přímka sama, takže první krok skočí rovnou na 0,75.
+\end{itemize}
+Čísla jsou z řešení úlohy z písemky \viz{sec:21-ulohy} \dopl.}
+
+\otazka{Program s Newtonovou metodou vypsal \kr{NaN}. Co se stalo?}{
+V některém bodě vyšla \pojem{nulová derivace}. U typu \kr{double} dělení nulou nevyhodí výjimku, výsledkem je nekonečno (\kr{Infinity}). V dalším průchodu se dělí nekonečno nekonečnem a vyjde \kr{NaN}, tedy neplatné číslo.
+
+Vyzkoušíš to na \(x^2 - 2\) ze startu 0. Pomůže jiný start a kontrola, že derivace není nula \dopl.}
+
+\otazka{Půlení vrátilo číslo, které rovnici nesplňuje. Kde hledat chybu?}{
+\pojem{Nebyla splněná podmínka metody.}
+\begin{itemize}
+  \item Na krajích byla stejná znaménka a program je nezkontroloval. Interval se pak jen svírá k jednomu z krajů.
+  \item Funkce není spojitá, jako \(1/x\) kolem nuly.
+  \item Posouvá se špatný kraj, takže se kořen hned zahodil.
+\end{itemize}
+Pozná se to dosazením výsledku zpátky do funkce. Nejde-li hodnota k nule, kořen to není \dopl.}
+
+\otazka{Program s numerickou metodou neskončí. Jaké jsou možné příčiny?}{
+\begin{itemize}
+  \item Podmínka čeká na \pojem{přesnou nulu}.
+  \item \pojem{Epsilon je menší než rozlišení typu \kr{double}}. Mezi sousedními čísly kolem 1,4 je mezera asi \(2 \cdot 10^{-16}\), s přesností \(10^{-20}\) se interval přestane zkracovat.
+  \item Newtonova metoda se \pojem{zacyklila} a chybí omezení počtu průchodů.
+  \item Podmínka sleduje \pojem{špatnou veličinu}. V rozepsaném souboru je \kr{Math.abs(x0) >= EPSILON} \zdrojo{VP1}{newton.java}. Hlídá velikost odhadu, a ne jeho změnu. Odmocnina ze dvou pod milióntinu nikdy neklesne \dopl.
+\end{itemize}}
+
+\otazka{Jak ověříš výsledek, když správné řešení neznáš?}{
+\begin{enumerate}
+  \item \pojem{Dosaď ho} do funkce, má vyjít číslo blízké nule.
+  \item Spočítej funkci kousek vlevo a kousek vpravo. \pojem{Opačná znaménka} potvrdí, že je kořen mezi nimi.
+  \item Porovnej ho s intervalem ze separace, případně spusť druhou metodu.
+\end{enumerate}
+Samotné dosazení může oklamat plochý graf, proto je druhý krok jistější \dopl.}
+
+\otazka{Jakou složitost má Hornerovo schéma a jakou půlení intervalu?}{
+Hornerovo schéma \pojem{\(O(n)\)}, kde \textit{n} je stupeň polynomu: jeden průchod polem.
+
+Půlení \pojem{logaritmickou} vzhledem k podílu délky intervalu a přesnosti. Tisíckrát větší přesnost znamená jen asi deset průchodů navíc, stejně jako u binárního vyhledávání tisíckrát delší pole. U Newtonovy metody počet kroků závisí na funkci a startu, předem ho neznáš \dopl.}

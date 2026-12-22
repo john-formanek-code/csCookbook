@@ -1,0 +1,97 @@
+% Ústní odpověď na celou otázku 22. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:22-ustni}
+
+\subsection*{Od úlohy k algoritmu}
+
+Tahle otázka jde od nápadu až k hotovému programu: jak postup vymyslet, jak zorganizovat práci na velkém programu a jak ověřit, že funguje.
+
+\pojem{Algoritmus} je přesný postup, který mě konečným počtem jednoznačných kroků dovede od vstupu k výsledku. Můžu ho zapsat slovy nebo nakreslit jako vývojový diagram. Když ho zapíšu v programovacím jazyce, je z něj program.
+
+Aby to byl opravdu algoritmus, musí \pojem{skončit}, v každé chvíli musí být \pojem{jasné, co dělat dál}, a musí řešit \pojem{celou skupinu úloh}, ne jediný případ. Tedy ne součet tří a pěti, ale součet libovolných dvou čísel. Pokyn „peč dozlatova“ do algoritmu nepatří, každý si ho vyloží jinak. „Peč čtyřicet minut“ už ano.
+
+\subsection*{Metody návrhu: shora dolů a zdola nahoru}
+
+Větší úlohu nenapíšu najednou, musím si ji rozdělit. Jít se dá ze dvou stran. Ukážu to na programu, který načte známky ze souboru a vypíše průměr každého žáka.
+
+Při návrhu \pojem{shora dolů} začnu celkem. Program rozdělím na tři kroky: načti známky, spočítej průměry, vypiš výsledek. Každý krok zapíšu jako volání metody, i když ta metoda ještě neexistuje. Pak metody jednu po druhé doplňuju, a když je některá pořád moc složitá, rozdělím ji stejně znovu.
+
+Výhoda je, že mám od začátku přehled o celku. Nevýhoda je, že dlouho nemám co spustit. Pomůžu si tím, že nehotová metoda zatím vrací nějakou \pojem{pevnou hodnotu}, takže se program aspoň přeloží.
+
+\pojem{Zdola nahoru} jdu opačně. Nejdřív napíšu malé metody, o kterých vím, že je budu potřebovat, třeba průměr z jednoho pole. Hned je vyzkouším a skládám z nich větší celky. Stavím tedy jen na vyzkoušených dílech. Hrozí ale, že díly do sebe nakonec nezapadnou nebo že některý bude zbytečný.
+
+V praxi se obojí spojuje: \pojem{rozvrhnu to shora, ale píšu a zkouším zdola}.
+
+\subsection*{Paradigmata: hrubá síla a backtrack}
+
+Rozdělit úlohu nestačí, musím taky vymyslet, jak ji řešit. Na to existují osvědčené vzory postupu, kterým se říká \pojem{paradigmata}. Ukážu je na jedné úloze: mám zaplatit přesnou částku co nejmenším počtem mincí. Schválně si vezmu zvláštní mince v hodnotě jedna, tři a čtyři a budu platit šest korun.
+
+Nejjednodušší je \pojem{hrubá síla}. Vyzkouším všechny kombinace mincí, nechám si ty, které dají přesně šest, a z nich vyberu nejkratší. Vyjde tři a tři, tedy dvě mince.
+
+Je to spolehlivé a snadno se to napíše, jenže \pojem{možností rychle přibývá}. Čtyřmístný PIN má deset tisíc možností, to počítač projde hned. Heslo z osmi malých písmen jich má přes dvě stě miliard. Hrubá síla se proto hodí na malé úlohy, nebo když nic lepšího neznám.
+
+\pojem{Backtrack}, česky prohledávání s návratem, je chytřejší hrubá síla. Řešení skládám postupně, minci po minci, a po každé zkontroluju, jestli to ještě má smysl. Když částku překročím nebo už mám tolik mincí, že to lepší nebude, poslední minci vrátím a zkusím jinou.
+
+Celé skupiny špatných kombinací tak vůbec nezačnu. Stejně se řeší sudoku: doplním číslici, a když to dál nejde, smažu ji a zkusím další. Když ale kontrola skoro nic nevyřadí, je to \pojem{pořád pomalé} jako hrubá síla.
+
+\subsection*{Paradigmata: hladový algoritmus, rozděl a panuj, dynamické programování}
+
+\pojem{Hladový algoritmus} nic nezkouší. V každém kroku vezme to, co je právě teď nejlepší, a už to nemění. Vezmu tedy největší minci, která se vejde, to je čtyřka. Zbývají dvě koruny, takže dvě jedničky. Mám \pojem{tři mince místo dvou}. První výběr vypadal dobře, ale pokazil zbytek.
+
+S našimi českými mincemi přitom vyjde vždycky nejlepší výsledek, takhle se vrací peníze v obchodě. Hladový algoritmus je velmi rychlý, ale u každé úlohy si musím \pojem{zdůvodnit, že funguje}.
+
+\pojem{Rozděl a panuj} úlohu rozdělí na menší úlohy stejného druhu, ty vyřeší stejným postupem a výsledky spojí. Dělí se tak dlouho, až je úloha tak malá, že odpověď znám rovnou. Zapisuje se to rekurzí, tedy metodou, která volá sama sebe.
+
+Typický příklad je \pojem{Quick sort}. Pole rozdělí na čísla menší a větší než vybraný prvek, kterému se říká pivot, a každou část seřadí stejně. Důležité je, že jsou \pojem{nezávislé}: levá část nepotřebuje o pravé nic vědět.
+
+Rychlé je to díky tomu, že se úloha zmenšuje na polovinu. Milion prvků rozpůlím jen asi dvacetkrát a mám samé úseky o jednom prvku. Když ale pivot vyjde špatně a pokaždé oddělí jediný prvek, výhoda zmizí. \pojem{Části mají být zhruba stejně velké}.
+
+U mincí to tak hezky nejde. Šest korun můžu rozdělit na pět a jednu, na čtyři a dvě nebo na tři a tři, a stejné menší částky se mi v tom pořád opakují. Řeším pak totéž znovu a znovu.
+
+Na to je \pojem{dynamické programování}. Každou menší úlohu vyřeším \pojem{jen jednou a výsledek si zapíšu do tabulky}. Nejdřív zapíšu, kolik mincí potřebuju na jednu korunu, pak na dvě, na tři a tak dál. U šestky se jen podívám na pět, tři a dvě koruny, vyberu nejlepší a přičtu jednu minci. Vyjdou správně dvě.
+
+Rychlost tu platím pamětí na tabulku a má to smysl jen tam, kde se menší úlohy opakují.
+
+Když si mám vybrat, ptám se postupně. Dá se úloha rozdělit na nezávislé části? Pak rozděl a panuj. Opakují se ty části? Dynamické programování. Umím zdůvodnit, že stačí brát pokaždé to nejlepší? Hladový algoritmus. Když nic z toho neplatí, zbývá backtrack, a na opravdu malou úlohu stačí hrubá síla.
+
+\subsection*{Softwarové inženýrství}
+
+Zatím šlo o jeden algoritmus. Velký program ale píše víc lidí několik let a pak ho ještě někdo opravuje. \pojem{Softwarové inženýrství} je systematický přístup k vývoji, provozu a údržbě softwaru. Řeší tedy, jak práci zorganizovat, aby byl program hotový včas a dal se později upravovat.
+
+Vzniklo kvůli \pojem{softwarové krizi}. Programy narostly tak, že je jeden člověk nezvládl, a v každém projektu se opakovaly stejné chyby. Proto se zavedla týmová práce a společné diagramy v jazyce \pojem{UML}, třeba diagram tříd, na kterém je vidět, z čeho se program skládá.
+
+A protože se problémy opakují, sepsala se jejich ověřená řešení, kterým se říká \pojem{návrhové vzory}. Například Singleton zajistí, že od třídy existuje jediný objekt, třeba společné nastavení celého programu.
+
+Každý software má svůj \pojem{životní cyklus}. Třeba knihovna chce systém na půjčování knih. V \pojem{analýze} se zjistí, co přesně potřebuje. V \pojem{návrhu} se rozhodne, z jakých částí se bude skládat. Při \pojem{implementaci} se píše kód, pak přijde \pojem{testování}, \pojem{nasazení} v knihovně a nakonec \pojem{údržba}, tedy opravy a úpravy. Ta bývá nejdelší.
+
+Tyhle fáze se dají poskládat různě. Ve \pojem{vodopádovém modelu} jdou jedna po druhé a další začne, až je předchozí hotová. Dobře se to plánuje, ale knihovna uvidí program až na konci. Když se na začátku něco špatně pochopilo, oprava je drahá. Hodí se to tam, kde jsou požadavky jasné a nebudou se měnit.
+
+\pojem{Agilní vývoj} dodává program po malých částech, třeba každé dva týdny. Nejdřív jen vyhledávání knih, potom půjčování, potom upomínky. Po každé části se tým zeptá zákazníka a plán podle něj upraví. Omyl se tak pozná brzy, ale hůř se předem odhaduje cena a termín.
+
+Liší se tedy hlavně v tom, \pojem{kdy zákazník výsledek uvidí}. Vodopád počítá s tím, že se zadání nezmění. Agilní vývoj počítá s tím, že se změní.
+
+\subsection*{Jednotkové testování a JUnit}
+
+Ať se pracuje jakkoli, je potřeba ověřit, že program počítá správně. Testuje se na několika úrovních. \pojem{Integrační} test zkouší, jestli spolu části správně mluví, \pojem{systémový} celou aplikaci a \pojem{akceptační} dělá zákazník, když ji přebírá.
+
+Nejnižší úroveň je \pojem{jednotkový test}. Ověří jednu malou část programu, obvykle jednu metodu, a to samostatně. Píše ho sám programátor a každý test má běžet nezávisle na ostatních.
+
+V Javě se na to používá knihovna \pojem{JUnit}. Napíšu testovací třídu a v ní metody s anotací \pojem{@Test}, tedy značkou, podle které je JUnit pozná. Každá má tři kroky: připraví data, zavolá zkoušenou metodu a porovná výsledek s tím, co čekám. K tomu slouží třeba \pojem{assertEquals}, česky tvrdím, že se rovnají. Zadám očekávanou a skutečnou hodnotu, a když se liší, test selže a obě ukáže. Prošlý test svítí zeleně, neúspěšný červeně.
+
+Vezmu si metodu, která převádí body na známku. Od devadesáti bodů je jednička, od pětasedmdesáti dvojka. Všechny počty bodů zkoušet nemusím, protože mezi pětasedmdesáti a devětaosmdesáti se metoda chová pořád stejně. Z téhle skupiny mi stačí \pojem{jeden zástupce}.
+
+Chyby se ale drží na okrajích, protože se snadno splete větší a větší nebo rovno. Proto zkouším \pojem{hraniční hodnoty}: devadesát a vedle devětaosmdesát, krajní nulu a sto, a taky minus jedna a sto jedna, kde má metoda vyhodit výjimku, tedy ohlásit chybu. Kdyby v podmínce chybělo rovná se, test s osmdesáti body projde, ale ten s devadesáti selže.
+
+Proč to nezkoušet ručně? Protože testy po každé úpravě spustím \pojem{všechny najednou} a za chvilku vím, jestli se něco nerozbilo. A když některý selže, rovnou ukáže, ve které metodě hledat.
+
+Jednu hranici to má. Testy \pojem{dokážou, že v programu chyba je, ale ne, že tam žádná není}, protože všechny vstupy nikdy nevyzkouším. Proto tolik záleží na tom, které hodnoty vyberu.
+
+Tím se to celé spojuje. Když úlohu shora dobře rozdělím na malé metody a pro každou zvolím vhodný postup, dají se pak zdola jedna po druhé otestovat.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli napiš mince 1, 3, 4 a částku 6 a pod sebe výsledky: hladově 4 + 1 + 1, správně 3 + 3. Pak tabulku pro částky 0 až 6. Když čas dochází, vynech softwarovou krizi, příklad se sudoku a fáze životního cyklu jen vyjmenuj.\par
+\textbf{Zdroje k odpovědi.}
+Algoritmus: \zdroj{L2}{1}, \zdrojo{L30}{definice\_alg.md}.
+Metody návrhu: \zdroj{W15b}{2--3}.
+Paradigmata: \zdroj{W15a}{2, 8}, \zdroj{W15c}{169, 243, 299--301}, \zdroj{P2}{32--33}, mince \zdroj{W122a}{17--20}.
+Softwarové inženýrství: \zdroj{SR25}{1--2}, \zdrojo{L30}{faze\_vyvoje.md}, \zdroj{W15d}{15, 17, 21, 35--36}.
+Testování a JUnit: \zdroj{L25}{1}, \zdroj{W15e}{13, 23, 27}, \zdrojo{W15f}{2.1, 2.5}.
+Materiály vyučujících k téhle otázce pokrývají jen Quick sort a hrubou sílu při vyhledávání, zbytek je proto z jiných zdrojů. Příklady se známkami, knihovnou a pečením jsou doplněné.}

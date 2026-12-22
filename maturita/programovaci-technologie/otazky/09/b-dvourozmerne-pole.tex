@@ -1,0 +1,35 @@
+% Podotázka a, druhá část: dvourozměrné pole
+\section{Dvourozměrné pole}\label{sec:09-tabulka}
+
+\otazka{Co je dvourozměrné pole v Javě?}{
+\pojem{Pole, jehož prvky jsou další pole} \zdroj{SR12}{2}\zdroj{SV17}{1}. Vnější pole drží odkazy na řádky a každý řádek je obyčejné jednorozměrné pole.
+\begin{schema}{Tabulka 2 × 3 v paměti: pole odkazů na řádky}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=9mm, minimum height=6mm}]
+  \node[bunka] (r0) {•};
+  \node[bunka, below=0mm of r0] (r1) {•};
+  \node[left=1mm of r0] {[0]};
+  \node[left=1mm of r1] {[1]};
+  \node[above=1mm of r0] {m};
+  \node[bunka, above right=2mm and 18mm of r0.center] (a0) {1};
+  \node[bunka, right=0mm of a0] (a1) {2};
+  \node[bunka, right=0mm of a1] (a2) {3};
+  \node[bunka, below right=2mm and 18mm of r1.center] (b0) {4};
+  \node[bunka, right=0mm of b0] (b1) {5};
+  \node[bunka, right=0mm of b1] (b2) {6};
+  \draw[->] (r0.center) -- (a0.west);
+  \draw[->] (r1.center) -- (b0.west);
+\end{tikzpicture}
+\end{schema}
+Prvek se zapisuje dvěma indexy, první je řádek a druhý sloupec: \kr{m[1][0]} je 4. Hodí se na tabulky, matice, šachovnici nebo mapu hry.}
+
+\otazka{Jak se dvourozměrné pole vytvoří a projde?}{
+Vytvoří se dvojími závorkami \kr{new int[2][3]}, nebo rovnou s hodnotami. Projde se \pojem{dvěma cykly v sobě}: vnější jde po řádcích, vnitřní po prvcích řádku.
+\kod[firstline=5, lastline=15, gobble=8]{09/Tabulka.java}
+Vypíše \pojem{[6, 15] [5, 7, 9]}. Průchod je pro oba součty stejný, liší se jen index počítadla: řádek, nebo sloupec. Kontrola: 6 + 15 = 5 + 7 + 9 = 21 \dopl.
+
+\kr{m.length} je počet řádků, \kr{m[r].length} počet prvků v řádku \textit{r}.}
+
+\otazka{Může mít každý řádek jinou délku?}{
+Ano, protože řádky jsou \pojem{samostatná pole} \zdrojo{W13b}{Arrays}. Nejdřív se vytvoří jen vnější pole a řádky se doplní zvlášť:
+\kod[firstline=17, lastline=20, gobble=8]{09/Tabulka.java}
+Vznikne trojúhelník s řádky o 1, 2, 3 a 4 prvcích. Samotné \kr{new int[4][]} řádky nevytvoří. Dokud se nedoplní, je v každém \kr{null}. Proto se ve vnitřním cyklu píše \kr{m[r].length}, a ne délka prvního řádku.}

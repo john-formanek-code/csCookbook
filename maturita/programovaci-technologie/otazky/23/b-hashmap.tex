@@ -1,0 +1,99 @@
+% Podotázka a, druhá část: HashMap
+\section{HashMap}\label{sec:23-hashmap}
+
+\otazka{Co je \kr{HashMap}?}{
+Kolekce \pojem{dvojic klíč a hodnota}. Podle klíče najde hodnotu v průměru stejně rychle, ať je dvojic deset, nebo milion \zdrojo{W13a}{HashMap}.
+
+Každý klíč je v mapě jen jednou, hodnoty se opakovat můžou. Dá se na ni dívat jako na pole, které se neindexuje čísly 0, 1, 2, ale třeba slovy \zdroj{W1}{88}. Příklady: jméno a telefon, slovo a počet výskytů, zavírací závorka a k ní otevírací \zdrojo{VP1}{KontrolaZavorekMapa.java}.}
+
+\otazka{Jak \kr{HashMap} najde hodnotu, aniž by prošla všechny?}{
+Polohu si \pojem{vypočítá z klíče}. Uvnitř má pole přihrádek a postup je vždy stejný:
+\begin{enumerate}
+  \item Zavolá na klíči \kr{hashCode()}, dostane celé číslo.
+  \item Z čísla udělá index přihrádky, v podstatě zbytek po dělení počtem přihrádek.
+  \item V té jediné přihrádce porovná klíče metodou \kr{equals}.
+\end{enumerate}
+\begin{schema}{Hledání Petra v mapě se šestnácti přihrádkami. Jan má stejnou přihrádku, dvojice jsou v ní za sebou.}{\zdrojo{W123b}{hash, getNode}}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=8.6mm, minimum height=6mm, inner sep=1pt}, polozka/.style={draw, rounded corners=1.5pt, minimum width=17mm, minimum height=6mm, inner sep=1pt}]
+  \foreach \i in {0,...,15} {
+    \node[bunka] (p\i) at (\i*0.86, 0) {};
+    \node[above=0.5mm of p\i] {\i};
+  }
+  \node[polozka, vybrany] (klic) at (0.5, 1.9) {\texttt{"Petr"}};
+  \node[polozka, minimum width=34mm] (hash) at (4.6, 1.9) {\texttt{hashCode} 2\,484\,051};
+  \node[polozka, minimum width=26mm] (idx) at (9.4, 1.9) {přihrádka 6};
+  \draw[->] (klic) -- (hash);
+  \draw[->] (hash) -- (idx);
+  \draw[->] (idx.south) -- ++(0,-0.35) -| ($(p6.north)+(0,5mm)$);
+  \node[polozka, below=6mm of p1] (e) {Eva: 101};
+  \node[polozka, below=6mm of p6] (j) {Jan: 102};
+  \node[polozka, below=5mm of j] (r) {Petr: 103};
+  \node[polozka, below=6mm of p13] (k) {Karel: 104};
+  \draw[->] (p1.center) -- (e);
+  \draw[->] (p6.center) -- (j);
+  \draw[->] (j) -- (r);
+  \draw[->] (p13.center) -- (k);
+\end{tikzpicture}
+\end{schema}
+Hledáš Petra? Z jeho jména vyjde přihrádka 6. První je v ní Jan, \kr{equals} řekne ne, druhý je Petr a výsledek je 103. Eva ani Karel se vůbec nečetli. Čísla přihrádek na obrázku jsou skutečná, spočítal je program \dopl.}
+
+\otazka{Co vrací \kr{hashCode} a jak z něj vznikne číslo přihrádky?}{
+\kr{hashCode} vrací \pojem{jakékoli celé číslo}, i záporné nebo v miliardách. Pro \kr{"Jan"} je to 74\,231. Tolik přihrádek mapa nemá, a proto se číslo musí zmenšit na rozsah 0 až počet přihrádek bez jedné.
+
+\kr{HashMap} k tomu nejdřív přimíchá horní polovinu bitů k dolní a pak vezme jen tolik dolních bitů, kolik je potřeba. Počet přihrádek je vždy mocnina dvou, takže u kladného čísla to vyjde stejně jako zbytek po dělení, jen rychleji \zdrojo{W123b}{hash, getNode}. Samotný operátor \texttt{\%} by nestačil: slovo \kr{student} má hash záporný, zbytek po dělení 16 by vyšel −5 a taková přihrádka není.
+
+Přesný výpočet je věc OpenJDK, dokumentace ho neurčuje. Důležité je, že \pojem{stejný klíč dá vždycky stejnou přihrádku}.}
+
+\otazka{Co je kolize a jak se řeší?}{
+Dva různé klíče vyjdou do \pojem{stejné přihrádky}. Vyhnout se tomu nejde, protože možných klíčů je mnohem víc než přihrádek.
+
+\kr{HashMap} v přihrádce uloží dvojice \pojem{za sebe jako spojový seznam} a správnou pozná přes \kr{equals} \zdrojo{W123b}{putVal}. V programátorských kuchařkách se tomu říká separované řetězce. Druhá možnost, kterou popisují, je uložit prvek na nejbližší další volné místo \zdroj{W1}{89}. Krátké řady rychlosti nevadí, dlouhé ano.}
+
+\otazka{Kdy se mapa zvětší a co se přitom stane?}{
+Když počet dvojic překročí \pojem{tři čtvrtiny počtu přihrádek}. Vytvoří se dvojnásobné pole a všechny dvojice se rozmístí znovu, protože se změnil počet přihrádek, a tím i výsledek výpočtu \zdrojo{W13a}{HashMap}.
+
+Základní mapa má 16 přihrádek, zvětší se tedy při třinácté dvojici na 32 \zdrojo{W123b}{resize}. Řady v přihrádkách se tím zkrátí. Dvojice, které byly pohromadě, se můžou rozejít: Karel a Ota mají při šestnácti přihrádkách oba číslo 13, při 32 má Karel 13 a Ota 29 \dopl.}
+
+\otazka{Proč musí \kr{equals} a \kr{hashCode} spolu souhlasit?}{
+Protože \pojem{hashCode vybere přihrádku a equals v ní pozná klíč}. Pravidlo zní: když jsou dva objekty stejné podle \kr{equals}, musí vrátit stejný \kr{hashCode} \zdrojo{W13g}{hashCode}. Jinak se hledá v jiné přihrádce, než kam se uložilo.
+\kod[firstline=15, lastline=22, gobble=8]{23/KlicVMape.java}
+\kod{23/KlicVMape.out}
+Třída \kr{BodBez} má jen \kr{equals}. Dva body jsou si rovny, a přesto mapa vrátí \kr{null}. Zděděný \kr{hashCode} totiž souřadnice nezná a dvěma objektům dá prakticky vždy jiné číslo. Třída \kr{Bod} má přepsané obě metody a poklad se najde \dopl.}
+
+\otazka{Jak se \kr{equals} a \kr{hashCode} napíšou?}{
+Obě ze \pojem{stejných atributů}. Pro bod se souřadnicemi:
+\kod[firstline=12, lastline=23, gobble=4]{23/Bod.java}
+\begin{itemize}
+  \item První podmínka vyřídí porovnání se sebou samým, druhá prázdný odkaz a jinou třídu.
+  \item Parametr má typ \kr{Object}, proto se musí přetypovat. S typem \kr{Bod} v hlavičce by vznikla jiná metoda a mapa by ji nevolala.
+  \item Čísla se porovnají přes \kr{==}, texty uvnitř objektu přes \kr{equals}.
+  \item \kr{Objects.hash} z hodnot spočítá jedno číslo.
+\end{itemize}
+Vývojové prostředí umí obě metody vygenerovat \dopl.}
+
+\otazka{Musí mít různé objekty různý \kr{hashCode}?}{
+\pojem{Nemusí.} Pravidlo platí jen jedním směrem: stejné objekty musí mít stejné číslo. Různé objekty ho stejné mít smí, jen to zpomaluje hledání \zdrojo{W13g}{hashCode}.
+
+Ani by to nešlo zaručit. Hodnot typu \kr{int} jsou asi čtyři miliardy, ale textů je nesrovnatelně víc. Například \kr{"Aa"} a \kr{"BB"} mají \kr{hashCode} oba 2112. Ze stejného hashe proto neplyne, že jsou klíče stejné, a mapa se musí zeptat ještě \kr{equals} \dopl.}
+
+\otazka{Co se stane, když se klíč po vložení změní?}{
+Mapa ho \pojem{přestane nacházet}. Dvojice zůstala v přihrádce podle starého hashe, ale hledá se podle nového. Dokumentace před měnitelnými klíči varuje \zdrojo{W13a}{Map}.
+\kod[firstline=8, lastline=15, gobble=8]{23/ZmenenyKlic.java}
+Vypíše 1 a potom \kr{null 1}. V mapě pořád jedna dvojice je, ale najít ji nejde. Jako klíč proto používej neměnné typy: \kr{String}, \kr{Integer}, výčet, nebo vlastní třídu s atributy \kr{final} \dopl.}
+
+\otazka{Jak rychlá je mapa v nejhorším případě?}{
+Pomalá. Kdyby všechny klíče padly do jedné přihrádky, hledání by je \pojem{muselo procházet jeden po druhém} \zdroj{W1}{90}. V průměru je to ale konstantní čas, pokud \kr{hashCode} klíče dobře rozhazuje \zdrojo{W13a}{HashMap}.
+
+Extrémní příklad je metoda \kr{hashCode}, která vrací pořád jedničku. Pravidlo neporušuje a mapa bude fungovat správně, jen se bude chovat jako seznam \dopl.
+
+Že je hledání v mapě \(O(1)\), tedy platí jen v průměru, ne vždycky. OpenJDK navíc nejhorší případ zmírňuje: dlouhou řadu přestaví na strom \viz{sec:23-dopl-uvnitr}.}
+
+\otazka{V jakém pořadí mapa klíče vypíše?}{
+\pojem{V žádném zaručeném.} Pořadí určují čísla přihrádek, ne vkládání, a po zvětšení se může změnit \zdrojo{W13a}{HashMap}.
+
+Že to při zkoušce s pár prvky vypadá seřazeně, je náhoda. Když na pořadí záleží, použij \kr{TreeMap} pro seřazené klíče nebo \kr{LinkedHashMap} pro pořadí vložení \viz{sec:23-pouziti}.}
+
+\otazka{Co je \kr{HashSet} a jak souvisí s \kr{HashMap}?}{
+Množina, ve které je \pojem{každý prvek nejvýš jednou}. Uvnitř používá \kr{HashMap}: prvky jsou její klíče a hodnoty se nevyužívají \zdrojo{W13a}{HashSet}.
+
+Platí pro ni proto totéž. Hledá v průměru v konstantním čase, pořadí nezaručuje a prvky musí mít správně \kr{equals} i \kr{hashCode}. Bez \kr{hashCode} by v ní dva stejné body zůstaly oba. Hodí se na odstranění duplicit a na otázku \textit{už to tu bylo?} \dopl.}

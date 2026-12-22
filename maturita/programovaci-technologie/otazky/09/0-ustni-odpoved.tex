@@ -1,0 +1,96 @@
+% Ústní odpověď na celou otázku 9. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:09-ustni}
+
+\subsection*{O čem otázka je}
+
+Když má program zpracovat třeba sto měření, nezaložím sto proměnných. Uložím je do jedné \pojem{datové struktury}, tedy do něčeho, co drží víc hodnot pohromadě. Nejjednodušší taková struktura je pole.
+
+Jakmile v ní data jsou, skoro vždycky přijde otázka, jestli je mezi nimi nějaká konkrétní hodnota. Na to odpovídá \pojem{vyhledávání}. Popíšu tedy nejdřív pole a potom čtyři způsoby, jak v něm hledat.
+
+\subsection*{Co je pole}
+
+Pole je \pojem{řada prvků stejného typu}, které leží v paměti hned za sebou. Protože mají všechny stejný typ, říká se, že je pole \pojem{homogenní}. Každý prvek má pořadové číslo, \pojem{index}, a v Javě se čísluje od nuly. Pole o deseti prvcích má tedy indexy nula až devět.
+
+To, že prvky leží vedle sebe a jsou stejně velké, má důležitý důsledek. Počítač polohu prvku nehledá, ale \pojem{spočítá}: vezme začátek pole a přičte index krát velikost jednoho prvku. K miliontému prvku se proto dostane stejně rychle jako k prvnímu. Říká se tomu přístup v konstantním čase.
+
+Ne všechny jazyky to mají stejně. V PHP může být v jednom poli číslo vedle textu a místo pořadového čísla se dá použít textový klíč. Takovému poli se říká \pojem{asociativní}. V Javě pole asociativní být nemůže, na dvojice klíč a hodnota má kolekci HashMap.
+
+\subsection*{Deklarace a definice}
+
+\pojem{Deklarace} znamená, že řeknu jméno a typ: tady bude pole celých čísel. Napíšu typ, hranaté závorky a jméno. Tím ale vznikne jen proměnná, místo pro prvky zatím neexistuje.
+
+To vyhradí až \pojem{definice}, tedy vytvoření pole slovem \pojem{new}, kde do závorek napíšu počet prvků. Java je hned vyplní výchozí hodnotou. U čísel je to nula, u logických hodnot false a u objektů null, tedy odkaz nikam. Když hodnoty znám předem, vypíšu je rovnou do složených závorek a délku si Java spočítá sama.
+
+Délka se určí při vytvoření a pak už \pojem{se nedá změnit}, protože paměť hned za polem může patřit něčemu jinému. Když místo dojde, musím založit větší pole a prvky do něj zkopírovat. Přesně tohle za mě dělá kolekce \pojem{ArrayList}, která má uvnitř obyčejné pole.
+
+\subsection*{Práce s polem}
+
+K prvku se dostanu přes index v hranatých závorkách a můžu ho přečíst i přepsat. Celé pole projdu \pojem{cyklem}, který začne na nule a skončí před délkou pole. Délku zjistím z vlastnosti \pojem{length}.
+
+Když potřebuju prvky jen číst, hodí se cyklus \pojem{for-each}, ve kterém index vůbec nepíšu. Na změnu prvků ale index potřebuju, protože for-each mi dává jen kopii hodnoty.
+
+Typická práce s polem je třeba hledání maxima. Za zatím největší vezmu první prvek a projdu zbytek. Kdykoli narazím na větší, zapamatuju si jeho \pojem{index}. Na konci tak vím, jak velké maximum je, i kde leží.
+
+Nejčastější chyba je sáhnout za konec. Pole délky deset prvek s indexem deset nemá. Java to za běhu pozná a program zastaví výjimkou \pojem{ArrayIndexOutOfBoundsException}.
+
+Proměnná pole navíc neobsahuje samotné prvky, ale jen \pojem{odkaz} na ně, tedy informaci, kde v paměti leží. Když napíšu b rovná se a, kopie nevznikne. Obě proměnné ukazují na totéž pole, a co změním přes jednu, uvidím i přes druhou. Stejně tak metoda, které pole předám, pracuje s mým polem, a ne s kopií.
+
+Skutečnou kopii musím vyrobit, třeba metodou \pojem{Arrays.copyOf}, která založí nové pole a hodnoty do něj přenese. Ze stejného důvodu dvě rovnítka neporovnají obsah polí. Zjistí jen to, jestli jde o jedno a totéž pole.
+
+Slabinou pole je \pojem{vkládání}. Když chci dát číslo na začátek, musím všechna ostatní posunout o jedno místo. Čtení podle indexu je tedy rychlé, ale vkládání a mazání uprostřed je pomalé.
+
+Prvkem pole může být i další pole. Tak vznikne \pojem{dvourozměrné pole}, třeba tabulka nebo šachovnice. První index vybere řádek, druhý sloupec a procházím ho dvěma cykly v sobě.
+
+\subsection*{Vyhledávání v neseřazeném poli}
+
+Vyhledávání zjišťuje, \pojem{jestli je hledaný prvek v poli}. Odpoví ano, nebo ne, případně vrátí jeho index. Než vyberu algoritmus, musím vědět hlavně to, jestli jsou data seřazená.
+
+Když nejsou, může být prvek kdekoli a nezbývá než je procházet jeden po druhém. Nejjednodušší je \pojem{naivní vyhledávání}, jinak hrubá síla. Projde vždycky celé pole, a když narazí na shodu, jen si to poznamená. I když je hledané číslo hned první, jde až na konec. Hodí se tedy hlavně tam, kde chci spočítat všechny výskyty.
+
+Lepší je \pojem{vyhledávání bez zarážky}. To po nálezu skončí. Platí za to tím, že před každým krokem hlídá dvě věci: jestli už prvek nemá a jestli není na konci pole. Druhá kontrola je nutná. Kdyby tam prvek nebyl, program by sáhl mimo pole a spadl.
+
+Rozdíl je vidět na poli osm, pět, tři, devět, když hledám pětku. Naivní vyhledávání porovná všechna čtyři čísla, hledání bez zarážky skončí po dvou. Žádnou zvláštní podmínku ani jeden postup nemá, fungují na jakémkoli poli.
+
+\subsection*{Vyhledávání se zarážkou}
+
+Kontrolu konce jde odstranit trikem. Za poslední prvek přidám ještě jeden, stejný jako ten hledaný. To je \pojem{zarážka}. Díky ní se hledaná hodnota \pojem{najde vždycky}, nejpozději na konci. Cyklus tedy určitě skončí včas a na konec pole se ptát nemusí.
+
+V tom je celá úspora. Kontrola konce se totiž nedělá jednou, ale v každém kroku, takže u milionu prvků ušetřím až milion testů. Zaplatím za to jedinou otázkou po skončení cyklu: \pojem{kde se hledání zastavilo?} Když až na zarážce, prvek v původních datech nebyl.
+
+Třeba v poli čtyři, jedna, devět hledám sedmičku. Připíšu ji za devítku a procházím. Zastavím se až na ní, tedy na indexu tři. Jenže původní pole mělo jen indexy nula až dva, takže sedmička v něm nebyla. Bez téhle kontroly by metoda odpověděla ano pokaždé.
+
+Má to ale háček. Pole v Javě se zvětšit nedá, takže kvůli jednomu místu navíc musím celé pole zkopírovat, a to stojí víc, než kolik ušetřím. Zarážka se proto vyplatí jen tehdy, když si volné místo na konci nechám předem.
+
+\subsection*{Binární vyhledávání}
+
+Když je pole seřazené, jde to mnohem rychleji. \pojem{Binární vyhledávání}, jinak \pojem{bisekce}, se podívá na prostřední prvek. Je to ten hledaný? Mám hotovo. Je větší než hledaný? Zahodím ho i s celou pravou polovinou. Je menší? Zahodím levou. Se zbytkem udělám totéž.
+
+Ukážu to na deseti číslech: dva, pět, osm, dvanáct, šestnáct, dvacet tři, třicet osm, padesát šest, sedmdesát dva, devadesát jedna. Hledám dvacet tři. Uprostřed je šestnáct, to je málo, takže levá část odpadá. Ve zbytku je uprostřed padesát šest, to je moc. Zbývají dvacet tři a třicet osm a třetí pohled už padne na dvacet tři.
+
+Proč musí být pole \pojem{seřazené}? Protože do zahozené poloviny se vůbec nedívám. Spoléhám na to, že když je prostřední prvek větší než hledaný, jsou větší i všechny napravo od něj. V neseřazeném poli to neplatí. Algoritmus by přitom nespadl. Klidně by odpověděl, že prvek v poli není, i když tam je.
+
+Stačí k tomu jediný prvek na špatném místě. Vezmu si pole, kde je první jedenáctka a za ní dva, tři, čtyři až deset. Hledám jedenáct, uprostřed je pětka, to je málo, a tak zahodím levou polovinu. Jenže právě v ní jedenáctka je.
+
+V programu držím hranice ve dvou indexech, levém a pravém. Po každém kroku se jeden z nich posune těsně za prostřední prvek. Když se \pojem{překříží}, není už kde hledat, a prvek tedy v poli není.
+
+S polem jde bisekce dobře dohromady. Skočit rovnou doprostřed můžu jen proto, že polohu prvku počítač \pojem{spočítá}. Kdyby bylo nutné dojít tam prvek po prvku, celá úspora by zmizela.
+
+\subsection*{Složitosti a výběr algoritmu}
+
+\pojem{Složitost} říká, jak roste počet kroků, když roste počet prvků. Naivní vyhledávání i hledání bez zarážky a se zarážkou mají složitost \pojem{lineární}, zapisuje se O od n. Když prvek v poli není, znamená dvakrát delší pole dvakrát víc práce.
+
+Mezi sebou se tyhle tři liší jen tím, kdy skončí a kolik testů udělají v jednom kroku. V nejlepším případě je prvek hned první. Naivní vyhledávání stejně projde všechno, druhá dvě skončí po jediném porovnání.
+
+Binární vyhledávání má složitost \pojem{logaritmickou}, O od logaritmu n. Dvakrát delší pole znamená jen jeden krok navíc, protože ten jeden krok přidanou polovinu zase zahodí. Logaritmus tady znamená jen to, \pojem{kolikrát můžu pole rozpůlit}, než zbude jediný prvek. Pro tisíc prvků stačí nejvýš deset kroků, pro milion dvacet. Průchod po jednom by jich v nejhorším případě potřeboval celý milion.
+
+Zajímá mě i \pojem{paměťová složitost}. Většině algoritmů stačí navíc jedna nebo pár pomocných proměnných, ať je pole jakkoli velké. Jen hledání se zarážkou potřebuje druhé celé pole, pokud ho kvůli ní kopíruju.
+
+Z toho plyne, jak vybírat. V seřazeném poli hledám binárně, v neseřazeném bez zarážky. \pojem{Řadit pole kvůli jedinému hledání se nevyplatí}, protože samotné řazení dá víc práce než jeden průchod. Když ale budu ve stejných datech hledat stokrát, jednou je seřadím a každé další hledání už stojí jen pár kroků.
+
+\poznamky{\textbf{Čas.} Odpověď má asi 1\,390 slov, to je při klidné řeči necelých 11 minut. Na tabuli si napiš deset čísel s indexy a posouvej pod nimi levou a pravou hranici, u zarážky připiš za pole jeden prvek. Když čas dochází, vynech dvourozměrné pole, cyklus for-each a odstavec o kopírování kvůli zarážce.\par
+\textbf{Zdroje k odpovědi.}
+Pole: \zdroj{P2}{3}, \zdroj{SV17}{1--2}, \zdroj{SR12}{1--2}.
+Naivní vyhledávání, bez zarážky a se zarážkou: \zdrojo{P1}{NAIVNI, BEZ\_ZARAZKY, SE\_ZARAZKOU}, \zdroj{SV18}{1--3}.
+Binární vyhledávání: \zdrojo{P1}{BINARNI}, \zdrojo{P7}{zadani.txt}, \zdroj{SV18}{4}, \zdroj{W1}{24}.
+Složitosti: \zdroj{SV18}{1--4}, \zdroj{W1}{24}.
+Důvod úspory u zarážky, příklad s deseti čísly a rady k výběru jsou doplněné, počty kroků ověřil program.}

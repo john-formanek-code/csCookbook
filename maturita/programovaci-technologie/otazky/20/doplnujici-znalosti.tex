@@ -1,0 +1,46 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Další úlohy na grafech}\label{sec:20-dopl-ulohy}
+
+\otazka{Jak se hledá nejkratší cesta, když mají hrany různou délku?}{
+\pojem{Dijkstrovým algoritmem.} Podobá se BFS, jen místo uzlu, který čeká nejdéle, bere vždycky \pojem{uzel, ke kterému je to zatím nejblíž} \zdroj{W17a}{146--148}. Obyčejnou frontu proto nahradí prioritní.
+
+Příklad: A–B je 10 km, A–C 1 km a C–B 2 km. Nejdřív je B za 10 a C za 1. Vezme se C, protože je blíž, a zjistí se, že přes něj je to do B jen 1 + 2 = 3. Hodnota u B se tím zlepší a teprve potom přijde B na řadu.
+
+Funguje to, protože k nejbližšímu uzlu už kratší cesta vést nemůže, každá jiná by šla přes vzdálenější uzel. Platí to jen bez záporných délek.}
+
+\otazka{Co je minimální kostra a k čemu slouží?}{
+Nejlevnější výběr hran, který \pojem{pořád spojí všechny uzly} \zdroj{W1}{49}. Úloha zní třeba: propoj všechny vesnice kabelem a použij ho co nejméně.
+
+Výsledek je vždycky strom. Kdyby v něm zůstala kružnice, dala by se jedna její hrana vynechat a spojení by se neztratilo. Postup je překvapivě přímočarý: ber hrany od nejkratší a přidej každou, která \pojem{nevytvoří kružnici} \zdroj{W1}{49}. Kostra ale není totéž co nejkratší cesty. Mezi dvěma vesnicemi může kabel vést oklikou, šetří se na celkové délce.}
+
+\otazka{Jak se určí pořadí úkolů, které na sobě závisí?}{
+Úkoly jsou uzly a šipka vede od toho, co musí být hotové dřív. Hledá se pořadí, kde \pojem{všechny šipky míří dopředu}, říká se mu topologické uspořádání \zdroj{W1}{40}.
+
+Postup: vezmi úkol, který už na nic nečeká, tedy do něj nevede žádná šipka. Zařaď ho a z grafu odeber i s jeho šipkami. Opakuj. Když žádný takový nezbývá a úkoly ještě jsou, je v grafu \pojem{kružnice} a pořadí neexistuje, protože na sebe úkoly čekají navzájem \zdroj{W17a}{128}. Takhle se přepočítávají i vzorce v tabulkovém procesoru, který kruhový odkaz ohlásí jako chybu \dopl.}
+
+\otazka{Jak zjistíš, jestli se uzly dají rozdělit do dvou skupin tak, aby spolu ve skupině nikdo nesousedil?}{
+Průchodem do šířky, který uzly \pojem{střídavě obarvuje}. Start dostane první barvu, jeho sousedé druhou, jejich sousedé zase první. Když dva sousedé dostanou stejnou barvu, rozdělení nejde.
+
+Selže to přesně tehdy, když je v grafu \pojem{kružnice s lichým počtem uzlů}, protože střídání dvou barev v ní nevyjde \zdroj{W17a}{116, 498}. Náš graf A až F rozdělit nejde, okruh A–B–D–E–C má pět uzlů. Úloha se hodí třeba na rozsazení lidí, kteří se nesnášejí, ke dvěma stolům.}
+
+\section{Grafy v praxi}\label{sec:20-dopl-praxe}
+
+\otazka{Jde procházet graf, který se celý nevejde do paměti?}{
+Jde, když sousedy umíš \pojem{spočítat, až když jsou potřeba}. U hlavolamu je uzel rozložení dílků a sousedé jsou rozložení po jednom tahu. Program si celý graf nikdy neuloží, jen z aktuálního stavu vyrobí několik dalších.
+
+Pamatovat si ale musí navštívené stavy, a těch můžou být miliony. Místo pole se značkami se proto použije množina, například \kr{HashSet}. U opravdu velkých úloh, jako jsou šachy, nestačí ani to a program musí většinu možností odhadem vynechat \dopl.}
+
+\otazka{Proč se nejkratší cesta někdy hledá z obou konců najednou?}{
+Protože vlna \pojem{roste velmi rychle}, a dvě malé vlny jsou dohromady mnohem menší než jedna velká.
+
+Když má každý člověk 100 známých a dva lidé jsou od sebe 4 kroky, projde BFS z jedné strany řádově \(100^4\), tedy sto milionů lidí. Dvě vlny do hloubky 2 se potkají uprostřed a každá má jen asi \(100^2\), dohromady dvacet tisíc. Musí se ale vědět, kde je cíl, a hrany musí jít procházet i pozpátku \dopl.}
+
+\otazka{Jak souvisí průchod grafem s úklidem paměti v Javě?}{
+Objekty v paměti jsou uzly a odkazy mezi nimi hrany orientovaného grafu. Úklid začne u proměnných, které program právě používá, a \pojem{označí všechno, kam se dá po odkazech dojít}. Zbytek je odpad \zdrojo{W120a}{Generational Garbage Collection}.
+
+Vysvětluje to častou otázku, proč se z paměti uklidí i dva objekty, které ukazují jeden na druhého. Nerozhoduje, jestli na objekt něco ukazuje, ale jestli je \pojem{dosažitelný} z běžícího programu. Tahle dvojice tvoří oddělenou komponentu, takže k ní průchod nedojde \dopl.}
+
+\otazka{Jak poznáš spojení, jehož výpadek rozdělí síť na dvě části?}{
+Je to hrana, která \pojem{neleží na žádné kružnici}, říká se jí most \zdroj{W17a}{123}. V našem grafu je to jen E–F. Všechny ostatní hrany leží na okruhu A–B–D–E–C, takže se dá výpadek kterékoli z nich obejít druhou stranou.
+
+Nejjednodušší zkouška je hranu odebrat a průchodem ověřit, jestli je graf pořád souvislý. Pro správce sítě to znamená, že k důležitému místu mají vést aspoň dvě nezávislé cesty \dopl.}

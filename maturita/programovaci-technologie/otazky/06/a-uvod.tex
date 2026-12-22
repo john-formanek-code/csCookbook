@@ -1,0 +1,49 @@
+% Banka 06 a: jazyk VBA, události, moduly
+\section{Jazyk VBA, události a moduly}\label{sec:06-uvod}
+
+\otazka{Co je VBA a kde běží?}{
+\pojem{Visual Basic for Applications}, programovací jazyk zabudovaný v aplikacích Office. Vyučující ho popisuje jako „Programovací jazyk zaměřený na události a objekty“ \zdroj{P21}{9}.
+
+Kód se ukládá přímo do sešitu, dokumentu nebo databáze a běží \pojem{uvnitř té aplikace}. Samostatný program, který by šel spustit bez Office, z něj nevznikne \dopl.}
+
+\otazka{Co znamená, že je jazyk zaměřený na události a na objekty?}{
+\begin{itemize}
+  \item \pojem{Na události:} program neběží od začátku do konce, ale čeká, až se něco stane. Uživatel klepne na tlačítko, otevře formulář, změní buňku. Každá událost může mít svůj kousek kódu \zdroj{P21}{10}.
+  \item \pojem{Na objekty:} kód pracuje s prvky, které aplikace už má, tedy s listem, buňkou, formulářem. Mění jejich vlastnosti a volá jejich metody \zdroj{P21}{37}.
+\end{itemize}
+Rozdíl proti konzolovému programu v Javě: tam o pořadí kroků rozhoduje metoda \kr{main}, tady uživatel \dopl.}
+
+\otazka{K čemu se VBA hodí a kdy ho nepoužít?}{
+Hodí se na \pojem{opakovanou práci, vlastní reakce na uživatele a spolupráci více aplikací Office} \zdroj{W106a}{}. Upravit padesát tabulek ručně je hodina práce, kódem jedno klepnutí.
+
+Nemá smysl programovat to, co aplikace už umí. Součet, vyhledání nebo kontingenční tabulka jsou v Excelu hotové, rychlejší a nehrozí v nich chyba v kódu. Nevýhodou je i zabezpečení: v souborech stažených z internetu Office makra blokuje \zdroj{W06u}{} (viz otázka 3).}
+
+\otazka{Co je modul a jaké druhy existují?}{
+Modul je \pojem{místo, kde je uložený kód}: deklarace, procedury a funkce. Vyučující rozlišuje \zdroj{P21}{4}:
+\begin{itemize}
+  \item \pojem{Standardní modul:} globální proměnné, konstanty a procedury pro celý projekt.
+  \item \pojem{Modul třídy:} popis vlastního objektu, také samostatný.
+  \item \pojem{Modul procedury} (modul formuláře nebo sestavy): lokální proměnné a reakce na události prvků.
+\end{itemize}
+První dva jsou v databázi vidět jako samostatné objekty. Třetí patří k formuláři, takže smazáním formuláře zmizí i jeho kód. V Excelu má vlastní modul každý list a celý sešit \dopl.
+\obr[0.46\textwidth]{06/editor}{Editor VBA. Vlevo jsou formuláře a moduly projektu, vpravo kód vybraného formuláře.}{\zdroj{P21}{3}}}
+
+\otazka{Co je událostní procedura a jak aplikace pozná, kterou spustit?}{
+Podprogram, který \pojem{nevoláš ty, ale aplikace}, když událost nastane. Pozná ho podle jména: název prvku, podtržítko, název události. \kr{Private Sub Otevri_Click()} reaguje na klepnutí na tlačítko Otevri \zdroj{P21}{10}.
+
+V Accessu musí být navíc u události ve vlastnostech prvku nastavená událostní procedura. Když tlačítko přejmenuješ, jméno procedury přestane souhlasit a po klepnutí se nestane nic \dopl.
+\obr[0.52\textwidth]{06/udalost}{Vlastnosti tlačítka, karta Událostní. Přes tři tečky u řádku Při klepnutí Access proceduru založí.}{\zdroj{P21}{8}}}
+
+\otazka{Je makro totéž co VBA?}{
+\pojem{V Excelu ano, v Accessu ne.} V Excelu se makrem myslí procedura napsaná nebo nahraná ve VBA \zdroj{W06s}{}. V Accessu je makro samostatný objekt složený z hotových akcí, bez psaní kódu.
+
+Skoro každá akce makra v Accessu má ve VBA protějšek. Akci OknoSeZprávou odpovídá \kr{MsgBox} a akci NastavitHodnotu obyčejné přiřazení \zdroj{P21}{39}. Porovnání obou cest je v otázce 5.}
+
+\otazka{Jaká pravidla má zápis kódu ve VBA?}{
+Příkaz \pojem{končí koncem řádku}, středník se nepíše. Pokračování na dalším řádku značí mezera a podtržítko, víc příkazů na jednom řádku oddělí dvojtečka \zdroj{P21}{18}.
+\begin{itemize}
+  \item Komentář začíná apostrofem.
+  \item Bloky nejsou ve složených závorkách, ale mají slovní konec: \kr{End If}, \kr{Next}, \kr{Loop}, \kr{End Sub}.
+  \item Odsazení na běh vliv nemá, doporučují se čtyři mezery \zdroj{P21}{18}.
+  \item Velikost písmen v názvech nerozhoduje \dopl.
+\end{itemize}}

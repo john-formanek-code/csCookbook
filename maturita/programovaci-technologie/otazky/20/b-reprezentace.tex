@@ -1,0 +1,95 @@
+% Reprezentace grafu v programu
+\section{Reprezentace grafu v programu}\label{sec:20-reprezentace}
+
+\otazka{Co si program musí o grafu pamatovat?}{
+Jen dvě věci: \pojem{jaké má uzly} a \pojem{které dvojice spojují hrany}. Poloha na obrázku důležitá není.
+
+Uzly se očíslují od nuly, protože číslo pak slouží přímo jako index do pole. Jména zůstanou v jednom poli stranou: na indexu 0 je A, na indexu 1 je B. Na hrany jsou tři obvyklé způsoby: matice sousednosti, seznam sousedů a seznam hran \zdroj{W17a}{112--113}.}
+
+\otazka{Co je matice sousednosti?}{
+Čtvercová tabulka, ve které je na řádku \textit{u} a ve sloupci \textit{v} \pojem{jednička, když mezi nimi vede hrana, jinak nula} \zdroj{W17a}{112}. V Javě je to pole \kr{int[][]}.
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D} & \textbf{E} & \textbf{F} \\
+\midrule
+\textbf{A} & 0 & 1 & 1 & 0 & 0 & 0 \\
+\textbf{B} & 1 & 0 & 0 & 1 & 0 & 0 \\
+\textbf{C} & 1 & 0 & 0 & 0 & 1 & 0 \\
+\textbf{D} & 0 & 1 & 0 & 0 & 1 & 0 \\
+\textbf{E} & 0 & 0 & 1 & 1 & 0 & 1 \\
+\textbf{F} & 0 & 0 & 0 & 0 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Řádek E čti takhle: uzel E sousedí s C, D a F. Počet jedniček v řádku je stupeň uzlu.}
+
+\otazka{Co se dá z matice sousednosti poznat na první pohled?}{
+\begin{itemize}
+  \item \pojem{Neorientovaný graf} má matici souměrnou podle hlavní úhlopříčky \zdroj{W17a}{112}. Každá hrana je v ní zapsaná dvakrát.
+  \item Když souměrná není, je graf \pojem{orientovaný}. Řádek říká, kam z uzlu vede šipka, sloupec, odkud do něj vede.
+  \item Jednička \pojem{na úhlopříčce} znamená hranu z uzlu do něj samého, takzvanou smyčku.
+  \item Řádek samých nul má uzel, ze kterého nikam hrana nevede \dopl.
+\end{itemize}}
+
+\otazka{Co je seznam sousedů?}{
+Každý uzel má \pojem{vlastní seznam uzlů, se kterými je spojený} \zdroj{W17a}{113}\zdroj{W1}{33}.
+\begin{center}\small
+\begin{tabular}{@{}cl@{}}
+\toprule
+\textbf{uzel} & \textbf{sousedé} \\
+\midrule
+A & B, C \\
+B & A, D \\
+C & A, E \\
+D & B, E \\
+E & C, D, F \\
+F & E \\
+\bottomrule
+\end{tabular}
+\end{center}
+V Javě je to seznam seznamů, \kr{List<List<Integer>>}. Zápis \kr{sousede.get(4)} vrátí všechny sousedy uzlu E, protože E má číslo 4. V neorientovaném grafu je každá hrana ve dvou seznamech, u nás tedy dohromady 12 položek.}
+
+\otazka{Jak se matice a seznam sousedů postaví v Javě?}{
+Obojí vznikne ze \pojem{seznamu dvojic}, tak jak se hrany obvykle zadávají. Pro náš graf jsou to dvojice 0–1, 0–2, 1–3, 2–4, 3–4 a 4–5.
+\kod[firstline=9, lastline=26, gobble=4]{20/Graf.java}
+V obou metodách se hrana zapisuje \pojem{dvakrát}, tam i zpátky. U orientovaného grafu druhý zápis vynecháš. Zapomenout na něj u neorientovaného je nejčastější chyba: průchod pak některé uzly vůbec nenajde \dopl.}
+
+\otazka{Jaké mají matice a seznam sousedů výhody a nevýhody?}{
+\pojem{Matice rychle odpoví, jestli hrana existuje, seznam rychle vyjmenuje sousedy a šetří paměť} \zdroj{W17a}{112--113}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{\(n\) uzlů, \(m\) hran} & \textbf{matice sousednosti} & \textbf{seznam sousedů} \\
+\midrule
+paměť & \(n^2\) políček & \(n\) seznamů a \(2m\) položek \\
+vede hrana mezi \textit{u} a \textit{v}? & hned, \(O(1)\) & projít seznam uzlu \textit{u} \\
+všichni sousedé uzlu & celý řádek, \(O(n)\) & jen skuteční sousedé \\
+přidat uzel & nová, větší matice & jeden prázdný seznam \\
+celý BFS nebo DFS & \(O(n^2)\) & \(O(n+m)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Matice platí i za hrany, které v grafu nejsou. Seznam platí jen za ty skutečné.}
+
+\otazka{Kdy zvolíš matici a kdy seznam sousedů?}{
+\begin{itemize}
+  \item \pojem{Seznam sousedů} pro velké a řídké grafy, tedy pro většinu skutečných sítí, a pokaždé, když se graf prochází.
+  \item \pojem{Matici} pro malé nebo husté grafy, když se často ptáš na jednu konkrétní dvojici, a také když chceš jednoduchý zápis.
+\end{itemize}
+Rozdíl ukáže sociální síť s 10\,000 lidmi, kde má každý 200 přátel. Matice potřebuje 10\,000 × 10\,000 = \pojem{100 milionů} políček, seznam jen 10\,000 × 200 = \pojem{2 miliony} položek, tedy padesátkrát méně. Jako \kr{int} po čtyřech bajtech je to 400 MB proti 8 MB, k seznamu ještě režie objektů. V matici by byla jen 2 \% jedniček \dopl.}
+
+\otazka{Co je seznam hran a kdy stačí?}{
+Obyčejný \pojem{seznam dvojic}, u ohodnoceného grafu trojic: odkud, kam, jak daleko. Náš graf je potom AB, AC, BD, CE, DE, EF.
+
+Takhle bývá graf v souboru nebo v databázové tabulce. Na procházení se nehodí, protože kvůli sousedům jediného uzlu musíš pokaždé projít všechny hrany. Proto se po načtení převede na seznam sousedů. Hodí se naopak tam, kde se pracuje rovnou s hranami, třeba když je chceš seřadit podle délky \dopl.}
+
+\otazka{Jak se uloží ohodnocený graf?}{
+Do matice napíšeš \pojem{místo jedničky váhu}. Takhle jsou uložené vzdálenosti měst ve vlastním cvičení \zdrojo{VP1}{ObchodniCestujici.java}. Chybějící hrana ale potřebuje jasnou značku. Nula se hodí jen tehdy, když žádná skutečná váha nulová být nemůže, jinak se používá velmi velké číslo ve významu nekonečno.
+
+V seznamu sousedů si místo čísla souseda pamatuješ \pojem{dvojici soused a váha}. V Javě na to stačí malá třída se dvěma atributy, například \kr{class Hrana} s atributy \kr{kam} a \kr{delka} \dopl.}
+
+\otazka{Dá se graf uložit pomocí objektů jako strom?}{
+Dá. Třída \kr{Uzel} má jméno a \pojem{seznam odkazů na sousední uzly}. Je to vlastně seznam sousedů, jen místo čísel jsou v něm odkazy na objekty.
+
+Od binárního stromu se liší ve dvou věcech. Sousedů může být libovolně mnoho, takže nestačí dva atributy. A chybí kořen, ze kterého by se dalo dojít všude, takže si program musí pamatovat \pojem{seznam všech uzlů}. Značku, že byl uzel navštívený, pak můžeš dát přímo do objektu \dopl.}

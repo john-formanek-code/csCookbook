@@ -1,0 +1,51 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 25
+\section{Doplňující otázky zkoušejícího}\label{sec:25-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Program tvrdí, že 9 je prvočíslo. Co je v něm špatně?}{
+Nabízejí se dvě chyby a \pojem{rozliší je číslo 15}:
+\begin{itemize}
+  \item 15 vyjde \pojem{správně jako složené}: v podmínce je \kr{<} místo \kr{<=} a chybí samotná odmocnina.
+  \item 15 vyjde \pojem{také jako prvočíslo}: v cyklu je \kr{else return true} a rozhodla už první zkoušená dvojka.
+\end{itemize}
+Testovací čísla proto vybírej tak, aby každé hlídalo jinou chybu: 0, 1, 2, 4, 9, 15, 97 \dopl.}
+
+\otazka{Číslo se zvětší stokrát. Kolikrát déle poběží jednotlivé postupy?}{
+\begin{itemize}
+  \item Hrubá síla \pojem{stokrát} déle, složitost je \(O(n)\).
+  \item Test do odmocniny \pojem{desetkrát} déle, protože \(\sqrt{100} = 10\).
+  \item Síto do stokrát větší hranice \pojem{o něco víc než stokrát}, a stokrát naroste i paměť.
+\end{itemize}
+Síto a test se ale nedají porovnat přímo. Test odpoví na jedno číslo, síto na všechna \dopl.}
+
+\otazka{Potřebuješ otestovat tisíce čísel kolem miliardy. Jak postupy spojíš?}{
+Pro tak velký rozsah je síto do miliardy zbytečně náročné na paměť. Odmocnina z miliardy je ale jen asi 31 623. \pojem{Sítem si připravíš prvočísla do této hranice}, je jich 3 401. Každé velké číslo pak dělíš jen jimi.
+
+Lichých dělitelů by bylo přes 15 800, takže ušetříš asi čtyři pětiny dělení. Síto proběhne jen jednou, zisk se opakuje u každého čísla \dopl.}
+
+\otazka{Kde všude v tomhle okruhu hraje roli odmocnina?}{
+Na třech místech a vždy ze \pojem{stejného důvodu}: složené číslo má prvočíselného dělitele nejvýš ve své odmocnině.
+\begin{itemize}
+  \item \pojem{Test} za ní už dělitele nehledá.
+  \item \pojem{Síto} zpracuje jen prvočísla do odmocniny z hranice.
+  \item \pojem{Rozklad} u ní skončí a co zbylo, je prvočíslo.
+\end{itemize}
+Rozklad má výhodu navíc: číslo se vydělením zmenšuje, takže se zmenšuje i odmocnina \dopl.}
+
+\otazka{Je inteligentní hrubá síla pořád hrubá síla?}{
+Ano, \pojem{pořád zkouší kandidáty jednoho po druhém}. Jen je jich méně, protože o ostatních se předem dokázalo, že nemohou nic změnit. Výsledek je proto stejně spolehlivý.
+
+Opravdu jiný nápad je až síto. To žádné číslo netestuje a využívá výsledků, ke kterým už došlo \dopl.}
+
+\otazka{Dal by se jako test použít prvočíselný rozklad?}{
+Dal. Číslo je prvočíslo právě tehdy, když má \pojem{v rozkladu jediného činitele}, sebe. Zbytečně ale pracuje dál, i když je dávno rozhodnuto.
+
+Test u čísla 360 skončí hned na dvojce. Rozklad musí najít všech šest činitelů. U prvočísla je práce stejná, oba postupy dojdou až k odmocnině \dopl.}
+
+\otazka{Jak ověříš, že tvoje síto funguje?}{
+\begin{enumerate}
+  \item \pojem{Počet}: do 100 má vyjít 25 prvočísel, do 1000 jich je 168.
+  \item \pojem{Hranice}: zkus síto do 49 a do 47. Číslo 49 musí být škrtnuté a 47 musí zůstat. Najde to chybu o jedničku ve velikosti pole i v podmínce.
+  \item \pojem{Porovnání}: každé číslo do 1000 otestuj hrubou silou a srovnej s polem \dopl.
+\end{enumerate}}

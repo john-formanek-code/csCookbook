@@ -1,0 +1,80 @@
+% Podotázka c: Kardinalita vztahu
+\section{Kardinalita vztahu}\label{sec:04-kardinalita}
+
+\otazka{Co je kardinalita vztahu?}{
+Údaj o tom, \pojem{kolik záznamů jedné tabulky může patřit k jednomu záznamu druhé tabulky} \zdroj{SA10}{4}. Vyučující rozlišují tři druhy: 1:1, 1:N a M:N \zdroj{P29}{1}.
+
+Není to vlastnost dat, která v tabulce zrovna jsou, ale \pojem{pravidlo}. Když má dnes každý čtenář jen jednu výpůjčku, vztah je pořád 1:N, protože jich mít víc smí. Podle kardinality se rozhodne, kam přijde cizí klíč a jestli bude potřeba další tabulka \dopl.}
+
+\otazka{Jak kardinalitu určíš?}{
+Polož \pojem{dvě otázky, z každé strany jednu}, a vždy začni jedním záznamem:
+\begin{enumerate}
+  \item Kolik žáků může patřit do jedné třídy? Víc.
+  \item Do kolika tříd může patřit jeden žák? Do jedné.
+\end{enumerate}
+Víc a jeden je 1:N. Víc a víc je M:N. Jeden a jeden je 1:1.
+
+Častá chyba je položit jen první otázku. U čtenářů a knih vyjde „víc“, ale teprve druhá otázka rozhodne, jestli je to 1:N, nebo M:N \dopl.}
+
+\otazka{Co je vztah 1:N?}{
+„Jednomu záznamu v první tabulce může odpovídat více záznamů v tabulce druhé. Opačně však platí, že jednomu záznamu v tabulce druhé odpovídá jeden záznam v tabulce první“ \zdroj{P29}{1}. Podle vyučujících je používaný nejčastěji.
+
+\obr[0.5\textwidth]{04/tridy-zaci}{Vztah 1:N v Accessu: jedna třída, víc žáků}{\zdroj{P29}{1}}
+
+Údaje o třídě jsou uložené jednou a žák na ně jen ukazuje. Proto tento vztah „snižuje množství opakujících se údajů v tabulce“ \zdroj{P29}{1}. Další příklady: autor a knihy, zákazník a objednávky.}
+
+\otazka{Proč je cizí klíč na straně N, a ne na straně 1?}{
+Protože v jednom políčku smí být \pojem{jen jedna hodnota}. Žák má jednu třídu, její zkratka se tedy k žákovi vejde.
+
+Kdyby byl odkaz u třídy, musela by mít v jednom políčku seznam třiceti žáků, nebo třicet sloupců žák1 až žák30. V seznamu se špatně hledá a sloupce by jednou nestačily.
+
+Pomůcka: cizí klíč patří k tomu, \pojem{kdo na otázku odpoví jedním číslem} \dopl.}
+
+\otazka{Co je vztah M:N a jak se uloží?}{
+Více záznamů jedné tabulky patří k více záznamům druhé. Čtenář si půjčí víc knih a stejnou knihu si postupně půjčí víc čtenářů.
+
+„Tento typ relace vyžaduje třetí tabulku (tzv. spojenou tabulku)“ \zdroj{P29}{1}. Té se říká i spojovací a obsahuje primární klíče obou tabulek jako cizí klíče. Vyučující má stejný příklad: Knihy, Čtenáři a mezi nimi Výpůjčky.
+
+Z jednoho M:N tak vzniknou \pojem{dva vztahy 1:N}: jeden čtenář má víc výpůjček a jedna kniha má víc výpůjček. Každý řádek spojovací tabulky je jedna dvojice.}
+
+\otazka{Co patří do spojovací tabulky kromě dvou cizích klíčů?}{
+Údaje, které \pojem{popisují až tu dvojici}, ne jednu ze stran: datum půjčení, počet kusů zboží v objednávce, známka žáka z předmětu.
+
+Vyzkoušej to na datu půjčení. U čtenáře být nemůže, výpůjček má víc a každou jindy. U knihy taky ne. Patří až k tomu, že si tenhle čtenář půjčil tuhle knihu. Vyučující má Datum výpůjčky ve stejné tabulce \zdroj{P29}{1}.}
+
+\otazka{Má mít spojovací tabulka složený klíč, nebo vlastní číslo?}{
+Rozhoduje, \pojem{jestli se dvojice smí opakovat}.
+\begin{itemize}
+  \item Smí se vyskytnout jen jednou, třeba žák a předmět na vysvědčení. Složený klíč (žák, předmět) opakování rovnou zakáže.
+  \item Smí se opakovat. Stejný čtenář si stejnou knihu půjčí za rok znovu, a složený klíč (čtenář, kniha) by to odmítl. Tabulka výpůjček proto dostane vlastní číslo.
+\end{itemize}
+Vlastní číslo se hodí i tehdy, když na spojovací tabulku ukazuje ještě další tabulka \dopl.}
+
+\otazka{Co je vztah 1:1 a k čemu je?}{
+Jednomu záznamu odpovídá nejvýš jeden záznam druhé tabulky. Většinou by stačila tabulka jedna. Smysl má podle vyučujících u rozsáhlých tabulek, „kdy druhá tabulka slouží jako odlehčení první, zejména pro hodnoty, se kterými se pracuje méně často“ \zdroj{P29}{1}. Jejich příklad jsou tabulky ADRESY a INICIALY se stejným ID.
+
+Další důvod je bezpečnost: heslo nebo zdravotní údaje můžou být zvlášť, aby k nim mělo přístup méně lidí \dopl.
+
+V databázi se tabulky propojí tak, že mají \pojem{stejný primární klíč} a ten je ve druhé z nich zároveň cizím klíčem.}
+
+\otazka{Jak se zapíše, jestli je vztah povinný?}{
+Kardinalita říká, kolik záznamů může být nejvýš. Povinnost říká, \pojem{jestli tam musí být aspoň jeden} \zdroj{L13}{2}.
+
+Výpůjčka bez čtenáře nedává smysl, čtenář je u ní povinný. Čtenář bez výpůjčky je v pořádku, vztah je z jeho strany nepovinný.
+
+V tabulce se to projeví u cizího klíče: povinný vztah má sloupec, který nesmí být prázdný (\kr{NOT NULL}), nepovinný ho prázdný mít smí. Opačný směr, tedy že třída musí mít aspoň jednoho žáka, takhle zapsat nejde a musí ho hlídat aplikace \dopl.}
+
+\otazka{Jak se tři druhy vztahů převedou do tabulek?}{
+Rozdíl je jen v tom, \pojem{kde skončí cizí klíč}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{vztah} & \textbf{příklad} & \textbf{počet tabulek} & \textbf{cizí klíč} \\
+\midrule
+1:1 & osoba a její adresa & 1, nebo 2 & ve druhé tabulce, nesmí se opakovat \\
+1:N & třída a žáci & 2 & v tabulce na straně N \\
+M:N & čtenáři a knihy & 3 & oba ve spojovací tabulce \\
+\bottomrule
+\end{tabular}
+\end{center}
+Princip je pořád stejný, protože databáze umí jen jednu věc: cizí klíč, který ukazuje na jeden řádek. Všechny ostatní vztahy se z něj musí poskládat \dopl.}

@@ -1,0 +1,60 @@
+% Otázky napříč celou otázkou 3
+\section{Doplňující otázky zkoušejícího}\label{sec:03-zkousejici}
+
+\otazka{Podle čeho vybereš správný nástroj?}{
+Podle toho, \pojem{jak má vypadat výsledek}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.5\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{co potřebuješ} & \textbf{nástroj} \\
+\midrule
+jedno číslo podle pevných podmínek & SUMIFS, COUNTIFS, AVERAGEIF \\
+jedno číslo, podmínky se na listu mění & databázová funkce \\
+údaj z jiné tabulky ke každému řádku & SVYHLEDAT, INDEX s POZVYHLEDAT \\
+vybrané celé řádky & automatický nebo rozšířený filtr \\
+seznam s mezisoučty & souhrn \\
+přehled podle dvou a víc hledisek & kontingenční tabulka \\
+stejný postup každý týden & makro \\
+\bottomrule
+\end{tabular}
+\end{center}
+Žádný nástroj neumí všechno. Na jednu otázku stačí vzorec, kontingenční tabulka se vyplatí, když se čeká, že přijdou další \dopl.}
+
+\otazka{Kolik dohromady berou dělníci v oddělení elektro? Najdi aspoň tři cesty.}{
+Pokaždé musí vyjít \pojem{92\,100~Kč} za sedm lidí:
+\begin{itemize}
+  \item \pojem{SUMIFS} se dvěma podmínkami, výsledek je v jedné buňce a přepočítává se.
+  \item \pojem{DSUMA} s kritérii Oddělení a Funkce na jednom řádku.
+  \item \pojem{Kontingenční tabulka}: Oddělení v řádcích, Funkce ve sloupcích, Plat v hodnotách. Zároveň ukáže i všechny ostatní kombinace.
+  \item \pojem{Filtr} na oba sloupce a pod ním SUBTOTAL. Jsou přitom vidět i jména.
+\end{itemize}
+Dvě různé cesty se stejným výsledkem jsou zároveň nejlepší kontrola \dopl.}
+
+\otazka{Které nástroje potřebují seřazená data a proč?}{
+\begin{itemize}
+  \item \pojem{Souhrn}: skupinu pozná jen podle změny hodnoty pod sebou.
+  \item \pojem{SVYHLEDAT s přibližnou shodou}: dolní meze musí růst, jinak skončí u špatného pásma.
+\end{itemize}
+Filtr, SUMIFS, databázové funkce, kontingenční tabulka ani SVYHLEDAT s přesnou shodou řazení nepotřebují. Projdou všechny řádky, takže na jejich pořadí nezáleží \dopl.}
+
+\otazka{Co se po změně dat přepočítá samo a co ne?}{
+\pojem{Samo}: všechny vzorce včetně maticových, vyhledávacích a databázových, mezisoučty v souhrnu a obyčejný graf.
+
+\pojem{Až na pokyn}: automatický i rozšířený filtr, kontingenční tabulka s grafem, seznam zkopírovaný filtrem a makro.
+
+Rozdíl je v tom, jestli výsledek vznikl jako vzorec, nebo jako \pojem{jednorázově provedená akce}. Před odevzdáním nebo tiskem se proto kontingenční tabulky aktualizují \dopl.}
+
+\otazka{Kontingenční tabulka ukazuje u platu Počet místo Součtu. Proč?}{
+Protože ve sloupci \pojem{není u všech lidí číslo}. Stačí jedna prázdná buňka nebo plat uložený jako text a Excel zvolí místo součtu počet \zdroj{W103f}{}.
+
+Přepnout funkci na Součet nestačí. Text se v součtu bere jako nula \zdroj{W103f}{} a výsledek bude nižší. Nejdřív se opraví data, pak se tabulka aktualizuje \dopl.}
+
+\otazka{Vklad se zdvojnásobí za 14,21 roku. Kolik celých let na to potřebuješ?}{
+\pojem{Patnáct.} Po 14 letech bude z 10\,000~Kč při 5~\% jen 19\,799,32~Kč, dvacet tisíc tam bude až na konci patnáctého roku.
+
+Zadání chce zaokrouhlit výsledek funkcí \zdrojo{P44}{list Finanční, příklad 3}. ZAOKROUHLIT dá 14, správný počet let ale určí ROUNDUP, která jde vždycky nahoru. Zaokrouhluje se podle otázky, ne podle pravidla od pěti nahoru \dopl.}
+
+\otazka{Zaznamenané makro upraví jen prvních 30 řádků, i když jich přibylo. Proč?}{
+Protože se při záznamu uložily \pojem{pevné adresy buněk}, které byly tehdy označené. Makro neví, že mělo jít o celou tabulku \zdroj{W06s}{}. Volba Použít relativní odkazy posune kroky podle aktivní buňky, ale konec dat nepozná ani ona \dopl.
+
+V kódu se musí pevný konec nahradit \pojem{posledním vyplněným řádkem}, který si makro zjistí samo, a zpracovat řádky cyklem. To už záznam neumí a je potřeba VBA (viz otázka 6). Někdy pomůže i jednodušší řešení: udělat z dat excelovou tabulku, která se zvětšuje sama \dopl.}

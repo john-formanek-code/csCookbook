@@ -1,0 +1,168 @@
+% Výpočty a úlohy u tabule k otázce 3
+\section{Výpočty a praktické úlohy}\label{sec:03-vypocty}
+
+\otazka{Vynásob matice A (řádky 1, 2 a 3, 4) a B (řádky 5, 6 a 7, 8).}{
+Obě jsou 2 × 2, vnitřní rozměry se rovnají a výsledek bude také 2 × 2. Každé políčko je \pojem{řádek z A krát sloupec z B}, prvky se vynásobí po dvojicích a sečtou:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{1. řádek výsledku} & \textbf{2. řádek výsledku} \\
+\midrule
+1 · 5 + 2 · 7 = \textbf{19} & 3 · 5 + 4 · 7 = \textbf{43} \\
+1 · 6 + 2 · 8 = \textbf{22} & 3 · 6 + 4 · 8 = \textbf{50} \\
+\bottomrule
+\end{tabular}
+\end{center}
+V Excelu: označit oblast 2 × 2, \kr{=SOUČIN.MATIC(A1:B2;D1:E2)}, Ctrl+Shift+Enter.
+
+V opačném pořadí B · A vyjde 23, 34 a 31, 46. \pojem{Na pořadí tedy záleží}, i když jsou rozměry stejné. Determinant matice A je 1 · 4 -- 2 · 3 = -2, inverzní matice k ní proto existuje \dopl.}
+
+\otazka{Vyřeš soustavu 3x\textsubscript{1} -- 2x\textsubscript{2} + 2x\textsubscript{3} = 12, 5x\textsubscript{1} + 3x\textsubscript{2} -- 3x\textsubscript{3} = 1, 8x\textsubscript{1} + 2x\textsubscript{2} -- 3x\textsubscript{3} = 3.}{
+Koeficienty patří do A1:C3, pravá strana do E1:E3 \zdroj{P51}{3}.
+\begin{center}\small
+\begin{tabular}{@{}rrr@{\hspace{3em}}r@{\hspace{3em}}r@{}}
+\toprule
+\textbf{A} & \textbf{B} & \textbf{C} & \textbf{E: pravá strana} & \textbf{G: výsledek} \\
+\midrule
+3 & -2 & 2 & 12 & 2 \\
+5 & 3 & -3 & 1 & 4 \\
+8 & 2 & -3 & 3 & 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item \pojem{Má řešení?} \kr{=DETERMINANT(A1:C3)} vrátí -19. Není to nula, takže ano.
+  \item \pojem{Rozměr výsledku:} 3 × 3 krát 3 × 1 dá 3 × 1. Označí se G1:G3.
+  \item \kr{=SOUČIN.MATIC(INVERZE(A1:C3);E1:E3)} a Ctrl+Shift+Enter.
+  \item Vyjde \pojem{x\textsubscript{1} = 2, x\textsubscript{2} = 4, x\textsubscript{3} = 7}.
+  \item \pojem{Zkouška} první rovnicí: 3 · 2 -- 2 · 4 + 2 · 7 = 12.
+\end{enumerate}}
+
+\otazka{Vyhodnoť test 29 žáků: průměr, medián a rozdělení známek.}{
+Body jsou v B18:B46, známky v C18:C46 \zdrojo{P92}{list zadání}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{co} & \textbf{vzorec} & \textbf{výsledek} \\
+\midrule
+průměr bodů & \kr{=PRŮMĚR(B18:B46)} & 538 / 29 = 18,55 \\
+medián bodů & \kr{=MEDIAN(B18:B46)} & 19 \\
+jedničky & \kr{=COUNTIF($C$18:$C$46;1)} & 6 \\
+všechny známky najednou & \kr{=ČETNOSTI(C18:C46;D73:D77)} & 6, 7, 7, 4, 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Medián je \pojem{patnáctá hodnota} v pořadí, protože před ní i za ní je jich čtrnáct. Průměr je o něco níž, stahuje ho pět pětkařů s 3 až 8 body. Kontrola četností: 6 + 7 + 7 + 4 + 5 = 29. V novém Excelu se po pouhém Enter ukáže ještě šestý výsledek 0, protože nad poslední mezí 5 žádná známka není.}
+
+\otazka{Převeď body na známku funkcí SVYHLEDAT. Co vyjde pro 19, 15 a 26 bodů?}{
+Tabulka hranic leží v A4:C8: od, do, známka \zdrojo{P92}{list zadání}.
+\begin{center}\small
+\begin{tabular}{@{}rrr@{\hspace{3em}}rrl@{}}
+\toprule
+\textbf{od} & \textbf{do} & \textbf{známka} & \textbf{body} & \textbf{najde řádek od} & \textbf{výsledek} \\
+\midrule
+0 & 10 & 5 & 19 & 16 & 3 \\
+11 & 15 & 4 & 15 & 11 & 4 \\
+16 & 20 & 3 & 26 & 26 & 1 \\
+21 & 25 & 2 & & & \\
+26 & 30 & 1 & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vzorec \kr{=SVYHLEDAT(B18;$A$4:$C$8;3;1)} hledá \pojem{největší dolní mez, která není větší než počet bodů}. Sloupec \textit{do} je jen pro čtenáře, funkce ho nepoužívá.
+
+S nulou na konci by 19 bodů skončilo chybou \texttt{\#NENÍ\_K\_DISPOZICI}, protože 19 v prvním sloupci není. A kdyby se řádky seřadily od jedničky, přibližná shoda by přestala fungovat.}
+
+\otazka{Vyřeš šest úloh na spoření ze školního sešitu.}{
+Vždycky se nejdřív určí, \pojem{který údaj chybí}, a podle toho se vybere funkce \zdrojo{P44}{list Finanční}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.37\textwidth}r@{}}
+\toprule
+\textbf{úloha} & \textbf{vzorec} & \textbf{výsledek} \\
+\midrule
+1. 100\,000~Kč na 12 let, 7,5~\% ročně. Kolik bude? & \texttt{=BUDHODNOTA(7,5\%;12;0;-100000)} & 238\,177,96~Kč \\
+2. Kolik uložit, aby za 25 let při 8~\% byl milion? & \texttt{=SOUČHODNOTA(8\%;25;0;1000000)} & -146\,017,90~Kč \\
+3. Za jak dlouho se z 10\,000 stane 20\,000 při 5~\%? & \texttt{=POČET.OBDOBÍ(5\%;0;-10000;20000)} & 14,21 roku \\
+4. Jaký úrok udělá z 500\,000 za 8 let 800\,000? & \texttt{=ÚROKOVÁ.MÍRA(8;0;-500000;800000)} & 6,05~\% \\
+5. 10\,000~Kč na začátku a 1\,000~Kč na počátku každého měsíce, 2 roky, 6~\% ročně & \texttt{=BUDHODNOTA(6\%/12;24;-1000;\allowbreak-10000;1)} & 36\,830,71~Kč \\
+6. 1\,000~Kč na konci každého měsíce, 1 rok, 2,5~\% ročně & \texttt{=BUDHODNOTA(2,5\%/12;12;-1000)} & 12\,138,46~Kč \\
+\bottomrule
+\end{tabular}
+\end{center}
+V úloze 2 je výsledek záporný, protože jde o peníze, které je potřeba vložit. Úlohy 5 a 6 se úročí měsíčně, proto je sazba dělená dvanácti a doba v měsících. Jednička na konci úlohy 5 znamená vklad na počátku měsíce, bez ní by vyšlo jen 36\,703,55~Kč. Úlohu 1 ověříš i bez funkce: 100\,000 · 1,075\textsuperscript{12}.}
+
+\otazka{Půjčka 100\,000~Kč na rok s úrokem 6~\% ročně se splácí měsíčně. Kolik je splátka a co v ní je?}{
+Splátka: \texttt{=PLATBA(6\%/12;12;100000)} = \pojem{-8\,606,64~Kč}. Mínus znamená, že peníze odcházejí \zdroj{W04c}{}. Měsíční sazba je 0,5~\%.
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{měsíc} & \textbf{splátka} & \textbf{úrok} & \textbf{úmor} & \textbf{zbývá} \\
+\midrule
+1 & 8\,606,64 & 500,00 & 8\,106,64 & 91\,893,36 \\
+2 & 8\,606,64 & 459,47 & 8\,147,18 & 83\,746,18 \\
+\dots & \dots & \dots & \dots & \dots \\
+12 & 8\,606,64 & 42,82 & 8\,563,82 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Úrok = zbývající dluh · 0,5~\%, úmor = splátka -- úrok.} Úrok klesá, úmor roste a po poslední splátce musí zůstat nula. Za rok se zaplatí 103\,279,72~Kč, z toho 3\,279,72~Kč jsou úroky. Není to 6~\% ze sto tisíc, protože se dluh během roku zmenšoval \dopl.}
+
+\otazka{Napiš podmínky rozšířeného filtru: dělníci s platem nad 13\,000 nebo dělníci s praxí pod 15 let.}{
+Vlevo je zadaná varianta s NEBO, vpravo pro srovnání varianta s A \zdroj{P46}{1}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{\hspace{3em}}lll@{}}
+\toprule
+\textbf{Funkce} & \textbf{Plat} & \textbf{Délka praxe} & \textbf{Funkce} & \textbf{Plat} & \textbf{Délka praxe} \\
+\midrule
+dělník & \texttt{>13000} & & dělník & \texttt{>13000} & \texttt{<15} \\
+dělník & & \texttt{<15} & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dělníků je 14. Plat nad 13\,000 má 8 z nich, praxi pod 15 let také 8 a obojí zároveň splňují 4.
+\begin{itemize}
+  \item Varianta A najde \pojem{4 lidi}.
+  \item Varianta NEBO najde 8 + 8 -- 4 = \pojem{12 lidí}. Čtyři společní se nesmí počítat dvakrát.
+\end{itemize}
+Slovo dělník musí být \pojem{v obou řádcích}. Kdyby ve druhém chybělo, vyhověl by každý s praxí pod 15 let, tedy i referent nebo mistr.}
+
+\otazka{Souhrnem zjisti průměrný plat za jednotlivé funkce.}{
+Data se seřadí podle sloupce Funkce. Souhrn pak u každé změny ve sloupci Funkce počítá průměr ze sloupce Plat \zdroj{P49}{1}. Po sbalení na druhou úroveň zůstane:
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{funkce} & \textbf{lidí} & \textbf{průměrný plat (Kč)} \\
+\midrule
+dělník & 14 & 13\,214,29 \\
+mistr & 4 & 19\,475,00 \\
+referent & 5 & 18\,160,00 \\
+ředitel & 1 & 35\,000,00 \\
+sekretářka & 1 & 15\,000,00 \\
+vedoucí oddělení & 5 & 21\,040,00 \\
+\midrule
+\textbf{celkový průměr} & 30 & \textbf{16\,963,33} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Celkový průměr je 508\,900 / 30, počítá se \pojem{ze všech lidí}. Průměr ze šesti průměrů by vyšel 20\,314,88 a byl by špatně, protože by jeden ředitel vážil stejně jako čtrnáct dělníků \zdroj{W04d}{}.}
+
+\otazka{Co vrátí databázové funkce pro auta s cenou nad 500~Kč?}{
+Tabulka vozidel je v B4:H11 a auta jsou v ní tři \zdrojo{P56}{databázové funkce, list zdroj}. Kritéria v P4:Q5 mají nahoře \textit{Prostředek} a \textit{cena}, pod nimi \textit{auto} a \texttt{>500}.
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{Prostředek} & \textbf{cena} & \textbf{spotřeba} & \textbf{vyhovuje} \\
+\midrule
+auto & 400 & 5 & ne \\
+auto & 2\,000 & 5 & ano \\
+auto & 4\,000 & 6 & ano \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \kr{=DSUMA($B$4:$H$11;"cena";P4:Q5)} vrátí 6\,000.
+  \item \kr{=DPRŮMĚR($B$4:$H$11;"spotřeba";P4:Q5)} vrátí 5,5.
+  \item \kr{=DPOČET($B$4:$H$11;"cena";P4:Q5)} vrátí 2.
+  \item \kr{=DZÍSKAT($B$4:$H$11;"cena";P4:Q5)} skončí chybou \texttt{\#ČÍSLO!}, vyhovují totiž dva záznamy. S podmínkou \texttt{>2500} zůstane jeden a vrátí se 4\,000.
+\end{itemize}
+DZÍSKAT je tedy vyhledávání podle libovolného počtu podmínek, které na rozdíl od SVYHLEDAT \pojem{nejednoznačný výsledek ohlásí} \zdroj{W04n}{}.}

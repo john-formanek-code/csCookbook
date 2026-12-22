@@ -1,0 +1,63 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Velká prvočísla a šifrování}\label{sec:25-dopl-velka}
+
+\otazka{Proč se prvočísla používají v šifrování?}{
+Protože \pojem{vynásobit dvě velká prvočísla je snadné, ale rozložit výsledek zpátky je neúnosně pomalé}. Součin dvou devíticiferných prvočísel spočítá počítač hned. Najít v součinu čísel o stovkách cifer oba činitele se v rozumném čase neumí.
+
+Na tom stojí šifra RSA. Součin je součástí veřejného klíče, který smí znát každý a kterým kdokoli zprávu zašifruje. Soukromý klíč k rozšifrování se počítá z obou činitelů, a ty má jen majitel. Kdo by uměl velká čísla rychle rozkládat, spočítal by si soukromý klíč také a šifru by prolomil \zdroj{W125c}{9--10}. Princip dvou klíčů viz otázka 19.}
+
+\otazka{Stačil by test do odmocniny i pro čísla používaná v šifrování?}{
+\pojem{Nestačil.} Stomístné číslo má odmocninu padesátimístnou. I při miliardě dělení za sekundu by zkoušení jen lichých čísel trvalo řádově \(10^{33}\) let.
+
+Složitost \(O(\sqrt{n})\) vypadá dobře, dokud \textit{n} je počet prvků. Tady je ale \textit{n} samotné číslo a s každými dvěma ciframi navíc se práce \pojem{zdesetinásobí}. Vzhledem k délce zápisu je to exponenciální růst \zdroj{W125c}{6} \dopl.}
+
+\otazka{Jak se tedy testují obrovská čísla?}{
+\pojem{Pravděpodobnostním testem}, který nehledá dělitele. Ověřuje vlastnost, kterou má každé prvočíslo, kdežto složená čísla ji většinou nemají.
+
+Příklad je \pojem{Fermatův test} \zdrojo{W16a}{Fermatův test prvočíselnosti}. Pro liché prvočíslo \textit{p} dá \(2^{p-1}\) po dělení číslem \textit{p} zbytek 1. Pro 97 opravdu vyjde 1. Pro 91 vyjde 64, takže 91 je složené, i když dělitele neznáš.
+
+Některá složená čísla ale projdou taky, třeba \(341 = 11 \cdot 31\). Zkouší se proto víc různých základů a používají se zdokonalené testy \dopl.}
+
+\otazka{Umí Java otestovat velké číslo sama?}{
+Ano, třída \kr{BigInteger} má metodu \pojem{\kr{isProbablePrime(jistota)}}. Vrátí-li \kr{false}, je číslo určitě složené. Vrátí-li \kr{true}, je to prvočíslo s chybou nejvýš \(\frac{1}{2}\) umocněná na zadanou jistotu \zdrojo{W125d}{isProbablePrime}. Pro jistotu 50 je to šance menší než jedna ku biliardě.
+
+Metoda \kr{nextProbablePrime()} najde nejbližší další. V maturitní úloze ale očekávej, že máš test napsat sám \dopl.}
+
+\otazka{Jak se najde nové velké prvočíslo, když na ně není vzorec?}{
+\pojem{Náhodným zkoušením.} Zvolíš náhodné velké číslo a otestuješ ho. Když neprojde, zkusíš další \zdroj{W125b}{1}.
+
+Funguje to, protože prvočísla řídnou jen pomalu. Mezi stomístnými čísly je prvočíslem zhruba jedno z 230, a když vynecháš sudá, jedno ze 115. Rychlý test takové množství pokusů zvládne hned \dopl.}
+
+\otazka{Proč je rozklad o tolik těžší než test?}{
+Protože test se bez dělitele obejde, kdežto \pojem{rozklad ho musí skutečně najít}. Pro test je známý rychlý postup. Pro rozklad rychlý postup nikdo nezná a ani se nepodařilo dokázat, že neexistuje \zdroj{W125c}{7}.
+
+U malých čísel to nepoznáš, tam obě úlohy řešíš stejným cyklem. Rozdíl se ukáže až u stovek cifer \dopl.}
+
+\section{Další triky}\label{sec:25-dopl-triky}
+
+\otazka{Co znamená, že prvočísla mají tvar \(6k \pm 1\)?}{
+Každé prvočíslo větší než 3 leží \pojem{hned vedle násobku šesti}: 5 a 7, 11 a 13, 17 a 19. Ostatní čísla mají po dělení šesti zbytek 0, 2, 3 nebo 4, takže je dělí dvojka nebo trojka.
+
+Test pak zkouší jen 2, 3 a dál čísla 5, 7, 11, 13, 17, 19, tedy třetinu všech. Obráceně to \pojem{neplatí}: 25 je také hned vedle 24, a prvočíslo není \dopl.}
+
+\otazka{Jde společný dělitel najít bez rozkladu?}{
+Ano, \pojem{Eukleidovým algoritmem} \zdroj{W16d}{30--31}. Větší číslo nahradíš zbytkem po dělení menším a opakuješ, dokud nevyjde nula. Poslední nenulové číslo je výsledek.
+
+Pro 360 a 84: zbytek 24, potom 84 a 24 dá 12, potom 24 a 12 dá 0. Výsledek je \pojem{12}, stejně jako přes rozklad. Stačila tři dělení a žádné prvočíslo. U velkých čísel je rozdíl obrovský, protože zbytky klesají velmi rychle \dopl.}
+
+\otazka{Dá se síto upravit, aby pomohlo s rozkladem?}{
+Ano. Místo škrtnuto si ke každému číslu zapíšeš \pojem{nejmenší prvočíslo, které ho dělí}. Rozklad je pak jen čtení z pole: vezmi zapsané prvočíslo, vyděl jím a pokračuj s výsledkem.
+
+Pro 84: v poli je 2, zbude 42, znovu 2, zbude 21, v poli je 3, zbude 7 a tam je 7. Vyplatí se to, když rozkládáš tisíce čísel z jednoho rozsahu \dopl.}
+
+\otazka{Existuje vzorec, který dává jen prvočísla?}{
+Použitelný \pojem{ne}. Hezky klame \(n^2 + n + 41\): pro \textit{n} od 0 do 39 dá pokaždé prvočíslo. Pro 40 ale vyjde \(1681 = 41 \cdot 41\).
+
+Plyne z toho poučení i pro testování programů: čtyřicet správných výsledků za sebou \pojem{není důkaz}, že je postup správný \dopl.}
+
+\otazka{Proč mívá hešovací tabulka prvočíselnou velikost?}{
+Aby se data \pojem{rozložila rovnoměrně}. Místo pro číslo se určuje zbytkem po dělení velikostí tabulky a za velikost se bere vhodné prvočíslo \zdroj{W1}{91}.
+
+Když jsou klíče násobky čtyř a tabulka má 12 míst, padnou všechny jen na místa 0, 4 a 8. S 13 místy se rozloží do všech, protože čtyřka a třináctka nemají společného dělitele.
+
+Nutné to není. \kr{HashMap} v Javě má počet přihrádek vždy mocninu dvou a rovnoměrnost si zlepšuje promícháním bitů \dopl. Podrobně viz otázka 23.}

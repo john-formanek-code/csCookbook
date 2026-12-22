@@ -1,0 +1,131 @@
+% Podotázka d: Permutace a efektivní algoritmy generování náhodných permutací
+\section{Permutace a jejich náhodné generování}\label{sec:24-permutace}
+
+\otazka{Co je permutace?}{
+\pojem{Jedno konkrétní pořadí všech prvků.} Absolvent školy píše „Skupina všech prvků, které jsou uspořádány v jakémkoliv možném pořadí“ \zdroj{SR22}{1}. Žádný prvek nechybí a žádný se neopakuje.
+
+Pro A, B, C je permutací třeba BCA. AB jí není, protože chybí C, a AAB také ne, protože se A opakuje \dopl.}
+
+\otazka{Kolik permutací má \textit{n} prvků a proč?}{
+\pojem{\(n!\)}, tedy součin všech čísel od 1 do \textit{n} \zdroj{SR22}{1}.
+
+Na první místo jde dát kterýkoli z \textit{n} prvků. Na druhé už jen jeden z \(n - 1\) zbylých, na třetí z \(n - 2\) a tak dál. Ke každé volbě patří všechny další, proto se možnosti násobí. Tři písmena mají \(3 \cdot 2 \cdot 1 = 6\) pořadí \dopl.}
+
+\otazka{Kolik prvků může mít úloha, která prochází všechny permutace?}{
+\pojem{Zhruba dvanáct.} Nalezení všech permutací má faktoriálovou složitost \(O(n!)\) \zdroj{W1}{12}. Při miliardě permutací za sekundu:
+\begin{center}\small
+\begin{tabular}{@{}rrl@{}}
+\toprule
+\textbf{prvků} & \textbf{permutací} & \textbf{jak dlouho} \\
+\midrule
+5 & 120 & hned \\
+10 & 3\,628\,800 & několik milisekund \\
+15 & asi 1,3 bilionu & přes 20 minut \\
+20 & asi 2,4 trilionu & asi 77 let \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rychlejší počítač nepomůže. S každým dalším prvkem se práce vynásobí jeho pořadím \dopl.}
+
+\otazka{K čemu je náhodná permutace?}{
+Všude, kde se má \pojem{použít každý prvek právě jednou, ale v náhodném pořadí}: zamíchané karty, pořadí zkoušených, přeházené otázky v testu, náhodné přehrávání písniček.
+
+Obyčejné losování na to nestačí, protože se v něm čísla opakují. Kdyby se písnička losovala pokaždé znovu, některá by zazněla třikrát a jiná vůbec \dopl.}
+
+\otazka{Co má splnit efektivní algoritmus na náhodnou permutaci?}{
+Dvě věci:
+\begin{itemize}
+  \item \pojem{Rychlost:} práce roste jen úměrně počtu prvků a nic se nedělá zbytečně.
+  \item \pojem{Spravedlivost:} každé z \(n!\) pořadí má stejnou šanci.
+\end{itemize}
+Na druhou se snadno zapomene, protože na jednom výsledku není vidět. Rychlý algoritmus, který některá pořadí zvýhodňuje, je pořád špatně \dopl.}
+
+\otazka{Jaké jsou tři způsoby, jak náhodnou permutaci vyrobit?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.38\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{jak pracuje} & \textbf{hodnocení} \\
+\midrule
+Brutal Force, hrubá síla & vylosuje číslo a projde pole, jestli už tam není & prohledává i losuje zbytečně \\
+Memory Force, pole výskytů & padlé číslo si označí v poli \kr{boolean} & neprohledává, ale ke konci losuje zbytečně \\
+Dvouprůchodový, míchání & naplní pole po řadě a pak prvky prohází & „pořád stejně rychlý“ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Názvy i hodnocení jsou z \zdroj{SR22}{1}, stejné tři metody má i cvičná úloha \zdrojo{H7}{PermutationGenerator}. Efektivní je \pojem{třetí}. Záleží ale na tom, jak přesně se prohazuje \dopl.}
+
+\otazka{Proč se losování s polem výskytů ke konci zpomaluje?}{
+Protože \pojem{volných čísel ubývá, ale losuje se pořád ze všech}:
+\kod[firstline=17, lastline=24, gobble=8]{24/Michani.java}
+U posledního z deseti čísel je volné jediné. Šance na zásah je desetina, takže se čeká v průměru deset pokusů \zdroj{W16d}{271}. Když se průměry pro všechna místa sečtou, vyjde tolik losování:
+\begin{center}\small
+\begin{tabular}{@{}rrr@{}}
+\toprule
+\textbf{prvků} & \textbf{pole výskytů} & \textbf{míchání} \\
+\midrule
+5 & 11 & 4 \\
+10 & 29 & 9 \\
+100 & 519 & 99 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je jinak správný, každé pořadí má stejnou šanci. Špatná je jen rychlost \dopl.}
+
+\otazka{Jak pracuje Fisherův-Yatesův algoritmus?}{
+Pole naplněné po řadě se projde \pojem{od konce a na každé místo se vylosuje jeden z dosud nehotových prvků} \zdroj{W16l}{}:
+\begin{enumerate}
+  \item Začni na posledním indexu \textit{i}.
+  \item Vylosuj \textit{j} od 0 do \textit{i} včetně.
+  \item Prohoď prvky na místech \textit{i} a \textit{j}. Místo \textit{i} je hotové a už se na něj nesahá.
+  \item Posuň se o jedno doleva a opakuj, dokud nezbude první prvek.
+\end{enumerate}
+\kod[firstline=5, lastline=12, gobble=4]{24/Michani.java}
+Je to jako tahat lístky z klobouku. Klobouk je levá část pole, vytažené lístky se skládají vpravo. Žádný lístek nejde vytáhnout dvakrát, proto se \pojem{nic nezahazuje} \dopl.}
+
+\otazka{Proč je v míchání \kr{nextInt(i + 1)}, a ne \kr{nextInt(i)}?}{
+Aby se prvek mohl prohodit \pojem{i sám se sebou}, tedy zůstat na svém místě. I to je jedno z možných pořadí.
+
+S \kr{nextInt(i)} by se každý prvek musel přesunout. Ze tří prvků by pak vznikla jen dvě pořadí, 2~3~1 a~3~1~2, a zbylá čtyři nikdy. Je to zase chyba o jedničku a výsledek přitom vypadá zamíchaně \dopl.}
+
+\otazka{Proč naivní míchání nedává všechny permutace stejně často?}{
+Naivní míchání prohazuje každý prvek s kteroukoli pozicí v \pojem{celém poli}. Stačí spočítat průběhy pro tři prvky:
+\begin{itemize}
+  \item \pojem{Naivně} se třikrát volí ze tří, průběhů je \(3 \cdot 3 \cdot 3 = 27\). Pořadí je 6 a \pojem{27 se šesti beze zbytku dělit nedá}. Tři pořadí proto vzniknou pětkrát a tři jen čtyřikrát.
+  \item \pojem{Správně} se volí ze tří a pak ze dvou, průběhů je \(3 \cdot 2 = 6\). Na každé pořadí připadne přesně jeden \zdroj{W16l}{}.
+\end{itemize}
+U většího pole je to stejné. Průběhů je \(n^n\) a to se \(n!\) beze zbytku dělit nedá, pro pět prvků třeba 3125 a 120.
+
+Problém tedy není v generátoru. I dokonale náhodná čísla by dopadla stejně. Pokus s výsledky je mezi úlohami \viz{sec:24-ulohy} \dopl.}
+
+\otazka{Co udělá \kr{Collections.shuffle}?}{
+Zamíchá \pojem{seznam} správným algoritmem: jde od konce a prohazuje s náhodným prvkem z části od začátku po aktuální místo. Trvá to lineárně dlouho \zdrojo{W16f}{shuffle}.
+
+\begin{itemize}
+  \item \kr{Collections.shuffle(seznam)} použije vlastní generátor.
+  \item \kr{Collections.shuffle(seznam, new Random(3))} zamíchá pokaždé stejně \zdrojo{W16f}{shuffle}.
+\end{itemize}
+Pole \kr{int[]} jí předat nejde. Čísla dej do \kr{ArrayList<Integer>}, nebo použij vlastní cyklus \dopl.}
+
+\otazka{Porovnej složitost způsobů, jak permutaci vytvořit.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.27\textwidth}p{0.33\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{čas} & \textbf{paměť navíc} \\
+\midrule
+pole výskytů & v průměru \(O(n \log n)\), horní mez není & pole \textit{n} hodnot \kr{boolean} \\
+Fisher-Yates & \(O(n)\) \zdroj{W16l}{} & jen pomocná proměnná \\
+všechny permutace & aspoň \(n!\) kroků \zdroj{W1}{12} & hloubka rekurze \textit{n} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozdíl mezi prvními dvěma není jen v průměru. Při losování se zahazováním může být smůla a program losuje libovolně dlouho. Míchání má \pojem{počet kroků pevně daný} \dopl.}
+
+\otazka{Jak se vygenerují všechny permutace?}{
+\pojem{Rekurzí:} na první volné místo zkus postupně každý nepoužitý prvek a zbytek nech uspořádat stejnou metodu. Když nic nezbývá, je jedna permutace hotová.
+\kod[firstline=2, lastline=11, gobble=4]{24/VsechnyPermutace.java}
+V \kr{hotovo} je začátek permutace, v \kr{zbyva} dosud nepoužitá písmena. Podmínka na začátku rekurzi ukončuje (viz otázka 13). Náhoda se tu vůbec nepoužije, vyjde vždycky stejný seznam \dopl.}
+
+\otazka{Jak vylosuješ několik různých čísel, třeba šest ze čtyřiceti devíti?}{
+\pojem{Naplň pole čísly 1 až 49, zamíchej ho a vezmi prvních šest.} Opakovat se nemůžou, protože každé číslo je v poli jednou.
+
+Když je potřeba jen málo čísel z velkého rozsahu, vyplatí se i losování se zahazováním. Opakování je pak vzácné. Použitá čísla si pamatuj v \kr{HashSet} (viz otázka 23). Hlídej ale, jestli je zadání možné: sedm různých čísel od 1 do 6 neexistuje a cyklus by \pojem{nikdy neskončil} \dopl.}

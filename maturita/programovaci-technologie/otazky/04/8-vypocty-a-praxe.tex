@@ -1,0 +1,160 @@
+% Praktické úlohy k otázce 4
+\section{Praktické úlohy u tabule}\label{sec:04-ulohy}
+
+Nejdřív si je zkus na papíře. Další návrhy celých databází jsou v přípravě na praktickou zkoušku, téma 02.
+
+\otazka{Převeď tabulku vysvědčení do třetí normální formy.}{
+Tohle je příklad na tabuli. Výchozí tabulka má v posledním políčku celý seznam:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{id\_žáka} & \textbf{příjmení} & \textbf{třída} & \textbf{třídní} & \textbf{známky} \\
+\midrule
+1 & Dvořák & 3.A & Veselá & matematika (MAT) 2, fyzika (FYZ) 3 \\
+2 & Malá & 3.A & Veselá & matematika (MAT) 1 \\
+3 & Novák & 3.B & Král & matematika (MAT) 4, fyzika (FYZ) 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\pojem{První normální forma.} Každá známka dostane vlastní řádek:
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+\textbf{\underline{id\_žáka}} & \textbf{příjmení} & \textbf{třída} & \textbf{třídní} & \textbf{\underline{předmět}} & \textbf{název} & \textbf{známka} \\
+\midrule
+1 & Dvořák & 3.A & Veselá & MAT & matematika & 2 \\
+1 & Dvořák & 3.A & Veselá & FYZ & fyzika & 3 \\
+2 & Malá & 3.A & Veselá & MAT & matematika & 1 \\
+3 & Novák & 3.B & Král & MAT & matematika & 4 \\
+3 & Novák & 3.B & Král & FYZ & fyzika & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Číslo žáka už řádek neurčí, klíčem je \pojem{dvojice (id\_žáka, předmět)}. Opakování je zatím víc než předtím, to je v pořádku.
+
+\pojem{Závislosti.} U každého sloupce se zeptej, co stačí znát:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{sloupec} & \textbf{stačí znát} & \textbf{závěr} \\
+\midrule
+známka & žáka i předmět & celý klíč, v pořádku \\
+příjmení, třída & žáka & část klíče, porušuje 2NF \\
+název & předmět & část klíče, porušuje 2NF \\
+třídní & třídu & sloupec mimo klíč, porušuje 3NF \\
+\bottomrule
+\end{tabular}
+\end{center}
+Třídní závisí přes třídu i na žákovi. Ve druhém kroku proto odejde s ním a od třídy se oddělí až ve třetím.
+
+\pojem{Druhá normální forma.} Co závisí na části klíče, odejde i s ní:
+\begin{itemize}
+  \item zak (\underline{id\_zak}, prijmeni, trida, tridni)
+  \item predmet (\underline{zkratka}, nazev)
+  \item znamka (\underline{id\_zak, predmet}, znamka)
+\end{itemize}
+
+\pojem{Třetí normální forma.} V tabulce žáků ještě zbyl třídní, který závisí na třídě:
+\begin{itemize}
+  \item zak (\underline{id\_zak}, prijmeni, trida)
+  \item trida (\underline{zkratka}, tridni)
+\end{itemize}
+Tabulky předmětů a známek zůstávají. Celkem jsou čtyři a název matematika je v databázi jen jednou \dopl.}
+
+\otazka{Jak ověříš, že se při rozdělení vysvědčení nic neztratilo?}{
+\pojem{Spoj tabulky zpátky přes klíče} a porovnej výsledek s tabulkou v první normální formě. V SQL na to stačí jeden dotaz:
+\kod{04/vysvedceni/2kontrola.sql}
+Výsledek má pět řádků, stejných jako před rozdělením:
+\kod{04/vysvedceni/2kontrola.out}
+Tabulka známek přitom vypadá v SQL takhle. Je na ní vidět složený primární klíč i dva cizí:
+\kod[firstline=18, lastline=25]{04/vysvedceni/1tabulky.sql}
+Kdyby ve spojeném výsledku řádky přebývaly nebo chyběly, rozdělilo se podle špatného sloupce \dopl.}
+
+\otazka{Urči kardinalitu a řekni, kde bude cizí klíč.}{
+Ke každé dvojici si polož obě otázky a pak se podívej:
+\begin{center}\small
+\begin{tabular}{@{}llp{0.52\textwidth}@{}}
+\toprule
+\textbf{dvojice} & \textbf{vztah} & \textbf{cizí klíč} \\
+\midrule
+zákazník a objednávka & 1:N & u objednávky \\
+objednávka a zboží & M:N & ve spojovací tabulce položek, tam patří i počet kusů \\
+student a jeho karta ISIC & 1:1 & u karty, nesmí se opakovat \\
+herec a film & M:N & ve spojovací tabulce, tam patří i název role \\
+zaměstnanec a oddělení & 1:N & u zaměstnance \\
+\bottomrule
+\end{tabular}
+\end{center}
+Odpověď závisí na pravidlech firmy. Když smí zaměstnanec pracovat na dvou odděleních najednou, je z posledního řádku M:N. \pojem{Pravidlo řekni nahlas}, zkoušející pak vidí, že víš proč \dopl.}
+
+\otazka{Navrhni databázi pro jednoduchý e-shop.}{
+Zadání: uživatel se přihlásí a dává si zboží do košíku, u zboží je název, cena a kategorie.
+\begin{enumerate}
+  \item \pojem{Entity}: uživatel, zboží, kategorie.
+  \item \pojem{Vztahy}: kategorie a zboží je 1:N. Uživatel a zboží je M:N, takže přibude spojovací tabulka košík.
+  \item \pojem{Údaj dvojice}: počet kusů patří do košíku.
+  \item \pojem{Co neukládat}: celkovou cenu, ta se spočítá.
+\end{enumerate}
+
+\begin{schema}{E-shop: PK je primární klíč, FK cizí klíč}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[draw] (u) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{uzivatel}}\\\hline PK & id\_uzivatel\\ & login\\ & heslo\end{tabular}};
+  \node[draw, right=12mm of u] (k) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{kosik}}\\\hline PK, FK & id\_uzivatel\\ PK, FK & id\_zbozi\\ & pocet\end{tabular}};
+  \node[draw, right=12mm of k] (z) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{zbozi}}\\\hline PK & id\_zbozi\\ & nazev\\ & cena\\ FK & id\_kategorie\end{tabular}};
+  \node[draw, right=12mm of z] (c) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{kategorie}}\\\hline PK & id\_kategorie\\ & nazev\end{tabular}};
+  \draw (u) -- node[above, pos=0.2]{1} node[above, pos=0.8]{∞} (k);
+  \draw (k) -- node[above, pos=0.2]{∞} node[above, pos=0.8]{1} (z);
+  \draw (z) -- node[above, pos=0.2]{∞} node[above, pos=0.8]{1} (c);
+\end{tikzpicture}
+\end{schema}
+
+Klíč košíku je dvojice, protože stejné zboží má v košíku jeden řádek a mění se jen počet.}
+
+\otazka{V jaké normální formě jsou tyhle tabulky?}{
+Podtržený je primární klíč.
+\begin{enumerate}
+  \item objednavka (\underline{id}, zakaznik, polozky), kde položky jsou text \textit{2× káva, 1× čaj}. \pojem{Žádná.} V políčku je seznam.
+  \item vzdelavani (\underline{id\_ucitel, kurz}, datum, cena\_kurzu). \pojem{První.} Cena závisí jen na kurzu, tedy na části klíče.
+  \item kniha (\underline{id}, nazev, id\_autor, prijmeni\_autora). \pojem{Druhá.} Příjmení závisí na čísle autora, a to klíč není.
+  \item predmet (\underline{zkratka}, nazev). \pojem{Třetí.}
+\end{enumerate}
+Vždycky řekni nejvyšší splněnou formu a \pojem{sloupec, který brání té další} \dopl.}
+
+\otazka{Které změny databáze knihovny odmítne?}{
+Autoři mají čísla 1 až 4, čtvrtý nemá žádnou knihu. E-mail čtenáře se nesmí opakovat.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{pokus} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+vložit knihu s autorem 99 & odmítne & referenční integrita, autor neexistuje \\
+vložit knihu bez autora & projde & cizí klíč smí být prázdný \\
+smazat autora 1 & odmítne & ukazují na něj knihy \\
+smazat autora 4 & projde & nikdo na něj neukazuje \\
+vložit čtenáře s číslem 1 & odmítne & primární klíč už existuje \\
+vložit druhého čtenáře bez e-mailu & projde & NULL se za opakování nepočítá \\
+vložit výpůjčku s datem 45. 13. & odmítne & hodnota nepatří do domény \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny pokusy jsou vyzkoušené na MariaDB. Pokaždé pojmenuj \pojem{pravidlo, které zabralo} \dopl.}
+
+\otazka{Zkus sám: tabulka školení učitelů. Jaké budou tabulky ve třetí normální formě?}{
+Jeden řádek obsahuje číslo učitele, příjmení, zkratku aprobace, název aprobace a seznam kurzů se zkratkou, datem a cenou.
+
+Řešení:
+\begin{itemize}
+  \item ucitel (\underline{id\_ucitel}, prijmeni, aprobace)
+  \item aprobace (\underline{zkratka}, nazev)
+  \item kurz (\underline{zkratka}, cena)
+  \item vzdelavani (\underline{id\_ucitel, kurz}, datum)
+\end{itemize}
+Seznam kurzů porušil první formu. Cena závisela jen na kurzu, to je druhá. Název aprobace závisel na její zkratce, to je třetí. Datum zůstalo u dvojice, protože závisí na učiteli i na kurzu.
+
+Podobnou databázi mají ve cvičení vyučující \zdroj{P35}{9--11}. Celý postup s mezikroky je v přípravě na praktickou zkoušku, téma 02.}
+
+\otazka{Najdi chybu: tabulka odpovědí ve fóru má jako primární klíč číslo příspěvku.}{
+K jednomu příspěvku se vejde \pojem{jen jedna odpověď}. Primární klíč se nesmí opakovat, takže druhou odpověď databáze odmítne. Návrh zapsal vztah 1:N jako 1:1. Chyba je z dochovaného žákovského řešení \zdrojo{H1}{02\_25b\_Forum}.
+
+Oprava: odpověď dostane vlastní číslo jako primární klíč a číslo příspěvku bude cizí klíč, který se opakovat smí \dopl.}

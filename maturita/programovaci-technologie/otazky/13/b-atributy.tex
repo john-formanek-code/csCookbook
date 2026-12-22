@@ -1,0 +1,117 @@
+% Podotázka b: Atributy, statické a instanční, zapouzdření, viditelnost
+\section{Atributy, zapouzdření a viditelnost}\label{sec:13-atributy}
+
+\otazka{Co je atribut a čím se liší od lokální proměnné?}{
+Atribut je proměnná, která \pojem{patří objektu nebo třídě a uchovává jejich stav}. Zapisuje se ve třídě mimo metody. Absolvent mu říká datová složka nebo nelokální proměnná \zdroj{SR03}{2}\zdroj{SR05}{1}.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{atribut} & \textbf{lokální proměnná} \\
+\midrule
+kde je zapsaná & ve třídě mimo metody & v těle metody \\
+kdo ji vidí & všechny metody třídy & jen svůj blok \\
+jak dlouho žije & stejně dlouho jako objekt & do konce bloku \\
+výchozí hodnota & 0, \kr{false} nebo \kr{null} & žádná, bez přiřazení ji nejde přečíst \\
+\bottomrule
+\end{tabular}
+\end{center}
+Příklad: životy vojáka jsou atribut, protože platí i mezi souboji. Spočítaný zásah \kr{dmg} v metodě \kr{fight} je lokální, po souboji ho nikdo nepotřebuje \zdrojo{P5}{dedicnost/Soldier.java}.}
+
+\otazka{Jaký je rozdíl mezi statickým a instančním atributem?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{instanční} & \textbf{statický} (\kr{static}) \\
+\midrule
+patří & jednomu objektu & celé třídě \\
+kolikrát existuje & tolikrát, kolik je objektů & jednou \\
+existuje bez objektu & ne & ano \\
+přístup zvenku & přes objekt & přes jméno třídy: \kr{Math.PI} \\
+příklad & jméno, síla, životy & počítadlo vojáků, konstanta \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůže otázka: \pojem{může mít každý objekt jinou hodnotu?} Když ano, atribut statický být nesmí, jinak by ji všichni sdíleli \zdroj{SR04}{1}\zdrojo{W12a}{Class Members}.}
+
+\otazka{K čemu se statické atributy používají?}{
+\begin{itemize}
+  \item \pojem{Společný údaj třídy}, typicky počítadlo vytvořených objektů. Zvyšuje se v konstruktoru.
+  \item \pojem{Konstanta:} \kr{public static final int MAX = 10;} \kr{final} zakáže změnu a \kr{static} zařídí, že hodnota je v paměti jen jednou \zdroj{SR04}{1}.
+\end{itemize}
+Konstanty se píšou velkými písmeny a mimo třídu se jménem třídy, například \kr{Math.PI}. Dvě stejně pojmenované konstanty z různých tříd se proto nepopletou \zdroj{SR04}{1}. Jinak se statickým atributům spíš vyhýbej: měnit je může kdokoli odkudkoli a chyba se pak těžko hledá \dopl.}
+
+\otazka{Proč z metody \kr{main} nejde přímo použít instanční atribut?}{
+Protože \kr{main} je statická a \pojem{neběží na žádném objektu}. Program by nevěděl, čí životy myslíš. Překladač hlásí, že proměnná \textit{cannot be referenced from a static context}.
+
+Správná oprava je vytvořit objekt a ptát se jeho. Přidat k atributu \kr{static} chybu sice umlčí, ale všichni vojáci pak budou mít společné životy \zdrojo{W12a}{Class Members}. Opačně to jde: instanční metoda statický atribut použít smí \zdroj{SR04}{1}.}
+
+\otazka{Co je zapouzdření a proč se dělá?}{
+Atributy jsou \pojem{skryté uvnitř třídy} a zvenku se s nimi pracuje jen přes metody. Absolvent školy to shrnuje: „co není nutné, aby bylo vidět, vidět být nemusí“ \zdroj{SR03}{2}.
+\begin{itemize}
+  \item \pojem{Kontrola:} neplatná hodnota se do objektu nedostane, setter ji zastaví \zdroj{SR09}{2}.
+  \item \pojem{Volnost:} vnitřek třídy jde později změnit a ostatní kód to nepozná, protože volá pořád stejné metody.
+  \item \pojem{Méně míst k hledání:} když je v síle špatné číslo, zapsala ho některá metoda téhle třídy, nikdo jiný nemohl.
+\end{itemize}
+Cenou je víc psaní \dopl.}
+
+\otazka{Co jsou getter a setter?}{
+\pojem{Getter} hodnotu atributu vrací, \pojem{setter} ji mění. Vyučující je v kódu označuje jako „metody pro precteni dat - gettery“ a „metody pro zmenu dat - settery“ \zdrojo{P5}{tridy/Student.java}.
+
+Jmenují se podle atributu: \kr{getPower()} a \kr{setPower(int power)}. Getter nemá parametry, setter nic nevrací. Setter napiš jen tam, kde se hodnota po vytvoření opravdu má měnit. Jméno vojáka třeba setter mít nemusí, stačí, že ho nastaví konstruktor \dopl.}
+
+\otazka{Co má třída udělat, když dostane neplatnou hodnotu?}{
+Ve třídách z hodin jsou tři řešení:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.38\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{řešení} & \textbf{ukázka z hodiny} & \textbf{kdy se hodí} \\
+\midrule
+výjimka & záporná síla v konstruktoru draka \zdrojo{P5}{beasts/EmberDragon.java} & volající se o chybě musí dozvědět \\
+nic nezměnit & setter vojáka zápornou sílu neuloží \zdrojo{P5}{dedicnost/Soldier.java} & stará hodnota platí dál \\
+výchozí hodnota & koule s poloměrem -4 dostane 1 \zdrojo{P5}{koule/Koule.java} & existuje rozumná náhrada \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejčistší je \pojem{výjimka}. U druhých dvou program běží dál a nikdo neví, že se něco nepovedlo. V konstruktoru navíc není žádná stará hodnota, ke které by se šlo vrátit \dopl.}
+
+\otazka{Proč je lepší hodnotu dopočítat v getteru než přepisovat atribut?}{
+Protože \pojem{původní hodnota zůstane neporušená}. Drak má v letu poloviční sílu. Buď se při vzletu atribut vydělí dvěma a při přistání zase vynásobí, nebo se nechá být a polovinu vrátí až \kr{getPower()}. Druhou možnost označuje vyučující v kódu jako lepší \zdrojo{P5}{beasts/EmberDragon.java}.
+
+Důvod uvidíš na síle 15. Celočíselné dělení dá 7 a po přistání vyjde 14. Drak by prvním letem o bod síly natrvalo přišel. S getterem se není co kazit \dopl. Je to zároveň příklad zapouzdření: kdo se ptá na sílu, neví, že se počítá.}
+
+\otazka{Co je stínění?}{
+Lokální proměnná nebo parametr má \pojem{stejné jméno jako atribut a zakryje ho}. Samotné jméno pak znamená to bližší, tedy parametr. Na atribut se dostaneš přes \kr{this}, na statický přes jméno třídy \zdroj{SR05}{1}.
+
+V konstruktorech a setterech je to schválně, aby parametr měl srozumitelné jméno. Bez \kr{this} se ale ve \kr{sila = sila;} parametr přiřadí sám do sebe. Atribut zůstane nula a překladač chybu nehlásí \dopl.}
+
+\otazka{Jaké jsou modifikátory přístupu a kdo přes ně vidí?}{
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{modifikátor} & \textbf{táž třída} & \textbf{týž balíček} & \textbf{potomek jinde} & \textbf{všichni} \\
+\midrule
+\kr{public} & ano & ano & ano & ano \\
+\kr{protected} & ano & ano & ano & ne \\
+(žádný) & ano & ano & ne & ne \\
+\kr{private} & ano & ne & ne & ne \\
+\bottomrule
+\end{tabular}
+\end{center}
+Jsou to \pojem{schody}: každý řádek dolů ubere jednu skupinu. \kr{protected} tedy nepustí jen potomky, ale i celý balíček \zdroj{SR09}{2}\zdrojo{W12a}{Controlling Access}.
+
+Vyučující v kódu jmenuje tři slova, private, public a protected \zdrojo{P5}{tridy/Student.java}. Čtvrtá úroveň vznikne tím, že nenapíšeš žádné.}
+
+\otazka{Který modifikátor zvolit?}{
+\pojem{Nejpřísnější, který ještě stačí} \zdrojo{W12a}{Controlling Access}. Atributy \kr{private}, metody pro ostatní \kr{public}, pomocné metody jen pro vnitřní potřebu zase \kr{private}.
+
+Důvod: co je jednou veřejné, začne někdo používat a už to nejde změnit, aniž by se mu program rozbil. Uvolnit přístup později jde vždycky, zpřísnit ho je těžké \dopl. Příkladem je \kr{Soldier}: všechny čtyři atributy jsou soukromé a metody veřejné \zdrojo{P5}{dedicnost/Soldier.java}.}
+
+\otazka{Co je balíček?}{
+\pojem{Pojmenovaná skupina tříd}, která odpovídá složce na disku. Třída, která začíná řádkem \kr{package beasts;}, leží ve složce \kr{beasts} \zdrojo{P5}{beasts/EmberDragon.java}.
+
+Má dva účely. Dvě třídy stejného jména můžou existovat vedle sebe v různých balíčcích. A třídy v jednom balíčku na sebe vidí víc než na ostatní. Třídu z jiného balíčku připojí příkaz \kr{import}, třeba \kr{import java.util.Scanner;} \zdrojo{P5}{prvniHodina/SudaLicha.java}.}
+
+\otazka{Může metoda číst soukromý atribut jiného objektu téže třídy?}{
+Ano. \pojem{\kr{private} chrání před jinými třídami, ne před jinými objekty.} V metodě \kr{bojuj} proto funguje \kr{nepritel.zivoty}, i když jsou životy soukromé \dopl.
+
+V ukázce z hodiny se i tady volají metody, \kr{enemy.getHp()} a \kr{enemy.setHp(hp)} \zdrojo{P5}{dedicnost/Soldier.java}. Je to bezpečnější ve chvíli, kdy getter hodnotu dopočítává nebo ji setter kontroluje.}

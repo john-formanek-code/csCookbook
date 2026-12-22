@@ -1,0 +1,128 @@
+% Podotázka a: Bit/Byte, kódování češtiny, typy souborů, komprese dat
+\section{Bity, čeština, typy souborů a komprese}\label{sec:01-text}
+
+\otazka{Co je bit a bajt a jaký je rozdíl mezi kB a KiB?}{
+\pojem{Bit} je nejmenší jednotka informace a má dvě hodnoty, 0 a 1. \pojem{Bajt} (byte) je osm bitů \zdroj{SA01}{1}. Každý přidaný bit počet možností zdvojnásobí, takže jeden bajt má \(2^8 = 256\) hodnot, tedy čísla 0 až 255.
+
+Malé b znamená bit, velké B bajt. Velikost souboru se udává v bajtech, rychlost přenosu v bitech za sekundu. Připojení 100~Mb/s proto stáhne nejvýš 12,5~MB za sekundu \dopl.
+
+\pojem{Kilobajt} (kB) je 1000 bajtů, \pojem{kibibajt} (KiB) 1024 bajtů. Stejně to pokračuje dál: 1~MB je milion bajtů, 1~MiB je \(1024^2\), tedy 1\,048\,576 bajtů \zdroj{W101a}{}. Číslo 1024 je mocnina dvojky, \(2^{10}\), a je skoro tisíc.
+
+Výrobce disku počítá po tisících, Windows dělí 1024, ale píše GB. Disk s 500~GB proto ukáže jen asi 465~GB, nic z něj nechybí. U výpočtu vždycky řekni, který násobek používáš \dopl.}
+
+\otazka{Co je kódování znaků a proč jich vzniklo tolik?}{
+\pojem{Kódování znaků} je předpis, který každému znaku přiřazuje číslo a bajty, jež se uloží. Bez něj je soubor jen řada čísel.
+
+Základ tvoří ASCII se 128 znaky. Čeština k nim potřebuje dalších 15 malých a 15 velkých písmen s diakritikou \zdroj{W101b}{}. V bajtu zbývá 128 volných hodnot, jenže do nich se písmena všech jazyků nevejdou. Každý výrobce a každá část světa si je proto zaplnily po svém. Jen pro češtinu tak vzniklo nejméně šest různých osmibitových kódování \zdroj{W101b}{}.}
+
+\otazka{Čím se liší ASCII, Windows-1250, ISO 8859-2, Unicode a UTF-8?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.45\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{název} & \textbf{co to je} & \textbf{čeština} \\
+\midrule
+ASCII & 128 znaků: anglická písmena, číslice, znaménka a řídicí znaky & chybí \\
+Windows-1250 & jeden bajt na znak, horní polovinu zaplnil Microsoft znaky střední Evropy & ano, 1 bajt \\
+ISO 8859-2 & totéž podle mezinárodní normy, hlavně unixové systémy & ano, 1 bajt, š, ť a ž jinde \\
+Unicode & seznam znaků všech abeced, každý má svoje číslo & ano, ale neříká, jak číslo uložit \\
+UTF-8 & způsob, jak čísla z Unicode uložit do 1 až 4 bajtů & ano, písmeno s diakritikou 2 bajty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Častá chyba je zaměnit poslední dva: \pojem{Unicode čísluje, UTF-8 ukládá} \zdroj{SA01}{1}\zdroj{W101b}{}\zdroj{W101c}{}.
+
+Windows-1250 a ISO 8859-2 se v češtině liší \pojem{jen v písmenech Š, Ť a Ž}, malých i velkých \zdroj{W101d}{}. Záměna je proto zákeřná: většina textu vypadá v pořádku a rozbije se jen pár slov \dopl.}
+
+\otazka{Co je rozsypaný čaj a jak se mu vyhnout?}{
+Nečitelné znaky místo písmen s diakritikou. Vznikne, když se text \pojem{uloží v jednom kódování a přečte v jiném} \zdroj{W101b}{}. Bajty v souboru jsou v pořádku, jen se špatně vykládají.
+
+Podle podoby se dá poznat příčina. Dva divné znaky místo jednoho znamenají, že se UTF-8 čte jako Windows-1250. Otazník v kosočtverci znamená opačnou záměnu.
+
+Ochrana je jednoduchá: všude používej UTF-8 a kódování vždycky \pojem{uveď výslovně}. Na webu značkou \kr{<meta charset="UTF-8">}, v Javě druhým parametrem při otevření souboru \dopl.}
+
+\otazka{Proč se prosadilo právě UTF-8?}{
+\begin{itemize}
+  \item \pojem{Všechny jazyky najednou.} V jednom textu může být čeština, azbuka i emoji.
+  \item \pojem{Zpětná slučitelnost.} Znaky ASCII mají stejný jediný bajt jako dřív a žádný jiný znak tyto bajty nepoužívá \zdroj{W101c}{}. Starý anglický text je tedy rovnou platné UTF-8.
+  \item \pojem{Úspora.} Text plný značek a příkazů, třeba HTML, zabírá skoro jen jeden bajt na znak.
+\end{itemize}
+Cena za to je různá délka znaků: \pojem{počet bajtů není počet znaků}. Slovo \textit{žák} má 3 znaky a 5 bajtů \dopl.}
+
+\otazka{Co je formát souboru?}{
+„Formát (typ) souboru označuje standard, na základě kterého jsou elektronická data uložena do počítačového souboru.“ \zdroj{P74}{2} Je to tedy \pojem{dohoda, co který bajt znamená}.
+
+Formát odpovídá druhu dat (text, obraz, zvuk) a způsobu jejich kódování \zdroj{P74}{2}. Stejný druh dat může mít víc formátů, které se liší přesností, kompresí nebo tím, co všechno se do nich dá uložit \zdroj{P74}{3}. Tatáž fotka uložená jako BMP, PNG a JPEG vypadá skoro stejně, ale soubory jsou úplně jiné.
+
+Popis formátu se jmenuje \pojem{specifikace}. Některé firmy ji nezveřejní, protože ji považují za obchodní tajemství \zdroj{P74}{4}. Cizí programy pak takový soubor otevřou špatně nebo vůbec \dopl.}
+
+\otazka{Jaký je rozdíl mezi textovým a binárním souborem?}{
+\pojem{Textový} obsahuje jen znaky v nějakém kódování, tisknutelné a řídicí, například konec řádku. \pojem{Binární} obsahuje data v jiné podobě, například barvy bodů nebo vzorky zvuku \zdrojo{S25}{1.Kódování dat}.
+
+Jedničky a nuly jsou v obou. Rozdíl je v tom, jak se čtou. Textový otevřeš v každém editoru, stačí znát kódování. Binární v něm vypadá jako změť znaků a potřebuje program, který zná jeho stavbu. Číslo 1000000 zabere jako text 7 bajtů, jako \kr{int} v binárním souboru 4 (práce se soubory viz otázka 8) \dopl.}
+
+\otazka{Jaké typy souborů znáš?}{
+Podle druhu dat:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{druh} & \textbf{příklady přípon} & \textbf{poznámka} \\
+\midrule
+text & TXT, JSON, HTML, CSV & čitelné v editoru \\
+dokumenty & DOCX, XLSX, PDF & text i s formátováním a obrázky \\
+rastrový obraz & BMP, JPEG, PNG, GIF, TIFF & body \\
+vektorový obraz & SVG, AI, CDR, EPS & tvary \\
+zvuk & WAV, FLAC, MP3, AAC & vzorky nebo jejich komprese \\
+video & MP4, MKV, AVI, MOV & kontejner s obrazem a zvukem \\
+archivy & ZIP, RAR, 7z & víc souborů v jednom, bezeztrátově \\
+\bottomrule
+\end{tabular}
+\end{center}
+Obraz a zvuk podle prezentací \zdroj{P74}{15}\zdroj{P76}{10--19}\zdroj{P78}{7--14}, ostatní skupiny podle \zdrojo{S25}{1.Kódování dat} a \dopl.}
+
+\otazka{Jak program pozná, v jakém formátu soubor je?}{
+Třemi způsoby \zdroj{P74}{5}:
+\begin{itemize}
+  \item \pojem{Podle přípony}, tedy části jména za poslední tečkou. Je to rychlé, ale přípona je jen název a dá se přepsat.
+  \item \pojem{Podle hlavičky}, tedy prvních bajtů souboru, které jsou pro každý formát jiné. Je to přesné, ale program je musí porovnat s databází známých hlaviček. Tak to dělají unixové systémy.
+  \item \pojem{Podle metadat}, která si zvlášť ukládá souborový systém. Při kopírování jinam se můžou ztratit.
+\end{itemize}
+Přejmenování \kr{foto.bmp} na \kr{foto.jpg} tedy formát nezmění. Uvnitř zůstanou stejné bajty \dopl.}
+
+\otazka{Co je komprese a kompresní poměr?}{
+\pojem{Komprese} je „proces, kdy se zmenšuje objem dat zvukového souboru, aby nezabíral tolik místa na pevném disku či jiném médiu a dalo se s ním lépe manipulovat“ \zdroj{P76}{5}. Pro obraz a video platí totéž. Kratší soubor se taky rychleji přenese.
+
+\pojem{Kompresní poměr} je „poměr velikosti souboru před kompresí a po kompresi v bajtech“ a udává, jak je komprese účinná \zdroj{P76}{8}. Když ze 30~MB zbudou 3~MB, je poměr 10\,:\,1.}
+
+\otazka{Čím se liší bezeztrátová a ztrátová komprese?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{bezeztrátová} & \textbf{ztrátová} \\
+\midrule
+princip & zapíše totéž úsporněji & méně důležitou část vypustí \\
+po rozbalení & přesně původní data & jen podobná, původní se nevrátí \\
+zmenšení & menší, zvuk asi na polovinu & velké, zvuk asi na desetinu \\
+použití & texty, programy, archivy, loga, zvuk ke zpracování & fotky, hudba k poslechu, video \\
+formáty & ZIP, PNG, GIF, FLAC & JPEG, MP3, AAC, H.264 \\
+\bottomrule
+\end{tabular}
+\end{center}
+O volbě rozhoduje otázka, \pojem{jestli vadí ztráta jediného znaku}. V programu nebo v účetnictví ano, na fotce ne \zdroj{P76}{6--7, 11, 17--19}\zdroj{P83}{36}\zdroj{P74}{24--27}\zdroj{SA01}{2}.}
+
+\otazka{Jak může bezeztrátová komprese data zmenšit, když nic nevypustí?}{
+Využije toho, že se v datech něco \pojem{opakuje} nebo je něco \pojem{častější}. Tři základní postupy:
+\begin{itemize}
+  \item \pojem{RLE:} úsek stejných hodnot nahradí počtem a hodnotou. Z \kr{BBBBBBBB} je \kr{8B} \zdroj{W101m}{}. Hodí se na jednobarevné plochy.
+  \item \pojem{Slovník:} opakovaný kus dat uloží jednou a příště na něj jen odkáže. Patří sem LZW, které používá GIF \zdroj{P74}{25}.
+  \item \pojem{Huffmanovo kódování:} častým znakům dá krátký kód, vzácným dlouhý \zdroj{P79}{35--37}. Používá se i jako poslední krok v JPEG a MP3.
+\end{itemize}
+ZIP a PNG používají metodu deflate, která spojuje slovník a Huffmanovo kódování \zdroj{P79}{35}\zdroj{W101l}{}\zdroj{W101f}{}. Příklady na RLE a Huffmana jsou ve výpočtech \viz{sec:01-ulohy}.}
+
+\otazka{Co přesně vypustí ztrátová komprese a proč to nevadí?}{
+To, co lidské smysly \pojem{nezachytí nebo zachytí slabě}.
+\begin{itemize}
+  \item \pojem{Zvuk:} heslo MP3 je „smažu, co člověk stejně neuslyší“ \zdroj{P76}{11}. Zmizí třeba tichý tón vedle hlasitého.
+  \item \pojem{Obraz:} JPEG zahodí jemné detaily, protože oko vnímá spíš velké plochy \zdroj{W101r}{}.
+  \item \pojem{Video:} navíc se ukládají jen rozdíly mezi snímky \zdroj{P79}{5}.
+\end{itemize}
+Míru si můžeš zvolit. Čím menší soubor, tím viditelnější jsou chyby, takzvané \pojem{artefakty}: čtverečky v obloze, rozmazané okraje písma, kovový zvuk \dopl.}

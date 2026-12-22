@@ -1,0 +1,240 @@
+% Výpočty a praktické úlohy k otázce 22
+\section{Výpočty a praktické úlohy}\label{sec:22-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Podrobné postupy krok za krokem jsou v přípravě na praktickou zkoušku, téma 15.
+
+\otazka{Rozlož shora dolů program, který z řádku se známkami vypíše průměr.}{
+Rozložení se kreslí jako strom. Nahoře je celá úloha, dole kroky, které už napíšeš rovnou:
+
+\begin{schema}{Rozklad úlohy na metody}{\dopl}
+\begin{tikzpicture}[zaklad, dil/.style={draw, align=center, minimum height=7mm, minimum width=24mm, inner sep=3pt}, level distance=14mm,
+  level 1/.style={sibling distance=46mm}, level 2/.style={sibling distance=26mm}]
+  \node[dil] (kor) {průměr známek}
+    child { node[dil] {nactiZnamky} child { node[dil] {rozděl řádek\\podle mezer} } child { node[dil] {převeď na\\čísla} } }
+    child { node[dil, xshift=6mm] {spoctiPrumer} child { node[dil] {sečti} } child { node[dil] {vyděl počtem} } }
+    child { node[dil] {vypis} };
+  \coordinate (lh) at ($(current bounding box.north west)+(-3mm,0)$); \coordinate (ld) at ($(current bounding box.south west)+(-3mm,0)$);
+  \coordinate (ph) at ($(current bounding box.north east)+(3mm,0)$); \coordinate (pd) at ($(current bounding box.south east)+(3mm,0)$);
+  \draw[->, draw=akcent] (lh) -- node[left, text=akcent, align=right] {shora\\dolů} (ld);
+  \draw[->, draw=akcent] (pd) -- node[right, text=akcent, align=left] {zdola\\nahoru} (ph);
+\end{tikzpicture}
+\end{schema}
+
+\pojem{Shora dolů:} nejdřív vznikne hlavní program a prázdné metody s náhradním obsahem.
+\kod[firstline=2, lastline=14, gobble=4]{22/Kostra.java}
+Program jde přeložit i spustit. Vypíše \texttt{Průměr: 0.0}, což je špatně, ale je vidět, že na sebe metody navazují.
+
+\pojem{Zdola nahoru:} nejdřív vznikne \kr{spoctiPrumer} a hned se vyzkouší na známkách 1, 2, 2, 3, 5.
+\kod[firstline=2, lastline=8, gobble=4]{22/PrumerZnamek.java}
+Vyjde 13 : 5 = \pojem{2,6}. Bez přetypování na \kr{double} by vyšlo 2, a právě to by zkouška dílu hned ukázala \dopl.}
+
+\otazka{Zaplať 6 mincemi 1, 3 a 4 hrubou silou. Kolik možností se vyzkouší?}{
+Čtyřek se vejde 0 až 1, trojek 0 až 2, jedniček 0 až 6. To je \(2 \cdot 3 \cdot 7 = \pojem{42}\) kombinací. Přesně 6 dají jen čtyři z nich:
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{čtyřky} & \textbf{trojky} & \textbf{jedničky} & \textbf{mincí celkem} \\
+\midrule
+0 & 0 & 6 & 6 \\
+0 & 1 & 3 & 4 \\
+0 & 2 & 0 & \textbf{2} \\
+1 & 0 & 2 & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejlepší je 3 + 3. V programu má každá hodnota mince svůj cyklus. Proměnná \kr{kroku} jen počítá, kolik práce to dalo:
+\kod[firstline=8, lastline=21, gobble=4]{22/Mince.java}
+S každou další hodnotou mince přibude vnořený cyklus a počet kombinací se znovu vynásobí \dopl.}
+
+\otazka{Zaplať 6 mincemi 1, 3 a 4 backtrackem a nakresli strom prohledávání.}{
+V uzlu je, kolik zbývá zaplatit, na čáře přidaná mince. Mince se zkoušejí od největší:
+
+\begin{schema}{Strom prohledávání pro částku 6}{\dopl}
+\begin{tikzpicture}[graf, level distance=12mm, level 1/.style={sibling distance=38mm}, uz/.style={draw, circle, minimum size=7mm, inner sep=0pt},
+  popis/.style={font=\footnotesize, align=center}]
+  \node[uz] {6}
+    child { node[uz] {2} child { node[uz] {1} child { node[uz] (k1) {0} edge from parent node[left] {1} } edge from parent node[left] {1} } edge from parent node[above left] {4} }
+    child { node[uz] {3} child { node[uz, vybrany] (k2) {0} edge from parent node[left] {3} } edge from parent node[left] {3} }
+    child { node[uz] (k3) {5} edge from parent node[above right] {1} };
+  \node[popis, right=2mm of k1] {řešení: 4 + 1 + 1\\3 mince};
+  \node[popis, right=2mm of k2, text=akcent] {řešení: 3 + 3\\2 mince};
+  \node[popis, right=2mm of k3] {konec, lepší\\už to nebude};
+\end{tikzpicture}
+\end{schema}
+
+\begin{enumerate}
+  \item Vezmi 4, zbývají 2. Větší mince se nevejdou, vezmi 1 a znovu 1. \pojem{První řešení má tři mince.}
+  \item Vracej mince až na začátek a zkus 3. Zbývají 3, vezmi 3. \pojem{Druhé řešení má dvě mince.}
+  \item Vrať se a zkus 1. Zbývá 5, přibude tedy aspoň jedna mince a celkem budou nejméně dvě. To už dosavadní řešení nepřekoná, větev se \pojem{ořízne}.
+\end{enumerate}
+\kod[firstline=26, lastline=39, gobble=4]{22/Mince.java}
+Parametr \kr{odKtere} zajistí, že další mince není větší než předchozí. Kombinace 1 + 4 + 1 se tak nezkouší podruhé. Metoda se zavolala jen \pojem{7krát} místo 42 kombinací \dopl.}
+
+\otazka{Zaplať 6 mincemi 1, 3 a 4 hladově. Proč to nevyjde nejlépe?}{
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{mince} & \textbf{zbývalo} & \textbf{vejde se} & \textbf{zbývá} \\
+\midrule
+4 & 6 & 1 & 2 \\
+3 & 2 & 0 & 2 \\
+1 & 2 & 2 & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Celkem \pojem{3 mince}, nejlepší řešení má dvě. Po výběru čtyřky zbyly dvě koruny a na ty jsou jen jedničky. Algoritmus se nevrací, takže to neopraví.
+\kod[firstline=41, lastline=49, gobble=4]{22/Mince.java}
+Program je zato nejkratší a na každou hodnotu mince se podívá jednou, ať je částka jakkoli velká \dopl.}
+
+\otazka{Zaplať 6 mincemi 1, 3 a 4 dynamickým programováním.}{
+Do políčka \kr{pocet[c]} se zapíše \pojem{nejmenší počet mincí na částku \textit{c}}. Poslední mince je 4, 3, nebo 1. Ke každé z nich se přičte hotový výsledek pro zbytek a vybere se nejmenší \zdroj{W122a}{20}:
+\begin{center}\small
+\begin{tabular}{@{}clllc@{}}
+\toprule
+\textbf{c} & \textbf{poslední 4} & \textbf{poslední 3} & \textbf{poslední 1} & \textbf{pocet[c]} \\
+\midrule
+0 & & & & 0 \\
+1 & & & 1 + pocet[0] = 1 & 1 \\
+2 & & & 1 + pocet[1] = 2 & 2 \\
+3 & & 1 + pocet[0] = 1 & 1 + pocet[2] = 3 & 1 \\
+4 & 1 + pocet[0] = 1 & 1 + pocet[1] = 2 & 1 + pocet[3] = 2 & 1 \\
+5 & 1 + pocet[1] = 2 & 1 + pocet[2] = 3 & 1 + pocet[4] = 2 & 2 \\
+6 & 1 + pocet[2] = 3 & 1 + pocet[3] = 2 & 1 + pocet[5] = 3 & \textbf{2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=63, lastline=75, gobble=4]{22/Mince.java}
+Které mince to jsou, se zjistí zpětně. U šestky vyhrála poslední trojka, zbývají 3 a tam vyhrála zase trojka. Práce roste jen přímo úměrně: \pojem{částka krát počet druhů mincí} \dopl.}
+
+\otazka{Jak by úlohu s mincemi řešilo rozděl a panuj a proč se na ni nehodí?}{
+Částka se rozdělí na dvě menší, každá se zaplatí stejným postupem a počty mincí se sečtou. Nejmenší případ je částka, na kterou stačí jedna mince.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{rozdělení} & \textbf{počty mincí} & \textbf{celkem} \\
+\midrule
+1 + 5 & 1 + 2 & 3 \\
+2 + 4 & 2 + 1 & 3 \\
+3 + 3 & 1 + 1 & \textbf{2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=51, lastline=61, gobble=4]{22/Mince.java}
+Výsledek je správně, ale chybí obě věci, díky kterým je Quick sort rychlý:
+\begin{itemize}
+  \item Není předem jasné, \pojem{kde dělit}, takže se zkoušejí všechna rozdělení.
+  \item Části \pojem{se opakují}. Už pro částku 6 se jedna koruna řeší šestkrát.
+\end{itemize}
+Stačí si ale výsledky zapisovat a je z toho dynamické programování \dopl.}
+
+\otazka{Porovnej všech pět postupů na mincích 1, 3 a 4.}{
+V políčku je nalezený počet mincí a za lomítkem počet kroků, který napočítal program:
+\begin{center}\small
+\begin{tabular}{@{}rlllll@{}}
+\toprule
+\textbf{částka} & \textbf{hrubá síla} & \textbf{backtrack} & \textbf{hladově} & \textbf{rozděl a panuj} & \textbf{tabulka} \\
+\midrule
+6 & 2 / 42 & 2 / 7 & \textbf{3} / 3 & 2 / 15 & 2 / 18 \\
+12 & 3 / 260 & 3 / 11 & 3 / 3 & 3 / 965 & 3 / 36 \\
+18 & 5 / 665 & 5 / 38 & \textbf{6} / 3 & 5 / 61\,747 & 5 / 54 \\
+24 & 6 / 1575 & 6 / 57 & 6 / 3 & 6 / 3\,951\,907 & 6 / 72 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Krok znamená pokaždé něco jiného (kombinaci, volání metody, porovnání), proto sleduj hlavně, \pojem{jak čísla rostou}.
+\begin{itemize}
+  \item Hladový postup je nejrychlejší, ale pro 6 a 18 dal horší výsledek.
+  \item Rozděl a panuj bez zapisování výsledků roste nejhůř.
+  \item Tabulka roste rovnoměrně: dvojnásobná částka, dvojnásobek kroků.
+  \item Backtrack vychází u malých částek nejlépe z přesných postupů, ale roste rychleji než tabulka. Pro částku 96 už potřebuje 2601 volání, tabulka 288 kroků \dopl.
+\end{itemize}}
+
+\otazka{Spočítej \(3^{13}\) metodou rozděl a panuj.}{
+\pojem{Rozděl:} \(3^{13} = 3^6 \cdot 3^6 \cdot 3\), stačí tedy znát mocninu s polovičním exponentem. \pojem{Vyřeš} ji stejně, a to jen jednou. \pojem{Spoj:} výsledek vynásob sám sebou a u lichého exponentu ještě jednou základem.
+\kod[firstline=4, lastline=14, gobble=4]{22/Mocnina.java}
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{n} & \textbf{čeká na} & \textbf{spojení} & \textbf{vrátí} \\
+\midrule
+13 & \(3^6\) & 729 · 729 · 3 & \textbf{1\,594\,323} \\
+6 & \(3^3\) & 27 · 27 & 729 \\
+3 & \(3^1\) & 3 · 3 · 3 & 27 \\
+1 & \(3^0\) & 1 · 1 · 3 & 3 \\
+0 & na nic & & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Program napočítal 7 násobení, postupné násobení jich potřebuje 12. U \(2^{62}\) je to 11 proti 61. Exponent se pokaždé půlí, složitost je \pojem{\(O(\log n)\)}.
+
+Tady se části neopakují, protože se mocnina s polovičním exponentem spočítá jednou a uloží do proměnné. Dvě volání místo jednoho by celou výhodu zničila \dopl.}
+
+\otazka{Proč je rekurzivní výpočet Fibonacciho čísel pomalý a jak pomůže dynamické programování?}{
+Každý člen je součet dvou předchozích, začíná se 0 a 1. Rekurze přesně podle definice \pojem{počítá totéž pořád znovu}:
+
+\begin{schema}{Strom volání pro pátý člen, modré uzly se počítají znovu}{\zdroj{W15c}{300}}
+\begin{tikzpicture}[graf, every node/.append style={draw, circle, minimum size=6.5mm, inner sep=0pt},
+  level distance=10mm, level 1/.style={sibling distance=64mm}, level 2/.style={sibling distance=30mm},
+  level 3/.style={sibling distance=15mm}, level 4/.style={sibling distance=9mm}]
+  \node {\(F_5\)}
+    child { node {\(F_4\)}
+      child { node {\(F_3\)}
+        child { node {\(F_2\)} child { node {\(F_1\)} } child { node {\(F_0\)} } }
+        child { node[vybrany] {\(F_1\)} } }
+      child { node[vybrany] {\(F_2\)} child { node[vybrany] {\(F_1\)} } child { node[vybrany] {\(F_0\)} } } }
+    child { node[vybrany] {\(F_3\)}
+      child { node[vybrany] {\(F_2\)} child { node[vybrany] {\(F_1\)} } child { node[vybrany] {\(F_0\)} } }
+      child { node[vybrany] {\(F_1\)} } };
+\end{tikzpicture}
+\end{schema}
+
+Pro pátý člen je to 15 volání, pro čtyřicátý už přes 331 milionů. Tabulka každý člen spočítá jednou:
+\kod[firstline=19, lastline=26, gobble=4]{22/Fibonacci.java}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{i} & 0 & 1 & 2 & 3 & 4 & 5 \\
+\midrule
+\textbf{f[i]} & 0 & 1 & 0 + 1 = 1 & 1 + 1 = 2 & 1 + 2 = 3 & 2 + 3 = \textbf{5} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pro čtyřicátý člen stačí 39 sčítání. Z exponenciální složitosti je \pojem{lineární} \zdroj{W1}{66--67}.}
+
+\otazka{Navrhni testovací případy pro metodu, která převádí 0 až 100 bodů na známku.}{
+Zkoušená metoda:
+\kod[firstline=3, lastline=12, gobble=4]{22/Znamkovani.java}
+\pojem{Skupin} je sedm: pět známek a dvě oblasti mimo rozsah. Z každé jeden zástupce a na každé hranici obě strany:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{co se zkouší} & \textbf{vstup} & \textbf{očekávám} \\
+\midrule
+pod rozsahem & −1 & výjimka \\
+spodní okraj & 0 & 5 \\
+hranice pětky a čtyřky & 39 a 40 & 5 a 4 \\
+hranice čtyřky a trojky & 59 a 60 & 4 a 3 \\
+hranice trojky a dvojky & 74 a 75 & 3 a 2 \\
+hranice dvojky a jedničky & 89 a 90 & 2 a 1 \\
+horní okraj & 100 & 1 \\
+nad rozsahem & 101 & výjimka \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hraniční hodnoty tu zároveň slouží jako zástupci všech skupin. Očekávaný výsledek patří do tabulky \pojem{ze zadání, ne z programu}. Jinak by test jen potvrdil, co program dělá \dopl.}
+
+\otazka{Přepiš hranici jedničky a kraje rozsahu do testu v JUnit.}{
+Testovací třída se jmenuje podle zkoušené se slovem \kr{Test} na konci. Pro každý případ je v ní jedna metoda:
+\kod[firstline=10, lastline=20, gobble=4]{22/ZnamkovaniTest.java}
+Nahoře v souboru jsou dva importy, první pro tvrzení a druhý pro anotaci:
+\kod[firstline=1, lastline=2]{22/ZnamkovaniTest.java}
+Slovo \kr{static} v prvním umožní psát \kr{assertEquals} bez názvu třídy \kr{Assertions}. Celá třída má čtyři testy a všechny projdou \dopl.}
+
+\otazka{Test selhal s tímhle výpisem. Co z něj vyčteš?}{
+\kod{22/overeni/SelhaniTestu.out}
+\begin{enumerate}
+  \item Selhal \pojem{jen test \kr{hraniceJednicky}}, test běžné hodnoty prošel. Chyba tedy bude na hranici.
+  \item \textit{expected: <1>} je, co se čekalo, \textit{but was: <2>} je, co metoda vrátila. Pro 90 bodů dala dvojku.
+  \item V programu bylo \kr{body > 90} místo \kr{body >= 90}.
+\end{enumerate}
+Přesně tuhle chybu by test s 80 body nikdy neukázal. Proto se zkoušejí \pojem{hraniční hodnoty} \dopl.}

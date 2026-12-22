@@ -1,0 +1,2 @@
+<p><script>alert('ahoj')</script></p>
+<p>&lt;script&gt;alert(&#039;ahoj&#039;)&lt;/script&gt;</p>

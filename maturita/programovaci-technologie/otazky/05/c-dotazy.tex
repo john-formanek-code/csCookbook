@@ -1,0 +1,119 @@
+% Banka 05 c: dotazy
+\section{Dotazy}\label{sec:05-dotazy}
+
+\otazka{Co je dotaz a proč pokaždé ukáže aktuální data?}{
+Uložená otázka nad daty. Přesná definice z materiálů: „Dotaz je sada pokynů, kterou je možné použít pro práci s daty“ \zdroj{P31}{1}. Výsledek může být seřazený, seskupený nebo filtrovaný a dotazem jde data i vytvořit, změnit nebo smazat.
+
+Ukládá se \pojem{předpis, ne výsledek}. Při každém otevření se pokyny provedou znovu nad tím, co je v tabulkách právě teď. Proto na dotazu stojí i sestava upomínek: každé ráno ukáže aktuální stav a nikdo ji nemusí upravovat. Výsledek zmrazí jen vytvářecí dotaz, protože ho zapíše do nové tabulky \dopl.
+
+Na pozadí každého dotazu je \pojem{příkaz v jazyce SQL}. Znát ho nemusíš, Access ho sestaví podle návrhové mřížky \zdroj{P31}{1}. V zobrazení SQL si ho ale můžeš přečíst a upravit.}
+
+\otazka{Jaké druhy dotazů Access má?}{
+Hlavní dělení je na ty, které \pojem{data jen ukážou}, a \pojem{akční}, které je změní \zdroj{P31}{1--14}, \zdroj{W05q}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.40\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Dotaz} & \textbf{Co udělá} & \textbf{V knihovně} \\
+\midrule
+výběrový & zobrazí vybraná pole a záznamy & nevrácené knihy \\
+souhrnný & výběrový, který seskupí a spočítá & počet výpůjček na čtenáře \\
+parametrický & zeptá se na hodnotu & čtenáři ze zadaného města \\
+křížový & souhrn podle dvou hledisek & výpůjčky podle města a měsíce \\
+akční & vytvoří tabulku, přidá, změní nebo smaže záznamy & zdražení knih \\
+\bottomrule
+\end{tabular}
+\end{center}
+Druhy se dají kombinovat. Školní aktualizační dotaz se nejdřív zeptá na jméno žáka a pak mu přičte pět hodin \zdroj{P35}{7}.}
+
+\otazka{Jak se výběrový dotaz sestaví v návrhové mřížce?}{
+Nahoře jsou \pojem{tabulky spojené čarami}, dole mřížka, ve které každý sloupec je jedno pole. Řádky mřížky znamenají:
+\begin{itemize}
+  \item \pojem{Pole a Tabulka}: co se bere a odkud,
+  \item \pojem{Řadit}: vzestupně nebo sestupně,
+  \item \pojem{Zobrazit}: jestli sloupec bude ve výsledku,
+  \item \pojem{Kritéria a nebo}: podmínky.
+\end{itemize}
+Podle pole se dá vybírat, i když ho nezobrazíš. Seznam nevrácených knih má podmínku na datum vrácení, ale prázdný sloupec s ním ve výsledku nikdo nepotřebuje \zdroj{W05q}{}.}
+
+\otazka{Jak se v mřížce zapíše „a zároveň“ a jak „nebo“?}{
+\pojem{Stejný řádek znamená a zároveň, další řádek znamená nebo} \zdroj{W05d}{}. Stejně funguje i filtr podle formuláře s ouškem Nebo \zdroj{P30}{7}.
+
+Každý řádek kritérií se posuzuje sám za sebe. Chceš nevrácené knihy čtenářů z Jihlavy nebo z Třebíče? Podmínka \texttt{Is Null} u data vrácení musí být na obou řádcích. Kdyby byla jen u Jihlavy, objevila by se i vrácená kniha z Třebíče.}
+
+\otazka{Jak se kritéria zapisují?}{
+Porovnáním, rozsahem, seznamem, \pojem{vzorem pro text} nebo testem na prázdnou hodnotu \zdroj{W05d}{}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Kritérium} & \textbf{Vybere} \\
+\midrule
+\texttt{>200} & větší než 200 \\
+\texttt{Between 100 And 200} & od 100 do 200 včetně krajů \\
+\kr{In ("Jihlava";"Telč")} & jedno z vyjmenovaných měst \\
+\kr{Like "Nov*"} & text začínající na Nov \\
+\texttt{Is Null} & nevyplněné pole \\
+\texttt{\#1.10.2026\#} & přesné datum \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hvězdička zastupuje libovolný počet znaků a funguje jen s \texttt{Like}. V MySQL ji nahrazuje procento (viz otázka 11).}
+
+\otazka{Co je Null a proč se s ním chybuje?}{
+\pojem{Null znamená, že hodnota není známá.} Není to nula ani prázdný text a s ničím se nerovná.
+
+Podmínka \texttt{=Null} proto nenajde nikdy nic, ptát se musíš \texttt{Is Null} \zdroj{W05d}{}. A podmínka \kr{Not "Jihlava"} vynechá i čtenáře, kteří město vyplněné nemají, protože o nich Access neví, jestli v Jihlavě bydlí \dopl.}
+
+\otazka{Kdo v dotazu se dvěma tabulkami zmizí?}{
+Záznamy \pojem{bez protějšku}. Výchozí je vnitřní spojení, které ukáže jen dvojice se stejným klíčem \zdroj{W05m}{}.
+
+Seznam čtenářů s výpůjčkami proto vrátí jen tři čtenáře ze čtyř. Nováková si nic nepůjčila, takže ji není s čím spojit. Poklepáním na čáru mezi tabulkami zvolíš \pojem{všechny záznamy z tabulky čtenářů} (vnější spojení) a objeví se i ona, s prázdnými údaji o knize.}
+
+\otazka{Co se stane, když mezi tabulkami v dotazu chybí čára?}{
+Access spojí \pojem{každý řádek s každým}, vznikne kartézský součin \zdroj{W05m}{}. Ze 4 čtenářů a 6 výpůjček je 24 řádků, i když skutečných dvojic je jen 6.
+
+Poznáš to podle nesmyslně dlouhého výsledku, ve kterém se opakují stejné hodnoty. Když je relace vytvořená předem, čára se v novém dotazu objeví sama \zdroj{W105f}{}.}
+
+\otazka{Co je vypočítané pole a proč se výsledek neukládá do tabulky?}{
+Sloupec dotazu, který vznikne \pojem{výrazem z jiných polí}. Do řádku Pole napíšeš název, dvojtečku a výraz, třeba \texttt{PoSlevě: [Cena]*0,9} \zdroj{P31}{8--9}.
+
+Kdyby byla spočítaná částka uložená v tabulce, po změně ceny by zůstala stará a nikdo by si toho nevšiml. Dotaz ji spočítá při každém otevření znovu, takže vždycky odpovídá \dopl.}
+
+\otazka{Jak funguje parametrický dotaz?}{
+„Dotaz, který vyzve k zadání kritérií, se nazývá parametrický dotaz“ \zdroj{P31}{13}. Místo hodnoty je v kritériu \pojem{text v hranatých závorkách}, třeba \texttt{[Zadej město]}.
+
+Hranaté závorky znamenají název pole. Access takové pole nenajde, a tak se na hodnotu zeptá. Z toho plyne i častá chyba: když se dotaz ptá na něco, co parametr být nemá, je v názvu pole překlep \dopl.}
+
+\otazka{Jak funguje souhrnný dotaz?}{
+\pojem{Rozdělí záznamy do skupin a za každou vrátí jeden řádek.} U každého pole určíš, jestli se podle něj seskupuje, nebo jestli se z něj počítá Sum, Avg, Min, Max nebo Count.
+\obr[0.74\textwidth]{05/souhrn-mrizka}{Počet žáků ve třídě. Podle zkratky a třídního se seskupuje, příjmení se počítají.}{\zdroj{P35}{7}}
+Do mřížky nepatří nic navíc. Kdyby v ní bylo i pole jméno, skupinou by se stal skoro každý žák a místo jednoho řádku za třídu by jich bylo třicet \dopl. V SQL je to klauzule GROUP BY (viz otázka 11).}
+
+\otazka{Jaký je rozdíl mezi Kde a podmínkou u spočítané hodnoty?}{
+\pojem{Kde vybírá záznamy před seskupením}, podmínka u sloupce s funkcí vybírá až hotové skupiny \zdroj{W05z}{}.
+
+\textit{Kolik knih si kdo půjčil v říjnu} potřebuje Kde u data půjčení. \textit{Kdo má víc než dvě výpůjčky} potřebuje podmínku \texttt{>2} u počtu, protože počet před seskupením ještě neexistuje. V SQL jsou to WHERE a HAVING.}
+
+\otazka{Co je křížový dotaz a kdy je lepší než souhrnný?}{
+\pojem{Souhrn podle dvou hledisek rozložený do tabulky}: jedno je v záhlaví řádků, druhé v záhlaví sloupců a v průsečíku je spočítaná hodnota \zdroj{P31}{5--6}.
+
+Materiály ho přirovnávají ke kontingenční tabulce \zdroj{P31}{5}. Údaje jsou stejné jako v souhrnném dotazu se dvěma skupinami, jen se lépe porovnávají. Příklad ze školy: kolik žáků se v kterém roce narodilo v jednotlivých třídách \zdroj{P35}{6--7}.}
+
+\otazka{Jaké jsou akční dotazy a čím se liší?}{
+Čtyři, liší se tím, \pojem{co se stane s cílovou tabulkou} \zdroj{P31}{8--12}, \zdroj{W05q}{}:
+\begin{itemize}
+  \item \pojem{Vytvářecí} založí z výsledku novou tabulku, třeba archiv.
+  \item \pojem{Přidávací} připíše řádky do tabulky, která už existuje.
+  \item \pojem{Aktualizační} změní hodnoty, počet řádků zůstane.
+  \item \pojem{Odstraňovací} smaže celé řádky, ne jednotlivá pole.
+\end{itemize}
+Rozdíl mezi druhým a třetím zdůrazňují i materiály: „Přidávací dotazy nelze použít ke změně dat do jednotlivých polí ve stávajících záznamech“ \zdroj{P31}{11}.}
+
+\otazka{Jak akční dotaz spustit bezpečně?}{
+Nejdřív ho udělej jako \pojem{výběrový a zkontroluj, které záznamy vybral}. Teprve potom změň typ a spusť ho. Vrátit se nedá, a proto se u větší změny předem kopíruje i tabulka.
+
+Dávej pozor na opakované spuštění. Ve školním cvičení se do 82 produktů přidá 19 květnových a je jich 101 \zdroj{P31}{11--12}. Po druhém spuštění by jich bylo 120 a květen by byl v tabulce dvakrát, pokud by opakované řádky nezastavil primární klíč \dopl.}
+
+\otazka{Jaký je rozdíl mezi filtrem a dotazem?}{
+\pojem{Filtr dočasně skryje záznamy} v otevřené tabulce nebo formuláři, dotaz je \pojem{samostatný uložený objekt}.
+
+Filtr omezí zobrazená data, „aniž by bylo nutné změnit návrh použitého dotazu, formuláře nebo sestavy“ \zdroj{P30}{6}. Na jednorázové hledání je rychlejší. Dotaz se vyplatí, když se otázka opakuje, bere data z víc tabulek nebo na ní má stát sestava.}

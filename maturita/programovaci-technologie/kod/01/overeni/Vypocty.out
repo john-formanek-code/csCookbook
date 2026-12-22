@@ -1,0 +1,38 @@
+FHD obrázek: 6220800 B = 6.22 MB = 5.93 MiB; pixelů 2073600
+FHD 8 bitů: 2073600 B, 32 bitů: 8294400 B, 4K 24 b: 24883200 B, pixelů 4K/FHD 4
+10x15 cm na 300 DPI: 1181 x 1772 = 2092732 px, 6278196 B = 6.28 MB
+150 DPI: 591 x 886, poměr pixelů 4.00
+FHD na 300 DPI: 16.3 x 9.1 cm; na 72 DPI: 67.7 cm
+CD: 1411200 b/s, 3 minuty 31752000 B = 31.75 MB = 30.28 MiB
+MP3 128: 2880000 B = 2.88 MB, poměr 11.03; 192: 7.35
+80 minut CD: 846.7 MB; 6,5 h WAV: 3.84 GiB
+24 bit 48 kHz stereo minuta: 17280000 B = 17.28 MB = 16.48 MiB
+FHD video 25 sn/s: 155520000 B/s = 1.24 Gb/s, minuta 9.33 GB, hodina 559.9 GB
+FHD video 50 sn/s: 311040000 B/s = 2.49 Gb/s, minuta 18.66 GB, hodina 1119.7 GB
+8 Mb/s: minuta 60 MB, hodina 3.6 GB, poměr k 25 sn/s 155.5
+5 Mb/s, 90 min: 3.375 GB
+SNR 8 b: 49.92 dB, úrovní 256
+SNR 10 b: 61.96 dB, úrovní 1024
+SNR 16 b: 98.08 dB, úrovní 65536
+SNR 24 b: 146.24 dB, úrovní 16777216
+alias 34100 při 44100: 10000; 5000 při 8000: 3000; perioda 44,1 kHz 22.7 us
+vzorků na periodu: 100 Hz 441, 1 kHz 44.1, 10 kHz 4.41, 20 kHz 2.205
+500 GB = 465.7 GiB; 1 TB = 931 GiB
+352,8 / 44,1 = 8; 96/44,1 = 2.177
+2^1 = 2
+2^4 = 16
+2^8 = 256
+2^16 = 65536
+2^24 = 16777216
+2^32 = 4294967296
+2^48 = 281474976710656
+barvy 10 b na složku: 1073741824
+4:4:4 = 24, 4:2:2 = 16, 4:2:0 = 12 vzorků na 8 px
+rozdíly windows-1250 a ISO 8859-2: š w=9A iso=B9; ť w=9D iso=BB; ž w=9E iso=BE; Š w=8A iso=A9; Ť w=8D iso=AB; Ž w=8E iso=AE; 
+€ v UTF-8 3 B, emoji 4 B
+spoj a 4 + b 7 = 11
+spoj d 9 + e 10 = 19
+spoj ab 11 + c 12 = 23
+spoj de 19 + abc 23 = 42
+Huffman {a=100, b=101, c=11, d=00, e=01}, všech 42 znaků 95 b; tabulka P79 102 b; pevné 3 bity 126 b
+abeced: Huffman 10010101110100 = 14 b, P79 1111101000100101 = 16 b

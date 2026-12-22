@@ -1,0 +1,39 @@
+% Otázky zkoušejícího, které spojují víc podotázek
+\section{Na co se může zkoušející zeptat}\label{sec:10-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Quick sort má v nejhorším případě stejnou složitost jako Bubble sort. Proč se tedy používá?}{
+Protože nejhorší případ \pojem{skoro nikdy nenastane}, když se pivot zvolí rozumně. Na běžných datech má \(n \log n\) \zdroj{P2}{39}. Bubble sort bez kontroly je naproti tomu kvadratický vždycky, s kontrolou skoro vždycky.
+
+U algoritmu se proto nestačí ptát na nejhorší případ. Důležité je i to, jak často nastane a jestli se mu dá předejít \dopl.}
+
+\otazka{Dostaneš seřazené pole a na konec přidáš jeden prvek. Čím ho dořadíš?}{
+\pojem{Insert sortem}, stačí jeho poslední fáze: nový prvek se odloží a větší se posunou, tedy nejvýš \textit{n} posunů. I kdyby běžel celý, na seřazené části se prakticky nezdrží.
+
+Bubble sort s kontrolou by v nejhorším případě potřeboval všechny fáze. Kdyby byl nový prvek nejmenší, posouval by ho doleva po jednom místě za fázi. Select sort by porovnával všechno se vším. Quick sort by si poradil, ale zbytečně by dělil i to, co už hotové je \dopl.}
+
+\otazka{Který z algoritmů použiješ, když potřebuješ jen tři největší čísla?}{
+\pojem{Tři fáze Bubble sortu nebo Select sortu s maximem.} Po každé z nich je další největší prvek definitivně na konci, takže se dá skončit dřív. Pro tisíc čísel jsou to asi tři tisíce porovnání místo celého řazení.
+
+Insert sort se tu nehodí, protože do poslední fáze nevíš, jestli nepřijde něco většího. Třetí největší číslo chtěla po studentech jedna z písemek \zdrojo{P6}{zasobnik}\dopl.}
+
+\otazka{Má smysl seřadit pole kvůli hledání?}{
+Záleží na tom, \pojem{kolikrát se bude hledat}. Quick sort stojí řádově \(n \log n\), jedno hledání v neseřazeném poli jen \(n\). Kvůli jedinému dotazu se tedy řadit nevyplatí.
+
+Při mnoha dotazech ano, každý další stojí jen \(\log n\) kroků binárního vyhledávání. Pro 1000 čísel vychází hranice asi na 27 hledání (viz otázka 9) \dopl.}
+
+\otazka{Proč metoda \kr{bubbleSort} změní i pole ve volající metodě?}{
+Protože pole je \pojem{referenční typ}. Metodě se předá kopie odkazu, ale ta ukazuje na totéž pole, a tak se prvky přehazují přímo v něm. Metody vyučujících pro jednoduchá řazení pole sice i vracejí, je to ale pořád totéž pole \zdrojo{P4}{Sorts.java}.
+
+Kdo potřebuje i původní pořadí, musí si před řazením udělat kopii, třeba \kr{Arrays.copyOf} \dopl.}
+
+\otazka{Co se stane, když v Bubble sortu napíšeš \kr{>=} místo \kr{>}?}{
+Pole se seřadí, ale prohazují se i \pojem{stejné prvky}. Řazení tím ztratí stabilitu a přibudou zbytečné výměny.
+
+U verze s kontrolou je následek horší. Dva stejné sousední prvky se prohodí v každé fázi, takže \kr{swapped} bývá \kr{true} i u hotového pole a algoritmus neskončí dřív \dopl.}
+
+\otazka{Proč Quick sort a ne Merge sort, když ten má zaručené \(n \log n\)?}{
+Quick sort \pojem{nepotřebuje druhé pole} a v praxi bývá rychlejší. V měření z hodin seřadil milion prvků za 0,30 s, Merge sort za 0,55 s \zdroj{P2}{43}.
+
+Merge sort se vybere, když je potřeba \pojem{stabilita} nebo jistota, že se čas nikdy nezhorší. Java proto používá oba: na čísla vylepšený Quick sort, na objekty stabilní Merge sort \zdroj{W14a}{}.}

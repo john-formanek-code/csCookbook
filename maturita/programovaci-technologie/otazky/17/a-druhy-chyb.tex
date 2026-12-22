@@ -1,0 +1,81 @@
+% Podotázka a: Druhy chyb v programování
+\section{Druhy chyb v programování}\label{sec:17-chyby}
+
+\otazka{Jaké druhy chyb v programování rozlišuješ?}{
+Tři, podle toho, \pojem{kdy se projeví a kdo je najde} \zdroj{SR18}{1}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.24\textwidth}p{0.22\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{chyba} & \textbf{kdy se projeví} & \textbf{kdo ji najde} & \textbf{příklad} \\
+\midrule
+syntaktická & při překladu, program se nespustí & překladač & chybí středník \\
+běhová & za běhu, jen pro některá data & Java vyhodí výjimku & dělení nulou \\
+logická (sémantická) & program doběhne, výsledek je špatně & jen programátor & průměr počítaný celočíselně \\
+\bottomrule
+\end{tabular}
+\end{center}
+Od první k poslední roste obtížnost hledání, protože je čím dál méně nápovědy. Příklady jsou doplněné \dopl.}
+
+\otazka{Co je syntaktická chyba?}{
+\pojem{Porušení pravidel zápisu jazyka}: chybějící středník nebo závorka, překlep v klíčovém slově. Absolvent školy píše: „Tyto chyby vždy odhalí compiler“, tedy překladač \zdroj{SR18}{1}.
+
+Program se nepřeloží, takže se ani nespustí. Překladač vypíše číslo řádku, na kterém přestal zápisu rozumět. Chybějící středník ukáže přesně. Skutečná chyba ale může být i výš: když chybí složená závorka, překladač si toho všimne až u další metody nebo na konci souboru \dopl.}
+
+\otazka{Které další chyby najde překladač, i když je zápis správně?}{
+Hlavně \pojem{chyby v typech a jménech}. Příkaz \kr{int a = "ahoj";} má středník i všechno ostatní na místě, ale text se do celého čísla uložit nedá. Stejně odmítne proměnnou, která nebyla deklarovaná, nebo neošetřenou kontrolovanou výjimku.
+
+Spolu se syntaktickými se jim říká \pojem{překladové} chyby. U jazyků, které se předem nepřekládají, se program spustí i s takovou chybou a ta se ukáže až za běhu \zdroj{L25}{1}. Kontrola předem je proto velká výhoda Javy: na záměnu typu přijdeš dřív než uživatel \dopl.}
+
+\otazka{Co je běhová chyba?}{
+Chyba, která \pojem{nastane až při provádění programu} a jen za určitých podmínek. V Javě se projeví výjimkou, která řekne, co se stalo a na kterém řádku \zdroj{SR18}{1}.
+
+Příklady: dělení nulou, index mimo pole, práce s hodnotou \kr{null}, chybějící soubor, převod textu \kr{abc} na číslo. Překladač je najít nemůže, protože neví, jaká data přijdou \dopl.}
+
+\otazka{Co je logická chyba a proč je nejhorší?}{
+Chyba \pojem{v postupu, ne v zápisu}: prohozené příkazy, špatná podmínka, špatně navržený algoritmus \zdroj{SR18}{1}. Program běží, nespadne a vypíše výsledek, který není správný.
+
+Nejhorší je proto, že \pojem{ji nic neohlásí}. Počítač neví, jaký výsledek chceš. Průměr známek 1, 2, 2 spočítaný jako \kr{soucet / pocet} ze dvou celých čísel vyjde 1.0 místo 1,67 a na pohled vypadá v pořádku \dopl.}
+
+\otazka{Může za chybu vždycky programátor?}{
+Ne. Jiná škola dělí chyby podle původu na \zdroj{L25}{1}:
+\begin{itemize}
+  \item \pojem{hardwarové}, například selhání disku,
+  \item \pojem{uživatelské}: uživatel zadá text místo čísla nebo centimetry místo metrů,
+  \item \pojem{programátorské}, tedy syntaktické a sémantické.
+\end{itemize}
+Za cizí chybu programátor nemůže, ale měl by s ní \pojem{počítat}. Text místo čísla se pozná a dá se ošetřit. Centimetry místo metrů program nepozná, pomůže jen jasný popis u políčka nebo kontrola, jestli je hodnota rozumná \dopl.}
+
+\otazka{Jaký je rozdíl mezi chybou a výjimkou?}{
+\pojem{Chyba} je příčina, \pojem{výjimka} je způsob, jak se o problému za běhu dozvíš.
+
+Ne každá chyba výjimku vyvolá: logická neudělá nic. A ne každá výjimka znamená chybu v programu. Chybějící soubor je situace, se kterou správný program počítá. Podle poznámek jiné školy výjimka „nemusí vždy nutně znamenat chybu“, ale upozorňuje na neobvyklou událost \zdrojo{L30}{vyjimky.md}.}
+
+\otazka{Co je ladění a jaké nástroje se k němu používají?}{
+Ladění (debugging) je podle poznámek jiné školy „metodický postup při odhalování chyb“ \zdroj{L25}{1}. Nástroje:
+\begin{itemize}
+  \item \pojem{breakpoint} (zarážka): program se na zvoleném řádku zastaví,
+  \item \pojem{krokování}: pokračuje se po jednom řádku,
+  \item \pojem{náhled do paměti}: vidíš hodnoty proměnných v daném okamžiku,
+  \item \pojem{logování}: program průběžně vypisuje, co dělá, do konzole nebo do souboru.
+\end{itemize}
+Hodí se hlavně na logické chyby, protože u nich nepomůže překladač ani výpis výjimky \dopl.}
+
+\otazka{Jak najdeš logickou chybu pomocí ladicího nástroje?}{
+\begin{enumerate}
+  \item Najdi \pojem{co nejmenší vstup}, na kterém je výsledek špatně, a spočítej ho ručně.
+  \item Dej breakpoint na začátek podezřelé části.
+  \item Krokuj a po každém řádku porovnávej proměnné s ručním výpočtem.
+  \item První řádek, na kterém se liší, je místo chyby.
+  \item Oprav ho a zkus znovu i vstupy, které předtím fungovaly.
+\end{enumerate}
+U průměru známek uvidíš, že součet 5 i počet 3 jsou správně a výsledek dělení už ne. Tím víš, že chyba je v dělení \dopl.}
+
+\otazka{Jak chybám předcházet?}{
+\begin{itemize}
+  \item Psát program \pojem{po malých částech} a každou hned vyzkoušet. Chyba je pak v posledních pár řádcích.
+  \item \pojem{Kontrolovat vstupy} na začátku metody, dřív než se s nimi počítá.
+  \item Zkoušet \pojem{krajní hodnoty}: prázdné pole, nulu, záporné číslo, poslední prvek.
+  \item Číst varování překladače a používat srozumitelné názvy.
+  \item Psát jednotkové testy, které po každé změně zkontrolují, že všechno pořád platí (viz otázka 22).
+\end{itemize}
+Čím dřív se chyba najde, tím je oprava levnější. Překlep opravíš za chvíli, chybu u uživatele musíš nejdřív zopakovat a najít \dopl.}

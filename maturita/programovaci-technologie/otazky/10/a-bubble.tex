@@ -1,0 +1,122 @@
+% Podotázka a, první část: řazení obecně a Bubble sort
+\section{Řazení a Bubble sort}\label{sec:10-bubble}
+
+\otazka{Co je řazení a co k němu algoritmus potřebuje?}{
+\pojem{Přerovnání prvků pole podle zadaného pravidla} \zdroj{P2}{2}. Potřebuje dvě věci:
+\begin{itemize}
+  \item \pojem{Pole}, ve kterém se k libovolnému prvku dostane v konstantním čase \zdroj{P2}{3}.
+  \item \pojem{Pravidlo}. Stačí „jakákoliv funkce, která pro dva prvky určí jejich pořadí“ \zdroj{P2}{3}.
+\end{itemize}
+Proto jde stejným algoritmem řadit čísla, texty i objekty. Mění se jen porovnání, postup zůstává.}
+
+\otazka{K čemu je dobré mít data seřazená?}{
+Hlavně se v nich dá \pojem{rychle hledat}. V seřazeném poli stačí na milion prvků nejvýš 20 kroků binárního vyhledávání (viz otázka 9).
+
+Navíc jsou duplicity hned vedle sebe, minimum a maximum jsou na krajích a medián uprostřed. A člověk se v seřazeném seznamu vyzná \dopl.}
+
+\otazka{Co je složitost řadicího algoritmu a v čem se měří?}{
+Říká, \pojem{jak roste množství práce, když roste počet prvků}. Zapisuje se jako funkce, která udává počet elementárních operací v závislosti na počtu prvků \zdroj{P2}{4}.
+
+U řazení se počítají dvě operace, \pojem{porovnání} dvou prvků a \pojem{přesun} prvku. Počítají se zvlášť, protože jejich cena bývá různá. Porovnat dva texty trvá déle než porovnat dvě čísla, přesunout velký záznam déle než přesunout odkaz na něj \dopl.}
+
+\otazka{Jaký je princip Bubble sortu?}{
+Pole se prochází od začátku a \pojem{porovnávají se vždy dva sousední prvky}. Je-li levý větší než pravý, prohodí se \zdroj{P2}{6}. Po první fázi je největší prvek na konci a celý postup se opakuje se zbytkem \zdroj{P2}{8}.
+\kod[firstline=4, lastline=14, gobble=4]{10/Razeni.java}
+Velké hodnoty stoupají na konec jako bublinky k hladině, odtud název \zdroj{W1}{15}. Stejný kód mají vyučující na snímku i v souboru \zdroj{P2}{9}\zdrojo{P4}{Sorts.java}.}
+
+\otazka{Krokuj Bubble sort na poli 7 2 5 9 1.}{
+Tučně je část, která už je na konečném místě.
+\begin{center}\small
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+\textbf{fáze} & \textbf{pole po fázi} & \textbf{porovnání} & \textbf{výměny} \\
+\midrule
+ & 7 2 5 9 1 & & \\
+1 & 2 5 7 1 \textbf{9} & 4 & 3 \\
+2 & 2 5 1 \textbf{7 9} & 3 & 1 \\
+3 & 2 1 \textbf{5 7 9} & 2 & 1 \\
+4 & 1 \textbf{2 5 7 9} & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Uvnitř první fáze se mění pole takto: 7 a 2 se prohodí (2 7 5 9 1), 7 a 5 se prohodí (2 5 7 9 1), 7 a 9 zůstanou, 9 a 1 se prohodí (2 5 7 1 9). Celkem 10 porovnání a 6 výměn, ověřil to program \dopl.
+
+Všimni si jedničky: \pojem{velké číslo dojde na konec za jednu fázi, malé se posune za fázi jen o jedno místo doleva}.}
+
+\otazka{Vysvětli meze obou cyklů: proč \kr{i < data.length - 1} a \kr{j < data.length - i - 1}?}{
+\pojem{Vnější cyklus} proběhne (\textit{n} \(-\) 1)krát. Každá fáze dá na místo aspoň jeden prvek, a když jich je hotových \textit{n} \(-\) 1, na poslední zbývá jen to správné.
+
+\pojem{Vnitřní cyklus} se zkracuje ze dvou důvodů:
+\begin{itemize}
+  \item \kr{- 1} proto, že se čte i pravý soused \kr{data[j + 1]}. Bez toho program sáhne za konec pole a spadne.
+  \item \kr{- i} proto, že po \textit{i} fázích je na konci \textit{i} prvků hotových. Bez toho seřadí správně, jen udělá asi dvakrát víc porovnání \dopl.
+\end{itemize}}
+
+\otazka{Kolik porovnání a výměn udělá Bubble sort?}{
+\begin{itemize}
+  \item \pojem{Porovnání:} \((n-1) + (n-2) + \dots + 1 = \frac{1}{2}(n^2-n)\).
+  \item \pojem{Výměny:} od 0 do \(\frac{1}{2}(n^2-n)\) \zdroj{P2}{11}.
+\end{itemize}
+Nula výměn je u seřazeného pole, maximum u pole pozpátku, kde se prohodí každá porovnaná dvojice. Pro 5 prvků je to 10 porovnání, pro 1000 už 499\,500.
+
+Pro velká \textit{n} rozhoduje člen \(n^2\), složitost je tedy \pojem{kvadratická}, \(O(n^2)\).}
+
+\otazka{Jak funguje Bubble sort s kontrolou seřazení?}{
+Pamatuje si, jestli ve fázi \pojem{proběhla aspoň jedna výměna}. „Když se neprovede žádná výměna, je seřazeno.“ \zdroj{P2}{12}
+\kod[firstline=16, lastline=29, gobble=4]{10/Razeni.java}
+Žádná výměna znamená, že každý prvek je menší nebo stejný jako jeho pravý soused, a to je přesně seřazené pole. Proměnná \kr{swapped} se musí nastavit na \kr{false} \pojem{na začátku každé fáze}, jinak by si pamatovala starou výměnu \zdrojo{P4}{Sorts.java}. V diagramu vyučujících hraje stejnou roli ZM \zdrojo{P3}{BUBBLE}.
+
+Prezentace téhle verzi říká \textit{Bubble sort se zarážkou}. S vyhledáváním se zarážkou nemá nic společného, žádný prvek se nepřidává.}
+
+\otazka{Nakresli vývojový diagram Bubble sortu.}{
+Jsou to \pojem{dva cykly v sobě} a uvnitř podmínka s výměnou. K tomu vyučující kreslí \pojem{indikátor změny} ZM: před každou fází se vynuluje a při výměně se nastaví na jedničku. Zůstane-li po fázi nulový, pole už je seřazené a skočí se rovnou na výpis.
+\begin{schema}{Bubble sort podle diagramu vyučujících, indexy jsou posunuté na začátek od nuly}{\zdrojo{P3}{BUBBLE}}
+\begin{tikzpicture}[vd, node distance=3.6mm and 12mm,
+    cyklus/.style={draw, chamfered rectangle, chamfered rectangle xsep=20mm, minimum width=32mm, minimum height=7mm, inner sep=2pt, align=center}]
+  \node[mezni] (z) {Z};
+  \node[podprogram, minimum width=36mm, below=of z] (n) {Načti vektor A[N]};
+  \node[cyklus, below=of n] (ci) {I = 0, N-2, 1};
+  \node[proces, below=of ci] (zm) {ZM = 0};
+  \node[cyklus, below=of zm] (cj) {J = 0, N-2-I, 1};
+  \node[podm, below=of cj] (d) {A[J] > A[J+1]};
+  \node[proces, right=of d] (p) {POM = A[J]\\A[J] = A[J+1]\\A[J+1] = POM\\ZM = 1};
+  \node[cyklus, below=15mm of d] (ej) {Konec cyklu J};
+  \node[podm, below=of ej] (t) {ZM == 0};
+  \node[cyklus, below=of t] (ei) {Konec cyklu I};
+  \node[podprogram, minimum width=36mm, below=8mm of ei] (o) {Zobraz vektor A[N]};
+  \node[mezni, below=of o] (k) {K};
+  \draw (z)--(n) (n)--(ci) (ci)--(zm) (zm)--(cj) (cj)--(d) (ej)--(t) (ei)--(o) (o)--(k);
+  \draw (d) -- node[znak, right, pos=0.2]{-} (ej);
+  \draw (d) -- node[znak, above]{+} (p);
+  \coordinate (de) at ($(d.south)!0.65!(ej.north)$);
+  \draw (p.south) -- (p.south |- de) -- (de);
+  \draw (t) -- node[znak, right]{-} (ei);
+  \coordinate (eo) at ($(ei.south)!0.5!(o.north)$);
+  \draw (t.east) -- node[znak, above, pos=0.3]{+} ++(14mm,0) coordinate (tr) -- (tr |- eo) -- (eo);
+  \draw (cj.west) -- ++(-8mm,0) coordinate (jl) -- (jl |- ej.west) -- (ej.west);
+  \draw (ci.west) -- ++(-14mm,0) coordinate (il) -- (il |- ei.west) -- (ei.west);
+\end{tikzpicture}
+\end{schema}
+Zápis \textit{I = 0, N-2, 1} znamená počáteční hodnotu, koncovou hodnotu včetně a krok. Čára vnitřního cyklu musí zůstat celá uvnitř vnějšího. Když ZM vynecháš, zbude základní Bubble sort bez kontroly seřazení.}
+
+\otazka{Kdy kontrola seřazení opravdu pomůže?}{
+Když je pole \pojem{skoro seřazené a žádný malý prvek nestojí daleko vpravo}. Hotové pole pozná po jediné fázi, stačí \textit{n} \(-\) 1 porovnání.
+\begin{itemize}
+  \item 1 2 3 5 4: první fáze prohodí 5 a 4, druhá už nic, konec. Stačí \pojem{2} fáze.
+  \item 2 3 4 5 1: jednička se za fázi posune jen o místo, potřebné jsou všechny \pojem{4}.
+\end{itemize}
+Na náhodných datech nepomůže skoro vůbec. V měření vyučujících trvalo 100\,000 prvků bez kontroly 89 s, s kontrolou 90 s \zdroj{P2}{43}. Příklady ověřil program \dopl.}
+
+\otazka{Jak se dá Bubble sort ještě vylepšit?}{
+Prezentace uvádí tři další úpravy \zdroj{P2}{12}:
+\begin{itemize}
+  \item \pojem{Ripple sort} si pamatuje místo první výměny a příště začne těsně před ním. Přeskočí tak začátek pole, kde se nic neměnilo.
+  \item \pojem{Shake sort} prochází pole střídavě zleva a zprava. Pomůže malým prvkům na konci, kterým by jinak cesta doleva trvala mnoho fází.
+  \item \pojem{Shuttle sort} po výměně protlačí menší prvek hned až na jeho místo. Tím se podobá Insert sortu.
+\end{itemize}
+Všechny \pojem{zůstávají kvadratické}. Nejlepší z nich, Shuttle sort, ušetřil na 100\,000 prvcích asi polovinu času \zdroj{P2}{43}.}
+
+\otazka{Jak změníš řazení ze vzestupného na sestupné?}{
+\pojem{Otočením porovnání prvků.} V Bubble sortu napíšeš \kr{data[j] < data[j + 1]} a na konec pak putuje nejmenší prvek. U Select sortu se místo minima hledá maximum, u Insert sortu se posouvají menší prvky.
+
+V Quick sortu se musí otočit \pojem{obě} podmínky: \kr{data[i] > pivot} a \kr{data[j] < pivot} \zdrojo{H7}{Sorty}. Porovnání indexů \kr{i <= j} se nemění.}

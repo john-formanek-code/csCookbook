@@ -1,0 +1,83 @@
+% Podotázka b: DML
+\section{DML: přidávání, úprava a mazání záznamů}\label{sec:11-dml}
+
+\otazka{Co je DML a které příkazy do něj patří?}{
+Data Manipulation Language je část SQL, která \pojem{mění záznamy v tabulkách}. Patří do ní INSERT (přidat), UPDATE (upravit) a DELETE (smazat).
+
+Složení tabulky se přitom nemění. Pomůže představa formuláře: DDL navrhne, jaké kolonky na něm budou, DML vyplňuje, opravuje a skartuje jednotlivé listy \dopl. Vyučující mají každému z příkazů věnovanou vlastní prezentaci \zdroj{P11}{16}, \zdroj{P12}{28}, \zdroj{P13}{29}.}
+
+\otazka{Jak se vloží nový záznam?}{
+Příkazem \pojem{INSERT INTO}. V první závorce jsou sloupce, za VALUES hodnoty \pojem{ve stejném pořadí} \zdroj{P11}{26}:
+\kod[lastline=3]{11/dml/insert/1_insert.sql}
+Sloupec \kr{id_kniha} chybí schválně, jeho číslo přidělí AUTO\_INCREMENT. Vzniknou knihy číslo 7 a 8:
+\kod{11/dml/insert/1_insert.out}
+Text a datum patří do apostrofů, čísla ne. Desetinná čárka se píše jako tečka.}
+
+\otazka{Proč v příkazu INSERT vypisovat názvy sloupců, když se dají vynechat?}{
+Protože bez nich musíš dodat hodnoty \pojem{pro všechny sloupce a přesně v tom pořadí, v jakém jsou v tabulce}. Stačí, aby někdo přidal sloupec, a příkaz přestane fungovat. Horší je, když se dva textové sloupce prohodí. Chyba se neohlásí a příjmení skončí v poli pro jméno.
+
+S vypsanými názvy je vidět, co kam patří. Vynechaný sloupec dostane výchozí hodnotu nebo NULL. Když je povinný a výchozí hodnotu nemá, příkaz skončí chybou \dopl.}
+
+\otazka{Jak vložit víc záznamů najednou a co udělá IGNORE?}{
+Za VALUES napíšeš \pojem{víc závorek oddělených čárkou}. Přepínač \pojem{IGNORE} pak přeskočí chybné záznamy a ostatní vloží \zdroj{P11}{28}.
+\kod[lastline=4]{11/dml/ignore/2_ignore.sql}
+E-mail \kr{adam@example.cz} už v tabulce je a sloupec má UNIQUE. Vložili se jen zbylí dva:
+\kod{11/dml/ignore/2_ignore.out}
+Bez IGNORE by příkaz skončil chybou a nevložil by nikoho. Přeskočí se řádek, který porušuje třeba UNIQUE nebo cizí klíč. Neplatnou hodnotu ale IGNORE \pojem{upraví a uloží} \zdrojo{W03p}{Ignoring Errors}: moc dlouhé jméno zkrátí a místo chybějícího povinného textu zapíše prázdný. Nenahrazuje tedy kontrolu dat \dopl.}
+
+\otazka{Jak funguje příkaz UPDATE?}{
+Ve všech řádcích, které splní podmínku, \pojem{přepíše vyjmenované sloupce}. Za SET se píšou jen ty, které se mají změnit \zdroj{P13}{29}.
+\kod[lastline=2]{11/dml/update/3_update.sql}
+První příkaz zapíše, že se kniha z výpůjčky 2 vrátila. Druhý zdraží všechny knihy autora 3 o deset procent, protože novou hodnotu počítá ze staré:
+\kod[firstline=6]{11/dml/update/3_update.out}
+Víc sloupců najednou se oddělí čárkou. Podmínka podle primárního klíče zaručí, že se změní nejvýš jeden řádek.}
+
+\otazka{Jak funguje příkaz DELETE?}{
+Smaže \pojem{celé řádky, které splní podmínku}: \kr{DELETE FROM tabulka WHERE (podmínka)} \zdroj{P12}{28}.
+\kod[lastline=1]{11/dml/delete/4_delete.sql}
+Smažou se všechny vrácené výpůjčky a zůstanou tři nevrácené. Jedno políčko takhle smazat nejde. Na to slouží UPDATE, který do něj zapíše NULL.
+
+Mezi DELETE a FROM se nepíše hvězdička ani seznam sloupců, protože se maže vždy celý řádek \dopl.}
+
+\otazka{Co se stane, když u UPDATE nebo DELETE chybí WHERE?}{
+Příkaz se provede \pojem{na všech řádcích tabulky}. Podmínka podle vyučujících povinná není, protože někdy můžeš chtít upravit všechno \zdroj{P13}{29}. DELETE bez podmínky smaže všechny záznamy \zdroj{P12}{28}.
+
+Databáze nic neohlásí, pro ni je to správný příkaz. Zpátky se data dostanou jen ze zálohy, nebo když byla změna součástí transakce, kterou jde vrátit \dopl.}
+
+\otazka{Jak se bezpečně maže nebo mění víc záznamů?}{
+Napiš nejdřív \pojem{SELECT se stejnou podmínkou} a podívej se, které řádky vrátí. Teprve pak přepiš začátek na DELETE nebo UPDATE:
+\begin{enumerate}
+  \item \kr{SELECT * FROM kniha WHERE rok < 1900;}
+  \item zkontroluj, že je to opravdu to, co má zmizet,
+  \item \kr{DELETE FROM kniha WHERE rok < 1900;}
+\end{enumerate}
+Když se maže jeden konkrétní záznam, patří do podmínky jeho primární klíč. Jméno se může opakovat. Vyučující kvůli tomu posílá v odkazu na smazání číslo záznamu \zdroj{P12}{21} \dopl.}
+
+\otazka{Jaký je rozdíl mezi DELETE, TRUNCATE a DROP?}{
+\pojem{DELETE maže řádky, TRUNCATE tabulku vyprázdní a DROP ji zruší úplně.}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \textbf{DELETE} & \textbf{TRUNCATE} & \textbf{DROP TABLE} \\
+\midrule
+co smaže & řádky podle podmínky & všechny řádky & celou tabulku \\
+tabulka zůstane & ano & ano & ne \\
+číslování & pokračuje & začne od 1 & zmizí \\
+jde vrátit zpátky & ano, v transakci & ne & ne \\
+část jazyka & DML & DDL & DDL \\
+\bottomrule
+\end{tabular}
+\end{center}
+TRUNCATE tabulku uvnitř smaže a založí znovu prázdnou, proto je u velkých tabulek rychlejší a proto patří k DDL \zdrojo{W03g}{TRUNCATE TABLE}. Rozdíl v číslování je vyzkoušený: po smazání tří záznamů dostal další číslo 4, po TRUNCATE číslo 1. Tabulku, na kterou ukazuje cizí klíč, TRUNCATE vyprázdnit odmítne.
+
+Vyučující mají z těchto tří DELETE \zdroj{P12}{28} a DROP \zdroj{P10}{23}, TRUNCATE je ve tvém cvičení s kroužky \zdrojo{VP3}{test\_krouzky\_knihovna.sql}.}
+
+\otazka{Proč nejde smazat čtenáře, který má výpůjčky?}{
+Zakáže to \pojem{cizí klíč}. Výpůjčka ukazuje na čtenáře a po smazání by ukazovala do prázdna. Databáze ohlásí \textit{foreign key constraint fails} a nesmaže nic.
+
+Řeší se to pořadím: \pojem{nejdřív záznamy, které ukazují}, tedy výpůjčky, a potom čtenář. Vkládá se obráceně, nejdřív čtenář a pak jeho výpůjčka. Druhá možnost je nastavit u cizího klíče CASCADE, ale pak zmizí i historie, o kterou možná stojíš \dopl.}
+
+\otazka{Co znamenají otazníky v příkazu INSERT, který posílá PHP?}{
+Jsou to \pojem{místa, kam se hodnoty doplní až při spuštění}. Vyučující je má v ukázce \kr{VALUES (?, ?, ?)} a vysvětluje, že je to kvůli bezpečnosti \zdroj{P11}{32}. Říká se tomu prepared statement, připravený příkaz.
+
+Databáze dostane příkaz a hodnoty zvlášť. Ať uživatel do formuláře napíše cokoli, bere se to jen jako text, ne jako část příkazu. Podrobně je to v otázce 12.}

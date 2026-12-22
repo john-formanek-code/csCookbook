@@ -1,0 +1,2 @@
+testů 2, prošlo 1, selhalo 1
+hraniceJednicky(): org.opentest4j.AssertionFailedError: expected: <1> but was: <2>

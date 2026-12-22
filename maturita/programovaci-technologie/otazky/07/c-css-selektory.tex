@@ -1,0 +1,112 @@
+% Podotázka 2, první část: jazyk CSS, selektory, kaskáda
+\section{Jazyk CSS a selektory}\label{sec:07-selektory}
+
+\otazka{Co je CSS?}{
+Zkratka znamená \pojem{Cascading Style Sheets, kaskádové styly}. Podle prezentace vyučujícího je CSS „primárně určeno k oddělení designu webu od jeho obsahu“ \zdroj{P85}{2}.
+
+Je to samostatný jazyk, který popisuje, \pojem{jak se mají prvky HTML zobrazit}: barvu, písmo, rozměry i umístění. HTML řekne, co je nadpis. CSS řekne, že nadpisy jsou modré a na střed. Ani CSS není programovací jazyk, je to seznam pravidel \dopl.}
+
+\otazka{Z čeho se skládá pravidlo CSS?}{
+Ze \pojem{selektoru} a z \pojem{bloku vlastností} ve složených závorkách. Vyučující zapisuje obecný tvar takhle \zdroj{P85}{6}:
+
+\kr{název selektoru { název vlastnosti: hodnota; }}
+
+Příklad: \kr{body { color: red; }}
+\begin{itemize}
+  \item Selektor \kr{body} říká, koho se pravidlo týká.
+  \item \kr{color} je vlastnost, \kr{red} její hodnota. Mezi nimi je dvojtečka.
+  \item „každá vlastnost je ukončena středníkem“ \zdroj{P85}{6}. Vlastností může být v jednom pravidle víc.
+\end{itemize}
+Dvojici vlastnost a hodnota se říká \pojem{deklarace} \zdroj{W107m}{}.}
+
+\otazka{Jak se píše komentář v HTML a jak v CSS?}{
+V HTML \kr{<!-- text -->}, v CSS \pojem{\kr{/* text */}}. Oba můžou mít víc řádků. Navzájem je zaměnit nejde, komentář z HTML v CSS nefunguje \zdroj{P85}{7}. Dvě lomítka \kr{//} komentář v CSS \pojem{nejsou}, i když je prezentace uvádí \zdroj{W107q}{} \viz{sec:07-rozpory}.
+
+Komentář není tajný. Přijde do počítače návštěvníka s celou stránkou a \pojem{je vidět ve zdrojovém kódu}, takže do něj nepatří hesla ani poznámky pro kolegy \dopl.}
+
+\otazka{Jaké jsou tři základní selektory?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.3\textwidth}p{0.48\textwidth}@{}}
+\toprule
+\textbf{selektor} & \textbf{v CSS} & \textbf{vybere} \\
+\midrule
+značka & \kr{p { color: red; }} & všechny odstavce \\
+třída & \kr{.akce { color: red; }} & všechny prvky s \kr{class="akce"} \\
+id & \kr{#menu { color: red; }} & jediný prvek s \kr{id="menu"} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdroj{SV15}{2}\zdroj{W107n}{} Značka se píše bez předpony, třída s \pojem{tečkou} a id s \pojem{křížkem}. V HTML se tečka ani křížek nepíšou.}
+
+\otazka{Kdy použít třídu a kdy id?}{
+\pojem{Třída} popisuje druh prvku a může ji mít prvků libovolně mnoho. Jeden prvek může mít i víc tříd, oddělují se mezerou: \kr{class="karta akce"}. \pojem{Id} je jméno jediného prvku, „ID by mělo být unikátní (pro celou stránku)“ \zdroj{SV15}{2}.
+
+Na styly se používá hlavně třída. Dá se použít znovu a snadno se přebije jiným pravidlem. Id se hodí jako cíl odkazu, pro popisek políčka ve formuláři a pro JavaScript \dopl.}
+
+\otazka{Jak se selektory kombinují?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.17\textwidth}p{0.6\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{spojení} & \textbf{vybere} \\
+\midrule
+\kr{h1, h2} & čárka & všechny \kr{h1} a k tomu všechny \kr{h2} \\
+\kr{p.akce} & bez mezery & odstavce, které mají třídu \kr{akce} \\
+\kr{nav a} & mezera & odkazy kdekoli uvnitř \kr{nav} \\
+\kr{ul > li} & větší než & položky přímo v \kr{ul}, ne hlouběji \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdroj{SV15}{2--3}\zdroj{L24}{1}\zdroj{W107o}{} Pozor na mezeru: \kr{p.akce} je odstavec s třídou, kdežto \kr{p .akce} je prvek s třídou \pojem{uvnitř} odstavce.}
+
+\otazka{Co je pseudotřída a co pseudoelement?}{
+\pojem{Pseudotřída} (jedna dvojtečka) vybírá prvek podle \pojem{stavu nebo pořadí}. V HTML se nikam nezapisuje, prohlížeč ji přidělí sám:
+\begin{itemize}
+  \item \kr{a:hover} odkaz, nad kterým je myš,
+  \item \kr{a:visited} už navštívený odkaz,
+  \item \kr{li:first-child} první položka.
+\end{itemize}
+\zdroj{SV15}{3}\zdroj{L24}{1} \pojem{Pseudoelement} (dvě dvojtečky) vybírá \pojem{část prvku}, třeba první písmeno odstavce \kr{p::first-letter} \zdrojo{VP8}{CSS03}.}
+
+\otazka{Proč jsou styly „kaskádové“ a které pravidlo vyhraje?}{
+Na jeden prvek obvykle působí \pojem{víc pravidel, která se překrývají} \zdroj{L24}{1}: výchozí styl prohlížeče a přes něj styly autora. Kde si neodporují, tam se sečtou. Kde si odporují, ptá se prohlížeč v tomto pořadí \zdroj{W09s}{}:
+\begin{enumerate}
+  \item Je u některé hodnoty \pojem{\kr{!important}}? Ta vyhraje.
+  \item Je některá zapsaná \pojem{přímo ve značce} (atribut \kr{style})? Má přednost před selektory.
+  \item Který \pojem{selektor je přesnější}? Id, pak třída, pak značka.
+  \item Pořád shoda? Platí ta, která je \pojem{zapsaná později}.
+\end{enumerate}
+Počítá se to pro každou vlastnost zvlášť. Prvek tak může mít barvu z jednoho pravidla a velikost z druhého.
+
+\kr{!important} se nedoporučuje. Přebije ho zase jen další \kr{!important}, a když jich přibývá, nikdo už nepozná, proč má prvek zrovna tuhle barvu \zdroj{W09s}{}.}
+
+\otazka{Jak se počítá specificita (přesnost) selektoru?}{
+Spočítej, kolik je v selektoru \pojem{id, tříd a značek}, a zapiš to jako trojici čísel. Trojice se porovnávají zleva, stejně jako čísla číslici po číslici \zdroj{W09s}{}.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{selektor} & \textbf{id} & \textbf{třídy} & \textbf{značky} \\
+\midrule
+\kr{p} & 0 & 0 & 1 \\
+\kr{h1.nadpis} & 0 & 1 & 1 \\
+\kr{nav > ul li} & 0 & 0 & 3 \\
+\kr{#hlavni .menu a:hover} & 1 & 2 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pseudotřída a atributový selektor se počítají jako třída, pseudoelement jako značka. Mezi sloupci se nic nepřevádí: ani \pojem{jedenáct značek neporazí jednu třídu}.}
+
+\otazka{Co je dědičnost v CSS?}{
+Některé vlastnosti prvek \pojem{převezme od nadřazeného prvku}, když je sám nemá nastavené. Dědí se hlavně to, co se týká textu: \kr{color}, \kr{font-family}, \kr{font-size}. Rozměry, okraje, rámečky a pozadí se nedědí \zdroj{W09s}{}\zdroj{L33}{9}.
+
+Díky tomu stačí \kr{body { font-family: Arial; }} a písmo platí v celé stránce. A je dobře, že se rámeček nedědí: jinak by po orámování tabulky měl rámeček i každý odstavec a obrázek v ní.
+
+Zděděná hodnota je nejslabší. Přebije ji i výchozí styl prohlížeče, proto odkaz zůstane modrý, i když má \kr{body} jinou barvu \dopl.}
+
+\otazka{Co udělá prohlížeč s chybou v CSS?}{
+\pojem{Chybnou část tiše přeskočí} a pokračuje dál, žádné hlášení na stránce neukáže \zdroj{W107p}{}.
+\begin{itemize}
+  \item Neznámá vlastnost nebo hodnota: vynechá se jen ta jedna deklarace.
+  \item Chybějící středník: spojí se dvě deklarace a neplatí ani jedna.
+  \item Chyba v selektoru: neplatí celé pravidlo.
+\end{itemize}
+Je to záměr. Starší prohlížeč nové vlastnosti nerozumí, ale zbytek stránky zobrazí správně.}

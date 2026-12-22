@@ -1,0 +1,110 @@
+% Podotázka c: Eratosthenovo síto
+\section{Eratosthenovo síto}\label{sec:25-sito}
+
+\otazka{K čemu je Eratosthenovo síto a v čem se liší od testu?}{
+Najde \pojem{všechna prvočísla do zadané hranice \textit{n} najednou} \zdrojo{W16a}{Síto na prvočísla}. Test odpovídá jen na otázku o jediném čísle.
+
+Liší se i postupem. Test bere číslo a hledá k němu dělitele. Síto bere prvočíslo a \pojem{vyškrtává jeho násobky}. Složená čísla propadnou a prvočísla zůstanou, odtud název \dopl.}
+
+\otazka{Jak Eratosthenovo síto postupuje?}{
+\begin{enumerate}
+  \item Zapiš čísla od 2 do \textit{n}.
+  \item Vezmi \pojem{nejmenší číslo, které ještě nepřišlo na řadu a není škrtnuté}. Je to prvočíslo.
+  \item Škrtni jeho násobky \pojem{od jeho druhé mocniny} dál.
+  \item Opakuj, dokud druhá mocnina nepřesáhne \textit{n} \zdrojo{W16q}{definice}.
+  \item Všechna neškrtnutá čísla jsou prvočísla.
+\end{enumerate}
+\begin{schema}{Síto do 50: malé číslo vedle škrtnutého ukazuje, které prvočíslo ho škrtlo jako první}{\dopl}
+\begin{tikzpicture}[zaklad, x=11.5mm, y=9.5mm]
+  \foreach \n in {2,...,50} {
+    \pgfmathtruncatemacro{\s}{mod(\n-1,10)}
+    \pgfmathtruncatemacro{\r}{div(\n-1,10)}
+    \pgfmathtruncatemacro{\p}{mod(\n,2)==0 && \n>2 ? 2 : (mod(\n,3)==0 && \n>3 ? 3 : (mod(\n,5)==0 && \n>5 ? 5 : (mod(\n,7)==0 && \n>7 ? 7 : 0)))}
+    \ifnum\p=0
+      \node[vybrany, circle, inner sep=0pt, minimum size=5.6mm] at (\s,-\r) {\n};
+    \else
+      \node (c) at (\s,-\r) {\n};
+      \draw (c.south west) -- (c.north east);
+      \node[font=\scriptsize] at (\s+0.33,-\r-0.22) {\p};
+    \fi
+  }
+\end{tikzpicture}
+\end{schema}
+Dvojka škrtla 24 čísel, trojka nově 7, pětka 2 (25 a 35) a sedmička jediné, 49. Zbylo 15 prvočísel.}
+
+\otazka{Proč je první neškrtnuté číslo vždycky prvočíslo?}{
+Protože kdyby bylo složené, \pojem{už by škrtnuté bylo}. Složené číslo má prvočíselného dělitele menšího, než je samo. Ten přišel na řadu dřív a škrtl všechny své násobky, tedy i tohle číslo.
+
+Síto tedy nikde nic netestuje. Že je číslo prvočíslo, pozná podle toho, že na něj nedosáhl nikdo menší \dopl.}
+
+\otazka{Proč síto začíná škrtat až od druhé mocniny?}{
+Protože \pojem{menší násobky už škrtlo některé menší prvočíslo} \zdrojo{W16q}{definice}.
+
+Příklad pro 7: násobky \(2 \cdot 7\), \(3 \cdot 7\), \(4 \cdot 7\), \(5 \cdot 7\) a \(6 \cdot 7\) mají činitele menšího než 7. Číslo 14 škrtla dvojka, 21 trojka, 28 dvojka, 35 pětka, 42 dvojka. První, na které nikdo menší nedosáhl, je \(7 \cdot 7 = 49\).
+
+Když se začne od dvojnásobku, výsledek bude stejný, jen se víc čísel škrtne zbytečně znovu \dopl.}
+
+\otazka{Proč síto smí skončit u odmocniny z \textit{n}?}{
+Plyne to z předchozího pravidla. Prvočíslo \textit{p} škrtá od \(p \cdot p\), a když je to \pojem{víc než \textit{n}, nemá co škrtat} \zdrojo{W16q}{definice}.
+
+Jinak řečeno: každé složené číslo do \textit{n} má prvočíselného dělitele nejvýš \(\sqrt{n}\), takže už škrtnuté je. Je to stejná úvaha o dvojicích dělitelů jako u testu. Pro 50 stačí zpracovat 2, 3, 5 a 7, protože \(11 \cdot 11 = 121\) \dopl.}
+
+\otazka{Jak se síto naprogramuje?}{
+Polem typu \pojem{\kr{boolean}, kde index je číslo} a hodnota říká, jestli je škrtnuté:
+\kod[firstline=2, lastline=11, gobble=4]{25/Sito.java}
+Vnější cyklus hledá prvočísla do odmocniny, vnitřní škrtá násobky s krokem \kr{i}. Pole má \pojem{\textit{n} + 1} prvků, protože indexy začínají nulou a \textit{n} má být ještě uvnitř. Při výpisu se začíná od 2, nula a jednička škrtnuté nejsou, ale prvočísla to nejsou \dopl.}
+
+\otazka{Proč pole s významem škrtnuto, a ne je prvočíslo?}{
+Je to jen pohodlí. V Javě má nové pole \kr{boolean} \pojem{všude \kr{false}}, takže na začátku není nic škrtnuté a nemusíš ho plnit.
+
+S opačným významem se musí nejdřív celé pole nastavit na \kr{true}. Fungovat bude obojí, jen se nesmí poplést podmínka při výpisu \dopl.}
+
+\otazka{Potřebuje síto někde dělit?}{
+\pojem{Nepotřebuje}, k dalšímu násobku se dostane přičtením: 49, 56, 63, 70. Dělení je pro procesor pomalejší než sčítání, takže síto nevyhrává jen počtem kroků, ale i tím, že jsou kroky levnější.
+
+Vyškrtávat přes \texttt{if (j \% i == 0)} je proto zbytečné. Program by procházel všechna čísla, i když ví, kde násobky leží \dopl.}
+
+\otazka{Jakou má síto časovou a paměťovou složitost?}{
+\begin{itemize}
+  \item Čas \pojem{\(O(n \log \log n)\)} \zdroj{W16d}{275}. Dvojitý logaritmus roste tak pomalu, že je to skoro lineární: do milionu připadají na jedno číslo asi dvě škrtnutí.
+  \item Paměť \pojem{\(O(n)\)} \zdrojo{W16q}{definice}, jeden prvek pole na každé číslo.
+\end{itemize}
+Tak málo škrtání je proto, že dvojka škrtá každé druhé číslo, ale třeba 101 už jen každé sto první. Velkých prvočísel je hodně, práce s nimi málo \dopl.}
+
+\otazka{Porovnej počty kroků všech tří postupů při hledání prvočísel do \textit{n}.}{
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{do čísla} & \textbf{hrubá síla} & \textbf{2 a lichá do odmocniny} & \textbf{síto} \\
+& \textit{počet dělení} & \textit{počet dělení} & \textit{počet škrtnutí} \\
+\midrule
+100 & 1 133 & 186 & 104 \\
+1 000 & 78 022 & 3 350 & 1 411 \\
+10 000 & 5 775 223 & 65 957 & 16 981 \\
+1 000 000 & 37 567 326 492 & 34 600 559 & 2 122 048 \\
+\bottomrule
+\end{tabular}
+\end{center}
+U stovky je rozdíl malý. U milionu potřebuje hrubá síla \pojem{přes tisíckrát víc} kroků než chytřejší test a ten zase \pojem{šestnáctkrát víc} než síto. Všechny postupy najdou stejných 78 498 prvočísel. Hodnoty jsou spočítané programem \dopl.}
+
+\otazka{Kdy použít síto a kdy test?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.44\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{situace} & \textbf{co použít} \\
+\midrule
+je číslo 1 000 003 prvočíslo? & \pojem{test do odmocniny}, 500 dělení a žádné pole \\
+vypiš všechna prvočísla do 100 000 & \pojem{síto} \\
+otestuj tisíce čísel do 100 000 & \pojem{síto} jednou, potom jen čteš z pole \\
+rozlož jedno číslo na součin & postupné dělení \viz{sec:25-prvocislo} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozhoduje, kolik čísel zkoumáš a jestli \pojem{znáš předem horní hranici}. Bez ní síto postavit nejde, protože nevíš, jak dlouhé má být pole \dopl.}
+
+\otazka{Jaké jsou výhody a nevýhody síta?}{
+\begin{itemize}
+  \item \pojem{Výhody:} najde všechna prvočísla najednou, je rychlé, nedělí a program má pár řádků.
+  \item \pojem{Nevýhody:} potřebuje paměť pro celý rozsah a musí znát hranici předem. Pro jediné velké číslo je zbytečné.
+\end{itemize}
+Prvek pole \kr{boolean} zabere v běžné Javě jeden bajt, do milionu je to tedy asi megabajt a do miliardy gigabajt \dopl.}

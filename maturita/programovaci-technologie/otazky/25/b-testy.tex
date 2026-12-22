@@ -1,0 +1,106 @@
+% Podotázka b: Testy prvočíselnosti
+\section{Testy prvočíselnosti}\label{sec:25-testy}
+
+\otazka{Co je test prvočíselnosti?}{
+Algoritmus, který pro zadané číslo odpoví \pojem{ano, nebo ne}: je to prvočíslo? V zadání procvičovacího programu to stojí jako „zjistí, zda zadané číslo je prvočíslo“ \zdroj{P26}{1}.
+
+Proti rozkladu je to jednodušší úloha. Nemusíš najít všechny dělitele, stačí vědět, že \pojem{aspoň jeden existuje}. V Javě je to metoda s návratovým typem \kr{boolean} \dopl.}
+
+\otazka{Jak funguje test hrubou silou?}{
+Vyzkouší \pojem{všechny možné dělitele od 2 do \(n - 1\)} \zdrojo{W16a}{Fermatův test prvočíselnosti}. Když některý dá nulový zbytek, číslo je složené. Když žádný, je to prvočíslo.
+\kod[firstline=2, lastline=8, gobble=4]{25/Testy.java}
+Jedničku a samotné číslo zkoušet nesmíš, ty dělí každé číslo.}
+
+\otazka{Co obecně znamená hrubá síla?}{
+Vyzkoušet \pojem{všechny možnosti bez přemýšlení}, které z nich mají naději. Stejně se dá luštit čtyřmístný PIN od 0000 do 9999.
+
+Výhody jsou jednoduchost a jistota, že se nic nevynechá. Nevýhoda je množství práce. \pojem{Inteligentní} hrubá síla dělá totéž, ale předem vyřadí možnosti, o kterých se dá dokázat, že jsou zbytečné \dopl. Hrubá síla mezi ostatními přístupy viz otázka 22.}
+
+\otazka{V čem je inteligentní hrubá síla chytřejší?}{
+Vynechá dělitele, kteří \pojem{nemohou nic nového říct}:
+\begin{enumerate}
+  \item všechny \pojem{větší než odmocnina} z \textit{n}, protože by museli mít menšího partnera \zdroj{W16n}{4},
+  \item všechny \pojem{sudé kromě dvojky}, protože co nedělí dvojka, nedělí ani čtyřka.
+\end{enumerate}
+Odpověď zůstane úplně jistá, jen je k ní potřeba méně dělení. Obě vylepšení má i tvůj program \zdrojo{VP1}{PrvocisloOptimalizovane.java}. V jedné metodě vypadají takhle:
+\kod[firstline=10, lastline=17, gobble=4]{25/Testy.java}}
+
+\otazka{Proč stačí zkoušet dělitele jen do odmocniny?}{
+Protože dělitelé chodí \pojem{ve dvojicích, jejichž součin je \textit{n}}. Aspoň jeden z dvojice je vždy nejvýš odmocnina.
+
+Důkaz sporem: kdyby byli oba větší než \(\sqrt{n}\), byl by jejich součin větší než \(\sqrt{n} \cdot \sqrt{n} = n\). To nejde. Když tedy do odmocniny žádného dělitele nenajdeš, není ani za ní.
+\begin{schema}{Dvojice dělitelů čísla 36: každá má jeden konec nejvýš v odmocnině}{\dopl}
+\begin{tikzpicture}[zaklad, x=12.5mm, y=9mm]
+  \foreach \t/\k in {1/1, 2/2, 3/3, 4/4, 9/6, 12/7, 18/8, 36/9} \node[uzel, minimum width=8mm] (d\k) at (\k,0) {\t};
+  \node[vybrany, uzel, minimum width=8mm] (d5) at (5,0) {6};
+  \draw (d4.north) to[bend left=50] (d6.north);
+  \draw (d3.north) to[bend left=50] (d7.north);
+  \draw (d2.north) to[bend left=50] (d8.north);
+  \draw (d1.north) to[bend left=50] (d9.north);
+  \node at (5,-0.85) {\(6 \cdot 6\)};
+  \node at (2.5,-0.85) {stačí zkusit tyhle};
+  \node at (7.5,-0.85) {ty by se našly s nimi};
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Proč musí být v podmínce \kr{<=}, a ne \kr{<}?}{
+Kvůli \pojem{druhým mocninám prvočísel}. Číslo 9 má mezi jedničkou a sebou jediného dělitele 3, a ten je přesně na odmocnině. Podmínka \kr{i < Math.sqrt(n)} trojku vynechá a program ohlásí, že 9 je prvočíslo.
+
+Stejně dopadne 25 nebo 49, a když test nevyřizuje sudá čísla zvlášť, i 4. Čísla jako 15 nebo 21 přitom vyjdou správně, takže chybu snadno přehlédneš \dopl. Najdeš ji i v dochovaném žákovském řešení \zdrojo{H7}{Numbers}.}
+
+\otazka{Jakými způsoby se zapíše hranice cyklu?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.6\textwidth}@{}}
+\toprule
+\textbf{podmínka} & \textbf{vlastnosti} \\
+\midrule
+\kr{i <= Math.sqrt(n)} & dobře čitelná, máš ji ve svém programu \zdrojo{VP1}{OvereniPrvocisla.java}; odmocninu stačí spočítat jednou před cyklem \\
+\kr{i * i <= n} & jen celá čísla, u \textit{n} blízko maxima typu \kr{int} ale součin přeteče \dopl \\
+\kr{i <= n / i} & totéž bez přetečení, jen o něco hůř čitelná \dopl \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přetečení znamená, že se výsledek do typu nevejde a vyjde nesmysl. \kr{46341 * 46341} dá v typu \kr{int} záporné číslo \(-2\,147\,479\,015\). To je menší než jakékoli \textit{n}, takže cyklus pokračuje dál, než má \dopl.}
+
+\otazka{Kolik kroků ušetří inteligentní hrubá síla?}{
+Nejvíc je to vidět \pojem{na prvočíslech}, protože u nich se zkouší všechno. Počet dělení pro jedno číslo:
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{číslo} & \textbf{hrubá síla} & \textbf{do odmocniny} & \textbf{2 a lichá do odmocniny} \\
+\midrule
+97 & 95 & 8 & 5 \\
+10 007 & 10 005 & 99 & 50 \\
+1 000 003 & 1 000 001 & 999 & 500 \\
+100 000 007 & 100 000 005 & 9 999 & 5 000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Při hranici v odmocnině naroste práce \pojem{desetkrát}, když se číslo zvětší stokrát. Vynechání sudých přidá už jen úsporu na polovinu. Hodnoty jsou spočítané programem \dopl.}
+
+\otazka{Jakou mají oba testy složitost?}{
+\begin{itemize}
+  \item Hrubá síla \pojem{\(O(n)\)}: počet dělení roste stejně jako číslo.
+  \item Inteligentní \pojem{\(O(\sqrt{n})\)} \zdroj{W1}{160}. Vynechání sudých čísel na zápisu nic nemění, protože konstanta \(\frac{1}{2}\) se v něm neuvádí.
+\end{itemize}
+Obojí platí pro \pojem{nejhorší případ}, tedy prvočíslo. V nejlepším případě, u sudého čísla, skončí oba testy po prvním dělení \dopl.}
+
+\otazka{Proč v cyklu nesmí být \kr{else return true}?}{
+Protože jeden neúspěšný pokus \pojem{nic nedokazuje}. Že 9 nedělí dvojka, neznamená, že ji nedělí trojka. Metoda s \kr{else} by se rozhodla hned po prvním děliteli a každé liché číslo by prohlásila za prvočíslo.
+
+Záporná odpověď může přijít kdykoli, stačí jeden dělitel. Kladná až \pojem{po skončení celého cyklu} \dopl.}
+
+\otazka{Co má test vrátit pro 0, 1, 2 a záporná čísla?}{
+Jen pro \pojem{2 pravdu}, pro ostatní nepravdu. Je to důležité proto, že u nich cyklus vůbec neproběhne a výsledek určí jen podmínky před ním a za ním.
+
+Podmínka \kr{n < 2} vyřídí nulu, jedničku i záporná čísla najednou. Tvůj program testuje jen \kr{nuber == 1} a \kr{nuber == 0} \zdrojo{VP1}{PrvocisloOptimalizovane.java}, a proto třeba o čísle −7 řekne, že prvočíslo je \dopl.}
+
+\otazka{Dá se inteligentní hrubá síla ještě vylepšit?}{
+Ano, stačí zkoušet \pojem{jen prvočísla do odmocniny} \zdroj{W16n}{4}. Co nedělí trojka, nedělí ani 9, 15 nebo 21.
+
+Pro 97 jsou to 2, 3, 5 a 7. Musíš ale prvočísla předem znát. Vyplatí se to, když testuješ hodně čísel: nejdřív pustíš síto do odmocniny z největšího z nich a jeho výsledek pak používáš pořád dokola \dopl.}
+
+\otazka{Je hrubá síla k něčemu dobrá, když existuje rychlejší test?}{
+Ano. Je tak jednoduchá, že se v ní těžko udělá chyba, a hodí se proto \pojem{ke kontrole}. Pustíš oba testy na všechna čísla od 0 do 1000 a porovnáš odpovědi. Chyba s \kr{<} místo \kr{<=} se ukáže hned u devítky.
+
+Stačí také všude, kde jsou čísla malá. U čísla do tisíce rozdíl nepoznáš \dopl.}

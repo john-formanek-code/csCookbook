@@ -1,0 +1,47 @@
+% Doplňující znalosti k otázce 9: nic z toho není v materiálech vyučujících ani v zadání
+\section{Pole v paměti}\label{sec:09-dopl-pamet}
+
+\otazka{Proč Java hlídá meze pole, když ji to zdržuje?}{
+Kvůli \pojem{bezpečnosti a snadnému hledání chyb}. V jazyce C se zápis za konec pole nehlídá a přepíše cizí data, která náhodou leží vedle. Program pak spadne úplně jinde, nebo toho využije útočník a podstrčí mu vlastní data. Říká se tomu přetečení vyrovnávací paměti, \textit{buffer overflow}.
+
+Java program zastaví přesně na řádku, kde chyba vznikla. Cena je malá, navíc virtuální stroj část testů vynechá tam, kde dokáže, že index z mezí vyjít nemůže \dopl.}
+
+\otazka{Proč \kr{Arrays.copyOf} nestačí na kopii dvourozměrného pole?}{
+Zkopíruje jen \pojem{vnější pole}, tedy odkazy na řádky. Řádky samotné zůstanou společné, takže změna \kr{kopie[0][0]} se projeví i v originálu. Říká se tomu \pojem{mělká kopie}.
+
+Úplnou, hlubokou kopii uděláš tak, že cyklem zkopíruješ každý řádek zvlášť:
+\begin{center}
+\kr{kopie[r] = Arrays.copyOf(m[r], m[r].length)}
+\end{center}
+Totéž platí pro každé pole objektů (viz otázka 13) \dopl.}
+
+\section{Jak hledat ještě lépe}\label{sec:09-dopl-hledani}
+
+\otazka{Jde hledat rychleji než binárně?}{
+\pojem{Porovnáváním ne.} Jedno porovnání umí možnosti rozdělit nanejvýš na dvě skupiny, takže rychleji než půlením se jich nezbavíš \zdroj{W1}{25}.
+
+Jde to jen jinou myšlenkou: místo porovnávání polohu \pojem{spočítat}. To dělá hešování, na kterém stojí \kr{HashMap}. Z klíče se vypočítá číslo políčka a sáhne se rovnou tam, průměrně \(O(1)\). Cenou je paměť navíc a ztráta pořadí, takže nejde snadno najít třeba nejbližší větší hodnotu \zdroj{W1}{25}.}
+
+\otazka{Co je interpolační vyhledávání?}{
+Vylepšená bisekce, která nejde vždy doprostřed, ale \pojem{odhadne místo podle hodnoty}. Jméno na Z v telefonním seznamu taky neotvíráš uprostřed, ale blízko konce \zdroj{W1}{25}.
+
+Příklad: v poli 0, 10, 20 až 9990 hledáš 9000. Odhad padne rovnou na index 900, a to je správné místo. Funguje to jen na \pojem{rovnoměrně rozložených} číslech. Na nepravidelných datech může být odhad pokaždé špatný a hledání se zhorší až na lineární.}
+
+\otazka{Proč se střed někdy píše jako \kr{left + (right - left) / 2}?}{
+Kvůli \pojem{přetečení}. U obrovských polí může být součet \kr{left + right} větší, než kolik se vejde do typu \kr{int}, a vyjde záporné číslo.
+
+Pro 1\,500\,000\,000 a 2\,000\,000\,000 dá běžný vzorec \(-\)397\,483\,648 a program spadne na záporném indexu. Druhý zápis nic velkého nesčítá a vrátí správných 1\,750\,000\,000. Pro pole ve škole je jedno, který použiješ \dopl.}
+
+\otazka{K čemu je dobré, kde bisekce skončila, když prvek nenašla?}{
+Hranice \kr{left} ukazuje přesně na místo, \pojem{kam by prvek patřil}. Při hledání 24 v poli 2 5 8 12 16 23 38 56 72 91 skončí na indexu 6, tedy mezi 23 a 38.
+
+Využívá to binární vkládání při řazení (viz otázka 10). Metoda \kr{Arrays.binarySearch} tuhle informaci taky neztratí: nevrátí obyčejné \(-\)1, ale \pojem{záporné číslo}, ze kterého se místo dá spočítat \zdroj{W14a}{}.}
+
+\otazka{Kde se půlení intervalu používá mimo pole?}{
+Všude, kde se dá říct \pojem{„odtud dál už to platí“}. Pak nepotřebuješ zkoušet všechny možnosti, stačí půlit.
+\begin{itemize}
+  \item \pojem{Hádání čísla} od 1 do 100: s odpověďmi víc a míň stačí 7 pokusů.
+  \item \pojem{Hledání verze s chybou:} ze 100 verzí programu první rozbitou najdeš nejvýš po 7 zkouškách, protože od ní dál jsou rozbité všechny.
+  \item \pojem{Odmocnina:} zkusíš prostřední hodnotu, umocníš ji a podle výsledku jdeš níž, nebo výš. Stejně se řeší i jiné rovnice (viz otázka 21).
+\end{itemize}
+Podmínka je pořád stejná jako u pole, možnosti musí být \pojem{seřazené} \dopl.}

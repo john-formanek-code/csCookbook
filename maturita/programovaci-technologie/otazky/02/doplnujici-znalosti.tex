@@ -1,0 +1,44 @@
+% Doplňující znalosti k otázce 2
+\section{Jak Excel počítá uvnitř}\label{sec:02-dopl-vypocet}
+
+\otazka{Jak Excel pozná, které buňky má po změně přepočítat?}{
+Vede si \pojem{strom závislostí}: u každého vzorce ví, z jakých buněk čte. Když změníš A1, označí za neplatné všechny vzorce, které na ní závisí přímo i přes další buňky, a přepočítá jen je. Ostatní nechá být, proto je i velký sešit rychlý \zdroj{W102c}{}.
+
+Pořadí výpočtu si určí sám tak, aby se vstupy spočítaly dřív než vzorce, které je potřebují. Nezáleží tedy na tom, kde na listu vzorec leží. V programu se pořadí příkazů hlídat musí \dopl.}
+
+\otazka{Co je cyklický odkaz?}{
+Vzorec, který \pojem{přímo nebo přes jiné buňky čte sám sebe}. Typicky součet \kr{=SUMA(B2:B10)} napsaný do buňky B10. Výsledek by závisel na sobě samém, takže ho nejde určit. Excel to odhalí ve stromu závislostí a upozorní na to \zdroj{W102c}{}.
+
+Oprava je skoro vždy v oblasti, která zasahuje o buňku dál, než má. Záměrně se kruh používá jen u postupných výpočtů, kde se výsledek zpřesňuje opakováním, a musí se to v nastavení povolit.}
+
+\otazka{Proč \kr{=1*(0,5-0,4-0,1)} nevyjde nula?}{
+Protože počítač ukládá čísla ve dvojkové soustavě a \pojem{0,4 ani 0,1 v ní nejdou zapsat přesně}. Vznikne nepatrný zbytek, asi -2,8 · 10\textsuperscript{-17} \zdroj{W04u}{}.
+
+Výsledky výpočtů se proto neporovnávají na přesnou shodu. Buď se předem zaokrouhlí, nebo se zkoumá, jestli je rozdíl menší než zvolená malá hodnota. Stejný problém mají i reálná čísla v Javě.}
+
+\section{Data, grafy a praxe}\label{sec:02-dopl-praxe}
+
+\otazka{Co je excelová tabulka (Ctrl+T) a čím se liší od obyčejné oblasti?}{
+Je to oblast, o které Excel ví, že je to \pojem{jeden celek se záhlavím}. Nový řádek se k ní přidá sám, vzorec se vyplní v celém sloupci a graf uvidí nová data.
+
+Ve vzorcích se místo adres používají názvy sloupců: \kr{=SUMA(Zboží[cena])}. Vzorec pak platí pro celý sloupec bez ohledu na počet řádků a nemusí se opravovat, když data přibudou \dopl.}
+
+\otazka{Dá se filtrovat vzorcem?}{
+V novějších verzích ano, funkcí \pojem{FILTER}. Dostane tabulku a podmínku a vyhovující řádky vypíše jinam na list: \kr{=FILTER(A2:D31;D2:D31>20000;"nikdo")} \zdroj{W102d}{}.
+
+Hlavní rozdíl proti filtru v záhlaví: výsledek je \pojem{vzorec, takže se mění s daty}, a původní tabulka zůstane celá vidět. Podmínky se spojují násobením (A) a sčítáním (NEBO), takže zvládne i NEBO mezi různými sloupci. V Excelu 2019 a starším ale není.}
+
+\otazka{Jak se do sloupcového grafu přidá čára s průměrem?}{
+Do tabulky přibude \pojem{pomocný sloupec} se stejným vzorcem v každém řádku. Pro data v B2 až B10 je to \kr{=PRŮMĚR($B$2:$B$10)}. V grafu z něj bude další datová řada a její typ se změní na spojnicový.
+
+Protože jsou všechny hodnoty stejné, vznikne vodorovná čára. Je to kombinovaný graf bez vedlejší osy, průměr má totiž stejnou jednotku jako data. Stejně se kreslí plán nebo povolená mez \dopl.}
+
+\otazka{Co se ztratí, když sešit uložíš jako CSV?}{
+Zůstanou \pojem{jen hodnoty z jednoho listu}. CSV je obyčejný text, kde jsou řádky pod sebou a hodnoty dělí středník nebo čárka. Zmizí vzorce, formáty, grafy, filtry i ostatní listy.
+
+Právě proto se používá na přenos dat mezi programy: přečte ho databáze, web i vlastní program v Javě. Ukládá se to, co je v buňce vidět, takže se zaokrouhlené číslo přenese zaokrouhlené \dopl.}
+
+\otazka{Kdy už Excel nestačí a patří tam databáze?}{
+Když se stejný údaj \pojem{opakuje na mnoha řádcích}, píše do něj víc lidí naráz nebo má platit pravidlo mezi tabulkami. Excel nezabrání tomu, aby objednávka ukazovala na neexistujícího zákazníka. Databáze to pohlídá referenční integritou (viz otázka 4).
+
+Excel je naopak silnější v jednorázových výpočtech, v grafech a v rozboru toho, co z databáze přijde. Proto se často kombinují: data v databázi, rozbor v Excelu \dopl.}

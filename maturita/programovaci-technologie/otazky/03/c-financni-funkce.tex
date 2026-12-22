@@ -1,0 +1,53 @@
+% Banka otázek c: finanční funkce
+\section{Finanční funkce}\label{sec:03-finance}
+
+\otazka{Které finanční funkce znáš a co každá počítá?}{
+Všechny popisují stejné spoření nebo půjčku a každá dopočítá \pojem{jeden chybějící údaj} \zdrojo{P44}{list Finanční}:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.38\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{funkce} & \textbf{na co odpovídá} & \textbf{příklad} \\
+\midrule
+BUDHODNOTA & kolik bude na konci & naspořená částka \\
+SOUČHODNOTA & kolik vložit na začátku & vklad na budoucí milion \\
+POČET.OBDOBÍ & jak dlouho to potrvá & za kolik let se vklad zdvojnásobí \\
+ÚROKOVÁ.MÍRA & jaká sazba je potřeba & porovnání dvou nabídek \\
+PLATBA & kolik platit pravidelně \zdroj{W04c}{} & měsíční splátka půjčky \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kterou použít, poznáš podle toho, \pojem{co v zadání chybí}. První čtyři jsou ve školním sešitu, PLATBA k nim patří jako nejběžnější.}
+
+\otazka{Co znamenají argumenty finančních funkcí?}{
+Nápověda ve školním sešitu je vysvětluje takto \zdrojo{P44}{list Finanční}:
+\begin{itemize}
+  \item \pojem{Sazba}: úrok za jedno období.
+  \item \pojem{Pper}: počet období, tedy kolikrát se připíše úrok nebo zaplatí.
+  \item \pojem{Splátka}: pravidelná platba v každém období, nebo 0, když žádná není.
+  \item \pojem{Souč\_hod}: jednorázová částka na začátku.
+  \item \pojem{Bud\_hod}: výsledná částka na konci.
+  \item \pojem{Typ}: platba na začátku období je 1, na konci 0 nebo se vynechá. Vklad na začátku se stihne úročit o období déle.
+\end{itemize}
+Pořadí argumentů se u jednotlivých funkcí liší, vodítkem jsou názvy v průvodci funkcí.}
+
+\otazka{Proč finanční funkce vrací záporné číslo?}{
+Protože \pojem{znaménko ukazuje směr peněz} z tvého pohledu. Co dáváš z ruky (vklad, splátka), je záporné, co dostáváš (půjčka, vybraná částka), kladné.
+
+Vložíš-li -100\,000, vrátí BUDHODNOTA kladnou částku, kterou si vybereš. Půjčíš-li si 100\,000, vrátí PLATBA zápornou splátku. I nápověda školního sešitu chce vklad jako zápornou hodnotu \zdrojo{P44}{list Finanční}.
+
+Když mají vklad a výběr v POČET.OBDOBÍ nebo ÚROKOVÁ.MÍRA stejné znaménko, funkce skončí chybou \texttt{\#ČÍSLO!}. Podle ní by totiž peníze jen odcházely a nic se nevracelo \dopl.}
+
+\otazka{Roční sazba je 6~\% a úročí se měsíčně. Co se do vzorce napíše?}{
+Sazba \texttt{6\%/12} a počet období \pojem{v měsících}, takže dva roky jsou 24. Oba údaje musí mluvit o stejně dlouhém období \zdrojo{P44}{list Finanční}.
+
+Se sazbou 6~\% a 24 obdobími by Excel počítal 24 let. Z vkladu 10\,000~Kč by bylo 40\,489~Kč místo správných 11\,272~Kč. Chyba se nijak neohlásí, prozradí ji jen nesmyslně vysoký výsledek.}
+
+\otazka{Jaký je rozdíl mezi jednoduchým a složeným úročením?}{
+U \pojem{jednoduchého} se úrok počítá pořád z původního vkladu, u \pojem{složeného} i z dříve připsaných úroků. Finanční funkce počítají složené.
+
+Vklad 100\,000~Kč, 7,5~\% ročně, 12 let: jednoduše 100\,000 + 12 · 7\,500 = 190\,000~Kč, složeně 100\,000 · 1,075\textsuperscript{12} = 238\,177,96~Kč. Druhou částku vrátí i BUDHODNOTA \zdrojo{P44}{list Finanční, příklad 1}. Rozdíl s časem roste, protože úroky vydělávají další úroky \dopl.}
+
+\otazka{Z čeho se skládá splátka půjčky a proč se její složení mění?}{
+Z \pojem{úroku a úmoru}. Úrok je odměna bance za ten měsíc, úmor je část, která opravdu snižuje dluh. Splátka z funkce PLATBA je každý měsíc stejná.
+
+Úrok se počítá vždy ze \pojem{zbývajícího dluhu}. Ten postupně klesá, takže klesá i úrok a na úmor zbývá víc. Proto se u hypotéky v prvních letech splácí hlavně úrok a mimořádná splátka na začátku ušetří nejvíc. Tabulce, která to ukazuje měsíc po měsíci, se říká \pojem{splátkový kalendář} \dopl.}

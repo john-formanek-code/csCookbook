@@ -1,0 +1,116 @@
+% Průchod do šířky
+\section{Průchod do šířky (BFS)}\label{sec:20-bfs}
+
+\otazka{Co znamená projít graf a proč je to těžší než projít pole?}{
+Projít graf znamená \pojem{navštívit každý dosažitelný uzel právě jednou}. V poli stačí zvyšovat index. Graf nemá začátek, konec ani pevné pořadí a do jednoho uzlu se dá přijít víc cestami.
+
+Průchod proto potřebuje dvě věci navíc: \pojem{značky}, které uzly už zná, a \pojem{odkladiště} uzlů, které zná, ale ještě je nezpracoval. Bez značek by se v kružnici točil pořád dokola \dopl.}
+
+\otazka{V jakých stavech může uzel během průchodu být?}{
+Rozlišují se tři \zdroj{SR23}{1--2}\zdroj{W17a}{110}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{stav} & \textbf{anglicky} & \textbf{co znamená} \\
+\midrule
+neobjevený & fresh & program o něm ještě neví \\
+otevřený, rozpracovaný & open & objevený, ale jeho sousedé nejsou všichni prohlédnutí \\
+uzavřený, hotový & closed & všichni sousedé prohlédnutí, už se k němu nevrací \\
+\bottomrule
+\end{tabular}
+\end{center}
+Stav se mění jen jedním směrem, od neobjeveného k uzavřenému. Proto každý průchod jednou skončí. V jednoduchém programu stačí rozlišovat dva stavy, objevený a neobjevený, a ostatní se pozná z toho, jestli uzel čeká ve frontě.}
+
+\otazka{Jak funguje průchod do šířky?}{
+Postupuje \pojem{ve vlnách}: nejdřív start, pak všichni jeho sousedé a pak sousedé těchto sousedů \zdroj{SR23}{2}\zdroj{W17a}{110}. Zkratka BFS znamená breadth-first search.
+\begin{schema}{Vlny z uzlu A: ve vzdálenosti 1 leží B a C, ve vzdálenosti 2 D a E, ve vzdálenosti 3 F}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel, vybrany] (a) at (0,0) {A};
+  \node[uzel] (b) at (2.2,0.8) {B};
+  \node[uzel] (c) at (2.2,-0.8) {C};
+  \node[uzel] (d) at (4.4,0.8) {D};
+  \node[uzel] (e) at (4.4,-0.8) {E};
+  \node[uzel] (f) at (6.6,-0.8) {F};
+  \draw (a) -- (b) -- (d) -- (e) -- (f);
+  \draw (a) -- (c) -- (e);
+  \draw[dashed] (1.1,1.5) -- (1.1,-1.5);
+  \draw[dashed] (3.3,1.5) -- (3.3,-1.5);
+  \draw[dashed] (5.5,1.5) -- (5.5,-1.5);
+  \node[znak] at (0,-1.8) {0};
+  \node[znak] at (2.2,-1.8) {1};
+  \node[znak] at (4.4,-1.8) {2};
+  \node[znak] at (6.6,-1.8) {3};
+\end{tikzpicture}
+\end{schema}
+Postup má čtyři kroky:
+\begin{enumerate}
+  \item Startovní uzel označ a vlož do fronty.
+  \item Odeber uzel ze začátku fronty a zpracuj ho.
+  \item Každého jeho \pojem{neoznačeného} souseda označ a zařaď na konec fronty.
+  \item Body 2 a 3 opakuj, dokud fronta není prázdná.
+\end{enumerate}}
+
+\otazka{Jak BFS projde graf A až F krok za krokem?}{
+Navštíví uzly v pořadí \pojem{A, B, C, D, E, F}. Sousedé se berou podle abecedy.
+\begin{center}\small
+\begin{tabular}{@{}rclll@{}}
+\toprule
+\textbf{krok} & \textbf{odeberu} & \textbf{sousedé} & \textbf{noví, zařadím} & \textbf{fronta po kroku} \\
+\midrule
+0 & & & A & A \\
+1 & A & B, C & B, C & B, C \\
+2 & B & A, D & D & C, D \\
+3 & C & A, E & E & D, E \\
+4 & D & B, E & žádní & E \\
+5 & E & C, D, F & F & F \\
+6 & F & E & žádní & prázdná \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ve 4. kroku je vidět, k čemu jsou značky. D sousedí s E, ale E už ve frontě čeká, protože ho o krok dřív objevilo C. Tabulku ověřil program \dopl.}
+
+\otazka{Jak vypadá BFS v kódu?}{
+\kod[firstline=10, lastline=29, gobble=4]{20/Bfs.java}
+Pole \kr{vzdalenost} slouží zároveň jako \pojem{značka}: hodnota \(-1\) znamená, že uzel ještě nikdo neobjevil. Pole \kr{predchudce} si pamatuje, odkud se do uzlu přišlo.
+
+Vnější cyklus bere uzly z fronty, vnitřní prochází sousedy. Podobný zápis v pseudokódu má i \zdroj{SR23}{3}.}
+
+\otazka{Proč BFS používá právě frontu?}{
+Protože fronta vydává uzly \pojem{v pořadí, v jakém byly objevené}. Bližší uzly se objeví dřív, takže dřív přijdou na řadu, a vzdálenější si počkají za nimi \zdroj{W17a}{110, 116}.
+
+Ve frontě jsou díky tomu v každé chvíli jen dvě vrstvy: vepředu zbytek té, která se právě zpracovává, a za ní ta následující. Dokud nejsou hotové všechny uzly ve vzdálenosti 1, žádný ze vzdálenosti 2 se na řadu nedostane. Přesně to znamená postupovat do šířky.}
+
+\otazka{Proč BFS najde nejkratší cestu?}{
+Protože uzly objevuje \pojem{podle vzdálenosti od startu}. Když do uzlu dojde poprvé, kratší cesta už existovat nemůže. Vedla by přes nějaký bližší uzel, a ten by ho objevil dřív \zdroj{W17a}{117}.
+
+Vzdálenost se spočítá snadno: soused je o jednu hranu dál než uzel, ze kterého se přišlo. Pozor na to, že nejkratší tu znamená \pojem{s nejmenším počtem hran}. Když mají hrany různé délky, neplatí to.}
+
+\otazka{Jak z BFS zjistíš, kudy nejkratší cesta vede?}{
+U každého uzlu si zapamatuješ \pojem{předchůdce} a cestu složíš pozpátku od cíle \zdroj{W17a}{117--118}.
+\begin{center}\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+uzel & A & B & C & D & E & F \\
+\midrule
+vzdálenost & 0 & 1 & 1 & 2 & 2 & 3 \\
+předchůdce & – & A & A & B & C & E \\
+\bottomrule
+\end{tabular}
+\end{center}
+Cesta do F: předchůdce F je E, předchůdce E je C, předchůdce C je A. Obráceně tedy \pojem{A–C–E–F}, tři hrany.
+\kod[firstline=31, lastline=37, gobble=4]{20/Bfs.java}
+Pozpátku se jde proto, že každý uzel má jen jednoho předchůdce, ale následníků může mít víc. Když má cíl vzdálenost \(-1\), cesta do něj neexistuje.}
+
+\otazka{Proč se uzel označí už při vložení do fronty, a ne až při odebrání?}{
+Aby se do fronty \pojem{nedostal dvakrát}. Uzel E sousedí s C i s D. C ho objeví a zařadí. Kdyby zůstal neoznačený, D by ho zařadilo znovu, protože by o něm nevědělo.
+
+Druhému zpracování by ještě zabránila kontrola při odebrání. D by ale mezitím \pojem{přepsalo předchůdce} uzlu E z C na D. Cesta do F by pak vyšla A–B–D–E–F, o hranu delší než ta nejkratší. Ve velkém grafu by navíc zbytečně narostla fronta \dopl.}
+
+\otazka{K čemu se BFS používá?}{
+Všude, kde jde o \pojem{nejmenší počet kroků}:
+\begin{itemize}
+  \item cesta z bludiště nebo nejmenší počet tahů v hlavolamu \zdroj{SR23}{2},
+  \item spojení s nejmenším počtem přestupů,
+  \item přes kolik lidí se dva lidé znají,
+  \item vše v okolí do dvou kroků, třeba návrh přátel na sociální síti \dopl.
+\end{itemize}}

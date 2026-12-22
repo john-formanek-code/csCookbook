@@ -1,0 +1,59 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Objekty a paměť do hloubky}\label{sec:13-dopl-objekty}
+
+\otazka{Jak garbage collector pozná, co smí uklidit?}{
+Vyjde z proměnných, které program právě používá, tedy hlavně z rámců na zásobníku a ze statických atributů. Projde odkazy z nich do objektů, z těch do dalších a \pojem{všechno, kam se dostane, označí za živé}. Zbytek je odpad.
+
+Kdyby to dělal pokaždé s celou haldou, trvalo by to dlouho. Využívá proto zkušenost, že \pojem{většina objektů žije jen krátce}. Nové objekty drží odděleně a uklízí hlavně mezi nimi. Kdo tam několik úklidů přežije, přesune se mezi staré, kam se čistič dívá zřídka \zdrojo{W113a}{Generational Garbage Collection}.}
+
+\otazka{Může v Javě docházet paměť, i když má garbage collector?}{
+Ano. Čistič uklidí jen to, \pojem{k čemu se program nedostane}, ne to, co už nepotřebuje. To neví.
+
+Typický případ je seznam ve statickém atributu, do kterého se padlí vojáci jen přidávají. Nikdo je už nechce, ale seznam na ně pořád ukazuje. Paměť pomalu roste, až program skončí chybou \kr{OutOfMemoryError}. Pomůže objekty ze seznamu odebírat, nebo mít seznam jako lokální proměnnou, která zanikne sama \dopl.}
+
+\otazka{Jak se dá změnit soukromý atribut, i když třída nemá setter?}{
+Když getter \pojem{vydá odkaz na měnitelný objekt}, třeba seznam:
+\kod[firstline=5, lastline=13, gobble=4]{13/dopl/Oddil.java}
+Příkaz \kr{oddil.getJmena().clear()} vymaže jména přímo uvnitř oddílu. Soukromá je totiž jen proměnná, ne seznam, na který ukazuje. Verze s kopií to nedovolí: vymaže se jen kopie a oddíl má jmen dál stejně.
+
+U čísel a textů to nehrozí. Číslo se vrací jako hodnota a \kr{String} se změnit nedá \dopl.}
+
+\otazka{Jak vytvoříš skutečnou kopii objektu a co je mělká kopie?}{
+Přiřazení kopíruje jen odkaz. Nový objekt musí vzniknout přes \kr{new}, nejčastěji \pojem{kopírovacím konstruktorem}, který dostane vzor a opíše jeho atributy:
+\kod[firstline=8, lastline=11, gobble=4]{13/dopl/Vojak.java}
+Tahle kopie je ale \pojem{mělká}. Životy má každý voják svoje, pole nábojů mají společné, protože se opsal jen odkaz. Když kopie vystřílí náboje, zmizí i originálu.
+
+\pojem{Hluboká} kopie vytvoří nové i vnitřní objekty, tady třeba \kr{naboje = vzor.naboje.clone();} \dopl.}
+
+\otazka{Co je neměnný objekt a k čemu je dobrý?}{
+Objekt, jehož \pojem{hodnoty se po vytvoření nezmění}. Atributy jsou \kr{private final}, settery chybí a metoda, která by měla něco změnit, vrátí nový objekt. Tak se chová \kr{String}.
+
+Zmizí tím většina potíží s odkazy. Ať na objekt ukazuje kdokoli, nikdo ho druhému nepokazí a kontrola v konstruktoru stačí jednou navždy. Hodí se pro údaje, které se jen čtou: datum, souřadnice, řádek ze souboru \dopl.}
+
+\otazka{Dá se vyhnout psaní konstruktoru, getterů a \kr{toString}?}{
+Vývojové prostředí je umí z atributů vygenerovat. A novější Java má \pojem{\kr{record}}, neměnnou třídu určenou jen na data \zdrojo{W12d}{8.10}:
+
+\kr{public record Zbran(String nazev, int poskozeni) { }}
+
+Konstruktor, čtecí metody \kr{nazev()} a \kr{poskozeni()}, \kr{equals} i \kr{toString} doplní překladač. Na vojáka se nehodí, protože tomu se životy mění. Princip zůstává stejný, jen ho nemusíš opisovat \dopl.}
+
+\section{Rekurze do hloubky}\label{sec:13-dopl-rekurze}
+
+\otazka{Jak si ověříš, že je rekurze správně, bez celého krokování?}{
+Stačí odpovědět ano na tři otázky:
+\begin{enumerate}
+  \item Je výsledek správný pro nejmenší případ?
+  \item Když bude správný pro menší zadání, bude správný i pro tohle?
+  \item Dojde každé povolené zadání k nejmenšímu?
+\end{enumerate}
+Z prvních dvou plyne správnost pro jedničku, z ní pro dvojku a tak dál. Je to stejná úvaha jako matematická indukce. Při psaní proto smíš \pojem{věřit, že menší volání funguje}, a řešit jen svůj jeden krok \dopl.}
+
+\otazka{Pomůže proti přetečení, když je rekurzivní volání až poslední příkaz?}{
+\pojem{V Javě ne.} Po návratu se v takové metodě už nic nepočítá, takže by rámec šel hned zahodit, a některé jazyky to opravdu dělají. Java pokaždé přidá nový.
+
+Je to ale užitečné znamení: takovou rekurzi přepíšeš na cyklus skoro mechanicky. Parametry se stanou proměnnými a ukončovací podmínka se otočí do \kr{while} \dopl.}
+
+\otazka{Dá se zásobník volání zvětšit?}{
+Ano, při spuštění volbou \kr{-Xss}, například \kr{java -Xss16m Program} \zdrojo{W15h}{-Xss}. Je to ale \pojem{náplast, ne řešení}. Rekurzi bez konce nepomůže nic, jen spadne o chvíli později.
+
+Když hloubka roste s velikostí dat, je správné řešení cyklus nebo vlastní zásobník. Když roste jen s logaritmem, jako u binárního vyhledávání, není co řešit \dopl.}

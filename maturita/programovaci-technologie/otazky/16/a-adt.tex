@@ -1,0 +1,65 @@
+% ADT a jeho stavební kameny
+\section{Abstraktní datový typ}\label{sec:16-adt}
+
+\otazka{Co je abstraktní datový typ (ADT)?}{
+Typ popsaný \pojem{jen operacemi a jejich chováním}, ne tím, jak jsou data uložená. Stručná definice: „Abstraktní datový typ je implementačně nezávislá specifikace struktury dat s operacemi povolenými na této struktuře“ \zdrojo{W116a}{Definice}.
+
+Slovo \textit{specifikace} znamená popis, co má typ umět. \textit{Implementačně nezávislá} znamená, že popis nic neříká o provedení. Příklad: zásobník umí přidat na vrchol, odebrat z vrcholu a říct, jestli je prázdný. Jestli má uvnitř pole, nebo uzly s odkazy, z popisu nepoznáš.}
+
+\otazka{Jaký je rozdíl mezi abstraktním datovým typem a datovou strukturou?}{
+ADT říká, \pojem{co se s daty dá dělat}. Datová struktura říká, \pojem{jak jsou data uložená} v paměti a jak se operace provedou \zdrojo{W116a}{Oddělení rozhraní a implementace}.
+
+Zásobník je ADT. Pole a spojový seznam jsou datové struktury, ze kterých ho postavíš. Obě verze se zvenku chovají stejně, liší se jen rychlostí a spotřebou paměti.
+
+Binární strom je na pomezí. Je to hlavně způsob uložení, ale strom se běžně uvádí i mezi ADT \zdrojo{W116a}{Příklady}, stejně jako v zadání téhle otázky. Vyhledávací strom navenek slouží jako ADT \textit{množina hodnot}, do které se vkládá a ve které se hledá \zdroj{W16d}{82, 186}.}
+
+\otazka{K čemu je dobré skrýt, jak jsou data uložená?}{
+Ze tří důvodů \dopl:
+\begin{itemize}
+  \item \pojem{Výměna vnitřku.} Pole nahradíš spojovou strukturou a zbytek programu se nezmění.
+  \item \pojem{Ochrana dat.} Nikdo zvenku nemůže omylem přepsat prvek uprostřed zásobníku, protože k němu nevede žádná metoda.
+  \item \pojem{Čitelnost.} Kdo v programu uvidí frontu, hned ví, že se zpracovává v pořadí příchodu. U pole by to musel vyčíst z práce s indexy.
+\end{itemize}
+V Javě to zajistí atributy \kr{private} a veřejné metody, tedy zapouzdření (viz otázka 13).}
+
+\otazka{Jak se ADT zapíše v Javě?}{
+Popis zapíšeš jako \pojem{rozhraní}, provedení jako \pojem{třídu}, která ho implementuje. Rozhraní má jen hlavičky metod, například \kr{void push(int x)} a \kr{int pop()} (viz otázka 14).
+
+V hotových třídách je to vidět na rozhraní \kr{Deque}. Implementují ho \kr{ArrayDeque}, která má uvnitř pole, i \kr{LinkedList}, která má uvnitř uzly s odkazy \zdrojo{W13a}{Deque, ArrayDeque, LinkedList}. V programu pak stačí změnit jediné místo, a to volání \kr{new}.}
+
+\otazka{Co je spojová struktura a z čeho se skládá?}{
+Struktura z \pojem{uzlů propojených odkazy} \zdroj{L4}{1}. Každý uzel nese hodnotu a odkaz na další uzel. V poznámkách absolventa se uzlu říká element \zdroj{SR15}{1}.
+\begin{schema}{Spojový seznam se třemi uzly: program drží jen odkaz na první}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=11mm, minimum height=6mm}]
+  \node (h) {první};
+  \node[bunka, right=9mm of h] (a) {10};
+  \node[bunka, right=14mm of a] (b) {20};
+  \node[bunka, right=14mm of b] (c) {30};
+  \node[right=10mm of c] (nil) {null};
+  \draw[->] (h) -- (a);
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (c) -- (nil);
+\end{tikzpicture}
+\end{schema}
+Uzly můžou v paměti ležet kdekoli, drží je pohromadě jen odkazy. Struktura proto roste po jednom uzlu a předem se neurčuje, kolik jich bude. Prázdná struktura je prostě odkaz \kr{null}.
+
+Třída uzlu má atribut stejného typu, jako je sama. Nekonečné vnoření to není: v atributu není celý další uzel, ale \pojem{jen odkaz na něj}, něco jako adresa na papíře. \textit{Dvousměrný} seznam má v uzlu ještě odkaz zpátky a \textit{cyklický} spojuje poslední uzel s prvním \zdroj{L4}{1}.}
+
+\otazka{V čem je lepší pole a v čem spojová struktura?}{
+\pojem{Pole vyhrává v přístupu na libovolné místo, spojová struktura v přidávání a odebírání.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{pole} & \textbf{spojová struktura} \\
+\midrule
+délka & pevná, větší znamená nové pole & roste po jednom uzlu \\
+přečtení \textit{i}-tého prvku & hned, \(O(1)\) & musí se k němu dojít, \(O(n)\) \\
+přidání na začátek & posun všech, \(O(n)\) & přepojení odkazu, \(O(1)\) \\
+paměť & jen data, někdy volná místa & data a u každého uzlu odkaz \\
+\bottomrule
+\end{tabular}
+\end{center}
+Složitosti spojového seznamu uvádí \zdroj{L4}{1}, pole je doplněné \dopl.
+
+Zásobník i fronta pracují jen na krajích, a proto jdou postavit z obou. Pole bývá v praxi rychlejší, protože má data u sebe a nepotřebuje odkazy, jen se jednou za čas musí zkopírovat. Spojová struktura roste přesně podle potřeby, ale za každý prvek platí objektem a odkazem navíc.}

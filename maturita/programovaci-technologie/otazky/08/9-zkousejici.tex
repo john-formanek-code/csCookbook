@@ -1,0 +1,76 @@
+% Doplňující otázky zkoušejícího k otázce 8
+\section{Doplňující otázky zkoušejícího}\label{sec:08-zkousejici}
+
+Otázky spojují víc částí dohromady. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Kdy stačí soubor a kdy je lepší databáze?}{
+Soubor stačí, když s daty pracuje \pojem{jeden program a čte je celá}: nastavení, záznam událostí, výsledek výpočtu.
+
+Databáze se vyplatí, když v datech potřebuješ rychle hledat, měnit jednotlivé záznamy, propojovat tabulky nebo když je používá víc uživatelů najednou. V textovém souboru by každé hledání znamenalo projít ho celý a dva současné zápisy by se mohly přepsat. I databáze ale nakonec ukládá data do souborů, jen se o ně stará sama (viz otázky 4 a 11) \dopl.}
+
+\otazka{Čím se soubor liší od pole?}{
+\begin{itemize}
+  \item \pojem{Trvalost:} pole zmizí s koncem programu, soubor zůstane.
+  \item \pojem{Rychlost:} pole je v paměti, soubor na disku, a ten je mnohem pomalejší.
+  \item \pojem{Délka:} pole má pevnou velikost, soubor může růst na konci.
+  \item \pojem{Typ:} prvky pole mají daný typ, v souboru jsou jen bajty.
+\end{itemize}
+Proto se data často načtou ze souboru do pole nebo seznamu, tam se zpracují a výsledek se zapíše zpátky. Na soubor s přímým přístupem se dá dívat jako na velké pole bajtů na disku \zdroj{W108a}{}.}
+
+\otazka{Jak program pozná, že je na konci souboru?}{
+Podle \pojem{hodnoty, která nemůže být součástí dat}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{čím se čte} & \textbf{jak se ohlásí konec} \\
+\midrule
+\kr{readLine()} & vrátí \kr{null} \\
+\kr{read()} & vrátí -1 \\
+\kr{Scanner} & \kr{hasNext()} vrátí \kr{false} \\
+\kr{readInt()} & výjimka \kr{EOFException} \\
+PHP \kr{fgets()} & vrátí \kr{false} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny způsoby jsou popsané v dokumentaci \zdrojo{W11a}{BufferedReader, Scanner}\zdroj{W108a}{}\zdroj{W108b}{}\zdroj{W108e}{}.
+
+V samotném souboru žádný znak konce není. Operační systém zná jeho délku a ví, že za posledním bajtem už nic není \dopl.}
+
+\otazka{Proč se v textovém souboru nedá jednoduše přepsat jeden řádek uprostřed?}{
+Protože zápis doprostřed \pojem{přepisuje bajty, nic neposouvá}. Když v textu \kr{Eva;5} na místo pětky zapíšeš \kr{10}, nula přepíše následující znak, tedy konec řádku. Když má konec řádku jediný znak jako v Linuxu, slijí se dva řádky do jednoho.
+
+Správně se soubor přečte, změněný řádek se nahradí a \pojem{celý obsah se zapíše znovu}, nejlépe do nového souboru, který se pak přejmenuje. U binárního souboru se stejně dlouhými záznamy stačí přepsat jeden záznam \dopl.}
+
+\otazka{Co se stane, když obrázek zkopíruješ znakovým proudem?}{
+Nejspíš se \pojem{poškodí}. \kr{FileReader} se snaží bajty převést na znaky. Obrázek JPG začíná bajtem FF, který v UTF-8 žádnému znaku neodpovídá, a proud ho nahradí zástupným znakem.
+
+Při zápisu se ten zástupný znak uloží jako tři jiné bajty. Při pokusu se ze čtyř bajtů začátku obrázku stalo deset. Binární data proto patří do bajtových proudů \dopl.}
+
+\otazka{Program proběhl bez chyby, ale výstupní soubor je prázdný. Kde hledat příčinu?}{
+Nejspíš se \pojem{nezavřel proud} a data zůstala v bufferu. Další možnosti:
+\begin{itemize}
+  \item vstup a výstup mají stejné jméno, takže otevření k zápisu smazalo data dřív, než se přečetla,
+  \item díváš se na jiný soubor, protože se relativní cesta počítá od jiné složky,
+  \item výjimku spolkl prázdný blok \kr{catch}, takže zápis vůbec neproběhl.
+\end{itemize}
+Pomůže otevírat proudy v závorce za \kr{try} a vypsat si úplnou cestu metodou \kr{getAbsolutePath} \dopl.}
+
+\otazka{Soubor má deset gigabajtů. Jak v něm spočítáš řádky se slovem chyba?}{
+Čti ho \pojem{po řádcích a pamatuj si jen počet}. V paměti je vždycky jen jeden řádek a buffer, takže velikost souboru nevadí.
+
+Načíst všechno do seznamu metodou \kr{Files.readAllLines} by skončilo nedostatkem paměti. Seznam potřebuješ, jen když data musíš projít víckrát, třeba je seřadit \dopl.}
+
+\otazka{Program u tebe čte soubor správně a na jiném počítači ne. Proč?}{
+Na jiném počítači je \pojem{jiné prostředí:}
+\begin{itemize}
+  \item absolutní cesta tam neexistuje, nebo se program spouští z jiné složky,
+  \item výchozí kódování je jiné, takže se rozsype čeština,
+  \item v jiném národním nastavení čte \kr{Scanner} desetinná čísla s tečkou místo čárky,
+  \item uživatel nemá právo soubor číst nebo do složky zapisovat.
+\end{itemize}
+Řešení je relativní cesta, výslovně uvedené kódování a srozumitelná zpráva při chybě \dopl.}
+
+\otazka{Dá se soubor číst a zapisovat zároveň?}{
+\pojem{Obyčejným proudem ne}, ten vede jedním směrem. Pro oba směry má Java třídu \kr{RandomAccessFile} otevřenou v režimu \kr{"rw"} \zdroj{W108a}{} a PHP režimy se znaménkem plus \zdroj{W09x}{}.
+
+U textu se tomu lepší vyhnout. Čtení i zápis posouvají stejnou pozici v souboru a snadno se přepíše něco, co se ještě nepřečetlo. Bezpečnější je číst z jednoho souboru a psát do druhého \dopl.}

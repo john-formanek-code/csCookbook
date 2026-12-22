@@ -1,0 +1,64 @@
+% Banka otázek b: statistické funkce
+\section{Statistické funkce}\label{sec:03-statistika}
+
+\otazka{K čemu jsou statistické funkce a které potřebuješ znát?}{
+Shrnou mnoho čísel do několika, ze kterých se dá \pojem{něco vyčíst o celku}. Průměr, maximum a počty jsou u základních funkcí (viz otázka 2), tady jde o ty další:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.4\textwidth}l@{}}
+\toprule
+\textbf{funkce} & \textbf{na co odpovídá} & \textbf{příklad} \\
+\midrule
+MEDIAN & jaká je prostřední hodnota & \kr{=MEDIAN(G2:G31)} \\
+MODE & co se opakuje nejčastěji & \kr{=MODE(C18:C46)} \\
+ČETNOSTI & kolik hodnot je v kterém intervalu & \kr{=ČETNOSTI(C18:C46;D73:D77)} \\
+RANK & kolikátá hodnota je v pořadí & \kr{=RANK(G2;$G$2:$G$31)} \\
+LARGE, SMALL & jaká je druhá největší, třetí nejmenší & \kr{=LARGE(G2:G31;2)} \\
+AVERAGEIF & průměr jen z některých řádků & \kr{=AVERAGEIF(F2:F31;"mistr";G2:G31)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Školní cvičení s nimi zpracovává výsledky testu a přijímací zkoušky \zdrojo{P92}{list zadání}\zdrojo{P91}{list Přijímací zkoušky}.}
+
+\otazka{Co je medián a čím se liší od průměru?}{
+\pojem{Medián je prostřední hodnota po seřazení podle velikosti.} Polovina hodnot je menší a polovina větší. Při sudém počtu se vezme průměr dvou prostředních \zdroj{W103a}{}.
+
+Průměr závisí na každé hodnotě, medián jen na pořadí. \pojem{Jeden extrém průměr posune, medián ne.} V tabulce zaměstnanců je průměrný plat 16\,963~Kč, medián 16\,300~Kč. Rozdíl dělá hlavně ředitel s 35\,000.
+
+Kdyby ředitel bral milion, průměr by vyskočil na 49\,130~Kč a medián by se nepohnul. Proto se u platů nebo cen bytů uvádí raději medián \dopl.}
+
+\otazka{Co je modus a kdy je užitečnější než průměr?}{
+\pojem{Hodnota, která se vyskytuje nejčastěji} \zdroj{W103a}{}. Vrací ji funkce MODE.
+
+Hodí se tam, kde průměr nedává smysl. Obchod s botami nezajímá průměrná velikost 40,6, ale která se prodává nejvíc. Když jsou všechny hodnoty jiné, modus neexistuje a funkce skončí chybou. Když se o první místo dělí víc hodnot, vrátí MODE jen jednu z nich \dopl.}
+
+\otazka{K čemu je funkce ČETNOSTI a proč se zadává jako maticový vzorec?}{
+Spočítá, \pojem{kolik hodnot padne do kterého intervalu}. Výsledkem je víc čísel najednou, a proto je to maticový vzorec: \kr{=ČETNOSTI(C18:C46;D73:D77)} a Ctrl+Shift+Enter \zdrojo{P92}{list zadání}.
+
+Druhý argument jsou \pojem{horní meze intervalů}. Pro meze 10, 15, 20 se počítají hodnoty do 10, potom nad 10 do 15 a nad 15 do 20. Výsledků je \pojem{o jeden víc než mezí}, poslední je počet hodnot nad nejvyšší mezí \zdroj{W04i}{}. Když označíš jen tolik buněk, kolik je mezí, tenhle poslední se neukáže.
+
+Rychlá kontrola: součet četností se musí rovnat počtu všech hodnot. Ve cvičení se šedesáti čísly je to 9 + 10 + 15 + 12 + 14 = 60 \zdroj{P40}{1}.
+
+U známek 1 až 5 stačí i pět vzorců COUNTIF, školní sešit to počítá oběma způsoby \zdrojo{P92}{list zadání}. Pro intervaly je ČETNOSTI pohodlnější, s COUNTIF by se u každého odečítaly dva počty \dopl.}
+
+\otazka{Jak se zjistí pořadí a proč má v něm oblast dolary?}{
+Funkcí \pojem{RANK}: \kr{=RANK(G2;$G$2:$G$31)} vrátí, kolikátá je hodnota G2 od největší. S nulou na konci řadí stejně, s jedničkou od nejmenší. Stejné hodnoty dostanou stejné pořadí a další číslo se přeskočí.
+
+Vzorec se kopíruje ke každému člověku a \pojem{porovnávat se musí pořád se stejným sloupcem}. Bez dolarů by se oblast posouvala a chyběli by v ní ti nahoře.
+
+Ve školní úloze se místo pevné hranice bodů přijme třicet nejlepších. Pořadí je ve sloupci H a o přijetí rozhodne \kr{=KDYŽ(H4<=30;"přijat";"nepřijat")} \zdrojo{P91}{list Přijímací zkoušky (2)}.}
+
+\otazka{Čím se liší SUMIF a SUMIFS?}{
+SUMIFS zvládne \pojem{víc podmínek najednou} a platit musí všechny. Pozor na pořadí argumentů: SUMIF má sčítanou oblast poslední, SUMIFS \pojem{první}.
+
+Součet platů dělníků z oddělení elektro:
+
+\kr{=SUMIFS(G2:G31;C2:C31;"elektro";F2:F31;"dělník")}
+
+Vyjde 92\,100. Stejnou dvojici tvoří COUNTIF a COUNTIFS nebo AVERAGEIF a AVERAGEIFS. Podmínku typu NEBO tyhle funkce neumí, na tu jsou databázové funkce \dopl.}
+
+\otazka{Jak se spočítá průměr jen z některých řádků?}{
+Funkcí \pojem{AVERAGEIF}, která má stejné argumenty jako SUMIF:
+
+\kr{=AVERAGEIF(F2:F31;"dělník";G2:G31)}
+
+Vrátí 13\,214,29, průměrný plat dělníka. Je to totéž, co SUMIF děleno COUNTIF, tedy 185\,000 / 14. Když podmínce nevyhoví žádný řádek, skončí chybou \texttt{\#DĚLENÍ\_NULOU!}, protože by dělila nulovým počtem \dopl.}

@@ -1,0 +1,106 @@
+% Ústní odpověď na celou otázku 13. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:13-ustni}
+
+\subsection*{O čem otázka je}
+
+Vezmu si jednoduchou hru, ve které proti sobě bojují vojáci. Každý má jméno, sílu, zbroj a životy a umí bojovat. Bez objektů je každý z těch údajů v jiné proměnné nebo v jiném poli a program musí hlídat, co k sobě patří.
+
+\pojem{Objektové programování} spojí do jednoho celku data i činnosti, které s nimi pracují. Datům se říká \pojem{atributy}, činnostem \pojem{metody}. Na vojácích ukážu celou otázku.
+
+\subsection*{Objekt, třída, instance}
+
+\pojem{Třída} je předpis. Říká, jaké atributy a metody bude voják mít, ale sama žádným vojákem není. Je jako prázdný formulář: určuje kolonky, ale nic v nich nestojí.
+
+\pojem{Objekt} je jeden konkrétní voják vytvořený podle třídy, třeba Švejk se sílou deset a dvaceti životy. Třída je v programu jednou, objektů podle ní může vzniknout libovolně mnoho. \pojem{Instance} znamená totéž co objekt, jen zdůrazňuje, ke které třídě patří. Švejk je instance třídy Voják.
+
+Objekt vytvořím operátorem \pojem{new}. Ten vyhradí v paměti místo pro atributy, spustí konstruktor a vrátí \pojem{referenci}, tedy odkaz na místo, kde objekt leží.
+
+\pojem{Konstruktor} připraví nový objekt k použití. Vypadá jako metoda, ale jmenuje se stejně jako třída a nemá návratový typ. Pro každý objekt proběhne jednou, vyplní atributy a může odmítnout nesmysl. Když chci vojáka se zápornou silou, vyhodí výjimku a žádný voják nevznikne.
+
+Když konstruktor nenapíšu, doplní překladač prázdný bez parametrů. Jakmile napíšu vlastní, ten prázdný už k dispozici není.
+
+V proměnné potom není samotný objekt, ale \pojem{odkaz na něj}. Když ho přiřadím do druhé proměnné, nový voják nevznikne. Je to, jako když si stejné telefonní číslo napíšu na dva papírky. Když Švejkovi přes jeden odkaz uberu životy, uvidím to i přes ten druhý.
+
+Proto taky dvojité rovná se u objektů neporovnává obsah. Ptá se jen, jestli oba odkazy vedou na \pojem{tentýž objekt}. Dva různí vojáci se stejnými hodnotami se mu nerovnají. Na porovnání obsahu je metoda \pojem{equals}, kterou si třída napíše sama.
+
+\subsection*{Rušení objektů}
+
+Objekt v Javě neruším ručně. Stará se o to \pojem{garbage collector}, čistič paměti, který je součástí virtuálního stroje Javy. Uvolňuje objekty, \pojem{ke kterým už program nemá žádnou cestu}. Nevede k nim odkaz z žádné živé proměnné ani z jiného objektu, který se ještě používá.
+
+Stane se to třeba tehdy, když skončí metoda s místní proměnnou nebo když do proměnné uložím jiného vojáka. Můžu do ní uložit i \pojem{null}, tedy prázdný odkaz. Vojáka tím nesmažu, jen zruším jednu cestu k němu. Dokud k němu vede jiná, třeba ze seznamu vojáků, zůstane v paměti.
+
+Kdy se paměť opravdu uvolní, neurčuju. Čistič se spouští sám, hlavně když nové objekty zaplní místo, které pro ně má. Příkazem System.gc o úklid jen požádám, jistotu nemám.
+
+Výhoda je, že nemůžu zapomenout paměť uvolnit ani omylem uvolnit něco, co ještě potřebuju. Platí se za to tím, že čistič občas program na chvilku zdrží.
+
+\subsection*{Atributy statické a instanční}
+
+Jméno nebo životy má každý voják svoje. Takové atributy jsou \pojem{instanční}, protože patří instanci.
+
+Někdy ale potřebuju údaj společný pro všechny, třeba kolik vojáků už vzniklo. K takovému atributu napíšu slovo \pojem{static}. \pojem{Statický atribut} patří třídě, existuje jen jednou a všichni vojáci ho sdílejí. V konstruktoru ho zvýším o jedničku a mám počítadlo. Statické bývají i konstanty, k nim se přidá slovo final, aby se nedaly změnit.
+
+Statické věci existují i bez objektu. Statická metoda proto nemůže přímo sáhnout na instanční atribut, nevěděla by, kterého vojáka myslím. Proto v metodě main nejdřív vytvořím objekt a pak se ptám jeho.
+
+Statická metoda se hodí tam, kde objekt k práci není potřeba. Třeba odmocnina ze třídy Math dostane číslo, vrátí číslo a nic si nepamatuje.
+
+Od atributu se liší \pojem{lokální proměnná}. Ta je zapsaná uvnitř metody, vidí ji jen tahle metoda a s jejím koncem zanikne. Atribut žije stejně dlouho jako celý objekt.
+
+\subsection*{Zapouzdření a viditelnost}
+
+Kdyby do atributů mohl zapisovat kdokoli, snadno by vojákovi nastavil zápornou sílu. Atributy proto \pojem{skryju uvnitř třídy} a zvenku se s nimi pracuje jen přes metody. Tomu se říká \pojem{zapouzdření}.
+
+Čtecí metoda se jmenuje \pojem{getter}, zapisovací \pojem{setter}. Setter hodnotu nejdřív zkontroluje a zápornou sílu neuloží, nebo vyhodí výjimku, aby se o chybě volající dozvěděl. Ke změně tak vedou jediné dveře a u nich stojí kontrola. Stejně kontroluje konstruktor, aby se nesmysl nedostal dovnitř hned na začátku.
+
+Druhá výhoda je, že vnitřek třídy můžu předělat a zbytek programu to nepozná. Třeba drak má v letu poloviční sílu. Třída si pamatuje pořád tu základní a polovinu dopočítá až getter. Kdo se ptá, o tom nemusí vědět.
+
+Kdo na atribut nebo metodu vidí, určuje \pojem{modifikátor přístupu}. \pojem{Private} vidí jen táž třída. Když nenapíšu nic, vidí na ně i třídy ze stejného balíčku, což je skupina tříd v jedné složce. \pojem{Protected} přidá ještě potomky, tedy třídy, které od téhle dědí. A \pojem{public} vidí všichni. Vybírám vždycky to nejpřísnější, co ještě stačí. Atributy proto dávám private, metody pro ostatní public.
+
+Parametr setteru se obvykle jmenuje stejně jako atribut a tím ho \pojem{zastíní}. Slovem \pojem{this}, tedy tenhle objekt, řeknu, že myslím atribut.
+
+\subsection*{Metody}
+
+\pojem{Metoda} je pojmenovaný kus kódu ve třídě, který jde volat opakovaně. Napíšu ho jednou, a když v něm najdu chybu, opravím ji na jednom místě. V deklaraci je modifikátor přístupu, případně static, potom \pojem{návratový typ}, jméno a v závorce \pojem{parametry}. Příkaz return vrátí výsledek a metodu ukončí. Když metoda nic nevrací, má místo typu slovo void.
+
+Metoda bojuj dostane jako parametr nepřítele. Od síly útočníka odečte nepřítelovu zbroj a výsledek mu ubere ze životů.
+
+Ve třídě může být víc metod stejného jména, když se liší parametry. To je \pojem{přetěžování}. Metoda leč bez parametru přidá pět životů, s číslem jich přidá, kolik řeknu. Kterou použít, pozná \pojem{už překladač} podle toho, co je v závorce. Rozdílný návratový typ by mu nestačil, protože ten z volání nepozná. Stejně je udělaný výpis println, který zvládne číslo, text i objekt.
+
+\pojem{Přepisování} je něco jiného. Třída zdědí hotovou metodu a napíše si vlastní se stejným jménem i parametry. Každá třída třeba dědí metodu toString, která má vrátit text o objektu. Původní verze ale vrátí jen jméno třídy a nějaké číslo. Když ji přepíšu, ukáže výpis jméno a životy vojáka.
+
+Nad přepsanou metodu patří \pojem{@Override}. Při překlepu ve jméně by totiž vznikla jiná metoda a původní by platila dál. S touhle značkou mi to překladač ohlásí.
+
+\subsection*{Parametry metod}
+
+Proměnným v hlavičce metody se říká \pojem{formální parametry}, hodnotám, které předám při volání, \pojem{skutečné}. Otázka je, co se při volání děje.
+
+\pojem{Java předává parametry vždycky hodnotou}, metoda tedy dostane kopii. Když jí předám číslo, změní si jen svoji kopii a moje proměnná zůstane stejná.
+
+U objektu se taky zkopíruje obsah proměnné, a to je odkaz. \pojem{Kopie odkazu vede na stejný objekt.} Proto metoda bojuj nepříteli životy opravdu ubere. Když ale metoda do svého parametru uloží nového vojáka, moje proměnná dál ukazuje na toho původního. Na tom se pozná, že Java odkazem nepředává.
+
+Když tedy chci z metody dostat nové číslo, musím ho vrátit příkazem return a výsledek si uložit.
+
+\subsection*{Rekurze}
+
+\pojem{Rekurze} znamená, že metoda volá sama sebe, obvykle na jednodušší zadání. Představím si řadu vojáků, kde každý vidí jen toho za sebou, a chci vědět, kolik jich je.
+
+Zeptám se prvního. Ten se zeptá druhého, kolik jich je od něj dál, a druhý se zeptá třetího. Za třetím nikdo není, takže odpoví jedna. Druhý přičte sebe a řekne dva, první řekne tři. Všichni přitom dělají totéž.
+
+Jsou v tom obě části, které rekurze musí mít. \pojem{Ukončovací podmínka} je voják, za kterým už nikdo není. \pojem{Rekurzivní krok} je otázka na kratší řadu a přičtení jedničky. Každá další otázka se musí podmínce přiblížit, jinak by rekurze nikdy neskončila.
+
+V počítači to drží pohromadě \pojem{zásobník volání}. Každé volání na něj položí svoje parametry, místní proměnné a místo, kam se má vrátit. První volání čeká na druhé, druhé na třetí. Když třetí skončí, odebere se z vrcholu a pokračuje to pod ním. \pojem{Vrací se tedy v opačném pořadí, než se volalo.}
+
+Stejně funguje faktoriál. Faktoriál čtyř je čtyři krát faktoriál tří, ten je tři krát faktoriál dvou a tak dál až k jedničce, kterou znám rovnou. Teprve cestou zpátky se násobí: dva, šest, dvacet čtyři. Každé volání má přitom svoje vlastní číslo, takže se mu mezitím nepřepíše.
+
+Když ukončovací podmínka chybí, zásobník se zaplní a program skončí chybou \pojem{StackOverflowError}. Rekurze potřebuje víc paměti než cyklus, a proto na faktoriál nebo součet stačí cyklus. Hodí se tam, kde je úloha vnořená sama do sebe, třeba u Quick sortu, u stromu nebo u složek na disku. Tam by si cyklus musel vlastní zásobník vytvořit.
+
+Celé to drží pohromadě takhle: třída říká, co objekt ví a co umí, atributy drží jeho stav a jediná cesta, jak ho změnit, vede přes metody.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli nakresli dvě proměnné se šipkou na jednoho vojáka a u rekurze tři rámce zásobníku nad sebou. Když čas dochází, vynech draka, výchozí konstruktor a výhody garbage collectoru.\par
+\textbf{Zdroje k odpovědi.}
+Voják, boj, konstruktor s výjimkou a setter s kontrolou: \zdrojo{P5}{dedicnost/Soldier.java}.
+Drak: \zdrojo{P5}{beasts/EmberDragon.java}.
+Třída, instance, konstruktor a garbage collector: \zdroj{SR03}{1--2}, \zdrojo{W113a}{Generational Garbage Collection}.
+Statické a instanční: \zdroj{SR04}{1}. Zapouzdření a viditelnost: \zdroj{SR09}{2}, \zdrojo{W12a}{Controlling Access}. Stínění: \zdroj{SR05}{1}.
+Metody a přetěžování: \zdroj{SR06}{1--3}. Parametry: \zdrojo{W12a}{Passing Information}.
+Rekurze: \zdroj{P2}{33}, \zdroj{SR08}{1}, zásobník \zdrojo{W15g}{2.5.2, 2.6}.
+Formulář, papírky s číslem a řada vojáků jsou doplněné.}

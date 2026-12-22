@@ -1,0 +1,103 @@
+% Ústní odpověď na celou otázku 8. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:08-ustni}
+
+\subsection*{Co je soubor a k čemu ho program potřebuje}
+
+Proměnné programu leží v operační paměti, a jakmile program skončí, jsou pryč. Když má výsledek přežít, musím ho uložit na disk. K tomu slouží \pojem{soubor}.
+
+Soubor je \pojem{pojmenovaná sada dat}, se kterou se pracuje jako s jedním celkem. Má jméno a místo na disku, tedy cestu. Systém si k němu vede i pár údajů navíc, třeba velikost nebo datum poslední změny.
+
+Samotný obsah je ale pro program jen \pojem{dlouhá řada bajtů}. Bajt je osm bitů, tedy číslo od nuly do 255. Soubor sám neví, jestli je v něm dopis, nebo fotka. Význam těm číslům dá až program, který je čte.
+
+\subsection*{Typy souborů}
+
+Podle toho, co bajty znamenají, se soubory dělí na \pojem{textové} a \pojem{binární}.
+
+V textovém souboru znamenají bajty znaky. Které číslo patří ke kterému písmenu, určuje \pojem{kódování}, dnes většinou UTF-8. Patří sem třeba soubory s příponou txt, tabulky csv nebo zdrojový kód v Javě. Otevřu je v poznámkovém bloku a normálně je přečtu.
+
+Kódování musí být při čtení stejné jako při zápisu. V UTF-8 zabere písmeno ž dva bajty, ve starším kódování Windows jeden. Když je program přečte podle špatné tabulky, bajty se nezmění, ale místo češtiny z nich vyjdou nesmyslné znaky.
+
+V binárním souboru znamenají bajty něco jiného: barvy bodů, zvuk nebo instrukce procesoru. Je to obrázek jpg nebo program exe. V poznámkovém bloku z něj uvidím jen nesmysly.
+
+Rozdíl ukážu na čísle 1234567. Jako text zabere \pojem{sedm bajtů}, protože každá číslice je jeden znak. Binárně se uloží tak, jak ho má počítač v paměti, a to jsou u celého čísla typu int vždycky \pojem{čtyři bajty}.
+
+Na obrázcích je ten rozdíl ještě lépe vidět. Formát PPM existuje v obou podobách a stejný obrázek má jako text tři megabajty a binárně jen čtvrtinu.
+
+Binární soubor bývá tedy menší a program nemusí nic převádět. Textový zase přečte člověk i jakýkoli jiný program. Na nastavení nebo tabulku si proto vyberu text, na obrázek binární formát.
+
+\pojem{Přípona} přitom typ neurčuje, je to jen část jména. Když přejmenuju fotku na txt, pořád je to fotka. Podle přípony si jen systém vybere, kterým programem má soubor otevřít.
+
+Druhé dělení je podle toho, jak se k datům dostanu. \pojem{Sekvenční přístup} znamená, že čtu od začátku jeden údaj za druhým. K tisícímu řádku se dostanu, až když přečtu všechny předchozí.
+
+\pojem{Přímý přístup} znamená, že skočím rovnou na zvolené místo. Hodí se, když jsou všechny záznamy stejně dlouhé, protože pak si pozici spočítám. Když má záznam sto bajtů, první začíná na nule, druhý na stovce a jedenáctý na tisícovce. Takhle rychle hledají třeba databáze a v Javě to umí třída RandomAccessFile.
+
+Stejně tak můžu jeden záznam na místě přepsat a ostatních se nedotknu. V textovém souboru to nejde, protože řádky jsou různě dlouhé. Čtou se proto sekvenčně, a když chci jeden řádek změnit, zapíšu celý soubor znovu.
+
+\subsection*{Deklarace souboru}
+
+Než začnu se souborem pracovat, musím ho v programu \pojem{deklarovat}, tedy vytvořit proměnnou, která ho zastupuje. V Javě na to je třída \pojem{File} z knihovny pro vstup a výstup. Tu knihovnu na začátku naimportuju a třídě předám cestu.
+
+Cesta může být \pojem{absolutní}, tedy celá od disku až po jméno, nebo \pojem{relativní}, která se počítá od složky, ze které program běží. Relativní je lepší, protože s ní program funguje i na jiném počítači.
+
+Objekt File je ale \pojem{jen cesta, ne obsah}. Když ho vytvořím, na disku se nic nestane a soubor tam ani nemusí být. Umí zjistit, jestli soubor existuje a jak je velký, umí ho smazat nebo vypsat obsah složky. Číst a zapisovat ale neumí.
+
+\subsection*{Proud: otevření, buffer a zavření}
+
+Na čtení a zápis potřebuju \pojem{proud}, anglicky stream. Je to spojení mezi programem a souborem, kterým data tečou postupně, jako voda trubkou. Program tak nemusí mít v paměti celý soubor, stačí mu kousek, se kterým právě pracuje. \pojem{Vstupní} proud vede ze souboru do programu, \pojem{výstupní} z programu do souboru.
+
+Java má proudy dvojího druhu a odpovídají typům souborů. \pojem{Bajtové} přenášejí bajty tak, jak jsou, a patří k binárním souborům. \pojem{Znakové} bajty cestou převádějí na znaky podle kódování. Pro textový soubor je to \pojem{FileReader} na čtení a \pojem{FileWriter} na zápis.
+
+Postup je potom vždycky stejný: \pojem{otevřít, číst nebo zapisovat, zavřít}. Při otevření operační systém ověří, že soubor existuje a že k němu mám práva, a zapamatuje si, na kterém místě v něm jsem. Každé čtení mě posune o kus dál. Při otevření k zápisu soubor, který neexistuje, rovnou vznikne.
+
+Sahat do souboru je ale proti práci v paměti pomalé. Kdyby si program říkal o každý bajt zvlášť, trvalo by to zbytečně dlouho. Proto se mezi ně dává \pojem{vyrovnávací paměť}, anglicky buffer.
+
+Ze souboru se do ní načte najednou větší blok, třeba osm kilobajtů, a program si bere data už z paměti. Soubor o sto tisících bajtech tak znamená čtrnáct požadavků místo sta tisíc. V Javě to dělají třídy \pojem{BufferedReader} a \pojem{BufferedWriter}, do kterých původní proud zabalím. Každá vrstva přidá jednu schopnost: FileReader umí ze souboru udělat znaky, BufferedReader z nich navíc skládá celé řádky.
+
+Při zápisu to funguje obráceně. Data se nejdřív sbírají v bufferu a do souboru jdou, až když se naplní. Proto musím soubor na konci \pojem{zavřít}. Zavření dopíše zbytek z bufferu a soubor uvolní. Když na něj zapomenu, výstup může být prázdný nebo mu chybí konec.
+
+Aby se na zavření zapomenout nedalo, má Java konstrukci \pojem{try-with-resources}. Proud otevřu v závorce za slovem try a Java ho zavře sama, i když uprostřed nastane chyba.
+
+\subsection*{Funkce pro čtení a zápis}
+
+Textový soubor čtu nejčastěji po řádcích metodou \pojem{readLine}. Vrátí mi jeden řádek, a když už žádný není, vrátí \pojem{null}. Celé čtení je tedy jeden cyklus: přečti řádek, a dokud to není null, zpracuj ho.
+
+Přečtený řádek je pořád jen text. Když je v něm číslo, se kterým chci počítat, musím ho převést metodou parseInt. A když je na řádku víc údajů, třeba oddělených středníkem, nejdřív ho rozdělím metodou split.
+
+Druhá možnost je třída \pojem{Scanner}. Ta umí číst po jednotlivých slovech a číslech. Nejdřív se metodou hasNext zeptám, jestli ještě něco zbývá, a teprve pak si to vezmu.
+
+Zapisuju metodou \pojem{write} a řádek ukončím metodou newLine. FileWriter ale existující soubor bez varování \pojem{přepíše}, a to hned při otevření. Když chci připisovat na konec, třeba do deníku událostí, předám mu ještě hodnotu true.
+
+Binární soubor čtu po bajtech metodou \pojem{read}. Konec tentokrát poznám podle minus jedničky, protože skutečný bajt je vždycky nula až 255. Takhle zkopíruju jakýkoli soubor, i textový, protože při kopírování na významu bajtů nezáleží.
+
+Ukážu to dohromady na příkladu. V souboru mám na každém řádku město a teplotu oddělené středníkem a chci zjistit průměr. Otevřu vstupní soubor, čtu řádek po řádku, každý rozdělím podle středníku a druhou část převedu na číslo.
+
+Číslo přičtu k součtu a zvýším počet řádků. Data přitom nikam neukládám, stačí mi tyhle dvě proměnné, i kdyby měl soubor milion řádků. Na konci součet vydělím počtem, průměr zapíšu do výstupního souboru a oba soubory zavřu.
+
+To je velká výhoda sekvenčního čtení. Do seznamu v paměti si řádky ukládám jen tehdy, když je potřebuju projít víckrát, třeba je seřadit nebo najít teploty nad průměrem.
+
+\subsection*{Když se něco nepovede}
+
+Soubor leží mimo program, takže může chybět, může k němu chybět právo nebo se zaplní disk. Tomu program nezabrání. Java v takové chvíli vyhodí \pojem{výjimku}, což je objekt s popisem chyby, třeba FileNotFoundException, když soubor není.
+
+Překladač mě donutí s takovou výjimkou počítat. Zachytím ji a uživateli vypíšu srozumitelnou zprávu, aby program nespadl.
+
+Předem se můžu metodou exists zeptat, jestli soubor existuje. Výjimku to ale nenahradí, protože soubor může zmizet mezi dotazem a otevřením. Další chyba bývá v samotných datech, třeba když je místo čísla text. Takový řádek přeskočím, ohlásím a pokračuju dalším.
+
+\subsection*{Srovnání s PHP}
+
+V PHP platí úplně stejný princip, jen se místo objektů volají \pojem{funkce}. Soubor otevřu funkcí \pojem{fopen}, které předám cestu a \pojem{režim}. Písmeno r znamená čtení, w zápis s přepsáním a písmeno a připisování na konec.
+
+Funkce fopen vrátí odkaz na otevřený soubor a ten předávám dalším. Funkce \pojem{fgets} přečte řádek, \pojem{fwrite} zapisuje a \pojem{fclose} zavírá. Pro malé soubory má PHP zkratku: jediná funkce přečte celý soubor najednou do řetězce.
+
+Rozdíl je v hlášení chyb. Java vyhodí výjimku, kdežto v PHP funkce vrátí \pojem{false} a vypíše varování. Program běží dál, takže výsledek musím zkontrolovat. Hodnotu false vrátí fgets i na konci souboru, je to tedy obdoba nullu z Javy.
+
+Princip je tedy v každém jazyce stejný. Soubor je řada bajtů, otevřu k ní proud, čtu nebo zapisuju přes buffer a nakonec zavřu. A vždycky si předem řeknu, jestli ty bajty znamenají znaky, nebo něco jiného.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 10 až 11 minut. Zbytek času patří doplňujícím otázkám. Na tabuli se hodí nakreslit soubor, buffer a program spojené šipkami a napsat cyklus s metodou readLine. Když čas dochází, vynech Scanner, výpočet pozice záznamu a zkratku v PHP.\par
+\textbf{Zdroje k odpovědi.}
+Soubor a jeho typy: \zdroj{SV16}{1, 4}, \zdroj{SR17}{1}, \zdrojo{S25}{2.Soubory v programování}.
+Deklarace a třída File: \zdroj{SR17}{1}, \zdroj{SV16}{1}, \zdrojo{W11a}{File}.
+Proudy, buffer a zavření: \zdroj{SV16}{1}, \zdroj{SR17}{1--2}, \zdrojo{W11b}{Character Streams, Buffered Streams}.
+Čtení a zápis: \zdrojo{VP1}{08\_soubory}, \zdrojo{W11a}{BufferedReader, FileWriter, Scanner}, \zdroj{W108b}{}.
+PHP: \zdroj{SV16}{2}, \zdroj{W09x}{}, \zdroj{W108e}{}.
+Příklad s číslem, počet požadavků na soubor a vysvětlení pojmů jsou doplněné.}

@@ -1,0 +1,100 @@
+součet stupňů 12
+BFS z A
+  odeber A sousedé [B C] noví [B C] fronta [B C]
+  odeber B sousedé [A D] noví [D] fronta [C D]
+  odeber C sousedé [A E] noví [E] fronta [D E]
+  odeber D sousedé [B E] noví [] fronta [E]
+  odeber E sousedé [C D F] noví [F] fronta [F]
+  odeber F sousedé [E] noví [] fronta []
+  A:0  B:1<A  C:1<A  D:2<B  E:2<C  F:3<E
+DFS z A
+  vstup A zásobník [A]
+  vstup B zásobník [A B]
+    B: soused A už navštívený
+  vstup D zásobník [A B D]
+    D: soused B už navštívený
+  vstup E zásobník [A B D E]
+  vstup C zásobník [A B D E C]
+    C: soused A už navštívený
+    C: soused E už navštívený
+  návrat z C zásobník [A B D E]
+    E: soused D už navštívený
+  vstup F zásobník [A B D E F]
+    F: soused E už navštívený
+  návrat z F zásobník [A B D E]
+  návrat z E zásobník [A B D]
+  návrat z D zásobník [A B]
+  návrat z B zásobník [A]
+    A: soused C už navštívený
+  návrat z A zásobník []
+DFS vlastním zásobníkem
+  odeber A zásobník [C B]
+  odeber B zásobník [C D]
+  odeber D zásobník [C E]
+  odeber E zásobník [C F C]
+  odeber C zásobník [C F]
+  odeber F zásobník [C]
+  odeber C už projitý, []
+prostá záměna: A C E F D B 
+bez EF komponent 2
+BFS z A
+  odeber A sousedé [B] noví [B] fronta [B]
+  odeber B sousedé [A D] noví [D] fronta [D]
+  odeber D sousedé [B E] noví [E] fronta [E]
+  odeber E sousedé [C D F] noví [C F] fronta [C F]
+  odeber C sousedé [E] noví [] fronta [F]
+  odeber F sousedé [E] noví [] fronta []
+  A:0  B:1<A  C:4<E  D:2<B  E:3<D  F:4<E
+bez AC komponent 1
+BFS z P
+  odeber P sousedé [Q R S] noví [Q R S] fronta [Q R S]
+  odeber Q sousedé [P T] noví [T] fronta [R S T]
+  odeber R sousedé [P T] noví [] fronta [S T]
+  odeber S sousedé [P U] noví [U] fronta [T U]
+  odeber T sousedé [Q R V] noví [V] fronta [U V]
+  odeber U sousedé [S V] noví [] fronta [V]
+  odeber V sousedé [T U] noví [] fronta []
+  P:0  Q:1<P  R:1<P  S:1<P  T:2<Q  U:2<S  V:3<T
+DFS z P
+  vstup P zásobník [P]
+  vstup Q zásobník [P Q]
+    Q: soused P už navštívený
+  vstup T zásobník [P Q T]
+    T: soused Q už navštívený
+  vstup R zásobník [P Q T R]
+    R: soused P už navštívený
+    R: soused T už navštívený
+  návrat z R zásobník [P Q T]
+  vstup V zásobník [P Q T V]
+    V: soused T už navštívený
+  vstup U zásobník [P Q T V U]
+  vstup S zásobník [P Q T V U S]
+    S: soused P už navštívený
+    S: soused U už navštívený
+  návrat z S zásobník [P Q T V U]
+    U: soused V už navštívený
+  návrat z U zásobník [P Q T V]
+  návrat z V zásobník [P Q T]
+  návrat z T zásobník [P Q]
+  návrat z Q zásobník [P]
+    P: soused R už navštívený
+    P: soused S už navštívený
+  návrat z P zásobník []
+BFS z A
+  odeber A sousedé [B] noví [B] fronta [B]
+  odeber B sousedé [C] noví [C] fronta [C]
+  odeber C sousedé [A] noví [] fronta []
+  A:0  B:1<A  C:2<B  D:-1  E:-1
+BFS z D
+  odeber D sousedé [A E] noví [A E] fronta [A E]
+  odeber A sousedé [B] noví [B] fronta [E B]
+  odeber E sousedé [] noví [] fronta [B]
+  odeber B sousedé [C] noví [C] fronta [C]
+  odeber C sousedé [A] noví [] fronta []
+  A:1<D  B:2<A  C:3<B  D:0  E:1<D
+vstupní [2, 1, 1, 0, 1]
+[0, 1, 2, -1, 6]
+[1, -1, 3, 4, 5]
+[2, -1, 4, -1, 6]
+[3, 4, 5, -1, 7]
+matice 100000000, seznam 2000000

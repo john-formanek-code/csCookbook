@@ -1,0 +1,139 @@
+% Podotázka a: Deklarace, definice a práce s polem
+\section{Pole: deklarace, definice a práce s ním}\label{sec:09-pole}
+
+\otazka{Co je pole?}{
+Skupina prvků \pojem{stejného typu}, které leží v paměti za sebou a přistupuje se k nim přes \pojem{index} \zdroj{SV17}{1}. Vyučující pole popisují jako „homogenní strukturu, v níž máme přístup k libovolnému prvku v konstantním čase“ \zdroj{P2}{3}.
+
+Homogenní znamená, že všechny prvky mají stejný typ. Konstantní čas znamená, že přečíst stý prvek trvá stejně dlouho jako první.}
+
+\otazka{Jaký je rozdíl mezi deklarací a definicí pole?}{
+\begin{itemize}
+  \item \pojem{Deklarace} \kr{int[] pole;} oznámí jméno a typ. Vznikne proměnná, ale místo pro prvky ještě ne.
+  \item \pojem{Definice}, tedy vytvoření \kr{pole = new int[10];}, vyhradí v paměti místo pro deset čísel \zdroj{SR12}{1}\zdroj{SV17}{2}.
+  \item \pojem{Obojí najednou} \kr{int[] pole = new int[10];} nebo s hodnotami \kr{int[] pole = {5, 8};}. Délku si pak Java spočítá sama.
+\end{itemize}
+Kdo pole jen deklaruje a hned s ním pracuje, neuspěje: u místní proměnné program ani nejde přeložit, protože v ní nic není \dopl. V kódu vyučujících uvidíš i závorky za jménem, \kr{int pole[]} \zdrojo{P5}{vyjimky/Vyjimky3.java}. Znamená to totéž.}
+
+\otazka{Co je v poli hned po vytvoření?}{
+\pojem{Výchozí hodnoty} podle typu prvků: u čísel nula, u logických hodnot \kr{false}, u objektů \kr{null} \zdroj{SV17}{2}.
+\kod[firstline=5, lastline=13, gobble=8]{09/VychoziHodnoty.java}
+Vypíše:
+\kod{09/VychoziHodnoty.out}
+Pole textů tedy na začátku neobsahuje prázdné texty, ale \pojem{žádné}. Volání \kr{jmena[0].length()} skončí výjimkou \kr{NullPointerException}. Každý objekt se do pole musí nejdřív uložit \dopl.}
+
+\otazka{Proč se indexuje od nuly a proč je čtení prvku tak rychlé?}{
+Index je \pojem{vzdálenost od začátku pole}. První prvek leží přímo na začátku, vzdálenost má tedy nula. Pole o \textit{n} prvcích končí indexem \textit{n} \(-\) 1.
+
+Adresa prvku se spočítá jediným výrazem: začátek + index · velikost prvku. Prvek typu \kr{int} má 4 bajty, takže prvek s indexem 5 začíná 20 bajtů za začátkem. Počet kroků nezávisí na délce pole, proto je čtení \(O(1)\) \dopl.}
+
+\otazka{Co se stane, když index vyjde mimo pole?}{
+Program vyhodí výjimku \pojem{ArrayIndexOutOfBoundsException} \zdroj{SR12}{1}\zdrojo{P5}{vyjimky/Vyjimky3.java}. Java kontroluje každý přístup až za běhu \zdrojo{W13f}{10.4}, překladač tedy neupozorní.
+
+Hláška \textit{Index 3 out of bounds for length 3} řekne, na který index program sáhl a jak je pole dlouhé. Když se obě čísla rovnají, bývá v podmínce cyklu \kr{<=} místo \kr{<} \dopl.}
+
+\otazka{Jak se pole prochází? Kdy \kr{for} s indexem a kdy for-each?}{
+Na \pojem{čtení} stačí for-each, na \pojem{změnu prvků} je potřeba index.
+\kod[firstline=5, lastline=17, gobble=8]{09/PruchodPolem.java}
+Vypíše:
+\kod{09/PruchodPolem.out}
+V cyklu for-each je \kr{x} jen kopie hodnoty, takže přiřazení do ní pole nezmění. Druhý cyklus zapisuje přes index, a proto čísla menší než 20 opravdu umocnil. Druhý cyklus je ze \zdroj{SR12}{2}.
+
+Index potřebuješ i tehdy, když chceš znát pozici prvku, jít pozpátku nebo projít jen část.}
+
+\otazka{Proč nejde délka pole změnit a co s tím?}{
+Protože paměť hned za polem „může být obsazena jiným objektem“ \zdroj{SV17}{1}. Prvky musí ležet za sebou, takže se pole nemá kam natáhnout.
+
+Řešením je \pojem{založit nové, větší pole a prvky překopírovat}. Tak to dělají i vyučující, když u vyhledávání potřebují jedno místo navíc: \kr{new int[data.length + 1]} \zdrojo{P1}{Search.java}. Kolekce \kr{ArrayList} dělá totéž sama uvnitř (viz otázka 23).}
+
+\otazka{Co znamená, že pole je referenční typ? Co vypíše tento kód?}{
+V proměnné není obsah pole, ale \pojem{odkaz} na něj.
+\kod[firstline=5, lastline=16, gobble=8]{09/Kopie.java}
+Vypíše:
+\kod{09/Kopie.out}
+Proměnné \kr{a} a \kr{b} ukazují na totéž pole, změna přes \kr{b} je proto vidět i přes \kr{a}. Pole \kr{c} je samostatná kopie.
+\begin{schema}{Dvě proměnné ukazují na jedno pole, třetí na kopii}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=9mm, minimum height=6mm}, node distance=0mm]
+  \node[bunka] (p1) {99};
+  \node[bunka, right=0mm of p1] (p2) {2};
+  \node[bunka, right=0mm of p2] (p3) {3};
+  \node[bunka, below=9mm of p1] (k1) {1};
+  \node[bunka, right=0mm of k1] (k2) {2};
+  \node[bunka, right=0mm of k2] (k3) {3};
+  \node[above left=0mm and 16mm of p1.west] (a) {a};
+  \node[below left=0mm and 16mm of p1.west] (b) {b};
+  \node (c) at (b |- k1) {c};
+  \draw[->] (a) -- (p1.west);
+  \draw[->] (b) -- (p1.west);
+  \draw[->] (c) -- (k1.west);
+\end{tikzpicture}
+\end{schema}
+Operátor \kr{==} porovná jen odkazy, proto je \kr{a == d} false, i když jsou v obou polích stejná čísla. Obsah porovná \kr{Arrays.equals} \zdrojo{W13a}{Arrays}.}
+
+\otazka{Co se stane, když pole předáš metodě?}{
+Metoda dostane \pojem{kopii odkazu}, ne kopii prvků. Pracuje tedy s tvým polem a změny prvků po návratu zůstanou.
+\kod[firstline=4, lastline=20, gobble=4]{09/Parametr.java}
+Vypíše dvakrát \pojem{[2, 4, 6]}. První metoda změnila prvky. Druhá si jen přesměrovala vlastní proměnnou \kr{p} na nové pole a proměnná \kr{data} o tom neví \dopl.
+
+Proto taky řadicí metody vyučujících mění přímo předané pole \zdrojo{P4}{Sorts.java}. Kdo potřebuje i původní pořadí, udělá si kopii předem.}
+
+\otazka{Jak pole zkopírovat, vypsat a porovnat?}{
+Pomáhá třída \kr{Arrays} \zdrojo{W13a}{Arrays}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.57\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{co udělá} \\
+\midrule
+\kr{Arrays.copyOf(p, delka)} & nové pole s hodnotami z \kr{p}; větší délku doplní nulami \\
+\kr{Arrays.toString(p)} & text s celým obsahem, samotné \kr{println(p)} obsah nevypíše \\
+\kr{Arrays.equals(a, b)} & porovná obsah prvek po prvku \\
+\kr{Arrays.sort(p)} & seřadí přímo pole \kr{p} \\
+\kr{Arrays.binarySearch(p, x)} & binární vyhledávání, pole musí být seřazené \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kopii jde udělat i ručně: založit nové pole a cyklem do něj přenést prvky, jako u vyhledávání se zarážkou \zdrojo{P1}{Search.java}.}
+
+\otazka{Proč je čtení z pole rychlé, ale vkládání a mazání pomalé?}{
+Čtení je jeden výpočet adresy. Při \pojem{vložení} se ale musí všechny další prvky \pojem{posunout o jedno místo}, aby mezi nimi vznikla mezera. Při vložení na začátek je to \textit{n} posunů, tedy \(O(n)\).
+\kod[firstline=4, lastline=18, gobble=4]{09/Posun.java}
+Při vkládání se posouvá \pojem{odzadu}. Kdyby se šlo odpředu, první posunutá hodnota by přepsala svého souseda a zbytek pole by se jí zaplnil. Při \pojem{mazání} je to obráceně, posouvá se odpředu \dopl.}
+
+\otazka{Jaké druhy polí se rozlišují a jak je na tom Java?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.63\textwidth}@{}}
+\toprule
+\textbf{hledisko} & \textbf{co znamená a jak je na tom Java} \\
+\midrule
+statické × dynamické & pevná délka × délka se mění za běhu. V Javě se délka určí při vytvoření a dál se nemění. \\
+homogenní × různorodé & jeden typ × různé typy. V Javě je homogenní. \\
+indexované × asociativní & přístup číslem × textovým klíčem. V Javě je indexované, místo asociativního se použije \kr{HashMap}. \\
+jednorozměrné × vícerozměrné & jeden index × víc indexů. V Javě je vícerozměrné pole polem polí. \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dělení uvádějí poznámky absolventů \zdroj{SV17}{1}\zdrojo{S25}{Datová struktura pole}. Pole v PHP je naopak asociativní i různorodé \zdroj{SV17}{2}.
+
+Délka v Javě sice nejde změnit, ale nemusí být známá při psaní programu. V \kr{new int[n]} se \kr{n} klidně načte od uživatele \dopl.}
+
+\otazka{Jak najdeš v poli maximum a jeho pozici?}{
+Pamatuj si jen \pojem{index} zatím největšího prvku, hodnotu z něj kdykoli přečteš.
+\begin{enumerate}
+  \item Začni s \kr{iMax = 0}, tedy prvním prvkem.
+  \item Projdi pole od indexu 1.
+  \item Je-li \kr{pole[i] > pole[iMax]}, přepiš \kr{iMax = i}.
+\end{enumerate}
+Stačí jeden průchod, \(O(n)\). Začínat hodnotou nula je chyba: v poli samých záporných čísel by vyhrála nula, která v něm vůbec není \dopl. Minimum a maximum i s pozicí chtěla závěrečná písemka \zdrojo{P6}{Závěrečná písemka}.}
+
+\otazka{Jak pole použiješ jako počítadlo?}{
+Hodnota se použije jako \pojem{index} a na tom místě se přičítá jednička. Hledat se nemusí nic, správné místo se rovnou spočítá.
+\kod[firstline=5, lastline=16, gobble=8]{09/Cetnosti.java}
+Vypíše:
+\kod{09/Cetnosti.out}
+Jde to jen tehdy, když jsou hodnoty malá celá čísla. Stejným způsobem počítá hody kostkou vlastní cvičení \zdrojo{VP1}{05\_nahoda/KostkaSPolem.java}.}
+
+\otazka{Jaké má pole výhody a nevýhody a kdy ho použít?}{
+\begin{itemize}
+  \item \pojem{Výhody:} okamžitý přístup přes index, žádná paměť navíc, jednoduchý zápis.
+  \item \pojem{Nevýhody:} pevná délka, pomalé vkládání a mazání, jen jeden typ prvků.
+\end{itemize}
+Hodí se, když počet prvků znáš předem a hlavně se čte: dny v týdnu, body šachovnice, naměřené hodnoty. Když prvků přibývá a předem nevíš kolik, použije se \kr{ArrayList} (viz otázka 23) \dopl.}

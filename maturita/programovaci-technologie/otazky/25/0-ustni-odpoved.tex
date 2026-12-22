@@ -1,0 +1,95 @@
+% Ústní odpověď na celou otázku 25. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:25-ustni}
+
+\subsection*{O čem otázka je}
+
+Sedm kuliček rozdělím na stejné hromádky jen dvěma způsoby. Buď je nechám všechny na jedné, nebo budou po jedné. Šest kuliček dám i do dvou řad po třech. A právě v tomhle se sedmička od šestky liší: sedmička je prvočíslo.
+
+Pro malá čísla to poznám od oka, pro velké číslo potřebuju program. Ukážu dva způsoby, jak otestovat jedno číslo, a pak způsob, jak najít všechna prvočísla najednou. Půjde hlavně o to, \pojem{kolik práce} se dá ušetřit, když se nad úlohou předem zamyslím.
+
+\subsection*{Prvočíslo a jeho vlastnosti}
+
+\pojem{Prvočíslo} je přirozené číslo, které má právě dva různé dělitele: jedničku a samo sebe. \pojem{Dělitel} je číslo, kterým se dá dělit beze zbytku. Prvočísla jsou třeba dva, tři, pět, sedm a jedenáct.
+
+Číslo, které má dělitelů víc, je \pojem{složené}. Patnáct je složené, protože je to tři krát pět.
+
+\pojem{Jednička} prvočíslo není, má jen jednoho dělitele. A není ani složená. Na jedničku se v programech často zapomíná, stejně jako na nulu a na záporná čísla.
+
+\pojem{Dvojka} je jediné sudé prvočíslo. Každé jiné sudé číslo má totiž kromě jedničky a sebe ještě dělitele dva. To se bude hodit, protože z poloviny čísel stačí otestovat jediné.
+
+Prvočísel je \pojem{nekonečně mnoho}. Kdyby jich byl konečný počet, můžu je všechna vynásobit a přičíst jedničku. Vzniklé číslo dá po dělení každým z nich zbytek jedna, takže ho žádné z nich nedělí. Musí tedy existovat ještě nějaké další prvočíslo, které v seznamu chybělo.
+
+Směrem k větším číslům ale řídnou. Do sta jich je dvacet pět, tedy každé čtvrté číslo. Do milionu už je to jen asi každé třinácté. Použitelný vzorec, který by dával jen prvočísla, není. Čísla je proto potřeba testovat.
+
+\subsection*{Prvočíselný rozklad}
+
+Prvočísla jsou něco jako \pojem{stavební kostky} ostatních čísel. Každé složené číslo se dá napsat jako součin prvočísel. A dá se to udělat \pojem{jediným způsobem}, když nehledím na pořadí. Tomu se říká \pojem{prvočíselný rozklad}. Je to i důvod, proč se jednička mezi prvočísla nepočítá. Mohla by se k součinu připsat kolikrát chci a rozklad by jediný nebyl.
+
+Zkusím to na čísle 84. Dělím nejmenším prvočíslem, dokud to jde. Osmdesát čtyři děleno dvěma je 42 a to děleno dvěma je 21. Dvojkou už to nejde, zkusím trojku a vyjde sedm. Sedmička je prvočíslo, jsem u konce. Rozklad je \pojem{dvě krát dvě krát tři krát sedm}.
+
+Takhle postupuje i program. Nemusí předem vědět, která čísla jsou prvočísla. Když z čísla vydělí všechny dvojky a trojky, čtyřka ani šestka už ho dělit nemůže. Najde proto vždycky jen prvočísla. Číslo se přitom zmenšuje, takže rozklad bývá rychle hotový. Co na konci zbude a není jednička, je poslední prvočíselný činitel, tady ta sedmička.
+
+Z rozkladu se dá vyčíst třeba \pojem{největší společný dělitel} dvou čísel. Stačí vybrat, co mají oba rozklady společné. Tak se krátí zlomky.
+
+\subsection*{Test hrubou silou}
+
+Teď k testům. \pojem{Test prvočíselnosti} odpoví ano, nebo ne na otázku, jestli je zadané číslo prvočíslo. Dělitele přitom znát nepotřebuju, stačí mi vědět, jestli nějaký existuje.
+
+\pojem{Hrubá síla} znamená, že bez přemýšlení vyzkouším všechny možnosti. Vezmu definici a převedu ji do programu. Číslo postupně dělím dvojkou, trojkou, čtyřkou a tak dál až po číslo o jedna menší. Dívám se na \pojem{zbytek po dělení}. Když vyjde nula, našel se dělitel a číslo je složené. Dál už hledat nemusím.
+
+V programu je to metoda, která vrací \pojem{pravda, nebo nepravda}. Na začátku vyřadím všechno menší než dva. Potom běží jeden cyklus a uvnitř je jedna podmínka na nulový zbytek.
+
+Když cyklus doběhne a nic číslo nerozdělí, je to prvočíslo. To ale smím říct \pojem{až po skončení cyklu}. Jeden neúspěšný pokus ještě nic neznamená. Devítka se nedá dělit dvěma, a přesto prvočíslo není.
+
+Tenhle test je správný a jednoduchý, jen pomalý. Nejvíc práce dá právě prvočíslo, protože se zkouší úplně všechno. Pro číslo kolem milionu je to milion dělení. Složitost je \pojem{lineární}: desetkrát větší číslo znamená desetkrát víc práce.
+
+\subsection*{Inteligentní hrubá síla}
+
+\pojem{Inteligentní hrubá síla} pořád zkouší dělitele jednoho po druhém. Nejdřív si ale rozmyslím, které zkoušet nemusím.
+
+Hlavní úspora je v tom, že stačí jít jen \pojem{do odmocniny}. Dělitelé totiž chodí \pojem{ve dvojicích}. U čísla 36 je to jedna a 36, dvě a 18, tři a 12, čtyři a devět, šest a šest. V každé dvojici je jedno číslo nejvýš šest, a šest je odmocnina z 36.
+
+Jinak to být nemůže. Kdyby byla obě čísla ve dvojici větší než odmocnina, jejich součin by byl větší než původní číslo. Když tedy do odmocniny žádného dělitele nenajdu, \pojem{nemůže být ani za ní}. Chyběl by mu menší partner.
+
+Druhá úspora jsou \pojem{sudá čísla}. Dvojku vyřeším zvlášť. Když číslo není dělitelné dvěma, nemůže ho dělit ani čtyřka, šestka nebo osmička. Zkouším proto jen lichá čísla a ušetřím další polovinu.
+
+Ukážu to na čísle 97. Odmocnina je necelých deset. Sudé není a po dělení třemi, pěti, sedmi i devíti zůstane zbytek. Je to tedy prvočíslo a stačilo na to \pojem{pět dělení místo devadesáti pěti}. U čísla 91 by test skončil ještě dřív, protože 91 je sedm krát třináct a na sedmičku přijde řada hned po trojce a pětce.
+
+U čísla kolem milionu je rozdíl ještě větší. Odmocnina je tisíc a lichých čísel do ní je asi pět set. Z milionu dělení je tak \pojem{pět set}. Složitost už není lineární, roste jen \pojem{s odmocninou}. Když se číslo zvětší stokrát, práce naroste jen desetkrát.
+
+Odmocninu ani počítat nemusím. V podmínce cyklu stačí hlídat, jestli je dělitel vynásobený sám sebou ještě nejvýš tak velký jako testované číslo.
+
+Pozor si dávám na hranici cyklu. Samotnou odmocninu musím \pojem{vyzkoušet taky}. Jinak by program prohlásil za prvočíslo devítku nebo dvacet pět, protože jejich dělitel leží přesně na odmocnině.
+
+Ještě lepší by bylo zkoušet jen prvočísla. Co nedělí trojka, nemůže dělit ani devítka. K tomu ale potřebuju mít seznam prvočísel předem, a právě ten umí vyrobit další metoda.
+
+\subsection*{Eratosthenovo síto}
+
+Zatím šlo o jedno číslo. Když chci všechna prvočísla do nějaké hranice, mohl by program testovat jedno číslo po druhém. \pojem{Eratosthenovo síto} na to jde obráceně. Neptá se, čím se číslo dá dělit, ale rovnou \pojem{vyškrtává násobky}.
+
+Napíšu si čísla od dvou do padesáti. Dvojka je prvočíslo, nechám ji a škrtnu všechny její další násobky, tedy čtyři, šest, osm a dál. Další neškrtnuté číslo je tři. Nechám ho a škrtnu devět, dvanáct, patnáct a tak dál. Čtyřka už škrtnutá je, tu přeskočím. Pak přijde pětka a sedmička. Nakonec zbude patnáct prvočísel, poslední z nich je 47.
+
+Proč je další neškrtnuté číslo vždycky prvočíslo? Kdyby bylo složené, mělo by menšího prvočíselného dělitele. A při jeho zpracování by se \pojem{už škrtlo}.
+
+U trojky začalo škrtání devítkou, a ne šestkou. Šestka je dvakrát tři, takže ji škrtla už dvojka. Stejně je to u pětky: deset, patnáct i dvacet mají menšího dělitele, první nová je až pětadvacítka. Menší násobky jsou totiž prvočíslo krát něco menšího a o ty už se postaral ten menší činitel. Vždycky proto začínám od \pojem{druhé mocniny} prvočísla.
+
+Z toho plyne i konec. Další prvočíslo by bylo jedenáct a jeho druhá mocnina je 121, to je za padesátkou. Není tedy co škrtat. Stačí zpracovat prvočísla \pojem{do odmocniny z hranice} a všechno, co zůstalo, jsou prvočísla.
+
+V programu si místo čísel vedu \pojem{pole logických hodnot}. Index je číslo a hodnota říká, jestli je škrtnuté. Vnější cyklus hledá další neškrtnuté číslo, vnitřní škrtá jeho násobky. Dělit nemusím vůbec, k dalšímu násobku se dostanu pouhým přičtením prvočísla. Práce přitom roste jen o málo rychleji než délka řady, protože čím větší prvočíslo, tím míň násobků se škrtá. Zaplatím za to \pojem{pamětí}, pole musí být tak dlouhé, kolik je čísel.
+
+\subsection*{Porovnání a závěr}
+
+Nejlíp je rozdíl vidět, když chci všechna prvočísla do milionu. Hrubá síla na to potřebuje \pojem{přes 37 miliard} dělení. Testu do odmocniny s lichými děliteli stačí asi \pojem{35 milionů}. A síto udělá zhruba \pojem{dva miliony} škrtnutí, přitom škrtnutí je jen zápis do pole.
+
+Síto ale není vždycky lepší. Když mě zajímá jediné velké číslo, je zbytečné plnit kvůli němu celé pole. Na jedno číslo proto použiju test do odmocniny, na celý rozsah síto. Hrubou sílu si nechám na \pojem{kontrolu}: je tak jednoduchá, že se v ní těžko udělá chyba, a na malých číslech s ní ověřím chytřejší program.
+
+Všechny tři postupy dají stejný výsledek a všechny vycházejí z jedné definice. Rozdíl je jen v tom, jestli program využije, co se o dělitelích ví. Že chodí ve dvojicích, že sudá čísla vyřídí dvojka a že každé složené číslo má malého prvočíselného dělitele. Pár takových úvah ušetří víc práce než rychlejší počítač.
+
+\poznamky{\textbf{Čas.} Asi 10 až 11 minut. Na tabuli si napiš dvojice dělitelů čísla 36 a čísla od 2 do 50 po deseti v řádku, ve kterých budeš při řeči škrtat. Když času ubývá, vynech důkaz, že je prvočísel nekonečně mnoho, a největšího společného dělitele.\par
+\textbf{Zdroje k odpovědi.}
+Definice, jednička a rozklad: \zdroj{W16p}{3}, \zdrojo{W125a}{Prvočíselnost jedničky, Vlastnosti}.
+Kolik je prvočísel: \zdrojo{W125a}{Výskyt prvočísel}, \zdroj{W125b}{1}.
+Hrubá síla a odmocnina: \zdroj{W16n}{4}, \zdrojo{VP1}{OvereniPrvocisla.java}.
+Jen lichá čísla: \zdrojo{VP1}{PrvocisloOptimalizovane.java}.
+Eratosthenovo síto: \zdroj{W2}{7--9}, \zdrojo{W16q}{definice}.
+Kuličky, příklady, počty kroků a zdůvodnění jsou doplněné.}

@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:08-rozpory}
+
+Samostatnou prezentaci o souborech materiály vyučujících neobsahují. Hlavní oporou jsou proto cvičení z hodin a poznámky absolventů. V poznámkách jsou ale chyby:
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.43\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{canRead()} „Otestuje, zda do souboru lze zapisovat“, \kr{canWrite()} zda lze číst \zdroj{SR17}{1}. & Popisy jsou prohozené. \kr{canRead} testuje čtení, \kr{canWrite} zápis \zdrojo{W11a}{File}. \\
+Metody \kr{read}, \kr{write}, \kr{ready} a \kr{close} jsou v seznamu u objektu třídy \kr{File} \zdroj{SR17}{1}. & Patří proudům. \kr{File} obsah číst ani zapisovat neumí, jak píše sám autor o kus výš \zdrojo{W11a}{File, FileReader}. \\
+Textové soubory jsou „znakové šestnáctibitové, tvořené pomocí Unicode“ \zdroj{SR17}{1}. & Šestnáct bitů má typ \kr{char} v paměti. V souboru jsou bajty a jejich počet na znak určuje kódování \dopl. \\
+\kr{FileReader} a \kr{FileWriter} jsou „poděděné od předků inputStream() a outputStream()“ \zdroj{SR17}{1}. & Jejich předky jsou \kr{Reader} a \kr{Writer}. Bajtový proud jen používají uvnitř \zdrojo{W11b}{Character Streams}. \\
+Režim \kr{c} v PHP „zamyká soubor. Nemusí se použít flock“ \zdroj{SV16}{2}. & Režim \kr{c} jen otevře soubor k zápisu a nesmaže obsah. Zamknout ho musí funkce \kr{flock} \zdroj{W09x}{}. \\
+Soubor v PHP se zavírá „stejnou funkcí jako vytvoření“ \zdroj{SV16}{2}. & Otevírá \kr{fopen}, zavírá \kr{fclose}. Příklad pod tou větou to má správně. \\
+Poznámky z roku 2025 popisují třídy \kr{StreamReader} a \kr{StreamWriter} \zdrojo{S25}{2.Soubory v programování}. & To jsou třídy platformy .NET pro druhé zaměření. V Javě jim odpovídají \kr{BufferedReader} a \kr{BufferedWriter} \dopl. \\
+\bottomrule
+\end{tabular}
+\end{center}

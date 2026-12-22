@@ -1,0 +1,17 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:17-rozpory}
+
+Materiály vyučujících k výjimkám tvoří jen kód: sedm samostatných ukázek a několik programů, které výjimky používají. Výklad pojmů je z poznámek absolventů a jiných škol, a ty obsahují nepřesnosti:
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.51\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{Error} „nelze zachytit a program vždy končí“ \zdroj{SR18}{1}. & Zachytit jde, protože je to potomek \kr{Throwable}. Jen to obvykle nemá smysl \zdroj{W117b}{}\zdroj{W117c}{}. \\
+Výjimky dědí „od třech základních tříd“: \kr{Error}, \kr{Exception} a \kr{RuntimeException} \zdroj{SR18}{1}. & Nejsou na stejné úrovni. Společný předek je \kr{Throwable} a \kr{RuntimeException} je potomek \kr{Exception} \zdroj{W117b}{}\zdrojo{W11b}{Exceptions}. \\
+Bloky \kr{catch} jdou „od potomka k dědicovi“ \zdroj{SR18}{2}. & Správně od potomka k \textit{předkovi}, tedy od nejpřesnějšího k nejobecnějšímu \zdrojo{P5}{vyjimky/Vyjimky4.java}. \\
+Za \kr{try} musí být minimálně jeden \kr{catch} \zdrojo{L30}{vyjimky.md}. & Stačí i samotné \kr{finally}, jak ukazuje vyučující \zdrojo{P5}{vyjimky/Vyjimky6.java}. \\
+\bottomrule
+\end{tabular}
+\end{center}

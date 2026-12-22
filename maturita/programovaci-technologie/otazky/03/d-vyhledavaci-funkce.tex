@@ -1,0 +1,64 @@
+% Banka otázek d: vyhledávací funkce
+\section{Vyhledávací funkce}\label{sec:03-vyhledavani}
+
+\otazka{Co dělá funkce SVYHLEDAT a jaké má argumenty?}{
+Najde hodnotu \pojem{v prvním sloupci} tabulky a z téhož řádku vrátí údaj ze sloupce, který určíš: \kr{SVYHLEDAT(hledat;tabulka;sloupec;[typ])} \zdroj{W04b}{}. Písmeno S znamená svisle, v angličtině VLOOKUP.
+
+Příklad: v objednávce je číslo výrobku a cena je v ceníku na listu Sklad \zdrojo{P56}{listy Formulář a Sklad}.
+
+\kr{=SVYHLEDAT(O12;Sklad!$A$2:$D$77;4;NEPRAVDA)}
+
+Vzorec najde číslo v prvním sloupci ceníku a vrátí čtvrtý, tedy cenu. Pro výrobek 9 je to 280~Kč.
+
+Pořadí sloupce se počítá \pojem{od začátku zadané oblasti}, ne od sloupce A. Oblast má dolary, aby se při kopírování neposunula.}
+
+\otazka{Jaký je rozdíl mezi přesnou a přibližnou shodou?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.34\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{přesná: NEPRAVDA (0)} & \textbf{přibližná: PRAVDA (1) nebo nic} \\
+\midrule
+co najde & jen totožnou hodnotu & největší hodnotu, která není větší než hledaná \\
+řazení tabulky & nezáleží & první sloupec vzestupně \\
+když nenajde & \texttt{\#NENÍ\_K\_DISPOZICI} & vezme nejbližší nižší, chyba je jen pod nejmenší \\
+použití & číslo výrobku, jméno, kód & pásma: známka podle bodů, sleva podle kusů \\
+\bottomrule
+\end{tabular}
+\end{center}
+Když argument vynecháš, platí \pojem{přibližná shoda} \zdroj{W04b}{}. U čísla výrobku pak vzorec často něco vrátí, ale z jiného řádku, a chyba se neohlásí.}
+
+\otazka{Čím se liší SVYHLEDAT a VVYHLEDAT?}{
+\pojem{Směrem.} SVYHLEDAT hledá svisle v prvním sloupci, VVYHLEDAT vodorovně v prvním řádku a vrací hodnotu z řádku pod ním.
+
+Školní sešit používá obě. Tabulka bodů a známek je na výšku, proto SVYHLEDAT. Slovní hodnocení má známky 1 až 5 vedle sebe a pod nimi výborně, chvalitebně a tak dál \zdrojo{P92}{list zadání}. Proto je tam \kr{=VVYHLEDAT(C18;$A$11:$E$12;2;0)}. Běžné tabulky mají záznamy pod sebou, takže svislá verze je mnohem častější.}
+
+\otazka{Proč je SVYHLEDAT lepší než dlouhé vnořené KDYŽ?}{
+Protože jsou \pojem{hranice v tabulce, ne ve vzorci}. Stačí je přepsat na jednom místě a není třeba počítat závorky. Školní sešit převádí body na známku oběma způsoby a výsledky vyjdou stejně \zdrojo{P92}{list zadání}.
+
+Do prvního sloupce se píšou \pojem{dolní meze vzestupně}, třeba 0, 11, 16, 21 a 26 bodů, a použije se přibližná shoda. KDYŽ zůstává lepší u dvou nebo tří možností a tam, kde se rozhoduje podle víc různých údajů \dopl.}
+
+\otazka{Co SVYHLEDAT neumí a čím se to obejde?}{
+Neumí hledat \pojem{doleva}, výsledek musí být vpravo od hledaného údaje. Vadí mu i \pojem{nový sloupec} vložený do tabulky. Pořadí sloupce je ve vzorci napsané jako číslo a to se samo nezmění, takže se místo ceny vrátí třeba název a chyba se neohlásí.
+
+Obojí řeší dvojice \pojem{INDEX a POZVYHLEDAT}. POZVYHLEDAT zjistí, na kolikátém místě hodnota je, a INDEX vrátí hodnotu z téhož místa v jiném sloupci. Číslo výrobku podle názvu, kde je název ve sloupci C a číslo v A:
+
+\kr{=INDEX(Sklad!A2:A77;POZVYHLEDAT("NOHA";Sklad!C2:C77;0))}
+
+Vrátí 10. Nula na konci znamená přesnou shodu \zdroj{W04j}{}. Obě oblasti musí začínat na stejném řádku, jinak se výsledek posune. Když je stejný název v tabulce víckrát, najde se jen první, stejně jako u SVYHLEDAT \dopl.}
+
+\otazka{Proč SVYHLEDAT hlásí, že hodnota není k dispozici, i když ji v tabulce vidíš?}{
+Nejčastěji je na jedné straně \pojem{číslo a na druhé text}, který jako číslo jen vypadá. Vzniká to po importu nebo po použití textových funkcí. Pomůže převod funkcí HODNOTA.
+
+Další příčiny:
+\begin{itemize}
+  \item mezera na konci textu, odstraní ji funkce PROČISTIT,
+  \item hledaný údaj není v prvním sloupci zadané oblasti,
+  \item oblast nemá dolary a při kopírování se posunula,
+  \item hodnota v tabulce opravdu chybí \zdroj{W04b}{}.
+\end{itemize}
+Pokud je chybějící údaj normální stav, nahradí chybu vlastním textem funkce IFERROR.}
+
+\otazka{K čemu je funkce NEPŘÍMÝ.ODKAZ?}{
+Udělá z \pojem{textu skutečný odkaz}. V tabulce známek stojí v B4 text CJL a stejně je pojmenovaný sloupec známek z češtiny. Vzorec \kr{=MIN(NEPŘÍMÝ.ODKAZ(B4))} proto najde nejlepší známku z češtiny a po zkopírování dolů projde i ostatní předměty \zdrojo{P56}{list Statistika}.
+
+Bez něj by se v každém řádku muselo ručně přepsat jméno oblasti. Nevýhoda je, že při přejmenování oblasti se text v buňce sám neopraví \dopl.}

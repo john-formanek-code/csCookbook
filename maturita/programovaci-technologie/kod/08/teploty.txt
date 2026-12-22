@@ -1,0 +1,3 @@
+Sydney;22,5
+Praha;zima
+Dakar;31,5

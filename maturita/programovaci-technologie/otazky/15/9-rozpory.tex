@@ -1,0 +1,22 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:15-rozpory}
+
+Poznámky absolventa školy jsou dobrý přehled, ale nejsou to výroky vyučujících a některá místa v nich neplatí.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+\kr{ordinal()} „Vrátí všechny hodnoty enumu“ a \kr{values()} „Vrátí pořadové číslo pro konkrétní hodnotu“ \zdroj{SR14}{1}. & \pojem{Je to prohozené.} \kr{values()} vrací všechny hodnoty, \kr{ordinal()} pořadí od nuly \zdrojo{W12c}{Enum}. \\
+Enum jde porovnat přes \kr{==}, „jelikož enum implementuje Comparable“ \zdroj{SR14}{1}. & Důvod je jiný: každá hodnota existuje jen jednou. \kr{Comparable} přidává metodu \kr{compareTo}. \\
+\kr{char} „nabývá hodnot z ASCII tabulky“ \zdroj{SR11}{1}. & Je v něm číslo z tabulky Unicode, 0 až 65\,535. O stranu dál to má absolvent správně \zdroj{SR11}{2}. \\
+Maximum typu \kr{byte} je v tabulce \(-2^7-1\), u dalších celých typů je to stejně \zdroj{SR11}{2}. & Je tam minus navíc. Správně je \(2^7-1\), tedy 127. Minimum \(-2^7\) má absolvent dobře. \\
+\kr{StringBuffer} „si pamatuje operace s řetězcem“ a sám pozná, když je moc velký \zdroj{SR13}{1}. & Operace si nepamatuje, jen obsah a délku. Pole se samo zvětšuje, samo se nezmenší \zdrojo{W115b}{ensureCapacityInternal, trimToSize}. \\
+Na časté spojování se doporučuje jen \kr{StringBuffer} \zdroj{SR13}{1}. & Pro běžný program je vhodnější novější \kr{StringBuilder} \zdrojo{W11a}{StringBuilder}. Zadání jmenuje oba. \\
+Metoda se píše \kr{subString} \zdroj{SR13}{1}. & Správně \kr{substring}, celé malými. S velkým S se program nepřeloží. \\
+\kr{boolean} má „velikosti 1 bit“ \zdrojo{L31}{Datové typy Javy}. & Nese jeden bit informace, ale kolik místa zabere, není určené \zdrojo{W11b}{Primitive Data Types}, jak uvádí i \zdroj{SR11}{2}. \\
+Ukázka z hodiny pozná liché číslo podle \texttt{(cislo \% 2) == 1} \zdrojo{P5}{prvniHodina/SudaLicha.java}. & Pro kladná čísla je to správně. Pro −3 vyjde zbytek −1 a program ohlásí sudé. Obecně platí podmínka \texttt{!= 0}. \\
+\bottomrule
+\end{tabular}
+\end{center}

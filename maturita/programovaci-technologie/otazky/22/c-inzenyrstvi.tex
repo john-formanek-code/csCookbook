@@ -1,0 +1,125 @@
+% Podotázka c: SW inženýrství
+\section{Softwarové inženýrství}\label{sec:22-inzenyrstvi}
+
+\otazka{Co je softwarové inženýrství?}{
+\pojem{Systematický přístup k vývoji, provozu a údržbě softwaru} \zdroj{SR25}{1}\zdrojo{W15k}{definice}. Snaží se, aby výroba programu byla podobně řízená a předvídatelná jako stavba domu nebo stroje.
+
+Programování je jen jedna jeho část. Patří sem i zjišťování požadavků, návrh, plánování, práce v týmu, testování a pozdější opravy \dopl.}
+
+\otazka{Proč softwarové inženýrství vzniklo?}{
+Jako odpověď na \pojem{softwarovou krizi}, která měla dvě hlavní příčiny \zdroj{SR25}{1}:
+\begin{itemize}
+  \item \pojem{Rozsah:} programy narostly tak, že je jeden člověk nenapsal. Bylo potřeba naučit se pracovat v týmu a domluvit se, k čemuž slouží společné diagramy.
+  \item \pojem{Opakování chyb:} různé týmy řešily stejné problémy pořád od začátku. Proto se ověřená řešení sepisují jako návrhové vzory.
+\end{itemize}
+Projevovalo se to tak, že programy přicházely pozdě, stály víc, než se čekalo, a špatně se opravovaly \dopl.}
+
+\otazka{Jaké fáze má životní cyklus softwaru?}{
+Šest fází, ukázaných na systému pro knihovnu:
+\begin{enumerate}
+  \item \pojem{Analýza:} co má program umět, jaká jsou rizika a jestli se to dá stihnout a zaplatit. Knihovna chce hlídat výpůjčky a posílat upomínky.
+  \item \pojem{Návrh:} z jakých částí se bude skládat. Databáze, webové stránky, odesílání e-mailů.
+  \item \pojem{Implementace:} převedení návrhu do kódu.
+  \item \pojem{Testování:} ověření, že program dělá, co má.
+  \item \pojem{Nasazení:} spuštění v prostředí zákazníka.
+  \item \pojem{Údržba:} opravy a úpravy, dokud se program používá.
+\end{enumerate}
+Fáze jsou podle materiálů jiné školy \zdrojo{L30}{faze\_vyvoje.md}, příklad je doplněný \dopl. Obsahuje je každá metodika. Liší se jen v tom, jestli proběhnou jednou, nebo se opakují.}
+
+\otazka{Proč je chyba v zadání dražší než chyba v kódu?}{
+Protože \pojem{se na ní postaví všechno další}. Podle špatného zadání vznikne špatný návrh, podle něj kód i testy, a oprava znamená předělat všechno. Přednáška tomu říká lavinový efekt \zdroj{W15d}{4}.
+
+Překlep v kódu opravíš za minutu. Když se ale až po nasazení zjistí, že si čtenář může půjčit knihu i na druhé pobočce, změní se databáze i všechny obrazovky. Čím dřív se chyba najde, tím levnější je oprava \zdroj{W15d}{11}, příklad \dopl.}
+
+\otazka{Která fáze bývá nejdelší a co z toho plyne pro programátora?}{
+\pojem{Údržba.} Program se používá roky a velmi často stojí víc než samotný vývoj \zdroj{W15d}{15}. Mění se zákony, přání zákazníka i počítače, na kterých běží.
+
+Kód se proto mnohem častěji čte, než píše, a často ho čte někdo jiný než autor. Vyplatí se srozumitelné názvy, krátké metody, komentáře a testy, které ohlídají, že oprava nerozbije něco jiného \dopl.}
+
+\otazka{Jak funguje vodopádový model?}{
+Fáze jdou \pojem{jedna po druhé a další začne, až když je předchozí uzavřená} a zdokumentovaná \zdroj{W15d}{17}. Jako voda na kaskádě tečou jen dolů.
+\begin{itemize}
+  \item \pojem{Výhody:} jasný plán, úplná dokumentace, je vidět, jak je práce daleko.
+  \item \pojem{Nevýhody:} zákazník uvidí program až na konci a nemusí dostat, co chtěl. Pozdní změna je drahá \zdroj{W15d}{17}.
+\end{itemize}
+Hodí se tam, kde jsou požadavky známé předem a nemění se, například program do výtahu nebo zdravotnického přístroje \dopl.}
+
+\otazka{Co je prototyp a co přírůstkový vývoj?}{
+Dva způsoby, jak zákazníkovi \pojem{něco ukázat dřív než na konci}:
+\begin{itemize}
+  \item \pojem{Prototyp} je rychle udělaná ukázka. Slouží k tomu, aby se vyjasnilo, co zákazník potřebuje, a potom se většinou zahodí \zdroj{W15d}{19}.
+  \item \pojem{Přírůstkový (inkrementální) vývoj} dodává skutečný program po částech, nejdůležitější první. Zákazník ho používá už od první části a té se dostane i nejvíc testování \zdroj{W15d}{28, 30}.
+\end{itemize}
+Na přírůstcích stojí agilní vývoj.}
+
+\otazka{Co je agilní vývoj?}{
+Vývoj po \pojem{malých částech, které se často předávají zákazníkovi}. Ten je zapojený po celou dobu, určuje, co je nejdůležitější, a plán se podle něj mění \zdroj{W15d}{35}.
+
+Zásady shrnuje Manifest agilního vývoje. Přednost mají \pojem{jednotlivci a interakce} před procesy a nástroji, \pojem{fungující software} před vyčerpávající dokumentací, \pojem{spolupráce se zákazníkem} před vyjednáváním o smlouvě a \pojem{reagování na změny} před dodržováním plánu \zdrojo{W15j}{hodnoty}.
+
+Neznamená to práci bez plánu a bez dokumentace. Jen se plánuje na kratší dobu dopředu \dopl.}
+
+\otazka{Porovnej vodopádový model a agilní vývoj.}{
+\pojem{Vodopád předá celý program na konci, agilní vývoj ho předává průběžně po částech.}
+
+\begin{schema}{Kdy zákazník uvidí výsledek}{\zdroj{W15d}{18, 29}}
+\begin{tikzpicture}[zaklad, krok/.style={draw, minimum height=7mm, minimum width=19mm, inner sep=2pt, align=center},
+    malo/.style={draw, minimum height=9mm, minimum width=27mm, inner sep=2pt, align=center}, oko/.style={font=\footnotesize, align=center}]
+  \node[anchor=west] at (-26mm,0) {vodopád};
+  \node[krok] (a) at (5mm,0) {analýza};
+  \node[krok, right=4mm of a] (b) {návrh};
+  \node[krok, right=4mm of b] (c) {kód};
+  \node[krok, right=4mm of c] (d) {testy};
+  \node[krok, right=4mm of d, draw=akcent, text=akcent] (e) {zákazník};
+  \foreach \x/\y in {a/b, b/c, c/d, d/e} \draw[->] (\x) -- (\y);
+  \node[anchor=west] at (-26mm,-19mm) {agilní vývoj};
+  \node[malo] (p) at (9mm,-19mm) {analýza, návrh,\\kód, testy};
+  \node[malo, right=11mm of p] (q) {analýza, návrh,\\kód, testy};
+  \node[malo, right=11mm of q] (r) {analýza, návrh,\\kód, testy};
+  \draw[->] (p) -- (q); \draw[->] (q) -- (r);
+  \foreach \x/\t in {p/{zákazník:\\hledání knih}, q/{zákazník:\\+ výpůjčky}, r/{zákazník:\\+ upomínky}}
+    { \node[oko, text=akcent, below=5mm of \x] (z) {\t}; \draw[->, draw=akcent] (\x) -- (z); }
+\end{tikzpicture}
+\end{schema}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{vodopád} & \textbf{agilní vývoj} \\
+\midrule
+požadavky & pevné od začátku & upřesňují se průběžně \\
+zákazník & na začátku a na konci & po celou dobu \\
+změna & drahá, vrací se několik fází & počítá se s ní \\
+testování & samostatná fáze ke konci & v každém kole \\
+plán a cena & známé předem & odhadují se hůř \\
+hodí se pro & jasné a neměnné zadání & nové věci, kde se cíl teprve hledá \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vlastnosti obou přístupů \zdroj{W15d}{17, 21, 35}, srovnání \dopl.}
+
+\otazka{Jaký je rozdíl mezi validací a verifikací?}{
+\begin{itemize}
+  \item \pojem{Validace:} vytváříme ten \pojem{správný produkt}? Porovnává se s tím, co zákazník opravdu potřebuje.
+  \item \pojem{Verifikace:} vytváříme produkt \pojem{správně}? Porovnává se se zadáním \zdroj{W15e}{3}.
+\end{itemize}
+Příklad: systém podle zadání řadí knihy podle názvu, verifikace projde. Čtenáři je ale hledají podle autora a na to v zadání nikdo nemyslel, validace neprojde. Jednotkový test ověřuje jen to první \dopl.}
+
+\otazka{K čemu slouží UML?}{
+Je to \pojem{jednotný jazyk diagramů}, kterým se domlouvají vývojáři, návrháři i ti, kdo program udržují. Nezávisí na programovacím jazyce \zdroj{SR25}{1}. Každý diagram ukazuje systém z jiného pohledu:
+\begin{itemize}
+  \item \pojem{diagram případů užití:} co může uživatel se systémem dělat, například půjčit si knihu,
+  \item \pojem{diagram tříd:} z jakých tříd se program skládá a jaké mezi sebou mají vztahy,
+  \item \pojem{diagram aktivit:} jaké kroky proběhnou, než se akce dokončí,
+  \item \pojem{diagram nasazení:} na jakých počítačích a technologiích poběží \zdroj{SR25}{2}.
+\end{itemize}}
+
+\otazka{Co je návrhový vzor? Uveď příklady.}{
+\pojem{Popsané a ověřené řešení problému, který se v programech opakuje} \zdroj{SR25}{2}. Není to hotový kód, ale nápad, jak uspořádat třídy.
+\begin{itemize}
+  \item \pojem{Singleton (jedináček):} od třídy existuje jediná instance, například společné nastavení programu.
+  \item \pojem{Factory (továrna):} objekty nevytváříš přes \kr{new} na mnoha místech, vyrobí je jedna metoda.
+  \item \pojem{Observer (pozorovatel):} objekt oznámí změnu všem, kdo se přihlásili. Tak funguje obsluha kliknutí na tlačítko.
+  \item \pojem{Iterator:} prochází kolekci, aniž by bylo vidět, jak je uvnitř uložená. Využívá ho cyklus for-each.
+\end{itemize}
+Větší měřítko mají \pojem{architektonické vzory}. Popisují, z jakých částí se skládá celý systém a jak spolu komunikují. Patří k nim klient–server (viz otázka 12) nebo MVC, které odděluje data, zobrazení a řízení, takže vzhled jde změnit bez zásahu do výpočtů. Vyjmenované vzory \zdroj{SR25}{2--3}, příklady použití \dopl.}

@@ -1,0 +1,85 @@
+% Podotázka 1, první část: formulář a formulářové prvky
+\section{HTML formulář a jeho prvky}\label{sec:12-formular}
+
+\otazka{Čím se liší dynamický web od statického?}{
+\pojem{Statická stránka} je hotový soubor, server ho jen pošle a všichni vidí totéž. \pojem{Dynamickou} skládá program na serveru až při požadavku, podle vstupu od uživatele a podle dat v databázi \dopl.
+
+„Nejčastějším úkolem“ dynamických stránek je podle prezentace vyučujícího zpracovávat data od uživatelů a základním způsobem, jak je do aplikace dostat, jsou HTML formuláře \zdroj{P15}{12}.
+
+Příklad: stránka s otevírací dobou stačí statická. Hledání v katalogu knih musí být dynamické, výsledek závisí na hledaném slově.}
+
+\otazka{Kde běží PHP a proč návštěvník neuvidí jeho kód?}{
+Běží na \pojem{serveru}. Webový server soubor s příponou \kr{.php} neodešle, ale předá ho interpretu PHP. Ten kód mezi \kr{<?php} a \kr{?>} provede a na jeho místo dá to, co kód vypsal \zdroj{W09o}{}.
+
+Do prohlížeče přijde už jen výsledné HTML. Proto se soubor PHP nedá vyzkoušet pouhým otevřením z disku, musí ho zpracovat server, třeba z balíku XAMPP \dopl.}
+
+\otazka{K čemu slouží formulář a jak se zapisuje?}{
+\pojem{Posílá data od uživatele na server}, který je zpracuje \zdroj{P15}{21}. Celý formulář je mezi značkami \kr{<form>} a má dva důležité atributy:
+\begin{itemize}
+  \item \pojem{\kr{action}} je adresa skriptu, který data dostane, klidně i na jiném serveru. Bez ní se pošlou na stejnou stránku.
+  \item \pojem{\kr{method}} je způsob odeslání, \kr{get} nebo \kr{post}. Výchozí je \kr{get}.
+\end{itemize}
+\zdroj{P15}{21}\zdroj{W09a}{} Na jedné stránce může být formulářů víc \zdroj{P15}{21}. Odešle se jen ten, ve kterém je stisknuté tlačítko \dopl.}
+
+\otazka{Jaké jsou základní formulářové prvky?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.43\textwidth}p{0.49\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{k čemu je} \\
+\midrule
+\kr{<input type="text" name="jmeno">} & krátký text na jeden řádek \\
+\kr{<input type="password" name="heslo">} & text, který není při psaní čitelný \\
+\kr{<input type="checkbox" name="darek">} & zaškrtnutí, vybrat jde libovolný počet \\
+\kr{<input type="radio" name="kde" value="posta">} & výběr právě jedné možnosti ze skupiny \\
+\kr{<select name="kniha"><option value="3">...} & rozbalovací seznam \\
+\kr{<textarea name="vzkaz"></textarea>} & delší text na víc řádků \\
+\kr{<input type="hidden" name="id" value="5">} & hodnota, která se na stránce nezobrazí \\
+\kr{<input type="submit" value="Odeslat">} & tlačítko, které formulář odešle \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prvky z prezentace: \zdroj{P15}{31, 37, 44, 50, 56, 62}. Doplněné jsou \kr{textarea} \zdroj{L33}{7} a \kr{hidden} \zdroj{W112n}{}.
+
+Existují i prvky pro číslo (\kr{number}), datum (\kr{date}) nebo e-mail (\kr{email}). Hlídají tvar hodnoty a na mobilu ukážou vhodnou klávesnici \dopl. Tlačítko \kr{type="reset"} nic neodesílá, jen vrátí políčka do výchozího stavu. Atribut \kr{placeholder} je šedá nápověda v prázdném poli a na rozdíl od \kr{value} se neodešle \zdrojo{P9}{cv3}\dopl.}
+
+\otazka{Jaký je rozdíl mezi \kr{name}, \kr{id} a \kr{value}?}{
+\begin{itemize}
+  \item \pojem{\kr{name}} je jméno, pod kterým hodnota přijde na server. Bez něj se prvek neodešle.
+  \item \pojem{\kr{value}} je hodnota. U textového pole je to předvyplněný text, u přepínače to, co se odešle, u tlačítka nápis \zdroj{P15}{31, 50, 62}.
+  \item \pojem{\kr{id}} je jméno prvku na stránce. Používá ho popisek \kr{label}, CSS a JavaScript. Na server se \pojem{neposílá}.
+\end{itemize}
+Podle vyučujícího je při zpracování důležitý právě \kr{name}, protože podle něj vznikne v poli PHP položka \zdroj{P15}{82}. Nejčastější chyba je mít jen \kr{id} a divit se, že na server nic nepřišlo \zdroj{W09p}{}.}
+
+\otazka{Jaký je rozdíl mezi checkboxem a radiem?}{
+\pojem{Checkbox} je výběr N hodnot z M: každé políčko je samostatné ano, nebo ne. \pojem{Radio} je výběr jedné hodnoty z N \zdroj{P15}{44, 50}.
+
+Do skupiny spojuje přepínače \pojem{stejný \kr{name}}. Když má každý jiný, jdou zaškrtnout všechny. Přepínač navíc musí mít \kr{value}, „nutné pro určení“, který byl vybraný \zdroj{P15}{50}. Bez něj by od každého přišlo jen slovo \kr{on} \zdroj{W09q}{}.
+
+Příklad: zájmy jsou checkboxy, způsob platby je radio.}
+
+\otazka{Co přijde na server, když checkbox není zaškrtnutý?}{
+\pojem{Vůbec nic.} Nepřijde ani prázdná hodnota, jméno políčka v datech chybí \zdroj{P15}{44}. V PHP se proto neptáš na hodnotu, ale na to, jestli položka existuje: \kr{isset($_POST["darek"])}.
+
+Když je zaškrtnutý, přijde jeho \kr{value}, a pokud žádnou nemá, přijde \kr{on} \zdroj{W09q}{}. Totéž platí pro skupinu přepínačů, kde není vybraný žádný. Proto se jeden předem označí atributem \kr{checked}.}
+
+\otazka{Jak funguje rozbalovací seznam \kr{select}?}{
+\kr{<select>} má \kr{name} a uvnitř má položky \kr{<option>} \zdroj{P15}{56}:
+
+\kr{<select name="kniha"> <option value="3">Babička</option> </select>}
+
+Uživatel vidí text \textit{Babička}, na server přijde \pojem{hodnota z \kr{value}}, tedy \kr{kniha=3}. Hodí se to, když jsou položky z databáze: návštěvník čte název a skript dostane id. Předem vybraná položka má atribut \kr{selected} \dopl.}
+
+\otazka{K čemu jsou \kr{label}, \kr{fieldset} a \kr{legend}?}{
+\pojem{\kr{label}} je popisek políčka. Spojí se s ním přes \kr{for}, které má stejnou hodnotu jako \kr{id} políčka. Kliknutí na text pak políčko vybere a předčítací program řekne, co se má vyplnit \zdroj{W09q}{}.
+
+\pojem{\kr{fieldset}} ohraničí skupinu políček rámečkem a \pojem{\kr{legend}} mu dá nadpis. V hodině ohraničovaly přepínače a zaškrtávací políčka v prvním zkušebním formuláři \zdrojo{P9}{cv3}.}
+
+\otazka{Jakou kontrolu udělá samotný prohlížeč a proč nestačí?}{
+Podle atributů v HTML \zdroj{W09d}{}: \pojem{\kr{required}} nepustí prázdné pole, \kr{min} a \kr{max} omezí číslo, \kr{minlength} a \kr{maxlength} délku textu, \kr{type="email"} tvar adresy. V hodinách se používal \kr{required} \zdrojo{P9}{cv3}.
+
+Je to \pojem{pohodlí, ne ochrana}. Uživatel se o chybě dozví hned a nic se zbytečně neodesílá. Kdokoli ale může atribut v nástrojích prohlížeče smazat, nebo poslat požadavek úplně jiným programem. Skript na serveru nepozná, jestli data přišla z poctivého formuláře, nebo je někdo poskládal ručně. Proto musí kontrolovat vždycky.}
+
+\otazka{Chrání typ \kr{password} heslo?}{
+Jen \pojem{před někým, kdo se dívá přes rameno}. Místo znaků ukazuje tečky, ale odešle se obyčejný text \zdroj{P15}{37}\dopl.
+
+Při cestě sítí ho chrání až HTTPS a v databázi to, že se neukládá samotné heslo, ale jeho otisk (hash). Metoda musí být \kr{post}, jinak by heslo zůstalo v adrese a v historii prohlížeče \zdroj{P15}{25}\zdroj{W09a}{}.}

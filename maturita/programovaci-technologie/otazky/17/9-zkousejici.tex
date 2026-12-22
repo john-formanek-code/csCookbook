@@ -1,0 +1,61 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 17
+\section{Doplňující otázky zkoušejícího}\label{sec:17-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Proč nestačí celý program obalit do \kr{try} a \kr{catch (Exception e)}?}{
+Protože tím se chyba \pojem{neřeší, jen schová}. Program sice nespadne, ale:
+\begin{itemize}
+  \item první problém ukončí všechno, co zbývalo udělat,
+  \item zpráva je obecná a neřekne, co má uživatel opravit,
+  \item zachytí se i chyby v programu, třeba index mimo pole, a nikdo se o nich nedozví.
+\end{itemize}
+Lepší je chytat konkrétní typy na místech, kde víš, co dál. Jeden obecný \kr{catch} má smysl úplně nahoře jako poslední pojistka, která chybu zapíše a program slušně ukončí \dopl.}
+
+\otazka{Přeloží se program s příkazem \kr{int a = 10 / 0;}?}{
+Ano. Zápis i typy jsou v pořádku a \pojem{hodnoty překladač nehlídá}, nanejvýš na to upozorní varováním. Chyba se projeví až za běhu výjimkou \kr{ArithmeticException} \zdrojo{P5}{vyjimky/Vyjimky1.java}.
+
+Je to dobrý příklad rozdílu mezi syntaktickou a běhovou chybou. Překladač kontroluje, jestli program dává smysl jako zápis, ne jestli se dá provést \dopl.}
+
+\otazka{Provede se \kr{finally}, když je v \kr{try} příkaz \kr{return}?}{
+\pojem{Ano, a to ještě předtím, než se metoda vrátí.} Návratová hodnota se spočítá, odloží stranou, provede se \kr{finally} a teprve potom metoda skončí \zdroj{W117d}{}\zdroj{W117h}{}.
+
+Do samotného \kr{finally} ale \kr{return} nepatří. Přebil by původní návratovou hodnotu, a kdyby zrovna letěla výjimka, \pojem{beze stopy by ji zahodil} \zdroj{W117d}{}.}
+
+\otazka{Co se stane, když výjimka vznikne uvnitř bloku \kr{catch}?}{
+Provede se ještě \kr{finally} a \pojem{nová výjimka letí do volající metody} \zdroj{W117d}{}. Ostatní bloky \kr{catch} u téhož \kr{try} ji nezachytí, protože hlídají jen to, co se stalo uvnitř \kr{try}.
+
+Využívá se to i schválně. Příklad je ve školní kalkulačce: metoda, která čte číslo z políčka, zachytí \kr{NumberFormatException}, políčko obarví na červeno a vyhodí novou \kr{RuntimeException}. Metoda tlačítka ji zachytí a skončí, takže se s vadným vstupem nic nepočítá \zdrojo{P20}{06\_Calculator}.}
+
+\otazka{Jak akci zopakovat, když se program na místo chyby nevrací?}{
+\pojem{Cyklem kolem celého bloku try.} Po provedení \kr{catch} pokračuje program za blokem, tedy na konci těla cyklu, a cyklus začne znovu.
+
+Vždycky je potřeba rozhodnout, kdy skončit. Zadání čísla se opakuje, dokud není správně. Připojení k serveru třeba jen třikrát, jinak by se program při výpadku točil donekonečna \dopl.}
+
+\otazka{Co se stane, když rekurze nemá ukončovací podmínku?}{
+Každé volání přidá na zásobník další záznam, až se místo vyčerpá a Java vyhodí \pojem{StackOverflowError}. Je to potomek \kr{Error}, ne \kr{Exception}, takže ho \kr{catch (Exception e)} \pojem{nezachytí} \dopl.
+
+Ve výpisu chyby se poznává snadno: tatáž metoda a tentýž řádek se opakují pořád dokola. Oprava je v podmínce, ne v ošetření (viz otázka 13).}
+
+\otazka{Jak výjimky souvisí s dědičností a polymorfismem?}{
+Bloky \kr{catch} se vybírají \pojem{podle skutečného typu objektu a jeho předků}. Proměnná \kr{e} typu \kr{Exception} může ukazovat na libovolného potomka a \kr{e.getMessage()} vrátí jeho zprávu. To je stejný princip, jako když proměnná typu \kr{Zvire} ukazuje na psa (viz otázka 14).
+
+Proto má pořadí bloků smysl, proto se vlastní výjimka píše pomocí \kr{extends} a proto jedna třída, \kr{IOException}, zastoupí celou skupinu souvisejících problémů \dopl.}
+
+\otazka{Má smysl chytat \kr{NullPointerException}?}{
+\pojem{Většinou ne.} Znamená, že program počítá s objektem, který nikdo nevytvořil, a to je chyba v programu. Když ji zachytíš, příčina zůstane.
+
+Správně se zjistí, odkud se \kr{null} vzal, a buď se objekt vytvoří, nebo se doplní podmínka \kr{if (x != null)}. Totéž platí pro index mimo pole. Naopak \kr{NumberFormatException} se chytá běžně, protože ji způsobí vstup od uživatele \dopl.}
+
+\otazka{Jak se chyby ošetřují v PHP?}{
+Výjimky v něm fungují \pojem{podobně jako v Javě}, se slovy \kr{try}, \kr{catch}, \kr{finally} a \kr{throw}. Prezentace vyučujícího je ukazuje u vkládání do databáze: \kr{catch (PDOException $e)} \zdroj{P11}{31}.
+
+Hlavní rozdíly jsou dva. PHP \pojem{nemá kontrolované výjimky}, takže na neošetřenou nikdo předem neupozorní. A starší funkce, například \kr{fopen}, výjimku nevyhodí, jen vrátí \kr{false} a vypíší varování (viz otázka 8) \dopl.}
+
+\otazka{Program neudělal, co měl, ale žádnou chybu nevypsal. Čím to může být?}{
+Možnosti jsou dvě:
+\begin{itemize}
+  \item \pojem{logická chyba}: všechno proběhlo, jen je špatně postup,
+  \item \pojem{prázdný catch}: výjimka nastala, někdo ji zachytil a nic neudělal.
+\end{itemize}
+Druhou možnost ověříš rychle. Do každého \kr{catch} přidej \kr{e.printStackTrace()} a program spusť znovu. Když se nic nevypíše, hledej logickou chybu krokováním \dopl.}

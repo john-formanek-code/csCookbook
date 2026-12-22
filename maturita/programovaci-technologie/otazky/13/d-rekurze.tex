@@ -1,0 +1,93 @@
+% Podotázka c, druhá část: Rekurze
+\section{Rekurze}\label{sec:13-rekurze}
+
+\otazka{Co je rekurze?}{
+Situace, kdy \pojem{metoda volá sama sebe}. Prezentace vyučujících ji popisuje jako „případ kdy funkce volá sama sebe (obvykle na jednodušší zadání)“ \zdroj{P2}{33}.
+
+Závorka je podstatná. Smysl má jen tehdy, když je nové zadání menší než původní, jinak by se nikam nedošlo. Slovo je nejspíš z latinského \textit{recurso}, vrátit se \zdroj{P2}{33}, a návrat je opravdu druhá polovina výpočtu.}
+
+\otazka{Jaké dvě části musí mít každá rekurzivní metoda?}{
+\begin{enumerate}
+  \item \pojem{Ukončovací podmínku:} nejmenší případ, který se vyřeší přímo, bez dalšího volání.
+  \item \pojem{Rekurzivní krok:} volání s jednodušším zadáním a složení výsledku.
+\end{enumerate}
+Podmínka stojí před voláním, jinak se k ní program nedostane. Absolvent dodává: „Důležité je nalezení vztahu mezi řešenými problémy“ \zdroj{SR08}{1}. U řady vojáků je to věta \textit{vojáků ode mě dál je o jednoho víc než od toho za mnou}. Z ní se program napíše skoro sám \dopl.}
+
+\otazka{Jak vypadá rekurze na objektech? Ukaž ji na řadě vojáků.}{
+Každý voják zná jen toho za sebou. Metoda se \pojem{zavolá na dalším vojákovi} a k jeho odpovědi přičte jedničku:
+\kod[firstline=10, lastline=15, gobble=4]{13/rekurze/VojakVRade.java}
+Pro řadu Švejk, Lukáš, Katz zavolá Švejk Lukáše a Lukáš Katze. Za Katzem nikdo není, takže vrátí 1. Lukáš vrátí 1 + 1 = 2 a Švejk 1 + 2 = \pojem{3}.
+
+Metoda je v programu jen jednou, pokaždé ale běží na jiném objektu, takže \kr{dalsi} je pokaždé někdo jiný \dopl. Stejně se prochází spojový seznam nebo strom (viz otázka 16).}
+
+\otazka{Co se při rekurzi děje v paměti?}{
+Pro každé volání vznikne \pojem{rámec} a položí se na vrchol \pojem{zásobníku volání}. Obsahuje parametry, lokální proměnné, mezivýsledky a údaje pro návrat. Po skončení metody se odebere \zdrojo{W15g}{2.5.2, 2.6}.
+
+\begin{schema}{Zásobník volání při výpočtu faktoriálu tří}{\dopl}
+\begin{tikzpicture}[zaklad, ramec/.style={draw, minimum width=30mm, minimum height=6mm, inner sep=0pt}]
+  \foreach \x/\popis in {0/zanořování, 45/nejhlubší místo, 90/návrat} {
+    \node[ramec] at (\x mm, 0) {main};
+    \node[ramec] at (\x mm, 6mm) {faktorial, n = 3};
+    \node[ramec] at (\x mm, 12mm) {faktorial, n = 2};
+    \node at (\x mm, -6mm) {\popis}; }
+  \node[ramec, vybrany] at (45mm, 18mm) {faktorial, n = 1};
+  \draw[->] (17mm, 12mm) -- node[above] {volá} (28mm, 12mm);
+  \draw[->] (62mm, 12mm) -- node[above] {vrátí 1} (73mm, 12mm);
+\end{tikzpicture}
+\end{schema}
+Naposledy přidaný rámec se odebírá první. Rekurze se proto \pojem{vrací v opačném pořadí}, než se zanořovala. Rozpracovaná volání pod vrcholem jen čekají.}
+
+\otazka{Přepíše vnitřní volání proměnné toho vnějšího?}{
+\pojem{Nepřepíše.} Každé volání má svůj rámec a v něm vlastní parametry. Faktoriál čtyř si svoji čtyřku drží, i když se mezitím počítá faktoriál tří, a po návratu s ní vynásobí.
+
+Absolvent uvádí „vytvoření nové sady lokálních proměnných“ jako nevýhodu, protože stojí paměť \zdroj{SR08}{1}. Zároveň je to ale důvod, proč rekurze vůbec funguje. Neplatí to pro statický atribut a pro objekt nebo pole: ty mají všechna volání společné \dopl.}
+
+\otazka{Co se stane, když ukončovací podmínka chybí?}{
+Metoda se volá pořád dál, dokud se zásobník volání nezaplní. Pak program skončí chybou \pojem{\kr{StackOverflowError}} \zdrojo{W15g}{2.5.2}.
+
+V ukázkovém kódu vyučujících jsou obě varianty vedle sebe. Metoda \kr{callSelf} zavolá sama sebe bez podmínky a nikdy nedojde k řádku za voláním. Metoda \kr{callSelfEnd} má \kr{if (count < 10)} a skončí \zdrojo{P4}{Sorts.java}.
+
+Stejně dopadne podmínka, kterou volání přeskočí. Faktoriál s podmínkou \kr{n == 0} se pro -1 nezastaví, protože se od nuly vzdaluje \dopl.}
+
+\otazka{Co je hloubka rekurze a proč na ní záleží?}{
+Kolik volání je \pojem{najednou rozpracovaných}, tedy kolik rámců leží na zásobníku. Určuje, kolik paměti rekurze spotřebuje.
+
+Celkový počet volání je něco jiného, ten určuje čas. Součet pole po jednom prvku má pro sto tisíc prvků hloubku sto tisíc a na tom program obvykle spadne, i když by byl hotový hned. Binární vyhledávání má pro milion prvků hloubku jen asi 20, protože se úloha pokaždé zmenší na polovinu \dopl.}
+
+\otazka{Rekurze, nebo cyklus: jaké mají výhody a nevýhody?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.38\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{rekurze} & \textbf{cyklus} \\
+\midrule
+paměť & rámec na každé volání & pár proměnných \\
+rychlost & režie za každé volání & rychlejší \\
+zápis & krátký u vnořených úloh & krátký u jednoduchého opakování \\
+riziko & přetečení zásobníku & nekonečný cyklus \\
+hodí se & strom, složky, Quick sort & faktoriál, součet, průchod souborem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidlo: když metoda volá sebe \pojem{jen jednou}, stačí cyklus. Když se volá víckrát a cyklus by potřeboval vlastní zásobník, vyplatí se rekurze. Náročnost na paměť uvádí \zdroj{SR08}{1}, zbytek \dopl.}
+
+\otazka{Dá se každá rekurze přepsat na cyklus?}{
+\pojem{Ano,} „pomoci cyklů, podmínek, zásobníku“ \zdroj{SR08}{1}. Jednoduchou rekurzi, jako je faktoriál, nahradí obyčejný cyklus. Když se metoda volá víckrát, potřebuješ vlastní zásobník, kam si uložíš, co ještě zbývá.
+
+Uděláš tím ručně to, co jinak dělá zásobník volání. Vlastní zásobník ale leží na haldě, kde je místa víc, takže nepřeteče tak snadno \dopl.}
+
+\otazka{Jaký je rozdíl mezi přímou a nepřímou rekurzí?}{
+\begin{itemize}
+  \item \pojem{Přímá:} metoda volá sama sebe, A → A.
+  \item \pojem{Nepřímá:} metody se volají navzájem dokola, A → B → A \zdroj{L2}{1}.
+\end{itemize}
+Příklad nepřímé: číslo je sudé, když je o jedna menší číslo liché, a liché, když je o jedna menší sudé. Metody \kr{jeSude} a \kr{jeLiche} se tak střídají až k nule. Ukončovací podmínku musí mít obě: nula je sudá a není lichá \dopl.}
+
+\otazka{Proč se rekurze nedoporučuje na Fibonacciho posloupnost?}{
+Protože \pojem{počítá stejné hodnoty pořád znovu}. Každý člen je součet dvou předchozích, metoda se tedy volá dvakrát a volání se větví. Absolvent píše, že počet roste exponenciálně \zdroj{SR08}{1}.
+
+Pro pátý člen je potřeba 15 volání, pro dvacátý 21\,891 a pro třicátý už 2\,692\,537, ověřeno programem \dopl. Hloubka je přitom jen 30, paměť tedy stačí, jen se dlouho čeká. Cyklus, který si pamatuje poslední dva členy, udělá 30 kroků.}
+
+\otazka{K čemu se rekurze v praxi používá?}{
+Všude, kde jsou \pojem{data nebo úloha vnořené samy do sebe}. Prezentace vyučujících ji používá v řadicích algoritmech Quick sort a Merge sort \zdroj{P2}{33, 42}. Absolvent přidává faktoriál, Hanojské věže, binární vyhledávání nebo převod do dvojkové soustavy \zdroj{SR08}{1}.
+
+V běžných programech jsou to složky na disku, které obsahují další složky, stromové menu nebo komentáře s odpověďmi. Hloubka tam bývá malá, takže zásobník nehrozí \dopl.}

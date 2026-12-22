@@ -1,0 +1,106 @@
+% Podotázka 1, druhá část: odeslání a zpracování dat
+\section{Odeslání a zpracování dat}\label{sec:12-odeslani}
+
+\otazka{Co přesně prohlížeč po odeslání formuláře pošle?}{
+\pojem{Dvojice \kr{jméno=hodnota}} spojené znakem \kr{&}. Formulář na rezervaci knihy z oddílu s úlohami odešle tohle \viz{sec:12-ulohy}:
+\kod{12/odeslano.txt}
+Pošle se každý prvek, který má \kr{name}, i když je prázdný (\kr{vzkaz}). Nezaškrtnuté políčko chybí úplně \zdroj{W09p}{}. Mezera se nahradí znakem \kr{+} a písmena s háčky zápisem s procenty, takže z \textit{ž} bude \texttt{\%C5\%BE}. PHP to převede zpátky samo \dopl.}
+
+\otazka{Jaký je rozdíl mezi metodami GET a POST?}{
+\pojem{GET pošle data v adrese, POST v těle požadavku.} Podle vyučujícího je GET používanější, POST slouží pro hesla a obsáhlá data \zdroj{P15}{25}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+ & \textbf{GET} & \textbf{POST} \\
+\midrule
+kde jsou data & v adrese za otazníkem & v těle požadavku \\
+jsou vidět & ano, i v historii & v adrese ne \\
+odkaz, záložka & jde uložit i poslat & nejde \\
+množství dat & omezené délkou adresy & velké, i soubory \\
+obnovení stránky & bez následků & prohlížeč se zeptá, jestli poslat znovu \\
+hodí se na & hledání, filtr, stránkování & přihlášení, uložení, smazání \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdroj{W09a}{} Rozhoduje otázka: \pojem{mění odeslání něco na serveru?} Když ano, patří tam POST \zdroj{W112c}{}.}
+
+\otazka{Jak vypadá požadavek a odpověď HTTP?}{
+Je to text. Požadavek má řádek s metodou a adresou, pak hlavičky, prázdný řádek a případně tělo \zdroj{W112b}{}. GET a odpověď serveru:
+\kod{12/http_get.txt}
+U POST adresa data neobsahuje, jsou až v těle:
+\kod{12/http_post.txt}
+\pojem{Hlavičky} popisují zprávu: jaký typ dat obsahuje a jak je dlouhá. Přes hlavičky se posílají i cookies. Číslo 200 v odpovědi znamená, že je všechno v pořádku. Výpisy jsou zkrácené: chybí v nich další hlavičky a zbytek stránky \dopl.}
+
+\otazka{Je POST bezpečnější než GET?}{
+\pojem{Jen trochu.} Data nezůstanou v adrese, v historii a v záznamech serveru. Po síti ale jdou stejně čitelně jako u GET, pokud web nepoužívá HTTPS \zdroj{W09a}{}.
+
+A nechrání to ani server: uživatel může poslat přes POST, co chce, včetně změněných skrytých polí. Kontrola vstupu je nutná u obou metod \dopl.}
+
+\otazka{Jak se k odeslaným datům dostane PHP?}{
+Přes \pojem{superglobální pole}, tedy pole, která jsou dostupná v každém skriptu \zdroj{P15}{75}:
+\begin{itemize}
+  \item \pojem{\kr{$_GET}}, když byl formulář odeslaný metodou GET, a také data z odkazu,
+  \item \pojem{\kr{$_POST}}, když byl odeslaný metodou POST,
+  \item \pojem{\kr{$_REQUEST}} pro obojí.
+\end{itemize}
+\zdroj{P15}{82} Klíčem je atribut \kr{name}: z \kr{<input name="jmeno">} vznikne \kr{$_POST["jmeno"]}. Co přesně přišlo, ukáže při ladění \kr{print_r($_POST)} \zdroj{P15}{85}. Hodnota je vždy \pojem{text}, i když vypadá jako číslo \dopl.}
+
+\otazka{Která další superglobální pole PHP má?}{
+Kromě polí pro formuláře ještě tahle, všechna jdou použít \pojem{v každém skriptu} \zdroj{P15}{75}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.72\textwidth}@{}}
+\toprule
+\textbf{pole} & \textbf{co v něm je} \\
+\midrule
+\kr{$_COOKIE} & cookies, které poslal prohlížeč \\
+\kr{$_SESSION} & data uložená na serveru pro tohoto návštěvníka \\
+\kr{$_SERVER} & údaje o serveru a o požadavku, třeba použitá metoda \\
+\kr{$_FILES} & soubory nahrané formulářem \\
+\kr{$_ENV} & proměnné prostředí, ve kterém PHP běží \\
+\kr{$GLOBALS} & všechny globální proměnné skriptu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Aby soubor z \kr{<input type="file">} opravdu dorazil, musí mít formulář metodu \kr{post} a atribut \kr{enctype="multipart/form-data"} \zdroj{L33}{7}. Bez něj se pošle jen název souboru \dopl.}
+
+\otazka{Proč je lepší \kr{$_POST} než \kr{$_REQUEST}?}{
+\kr{$_REQUEST} bere data \pojem{odkudkoli}, z adresy, z těla a podle nastavení i z cookies \zdroj{P15}{75}\zdroj{W09ab}{}. V prezentacích se používá, protože je pohodlný \zdroj{P16}{26}.
+
+Skript pak ale nepozná, kudy hodnota přišla. Mazání napsané pro POST by šlo spustit i obyčejným odkazem. Když napíšeš \kr{$_POST}, je z kódu vidět, co čekáš \dopl.}
+
+\otazka{Jak skript pozná, že byl formulář odeslaný?}{
+Zeptá se, jestli \pojem{položka v poli existuje}: \kr{if (isset($_POST["odeslat"]))}. Klíčem může být jméno tlačítka \zdroj{P11}{23}, nebo některého povinného pole.
+
+Bez téhle kontroly by při prvním otevření stránky, kdy ještě nic nepřišlo, PHP vypsalo varování o neexistujícím klíči.
+\begin{itemize}
+  \item \pojem{\kr{isset}} zjistí, jestli položka přišla. Prázdné pole přišlo také.
+  \item \pojem{\kr{empty}} zjistí, jestli chybí nebo je prázdná. Za prázdnou bere i nulu, takže se nehodí na čísla \zdroj{W09i}{}.
+  \item \kr{$_POST["jmeno"] ?? ""} vrátí hodnotu, a když chybí, prázdný text \dopl.
+\end{itemize}}
+
+\otazka{Jak vypadá zpracování formuláře v PHP?}{
+Čtyři kroky: \pojem{převzít, zkontrolovat, použít, vypsat}.
+\kod[firstline=2, lastline=25]{12/rezervace.php}
+\begin{itemize}
+  \item \kr{trim} odstraní mezery na krajích, takže samé mezery neprojdou jako jméno.
+  \item \kr{ctype_digit} propustí jen samé číslice, takže neprojde prázdné pole ani \kr{2.5}.
+  \item Chyby se sbírají do pole, uživatel je uvidí všechny najednou.
+  \item \kr{htmlspecialchars} zneškodní značky, které někdo napsal do jména \zdroj{W09g}{}\zdrojo{P9}{cv3}.
+\end{itemize}
+Zpracuje formulář na rezervaci knihy \dopl.}
+
+\otazka{Co se má na serveru kontrolovat?}{
+Že data \pojem{přišla, mají správný typ a dávají smysl}:
+\begin{enumerate}
+  \item Přišla všechna povinná pole? (\kr{isset}, porovnání s \kr{""})
+  \item Je číslo opravdu číslo? (\kr{is_numeric}, u celého \kr{ctype_digit} nebo převod \kr{(int)})
+  \item Je hodnota v povoleném rozsahu? (počet dnů 1 až 30)
+  \item Existuje vybraná věc? Kniha se zadaným id musí být v databázi.
+  \item Smí to tenhle uživatel udělat?
+\end{enumerate}
+Poslední dva body se nejčastěji zapomínají. \kr{(int)} používá i vyučující, když z adresy přebírá id \zdroj{P12}{24}. Výčet je doplněný \dopl.}
+
+\otazka{Má být formulář a zpracování v jednom souboru, nebo ve dvou?}{
+Jde obojí. \pojem{Jeden soubor} je pohodlný: \kr{action} míří na sebe, skript nejdřív zjistí, jestli data přišla, a při chybě znovu ukáže formulář i s vyplněnými hodnotami.
+
+\pojem{Dva soubory} jsou přehlednější, když je zpracování dlouhé. V jednom je HTML, ve druhém logika. Ukázka vyučujícího s filmy zpracovává data ve stejném souboru, \kr{action} je prázdná \zdroj{P11}{20, 23}. Která varianta je lepší, záleží na velikosti úlohy \dopl.}

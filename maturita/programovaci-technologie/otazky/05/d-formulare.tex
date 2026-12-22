@@ -1,0 +1,53 @@
+% Banka 05 d: formuláře
+\section{Formuláře}\label{sec:05-formulare}
+
+\otazka{Co je formulář a proč se data nepíšou rovnou do tabulky?}{
+Formulář je \pojem{okno pro snadné zadávání, prohlížení a úpravy dat} \zdroj{P30}{1}, \zdroj{P32}{1}. Zápis přímo do tabulky materiály označují za činnost „poměrně nepohodlná“ \zdroj{P32}{1}.
+
+Formulář ukáže jeden záznam přehledně, nabídne hodnoty ze seznamu, zamkne pole, která se měnit nemají, a dají se do něj vložit tlačítka a výpočty. Uživatel přitom vůbec nemusí vědět, ve kterých tabulkách data leží. Absolvent školy to shrnuje slovy \textit{prostředník mezi tabulkou a uživatelem} \zdroj{SA11}{1}.}
+
+\otazka{Jakými způsoby formulář vytvoříš?}{
+Třemi \zdroj{P32}{1}:
+\begin{itemize}
+  \item \pojem{Automatický formulář:} Access vygeneruje okno se všemi poli tabulky.
+  \item \pojem{Průvodce:} postupně vybereš pole a rozvržení.
+  \item \pojem{Návrhové zobrazení:} prázdná plocha, na kterou všechno umístíš sám.
+\end{itemize}
+Obvykle se kombinují. Průvodce udělá základ a v návrhu se doplní nadpis, tlačítka a výpočty \dopl.}
+
+\otazka{Co je vázaný, nevázaný a vypočítaný prvek?}{
+Liší se tím, \pojem{odkud berou hodnotu a jestli ji ukládají} \zdroj{W105j}{}:
+\begin{itemize}
+  \item \pojem{Vázaný} má jako zdroj pole ze zdroje záznamů. Co do něj napíšeš, uloží se do tabulky.
+  \item \pojem{Nevázaný} zdroj nemá, třeba popisek nebo políčko pro hledané město. Nic neukládá.
+  \item \pojem{Vypočítaný} má místo pole výraz, který začíná rovnítkem. Ve školním příkladu je to počet aut \texttt{=Count([čísloauta])} \zdroj{P32}{14}. Přepsat ho nejde.
+\end{itemize}
+Když vázaný prvek odkazuje na pole, které ve zdroji formuláře není, ukáže se místo hodnoty \texttt{\#Název?} \dopl.}
+
+\otazka{Jaké ovládací prvky se používají a jak se jimi omezí chyby?}{
+Vybírají se podle toho, \pojem{jakou volnost má uživatel mít}:
+\begin{itemize}
+  \item \pojem{textové pole}: libovolná hodnota,
+  \item \pojem{pole se seznamem}: výběr z nabídky, třeba čtenář,
+  \item \pojem{zaškrtávací políčko}: ano, nebo ne,
+  \item \pojem{popisek}: pevný text,
+  \item \pojem{tlačítko}: spustí makro nebo proceduru VBA \zdroj{W105j}{}.
+\end{itemize}
+Čím menší volnost, tím méně chyb. Z rozbalovacího seznamu nejde zadat město s překlepem, a tím pádem ho pak najde i dotaz. Školní úlohy proto textové pole mění na pole se seznamem \zdroj{P32}{10--12}.
+
+Co se měnit nemá, to se \pojem{uzamkne}. Školní přihláška na kurz dovolí jen přidávat: formulář má zakázané úpravy i odstranění a jméno, aprobace a cena jsou vidět, ale přepsat nejdou \zdroj{P35}{9}. Jsou to údaje z jiných tabulek, takže by se změnily všude, kde se používají \dopl.}
+
+\otazka{Jak může seznam ukazovat příjmení, když se do výpůjčky ukládá číslo?}{
+Pole se seznamem má dvě různé vlastnosti. \pojem{Zdroj řádků} říká, odkud se bere nabídka, a \pojem{zdroj ovládacího prvku}, kam se vybraná hodnota uloží \zdroj{P32}{10--12}, \zdroj{W105j}{}.
+
+Nabídka se naplní dotazem s číslem a příjmením čtenáře. První sloupec se skryje, ale je to on, kdo se zapíše do cizího klíče výpůjčky. Uživatel vidí jména, tabulka dostane správné číslo \dopl.}
+
+\otazka{Co je podformulář a jak pozná, co má ukázat?}{
+\pojem{Formulář vložený do jiného formuláře}, který ukazuje stranu N vztahu 1:N. Školní příklad: nahoře třída, pod ní její žáci \zdroj{P35}{5--6}.
+
+Obě části spojuje dvojice polí: klíč v hlavním formuláři a cizí klíč v podformuláři. Podformulář zobrazí jen záznamy, kde se rovnají \zdroj{W05f}{}. Novému záznamu cizí klíč sám doplní, takže nového žáka zapíšeš rovnou do správné třídy. Kdyby spojovací pole chybělo, ukazoval by u každé třídy žáky celé školy.}
+
+\otazka{Co je rozcestník a jak zajistíš, aby se ukázal po otevření databáze?}{
+\pojem{Formulář s odkazy na ostatní formuláře a sestavy}, takže uživatel nemusí hledat v navigačním podokně. V možnostech databáze se vybere jako formulář, který se má zobrazit po otevření \zdroj{P35}{11--12}.
+\obr[0.56\textwidth]{05/navigace}{Rozcestník databáze školení: vlevo přepínání mezi formuláři a sestavou, v zápatí vypočítaný počet učitelů.}{\zdroj{P35}{11}}
+Nastavení se projeví až po zavření a novém otevření souboru \zdroj{P35}{12}.}

@@ -1,0 +1,82 @@
+% Podotázka 2, třetí část: box model
+\section{Box model}\label{sec:07-box}
+
+\otazka{Co je box model?}{
+Pravidlo, podle kterého prohlížeč počítá místo pro prvky. Každý prvek je \pojem{obdélník ze čtyř vrstev}: obsah (content), vnitřní okraj (padding), rámeček (border) a vnější okraj (margin) \zdrojo{S25}{1. HTML + CSS}\zdroj{W09r}{}.
+\begin{schema}{Box model prvku s width 150 px, height 60 px, padding 5 px, border 2 px a margin 10 px}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \draw[dashed] (0,0) rectangle (9.6,4.6);
+  \draw[line width=1.8pt] (1.3,0.9) rectangle (8.3,3.7);
+  \draw[dotted] (2.1,1.6) rectangle (7.5,3.0);
+  \node at (4.8,2.3) {content: 150 × 60};
+  \node at (4.8,3.34) {padding: 5};
+  \node at (4.8,4.15) {margin: 10};
+  \node[right] (b) at (10.1,2.3) {border: 2};
+  \draw[->] (b.west) -- (8.38,2.3);
+  \draw[<->] (2.1,-0.45) -- node[below] {width = 150} (7.5,-0.45);
+  \draw[<->] (1.3,-1.25) -- node[below] {viditelná šířka = 150 + 2 · 5 + 2 · 2 = 164} (8.3,-1.25);
+  \draw[<->] (0,-2.05) -- node[below] {místo na stránce = 164 + 2 · 10 = 184} (9.6,-2.05);
+\end{tikzpicture}
+\end{schema}
+Vyučující box model ve svých prezentacích k CSS nemají, použité hodnoty vycházejí ze cvičení v hodině \zdrojo{VP8}{CSS05}.}
+
+\otazka{Jaký je rozdíl mezi \kr{padding} a \kr{margin}?}{
+\pojem{Padding} je \pojem{uvnitř} rámečku, mezi rámečkem a obsahem. Má pozadí prvku a patří k jeho velikosti. \pojem{Margin} je \pojem{vně} rámečku, je průhledný a odděluje prvek od sousedů \zdroj{W09r}{}.
+
+Příklad na tlačítku: větší \kr{padding} udělá větší tlačítko s textem dál od kraje. Větší \kr{margin} nechá tlačítko stejné, jen ho odsune od vedlejšího. Kliknout jde i na padding, na margin ne \dopl.}
+
+\otazka{Jak se vypočítá skutečná šířka prvku?}{
+Ve výchozím nastavení platí \kr{width} \pojem{jen pro obsah}, takže se padding a rámeček přičítají, a to z obou stran \zdroj{W09r}{}:
+
+šířka = \kr{width} + 2 · \kr{padding} + 2 · \kr{border}
+
+Pro \kr{width: 150px; padding: 5px; border: 2px solid blue;} vychází 150 + 10 + 4 = \pojem{164 px}. Stejně se počítá výška. \kr{margin} do velikosti prvku nepatří, ale místo na stránce zabere: s okrajem 10 px na každé straně je to 184 px.
+
+Když jsou okraje různé, počítá se každá strana zvlášť. Obrázek ze cvičení má \kr{margin: 0 0 10px 10px}, tedy vpravo 0 a vlevo 10. Na šířku zabere 164 + 10 = 174 px \zdrojo{VP8}{CSS05}.}
+
+\otazka{Co změní \kr{box-sizing: border-box}?}{
+\kr{width} a \kr{height} pak znamenají rozměr \pojem{celého prvku i s paddingem a rámečkem}. O ně se zmenší obsah \zdroj{W09r}{}.
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\kr{width: 150px}, padding 5, border 2 & \textbf{prvek} & \textbf{obsah} & \textbf{s marginem 10} \\
+\midrule
+\kr{content-box} (výchozí) & 164 px & 150 px & 184 px \\
+\kr{border-box} & 150 px & 136 px & 170 px \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{margin} se nezapočítává ani v jednom případě.
+
+Používá se skoro na každém webu, protože se \pojem{rozměry nerozjedou, když přidáš odsazení}. Zapne se jedním pravidlem pro všechny prvky: \kr{* { box-sizing: border-box; }} \zdroj{W09r}{}. Hvězdička je selektor, který vybere úplně všechno.}
+
+\otazka{Jak se zapíšou různé okraje pro každou stranu?}{
+Počet hodnot rozhoduje, komu patří. Jde se \pojem{po směru hodinových ručiček od horní strany}:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{zápis} & \textbf{význam} \\
+\midrule
+\kr{padding: 5px} & všechny strany 5 \\
+\kr{padding: 5px 10px} & nahoře a dole 5, vlevo a vpravo 10 \\
+\kr{padding: 5px 10px 20px} & nahoře 5, vlevo a vpravo 10, dole 20 \\
+\kr{padding: 15px 15px 50px 15px} & nahoře, vpravo, dole, vlevo \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek je z cvičení, kde dole musí zbýt místo na logo \zdrojo{VP8}{CSS05}. Jedna strana se nastaví i zvlášť: \kr{padding-bottom: 50px}. U \kr{margin} to funguje stejně \zdroj{W09r}{}.}
+
+\otazka{Jak se zapisuje rámeček?}{
+Souhrnně \pojem{tloušťka, styl, barva}: \kr{border: 2px solid blue;} \zdrojo{VP8}{CSS05}. Styl je povinný, bez něj se rámeček nezobrazí. Nejčastější jsou \kr{solid} (plný), \kr{dashed} (čárkovaný) a \kr{dotted} (tečkovaný) \dopl.
+
+Rohy zaoblí \kr{border-radius: 10px}. U tabulky má vlastní rámeček každá buňka, takže čáry vyjdou dvojité. Do jedné je spojí \kr{border-collapse: collapse} na tabulce \zdroj{L33}{5}.}
+
+\otazka{Jak se blok vystředí na stránce?}{
+Nastaví se mu \pojem{šířka a automatické boční okraje}: \kr{width: 700px; margin: 0 auto;} \zdrojo{VP8}{CSS04}. Prohlížeč rozdělí zbylé místo na obě strany stejně.
+
+Bez šířky to nemá co dělat, protože blok zabere celý řádek a nic nezbude. A \kr{text-align: center} je něco jiného: vystředí \pojem{text uvnitř} bloku, ne blok samotný \dopl.}
+
+\otazka{Dva odstavce mají margin 20 px a 30 px. Jaká je mezi nimi mezera?}{
+\pojem{30 px, ne 50.} Svislé okraje sousedních bloků se neskládají, použije se větší z nich. Říká se tomu slučování okrajů (margin collapsing) \zdroj{W107t}{}.
+
+Má to praktický důvod: mezery mezi odstavci vyjdou stejné jako nad prvním a pod posledním. Vodorovné okraje se neslučují, okraje uvnitř prvku s \kr{display: flex} nebo \kr{grid} také ne \zdroj{W107t}{}. Padding se neslučuje nikdy \dopl.}

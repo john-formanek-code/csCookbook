@@ -1,0 +1,92 @@
+% Podotázka c: Možnosti nastavení generátoru (seed, omezení intervalu)
+\section{Nastavení generátoru: seed a interval}\label{sec:24-nastaveni}
+
+\otazka{Co přesně dělá seed?}{
+Nastaví \pojem{počáteční stav generátoru, a tím určí všechna další čísla}. Každé další číslo se počítá z předchozího stavu, takže když je stejný začátek, je stejné i všechno ostatní \zdrojo{W16e}{popis třídy}.
+\begin{schema}{Všech 16 stavů ukázkového generátoru (5 · stav + 3) mod 16. Seed určuje jen místo, kde se do kruhu vstoupí}{\dopl}
+\begin{tikzpicture}[graf]
+  \foreach \v/\x in {6/1,1/2,8/3,11/4,10/5,12/7} \node[uzel] (a\v) at (1.4*\x,0) {\v};
+  \node[uzel, vybrany] (a7) at (0,0) {7};
+  \node[uzel, vybrany] (a5) at (8.4,0) {5};
+  \foreach \v/\x in {15/7,14/6,9/5,0/4,3/3,2/2,13/1,4/0} \node[uzel] (a\v) at (1.4*\x,-1.4) {\v};
+  \foreach \a/\b in {7/6,6/1,1/8,8/11,11/10,10/5,5/12,12/15,15/14,14/9,9/0,0/3,3/2,2/13,13/4,4/7} \draw[->] (a\a) -- (a\b);
+  \node[font=\footnotesize] at (0,0.75) {seed 7};
+  \node[font=\footnotesize] at (8.4,0.75) {seed 5};
+\end{tikzpicture}
+\end{schema}
+Seed 7 dá 6, 1, 8, 11, \dots, seed 5 dá 12, 15, 14, 9, \dots{} Čísla i jejich pořadí v kruhu jsou pořád tatáž. Seed tedy \pojem{neurčuje, která čísla smí padnout}, ani v jakém rozsahu budou \dopl.}
+
+\otazka{Jak se seed v Javě nastaví a co způsobí?}{
+Zadá se do \pojem{závorky konstruktoru}. Dva generátory se stejným seedem pak při stejných voláních dají stejnou řadu \zdrojo{W16e}{popis třídy}:
+\kod[firstline=9, lastline=14, gobble=8]{24/Nahoda.java}
+Na obou řádcích se vypíše \pojem{4 1 1 1 1 6 3 5}. Seed jde nastavit i později metodou \kr{setSeed}, generátor pak začne znovu \zdrojo{W16e}{setSeed}. Číslo 2027 nic neznamená, poslouží kterékoli \dopl.}
+
+\otazka{Co se stane, když seed nezadáš?}{
+Java ho zvolí sama, a to tak, aby se \pojem{velmi pravděpodobně pokaždé lišil} \zdrojo{W16e}{konstruktory}. Program proto po každém spuštění losuje něco jiného.
+
+Generátor bez seedu tedy neexistuje, jen ho neznáš. Často se k tomu používá aktuální čas \zdroj{L2}{1}, protože ten je při každém spuštění jiný \dopl.}
+
+\otazka{Kdy se vyplatí pevný seed a kdy naopak vadí?}{
+\begin{itemize}
+  \item \pojem{Vyplatí se při ladění a testování.} Chyba, která nastane jen při určitých číslech, se zopakuje a jde najít.
+  \item \pojem{Vyplatí se, když má být výsledek stejný u všech.} Hra ze seedu postaví stejnou mapu, stačí si poslat jedno číslo.
+  \item \pojem{Vadí v hotovém programu.} Karty by se po každém spuštění rozdaly stejně.
+  \item \pojem{Vadí u hesel.} Kdo zná seed, zná i všechna vygenerovaná hesla \dopl.
+\end{itemize}}
+
+\otazka{Co je špatně, když v cyklu stojí \kr{new Random(5).nextInt(100)}?}{
+Vyjde \pojem{pokaždé stejné číslo}, v tomhle případě 87. V každém kole vznikne nový generátor se stejným začátkem a použije se jen jeho první číslo.
+
+Oprava: \kr{Random rnd = new Random(5);} přesuň před cyklus a uvnitř volej jen \kr{rnd.nextInt(100)}. Generátor pak v řadě pokračuje \dopl.}
+
+\otazka{Jaká čísla vrátí \kr{nextInt(n)}?}{
+\pojem{0 až n − 1.} Nula do výsledku patří, \textit{n} už ne \zdrojo{W16e}{nextInt}. Školní ukázka VideoStop tak příkazem \kr{rd.nextInt(10)} losuje číslice 0 až 9 \zdrojo{P20}{08\_VideoStop}.
+
+Zapamatuj si, že v závorce je \pojem{počet možností}, ne největší číslo. Od nuly do \(n - 1\) je přesně \textit{n} čísel \dopl.}
+
+\otazka{Odkud se bere vzorec pro celé číslo od \textit{a} do \textit{b}?}{
+Ze dvou kroků, \pojem{spočítat možnosti a posunout}:
+\begin{enumerate}
+  \item Čísel od \textit{a} do \textit{b} včetně obou krajů je \(b - a + 1\).
+  \item \kr{nextInt(b - a + 1)} vylosuje jedno z nich, ale od nuly: 0 až \(b - a\).
+  \item Přičtením \textit{a} se celý rozsah posune na \textit{a} až \textit{b}.
+\end{enumerate}
+\kod[firstline=4, lastline=6, gobble=4]{24/Nahoda.java}
+Kostka: \(6 - 1 + 1 = 6\) možností, výraz je \kr{rnd.nextInt(6) + 1}. Vždycky zkontroluj oba kraje: nejmenší je \(0 + 1 = 1\), největší \(5 + 1 = 6\) \dopl.}
+
+\otazka{Proč je ve vzorci plus jedna a co způsobí, když chybí?}{
+Protože \pojem{rozdíl počítá mezery mezi čísly, ne čísla samotná}. Je to jako u plotu: na pět metrů po metru potřebuješ šest sloupků.
+
+Bez jedničky \pojem{nikdy nepadne horní mez}. Pro pole hodnot od \(-500\) do 500 \zdrojo{P6}{Závěrečná písemka} je možností \(500 - (-500) + 1 = 1001\), tedy \kr{rnd.nextInt(1001) - 500}. S tisícovkou by pětistovka chyběla a na výpisu tisíce čísel to nepoznáš. Zjistíš to jen dosazením krajů \dopl.}
+
+\otazka{Jak funguje \kr{nextInt} se dvěma mezemi?}{
+Od Javy 17 jde napsat \kr{rnd.nextInt(a, b)}. \pojem{Dolní mez do výsledku patří, horní ne} \zdrojo{W16o}{nextInt}. Kostka je tedy \kr{rnd.nextInt(1, 7)} a rozsah \(-500\) až 500 \kr{rnd.nextInt(-500, 501)}.
+
+Nic se nepočítá, zůstává ale stejná past s horním krajem. Ve starší Javě tahle metoda u třídy \kr{Random} není a musíš použít vzorec.
+
+Pozor na rozdíl proti PHP. Ve školních cvičeních je \kr{rand(1, 100)} \zdrojo{P9}{cv3\_form\_\_ping\_link} a tam do výsledku patří \pojem{obě meze}, stovka tedy padnout může \dopl.}
+
+\otazka{Jak dostaneš celé číslo od 1 do 9 z \kr{Math.random()}?}{
+\begin{enumerate}
+  \item \kr{Math.random()} je 0 až téměř 1.
+  \item Krát 9 je 0 až téměř 9.
+  \item \kr{(int)} uřízne desetinnou část, zbude 0 až 8.
+  \item Plus 1 je 1 až 9.
+\end{enumerate}
+Celý výraz je \pojem{\kr{(int) (Math.random() * 9) + 1}}. Je to stejný vzorec, počet možností krát náhodné číslo plus dolní mez.
+
+Vnější závorka je nutná, protože přetypování má přednost před násobením. Bez ní se na nulu uřízne už samotné náhodné číslo, krát devět je pořád nula a vyjde \pojem{vždycky 1} \dopl.}
+
+\otazka{Jak vygeneruješ teplotu od 5,0 do 45,0 na jedno desetinné místo?}{
+Losuj \pojem{celý počet desetin} a vyděl ho deseti: \kr{(rnd.nextInt(401) + 50) / 10.0}. Desetin je od 50 do 450, to je \(450 - 50 + 1 = 401\) možností. Úloha je z písemky \zdrojo{P6}{prvni pololetí - závěr}.
+
+Dělit se musí číslem \kr{10.0}. S celou desítkou by Java dělila celočíselně a desetinné místo by zmizelo \dopl.}
+
+\otazka{Jak vygeneruješ náhodné datum, které opravdu existuje?}{
+Nejdřív \pojem{měsíc, potom den podle jeho délky}. Přesně to radí nápověda v písemce \zdrojo{P6}{Písemka na cykly}.
+\begin{enumerate}
+  \item Měsíc: \kr{rnd.nextInt(12) + 1}.
+  \item Počet dnů měsíce zjisti přes \kr{switch} nebo z pole.
+  \item Den: \kr{rnd.nextInt(pocetDnu) + 1}.
+\end{enumerate}
+Interval tedy nemusí být pevný, mez může být proměnná. Když se den losuje vždycky do 31, vyjde občas 31. únor \dopl.}

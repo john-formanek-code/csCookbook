@@ -1,0 +1,55 @@
+% Podotázka b, první část: Princip šifrování
+\section{Princip šifrování}\label{sec:19-princip}
+
+\otazka{Co je šifra, otevřený text a klíč?}{
+Šifra je „Jakýkoli převod otevřeného textu na uzavřený (nečitelný pro běžného uživatele)“. Přečíst ji lze „na základě znalosti nějaké zvláštní informace, typicky klíče“ \zdroj{SR21}{1}.
+\begin{itemize}
+  \item \pojem{Otevřený text} je původní zpráva.
+  \item \pojem{Šifrovaný (uzavřený) text} je to, co se posílá a co smí zachytit kdokoli.
+  \item \pojem{Klíč} je tajný údaj, podle kterého se šifruje a dešifruje. U Caesarovy šifry je to posun, u VIC pořadí číslic a klíčová slova.
+\end{itemize}}
+
+\otazka{Čím se liší kódování a šifrování?}{
+\pojem{Účelem a klíčem.} Kódování mění zápis podle veřejného pravidla, aby šla data přenést nebo uložit. Přečte je každý. Šifrování mění text tak, aby ho přečetl jen ten, kdo zná klíč.
+
+Morseovka, UTF-8 nebo klávesy telefonu jsou kódování. Caesarova šifra a VIC jsou šifry. Na pohled to nepoznáš: nečitelně může vypadat obojí \dopl.}
+
+\otazka{Proč má být tajný klíč, a ne postup šifrování?}{
+Protože \pojem{postup dlouho utajit nejde}. Zná ho každý, kdo šifru používá nebo programuje. Když ho někdo prozradí, musí se vymyslet nový a všem ho předat. Klíč se naproti tomu vymění snadno \zdroj{W16b}{17}.
+
+Pravidlu, že bezpečnost má záviset jen na utajení klíče, se říká \pojem{Kerckhoffsův princip} \zdroj{W16b}{18}. Má ještě jednu výhodu: zveřejněný postup může prověřit mnoho odborníků a slabiny se najdou včas \dopl.}
+
+\otazka{Jaký je rozdíl mezi symetrickou a asymetrickou šifrou?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.36\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{symetrická} & \textbf{asymetrická} \\
+\midrule
+klíče & stejný na šifrování i dešifrování & dvojice: veřejným se šifruje, soukromým dešifruje \\
+výhoda & rychlá i pro velká data & tajný klíč se nikomu nepředává \\
+nevýhoda & klíč se musí předem bezpečně předat & mnohem pomalejší \\
+příklady & Caesarova šifra, VIC, dnes AES & RSA \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zdroje: \zdroj{W16b}{20--23}, \zdroj{W119b}{}. Asymetrickou šifru si představ jako \pojem{poštovní schránku}. Dopis do ní vhodí kdokoli, vybere ji jen majitel klíčku \dopl.}
+
+\otazka{Proč se Caesarova šifra i VIC řadí mezi symetrické?}{
+Protože se šifruje i dešifruje \pojem{podle stejného klíče}. Kdo umí zprávu zašifrovat, umí ji i přečíst \zdroj{W16b}{20}.
+
+Plyne z toho hlavní potíž: než se pošle první zpráva, musí se obě strany na klíči nějak bezpečně domluvit. A každá dvojice lidí potřebuje svůj klíč, takže s počtem lidí jejich množství rychle roste \zdroj{W16b}{22--23}.}
+
+\otazka{Co je substituce a co transpozice?}{
+\begin{itemize}
+  \item \pojem{Substituce} znaky nahrazuje jinými, ale nechává je na místě. Caesarova šifra: AHOJ → DKRM.
+  \item \pojem{Transpozice} znaky nechává stejné, ale mění jejich pořadí. Pozpátku: AHOJ → JOHA.
+\end{itemize}
+Každá sama je slabá. Po substituci zůstanou stejné četnosti, po transpozici stejná písmena. Dohromady se kryjí, proto skutečná šifra VIC spojuje obojí \zdroj{W16c}{14}. Zdůvodnění je doplněné \dopl.}
+
+\otazka{Jak se dá šifra prolomit bez klíče?}{
+\begin{itemize}
+  \item \pojem{Hrubou silou:} vyzkoušejí se všechny klíče. Funguje, když je jich málo.
+  \item \pojem{Frekvenční analýzou:} hledají se zbytky vlastností jazyka, hlavně jak často se která písmena opakují. Funguje, když má stejné písmeno pokaždé stejnou náhradu \zdroj{W16b}{34, 44}.
+  \item \pojem{Přes člověka:} klíč někdo prozradí nebo ukradne. Tak skončila šifra VIC \zdroj{W16c}{1}.
+\end{itemize}
+Bezpečná šifra tedy musí mít klíčů příliš mnoho na vyzkoušení, nesmí v ní zůstat žádná pravidelnost a klíč se musí opravdu hlídat \dopl.}

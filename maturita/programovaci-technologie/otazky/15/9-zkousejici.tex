@@ -1,0 +1,54 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 15
+\section{Doplňující otázky zkoušejícího}\label{sec:15-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Proč má Java primitivní typy, když by všechno mohly být objekty?}{
+Kvůli \pojem{rychlosti a paměti}. Číslo typu \kr{int} zabere čtyři bajty a procesor s ním počítá přímo \zdroj{SR11}{1--2}. Objekt \kr{Integer} potřebuje místo navíc na údaje o objektu a k hodnotě se musí jít přes odkaz.
+
+U milionu čísel je to poznat. Pole \kr{int[]} má hodnoty těsně za sebou, seznam objektů \kr{Integer} jen odkazy na objekty \dopl.}
+
+\otazka{Metoda dostane řetězec a změní ho. Proč se to venku neprojeví?}{
+Protože \pojem{obsah řetězce změnit nejde} a příkaz \kr{s = s + "!"} uvnitř metody jen přesměruje její vlastní proměnnou na nový objekt. Proměnná volajícího ukazuje dál na starý.
+
+U \kr{StringBuilderu} by se připojení venku projevilo, protože se mění objekt, který oba sdílejí. Chceš-li z metody dostat upravený řetězec, vrať ho přes \kr{return} (viz otázka 13) \dopl.}
+
+\otazka{Co přesně zakáže \kr{final} u pole?}{
+Zakáže \pojem{přesměrovat proměnnou na jiné pole}, ale obsah pole měnit jde. Po \kr{final int[] p = {1, 2};} příkaz \kr{p[0] = 9;} projde, \kr{p = new int[5];} se nepřeloží.
+
+Proměnná totiž drží odkaz a konstantní je jen on. U primitivního typu je v proměnné přímo hodnota, takže se nemění nic. \kr{final} proto z objektu neměnný objekt nedělá, o to se musí postarat jeho třída jako u \kr{String} \dopl.}
+
+\otazka{Výpočet faktoriálu od 13 dává nesmysly. Proč?}{
+Přetekl \kr{int}. \(13! = 6\,227\,020\,800\), ale \kr{int} končí kolem 2,1 miliardy, takže program ukáže 1932053504. Je to \pojem{kladné číslo, a proto chyba není na první pohled vidět}.
+
+S typem \kr{long} to vyjde až do 20!, u 21! přeteče také \zdrojo{H7}{MersPrimeJar}. Pro větší čísla je třída \kr{BigInteger} \dopl.}
+
+\otazka{Průměr vychází vždycky jako celé číslo, i když se ukládá do \kr{double}. Kde je chyba?}{
+Ve výrazu \kr{double prumer = soucet / pocet;}, kde jsou obě proměnné \kr{int}. Nejdřív se \pojem{celočíselně vydělí} a teprve výsledek se převede. Typ proměnné vlevo na způsob dělení vliv nemá.
+
+Oprava: \kr{(double) soucet / pocet}. Zápis \kr{(double) (soucet / pocet)} nepomůže, tam se přetypuje až hotové celé číslo \dopl.}
+
+\otazka{Je \kr{String} primitivní typ, když ho jde vytvořit bez \kr{new}?}{
+\pojem{Není.} Uvozovky jsou jen zkrácený zápis, který Java pro řetězce dovoluje. Vznikne objekt třídy \kr{String} se svými metodami a proměnná drží odkaz \zdroj{SR13}{1}.
+
+Poznáš to snadno: \kr{mesto.length()} volá metodu a do proměnné jde uložit \kr{null}. U \kr{int} nejde ani jedno. Pomůže i velké písmeno na začátku názvu, primitivní typy se píšou malými \dopl.}
+
+\otazka{Dva \kr{StringBuildery} mají stejný text, ale \kr{equals} vrátí \kr{false}. Proč?}{
+Protože \kr{StringBuilder} metodu \kr{equals} \pojem{přepsanou nemá}. Zděděná verze z třídy \kr{Object} porovnává jen odkazy, stejně jako \kr{==}.
+
+Porovnej hotové texty: \kr{a.toString().equals(b.toString())}. Ukazuje to obecné pravidlo: \kr{equals} porovná obsah, jen když to autor třídy napsal \zdrojo{W12c}{Object}\dopl.}
+
+\otazka{Co se stane s původním řetězcem po \kr{s = s + "x"}?}{
+Zůstane v paměti beze změny, jen na něj \kr{s} už neukazuje. Pokud na něj neukazuje ani nic jiného, uklidí ho \pojem{garbage collector} (viz otázka 13).
+
+U spojování v cyklu tak vznikají tisíce odložených řetězců. Program zdržuje kopírování i jejich úklid \dopl.}
+
+\otazka{Kdy se výčtový typ nehodí?}{
+Když \pojem{hodnoty předem neznáš nebo se mění za běhu}. Seznam tříd ve škole, zboží v obchodě nebo uživatelé patří do kolekce nebo do databáze. Přidat hodnotu do výčtu znamená upravit program a znovu ho přeložit.
+
+Naopak dny v týdnu nebo barvy karet se nezmění, tam je výčet přesně na místě \dopl.}
+
+\otazka{Co mají společného \kr{String} a výčet a čím se liší?}{
+Oba jsou \pojem{složené typy}, v proměnné je odkaz a může být \kr{null}. Hodnoty obou se po vytvoření běžně nemění.
+
+Liší se počtem objektů. Výčet má pro každou hodnotu jediný objekt, proto stačí \kr{==}. Stejný text může být v paměti víckrát, proto je potřeba \kr{equals}. A hodnot výčtu je pevný počet, řetězců neomezeně \dopl.}

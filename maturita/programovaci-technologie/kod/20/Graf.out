@@ -1,0 +1,6 @@
+A  [0, 1, 1, 0, 0, 0]  B C  stupeň 2
+B  [1, 0, 0, 1, 0, 0]  A D  stupeň 2
+C  [1, 0, 0, 0, 1, 0]  A E  stupeň 2
+D  [0, 1, 0, 0, 1, 0]  B E  stupeň 2
+E  [0, 0, 1, 1, 0, 1]  C D F  stupeň 3
+F  [0, 0, 0, 0, 1, 0]  E  stupeň 1

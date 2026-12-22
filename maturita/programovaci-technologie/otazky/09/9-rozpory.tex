@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:09-rozpory}
+
+Poznámky absolventa školy \zdroj{SR12}{1--2}\zdroj{SV17}{1--3}\zdroj{SV18}{1--4} jsou dobrý přehled, ale některá místa v nich neplatí nebo matou. Nejsou to výroky vyučujících. Poslední dva řádky se týkají kódu vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Prvky pole „se automaticky inicializují na nulu“ \zdroj{SR12}{1}. & Jen u čísel. U logických hodnot je to \kr{false}, u objektů \kr{null} \zdroj{SV17}{2}. \\
+Vnitřní cyklus matice má v podmínce mez \kr{matice.length + 1} \zdroj{SR12}{2}. & Vyjde to jen proto, že má matice o sloupec víc než řádků. Správně je \kr{matice[i].length}. \\
+Na poli lze volat metody Min, Contains, Distinct a další \zdroj{SV17}{3}. & V Javě ne. Pole má jen vlastnost \kr{length}, pomocné metody jsou ve třídě \kr{Arrays} \zdrojo{W13a}{Arrays}. \\
+Nevýhoda binárního vyhledávání: „Pouze pro číselné datové typy“ \zdroj{SV18}{4}. & Stačí, aby šly prvky porovnat a seřadit. Funguje i na textech \zdroj{W14c}{}. \\
+Složitost bez zarážky je \(2N\), se zarážkou \(N+1\) \zdroj{SV18}{2--3}. & Jsou to počty testů. Složitost se zapisuje bez konstant, obojí je \(O(N)\). \\
+Při neúspěchu vypíše bisekce o krok víc, než udělala \zdrojo{P1}{Search.java}. & Počítadlo začíná jedničkou a zvyšuje se i po posledním kroku. Pro 7 prvků jsou nejvýš 3 kroky, i když výpis tvrdí 4. \\
+Bisekce má podmínku až na konci cyklu \zdrojo{P1}{BINARNI, Search.java}. & Pro neprázdné pole je to v pořádku. Na prázdném skončí výjimkou, bezpečnější je \kr{while} s podmínkou na začátku. \\
+\bottomrule
+\end{tabular}
+\end{center}

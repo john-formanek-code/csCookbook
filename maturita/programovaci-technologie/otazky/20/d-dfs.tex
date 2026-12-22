@@ -1,0 +1,96 @@
+% Průchod do hloubky
+\section{Průchod do hloubky (DFS)}\label{sec:20-dfs}
+
+\otazka{Jak funguje průchod do hloubky?}{
+Jde z uzlu \pojem{pořád dál, dokud to jde}. Když už žádný neoznačený soused není, vrátí se o uzel zpátky a zkusí jinou odbočku \zdroj{SR23}{1}\zdroj{W17a}{119--121}. Zkratka DFS znamená depth-first search.
+
+Přirovnání: chodíš bludištěm s klubkem nitě. Rozvíjíš ji, dokud můžeš jít dál. Ve slepé uličce se po ní vrátíš na poslední křižovatku, kde zbývá nevyzkoušená chodba.}
+
+\otazka{Jak vypadá DFS v kódu?}{
+Nejkratší je \pojem{rekurzivní} zápis:
+\kod[firstline=8, lastline=16, gobble=4]{20/Dfs.java}
+Metoda označí uzel a zavolá sama sebe na každého neoznačeného souseda. Další soused přijde na řadu, až když se vrátí celé volání pro toho předchozího. Do té doby se projde \pojem{celá větev}, a proto je to průchod do hloubky. Stejnou stavbu má pseudokód v poznámkách absolventa \zdroj{SR23}{3} i v učebnici \zdroj{W17a}{120}.}
+
+\otazka{Jak DFS projde graf A až F krok za krokem?}{
+Navštíví uzly v pořadí \pojem{A, B, D, E, C, F}. Sousedé se berou podle abecedy.
+\begin{center}\small
+\begin{tabular}{@{}rclll@{}}
+\toprule
+\textbf{krok} & \textbf{jsem v} & \textbf{co vidím} & \textbf{co udělám} & \textbf{zásobník volání} \\
+\midrule
+1 & A & B je nový & jdu do B & A \\
+2 & B & A znám, D je nový & jdu do D & A, B \\
+3 & D & B znám, E je nový & jdu do E & A, B, D \\
+4 & E & C je nový & jdu do C & A, B, D, E \\
+5 & C & A i E znám & vracím se do E & A, B, D, E, C \\
+6 & E & D znám, F je nový & jdu do F & A, B, D, E \\
+7 & F & E znám & vracím se do E & A, B, D, E, F \\
+8 & E, D, B, A & nic nového & postupně se vracím & až do prázdného \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{schema}{Plné šipky ukazují, kudy DFS poprvé došlo do uzlů, čísla jejich pořadí}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel, vybrany] (a) at (0,0) {A};
+  \node[uzel] (b) at (2,0.9) {B};
+  \node[uzel] (c) at (2,-0.9) {C};
+  \node[uzel] (d) at (4.2,0.9) {D};
+  \node[uzel] (e) at (4.2,-0.9) {E};
+  \node[uzel] (f) at (6.2,-0.9) {F};
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (d);
+  \draw[->] (d) -- (e);
+  \draw[->] (e) -- (c);
+  \draw[->] (e) -- (f);
+  \draw[dashed] (a) -- (c);
+  \node[znak] at (0,0.6) {1};
+  \node[znak] at (2,1.5) {2};
+  \node[znak] at (4.2,1.5) {3};
+  \node[znak] at (4.2,-1.5) {4};
+  \node[znak] at (2,-1.5) {5};
+  \node[znak] at (6.2,-1.5) {6};
+\end{tikzpicture}
+\end{schema}
+Uzel C je soused A, a přesto přišel na řadu až pátý. Než se A dostalo ke svému druhému sousedovi, prošla větev přes B skoro celý graf. Čárkovanou hranu A–C průchod nepoužil, oba její konce už znal. Tabulku ověřil program \dopl.}
+
+\otazka{Proč DFS používá zásobník nebo rekurzi?}{
+Protože se vždycky vrací \pojem{k naposledy rozdělanému uzlu}, a to je přesně LIFO.
+
+Ve 4. kroku tabulky jsou rozdělané uzly A, B, D a E. Z uzlu C se jde zpátky do E, ne do A, i když A čeká nejdéle. Zásobník vydá E jako první.
+
+Rekurze je tentýž zásobník, jen ho nepíšeš. Java si pro každé volání uloží, u kterého souseda metoda skončila, a po návratu tam pokračuje \zdroj{W1}{37}\zdroj{W17a}{121}. Obsah zásobníku volání je v každé chvíli \pojem{cesta ze startu do místa, kde právě jsi}.}
+
+\otazka{Jak se DFS napíše s vlastním zásobníkem?}{
+\kod[firstline=18, lastline=32, gobble=4]{20/Dfs.java}
+Pro náš graf vypíše stejné pořadí jako rekurze. Zajišťují to dvě drobnosti:
+\begin{itemize}
+  \item Uzel se označí \pojem{až při odebrání}. Na zásobníku proto může být víckrát, a když vyjde podruhé, přeskočí se.
+  \item Sousedé se vkládají \pojem{pozpátku}, aby první z nich skončil nahoře a šel na řadu první.
+\end{itemize}
+Vlastní zásobník se hodí u dlouhých cest, kde by rekurzi mohlo dojít místo na zásobníku volání \dopl.}
+
+\otazka{Najde DFS nejkratší cestu?}{
+\pojem{Zaručeně ne.} Najde nějakou cestu, ale na tu nejkratší může narazit jen náhodou.
+
+V našem grafu vede do F cesta A–C–E–F se třemi hranami. DFS se tam dostane jako A–B–D–E–F, tedy čtyřmi, protože B je v abecedě dřív než C. Kdyby se sousedé brali opačně, vyšla by ta kratší. Na pořadí sousedů se ale spoléhat nedá. DFS vzdálenosti vůbec nesleduje \zdroj{W17a}{120}.}
+
+\otazka{Jak DFS pozná, že je v grafu kružnice?}{
+Narazí na \pojem{už označeného souseda, ze kterého právě nepřišel}. Znamená to, že do něj vede i druhá cesta.
+
+V 5. kroku tabulky stojí DFS v uzlu C a přišlo z E. Vidí označené A, a to není E, takže kružnice existuje: A–B–D–E–C–A. Souseda, ze kterého se přišlo, je nutné vynechat. V neorientovaném grafu vede každá hrana i zpátky a program by hlásil kružnici všude \dopl.
+
+V orientovaném grafu to nestačí. Tam musí být označený soused ještě \pojem{otevřený}, tedy ležet na cestě, po které se právě jde \zdroj{W17a}{128}.}
+
+\otazka{Co má DFS společného s backtrackingem?}{
+Backtracking je \pojem{průchod do hloubky přes možnosti místo přes uzly}. Zkusí jednu volbu, jde s ní co nejdál, a když narazí na slepou uličku, vrátí se a zkusí jinou.
+
+Poznámky absolventa řadí DFS přímo mezi backtrackingové algoritmy, s příklady jako osm dam na šachovnici nebo cesta jezdcem \zdroj{SR23}{1}. Rozdíl je v tom, že DFS uzel označí natrvalo. Backtracking volbu při návratu \pojem{zruší}, aby se dala použít v jiné kombinaci (viz otázka 22) \dopl.}
+
+\otazka{K čemu se DFS používá?}{
+\begin{itemize}
+  \item zjištění, jestli cesta vůbec existuje,
+  \item hledání kružnic, třeba jestli na sobě dva úkoly nezávisí navzájem,
+  \item rozdělení grafu na komponenty,
+  \item sudoku, osm dam a další úlohy, kde se zkoušejí možnosti \zdroj{SR23}{1},
+  \item průchod složkami na disku i s podsložkami \dopl.
+\end{itemize}}

@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:07-rozpory}
+
+Prezentace ke kaskádovým stylům a přehled vlastností jsou od vyučujících, ale jsou starší a dvě místa v nich v CSS nefungují. Poznámky absolventa a jiné školy výroky vyučujících nejsou.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.39\textwidth}p{0.54\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Jednořádkový komentář v CSS je \kr{// text} \zdroj{P85}{7}. & CSS má jen \kr{/* text */} \zdroj{W107q}{}. Lomítka prohlížeč bere jako chybu a zahodí ji i s \pojem{následující vlastností}. V \kr{color: red; // pozn.} a na dalším řádku \kr{margin: 0;} se tedy neuplatní \kr{margin}. \\
+Rozměry v \kr{background-size} se oddělují čárkou: \texttt{100\%, 100\%} \zdroj{P86}{3}. & Šířka a výška se oddělují \pojem{mezerou}. Čárka odděluje velikosti pro víc obrázků pozadí \zdroj{W107r}{}. \\
+\kr{text-decoration: blink} bliká \zdroj{P86}{4}. & Hodnota je zastaralá a prohlížeče text blikat nemusí \zdroj{W107x}{}. \\
+Styly se vkládají „v XHTML dokumentu“ \zdroj{P85}{2}, nepárové značky mají na konci lomítko. & Všechno platí i pro dnešní HTML. Lomítko se psát nemusí \zdroj{W107a}{}. \\
+\kr{font}, \kr{center}, \kr{bgcolor}, \kr{align} a \kr{frameset} v poznámkách \zdrojo{VP5}{HTML.docx, HTML2.docx}. & V dnešní normě jsou zakázané, vzhled patří do CSS \zdroj{W107b}{}. \\
+HTML i CSS spravuje „firma“ W3C \zdroj{SV14}{1}\zdroj{SV15}{1}. & W3C je mezinárodní organizace. CSS vydává ona, normu HTML dnes vede skupina WHATWG, za kterou stojí výrobci prohlížečů \zdroj{W107c}{}. \\
+Externí styl se připojuje přes \kr{<link src=...>} \zdroj{L17}{1}. & Správně je \kr{href}, jak uvádí i vyučující \zdroj{P85}{5}. \\
+\bottomrule
+\end{tabular}
+\end{center}

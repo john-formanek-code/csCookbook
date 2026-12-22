@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:25-rozpory}
+
+Výklad vyučujících k tomuto okruhu se nedochoval, jen zadání procvičovacího programu \zdroj{P26}{1}. Tabulka se proto týká internetových zdrojů, dochovaných žákovských řešení (H7) a tvých programů (VP1). Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Prvočíslo je „dělitelné pouze sebou samým nebo jedničkou“ \zdroj{W2}{7}. & Vyhověla by i jednička. Dělitelé musí být \pojem{právě dva různí} \zdroj{W16p}{3}. \\
+Síto vyškrtává násobky čísel 2, 3 až \(n/2\) \zdroj{W2}{7, 9}. & Výsledek je správný, ale stačí prvočísla \pojem{do odmocniny} z \textit{n}, další už nic nového neškrtnou \zdrojo{W16q}{definice}. \\
+„Eratostenovo síto“ \zdroj{W2}{7} & Oficiální zadání píše \pojem{Eratosthenovo} \zdroj{Z2}{4}. \\
+Test běží, dokud \kr{index < Math.sqrt(value)} \zdrojo{H7}{Numbers}. & Musí být \kr{<=}, jinak jsou 4, 9, 25 a 49 prvočísla \dopl. \\
+Test běží, dokud \kr{i < n/2} \zdrojo{VP1}{PrvocisloRozpracovane.java}. & Čtyřka vyjde jako prvočíslo a dělení je zbytečně moc. Správně je to v souboru \zdrojo{VP1}{OvereniPrvocisla.java}. \\
+Síto má pole \kr{new boolean[max]} \zdrojo{H7}{Numbers}. & Poslední index je \kr{max - 1}, hranice sama se neotestuje. Má-li být uvnitř, pole potřebuje \kr{max + 1} prvků \dopl. \\
+\bottomrule
+\end{tabular}
+\end{center}

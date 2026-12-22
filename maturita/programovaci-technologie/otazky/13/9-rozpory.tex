@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:13-rozpory}
+
+Poznámky absolventa školy jsou dobrý přehled, ale některá tvrzení v nich neplatí nebo zastarala. Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+„Odkazem se předávají parametry objektového typu“ \zdroj{SR07}{2}. & Hodnotou se předá i odkaz. Objekt metoda změnit může, proměnnou volajícího ne \zdrojo{W12a}{Passing Information}. \\
+„Nejvíce přetěžovaná metoda je toString()“ \zdroj{SR06}{3}. & \kr{toString} nemá parametry a potomci ji \pojem{přepisují}. Přetížená je třeba \kr{println}. \\
+„Existují 3 modifikátory přístupu“ \zdroj{SR06}{1}. & Slova jsou tři, úrovně \pojem{čtyři}. Čtvrtá se zapisuje vynecháním slova, jinde to má absolvent správně \zdroj{SR09}{2}. \\
+Vlastní konstruktor ten výchozí „překrývá“ \zdroj{SR03}{1}. & Výchozí vůbec nevznikne, překladač ho přidá jen do třídy bez konstruktoru \zdrojo{W12a}{Constructors}. \\
+Rekurzi „Lze ji použít, pokud počet rekurzivních volání roste lineárně“ \zdroj{SR08}{1}. & Použít ji jde i jinak. Hanojské věže, které tentýž text uvádí jako příklad, se větví a volání rostou exponenciálně. Omezuje tě hloubka kvůli paměti a počet volání kvůli času \dopl. \\
+\kr{System.gc()} úklid vyvolá \zdroj{SR03}{2}. & Je to jen žádost bez záruky \zdrojo{W12c}{System}. \\
+\bottomrule
+\end{tabular}
+\end{center}

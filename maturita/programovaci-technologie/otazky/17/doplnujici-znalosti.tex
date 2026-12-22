@@ -1,0 +1,44 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Výjimky podrobněji}\label{sec:17-dopl-mechanismus}
+
+\otazka{Co je příčina výjimky a k čemu se uchovává?}{
+Výjimka v sobě může nést \pojem{jinou výjimku, která ji způsobila}. Předá se jako další parametr konstruktoru: \kr{throw new IOException("řádek 3 je vadný", e);} \zdroj{W117i}{}\zdroj{W117b}{}.
+
+Smysl je v rozdělení úloh. Vyšší vrstva programu dostane srozumitelnou zprávu o řádku 3 a nemusí vědět, že se uvnitř převádělo číslo. Programátor přitom ve výpisu pod slovy \kr{Caused by} najde i původní chybu. Bez toho by při přebalení zmizelo místo, kde problém opravdu vznikl \dopl.}
+
+\otazka{Proč je vyhození výjimky pomalejší než podmínka?}{
+Protože se při vytvoření výjimky \pojem{uloží celý zásobník volání} \zdroj{W117b}{}. Čím víc metod je rozepsaných, tím víc práce to dá. Samotný blok \kr{try}, ve kterém se nic nestane, přitom skoro nic nestojí.
+
+U chyby, která nastane jednou za čas, na tom nezáleží. Vadí to, když se výjimkou řeší běžná situace v cyklu s milionem průchodů. To je druhý důvod, vedle čitelnosti, proč se na běžné rozhodování používá podmínka \dopl.}
+
+\otazka{Proč přepsaná metoda nesmí přidat novou kontrolovanou výjimku?}{
+Protože volající zná jen \pojem{hlavičku předka}. Má proměnnou typu předka, zavolá metodu a podle její hlavičky žádnou výjimku nečeká. Kdyby ji potomek vyhodil, nikdo by na ni nebyl připravený. Překladač proto takové přepsání odmítne \zdroj{W117j}{}.
+
+Opačně to jde: potomek může vyhazovat méně výjimek nebo přesnější typ. Volající připravený na \kr{IOException} zvládne i \kr{FileNotFoundException}. Je to stejná úvaha jako u polymorfismu: potomek musí umět předka zastoupit \dopl.}
+
+\otazka{Proč jiné jazyky kontrolované výjimky většinou nemají?}{
+Protože mají i \pojem{nevýhodu}: když je nutné ošetřit každou, programátoři často napíšou prázdný \kr{catch}, jen aby byl překladač spokojený. Chyba se tím schová, což je horší než pád.
+
+Autoři Javy to vidí opačně. Možné výjimky berou jako součást popisu metody, stejně jako parametry a návratový typ: kdo metodu volá, má vědět, co se může stát. Doporučují kontrolovanou výjimku tam, kde se z problému volající může vzpamatovat, a nekontrolovanou tam, kde ne \zdroj{W117e}{}.}
+
+\section{Výjimky v praxi}\label{sec:17-dopl-praxe}
+
+\otazka{Co s operací, která se při výjimce provedla jen napůl?}{
+Samotné zachycení nestačí, je potřeba vrátit data do \pojem{správného stavu}. Příklad: převod peněz odečte tisícovku z prvního účtu a před přičtením na druhý nastane výjimka. Peníze zmizely, i když program nespadl.
+
+Pomůže jedno ze dvou pravidel:
+\begin{itemize}
+  \item nejdřív \pojem{všechno zkontroluj} a teprve potom měň data,
+  \item když chyba nastane uprostřed, \pojem{vrať zpátky} i to, co se už povedlo.
+\end{itemize}
+Databáze na to má transakce: buď se provedou všechny příkazy, nebo žádný \dopl.}
+
+\otazka{Proč je někdy lepší nechat program spadnout?}{
+Protože program, který počítá dál \pojem{s nesmyslnými daty}, napáchá větší škodu než program, který skončí. Špatná hodnota se zapíše do souboru, z něj se dostane jinam a na chybu se přijde až za týden.
+
+Proto se vstupy kontrolují hned na začátku metody a při nesmyslu se výjimka vyhodí okamžitě. Místo pádu je pak blízko skutečné příčiny a hledání je krátké \dopl.}
+
+\otazka{Proč se výpis výjimky nemá ukázat uživateli webu?}{
+Obyčejnému uživateli nic neřekne a \pojem{útočníkovi řekne moc}: názvy tříd a knihoven, verze, někdy i cesty nebo kus SQL dotazu. Podle toho si vybere, jak zaútočit.
+
+Správně se podrobnosti zapíšou do záznamu na serveru a uživatel dostane jen obecnou zprávu \zdroj{W117k}{}. Vývojář pak chybu najde v záznamu podle času. V programu na vlastním počítači, kde chybu teprve hledáš, naopak chceš vidět všechno \dopl.}

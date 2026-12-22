@@ -1,0 +1,73 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Bezpečnost webové aplikace}\label{sec:12-dopl-bezpecnost}
+
+\otazka{Co je CSRF a proč nestačí, že je uživatel přihlášený?}{
+Cizí stránka přiměje prohlížeč přihlášeného uživatele, aby \pojem{poslal požadavek na jiný web jeho jménem}. Prohlížeč k požadavku sám přiloží cookies, takže server vidí platné přihlášení \zdroj{W10r}{}.
+
+Příklad: na cizím webu je skrytý formulář, který míří na \kr{smazat.php} tvojí aplikace. Stačí stránku otevřít a formulář se odešle.
+
+Obranou je \pojem{náhodný token}. Server ho uloží do session a vloží do svého formuláře jako skryté pole. Při zpracování obě hodnoty porovná. Útočník token nezná a do svého formuláře ho dát nemůže \zdroj{W10r}{}.}
+
+\otazka{Co znamenají u cookie vlastnosti Secure, HttpOnly a SameSite?}{
+Každá zavírá jednu cestu, kudy by cookie s přihlášením mohla utéct \zdroj{W112a}{}:
+\begin{itemize}
+  \item \pojem{Secure}: posílá se jen přes HTTPS, takže ji nikdo nepřečte cestou.
+  \item \pojem{HttpOnly}: nedostane se k ní JavaScript. I kdyby se povedl útok XSS, cookie neodešle.
+  \item \pojem{SameSite}: neposílá se s požadavky, které vyvolal cizí web. Omezuje CSRF.
+\end{itemize}
+Id session je totiž jako klíč: kdo ho má, je přihlášený, a heslo nepotřebuje.}
+
+\otazka{Proč se po přihlášení mění id session?}{
+Útočník může oběti \pojem{podstrčit id, které sám zná}. Oběť se s ním přihlásí a útočník se stejným id je rázem přihlášený také \zdroj{W10g}{}.
+
+Proto se hned po ověření hesla zavolá \kr{session_regenerate_id(true)}. Data zůstanou, ale id je \pojem{nové a staré přestane platit} \zdroj{W10f}{}.}
+
+\otazka{Proč se v databázi neukládají hesla?}{
+Protože databáze může uniknout a lidé používají stejné heslo na víc místech. Uloží se jen \pojem{otisk (hash)}, ze kterého se heslo zpátky spočítat nedá \zdroj{W10c}{}.
+
+Při registraci ho vytvoří \kr{password_hash}. Při přihlášení se heslo zase nehledá dotazem: podle jména se načte otisk a funkce \kr{password_verify} zjistí, jestli k němu zadané heslo patří \zdroj{W10d}{}.
+
+Není to šifrování. To má klíč a jde vrátit zpátky, otisk ne. Obyčejné rychlé funkce jako MD5 nebo SHA se na hesla nehodí, protože útočník jich vyzkouší miliardy za sekundu \dopl.}
+
+\otazka{Před čím chrání HTTPS a před čím ne?}{
+Šifruje celou komunikaci mezi prohlížečem a serverem. Kdo poslouchá na téže síti, vidí jen, \pojem{ke kterému serveru} se připojuješ, ne obsah ani hesla. Zároveň ověří, že server opravdu patří té doméně \dopl.
+
+Nechrání před chybami v aplikaci. SQL injection i XSS projdou po HTTPS stejně dobře, jen zašifrované. A neříká nic o poctivosti webu: i podvodná stránka může mít HTTPS.}
+
+\section{Jak web funguje dál}\label{sec:12-dopl-provoz}
+
+\otazka{Co říkají číselné stavy HTTP v odpovědi?}{
+První číslice udává \pojem{druh výsledku} \zdroj{W112k}{}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{skupina} & \textbf{znamená} & \textbf{příklad} \\
+\midrule
+2xx & povedlo se & 200 v pořádku \\
+3xx & jdi jinam & 302 přesměrování \\
+4xx & chyba je v požadavku & 404 stránka neexistuje, 403 zakázáno \\
+5xx & chyba je na serveru & 500 skript spadl \\
+\bottomrule
+\end{tabular}
+\end{center}
+Při hledání chyby to ušetří čas. U 404 hledej překlep v adrese, u 500 chybu v PHP, podrobnosti budou v záznamu serveru.}
+
+\otazka{Jak se změní kousek stránky bez nového načtení?}{
+Požadavek nepošle prohlížeč jako celek, ale \pojem{JavaScript na pozadí} funkcí \kr{fetch}. Server nevrátí celou stránku, jen data, obvykle ve formátu JSON, a skript je doplní na správné místo \zdroj{W112j}{}.
+
+Tak funguje našeptávač nebo přidání do košíku bez bliknutí stránky. Na serveru se nic zásadního nemění: PHP přečte vstup, zeptá se databáze a místo HTML vypíše \kr{json_encode($data)}. Kontrola vstupu je potřeba úplně stejná \dopl.}
+
+\otazka{Čím se liší localStorage od cookie?}{
+Obě ukládají data v prohlížeči. \pojem{Cookie se posílá na server s každým požadavkem}, takže ji může číst PHP. \pojem{localStorage zůstává jen v prohlížeči} a pracuje s ním JavaScript. Vydrží i po zavření prohlížeče \zdroj{W112l}{}.
+
+Hodí se tedy na věci, které server nezajímají, třeba rozepsaný text. Přihlášení do něj nepatří: přečte ho každý skript na stránce, tedy i ten podstrčený přes XSS \dopl.}
+
+\otazka{Není zbytečné připojovat se k databázi při každém požadavku znovu?}{
+Připojení něco stojí: naváže se spojení a ověří heslo. PHP proto umí \pojem{trvalé připojení}, které po skončení skriptu nezavře, a další požadavek ho použije \zdroj{W112f}{}.
+
+Bezestavovosti to neodporuje. Připojení si vezme kterýkoli další požadavek, i od úplně jiného uživatele, takže se přes něj nic nepředává \zdroj{W112f}{}. U malé aplikace s databází na stejném počítači je rozdíl zanedbatelný, a obyčejné připojení má výhodu, že po sobě nic nenechá \dopl.}
+
+\otazka{Co se stane se session, když má web víc serverů?}{
+Session je obvykle soubor na disku jednoho serveru. Když další požadavek vyřídí \pojem{jiný server, soubor tam není} a uživatel je najednou odhlášený.
+
+Řeší se to společným úložištěm, do kterého vidí všechny servery, například databází. Druhá cesta je posílat téhož uživatele vždycky na stejný server. Je to cena za to, že si aplikace nad bezestavovým protokolem drží stav: \pojem{bez něj by byly servery zaměnitelné} \dopl.}

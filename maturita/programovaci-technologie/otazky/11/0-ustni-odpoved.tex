@@ -1,0 +1,101 @@
+% Ústní odpověď na celou otázku 11. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:11-ustni}
+
+\subsection*{Co je SQL a jaké má části}
+
+SQL je \pojem{jazyk, kterým se mluví s relační databází}, tedy s databází složenou z tabulek. Tabulky se v něm vytvářejí, plní a čtou.
+
+Od jazyka, jako je Java, se liší v jedné zásadní věci. V Javě popisuju postup: projdi pole, porovnej, vypiš. V SQL popíšu jen to, \pojem{co chci dostat}, a jak se k tomu dojde, si vymyslí databáze sama. Řeknu třeba, že chci názvy knih dražších než dvě stě korun, a o žádný cyklus se nestarám.
+
+Základ jazyka je všude stejný, ale každá databáze si ho trochu upravila. Takové verzi se říká \pojem{dialekt}. Budu mluvit o dialektu MySQL. Skoro stejně funguje i MariaDB, která z MySQL vznikla.
+
+Příkazy se dělí na tři části. \pojem{DDL} staví a mění samotné tabulky. \pojem{DML} mění záznamy v nich. Třetí část data jen vybírá a patří do ní jediný příkaz, \pojem{SELECT}. V zadání se jmenuje stejně jako celý jazyk, prostě SQL.
+
+V učebnicích se SELECT často řadí do DML, protože taky pracuje se záznamy. Tady stojí zvlášť, protože na rozdíl od příkazů DML nic nezmění. Všechno ukážu na knihovně, kde mám tabulky autorů, knih, čtenářů a výpůjček.
+
+\subsection*{DDL: vytváření, úprava a mazání tabulek}
+
+Příkazy jsou tady tři. \pojem{CREATE} vytváří, \pojem{ALTER} upravuje a \pojem{DROP} maže. Funguje to pro celou databázi i pro jednotlivé tabulky.
+
+Když vytvářím tabulku, napíšu CREATE TABLE, její název a do závorky seznam sloupců. U každého sloupce uvedu \pojem{název, datový typ a omezení}. Tabulka knih má třeba číslo knihy, název, rok, cenu a číslo autora.
+
+Záleží i na pořadí. Kniha se odkazuje na autora, takže tabulka autorů musí vzniknout dřív. Při mazání je to obráceně.
+
+ALTER TABLE použiju, když tabulka už existuje a já potřebuju změnit její složení. Můžu přidat sloupec, odebrat ho nebo mu změnit název a typ. Záznamy v tabulce přitom zůstanou. Pozor musím dát jen na zkrácení typu. Když textu ze sta znaků povolím jen dvacet, delší hodnoty se tam nevejdou.
+
+DROP TABLE smaže tabulku celou, i s daty, a databáze se na nic neptá. S tímhle příkazem se tedy zachází opatrně.
+
+\subsection*{Datové typy}
+
+\pojem{Datový typ} říká, co se do sloupce smí uložit a kolik místa to zabere. Hlavně ale rozhoduje, co se s hodnotou dá dělat. Čísla se dají sčítat a u dvou dnů jde zjistit, který byl dřív. Číslo uložené jako text by se ale řadilo podle abecedy a desítka by byla před dvojkou.
+
+Pro celá čísla se používá \pojem{INT}. Pro peníze \pojem{DECIMAL}, protože ukládá desetinné číslo přesně. Typ FLOAT ukládá jen přibližnou hodnotu a u cen by se časem objevily haléře, které nikdo neplatil.
+
+Text se ukládá do \pojem{VARCHAR} a do závorky se píše největší povolená délka. Pro datum je typ \pojem{DATE}. A když smí být ve sloupci jen pár předem daných hodnot, třeba muž a žena, hodí se \pojem{ENUM}.
+
+Telefon přitom číslo není. Nikdo telefony nesčítá a u čísla by zmizela nula na začátku. Patří tedy do VARCHARu.
+
+\subsection*{Integritní omezení}
+
+Typ nestačí, protože i správně zapsaná hodnota může být nesmysl. \pojem{Integritní omezení} jsou pravidla, která hlídá sama databáze. Co je poruší, to odmítne uložit.
+
+\pojem{NOT NULL} říká, že údaj je povinný. NULL v SQL znamená, že hodnota chybí nebo ji neznáme. \pojem{UNIQUE} zakazuje, aby se hodnota opakovala, a hodí se třeba na přihlašovací jméno. Když se pokusím zaregistrovat jméno, které už někdo má, databáze vrátí chybu a nový záznam nevznikne.
+
+Vlastní pravidlo zapíšu jako podmínku do \pojem{CHECK}. Tak se dá třeba zakázat záporná cena.
+
+\pojem{PRIMARY KEY} je primární klíč, sloupec, který jednoznačně určuje každý řádek. Obvykle je to číslo s vlastností \pojem{AUTO\_INCREMENT}, takže další číslo přidělí databáze a já se o něj nestarám.
+
+Poslední je \pojem{FOREIGN KEY}, cizí klíč. U knihy je uložené číslo autora a databáze hlídá, že takový autor opravdu existuje. Zároveň nedovolí smazat autora, který v knihovně nějaké knihy má. Kdyby to nehlídala, zůstaly by v tabulce odkazy, které nikam nevedou.
+
+Část těch kontrol by zvládl i program. Jenže do databáze může zapisovat víc programů najednou a v jednom se na kontrolu zapomene. Pravidla v databázi platí pro všechny.
+
+\subsection*{DML: přidávání, úprava a mazání záznamů}
+
+Tabulky mám hotové, ale prázdné. Záznam do nich přidám příkazem \pojem{INSERT INTO}. Napíšu tabulku, do závorky sloupce a za slovo VALUES hodnoty ve stejném pořadí. Číslo záznamu vynechám, to se přidělí samo. Jedním příkazem jde vložit i víc záznamů, jen se závorky s hodnotami oddělí čárkou.
+
+Změnu dělá příkaz \pojem{UPDATE}. Za slovo SET napíšu, který sloupec má dostat jakou hodnotu, a za WHERE podmínku, kterých řádků se to týká. Když čtenář vrátí knihu, doplním tak do jeho výpůjčky datum vrácení. Nová hodnota se dá i spočítat z té staré, takže všechny knihy jednoho autora zdražím o deset procent jediným příkazem.
+
+Mazání má na starosti \pojem{DELETE FROM}, zase s podmínkou WHERE. Maže vždycky celé řádky. Když chci vyprázdnit jen jedno políčko, je to UPDATE, který do něj zapíše NULL.
+
+Do mazání navíc mluví cizí klíč. Čtenáře, na kterého ukazují výpůjčky, smazat nejde. Nejdřív musí pryč výpůjčky a teprve potom čtenář.
+
+Největší nebezpečí mají UPDATE a DELETE stejné. Podmínka není povinná, protože někdy opravdu chci změnit všechno. Když ji ale zapomenu, příkaz proběhne \pojem{na všech řádcích tabulky}. Žádné upozornění nepřijde. Proto si stejnou podmínku nejdřív vyzkouším v SELECTu a podívám se, koho se to bude týkat.
+
+Snadno se pletou tři příkazy. DELETE odstraní vybrané záznamy a tabulka zůstane. \pojem{TRUNCATE} tabulku naráz vyprázdní a čísla začnou zase od jedničky. A DROP odstraní i samotnou tabulku.
+
+\subsection*{SQL: výběr a filtrace dat}
+
+Nejčastěji se ale z databáze čte. Na to je příkaz \pojem{SELECT}. Za SELECT napíšu sloupce, které chci vidět, a za \pojem{FROM} tabulku, ze které se berou. Výběru sloupců se říká \pojem{projekce}. Hvězdička znamená všechny sloupce. Na zkoušení je pohodlná, ale v programu je lepší sloupce vyjmenovat. Je pak jasné, co přijde, a nepřenáší se nic navíc.
+
+Řádky vybírá podmínka za \pojem{WHERE}. Projde jen ten řádek, pro který platí. Podmínky se dají spojovat pomocí AND, kdy musí platit obě, a OR, kdy stačí jedna. Když je v dotazu obojí, dávám závorky, protože AND se vyhodnotí dřív. Je to stejné jako s násobením a sčítáním. Bez závorek vyjde něco jiného, než mám na mysli.
+
+Na text podle vzoru je \pojem{LIKE}. Procento v něm nahrazuje libovolný počet znaků, takže najdu třeba všechna příjmení, která začínají na Nov. A na prázdnou hodnotu se neptám rovnítkem, ale zápisem \pojem{IS NULL}. S neznámou hodnotou se totiž nic porovnat nedá.
+
+Výsledek seřadím pomocí \pojem{ORDER BY}. Samo řadí vzestupně, a když přidám DESC, tak sestupně. Bez něj není pořadí řádků zaručené. A když se ve výsledku opakují stejné řádky, slovo \pojem{DISTINCT} nechá každý jen jednou. Tak zjistím třeba seznam měst, ze kterých čtenáři jsou.
+
+\subsection*{Souhrny a více tabulek}
+
+Často nechci jednotlivé řádky, ale jeden výsledek za víc řádků dohromady. To umějí \pojem{agregační funkce}: COUNT počítá řádky, SUM sčítá, AVG dělá průměr a MIN s MAX najdou krajní hodnotu. COUNT s hvězdičkou započítá každý řádek, COUNT s názvem sloupce jen ty, kde hodnota nechybí. Na výpůjčkách tak hned zjistím, kolik jich je celkem a kolik už je vrácených.
+
+Když před ně přidám \pojem{GROUP BY}, řádky se rozdělí do skupin a výsledek dostanu za každou zvlášť. Třeba počet čtenářů v každém městě. Vypsat můžu jen město a ten počet. Konkrétní příjmení už ne, protože v jedné skupině jich je víc a databáze by nevěděla, které vybrat.
+
+Hotové skupiny pak můžu vyfiltrovat pomocí \pojem{HAVING}. Rozdíl je v tom, kdy se to děje: WHERE vybírá řádky před seskupením, HAVING až celé skupiny po něm.
+
+Údaje bývají ve více tabulkách, protože u knihy je jen číslo autora. Aby se vypsalo i jeho jméno, tabulky spojím pomocí \pojem{JOIN}. Za slovo ON napíšu, které sloupce se musí rovnat, tedy cizí klíč a primární klíč. Vzniknou dvojice kniha a její autor. Kdyby podmínka chyběla, spojila by se každá kniha s každým autorem a většina řádků by byl nesmysl.
+
+Obyčejný JOIN ale vynechá autory, kteří u nás žádnou knihu nemají. Když je chci vidět taky, použiju \pojem{LEFT JOIN}. Ten nechá všechno z první tabulky a místo chybějící knihy dá NULL.
+
+Spojit jde i víc tabulek za sebou. Kdo má doma kterou knihu, zjistím tak, že k výpůjčce připojím čtenáře a pak knihu, a v podmínce nechám jen výpůjčky, kde datum vrácení chybí. Dotaz jde prostě po klíčích od jedné tabulky ke druhé.
+
+Podmínka může obsahovat i další SELECT v závorce, \pojem{vnořený dotaz}. Knihy dražší než průměr najdu tak, že vnitřní dotaz spočítá průměrnou cenu a vnější s ní porovná každou knihu. Napsat průměr rovnou do podmínky nejde. WHERE totiž rozhoduje o jednom řádku a průměr v tu chvíli ještě spočítaný není.
+
+Všechny tři části na sebe navazují: \pojem{DDL tabulky postaví, DML je naplní a SELECT z nich dostane odpověď}. V hotové aplikaci tyhle příkazy uživatel nevidí. Posílá je za něj program, třeba stránka v PHP.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli napiš krátký CREATE TABLE se dvěma sloupci a jeden SELECT s JOIN a WHERE. Když čas dochází, vynech ENUM, CHECK, TRUNCATE a vnořený dotaz.\par
+\textbf{Zdroje k odpovědi.}
+Části jazyka a dialekt: \zdroj{P10}{7--11}, \zdroj{P14}{14--16}, \zdroj{Z2}{2}, \zdroj{W02b}{4}.
+DDL: \zdroj{P10}{17--31}, typy \zdroj{SV21}{1--2}, \zdroj{W03q}{}, cizí klíč \zdroj{W03e}{}, CHECK \zdroj{W111b}{}.
+DML: \zdroj{P11}{16, 26--28}, \zdroj{P12}{28}, \zdroj{P13}{29}, TRUNCATE \zdroj{W03g}{}.
+Výběr: \zdroj{P14}{16--37}, LIKE \zdroj{W03h}{}, NULL \zdroj{W03c}{}.
+Souhrny a spojování: \zdroj{P14}{24--27, 42--50}, HAVING \zdroj{W03b}{}, LEFT JOIN \zdroj{L16}{1}.
+Příklady a vysvětlení pojmů jsou doplněné.}

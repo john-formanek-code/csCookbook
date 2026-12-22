@@ -1,0 +1,97 @@
+% Podotázka b: Rastrová grafika
+\section{Rastrová grafika}\label{sec:01-rastr}
+
+\otazka{Co je rastrová grafika a co určuje kvalitu obrázku?}{
+Obrázek je \pojem{popsaný jednotlivými barevnými body, pixely}, uspořádanými do pravidelné pravoúhlé mřížky. Každý pixel má přesnou polohu a barvu, případně průhlednost \zdroj{P74}{9}. Stejně se říká bitmapová grafika.
+
+Program přitom neví, co na obrázku je. Pro něj to není strom ani písmeno, jen tabulka čísel. Proto se v rastru špatně posouvá jeden předmět, ale snadno se mění jas celé plochy \dopl.
+
+Kvalitu ovlivňuje především \pojem{rozlišení a barevná hloubka} \zdroj{P74}{16}: kolik má obrázek pixelů, tedy detailů, a kolik bitů má jeden pixel, tedy kolik odstínů se rozliší. Obojí zvětšuje objem dat. U ztrátových formátů přibývá \pojem{stupeň komprese}: silně zkomprimovaná fotka vypadá špatně i s velkým rozlišením \dopl.}
+
+\otazka{Co znamená DPI a čím se liší od rozlišení v pixelech?}{
+\pojem{DPI} (dots per inch) je počet bodů na palec, tedy na 2,54~cm. U obrázku a obrazovky se přesněji říká PPI, pixels per inch. Rozlišení se jinak udává i jako počet sloupců krát počet řádků \zdroj{P74}{17}.
+
+Rozdíl: \pojem{počet pixelů říká, kolik dat obrázek má. DPI říká, jak hustě se rozloží na papír}. Obrázek 3000\,×\,2000 bodů má při 300~DPI šířku 10~palců, při 100~DPI 30~palců. Data jsou pořád stejná, jen je tisk hrubší.
+
+Vyučující uvádí 72~DPI pro monitor a 300~DPI pro tisk \zdroj{P74}{17}. Papír totiž prohlížíš zblízka.}
+
+\otazka{Co je barevná hloubka a kolik barev dává?}{
+„Barevná hloubka je počet bitů použitých k popisu určité barvy nebo pixelu v bitmapovém obrázku či videu“ \zdroj{P74}{18}. Pro \textit{n} bitů je barev \(2^n\) \zdroj{P74}{19}:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{bitů} & \textbf{počet barev} & \textbf{název a použití} \\
+\midrule
+1 & 2 & Mono Color, černobílá předloha \\
+4 & 16 & 16 odstínů šedé \\
+8 & 256 & odstíny šedé nebo paleta, GIF \\
+16 & 65\,536 & HighColor \\
+24 & 16\,777\,216 & TrueColor, 8~bitů na R, G i B \\
+32 & asi 4,3 miliardy & obvykle 24~bitů barvy a 8~bitů průhlednosti \\
+48 & asi 281,5 bilionu & DeepColor \\
+\bottomrule
+\end{tabular}
+\end{center}
+Stačí si pamatovat vzorec a to, že TrueColor je \pojem{třikrát 8~bitů}. Víc bitů znamená plynulejší přechody, při málo bitech jsou v obloze vidět pruhy. U 32~bitů ale barev proti TrueColoru obvykle nepřibude, zbylých 8~bitů nese průhlednost \dopl.}
+
+\otazka{Jaké má rastrová grafika výhody a nevýhody?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{výhody} & \textbf{nevýhody} \\
+\midrule
+snadné pořízení fotoaparátem nebo skenerem & velký objem dat \\
+popíše i složitou předlohu, třeba fotografii & ztráta kvality při změně velikosti a otočení \\
+snadný tisk, převod mezi formáty a práce s barvou & jednotlivé předměty se nedají upravit zvlášť \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechno plyne z toho, že se ukládají \pojem{body, ne tvary}. Bodem se dá popsat cokoli, ale je jich hodně a při zvětšení chybí informace, co mezi nimi bylo \zdroj{P74}{10--11, 13}\dopl.}
+
+\otazka{Proč se rastr při zvětšení pokazí?}{
+Protože \pojem{obrázek nemá víc bodů, než kolik se jich uložilo}. Při dvojnásobné šířce i výšce je potřeba čtyřikrát víc pixelů. Tři čtvrtiny si jich program musí domyslet: buď okolní bod zopakuje a jsou vidět kostičky, nebo sousední barvy zprůměruje a obraz se rozmaže \dopl.
+
+Při zmenšení se naopak body zahodí a zpátky už se nevrátí. Změna velikosti tedy škodí oběma směry \zdroj{P74}{11}.
+
+\obr[0.5\textwidth]{01/rastr-vektor}{Vlevo rastr: při přiblížení jsou vidět jednotlivé body. Vpravo vektor: okraj zůstává ostrý.}{\zdroj{P74}{9}}}
+
+\otazka{Jak se dá rastrový obrázek získat?}{
+\begin{itemize}
+  \item \pojem{Digitálním fotoaparátem nebo mobilem.} Na snímači jsou miliony buněk a každá měří dopadající světlo. Z náboje udělá A/D převodník číslo \zdroj{P82}{21--22}.
+  \item \pojem{Skenerem.} Snímač má jen jeden řádek buněk a posouvá se podél předlohy \zdroj{P82}{20}.
+  \item \pojem{Nakreslením} v rastrovém programu nebo \pojem{snímkem obrazovky}.
+  \item \pojem{Výpočtem} z vektorové nebo 3D grafiky, takzvaným renderingem \zdroj{P74}{34}.
+\end{itemize}
+Buňka snímače vidí jen jas, ne barvu. Barvu dodají filtry: nad každou buňkou je červený, zelený nebo modrý a zbylé dvě složky se dopočítají z okolí. Zelených je dvakrát víc, protože na ně je oko nejcitlivější \zdroj{P82}{28--29}.}
+
+\otazka{Čím se liší BMP, JPEG, GIF, PNG a TIFF a co je alfa kanál?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.21\textwidth}p{0.18\textwidth}lp{0.27\textwidth}@{}}
+\toprule
+\textbf{formát} & \textbf{komprese} & \textbf{barvy} & \textbf{průhlednost} & \textbf{hodí se na} \\
+\midrule
+BMP & žádná & různé, i 24~bitů & ne & jednoduché uložení, ne na web \\
+JPEG & ztrátová & 24~bitů & ne & fotografie \\
+GIF & bezeztrátová LZW & nejvýš 256 & jedna barva & jednoduché animace, loga \\
+PNG & bezeztrátová & 24~bitů & 8bitová & web, text, ostré hrany \\
+TIFF & žádná nebo bezeztrátová LZW & RGB i CMYK & může mít & tisk a archivace, víc stránek \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podle \zdroj{P74}{22--30}, průhlednost jedné barvy v GIF podle \zdroj{W101e}{}, průhlednost v BMP a TIFF \dopl.
+
+\pojem{Alfa kanál} je informace o průhlednosti uložená ke každému pixelu vedle barvy. Modelu se třemi barvami a alfou se říká RGBA \zdroj{P75}{7}. V PNG má 8~bitů, tedy 256 stupňů od úplně průhledné po krycí, takže okraj loga může plynule přecházet do pozadí \zdroj{P74}{27}. GIF umí jen úplně průhledný bod, okraje jsou proto zubaté. JPEG alfa kanál nemá \zdroj{P74}{24} a místo průhledného pozadí uloží jednu barvu, obvykle bílou \dopl.
+
+Pozor na GIF: bezeztrátový je jen pro obrázek, který má nejvýš 256~barev. Fotce se při převodu ostatní odstíny ztratí \dopl.}
+
+\otazka{Kdy zvolíš JPEG a kdy PNG?}{
+\pojem{JPEG na fotky, PNG na text, čáry a jednobarevné plochy} \zdroj{P74}{24, 28}.
+
+Na fotce se sousední body mění pozvolna a drobná odchylka není vidět, takže ztrátová komprese ušetří hodně. PNG by byl ve stejné kvalitě pětkrát až desetkrát větší \zdroj{P74}{28}. U snímku obrazovky je to naopak. JPEG kolem ostrých písmen udělá šmouhy, zatímco PNG uloží velké jednobarevné plochy přesně a ještě úsporně.
+
+PNG zvol i tehdy, když potřebuješ průhledné pozadí nebo budeš obrázek dál upravovat.}
+
+\otazka{Kde se rastrová grafika používá a v jakých programech?}{
+Všude, kde se zachycuje skutečnost: \pojem{fotografie, skeny, textury ve hrách, digitální malba}. Stejně popisuje obraz i televize \zdroj{P74}{16}.
+
+Programy: \pojem{Adobe Photoshop}, \pojem{GIMP}, PaintShop Pro, Corel Painter a Malování ve Windows \zdroj{P74}{14}. GIMP je zdarma a s otevřeným zdrojovým kódem, na rozdíl od placeného Photoshopu \dopl.}

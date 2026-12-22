@@ -1,0 +1,28 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:10-rozpory}
+
+Kód a prezentace vyučujících řadí správně. Na několika místech se ale liší mezi sebou a poznámky absolventů obsahují chyby. Počty v pravém sloupci ověřil program nebo jdou dosadit \dopl.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Bubble sort má nejvýš \(\frac{1}{2}(n^2-n)\) přesunů \zdroj{P2}{11}, Select sort \(3(n-1)\) \zdroj{P2}{20}. & Slovo přesun tu znamená dvě věci: u Bubble sortu \pojem{výměnu}, u Select sortu \pojem{přiřazení}, a těch jsou na výměnu tři. Když je srovnáváš, převeď je na stejnou míru. \\
+\midrule
+Insert sort má nejvýš \(\frac{1}{2}(n^2+n-2)\) přesunů \zdroj{P2}{29}. & Do minima \(2(n-1)\) je započítané odložení prvku i jeho zápis zpět, do maxima jen jedno z toho. Se stejnou mírou vyjde pro 10 prvků 63 místo 54. Složitost to nemění. \\
+\midrule
+Obrázky Insert sortu mají 7 fází, i když se zařadilo jen 5 prvků \zdroj{P2}{23--26}. & Zarážejí se i nad prvkem, který se právě posunul. Kód i věta na snímku 26 počítají fázi jako vložení jednoho prvku, celkem \textit{N} \(-\) 1 fází. Drž se toho. \\
+\midrule
+Ukazatele Quick sortu se na snímku překříží, vzniknou části 0 až 4 a 5 až 9 \zdroj{P2}{36}. & Kód na dalším snímku skončí už při \kr{i} = \kr{j} = 5 \zdroj{P2}{37}, takže vyjde 0 až 5 a 5 až 9. Obojí seřadí správně, jeden prvek je jen v obou částech. \\
+\midrule
+Vlevo jsou prvky menší než pivot, vpravo větší \zdroj{P2}{36}. & Přesněji: vlevo nejsou větší a vpravo nejsou menší. Prvky \pojem{stejné jako pivot} mohou být na obou stranách. \\
+\midrule
+V diagramu Bubble sortu je v podmínce \textit{ZM := 0} a čísluje se od jedné \zdrojo{P3}{BUBBLE}. & V podmínce má být porovnání, v Javě \kr{zm == 0}. Indexy v Javě začínají nulou. \\
+\midrule
+Insert sort má prý přibližně \(\frac{1}{2}(n^2-n-2)\) přesunů \zdroj{SV19}{3}. & Je tam obrácené znaménko u \textit{n}. Pro jeden prvek by vyšel \(-\)1 přesun. \\
+\midrule
+Select sort má prý paměťovou složitost \(O(N)\) \zdrojo{S25}{4. Řadící algoritmy}. & Navíc potřebuje jen pár proměnných, tedy \(O(1)\). Samotné vstupní pole se nepočítá. \\
+\bottomrule
+\end{tabular}
+\end{center}

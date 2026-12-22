@@ -1,0 +1,97 @@
+-- bubble
+   j=0 2 7 5 9 1
+   j=1 2 5 7 9 1
+   j=2 beze změny
+   j=3 2 5 7 1 9
+1. 2 5 7 1 9*  por 4 vym 3
+2. 2 5 1 7* 9*  por 3 vym 1
+3. 2 1 5* 7* 9*  por 2 vym 1
+4. 1 2* 5* 7* 9*  por 1 vym 1
+celkem 10 / 6
+-- select
+1. min 1 na indexu 4: 1* 2 5 9 7  por 4
+2. min 2 na indexu 1: 1* 2* 5 9 7  por 3
+3. min 5 na indexu 2: 1* 2* 5* 9 7  por 2
+4. min 7 na indexu 4: 1* 2* 5* 7* 9  por 1
+celkem 10 / 4
+-- insert
+1. vkládám 2: 2* 7* 5 9 1  por 1 posunů 1
+2. vkládám 5: 2* 5* 7* 9 1  por 2 posunů 1
+3. vkládám 9: 2* 5* 7* 9* 1  por 1 posunů 0
+4. vkládám 1: 1* 2* 5* 7* 9*  por 4 posunů 4
+celkem 8 / 6
+-- quick
+   i=0 j=4 výměna 7 a 1: 1 2 5 9 7
+   i=2 j=2 výměna 5 a 5: 1 2 5 9 7
+úsek 0..4 pivot 5 -> 0..1 a 3..4: 1 2 5 9 7
+   i=0 j=0 výměna 1 a 1: 1 2 5 9 7
+úsek 0..1 pivot 1 -> 0..-1 a 1..1: 1 2 5 9 7
+   i=3 j=4 výměna 9 a 7: 1 2 5 7 9
+úsek 3..4 pivot 9 -> 3..3 a 4..4: 1 2 5 7 9
+celkem 11 / 4, hloubka 2
+-- quick na poli ze snímků
+   i=1 j=9 výměna 7 a 2: 3 2 4 10 6 9 1 8 5 7
+   i=3 j=8 výměna 10 a 5: 3 2 4 5 6 9 1 8 10 7
+   i=4 j=6 výměna 6 a 1: 3 2 4 5 1 9 6 8 10 7
+úsek 0..9 pivot 6 -> 0..5 a 5..9: 3 2 4 5 1 9 6 8 10 7
+   i=2 j=4 výměna 4 a 1: 3 2 1 5 4 9 6 8 10 7
+úsek 0..5 pivot 4 -> 0..3 a 3..5: 3 2 1 5 4 9 6 8 10 7
+   i=0 j=2 výměna 3 a 1: 1 2 3 5 4 9 6 8 10 7
+úsek 0..3 pivot 2 -> 0..1 a 1..3: 1 2 3 5 4 9 6 8 10 7
+   i=0 j=0 výměna 1 a 1: 1 2 3 5 4 9 6 8 10 7
+úsek 0..1 pivot 1 -> 0..-1 a 1..1: 1 2 3 5 4 9 6 8 10 7
+   i=2 j=2 výměna 3 a 3: 1 2 3 5 4 9 6 8 10 7
+úsek 1..3 pivot 3 -> 1..1 a 3..3: 1 2 3 5 4 9 6 8 10 7
+   i=3 j=4 výměna 5 a 4: 1 2 3 4 5 9 6 8 10 7
+úsek 3..5 pivot 4 -> 3..3 a 4..5: 1 2 3 4 5 9 6 8 10 7
+   i=4 j=4 výměna 5 a 5: 1 2 3 4 5 9 6 8 10 7
+úsek 4..5 pivot 5 -> 4..3 a 5..5: 1 2 3 4 5 9 6 8 10 7
+   i=5 j=9 výměna 9 a 7: 1 2 3 4 5 7 6 8 10 9
+   i=7 j=7 výměna 8 a 8: 1 2 3 4 5 7 6 8 10 9
+úsek 5..9 pivot 8 -> 5..6 a 8..9: 1 2 3 4 5 7 6 8 10 9
+   i=5 j=6 výměna 7 a 6: 1 2 3 4 5 6 7 8 10 9
+úsek 5..6 pivot 7 -> 5..5 a 6..6: 1 2 3 4 5 6 7 8 10 9
+   i=8 j=9 výměna 10 a 9: 1 2 3 4 5 6 7 8 9 10
+úsek 8..9 pivot 10 -> 8..8 a 9..9: 1 2 3 4 5 6 7 8 9 10
+-- bubble s kontrolou 1 2 3 5 4
+   j=0 beze změny
+   j=1 beze změny
+   j=2 beze změny
+   j=3 1 2 3 4 5
+1. 1 2 3 4 5*  por 4 vym 1
+2. 1 2 3 4* 5*  por 3 vym 0
+celkem 7 / 1
+-- bubble s kontrolou 2 3 4 5 1
+   j=0 beze změny
+   j=1 beze změny
+   j=2 beze změny
+   j=3 2 3 4 1 5
+1. 2 3 4 1 5*  por 4 vym 1
+2. 2 3 1 4* 5*  por 3 vym 1
+3. 2 1 3* 4* 5*  por 2 vym 1
+4. 1 2* 3* 4* 5*  por 1 vym 1
+celkem 10 / 4
+-- pět prvků
+seřazené: bubble 10 / 0, s kontrolou 4 / 0, select 10 / 4, insert 4 / 0, quick 12 / 3, hloubka 2
+obrácené: bubble 10 / 10, s kontrolou 10 / 10, select 10 / 4, insert 10 / 10, quick 12 / 4, hloubka 2
+-- 1000 prvků
+seřazené: bubble 499500 / 0, s kontrolou 999 / 0, select 499500 / 999, insert 999 / 0, quick 9009 / 511, hloubka 9
+náhodné: bubble 499500 / 245658, s kontrolou 499175 / 245658, select 499500 / 999, insert 246650 / 245658, quick 12760 / 2736, hloubka 19
+obrácené: bubble 499500 / 499500, s kontrolou 499500 / 499500, select 499500 / 999, insert 499500 / 499500, quick 9016 / 1010, hloubka 9
+pivot prostřední: seřazené 9009 / 511, hloubka 9; náhodné 12760 / 2736, hloubka 19
+pivot první: seřazené 501498 / 999, hloubka 999; náhodné 14627 / 2828, hloubka 24
+pivot medián ze tří: seřazené 9009 / 511, hloubka 9; náhodné 12375 / 2830, hloubka 18
+pivot náhodný: seřazené 12295 / 659, hloubka 21; náhodné 13571 / 2769, hloubka 20
+samé pětky: Hoare 10104 / 5052, hloubka 10
+samé pětky: Lomuto 499500 / 1998
+náhodné: Lomuto 10200 / 6922
+nejhorší pro prostřední pivot 2 6 5 1 8 4 3 7: 48 / 11, hloubka 7
+seřazených osm: 21 / 4, hloubka 3
+n log2 n pro 1000: 9966, půlka n^2 - n: 499500
+10: n^2 / (n log2 n) = 3.0
+100: n^2 / (n log2 n) = 15.1
+1000: n^2 / (n log2 n) = 100.3
+10000: n^2 / (n log2 n) = 752.6
+100000: n^2 / (n log2 n) = 6020.6
+1000000: n^2 / (n log2 n) = 50171.7
+100 000 seřazených, pivot první: StackOverflowError

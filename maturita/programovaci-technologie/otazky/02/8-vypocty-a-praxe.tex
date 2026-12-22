@@ -1,0 +1,156 @@
+% Výpočty a úlohy u tabule k otázce 2
+\section{Výpočty a praktické úlohy}\label{sec:02-vypocty}
+
+\otazka{Vzorec \kr{=A1+$B1+C$1+$D$1} je v buňce E1. Jak bude vypadat po zkopírování do G3?}{
+Bude z něj \kr{=C3+$B3+E$1+$D$1}. Posun je \pojem{o dva sloupce vpravo a o dva řádky dolů} a mění se jen části bez dolaru \zdroj{W04a}{}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{adresa} & \textbf{sloupec} & \textbf{řádek} & \textbf{výsledek} \\
+\midrule
+\kr{A1} & posune se & posune se & \kr{C3} \\
+\kr{$B1} & drží & posune se & \kr{$B3} \\
+\kr{C$1} & posune se & drží & \kr{E$1} \\
+\kr{$D$1} & drží & drží & \kr{$D$1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Postup je vždycky stejný: spočítej posun, projdi adresy jednu po druhé a části za dolarem jen opiš.}
+
+\otazka{Vyplň malou násobilku jediným vzorcem.}{
+Čísla 1, 2, 3 jsou v řádku 1 od buňky B1 a stejná čísla ve sloupci A od buňky A2. Do B2 patří \kr{=$A2*B$1} a zkopíruje se do celé tabulky.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & \textbf{B} & \textbf{C} & \textbf{D} \\
+\midrule
+\textbf{2} & \kr{=$A2*B$1} & \kr{=$A2*C$1} & \kr{=$A2*D$1} \\
+\textbf{3} & \kr{=$A3*B$1} & \kr{=$A3*C$1} & \kr{=$A3*D$1} \\
+\textbf{4} & \kr{=$A4*B$1} & \kr{=$A4*C$1} & \kr{=$A4*D$1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+První činitel leží pořád ve sloupci A, proto \pojem{drží sloupec}. Druhý leží pořád v řádku 1, proto \pojem{drží řádek}. Stejnou úlohu řeší školní sešit vzorcem \kr{=$F8*G$7} \zdrojo{P88}{list 29\_2 adresace}.
+
+Bez dolarů by v D2 bylo \kr{=C2*D1}, tedy výsledek vedlejší buňky krát 3. Vyšlo by 6 místo 3.}
+
+\otazka{Spočítej podíl každé pobočky na tržbách ve čtvrtletí.}{
+\begin{center}\small
+\begin{tabular}{@{}lrr@{\hspace{3em}}rr@{}}
+\toprule
+\textbf{A} & \textbf{B: I. čtvrtletí} & \textbf{C: II. čtvrtletí} & \textbf{E: podíl I.} & \textbf{F: podíl II.} \\
+\midrule
+Jihlava & 200 & 150 & 20~\% & 12,5~\% \\
+Brno & 300 & 450 & 30~\% & 37,5~\% \\
+Praha & 500 & 600 & 50~\% & 50~\% \\
+\midrule
+celkem & 1\,000 & 1\,200 & 100~\% & 100~\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+Data jsou v řádcích 2 až 4, součet v řádku 5. Do E2 patří \kr{=B2/B$5}. Při kopírování doprava se má posunout čtvrtletí, takže \pojem{sloupec zůstává volný}. Při kopírování dolů se dělí pořád řádkem 5, takže \pojem{řádek má dolar}.
+
+S \kr{=B2/$B$5} by se i druhé čtvrtletí dělilo tisícem. První sloupec by vyšel dobře a druhý špatně, a proto se taková chyba snadno přehlédne. Kontrolou je součet podílů, musí dát 100~\% \dopl.}
+
+\otazka{Pole mají 100, 150, 400 a 80 ha a leží ve výšce 200, 800, 1000 a 1500 m. V nulové výšce je výnos 8,5 t/ha a na každých 100 m klesá o 0,5~\%. Kolik se sklidí celkem?}{
+Oba společné údaje dostanou vlastní buňku: \pojem{B1 = 8,5 a B2 = 0,5~\%}. Tabulka začíná v řádku 5, v A je rozměr a v B výška \zdroj{P42}{1}.
+\kod{02/obili.txt}
+Po zkopírování prvního řádku dolů vyjde:
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\textbf{A: rozměr} & \textbf{B: výška} & \textbf{C: pokles} & \textbf{D: bez poklesu (t)} & \textbf{E: po poklesu (t)} \\
+\midrule
+100 & 200 & 1~\% & 850 & 841,5 \\
+150 & 800 & 4~\% & 1\,275 & 1\,224 \\
+400 & 1000 & 5~\% & 3\,400 & 3\,230 \\
+80 & 1500 & 7,5~\% & 680 & 629 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Celkem \pojem{5\,924,5 t}, stejně jako na obrázku s výsledky \zdroj{P42}{3}. B1 a B2 mají dolary, protože jsou společné. A5, B5, C5 a D5 je nemají, protože každé pole má vlastní údaje.}
+
+\otazka{Z průměru a nejhorší známky urči celkový prospěch žáka.}{
+Pravidla školní úlohy: s pětkou žák neprospěl, s průměrem nad 2 prospěl, nad 1,5 je velmi dobrý, jinak má vyznamenání \zdrojo{P91}{list Klasifikace}. Známky jsou v B5:L5, průměr v M5:
+
+\kod{02/prospech.txt}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+\textbf{žák} & \textbf{průměr} & \textbf{nejhorší} & \textbf{výsledek} \\
+\midrule
+Zdeněk & 1,36 & 5 & neprospěl \\
+David & 2,18 & 4 & prospěl \\
+Roman & 1,55 & 3 & velmi dobrý \\
+Petr & 1,45 & 2 & vyznamenání \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Pětka se musí testovat první.} Zdeněk má skvělý průměr 1,36, a kdyby se začalo průměrem, dostal by vyznamenání i s pětkou. Školní sešit používá místo vnořených KDYŽ novější funkci IFS, která má podmínky a výsledky za sebou v jedné závorce.}
+
+\otazka{Z rodného čísla \kr{736028/5163} zjisti pohlaví a datum narození.}{
+Text je v A2. Každý krok má vlastní buňku, aby se dal zkontrolovat \zdroj{P52}{1}:
+\kod{02/rodne-cislo.txt}
+\begin{enumerate}
+  \item \pojem{Pohlaví} (B2, C2): druhá dvojice je 60, tedy víc než 50. Je to žena.
+  \item \pojem{Měsíc} (D2): ženám se k měsíci přičítá 50, takže 60 -- 50 = 10.
+  \item \pojem{Rok} (E2, F2): 73 je aspoň 54, takže 1973.
+  \item \pojem{Datum} (G2): DATUM složí 28. 10. 1973.
+\end{enumerate}
+Pro \kr{050622/3223} vyjde muž narozený 22. 6. 2005. Vzorce platí pro desetimístná čísla. Ta se dají i ověřit: bez lomítka musí být \pojem{dělitelná jedenácti} \zdroj{P52}{2}.}
+
+\otazka{Spočítej průměrnou denní teplotu z měření 8~°C v 7 hodin, 19~°C ve 14 hodin a 12~°C ve 21 hodin.}{
+Večerní hodnota se počítá \pojem{dvakrát}, protože zastupuje i noc, a součet se proto dělí čtyřmi: (8 + 19 + 2 · 12) / 4 = 51 / 4 = \pojem{12,75~°C} \zdrojo{P89}{list teploty}.
+
+Měření jsou v B4, C4 a D4, vzorec je \kr{=(B4+C4+2*D4)/4}. Bez závorek by se čtyřmi dělil jen poslední člen a vyšlo by 8 + 19 + 6 = 33. Dělení má totiž přednost před sčítáním.
+
+Obyčejný PRŮMĚR ze tří buněk by dal 13. Ten se hodí, jen když mají mít všechny hodnoty stejnou váhu.}
+
+\otazka{Kolik vrátí následující vzorce? V A2:A5 jsou jablka, pomeranče, broskve, jablka a v B2:B5 čísla 32, 54, 75, 86.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.44\textwidth}lp{0.34\textwidth}@{}}
+\toprule
+\textbf{vzorec} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+\kr{=COUNTIF(A2:A5;"jablka")} & 2 & první a čtvrtý řádek \\
+\kr{=COUNTIF(B2:B5;">55")} & 2 & 75 a 86 \\
+\kr{=COUNTIF(B2:B5;"<>"&B4)} & 3 & všechno kromě 75 \\
+\kr{=COUNTIF(A2:A5;"*")} & 4 & jakýkoli text \\
+\kr{=SUMIF(A2:A5;"jablka";B2:B5)} & 118 & 32 + 86 \\
+\kr{=POČET(A2:B5)} & 4 & jen čísla ve sloupci B \\
+\bottomrule
+\end{tabular}
+\end{center}
+Data jsou z nápovědy k funkci COUNTIF \zdroj{P41}{1}. Interval 32 až 85 tam řeší \pojem{rozdílem dvou COUNTIF}: od počtu čísel aspoň 32 (jsou 4) odečte počet čísel nad 85 (je 1). Vyjdou 3.}
+
+\otazka{Připrav v Excelu graf funkce y = 3x + 1 pro x od -5 do 5.}{
+Zadání je ze školního sešitu \zdrojo{P89}{list lineární funkce}.
+\begin{enumerate}
+  \item Do sloupce A napiš \textit{x} a pod něj -5 až 5 s krokem 1. Stačí vyplnit první dvě hodnoty a táhnout za úchyt.
+  \item Do B4 napiš \kr{=3*A4+1} a zkopíruj dolů. Vyjde -14, -11, -8 až 16. V nule je hodnota 1.
+  \item Označ oba sloupce a vlož \pojem{XY bodový graf} se spojnicemi.
+\end{enumerate}
+Spojnicový graf by osu x bral jako popisky a z obou sloupců by udělal dvě datové řady. U rovnoměrného kroku by se tvar přímky náhodou nepokazil, ale čísla na ose by neseděla.
+
+Graf je jen tak přesný, jak hustá je tabulka. Přímce stačí dva body, u sinusovky chce škola krok 0,1, jinak by z vlny byla lomená čára \zdrojo{P89}{list sinus}.}
+
+\otazka{Co zůstane vidět po seřazení a po filtru v této tabulce?}{
+\begin{center}\small
+\begin{tabular}{@{}lllr@{}}
+\toprule
+\textbf{Příjmení} & \textbf{Jméno} & \textbf{Město} & \textbf{Věk} \\
+\midrule
+Novák & Petr & Praha & 34 \\
+Adam & Jan & Brno & 52 \\
+Novák & Adam & Praha & 27 \\
+Černá & Eva & Praha & 61 \\
+Malá & Jana & Brno & 41 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \pojem{Řazení podle příjmení, pak podle jména:} Adam, Černá, Malá, Novák Adam, Novák Petr. Jméno rozhodlo jen u Nováků.
+  \item \pojem{Filtr Praha a věk nad 30:} Novák Petr a Černá. Mezi sloupci platí A.
+  \item \pojem{Filtr věk pod 30 nebo nad 50:} Adam Jan, Novák Adam a Černá.
+\end{itemize}
+Při druhém filtru vrátí \kr{=PRŮMĚR(D2:D6)} pořád 43, protože počítá všech pět lidí. \kr{=SUBTOTAL(1;D2:D6)} dá 47,5, tedy průměr z 34 a 61 \dopl.}

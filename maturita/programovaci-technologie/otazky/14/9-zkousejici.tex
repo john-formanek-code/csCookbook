@@ -1,0 +1,69 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 14
+\section{Doplňující otázky zkoušejícího}\label{sec:14-zkousejici}
+
+\otazka{Proč nejde dědit od dvou tříd, ale plnit dvě rozhraní ano?}{
+Protože třída přináší \pojem{data a hotový kód}, rozhraní hlavně předpis. Dva předci by mohli mít různé tělo téže metody nebo dva různé atributy se stejným jménem a potomek by nevěděl, co platí.
+
+Dva předpisy si neodporují: oba jen chtějí, aby metoda existovala. Třída ji napíše jednou a splní oba. Rozhraní navíc nemůže mít atributy, takže odpadá i problém s daty \zdrojo{W12b}{Multiple Inheritance}.}
+
+\otazka{Dá se přepsat soukromá nebo statická metoda?}{
+\pojem{Ani jedna.} Soukromou potomek nevidí. Když napíše metodu se stejnou hlavičkou, vznikne nová, která s předkovou nesouvisí. Předek dál volá svoji.
+
+Statická se jen \pojem{skryje}, protože patří třídě a za běhu není objekt, podle kterého by se vybíralo \zdrojo{W12b}{Overriding and Hiding}. V obou případech omyl odhalí \kr{@Override}, program se s ním nepřeloží \dopl.}
+
+\otazka{Může být abstraktní metoda \kr{private}, \kr{final} nebo \kr{static}?}{
+\pojem{Nemůže.} Abstraktní metoda přikazuje: potomek mě musí doplnit. Každé z těch slov tomu brání:
+\begin{itemize}
+  \item \kr{private}: potomek by ji neviděl,
+  \item \kr{final}: potomek by ji nesměl přepsat,
+  \item \kr{static}: volala by se bez objektu, a tedy bez těla.
+\end{itemize}
+Ze stejného důvodu nejde \kr{abstract} spojit s \kr{final} u třídy. Jedna by dědění vyžadovala a druhá zakazovala \dopl.}
+
+\otazka{Proč při přepsání nejde metodu z \kr{public} změnit na \kr{private}?}{
+Protože by se \pojem{rozbilo zastupování}. Kdo má proměnnou typu \kr{Vojak}, smí volat veřejnou metodu \kr{utok()}. Kdyby ji střelec udělal soukromou, volání by u některých vojáků prošlo a u jiných ne, a překladač by nevěděl u kterých.
+
+Potomek smí \pojem{slíbit víc, nikdy míň} než předek \zdrojo{W12b}{Overriding and Hiding}. Rozšířit \kr{protected} na \kr{public} proto jde.}
+
+\otazka{Metoda je v potomkovi napsaná, a přesto se volá ta z předka. Proč?}{
+Projdi čtyři možnosti:
+\begin{enumerate}
+  \item \pojem{Jiné jméno nebo parametry.} Vzniklo přetížení, ne přepsání. Pozná se to přidáním \kr{@Override}.
+  \item Metoda je \pojem{statická nebo soukromá}, ty se za běhu nevybírají.
+  \item V proměnné je opravdu \pojem{objekt předka}, tedy za \kr{new} je předek.
+  \item Uvnitř se volá \kr{super.metoda()}.
+\end{enumerate}
+První je zdaleka nejčastější \dopl.}
+
+\otazka{Proč \kr{equals(Vojak v)} není přepsání metody \kr{equals}?}{
+Protože předek má parametr typu \pojem{\kr{Object}} \zdrojo{W12c}{Object}. S jiným typem parametru je to \pojem{přetížení}. Vedle sebe pak existují dvě metody a kolekce volají tu původní, která porovnává jen odkazy.
+
+Projeví se to divně: \kr{a.equals(b)} vrátí \kr{true}, ale \kr{seznam.contains(b)} stejného vojáka nenajde. Správná hlavička je \kr{public boolean equals(Object o)} \dopl.}
+
+\otazka{Proč je v kódu lepší \kr{List<Vojak> rada = new ArrayList<>();} než typ \kr{ArrayList} na obou stranách?}{
+Protože zbytek programu pak závisí \pojem{jen na rozhraní}. Když později zjistíš, že se víc hodí \kr{LinkedList}, změníš jediné slovo za \kr{new}. Metoda s parametrem \kr{List<Vojak>} přijme obojí.
+
+Je to polymorfismus v nejběžnější podobě: typ proměnné říká, co potřebuješ, objekt určuje, jak se to udělá \dopl.}
+
+\otazka{V programu je pět podmínek s \kr{instanceof} za sebou. Co to napovídá?}{
+Že \pojem{chybí společná metoda}. Program se každého objektu ptá, co je zač, a pak za něj rozhoduje. Lepší je dát metodu do předka nebo do rozhraní a nechat rozhodnout objekt.
+
+Jedno \kr{instanceof} v pořádku být může, třeba v metodě \kr{equals} nebo když má věc opravdu jen jeden druh. Varovný znak je řada, kterou musíš prodloužit pokaždé, když přibude třída \dopl.}
+
+\otazka{Jak spolu souvisí zapouzdření, dědičnost a polymorfismus?}{
+Tvoří řadu, ve které \pojem{jedno umožňuje druhé}:
+\begin{enumerate}
+  \item \pojem{Zapouzdření} schová data a nechá venku jen metody.
+  \item \pojem{Dědičnost} zaručí, že potomek tyhle metody má taky.
+  \item \pojem{Polymorfismus} díky tomu dovolí volat je a neřešit, který potomek to je.
+\end{enumerate}
+Kdyby se do atributů sahalo zvenku přímo, nebylo by co přepsat. Drak z hodiny to ukazuje dobře: v letu má poloviční sílu jen díky tomu, že se na ni každý ptá metodou \zdrojo{P5}{beasts/EmberDragon.java}.}
+
+\otazka{Kdy je lepší dědičnost vůbec nepoužít?}{
+\begin{itemize}
+  \item Věta s \textit{je} nesedí a jde jen o ušetření psaní. Použij \pojem{atribut}.
+  \item Třídy se liší jen \pojem{hodnotou}. Stačí jedna třída a jiné číslo v konstruktoru.
+  \item Objekt má svou roli za běhu \pojem{měnit}. Voják, který se stane střelcem, by musel být vytvořen znovu.
+  \item Potomek by musel zděděné metody \pojem{rušit}, třeba házet výjimku, že je neumí. Znamená to, že předek slibuje víc, než má.
+\end{itemize}
+Většinou pak pomůže rozhraní nebo skládání objektů \dopl.}

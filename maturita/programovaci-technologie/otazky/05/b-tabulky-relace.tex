@@ -1,0 +1,107 @@
+% Banka 05 b: tabulky a relace
+\section{Tabulky a relace}\label{sec:05-tabulky}
+
+\otazka{Co je tabulka, záznam a pole?}{
+\pojem{Záznam} je řádek, \pojem{pole} je sloupec a tabulka je jejich celek. Podle materiálů „Záznam obsahuje všechny údaje o jedné položce databáze“ a „Pole je jedna určitá kategorie záznamu“ \zdroj{P30}{1}.
+
+V telefonním seznamu je záznam všechno o jednom člověku a pole třeba příjmení, které má každý záznam. Jedna tabulka má popisovat jeden druh věcí: čtenáři zvlášť, knihy zvlášť.}
+
+\otazka{Jak se tabulka vytvoří a čím se liší import od propojení?}{
+Třemi způsoby: \pojem{v návrhovém zobrazení, v tabulkovém zobrazení a importem z Excelu} \zdroj{P30}{1}. V návrhu nejdřív určíš pole a jejich typy a teprve potom píšeš data, takže máš strukturu pod kontrolou. V tabulkovém zobrazení a při importu typ odhadne Access \zdroj{W105e}{}, \zdroj{W05l}{}, a proto ho je potřeba v návrhu zkontrolovat.
+
+\pojem{Import data zkopíruje} a s původním souborem už nesouvisí. \pojem{Propojení nechá data tam, kde jsou}, a v Accessu je jen ukazuje. Změna v původním sešitu se v propojené tabulce projeví, v importované ne. Propojený list Excelu ale v Accessu upravovat nejde \zdroj{W05l}{}. Školní cvičení používá import, propojení jen zmiňuje \zdroj{P30}{4--5}.}
+
+\otazka{K čemu je datový typ a proč je telefon text, když je z číslic?}{
+Datový typ určí, \pojem{co se do pole smí zapsat a co se s tím dá dělat}. Vybírá se podle budoucího použití \zdroj{P30}{3, 9}, \zdroj{W05k}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.40\textwidth}p{0.25\textwidth}@{}}
+\toprule
+\textbf{Typ} & \textbf{Kdy} & \textbf{V knihovně} \\
+\midrule
+Krátký text & písmena i číslice bez počítání & příjmení, telefon, PSČ \\
+Dlouhý text & delší poznámka & popis poškození \\
+Číslo & počítání a porovnávání & rok vydání \\
+Měna & peníze & cena knihy \\
+Datum a čas & dny a doba mezi nimi & datum půjčení \\
+Automatické číslo & klíč, vyplní se sám & číslo čtenáře \\
+Ano/Ne & dvě možnosti & kniha je vyřazená \\
+\bottomrule
+\end{tabular}
+\end{center}
+V materiálech se první dva jmenují Text a Memo, to jsou názvy ze starších verzí.
+
+Telefon je text, protože číslo \pojem{zahodí úvodní nuly} a nedovolí mezery ani předvolbu. Pravidlo: když nedává smysl hodnoty sčítat nebo porovnávat podle velikosti, je to text. Školní tabulka to má stejně \zdroj{P30}{3}. Opačná chyba je číslo uložené jako text. To se řadí po znacích, takže vyjde 1, 10, 2 \dopl.}
+
+\otazka{Jak vlastnosti pole zabrání chybným datům a čím se liší maska od formátu?}{
+Každá hlídá něco jiného. \pojem{Ověřovací pravidlo a povinnost platí pro celou tabulku}, takže je neobejde formulář, dotaz ani import \zdroj{P30}{3, 9}, \zdroj{W05b}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.42\textwidth}p{0.25\textwidth}@{}}
+\toprule
+\textbf{Vlastnost} & \textbf{Co dělá} & \textbf{Příklad} \\
+\midrule
+vstupní maska & vynutí tvar už při psaní & tři trojice číslic telefonu \\
+ověřovací pravidlo & pustí jen hodnotu, která splní podmínku & cena \texttt{>0} \\
+ověřovací text & hláška při porušení pravidla & Cena musí být kladná. \\
+je nutno zadat & nedovolí prázdné pole & příjmení \\
+výchozí hodnota & předvyplní nový záznam & dnešní datum \texttt{Date()} \\
+formát & jen změní vzhled, nic nehlídá & datum se jménem dne \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ze školního zadání: cena opory musí být větší než 0, jinak se ukáže zpráva o špatné hodnotě \zdroj{P30}{9}.
+
+\pojem{Maska působí při psaní, formát až při zobrazení.} Maska špatný znak nepustí, ale jen z klávesnice, import a akční dotazy ji nehlídají \zdroj{W105m}{}. Formát hodnotu jen jinak ukáže. Číslo 1234,567 na dvě desetinná místa vypadá jako 1234,57, ale počítá se dál s celým. Proto součet zobrazených čísel někdy na haléř nesedí \dopl.}
+
+\otazka{Co zaručuje primární klíč?}{
+Že \pojem{každý záznam jde jednoznačně najít}: hodnota se neopakuje a není prázdná.
+
+Většinou je to automatické číslo, které Access vyplní sám. Školní zadání má pole Id\_reg s přírůstkem a indexem bez duplicity \zdroj{P30}{9}. Klíčem ale může být i text, který se neopakuje, třeba zkratka třídy \zdroj{P35}{6}. Příjmení se na klíč nehodí, protože dva Nováci by v tabulce nemohli být.}
+
+\otazka{Co je relace a proč se data nenechají v jedné tabulce?}{
+„Relace – je předpis jak lze různé tabulky spolu provázat“ \zdroj{P30}{1}. Prakticky je to \pojem{dvojice polí se stejnou hodnotou}: číslo čtenáře v tabulce čtenářů a stejné číslo u výpůjčky.
+
+Kdyby byla tabulka jedna, jméno a adresa čtenáře by se opakovaly u každé jeho výpůjčky. Po přestěhování by se musely opravit všechny řádky, a když se na jeden zapomene, databáze si začne odporovat. Čtenáře, který si ještě nic nepůjčil, by navíc nebylo kam zapsat. Rozdělení do tabulek podle pravidel je normalizace (viz otázka 4).}
+
+\otazka{Jaké druhy relací Access zná a jak je poznáš?}{
+\pojem{1:1, 1:N a M:N} \zdroj{P35}{1}. Zeptej se z obou stran, kolik záznamů druhé tabulky patří k jednomu záznamu.
+\begin{center}\small
+\begin{tabular}{@{}p{0.08\textwidth}p{0.42\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{Druh} & \textbf{Odpovědi z obou stran} & \textbf{Příklad} \\
+\midrule
+1:1 & jeden, jeden & velká tabulka rozdělená na často a málo používané údaje \\
+1:N & více, jeden & čtenář a jeho výpůjčky, třída a žáci \\
+M:N & více, více & čtenáři a knihy, učitelé a kurzy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejčastější je 1:N, protože podle materiálů „snižuje množství opakujících se údajů v tabulce“ \zdroj{P35}{1}. Cizí klíč je vždy na straně N.}
+
+\otazka{Jak se v Accessu vytvoří vztah M:N?}{
+Přidáním \pojem{třetí, spojené tabulky} a dvěma relacemi 1:N. „Spojená tabulka obsahuje primární klíče ostatních dvou tabulek, které v ní představují cizí klíče“ \zdroj{P35}{1}. Materiály to ukazují právě na čtenářích, knihách a výpůjčkách \zdroj{P29}{1}.
+
+Přímo to nejde, protože do jednoho pole by se musel vejít seznam čísel. Jeden řádek spojené tabulky je jedna konkrétní výpůjčka, a proto do ní patří i údaje o ní: datum půjčení a vrácení \dopl.}
+
+\otazka{Co je referenční integrita a k čemu je dobrá?}{
+\pojem{Zákaz odkazu na záznam, který neexistuje.} Každý vyplněný cizí klíč musí mít svůj protějšek na straně 1. Zapíná se v okně Upravit relace \zdroj{P35}{3}, \zdroj{W05c}{}.
+
+Bez ní by mohla zůstat výpůjčka čtenáře číslo 99, který v databázi není. Takovému záznamu se říká osiřelý \zdroj{W105f}{}. Dotaz spojující obě tabulky ho neukáže a počty přestanou sedět, aniž by se objevila chyba.
+\obr[0.78\textwidth]{05/okno-relace}{Zapnutá integrita s aktualizací v kaskádě. U tříd je 1, u žáků symbol nekonečna.}{\zdroj{P35}{7}}}
+
+\otazka{Kdy Access integritu zapnout odmítne?}{
+Když ji \pojem{už uložená data porušují}, nebo když k sobě pole nepatří \zdroj{W05c}{}. Potřebuje:
+\begin{itemize}
+  \item na straně 1 primární klíč nebo pole s indexem bez duplicit,
+  \item u obou polí stejný datový typ, k automatickému číslu patří dlouhé celé číslo,
+  \item v uložených datech žádný osiřelý záznam.
+\end{itemize}
+Názvy polí se shodovat nemusí. Ve školní databázi je spojená Zkratka třídy s polem Trida u žáka \zdroj{P35}{7}.}
+
+\otazka{Co dělá aktualizace a odstranění v kaskádě?}{
+Změnu na straně 1 Access \pojem{přenese na všechny související záznamy}, místo aby ji odmítl \zdroj{W05c}{}.
+\begin{itemize}
+  \item \pojem{Aktualizace:} přejmenuješ třídu 1.A na 2.A a přepíše se u všech žáků.
+  \item \pojem{Odstranění:} smažeš třídu a zmizí i všichni její žáci.
+\end{itemize}
+První je pohodlná a řešení školního příkladu ji má zapnutou, druhou ne \zdroj{P35}{7}. Mazání v kaskádě se hodí jen tam, kde podřízené záznamy bez hlavního nemají smysl, třeba řádky smazané faktury \dopl.}
+

@@ -1,0 +1,142 @@
+% Výpočty a praktické úlohy k otázce 21
+\section{Výpočty a praktické úlohy}\label{sec:21-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře s kalkulačkou. Obecné postupy krok za krokem jsou v přípravě na praktickou zkoušku, téma 18.
+
+\otazka{Spočítej Hornerovým schématem hodnotu \(x^3 - 4x + 1\) v bodě −2.}{
+Chybí \(x^2\), na jeho místo patří \pojem{nula}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \(x^3\) & \(x^2\) & \(x^1\) & \(x^0\) \\
+\midrule
+koeficienty & 1 & 0 & −4 & 1 \\
+součin s číslem −2 & & −2 & 4 & 0 \\
+\textbf{součet} & 1 & −2 & 0 & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hodnota je \pojem{1}. Bod je záporný, takže se v každém součinu mění znaménko: \(-2 \cdot (-2) = +4\).
+
+Kontrola: \((-2)^3 - 4 \cdot (-2) + 1 = -8 + 8 + 1 = 1\) \dopl.}
+
+\otazka{Krokuj program pro \(5x^5 - 3x^4 + 2x^3 + 7x^2 - x + 2\) v bodě 3.}{
+Zadání je z přednášky ČVUT \zdroj{W2}{6}, řešení v ní není. Proměnná \kr{s} začíná na prvním koeficientu, cyklus proběhne pětkrát:
+\begin{center}\small
+\begin{tabular}{@{}rrlr@{}}
+\toprule
+\textbf{i} & \textbf{a[i]} & \textbf{s * x0 + a[i]} & \textbf{s} \\
+\midrule
+& & první koeficient & 5 \\
+1 & −3 & \(5 \cdot 3 - 3\) & 12 \\
+2 & 2 & \(12 \cdot 3 + 2\) & 38 \\
+3 & 7 & \(38 \cdot 3 + 7\) & 121 \\
+4 & −1 & \(121 \cdot 3 - 1\) & 362 \\
+5 & 2 & \(362 \cdot 3 + 2\) & 1088 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{1088}. Stačilo 5 násobení, při dosazení každé mocniny zvlášť by jich bylo 15 \dopl.}
+
+\otazka{Ověř, že 1 je kořen \(x^3 - 6x^2 + 11x - 6\), a najdi zbylé dva.}{
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+koeficienty & 1 & −6 & 11 & −6 \\
+\midrule
+součin s číslem 1 & & 1 & −5 & 6 \\
+\textbf{součet} & 1 & −5 & 6 & \textbf{0} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na konci je nula, 1 tedy \pojem{je kořen}. Zbylá čísla 1, −5, 6 jsou koeficienty podílu \zdroj{W18b}{13}, takže zbývá rovnice \(x^2 - 5x + 6 = 0\). Diskriminant je \(25 - 24 = 1\) a kořeny jsou \((5 \pm 1) : 2\), tedy \pojem{2 a 3} \dopl.}
+
+\otazka{Mezi kterými celými čísly leží kořeny \(x^3 - 4x + 1\)?}{
+Hodnoty v celých číslech dá Hornerovo schéma z hlavy:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textit{x} & −3 & −2 & −1 & 0 & 1 & 2 & 3 \\
+\midrule
+\(f(x)\) & −14 & 1 & 4 & 1 & −2 & 1 & 16 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znaménko se mění \pojem{mezi −3 a −2, mezi 0 a 1 a mezi 1 a 2}. Polynom třetího stupně víc než tři kořeny nemá, v každém z intervalů je tedy právě jeden. Na každý z nich se pak pustí metoda zvlášť \dopl.}
+
+\otazka{Najdi půlením \(\sqrt{2}\) na intervalu od 1 do 2 s přesností 0,1.}{
+Funkce je \(f(x) = x^2 - 2\). Na krajích vychází −1 a 2, znaménka jsou opačná.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+\textbf{průchod} & \textbf{a} & \textbf{b} & \textbf{střed} & \textbf{f(střed)} & \textbf{co se posune} \\
+\midrule
+1 & 1 & 2 & 1,5 & 0,2500 & kladné jako \(f(b)\), posune se \textit{b} \\
+2 & 1 & 1,5 & 1,25 & −0,4375 & záporné jako \(f(a)\), posune se \textit{a} \\
+3 & 1,25 & 1,5 & 1,375 & −0,1094 & posune se \textit{a} \\
+4 & 1,375 & 1,5 & 1,4375 & 0,0664 & posune se \textit{b} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zbyl interval od 1,375 do 1,4375. Je dlouhý 0,0625, to už je méně než 0,1. Výsledek je jeho střed 1,40625, tedy asi \pojem{1,41}. Od kořene je nejvýš polovinu délky intervalu, asi 0,03. Správně je 1,4142 \dopl.}
+
+\otazka{Interval má délku 4 a přesnost je 0,001. Kolikrát se bude půlit?}{
+\pojem{Dvanáctkrát.} Interval se musí zkrátit \(4 : 0{,}001 = 4000\)krát. Jedenáct půlení ho zkrátí 2048krát, to nestačí. Dvanáct už 4096krát.
+
+Bez zkoušení mocnin to dá logaritmus o základu 2 z čísla 4000, tedy asi 11,97, zaokrouhlený nahoru \dopl.}
+
+\otazka{Najdi Newtonovou metodou \(\sqrt{2}\) ze startu 2 s přesností 0,0001.}{
+\(f(x) = x^2 - 2\) a \(f'(x) = 2x\). V každém řádku se od \textit{x} odečte \(f(x) : f'(x)\).
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{x} & \textbf{f(x)} & \textbf{f′(x)} & \textbf{nové x} & \textbf{rozdíl} \\
+\midrule
+1 & 2 & 2 & 4 & 1,500000 & 0,500000 \\
+2 & 1,500000 & 0,250000 & 3 & 1,416667 & 0,083333 \\
+3 & 1,416667 & 0,006944 & 2,833333 & 1,414216 & 0,002451 \\
+4 & 1,414216 & 0,000006 & 2,828431 & 1,414214 & 0,000002 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ve čtvrtém průchodu je rozdíl menší než 0,0001 a výpočet končí. Výsledek je \pojem{1,4142}. Půlení by na stejnou přesnost potřebovalo 14 průchodů \dopl.}
+
+\otazka{Udělej jeden krok Newtonovy metody pro \(x^3 - 4x + 1\) ze startu 2 a použij Hornerovo schéma.}{
+Schéma se použije dvakrát. Podruhé jen na součty bez posledního čísla \zdroj{W18b}{16--17}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+koeficienty & 1 & 0 & −4 & 1 & \\
+\midrule
+součty, bod 2 & 1 & 2 & 0 & \textbf{1} & hodnota \(f(2) = 1\) \\
+součty podruhé & 1 & 4 & \textbf{8} & & derivace \(f'(2) = 8\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nový odhad je \(2 - 1 : 8 = \) \pojem{1,875}. Skutečný kořen je 1,8608, takže už první krok zmenšil chybu z 0,14 na 0,014 \dopl.}
+
+\otazka{Vyřeš úlohu z písemky: „vypočti kořen rovnice Newtonovou metodou, 2x = -4x+3, přesnost 0,0001. Kolik potřebuje průchodů pro startovací body: 4,88, 500, -500,-40.“}{
+Zadání \zdrojo{P6}{pisemnka 1.pol} se dochovalo jako prostý text, ve kterém se \pojem{mohl ztratit horní index}. Mohlo tam být \(2x\) i \(2^x\).
+\begin{itemize}
+  \item \pojem{\(2x = -4x + 3\):} \(f(x) = 6x - 3\), derivace je 6. Tečna k přímce je táž přímka, takže první průchod z každého startu trefí přesně 0,5. Druhý jen potvrdí konec.
+  \item \pojem{\(2^x = -4x + 3\):} \(f(x) = 2^x + 4x - 3\), derivace je \(2^x \ln 2 + 4\). Otázka na počet průchodů tu dává smysl, protože se podle startu hodně liší.
+\end{itemize}
+Ze startu 4 při druhém čtení:
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+\textbf{průchod} & \textbf{x} & \textbf{f(x)} & \textbf{f′(x)} & \textbf{nové x} & \textbf{rozdíl} \\
+\midrule
+1 & 4 & 29 & 15,0904 & 2,078243 & 1,921757 \\
+2 & 2,078243 & 9,535896 & 6,9271 & 0,701637 & 1,376605 \\
+3 & 0,701637 & 1,432898 & 5,1273 & 0,422173 & 0,279464 \\
+4 & 0,422173 & 0,028635 & 4,9288 & 0,416363 & 0,005810 \\
+5 & 0,416363 & 0,000011 & 4,9250 & 0,416361 & 0,000002 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V programu se proti odmocnině změní jen funkce a derivace. Zápis \textit{4,88} se tu čte jako dva starty, 4~a~88.
+\kod[firstline=4, lastline=5, gobble=4]{21/Pisemka.java}
+Výpis pro všechny starty:
+\kod{21/Pisemka.out}
+Proč se počty tak liší, je mezi otázkami zkoušejícího \viz{sec:21-zkousejici} \dopl.}

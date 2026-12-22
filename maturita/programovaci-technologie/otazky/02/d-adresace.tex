@@ -1,0 +1,44 @@
+% Banka otázek d: relativní, absolutní a smíšená adresa
+\section{Absolutní a relativní adresace}\label{sec:02-adresace}
+
+\otazka{Proč se při psaní vzorců vůbec řeší adresace?}{
+Protože se vzorec napíše jednou a \pojem{zkopíruje do dalších buněk}, nejrychleji tažením za úchyt v pravém dolním rohu buňky. Adresy uvnitř se při tom mohou posunout, nebo zůstat stejné, a rozhoduješ o tom ty znakem dolaru. V jedné buňce je to jedno, rozdíl se projeví až při kopírování.
+
+Podle školního sešitu jsou druhy tři: relativní, absolutní a smíšená, které se tam říká absolutně relativní nebo relativně absolutní \zdrojo{P88}{list 29\_2 adresace}.}
+
+\otazka{Co je relativní adresa a jak se chová při kopírování?}{
+Je to adresa bez dolaru, například \kr{A5}, a při kopírování se \pojem{posune o stejný počet řádků a sloupců} jako vzorec. Excel si pod ní pamatuje vzdálenost od buňky se vzorcem, ne konkrétní místo.
+
+Vzorec \kr{=D11*E11} v F11 se po zkopírování do F12 změní na \kr{=D12*E12}. Celý sloupec tabulky výrobků tak vyřeší jediný vzorec \zdrojo{P43}{list slevy}. Stejně vznikne řada čísel: v C8 je \kr{=C7+1} a kopie níž pokaždé přičte jedničku k buňce nad sebou \zdrojo{P88}{list 29\_2 adresace}.}
+
+\otazka{Co je absolutní adresa a kdy ji použiješ?}{
+Adresa s dolarem před sloupcem i řádkem, \kr{$D$2}, která se při kopírování \pojem{vůbec nezmění}. Použije se tam, kde se na jednu buňku má dívat každý řádek tabulky: kurz, sazba daně, cena za kWh, datum výpočtu.
+
+Školní příklad je řada s nastavitelným krokem. Krok je v R7 a vzorec \kr{=R8+$R$7} ho přičítá pořád z téhož místa. Změníš jedno číslo a přepočítá se celá řada \zdrojo{P88}{list 29\_2 adresace}.
+
+Dolary doplní klávesa \pojem{F4} při psaní vzorce. Opakovaným stiskem projdeš všechny tvary: \kr{$A$1}, \kr{A$1}, \kr{$A1} a zase \kr{A1} \zdroj{W04a}{}. Ukotvit se musí i celá oblast, která má zůstat stejná, třeba ve funkci SUMIF, když se vzorec kopíruje dolů.}
+
+\otazka{Co je smíšená adresa a kdy se bez ní neobejdeš?}{
+Má dolar \pojem{jen u jedné části}: \kr{C$9} drží řádek, \kr{$A4} drží sloupec. Je potřeba, když se vzorec kopíruje \pojem{doprava i dolů} a jedna z adres se smí hýbat jen jedním směrem.
+
+Typickým příkladem je malá násobilka nebo tabulka podílů, kde každý sloupec dělíš součtem z jeho posledního řádku. Oba příklady jsou rozepsané \viz{sec:02-vypocty}. Zkratka pro zapamatování: dolar stojí \pojem{před tím, co drží} \dopl.}
+
+\otazka{Jak poznáš, že ve vzorci chybí dolar?}{
+\pojem{První řádek vyjde dobře a další ukazují nuly, chyby nebo nesmysly.} Z \kr{=E7*D2} se totiž o řádek níž stane \kr{=E8*D3}, a D3 je nejspíš prázdná. Prázdná buňka se počítá jako nula.
+
+Nejrychlejší kontrola je kliknout do posledního řádku a stisknout F2. Excel barevně orámuje buňky, ze kterých vzorec čte. Opravuje se vždycky první vzorec a pak se zkopíruje celý sloupec znovu \dopl.}
+
+\otazka{Proč nepsat kurz nebo sazbu přímo do vzorce?}{
+Protože by se při každé změně musely \pojem{opravit všechny vzorce} a na některý se snadno zapomene. Vstup ve vlastní buňce se mění na jednom místě a je vidět, s čím se počítá.
+
+Totéž platí v programování, kde se opakované číslo nahradí konstantou. Navíc jde vyzkoušet, co by se stalo, kdyby: přepíšeš sazbu daně a hned vidíš dopad na celou tabulku \dopl.}
+
+\otazka{Jak se vzorec odkáže na jiný list nebo jiný sešit?}{
+Před adresu se napíše \pojem{jméno listu a vykřičník}, tedy \kr{=Test!C4}. Jméno s mezerou patří do apostrofů: \kr{='29_3 pokus'!A1} \zdrojo{P88}{list 29\_2 adresace}.
+
+U jiného sešitu přibude jméno souboru v hranatých závorkách \zdroj{W04f}{}. Takový odkaz se přeruší, když se soubor přesune nebo přejmenuje. Proto je lepší držet související data v jednom sešitu.}
+
+\otazka{Co je pojmenovaná oblast a jakou má výhodu?}{
+Je to \pojem{vlastní jméno pro buňku nebo oblast}. Zapíše se do pole názvů vlevo od řádku vzorců a původní adresa přitom platí dál \zdroj{P87}{2, 5}.
+
+Výhody jsou dvě. Vzorec \kr{=C4*Kurz} se čte lépe než \kr{=C4*$D$11}. A jméno se při kopírování \pojem{neposouvá}, takže nahradí absolutní adresu \zdrojo{P88}{list 29\_2 adresace}. Školní sešit takhle pojmenovává oblast s čísly slovem Data a počítá \kr{=POČET2(Data)} \zdrojo{P91}{list 01 Čísla}.}

@@ -1,0 +1,550 @@
+% Programovací technologie (PRM, Java) -- vypracované maturitní otázky
+% Překlad (ze složky maturita/programovaci-technologie):
+%   TEXINPUTS=../spolecne//: xelatex prgt.tex   (třikrát)
+\documentclass[a4paper,11pt,oneside]{report}
+\usepackage{prgt}
+\graphicspath{{obrazky/}}
+\hypersetup{pdftitle={Programovací technologie -- maturitní otázky, zaměření PRM (Java)}}
+
+% obsah jen podle otázek, oddíly jsou v záložkách PDF
+\setcounter{tocdepth}{0}
+\hypersetup{bookmarksdepth=1}
+\makeatletter\renewcommand{\@pnumwidth}{2.1em}\makeatother
+\titlecontents{chapter}[0em]{\addvspace{0.1em}\bfseries}{\thecontentslabel.\ }{}{\hfill\contentspage}
+
+% nadpis skupiny otázek v obsahu
+\newcommand{\skupina}[1]{\addtocontents{toc}{\protect\par\protect\addvspace{0.9em}{\protect\small\protect\color{citace}#1\protect\par}\protect\nopagebreak}}
+
+\begin{document}
+
+\uvod{Programovací technologie}
+  {Ústní odpovědi a otázky k procvičení. Maturita 2027, zaměření PRM (Java).}
+  {Tři části: ústní odpověď, otázky podle zadání a materiálů vyučujících a pod čárou doplňující znalosti nad jejich rámec. Za odpovědí je zdroj ze seznamu na konci. Značka \dopl{} a věty bez zdroje nejsou tvrzení vyučujícího.}
+
+% ZACATEK-OBSAHU
+% Obsah sestavuje skript: okruhy a seznam použitých zdrojů.
+
+\skupina{Společné okruhy (PRM i EPO)}
+\input{otazky/01-kodovani-dat}
+\input{otazky/02-ms-excel-1}
+\input{otazky/03-ms-excel-2}
+\input{otazky/04-teorie-db}
+\input{otazky/05-ms-access}
+\input{otazky/06-vba}
+\input{otazky/07-html-css}
+\input{otazky/08-soubory}
+\input{otazky/09-pole-a-vyhledavani}
+\input{otazky/10-radici-algoritmy}
+\input{otazky/11-sql}
+\input{otazky/12-dynamicky-web}
+\skupina{Jen zaměření PRM (Java)}
+\input{otazky/13-objekty-atributy-metody}
+\input{otazky/14-dedicnost-rozhrani-polymorfismus}
+\input{otazky/15-datove-typy-retezce-enum}
+\input{otazky/16-adt}
+\input{otazky/17-chyby-a-vyjimky}
+\input{otazky/18-teoreticke-vypocetni-modely}
+\input{otazky/19-prevody-morse-sifrovani}
+\input{otazky/20-teorie-grafu}
+\input{otazky/21-numericka-matematika}
+\input{otazky/22-algoritmus-vyvoj-testovani}
+\input{otazky/23-kolekce}
+\input{otazky/24-nahodna-cisla-permutace}
+\input{otazky/25-prvociselnost}
+
+\skupina{Zdroje}
+\chapter*{Zdroje}\addcontentsline{toc}{chapter}{Zdroje}\markboth{Zdroje}{}
+Písmeno na začátku říká, odkud zdroj je. Cesty jsou od kořene repozitáře.
+
+\section{Oficiální dokumenty školy}
+\begin{seznamzdroju}
+\polozkazdroje{Z2}{Témata maturitní zkoušky Programovací technologie, zaměření Programování (PRM), jaro a podzim 2027.}{\cesta{maturita/zadani/2027_Programovaci-technologie-JAVA.pdf}}
+\end{seznamzdroju}
+
+\section{Materiály vyučujících}
+\begin{seznamzdroju}
+\polozkazdroje{P1}{Vyhledávání: vývojové diagramy (NAIVNI, BEZ\_ZARAZKY, SE\_ZARAZKOU, BINARNI) a kód Search.java. Autor v kódu uvedený není, podle poznámky ve druhé kopii odpovídá tomu, co psal učitel.}{\cesta{prm-pva/java/my-work/src/09_vyhledavani/Vyhledávání - vývojáky a kód-20260103/*}}
+\polozkazdroje{P2}{Prezentace SORT: řadicí algoritmy, složitost, ukázky.}{\cesta{prm-pva/java/my-work/src/10_razeni/Řazení - vývojáky a kód-20260103/SORT.pdf}}
+\polozkazdroje{P3}{Řazení: vývojové diagramy (BUBBLE, SELECT, INSERT).}{\cesta{prm-pva/java/my-work/src/10_razeni/Řazení - vývojáky a kód-20260103/[BIS][UNE][BSL]*.pdf}}
+\polozkazdroje{P4}{Řazení: kód Sorts.java k vývojovým diagramům.}{\cesta{prm-pva/java/my-work/src/10_razeni/Řazení - vývojáky a kód-20260103/Sorts.java}}
+\polozkazdroje{P5}{Repozitář k výuce PRM3 (třídy, dědičnost, výjimky), 2026.}{\cesta{prm-pva/java/johanovsky/2026_PRM3}}
+\polozkazdroje{P6}{Zadání písemných prací z Javy.}{\cesta{prm-pva/java/testy/*/zadani.txt}}
+\polozkazdroje{P7}{Zadání testu z vyhledávání se vstupem ze souboru.}{\cesta{prm-pva/java/my-work/src/09_vyhledavani/test_vyhledavani/zadani.txt}}
+\polozkazdroje{P8}{Úloha: vývojový diagram Collatzova problému.}{\cesta{apv/kasparek-teams/Collatz problem vývojový diagram/zadani.txt}}
+\polozkazdroje{P9}{PHP – IT4A Java, ukázky z hodin cv1 až cv7.}{\cesta{prm-pva/php/zajic}}
+\polozkazdroje{P10}{Prezentace MySQL – DDL.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/DDL.pdf}}
+\polozkazdroje{P11}{Prezentace MySQL – DML, vkládání dat.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/DML - Insert.pdf}}
+\polozkazdroje{P12}{Prezentace MySQL – DML, mazání dat.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/DML - delete.pdf}}
+\polozkazdroje{P13}{Prezentace MySQL – DML, úprava dat.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/DML - uprava dat.pdf}}
+\polozkazdroje{P14}{Prezentace SQL – SELECT.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/SQL - Select.pdf}}
+\polozkazdroje{P15}{Prezentace PHP – formuláře.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/PHP - form.pdf}}
+\polozkazdroje{P16}{Prezentace PHP – předávání dat v odkazu.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/PHP - předavání link.pdf}}
+\polozkazdroje{P17}{Prezentace PHP – cookies.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/PHP - cookies.pdf}}
+\polozkazdroje{P18}{Prezentace PHP – sessions.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/PHP - sessions.pdf}}
+\polozkazdroje{P19}{Prezentace Řadicí algoritmy (starší verze prezentace P2).}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/prezentace-vyucujiciho/Sorty.pdf}}
+\polozkazdroje{P20}{Interaktivní aplikace 4, ukázkové projekty JavaFX ze školního Moodlu.}{\cesta{iap/Interaktivni_aplikace_4_Jh.zip}}
+\polozkazdroje{P21}{Prezentace Programování v Accessu (VBA).}{\cesta{prm-pva/vba/teorie/Programování v Accessu.ppt}}
+\polozkazdroje{P22}{Prezentace Funkce VBA.}{\cesta{prm-pva/vba/teorie/funkce_VBA.PPT}}
+\polozkazdroje{P23}{Datové typy VBA.}{\cesta{prm-pva/vba/teorie/DAT_TYPY.doc}}
+\polozkazdroje{P24}{Funkce MsgBox a InputBox.}{\cesta{prm-pva/vba/teorie/MsgBox.doc}}
+\polozkazdroje{P25}{Operátory VBA.}{\cesta{prm-pva/vba/teorie/VBA_operatory.pdf}}
+\polozkazdroje{P26}{Zadání: formulář a programy ve VBA, ke každému vývojový diagram.}{\cesta{apv/kasparek-teams/test access 2/zadani-2.pdf}}
+\polozkazdroje{P29}{Cvičení DSE 12: relace, teorie.}{\cesta{apv/kasparek-teams/relace-access/Teorie_DSE_12.docx}}
+\polozkazdroje{P30}{Cvičení DSE 08: tabulky, třídění, filtrace.}{\cesta{apv/my-work/access/access08/Zadani_DSE_08-1.pdf}}
+\polozkazdroje{P31}{Cvičení DSE 09: dotazy, zadání.}{\cesta{apv/my-work/access/access09-1/Zadani_DSE_09.pdf}}
+\polozkazdroje{P32}{Cvičení DSE 10: formuláře, zadání.}{\cesta{apv/my-work/access/access10-1/Zadani_DSE_10.pdf}}
+\polozkazdroje{P33}{Cvičení DSE 11: sestavy, zadání.}{\cesta{apv/my-work/access/access11-2/Zadani_DSE_11.pdf}}
+\polozkazdroje{P35}{Cvičení DSE 12: relace mezi tabulkami, zadání.}{\cesta{apv/my-work/access/access12-1/Zadani_DSE_12.pdf}}
+\polozkazdroje{P40}{Excel: matematické a statistické funkce, zadání.}{\cesta{apv/kasparek-teams/Excel funkce/01_Funkce_matemat_statist_zadani.docx}}
+\polozkazdroje{P41}{Excel: nápověda k funkci COUNTIF.}{\cesta{apv/kasparek-teams/Excel funkce/01_Napoveda_CountIf.docx}}
+\polozkazdroje{P42}{Excel: vzorce a funkce KDYŽ, zadání.}{\cesta{apv/kasparek-teams/01_Excel Když/01_Opakovani_vzorce_kdyz_zadani.docx}}
+\polozkazdroje{P43}{Excel: vnořená funkce KDYŽ, sešit se zadáním.}{\cesta{apv/kasparek-teams/02 Excel když/012_Kdyz.xlsx}}
+\polozkazdroje{P44}{Excel: finanční funkce, sešit se zadáním.}{\cesta{apv/kasparek-teams/excel finanční funkce/Excel04_finance_zadani.xlsx}}
+\polozkazdroje{P45}{Excel: vlastní formát buňky.}{\cesta{apv/kasparek-teams/Excel form8t bun2k advanced/03_Format_bunky_vlastni_zadani.docx}}
+\polozkazdroje{P46}{Excel: třídění, automatický a rozšířený filtr.}{\cesta{apv/kasparek-teams/Excel filtry a rozšířené filtry/Excel06_trideni_filtry_zadani.docx}}
+\polozkazdroje{P47}{Excel: kontingenční tabulky, zadání.}{\cesta{apv/kasparek-teams/Excel kont tab/Excel09_Kont_tab_zadani.docx}}
+\polozkazdroje{P48}{Excel: kontingenční tabulky, nápověda.}{\cesta{apv/kasparek-teams/Excel kont tab/Kontingenční tabulky_napoveda.docx}}
+\polozkazdroje{P49}{Excel: souhrny, zadání.}{\cesta{apv/kasparek-teams/Excel souhrny 07 08/Excel08_souhrny_zadani.docx}}
+\polozkazdroje{P50}{Excel: souhrny, sešit s příkladem.}{\cesta{apv/kasparek-teams/Excel souhrny 07 08/Excel07_priklad_Souhrny_zadani.xlsx}}
+\polozkazdroje{P51}{Excel: operace s vektory a maticemi.}{\cesta{apv/kasparek-teams/Oprace s vektory a meticemi/Matice_zadani.docx}}
+\polozkazdroje{P52}{Excel: textové funkce a rodné číslo, teorie.}{\cesta{apv/kasparek-teams/RC a mnipulace s daty/Excel03_Rodne_cislo_teorie.docx}}
+\polozkazdroje{P53}{Excel: typy grafů a jejich použití.}{\cesta{apv/kasparek-teams/excel grafy -- jednoduché/Grafy.docx}}
+\polozkazdroje{P54}{Excel: grafy, obrázky k zadání.}{\cesta{apv/kasparek-teams/excel grafy -- jednoduché/01_Grafy_obr.pdf}}
+\polozkazdroje{P55}{Excel: makro, úvodní úloha.}{\cesta{apv/kasparek-teams/Excel makro -- úvod/zadani.txt}}
+\polozkazdroje{P56}{Základy zpracování dat: sešity se zadáním (databázové funkce, formulář).}{\cesta{zzd/zadani}}
+\polozkazdroje{P57}{Základy zpracování dat: sešity s makry a formuláři VBA.}{\cesta{zzd/vba}}
+\polozkazdroje{P71}{Učební osnova předmětu Aplikační programové vybavení, 2. ročník IT.}{\cesta{apv/my-work/ostatni/APV-2-IT.pdf}}
+\polozkazdroje{P74}{Zpracování multimédií: datové formáty, rastrová a vektorová grafika, prezentace vyučujícího.}{\cesta{zmm/teorie/ZZM/01 Datove formaty.pdf}}
+\polozkazdroje{P75}{Zpracování multimédií: barevné modely, barevný prostor, barevný profil, prezentace vyučujícího.}{\cesta{zmm/teorie/ZZM/02 Barevne modely.pdf}}
+\polozkazdroje{P76}{Zpracování multimédií: zvukové formáty, prezentace.}{\cesta{zmm/teorie/ZZM/03 Zvukové formáty.pdf}}
+\polozkazdroje{P77}{Zpracování multimédií: digitalizace zvuku, prezentace.}{\cesta{zmm/teorie/ZZM/04 Digitalizace zvuku.pdf}}
+\polozkazdroje{P78}{Zpracování multimédií: úpravy videa, formáty, prezentace vyučujícího.}{\cesta{zmm/teorie/ZZM/Upravy_videa_01_formaty.pdf}}
+\polozkazdroje{P79}{Zpracování multimédií: úpravy videa, komprimace, prezentace vyučujícího.}{\cesta{zmm/teorie/ZZM/Upravy_videa_02_komprimace.pdf}}
+\polozkazdroje{P81}{Zpracování multimédií: test z teorie.}{\cesta{zmm/teorie/ZZM/ZZM_test.odt}}
+\polozkazdroje{P82}{Hardware: scannery, prezentace vyučujícího.}{\cesta{hw/teorie/hw-temata-rozrazeno/05c_Scannery.pdf}}
+\polozkazdroje{P83}{Hardware: rozšiřující karty (část o zvukové kartě), prezentace vyučujícího.}{\cesta{hw/teorie/hw-temata-rozrazeno/04b_Rozsirujici_karty.pdf}}
+\polozkazdroje{P85}{Prezentace Kaskádové styly, část první.}{\cesta{freshman-year/05_prezentace/CSS 01.pptx}}
+\polozkazdroje{P86}{Přehled vlastností CSS ke cvičení: barvy, písmo, text, velikost.}{\cesta{freshman-year/03_ict/dokumenty/CSS_01_Barvy_Font_Text_Velikost_CV_sablona.docx}}
+\polozkazdroje{P87}{Excel: základní pojmy, adresace, vzorce, teorie k 1. ročníku.}{\cesta{freshman-year/03_ict/dokumenty/ITC1_25_01_Excel_TEORIE.docx}}
+\polozkazdroje{P88}{Excel: vzorce, adresace a formát, sešit se cvičením.}{\cesta{freshman-year/03_ict/dokumenty/ITC1_29_07_Vzorce_Adresace_Format.xlsx}}
+\polozkazdroje{P89}{Excel: grafy, sešity se cvičením.}{\cesta{freshman-year/03_ict/dokumenty/ITC1_3[01]*grafy.xlsx}}
+\polozkazdroje{P90}{Excel: filtrování a řazení, sešit se cvičením.}{\cesta{freshman-year/03_ict/dokumenty/ITC1_32_07_Filtrovani_razeni.xlsx}}
+\polozkazdroje{P91}{Excel: funkce, sešit se cvičením.}{\cesta{freshman-year/03_ict/dokumenty/ITC1_33_07_Funkce.xlsx}}
+\polozkazdroje{P92}{Excel: statistické funkce, sešit se cvičením.}{\cesta{freshman-year/03_ict/dokumenty/ITC1_34_07_statisticke_fce.xlsx}}
+\end{seznamzdroju}
+
+\section{Dřívější zadání a cvičné úlohy k praktické maturitě}
+\begin{seznamzdroju}
+\polozkazdroje{H1}{Zadání praktické maturity PVA 2015 a 2016 (15 b a 25 b), snímky vzorových aplikací školy; složky 2015/PVA a 2016/PVA.}{\cesta{maturita/z-internetu/ostre-zadani}}
+\polozkazdroje{H2}{Fotka zadání PVA za 10 b: SQL dotazy nad DB Telefonní seznam (rok 2016 odvozen ze složky autora, na fotce není).}{\cesta{maturita/z-internetu/ostre-zadani/2016/PVA/10_10b_SQL_TelefonniSeznam}}
+\polozkazdroje{H4}{Přípravná úloha školy na praktickou maturitu: Excel za 25 b, 2016.}{\cesta{maturita/z-internetu/ostre-zadani/2016/APV/02_25b_Excel_Prepare/Excel_25b_prepare.docx}}
+\polozkazdroje{H7}{Cvičné úlohy PRM v Javě z přípravy na maturitu 2016 (zadání odvozená z žákovských řešení).}{\cesta{maturita/z-internetu/ostre-zadani/nezname/PRM}}
+\end{seznamzdroju}
+
+\section{Vlastní cvičení a poznámky}
+\begin{seznamzdroju}
+\polozkazdroje{VP1}{Vlastní cvičení v Javě.}{\cesta{prm-pva/java/my-work/src}}
+\polozkazdroje{VP2}{Vlastní cvičení v PHP.}{\cesta{prm-pva/php/my-work}}
+\polozkazdroje{VP3}{Vlastní cvičení a testy v SQL.}{\cesta{prm-pva/java/my-work/src/15_sql}}
+\polozkazdroje{VP5}{Vlastní poznámky k HTML.}{\cesta{zpr/my-work/06_teorie}}
+\polozkazdroje{VP7}{Vlastní rozepsaný projekt na Hornerovo schéma.}{\cesta{prm-pva/java/hormer}}
+\polozkazdroje{VP8}{Vlastní cvičení v HTML a CSS (styly, formuláře, tabulky, projekty).}{\cesta{zpr/my-work/0[1-5]*}}
+\polozkazdroje{VP9}{Vlastní prezentace o videosouborech.}{\cesta{freshman-year/05_prezentace/Videosoubory.pptx}}
+\end{seznamzdroju}
+
+\section{Poznámky absolventů školy (práce studentů, ne vyučujících)}
+\begin{seznamzdroju}
+\polozkazdroje{SR03}{Poznámky absolventa školy, maturita 2016, okruh PRM 3: Objekty (třída, instance, konstruktor, garbage collector).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/03. Objekty (třída, instance, konstruktor, garbage collector).pdf}}
+\polozkazdroje{SR04}{Poznámky absolventa školy, maturita 2016, okruh PRM 4: Atributy tříd (statické vs. instanční, veřejné x privátní).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/04. Atributy tříd (statické vs. instanční, veřejné x privátní).pdf}}
+\polozkazdroje{SR05}{Poznámky absolventa školy, maturita 2016, okruh PRM 5: Atributy tříd (lokální x nelokální, viditelnost proměnných - stínění).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/05. Atributy tříd (lokální x nelokální, viditelnost proměnných - stínění).pdf}}
+\polozkazdroje{SR06}{Poznámky absolventa školy, maturita 2016, okruh PRM 6: Metody tříd (deklarace, přetěžování).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/06. Metody tříd (deklarace, přetěžování).pdf}}
+\polozkazdroje{SR07}{Poznámky absolventa školy, maturita 2016, okruh PRM 7: Parametry metod (předávané hodnotou vs. odkazem, jak je to v jazyce JAVA).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/07. Parametry metod (předávané hodnotou vs. odkazem, jak je to v jazyce JAVA).pdf}}
+\polozkazdroje{SR08}{Poznámky absolventa školy, maturita 2016, okruh PRM 8: Rekurze (princip, příklady).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/08. Rekurze (princip, příklady).pdf}}
+\polozkazdroje{SR09}{Poznámky absolventa školy, maturita 2016, okruh PRM 9: Principy OOP (dědičnost, zapouzdření, polymorfismus).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/09. Principy OOP (dědičnost, zapouzdření, polymorfismus).pdf}}
+\polozkazdroje{SR10}{Poznámky absolventa školy, maturita 2016, okruh PRM 10: Principy OOP (dědičnost, rozhraní, abstraktní třída).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/10. Principy OOP (dědičnost, rozhraní, abstraktní třída).pdf}}
+\polozkazdroje{SR11}{Poznámky absolventa školy, maturita 2016, okruh PRM 11: Standardní datové typy jazyka JAVA (rozdělení, rozsahy).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/11. Standardní datové typy jazyka JAVA (rozdělení, rozsahy).pdf}}
+\polozkazdroje{SR12}{Poznámky absolventa školy, maturita 2016, okruh PRM 12: Datová struktura pole v jazyce JAVA (deklarace, definice, práce s ním).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/12. Datová struktura pole v jazyce JAVA (deklarace, definice, práce s ním).pdf}}
+\polozkazdroje{SR13}{Poznámky absolventa školy, maturita 2016, okruh PRM 13: Datový typ řetězec v jazyce JAVA (deklarace, práce s ním, metoda toString).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/13. Datový typ řetězec v jazyce JAVA (deklarace, práce s ním, metoda toString).pdf}}
+\polozkazdroje{SR14}{Poznámky absolventa školy, maturita 2016, okruh PRM 14: Výčtový datový typ v jazyce JAVA (deklarace, práce s ním).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/14. Výčtový datový typ v jazyce JAVA (deklarace, práce s ním).pdf}}
+\polozkazdroje{SR15}{Poznámky absolventa školy, maturita 2016, okruh PRM 15: ADT - Zásobník (princip, realizace, základní operace).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/15. ADT - Zásobník (princip, realizace, základní operace).pdf}}
+\polozkazdroje{SR16}{Poznámky absolventa školy, maturita 2016, okruh PRM 16: ADT - Fronta (princip, realizace, základní operace).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/16. ADT - Fronta (princip, realizace, základní operace).pdf}}
+\polozkazdroje{SR17}{Poznámky absolventa školy, maturita 2016, okruh PRM 17: Práce se soubory v jazyce JAVA (textové soubory).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/17. Práce se soubory v jazyce JAVA (textové soubory).pdf}}
+\polozkazdroje{SR18}{Poznámky absolventa školy, maturita 2016, okruh PRM 18: Chyby v programování a mechanismus výjimek v jazyce JAVA (zachycení a ošetření).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/18. Chyby v programování a mechanismus výjimek v jazyce JAVA (zachycení a ošetření).pdf}}
+\polozkazdroje{SR19}{Poznámky absolventa školy, maturita 2016, okruh PRM 19: Složitost algoritmu - konečný automat vs. Touringův stroj.}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/19. Složitost algoritmu - konečný automat vs. Touringův stroj.pdf}}
+\polozkazdroje{SR20}{Poznámky absolventa školy, maturita 2016, okruh PRM 20: Morseova abeceda (algoritmy převodu).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/20. Morseova abeceda (algoritmy převodu).pdf}}
+\polozkazdroje{SR21}{Poznámky absolventa školy, maturita 2016, okruh PRM 21: Jednoduché šifrovací algoritmy (Ceasarova šifra, VIC).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/21. Jednoduché šifrovací algoritmy (Ceasarova šifra, VIC).pdf}}
+\polozkazdroje{SR22}{Poznámky absolventa školy, maturita 2016, okruh PRM 22: Algoritmy pro generování permutací a řetězců.}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/22. Algoritmy pro generování permutací a řetězců.pdf}}
+\polozkazdroje{SR23}{Poznámky absolventa školy, maturita 2016, okruh PRM 23: Back-track algoritmy (DFS, BFS).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/23. Back-track algoritmy (DFS, BFS).pdf}}
+\polozkazdroje{SR24}{Poznámky absolventa školy, maturita 2016, okruh PRM 24: Numerické metody (Hornerovo schéma, metoda půlení intervalu, metoda sečen).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/24. Numerické metody (Hornerovo schéma, metoda půlení intervalu, metoda sečen).pdf}}
+\polozkazdroje{SR25}{Poznámky absolventa školy, maturita 2016, okruh PRM 25: SW inženýrsví (přístupy k vývoji SW).}{\cesta{maturita/z-internetu/stazene/PRM/Ash258-SSPTAJI/teorie/25. SW inženýrsví (přístupy k vývoji SW).pdf}}
+\polozkazdroje{SV14}{Poznámky absolventa školy, maturita 2016, okruh PVA 14: HTML.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/14. PVA – HTML.pdf}}
+\polozkazdroje{SV15}{Poznámky absolventa školy, maturita 2016, okruh PVA 15: CSS.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/15. PVA – CSS.pdf}}
+\polozkazdroje{SV16}{Poznámky absolventa školy, maturita 2016, okruh PVA 16: Práce se soubory v programovacích jazycích.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/16. PVA – Práce se soubory v programovacích jazycích.pdf}}
+\polozkazdroje{SV17}{Poznámky absolventa školy, maturita 2016, okruh PVA 17: Datová struktura pole.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/17. PVA – Datová struktura pole.pdf}}
+\polozkazdroje{SV18}{Poznámky absolventa školy, maturita 2016, okruh PVA 18: Vyhledávání.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/18. PVA – Vyhledávání.pdf}}
+\polozkazdroje{SV19}{Poznámky absolventa školy, maturita 2016, okruh PVA 19: Řadící algoritmy I (Bubble, Select, Insert).}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/19. PVA – Řadící algoritmy I (Bubble, Select, Insert).pdf}}
+\polozkazdroje{SV21}{Poznámky absolventa školy, maturita 2016, okruh PVA 21: MySQL – DDL.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/21. PVA – MySQL – DDL.pdf}}
+\polozkazdroje{SV23}{Poznámky absolventa školy, maturita 2016, okruh PVA 23: MySQL – SQL.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/23. PVA – MySQL – SQL.pdf}}
+\polozkazdroje{SV24}{Poznámky absolventa školy, maturita 2016, okruh PVA 24: PHP – Formuláře a jejich zpracování.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/24. PVA – PHP – Formuláře a jejich zpracování.pdf}}
+\polozkazdroje{SV25}{Poznámky absolventa školy, maturita 2016, okruh PVA 25: PHP – Cookies a sessions.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/25. PVA – PHP – Cookies a sessions.pdf}}
+\polozkazdroje{SV26}{Poznámky absolventa školy, maturita 2016, okruh PVA 26: PHP – Propojení s DB.}{\cesta{maturita/z-internetu/stazene/PVA/Ash258-SSPTAJI/teorie/26. PVA – PHP – Propojení s DB.pdf}}
+\polozkazdroje{SA01}{Poznámky absolventa školy, maturita 2016, okruh APV 1: Datové formáty.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/01. APV – Datové formáty.pdf}}
+\polozkazdroje{SA02}{Poznámky absolventa školy, maturita 2016, okruh APV 2: Rastrová grafika.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/02. APV – Rastrová grafika.pdf}}
+\polozkazdroje{SA03}{Poznámky absolventa školy, maturita 2016, okruh APV 3: Vektorová grafika.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/03. APV – Vektorová grafika.pdf}}
+\polozkazdroje{SA04}{Poznámky absolventa školy, maturita 2016, okruh APV 4: Video.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/04. APV – Video.pdf}}
+\polozkazdroje{SA05}{Poznámky absolventa školy, maturita 2016, okruh APV 5: Zvuk.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/05. APV – Zvuk.pdf}}
+\polozkazdroje{SA07}{Poznámky absolventa školy, maturita 2016, okruh APV 7: Tabulkový kalkulátor - vzorce, funkce.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/07. APV – Tabulkový kalkulátor - vzorce, funkce.pdf}}
+\polozkazdroje{SA08}{Poznámky absolventa školy, maturita 2016, okruh APV 8: Tabulkový kalkulátor - filtry, souhrny, kontingenční tabulky.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/08. APV – Tabulkový kalkulátor - filtry, souhrny, kontingenční tabulky.pdf}}
+\polozkazdroje{SA10}{Poznámky absolventa školy, maturita 2016, okruh APV 10: Databázový procesor - teorie, pojmy.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/10. APV – Databázový procesor - teorie, pojmy.pdf}}
+\polozkazdroje{SA11}{Poznámky absolventa školy, maturita 2016, okruh APV 11: Databázový procesor - dotazy, formuláře, sestavy.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/11. APV – Databázový procesor - dotazy, formuláře, sestavy.pdf}}
+\polozkazdroje{SA12}{Poznámky absolventa školy, maturita 2016, okruh APV 12: Databázový procesor - VBA.}{\cesta{maturita/z-internetu/stazene/APV/Ash258-SSPTAJI/teorie/12. APV – Databázový procesor - VBA.pdf}}
+\polozkazdroje{S25}{Poznámky absolventa školy k maturitě 2025.}{\cesta{maturita/z-internetu/stazene/2025_pripravne_poznamky_studenta}}
+\end{seznamzdroju}
+
+\section{Materiály jiných škol}
+\begin{seznamzdroju}
+\polozkazdroje{L1}{Jiná škola, okruh Základní programové konstrukce.}{\cesta{loot/WebApp/PWA/01 Základní programové konstrukce.pdf}}
+\polozkazdroje{L2}{Jiná škola, okruh Algoritmus, algoritmická složitost.}{\cesta{loot/WebApp/PWA/02 Algoritmus, algoritmická složitost.pdf}}
+\polozkazdroje{L3}{Jiná škola, okruh Strukturované datové typy.}{\cesta{loot/WebApp/PWA/03 Strukturované datové typy.pdf}}
+\polozkazdroje{L4}{Jiná škola, okruh Spojové struktury.}{\cesta{loot/WebApp/PWA/04 Spojové struktury.pdf}}
+\polozkazdroje{L6}{Jiná škola, okruh Objektové programování II.}{\cesta{loot/WebApp/PWA/06 Objektové programování II.pdf}}
+\polozkazdroje{L7}{Jiná škola, okruh Podprogramy.}{\cesta{loot/WebApp/PWA/07 Podprogramy.pdf}}
+\polozkazdroje{L13}{Jiná škola, okruh Konceptuální návrh databáze.}{\cesta{loot/WebApp/PWA/13 Konceptuální návrh databáze.pdf}}
+\polozkazdroje{L14}{Jiná škola, okruh Normalizace databáze.}{\cesta{loot/WebApp/PWA/14 Normalizace databáze.pdf}}
+\polozkazdroje{L15}{Jiná škola, okruh Jazyk SQL.}{\cesta{loot/WebApp/PWA/15 Jazyk SQL.pdf}}
+\polozkazdroje{L16}{Jiná škola, okruh Výběr dat v SQL.}{\cesta{loot/WebApp/PWA/16 Výběr dat v SQL.pdf}}
+\polozkazdroje{L17}{Jiná škola, okruh Prostředky pro návrh webových aplikací I.}{\cesta{loot/WebApp/PWA/17 Prostředky pro návrh webových aplikací I.pdf}}
+\polozkazdroje{L18}{Jiná škola, okruh Možnosti pozicování na webových stránkách.}{\cesta{loot/WebApp/PWA/18 Možnosti pozicování na webových stránkách.pdf}}
+\polozkazdroje{L24}{Jiná škola, okruh Prostředky pro návrh webových aplikací II.}{\cesta{loot/WebApp/PWA/24 Prostředky pro návrh webových aplikací II.pdf}}
+\polozkazdroje{L25}{Jiná škola, okruh Testování software.}{\cesta{loot/WebApp/PWA/25 Testování software.pdf}}
+\polozkazdroje{L30}{Jiná škola, poznámky z programování.}{\cesta{loot/Programovani/prg}}
+\polozkazdroje{L31}{Jiná škola, poznámky Java a algoritmizace.}{\cesta{loot/Programovani/PRG-java-algoritmizace}}
+\polozkazdroje{L32}{Jiná škola, poznámky k databázím.}{\cesta{loot/DTS}}
+\polozkazdroje{L33}{Jiná škola, vypracované otázky Webové aplikace.}{\cesta{loot/WebApp/WebAPP/1 WA - pdf ver5.pdf}}
+\polozkazdroje{L34}{Jiná škola, poznámky o počítačové grafice.}{\cesta{loot/DM/Grafika}}
+\end{seznamzdroju}
+
+\section{Internet a skripta}
+\begin{seznamzdroju}
+\polozkazdroje{W1}{Programátorské kuchařky, Korespondenční seminář z programování, MFF UK. Staženo, ověřeno 12/2026.}{\cesta{maturita/z-internetu/stazene/PRM/ksp_programatorske_kucharky.pdf}}
+\polozkazdroje{W2}{Numerická matematika: Hornerovo schéma, ČVUT, Fakulta dopravní. Staženo, ověřeno 12/2026.}{\cesta{maturita/z-internetu/stazene/PRM/cvut_fd_numerika_horner.pdf}}
+\polozkazdroje{W3}{Numerické řešení nelineárních rovnic, VUT, Fakulta stavební. Staženo, ověřeno 12/2026.}{\cesta{maturita/z-internetu/stazene/PRM/vut_fast_numericke_reseni_nelin_rovnic_bisekce_newton.pdf}}
+\polozkazdroje{W02a}{H. Palovská: Nerelační databázové modely, přednáška, Vysoká škola ekonomická v Praze. Ověřeno 22. 12. 2026.}{\url{https://nb.vse.cz/~palovska/BIVS/Nerelacni_modely.pdf}}
+\polozkazdroje{W02b}{R. Danel: Databáze a informační systémy, skripta, VŠB-TU Ostrava. Ověřeno 22. 12. 2026.}{\url{https://homel.vsb.cz/~dan11/is_skripta/IS\%202011\%20-\%20Databaze\%20v\%20IS.pdf}}
+\polozkazdroje{W02c}{Normalizace databází, výukový materiál, Univerzita Karlova, Pedagogická fakulta. Ověřeno 22. 12. 2026.}{\url{https://moodle.it.pedf.cuni.cz/pluginfile.php/172172/mod_resource/content/0/normalizace.pdf}}
+\polozkazdroje{W02d}{Normalizace databáze, přednáška 3, Univerzita Palackého v Olomouci, Pedagogická fakulta. Ověřeno 22. 12. 2026.}{\url{https://www.pdf.upol.cz/fileadmin/users/141/Prednaska_3.ppt}}
+\polozkazdroje{W02e}{Základy návrhu databáze, Podpora Microsoftu pro Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-CZ/Access/database-design-basics}}
+\polozkazdroje{W02f}{Foreign Keys, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/kb/en/foreign-keys/}}
+\polozkazdroje{W02j}{Database normalization description, Microsoft Learn. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/troubleshoot/access/database-normalization-description}}
+\polozkazdroje{W03b}{GROUP BY, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/group-by}}
+\polozkazdroje{W03c}{NULL Values, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/data-types/null-values}}
+\polozkazdroje{W03d}{NOT IN, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-structure/operators/comparison-operators/not-in}}
+\polozkazdroje{W03e}{Foreign Keys, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes/foreign-keys}}
+\polozkazdroje{W03f}{UNION, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/set-operations/union}}
+\polozkazdroje{W03g}{TRUNCATE TABLE, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/table-statements/truncate-table}}
+\polozkazdroje{W03h}{LIKE, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-functions/string-functions/like}}
+\polozkazdroje{W03i}{START TRANSACTION, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/transactions/start-transaction}}
+\polozkazdroje{W03j}{SQL\_MODE, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/server-management/variables-and-modes/sql_mode}}
+\polozkazdroje{W03l}{COUNT, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-functions/aggregate-functions/count}}
+\polozkazdroje{W03m}{VARCHAR, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/data-types/string-data-types/varchar}}
+\polozkazdroje{W03n}{Getting Started with Indexes Guide, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/mariadb-quickstart-guides/mariadb-indexes-guide}}
+\polozkazdroje{W03o}{EXPLAIN, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/analyze-and-explain-statements/explain}}
+\polozkazdroje{W03p}{INSERT IGNORE, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/inserting-loading-data/insert-ignore}}
+\polozkazdroje{W03q}{DECIMAL, dokumentace MariaDB. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/data-types/numeric-data-types/decimal}}
+\polozkazdroje{W04a}{Přepnutí mezi relativními, absolutními a smíšenými odkazy, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/switch-between-relative-absolute-and-mixed-references}}
+\polozkazdroje{W04b}{Funkce SVYHLEDAT, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/vlookup-function}}
+\polozkazdroje{W04c}{Funkce PLATBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/pmt-function}}
+\polozkazdroje{W04d}{Vkládání souhrnů do seznamu dat na listu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/insert-subtotals-in-a-list-of-data-in-a-worksheet}}
+\polozkazdroje{W04f}{Zjišťování chyb ve vzorcích, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/detect-formula-errors-in-excel}}
+\polozkazdroje{W04g}{Zvýraznění informací podmíněným formátováním, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/use-conditional-formatting-to-highlight-information-in-excel}}
+\polozkazdroje{W04h}{Funkce KDYŽ, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/if-function}}
+\polozkazdroje{W04i}{Funkce ČETNOSTI, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/frequency-function}}
+\polozkazdroje{W04j}{Funkce POZVYHLEDAT, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/match-function}}
+\polozkazdroje{W04k}{Funkce DENTÝDNE, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/weekday-function}}
+\polozkazdroje{W04l}{Funkce SUBTOTAL, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/subtotal-function}}
+\polozkazdroje{W04m}{Filtrování pomocí rozšířených kritérií, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/filter-by-using-advanced-criteria}}
+\polozkazdroje{W04n}{Funkce DZÍSKAT, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/dget-function}}
+\polozkazdroje{W04o}{Aktualizace dat kontingenční tabulky, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/refresh-pivottable-data}}
+\polozkazdroje{W04p}{Dostupné typy grafů v Office, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/available-chart-types-in-office}}
+\polozkazdroje{W04q}{Přidání nebo odebrání vedlejší osy v grafu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/office/excelexp/add-or-remove-a-secondary-axis-in-a-chart-in-excel}}
+\polozkazdroje{W04t}{Specifikace a omezení Excelu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/excel-specifications-and-limits}}
+\polozkazdroje{W04u}{Nepřesné výsledky výpočtů s plovoucí desetinnou čárkou v Excelu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/cs-cz/troubleshoot/microsoft-365-apps/excel/floating-point-arithmetic-inaccurate-result}}
+\polozkazdroje{W04v}{Funkce XLOOKUP, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/xlookup-function}}
+\polozkazdroje{W04w}{Dynamické maticové vzorce a chování přesahujících polí, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/dynamic-array-formulas-and-spilled-array-behavior}}
+\polozkazdroje{W04x}{Jak se vyhnout nefunkčním vzorcům v Excelu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/how-to-avoid-broken-formulas-in-excel}}
+\polozkazdroje{W05b}{Vytvoření ověřovacího pravidla pro ověření dat v poli, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/restrict-data-input-by-using-validation-rules}}
+\polozkazdroje{W05c}{Vytvoření, úprava a odstranění relace, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-edit-or-delete-a-relationship}}
+\polozkazdroje{W05d}{Příklady kritérií dotazů, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/examples-of-query-criteria}}
+\polozkazdroje{W05f}{Vytvoření formuláře obsahujícího podformulář (formulář typu 1:N), nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-a-form-that-contains-a-subform-a-one-to-many-form}}
+\polozkazdroje{W05g}{Sčítání v sestavách, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/summing-in-reports}}
+\polozkazdroje{W05h}{Úvod do sestav v Accessu, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-reports-in-access}}
+\polozkazdroje{W05j}{Vytvoření a spuštění odstraňovacího dotazu, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-and-run-a-delete-query}}
+\polozkazdroje{W05k}{Datové typy pro desktopové databáze Accessu, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/data-types-for-access-desktop-databases}}
+\polozkazdroje{W05l}{Import a propojení dat z excelového sešitu, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/import-or-link-to-data-in-an-excel-workbook}}
+\polozkazdroje{W05m}{Propojení tabulek a dotazů, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/join-tables-and-queries}}
+\polozkazdroje{W05n}{Vytvoření a použití indexu za účelem zvýšení výkonu, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-and-use-an-index-to-improve-performance}}
+\polozkazdroje{W05q}{Úvod k dotazům, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-queries}}
+\polozkazdroje{W05t}{Rozdělení accessové databáze, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/split-an-access-database}}
+\polozkazdroje{W05u}{Ochrana před problémy se soubory databáze a jejich oprava pomocí příkazu Zkomprimovat a opravit databázi, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/compact-and-repair-a-database}}
+\polozkazdroje{W05y}{Úvod k formulářům, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-forms}}
+\polozkazdroje{W05z}{Sčítání dat pomocí dotazu, nápověda Microsoft Access, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/sum-data-by-using-a-query}}
+\polozkazdroje{W06a}{Select Case statement, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/select-case-statement}}
+\polozkazdroje{W06c}{Option Explicit statement, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/option-explicit-statement}}
+\polozkazdroje{W06d}{IsNumeric function, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/isnumeric-function}}
+\polozkazdroje{W06h}{InputBox function, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/inputbox-function}}
+\polozkazdroje{W06j}{Dim statement, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/dim-statement}}
+\polozkazdroje{W06k}{ReDim statement, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/redim-statement}}
+\polozkazdroje{W06l}{Passing arguments efficiently, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/passing-arguments-efficiently}}
+\polozkazdroje{W06p}{Range.End property (Excel), dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/excel.range.end}}
+\polozkazdroje{W06s}{Automatizace úkolů pomocí záznamu makra, nápověda Excelu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/automate-tasks-with-the-macro-recorder}}
+\polozkazdroje{W06t}{Vytváření vlastních funkcí v Excelu, nápověda Excelu, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/create-custom-functions-in-excel}}
+\polozkazdroje{W06u}{Macros from the internet are blocked by default in Office, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/microsoft-365-apps/security/internet-macros-blocked}}
+\polozkazdroje{W06v}{Overflow (Error 6), dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/overflow-error-6}}
+\polozkazdroje{W06w}{Trappable errors, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/trappable-errors}}
+\polozkazdroje{W06y}{Operator precedence, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/operator-precedence}}
+\polozkazdroje{W06aa}{And operator, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/and-operator}}
+\polozkazdroje{W06ab}{Database.Execute method (DAO), dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/database-execute-method-dao}}
+\polozkazdroje{W06ac}{InStr function, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/instr-function}}
+\polozkazdroje{W06af}{Database.OpenRecordset method (DAO), dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/client-developer/access/desktop-database-reference/database-openrecordset-method-dao}}
+\polozkazdroje{W06ag}{Calling Sub and Function procedures, dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/calling-sub-and-function-procedures}}
+\polozkazdroje{W06ah}{Application.ScreenUpdating property (Excel), dokumentace VBA, Microsoft. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/excel.application.screenupdating}}
+\polozkazdroje{W09a}{Sending and retrieving form data, MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data}}
+\polozkazdroje{W09b}{Overview of HTTP, MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview}}
+\polozkazdroje{W09d}{Client-side form validation, MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation}}
+\polozkazdroje{W09e}{PHP Manual: header, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.header.php}}
+\polozkazdroje{W09f}{PHP Manual: setcookie, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.setcookie.php}}
+\polozkazdroje{W09g}{PHP Manual: htmlspecialchars, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.htmlspecialchars.php}}
+\polozkazdroje{W09i}{PHP Manual: empty, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.empty.php}}
+\polozkazdroje{W09o}{PHP Manual: PHP and HTML, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/faq.html.php}}
+\polozkazdroje{W09p}{HTML Standard: Form submission, WHATWG. Ověřeno 22. 12. 2026.}{\url{https://html.spec.whatwg.org/multipage/form-control-infrastructure.html}}
+\polozkazdroje{W09q}{Input type checkbox, MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/checkbox}}
+\polozkazdroje{W09r}{The box model, MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model}}
+\polozkazdroje{W09s}{Handling conflicts (kaskáda a specificita CSS), MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts}}
+\polozkazdroje{W09t}{Redirections in HTTP, MDN Web Docs, Mozilla. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections}}
+\polozkazdroje{W09w}{PHP Manual: file\_put\_contents, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.file-put-contents.php}}
+\polozkazdroje{W09x}{PHP Manual: fopen, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.fopen.php}}
+\polozkazdroje{W09ab}{PHP Manual: \$\_REQUEST, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/reserved.variables.request.php}}
+\polozkazdroje{W10b}{SQL Injection, PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/security.database.sql-injection.php}}
+\polozkazdroje{W10c}{password\_hash, PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.password-hash.php}}
+\polozkazdroje{W10d}{password\_verify, PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.password-verify.php}}
+\polozkazdroje{W10f}{session\_regenerate\_id, PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.session-regenerate-id.php}}
+\polozkazdroje{W10g}{Session fixation, OWASP. Ověřeno 22. 12. 2026.}{\url{https://community.owasp.org/attacks/Session_fixation}}
+\polozkazdroje{W10h}{Transactions and auto-commit (PDO), PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/pdo.transactions.php}}
+\polozkazdroje{W10i}{Errors and error handling (PDO), PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/pdo.error-handling.php}}
+\polozkazdroje{W10j}{PDO\_MYSQL DSN, PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/ref.pdo-mysql.connection.php}}
+\polozkazdroje{W10m}{Prepared Statements (mysqli), PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/mysqli.quickstart.prepared-statements.php}}
+\polozkazdroje{W10n}{Choosing an API, PHP Manual. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/mysqlinfo.api.choosing.php}}
+\polozkazdroje{W10r}{Cross-Site Request Forgery Prevention Cheat Sheet, OWASP. Ověřeno 22. 12. 2026.}{\url{https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html}}
+\polozkazdroje{W11a}{Java SE 17 API Specification, modul java.base (třídy File, FileReader, FileWriter, BufferedReader, PrintWriter, Files, Scanner, String, StringBuilder, Integer, Double, Formatter, Charset), Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/module-summary.html}}
+\polozkazdroje{W11b}{The Java Tutorials (Primitive Data Types, Character Streams, Buffered Streams, Exceptions), Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/index.html}}
+\polozkazdroje{W11c}{Java SE 18 API Specification, třída Charset (výchozí kódování UTF-8), Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/18/docs/api/java.base/java/nio/charset/Charset.html}}
+\polozkazdroje{W12a}{The Java Tutorials: Classes and Objects, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/java/javaOO/index.html}}
+\polozkazdroje{W12b}{The Java Tutorials: Interfaces and Inheritance, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/java/IandI/index.html}}
+\polozkazdroje{W12c}{Java SE 17 API: třídy Object, Enum a System, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/package-summary.html}}
+\polozkazdroje{W12d}{The Java Language Specification, Java SE 17 Edition, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jls/se17/html/index.html}}
+\polozkazdroje{W12e}{The class diagram (značky UML), IBM Developer. Ověřeno 22. 12. 2026.}{\url{https://developer.ibm.com/articles/the-class-diagram/}}
+\polozkazdroje{W13a}{Java SE 17 API, balíček java.util (třídy Arrays, ArrayList, HashMap, ArrayDeque a další), dokumentace Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/package-summary.html}}
+\polozkazdroje{W13b}{The Java Tutorials: Arrays, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html}}
+\polozkazdroje{W13c}{The Java Tutorials: Collections (kapitoly Interfaces a Implementations), Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/collections/index.html}}
+\polozkazdroje{W13d}{The Java Tutorials: Why Use Generics?, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/java/generics/why.html}}
+\polozkazdroje{W13e}{The Java Tutorials: Autoboxing and Unboxing, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html}}
+\polozkazdroje{W13f}{The Java Language Specification, Java SE 17, kapitola 10 Arrays, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jls/se17/html/jls-10.html}}
+\polozkazdroje{W13g}{Java SE 17 API, třída java.lang.Object (metody equals a hashCode), dokumentace Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Object.html}}
+\polozkazdroje{W14a}{Třída java.util.Arrays, dokumentace Java SE 17, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Arrays.html}}
+\polozkazdroje{W14c}{Rozhraní java.lang.Comparable, dokumentace Java SE 17, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Comparable.html}}
+\polozkazdroje{W14d}{M. Mareš, T. Valla: Průvodce labyrintem algoritmů, učebnice, CZ.NIC. Ověřeno 22. 12. 2026.}{\url{https://pruvodce.ucw.cz/static/pruvodce.pdf}}
+\polozkazdroje{W14e}{Porovnání algoritmů, Algoritmy.net (web uvedený i ve zdrojích prezentace P2). Ověřeno 22. 12. 2026.}{\url{https://www.algoritmy.net/article/75/Porovnani-algoritmu}}
+\polozkazdroje{W15a}{P. Töpfer: Programování, prohledávání stavového prostoru do hloubky, přednáška, Univerzita Karlova, MFF. Ověřeno 22. 12. 2026.}{\url{https://ksvi.mff.cuni.cz/~topfer/ppt/A10\%20prohledavani\%20do\%20hloubky.pdf}}
+\polozkazdroje{W15b}{T. Holan: Programování 1, programování shora a zdola, přednáška, Univerzita Karlova, MFF. Ověřeno 22. 12. 2026.}{\url{https://ksvi.mff.cuni.cz/~holan/Pgm-I_2023_04.pdf}}
+\polozkazdroje{W15c}{M. Mareš, T. Valla: Průvodce labyrintem algoritmů, 2. vydání, CZ.NIC. Ověřeno 22. 12. 2026.}{\url{https://pruvodce.ucw.cz/static/pruvodce.pdf}}
+\polozkazdroje{W15d}{R. Janoštík: Softwarové inženýrství, 2. přednáška, Univerzita Palackého v Olomouci. Ověřeno 22. 12. 2026.}{\url{https://apollo.inf.upol.cz/~janostik/slides/soft02.pdf}}
+\polozkazdroje{W15e}{R. Janoštík: Softwarové inženýrství, 7. přednáška, Univerzita Palackého v Olomouci (citují se čísla snímků). Ověřeno 22. 12. 2026.}{\url{https://apollo.inf.upol.cz/~janostik/slides/soft07.pdf}}
+\polozkazdroje{W15f}{JUnit 5 User Guide, verze 5.10.2, The JUnit Team. Ověřeno 22. 12. 2026.}{\url{https://docs.junit.org/5.10.2/user-guide/}}
+\polozkazdroje{W15g}{The Java Virtual Machine Specification, Java SE 17, kapitola 2, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html}}
+\polozkazdroje{W15h}{Příkaz java, JDK 17, volby -Xss a -ea, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/specs/man/java.html}}
+\polozkazdroje{W15j}{Manifest agilního vývoje software, český překlad. Ověřeno 22. 12. 2026.}{\url{https://agilemanifesto.org/iso/cs/manifesto.html}}
+\polozkazdroje{W15k}{SEBoK, slovník: Software Engineering, definice podle IEEE 610.12-1990. Ověřeno 22. 12. 2026.}{\url{https://sebokwiki.org/wiki/Software_Engineering_(glossary)}}
+\polozkazdroje{W15l}{JUnit 5.10.2 API, třída Assertions, The JUnit Team. Ověřeno 22. 12. 2026.}{\url{https://docs.junit.org/5.10.2/api/org.junit.jupiter.api/org/junit/jupiter/api/Assertions.html}}
+\polozkazdroje{W16a}{D. Skýpala, M. Pokorný, M. Mareš: Teorie čísel, encyklopedie KSP, MFF UK. Ověřeno 22. 12. 2026.}{\url{https://ksp.mff.cuni.cz/encyklopedie/teorie-cisel/}}
+\polozkazdroje{W16b}{R. Janoštík: Bezpečnost v IT, 2. přednáška, Univerzita Palackého v Olomouci. Ověřeno 22. 12. 2026.}{\url{https://apollo.inf.upol.cz/~janostik/slides/bezit02.pdf}}
+\polozkazdroje{W16c}{D. Kahn: Number One From Moscow (popis šifry VIC), CIA, Studies in Intelligence. Ověřeno 22. 12. 2026.}{\url{https://www.cia.gov/resources/csi/static/Number-One-From-Moscow.pdf}}
+\polozkazdroje{W16d}{M. Mareš, T. Valla: Průvodce labyrintem algoritmů, 2. vydání, CZ.NIC. Ověřeno 22. 12. 2026.}{\url{https://pruvodce.ucw.cz/static/pruvodce.pdf}}
+\polozkazdroje{W16e}{Java SE 17 API: třída java.util.Random, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Random.html}}
+\polozkazdroje{W16f}{Java SE 17 API: třída java.util.Collections, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/Collections.html}}
+\polozkazdroje{W16g}{Java SE 17 API: třída java.lang.Math, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Math.html}}
+\polozkazdroje{W16i}{Doporučení ITU-R M.1677-1: International Morse code, ITU. Ověřeno 22. 12. 2026.}{\url{https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1677-1-200910-I!!PDF-E.pdf}}
+\polozkazdroje{W16j}{Java SE 17 API: třída java.security.SecureRandom, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/security/SecureRandom.html}}
+\polozkazdroje{W16k}{The Java Language Specification, Java SE 17, kapitola 5, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jls/se17/html/jls-5.html}}
+\polozkazdroje{W16l}{Fisher-Yates Shuffle, Wolfram MathWorld. Ověřeno 22. 12. 2026.}{\url{https://mathworld.wolfram.com/Fisher-YatesShuffle.html}}
+\polozkazdroje{W16m}{Next lexicographical permutation algorithm, Project Nayuki. Ověřeno 22. 12. 2026.}{\url{https://www.nayuki.io/page/next-lexicographical-permutation-algorithm}}
+\polozkazdroje{W16n}{A. Gollová: Testy prvočíselnosti, přednáška z kryptografie, ČVUT v Praze, Fakulta elektrotechnická. Ověřeno 22. 12. 2026.}{\url{https://math.fel.cvut.cz/en/people/gollova/mkr/mkr9a.pdf}}
+\polozkazdroje{W16o}{Java SE 17 API: rozhraní java.util.random.RandomGenerator, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/random/RandomGenerator.html}}
+\polozkazdroje{W16p}{Matematická indukce III -- V rytmu algoritmů, seriál korespondenčního semináře PraSe, MFF UK. Ověřeno 22. 12. 2026.}{\url{https://prase.cz/archive/41/uvod3s.pdf}}
+\polozkazdroje{W16q}{Sieve of Eratosthenes, Dictionary of Algorithms and Data Structures, NIST. Ověřeno 22. 12. 2026.}{\url{https://xlinux.nist.gov/dads/HTML/sieve.html}}
+\polozkazdroje{W17a}{M. Mareš, T. Valla: Průvodce labyrintem algoritmů, 2. vydání, CZ.NIC. Kapitoly 5 až 7 a dodatek A. Ověřeno 22. 12. 2026.}{\url{https://pruvodce.ucw.cz/static/pruvodce.pdf}}
+\polozkazdroje{W18a}{R. Kučera, Z. Morávková: Numerická matematika, skripta, VŠB -- Technická univerzita Ostrava. Ověřeno 22. 12. 2026.}{\url{https://mdg.vsb.cz/portal/nm/nm.pdf}}
+\polozkazdroje{W18b}{L. Honzík, J. Hora: Dvě netradiční užití Hornerova schématu, časopis Matematika – fyzika – informatika 28 (2019), s. 11 až 18. Ověřeno 22. 12. 2026.}{\url{https://mfi.upol.cz/files/28/2801/mfi_2801_011_018.pdf}}
+\polozkazdroje{W18e}{Nástroj Hledání řešení v Excelu, nápověda Microsoft. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/office/320cb99e-f4a4-417f-b1c3-4f369d6e66c7}}
+\polozkazdroje{W19a}{M. Mareš: Úvod do automatů, skripta, Univerzita Karlova. Ověřeno 22. 12. 2026.}{\url{https://ucw.cz/~mj/vyuka/automaty/automaty.pdf}}
+\polozkazdroje{W19b}{Teoretická informatika, Turingovy stroje, přednáška, VUT v Brně, Fakulta informačních technologií. Ověřeno 22. 12. 2026.}{\url{https://fit.vut.cz/study/course/TIN/public/Prednasky/tin-pr04-ts.pdf}}
+\polozkazdroje{W101a}{NIST: Prefixes for binary multiples. Ověřeno 22. 12. 2026.}{\url{https://physics.nist.gov/cuu/Units/binary.html}}
+\polozkazdroje{W101b}{Wikipedie: Kódování češtiny. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/K\%C3\%B3dov\%C3\%A1n\%C3\%AD_\%C4\%8De\%C5\%A1tiny}}
+\polozkazdroje{W101c}{Unicode: FAQ, UTF-8, UTF-16, UTF-32 and BOM. Ověřeno 22. 12. 2026.}{\url{https://www.unicode.org/faq/utf_bom.html}}
+\polozkazdroje{W101d}{Wikipedie: ISO 8859-2. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/ISO_8859-2}}
+\polozkazdroje{W101e}{W3C: GIF89a Specification. Ověřeno 22. 12. 2026.}{\url{https://www.w3.org/Graphics/GIF/spec-gif89a.txt}}
+\polozkazdroje{W101f}{W3C: Portable Network Graphics (PNG) Specification, Third Edition. Ověřeno 22. 12. 2026.}{\url{https://www.w3.org/TR/png-3/}}
+\polozkazdroje{W101g}{MDN: Image file type and format guide. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types}}
+\polozkazdroje{W101i}{MDN: Web video codec guide. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs}}
+\polozkazdroje{W101j}{MDN: Digital video concepts. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_concepts}}
+\polozkazdroje{W101k}{MDN: Digital audio concepts. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Audio_concepts}}
+\polozkazdroje{W101l}{RFC 1951: DEFLATE Compressed Data Format Specification. Ověřeno 22. 12. 2026.}{\url{https://www.rfc-editor.org/rfc/rfc1951.txt}}
+\polozkazdroje{W101m}{Wikipedia: Run-length encoding. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/Run-length_encoding}}
+\polozkazdroje{W101n}{Wikipedia: PAL. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/PAL}}
+\polozkazdroje{W101o}{Wikipedia: NTSC. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/NTSC}}
+\polozkazdroje{W101p}{Wikipedia: SECAM. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/SECAM}}
+\polozkazdroje{W101q}{Wikipedie: Digital Video Broadcasting. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/Digital_Video_Broadcasting}}
+\polozkazdroje{W101r}{Wikipedia: JPEG. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/JPEG}}
+\polozkazdroje{W101t}{Wikipedia: Dots per inch. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/Dots_per_inch}}
+\polozkazdroje{W101u}{Wikipedia: Auditory masking. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/Auditory_masking}}
+\polozkazdroje{W101v}{Wikipedia: Adaptive bitrate streaming. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/Adaptive_bitrate_streaming}}
+\polozkazdroje{W101w}{Wikipedia: 4K resolution. Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/4K_resolution}}
+\polozkazdroje{W101x}{MDN: SVG, Scalable Vector Graphics. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/SVG}}
+\polozkazdroje{W102a}{Microsoft: Řazení dat v oblasti nebo tabulce v Excelu. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/sort-data-in-a-range-or-table-in-excel}}
+\polozkazdroje{W102b}{Microsoft: Filtrování dat v oblasti nebo tabulce v Excelu. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/get-started/filter-data-in-a-range-or-table-in-excel}}
+\polozkazdroje{W102c}{Microsoft: Excel Recalculation. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/client-developer/excel/excel-recalculation}}
+\polozkazdroje{W102d}{Microsoft: Funkce FILTER. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/filter-function}}
+\polozkazdroje{W103a}{Microsoft: Funkce MEDIAN. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/median-function}}
+\polozkazdroje{W103b}{Microsoft: Povolení nebo zakázání maker v souborech Microsoft 365. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/office/vba/enable-or-disable-macros-in-microsoft-365-files}}
+\polozkazdroje{W103c}{Microsoft: Uložení makra. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/save-a-macro}}
+\polozkazdroje{W103d}{Microsoft: Vytvoření kontingenčního grafu. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/get-started/create-a-pivotchart}}
+\polozkazdroje{W103e}{Microsoft: Funkce SMODCH.VÝBĚR.S. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/functions/stdev-s-function}}
+\polozkazdroje{W103f}{Microsoft: Souhrny hodnot v kontingenční tabulce. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/excel/sum-values-in-a-pivottable}}
+\polozkazdroje{W104a}{Wikipedie: Relační algebra. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/Rela\%C4\%8Dn\%C3\%AD_algebra}}
+\polozkazdroje{W104b}{Wikipedie: Objektově relační mapování. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/Objektov\%C4\%9B_rela\%C4\%8Dn\%C3\%AD_mapov\%C3\%A1n\%C3\%AD}}
+\polozkazdroje{W105a}{Microsoft: Základní informace o databázích, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/database-basics}}
+\polozkazdroje{W105b}{Microsoft: Základní informace o makrech, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-macros}}
+\polozkazdroje{W105c}{Microsoft: Vytvoření makra uživatelského rozhraní, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-a-user-interface-ui-macro}}
+\polozkazdroje{W105d}{Microsoft: Úvod k programování v aplikaci Access, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-access-programming}}
+\polozkazdroje{W105e}{Microsoft: Úvod do tabulek, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-tables}}
+\polozkazdroje{W105f}{Microsoft: Příručka k relacím mezi tabulkami, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/guide-to-table-relationships}}
+\polozkazdroje{W105g}{Microsoft: Použití parametrů v dotazech, formulářích a sestavách, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/use-parameters-in-queries-forms-and-reports}}
+\polozkazdroje{W105h}{Microsoft: Vytvoření datového makra, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-a-data-macro}}
+\polozkazdroje{W105i}{Microsoft: Vytvoření makra, které se spustí při otevření databáze, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/create-a-macro-that-runs-when-you-open-a-database}}
+\polozkazdroje{W105j}{Microsoft: Úvod k ovládacím prvkům, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/introduction-to-controls}}
+\polozkazdroje{W105k}{Microsoft: Specifikace aplikace Access, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/access-specifications}}
+\polozkazdroje{W105l}{Microsoft: Import nebo propojení dat v databázi serveru SQL Server, nápověda Access. Ověřeno 22. 12. 2026.}{\url{https://support.microsoft.com/cs-cz/access/import-or-link-to-data-in-an-sql-server-database}}
+\polozkazdroje{W105m}{Microsoft: TextBox.InputMask property (Access). Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/access.textbox.inputmask}}
+\polozkazdroje{W106a}{Microsoft: Getting started with VBA in Office. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/library-reference/concepts/getting-started-with-vba-in-office}}
+\polozkazdroje{W106b}{Microsoft: Understanding objects, methods, properties, and events. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-objects-properties-methods-and-events}}
+\polozkazdroje{W106c}{Microsoft: Understanding scope and visibility. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-scope-and-visibility}}
+\polozkazdroje{W106d}{Microsoft: Understanding the lifetime of variables. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-the-lifetime-of-variables}}
+\polozkazdroje{W106e}{Microsoft: Using arrays. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/using-arrays}}
+\polozkazdroje{W106f}{Microsoft: Understanding Variants. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-variants}}
+\polozkazdroje{W106g}{Microsoft: Const statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/const-statement}}
+\polozkazdroje{W106h}{Microsoft: Data type summary. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/data-type-summary}}
+\polozkazdroje{W106i}{Microsoft: Do\dots Loop statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/doloop-statement}}
+\polozkazdroje{W106j}{Microsoft: Set statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/set-statement}}
+\polozkazdroje{W106k}{Microsoft: For Each\dots Next statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/for-eachnext-statement}}
+\polozkazdroje{W106l}{Microsoft: Worksheet.Change event (Excel). Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/excel.worksheet.change}}
+\polozkazdroje{W106m}{Microsoft: Workbook.Open event (Excel). Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/excel.workbook.open}}
+\polozkazdroje{W106n}{Microsoft: Application.EnableEvents property (Excel). Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/excel.application.enableevents}}
+\polozkazdroje{W106o}{Microsoft: Understanding named arguments and optional arguments. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-named-arguments-and-optional-arguments}}
+\polozkazdroje{W106p}{Microsoft: Type statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/type-statement}}
+\polozkazdroje{W106q}{Microsoft: GoTo statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/goto-statement}}
+\polozkazdroje{W106r}{Microsoft: With statement. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/reference/user-interface-help/with-statement}}
+\polozkazdroje{W106s}{Microsoft: Understanding automation. Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/language/concepts/getting-started/understanding-automation}}
+\polozkazdroje{W106t}{Microsoft: Forms object (Access). Ověřeno 22. 12. 2026.}{\url{https://learn.microsoft.com/en-us/office/vba/api/access.forms}}
+\polozkazdroje{W107a}{WHATWG: HTML Standard, The HTML syntax. Ověřeno 22. 12. 2026.}{\url{https://html.spec.whatwg.org/multipage/syntax.html}}
+\polozkazdroje{W107b}{WHATWG: HTML Standard, Obsolete features. Ověřeno 22. 12. 2026.}{\url{https://html.spec.whatwg.org/multipage/obsolete.html}}
+\polozkazdroje{W107c}{WHATWG: HTML Standard, Introduction. Ověřeno 22. 12. 2026.}{\url{https://html.spec.whatwg.org/multipage/introduction.html}}
+\polozkazdroje{W107d}{MDN Web Docs: Basic HTML syntax. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax}}
+\polozkazdroje{W107e}{MDN Web Docs: What's in the head? Web page metadata. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata}}
+\polozkazdroje{W107f}{MDN Web Docs: Structuring documents. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents}}
+\polozkazdroje{W107g}{MDN Web Docs: Emphasis and importance. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Emphasis_and_importance}}
+\polozkazdroje{W107h}{MDN Web Docs: Lists. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Lists}}
+\polozkazdroje{W107i}{MDN Web Docs: Creating links. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links}}
+\polozkazdroje{W107j}{MDN Web Docs: HTML images. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images}}
+\polozkazdroje{W107k}{MDN Web Docs: HTML table basics. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics}}
+\polozkazdroje{W107l}{MDN Web Docs: Debugging HTML. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Debugging_HTML}}
+\polozkazdroje{W107m}{MDN Web Docs: What is CSS? Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS}}
+\polozkazdroje{W107n}{MDN Web Docs: Basic CSS selectors. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Basic_selectors}}
+\polozkazdroje{W107o}{MDN Web Docs: Combinators. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Combinators}}
+\polozkazdroje{W107p}{MDN Web Docs: CSS error handling. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Syntax/Error_handling}}
+\polozkazdroje{W107q}{MDN Web Docs: Comments (CSS). Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Syntax/Comments}}
+\polozkazdroje{W107r}{MDN Web Docs: background-size. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/background-size}}
+\polozkazdroje{W107s}{MDN Web Docs: How browsers load websites. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_browsers_load_websites}}
+\polozkazdroje{W107t}{MDN Web Docs: Mastering margin collapsing. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Box_model/Margin_collapsing}}
+\polozkazdroje{W107u}{MDN Web Docs: Responsive web design. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design}}
+\polozkazdroje{W107v}{MDN Web Docs: Positioning. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Positioning}}
+\polozkazdroje{W107w}{MDN Web Docs: CSS values and units. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Values_and_units}}
+\polozkazdroje{W107x}{MDN Web Docs: text-decoration-line. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/text-decoration-line}}
+\polozkazdroje{W107y}{MDN Web Docs: Flexbox. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox}}
+\polozkazdroje{W107z}{MDN Web Docs: HTTP caching. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching}}
+\polozkazdroje{W107aa}{MDN Web Docs: hex-color. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/hex-color}}
+\polozkazdroje{W107ab}{MDN Web Docs: Debugging CSS. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Debugging_CSS}}
+\polozkazdroje{W107ac}{MDN Web Docs: Getting started with CSS. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Getting_started}}
+\polozkazdroje{W107ad}{MDN Web Docs: Headings and paragraphs. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Headings_and_paragraphs}}
+\polozkazdroje{W107ae}{WHATWG: HTML Standard, Parsing HTML documents. Ověřeno 22. 12. 2026.}{\url{https://html.spec.whatwg.org/multipage/parsing.html}}
+\polozkazdroje{W108a}{Java SE 17 API: třída java.io.RandomAccessFile, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/RandomAccessFile.html}}
+\polozkazdroje{W108b}{Java SE 17 API: třídy java.io.InputStream a java.io.OutputStream, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/InputStream.html}, \url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/OutputStream.html}}
+\polozkazdroje{W108c}{Java SE 17 API: třída java.io.DataOutputStream, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/DataOutputStream.html}}
+\polozkazdroje{W108d}{Java SE 17 API: třídy java.io.ObjectOutputStream a ObjectInputStream, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/ObjectOutputStream.html}, \url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/io/ObjectInputStream.html}}
+\polozkazdroje{W108e}{PHP Manual: fgets, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.fgets.php}}
+\polozkazdroje{W108f}{PHP Manual: file\_get\_contents, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.file-get-contents.php}}
+\polozkazdroje{W108g}{PHP Manual: file, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.file.php}}
+\polozkazdroje{W108h}{PHP Manual: flock, The PHP Group. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/function.flock.php}}
+\polozkazdroje{W111a}{MariaDB: CREATE VIEW, dokumentace. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/server-usage/views/create-view}}
+\polozkazdroje{W111b}{MariaDB: CONSTRAINT, dokumentace. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/docs/server/reference/sql-statements/data-definition/constraint}}
+\polozkazdroje{W111c}{MySQL 8.4: MySQL Handling of GROUP BY, dokumentace. Ověřeno 22. 12. 2026.}{\url{https://dev.mysql.com/doc/refman/8.4/en/group-by-handling.html}}
+\polozkazdroje{W112a}{MDN Web Docs: Using HTTP cookies. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies}}
+\polozkazdroje{W112b}{MDN Web Docs: HTTP messages. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages}}
+\polozkazdroje{W112c}{MDN Web Docs: Safe (HTTP Methods). Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP}}
+\polozkazdroje{W112d}{MDN Web Docs: Cross-site scripting (XSS). Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS}}
+\polozkazdroje{W112e}{IETF: RFC 9110, HTTP Semantics. Ověřeno 22. 12. 2026.}{\url{https://httpwg.org/specs/rfc9110.html}}
+\polozkazdroje{W112f}{PHP: Persistent Database Connections. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/features.persistent-connections.php}}
+\polozkazdroje{W112g}{PHP: PDO, Connections and Connection management. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/pdo.connections.php}}
+\polozkazdroje{W112h}{PHP: Sessions, Basic usage. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/session.examples.basic.php}}
+\polozkazdroje{W112i}{PHP: Sessions, Runtime Configuration. Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/session.configuration.php}}
+\polozkazdroje{W112j}{MDN Web Docs: Making network requests with JavaScript. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Network_requests}}
+\polozkazdroje{W112k}{MDN Web Docs: HTTP response status codes. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status}}
+\polozkazdroje{W112l}{MDN Web Docs: Web Storage API. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API}}
+\polozkazdroje{W112m}{PHP: MySQL PDO Driver (PDO\_MYSQL). Ověřeno 22. 12. 2026.}{\url{https://www.php.net/manual/en/ref.pdo-mysql.php}}
+\polozkazdroje{W112n}{MDN Web Docs: input type hidden. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/hidden}}
+\polozkazdroje{W113a}{HotSpot Virtual Machine Garbage Collection Tuning Guide, JDK 17, kapitola Garbage Collector Implementation, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/gctuning/garbage-collector-implementation.html}}
+\polozkazdroje{W114a}{Wikipedia: Virtual method table (anglicky). Ověřeno 22. 12. 2026.}{\url{https://en.wikipedia.org/wiki/Virtual_method_table}}
+\polozkazdroje{W115a}{OpenJDK 17: zdrojový kód třídy java.lang.String. Ověřeno 22. 12. 2026.}{\url{https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/lang/String.java}}
+\polozkazdroje{W115b}{OpenJDK 17: zdrojový kód třídy java.lang.AbstractStringBuilder, společného předka StringBuilderu a StringBufferu. Ověřeno 22. 12. 2026.}{\url{https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/lang/AbstractStringBuilder.java}}
+\polozkazdroje{W116a}{Wikipedie: Abstraktní datový typ. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/Abstraktn\%C3\%AD_datov\%C3\%BD_typ}}
+\polozkazdroje{W116b}{Oracle: The Java Virtual Machine Specification, Java SE 17, kapitola 2 (zásobník volání a rámce). Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html}}
+\polozkazdroje{W116c}{MariaDB: Storage Engine Index Types, dokumentace. Ověřeno 22. 12. 2026.}{\url{https://mariadb.com/kb/en/storage-engine-index-types/}}
+\polozkazdroje{W117a}{The Java Tutorials: What Is an Exception?, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/essential/exceptions/definition.html}}
+\polozkazdroje{W117b}{Java SE 17 API: třída java.lang.Throwable, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Throwable.html}}
+\polozkazdroje{W117c}{Java SE 17 API: třída java.lang.Error, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/Error.html}}
+\polozkazdroje{W117d}{The Java Language Specification, Java SE 17, oddíl 14.20 The try statement, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jls/se17/html/jls-14.html}}
+\polozkazdroje{W117e}{The Java Tutorials: Unchecked Exceptions – The Controversy, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/essential/exceptions/runtime.html}}
+\polozkazdroje{W117f}{The Java Tutorials: Advantages of Exceptions, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/essential/exceptions/advantages.html}}
+\polozkazdroje{W117g}{The Java Tutorials: The try-with-resources Statement, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html}}
+\polozkazdroje{W117h}{The Java Tutorials: The finally Block, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/essential/exceptions/finally.html}}
+\polozkazdroje{W117i}{The Java Tutorials: Chained Exceptions, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/tutorial/essential/exceptions/chained.html}}
+\polozkazdroje{W117j}{The Java Language Specification, Java SE 17, oddíl 8.4.8.3 Requirements in Overriding and Hiding, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/javase/specs/jls/se17/html/jls-8.html}}
+\polozkazdroje{W117k}{Error Handling Cheat Sheet, OWASP. Ověřeno 22. 12. 2026.}{\url{https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html}}
+\polozkazdroje{W119a}{Java SE 17 API: třída java.util.HashMap, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashMap.html}}
+\polozkazdroje{W119b}{MDN Web Docs: Public-key cryptography. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Glossary/Public-key_cryptography}}
+\polozkazdroje{W119c}{Wikipedie: Vernamova šifra. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/Vernamova_\%C5\%A1ifra}}
+\polozkazdroje{W119d}{OWASP: Password Storage Cheat Sheet. Ověřeno 22. 12. 2026.}{\url{https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html}}
+\polozkazdroje{W119e}{MDN Web Docs: Base64. Ověřeno 22. 12. 2026.}{\url{https://developer.mozilla.org/en-US/docs/Glossary/Base64}}
+\polozkazdroje{W120a}{Oracle: HotSpot Virtual Machine Garbage Collection Tuning Guide, Java SE 17, kapitola Garbage Collector Implementation. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/gctuning/garbage-collector-implementation.html}}
+\polozkazdroje{W122a}{J. Kybic: Dynamické programování, přednáška k předmětu Algoritmy a programování, ČVUT v Praze, Fakulta elektrotechnická (citují se čísla snímků). Ověřeno 22. 12. 2026.}{\url{https://cw.fel.cvut.cz/b241/_media/courses/b3b33alp/prednasky/11_dynamicke_programovani.pdf}}
+\polozkazdroje{W122b}{K. Schwaber, J. Sutherland: Průvodce Scrum, český překlad, 2020 (citují se vytištěná čísla stran). Ověřeno 22. 12. 2026.}{\url{https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-Czech.pdf}}
+\polozkazdroje{W122c}{S. Chacon, B. Straub: Pro Git, česky, kapitola Správa verzí. Ověřeno 22. 12. 2026.}{\url{https://git-scm.com/book/cs/v2/\%C3\%9Avod-Spr\%C3\%A1va-verz\%C3\%AD}}
+\polozkazdroje{W123a}{OpenJDK 17: zdrojový kód třídy java.util.ArrayList. Ověřeno 22. 12. 2026.}{\url{https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/util/ArrayList.java}}
+\polozkazdroje{W123b}{OpenJDK 17: zdrojový kód třídy java.util.HashMap. Ověřeno 22. 12. 2026.}{\url{https://github.com/openjdk/jdk17u/blob/master/src/java.base/share/classes/java/util/HashMap.java}}
+\polozkazdroje{W124a}{Java SE 17 API: třída java.util.concurrent.ThreadLocalRandom, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/concurrent/ThreadLocalRandom.html}}
+\polozkazdroje{W124b}{M. Haahr: Introduction to Randomness and Random Numbers, RANDOM.ORG. Ověřeno 22. 12. 2026.}{\url{https://www.random.org/randomness/}}
+\polozkazdroje{W125a}{Wikipedie: Prvočíslo. Ověřeno 22. 12. 2026.}{\url{https://cs.wikipedia.org/wiki/Prvo\%C4\%8D\%C3\%ADslo}}
+\polozkazdroje{W125b}{M. Mareš: Tři věty o prvočíslech, MFF UK. Ověřeno 22. 12. 2026.}{\url{https://mj.ucw.cz/papers/bert.pdf}}
+\polozkazdroje{W125c}{M. Mareš: Algoritmy okolo teorie čísel, MFF UK. Ověřeno 22. 12. 2026.}{\url{https://mj.ucw.cz/papers/numth.pdf}}
+\polozkazdroje{W125d}{Java SE 17 API: třída java.math.BigInteger, Oracle. Ověřeno 22. 12. 2026.}{\url{https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/math/BigInteger.html}}
+\end{seznamzdroju}
+
+\end{document}

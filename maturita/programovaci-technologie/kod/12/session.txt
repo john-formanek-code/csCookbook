@@ -1,0 +1,6 @@
+odpověď serveru na první požadavek:
+Set-Cookie: PHPSESSID=185b41f61cf1; path=/
+
+každý další požadavek prohlížeče:
+GET /pocet_session.php HTTP/1.1
+Cookie: PHPSESSID=185b41f61cf1

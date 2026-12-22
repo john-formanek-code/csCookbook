@@ -1,0 +1,119 @@
+% Podotázka 2, druhá část: základní vlastnosti
+\section{Základní vlastnosti CSS}\label{sec:07-vlastnosti}
+
+\otazka{Jaké skupiny vlastností máš znát?}{
+Přehled vyučujícího je dělí na \pojem{barvy a pozadí, písmo, text a seznamy} \zdroj{P86}{1--6}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.75\textwidth}@{}}
+\toprule
+\textbf{skupina} & \textbf{vlastnosti} \\
+\midrule
+barvy, pozadí & \kr{color}, \kr{background-color}, \kr{background-image}, \kr{background-repeat}, \kr{background-position}, \kr{background-size} \\
+písmo & \kr{font-family}, \kr{font-size}, \kr{font-weight}, \kr{font-style} \\
+text & \kr{text-align}, \kr{text-decoration}, \kr{text-transform}, \kr{text-indent}, \kr{text-shadow}, \kr{line-height}, \kr{vertical-align} \\
+seznamy & \kr{list-style-type} \\
+\bottomrule
+\end{tabular}
+\end{center}
+K tomu patří vlastnosti box modelu \viz{sec:07-box} a vlastnosti pro umístění.}
+
+\otazka{Jak se v CSS zapisuje barva?}{
+\begin{itemize}
+  \item \pojem{Názvem:} \kr{color: red;}
+  \item \pojem{Šestnáctkově:} \kr{color: #ff0000;} Dvojice číslic udávají množství červené, zelené a modré, každá od 00 do ff, tedy 0 až 255. Příklad: \kr{#1a73e8} má červenou 1a = 1 · 16 + 10 = 26, zelenou 115 a modrou 232, je to sytě modrá. Když jsou obě číslice v každé dvojici stejné, jde zápis zkrátit: \kr{#f00}.
+  \item \pojem{Funkcí:} \kr{color: rgb(255, 0, 0);}
+\end{itemize}
+\zdroj{W107aa}{}\zdroj{W107w}{} Zkrácený zápis používá i vyučující u stínu textu, \kr{#800} je tmavě červená \zdroj{P86}{5}. Míchání barev RGB vysvětluje otázka 1. \kr{color} je barva písma, \kr{background-color} barva pozadí \zdroj{P86}{2}.}
+
+\otazka{Jak se nastaví obrázek na pozadí a jeho velikost?}{
+Vlastností \pojem{\kr{background-image: url('pozadi5.gif');}} a dalšími, které upřesní chování \zdroj{P86}{2--3}:
+\begin{itemize}
+  \item \kr{background-repeat} říká, jestli se obrázek opakuje jako dlaždice. \kr{no-repeat} ho ukáže jednou, \kr{repeat-x} opakuje jen vodorovně.
+  \item \kr{background-position} určuje polohu, nejdřív vodorovně, pak svisle: \texttt{right 50\%} dá obrázek vpravo doprostřed.
+  \item \kr{background-attachment: fixed} přibije pozadí, takže se při posouvání stránky nehýbe.
+  \item \kr{background-size} určuje velikost. \pojem{\kr{contain}} obrázek zvětší nebo zmenší tak, aby byl vidět celý, a po stranách může zůstat volné místo. \pojem{\kr{cover}} zaplní celý prvek a co se nevejde, ořízne. Obě hodnoty zachovají poměr stran, kdežto \texttt{100\% 100\%} obrázek zdeformuje.
+\end{itemize}
+Příklad: fotka 400 × 200 v prvku 200 × 200 bude mít s \kr{contain} rozměry 200 × 100. S \kr{cover} zůstane 400 × 200 a polovina šířky se ořízne.
+
+Všechno jde spojit do jediné vlastnosti \kr{background}. Pod obrázek se vyplatí dát i barvu, aby byl text čitelný, když se obrázek nenačte \dopl.}
+
+\otazka{Jak se nastavuje písmo a proč se jich píše víc za sebou?}{
+Vlastnost \kr{font-family} určuje druh, \kr{font-size} velikost, \kr{font-weight} tučnost a \kr{font-style} kurzívu \zdroj{P86}{3--4}.
+
+Písem se uvádí víc, protože písmo se bere \pojem{z počítače návštěvníka} a ten ho nemusí mít. Prohlížeč zkouší seznam zleva a použije první, které najde \zdroj{P86}{3}. V zápisu \kr{font-family: Arial, sans-serif;} je na konci obecná skupina, tedy jakékoli bezpatkové písmo. Ta se najde vždycky \dopl.
+
+Souhrnně: \kr{font: italic bold 20px Arial;}. Na pořadí záleží, je to kurzíva, tučnost, \pojem{velikost, jméno} \zdroj{P86}{4}. Kurzívu a tučnost jde prohodit nebo vynechat, velikost a jméno musí být na konci. Bez nich je celý zápis neplatný \dopl.}
+
+\otazka{V jakých jednotkách se udává velikost?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{jednotka} & \textbf{k čemu se vztahuje} & \textbf{příklad} \\
+\midrule
+\kr{px} & pevná velikost & rámeček \kr{1px} \\
+\texttt{\%} & k nadřazenému prvku & sloupec \texttt{50\%} \\
+\kr{em} & k velikosti písma prvku, u \kr{font-size} nadřazeného & odsazení \kr{2em} \\
+\kr{rem} & k velikosti písma celé stránky & nadpis \kr{2rem} \\
+\kr{pt} & typografický bod, hlavně pro tisk & text \kr{12pt} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdroj{L24}{1}\zdroj{P86}{4} \pojem{Relativní jednotky} mají výhodu, že se stránka přizpůsobí. Když si uživatel v prohlížeči zvětší základní písmo, texty v \kr{rem} se zvětší s ním, texty v \kr{px} ne \dopl.
+
+Příklad: stránka má písmo 16 px, takže \kr{font-size: 1.5rem} je vždycky 1,5 · 16 = \pojem{24 px}. Uvnitř prvku s písmem 20 px je \kr{1.5em} 1,5 · 20 = \pojem{30 px} a v dalším vnořeném prvku už 1,5 · 30 = 45 px. Násobení se u \kr{em} řetězí, proto se pro písmo častěji používá \kr{rem} \zdroj{W107w}{}.}
+
+\otazka{Jaký je rozdíl mezi \kr{text-align} a \kr{vertical-align}?}{
+\pojem{\kr{text-align}} zarovnává obsah \pojem{vodorovně}: \kr{left}, \kr{right}, \kr{center}, \kr{justify} (do bloku). Nastavuje se blokovému prvku a platí pro text v něm \zdroj{P86}{5}.
+
+\pojem{\kr{vertical-align}} zarovnává \pojem{svisle} prvek vzhledem k jeho řádku. Hodnoty \kr{sub} a \kr{super} dělají index. \kr{top}, \kr{middle} a \kr{bottom} fungují u buněk tabulky a u obrázků na řádku \zdroj{P86}{5}. Obyčejný \kr{div} se jím svisle nevystředí, na to je \kr{flex} \dopl.}
+
+\otazka{Které vlastnosti upravují text?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.42\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{výsledek} \\
+\midrule
+\kr{text-decoration: underline} & podtržení, \kr{none} ho odkazu zruší \\
+\kr{text-transform: uppercase} & velká písmena, v HTML text zůstane, jak je \\
+\kr{text-indent: 50px} & odsazení prvního řádku odstavce \\
+\kr{line-height: 1.5} & řádek vysoký 1,5násobek písma \\
+\kr{text-shadow: 0px 5px 3px #800} & stín posunutý o 5 px dolů, rozmazaný na 3 px \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdroj{P86}{4--5} U stínu jde o posun vodorovně, posun svisle, rozmazání a barvu.}
+
+\otazka{Jak se změní odrážky seznamu?}{
+Vlastností \pojem{\kr{list-style-type}} \zdroj{P86}{6}: \kr{disc} (puntík), \kr{circle} (kolečko), \kr{square} (čtvereček), \kr{decimal} (čísla), \kr{lower-alpha} (písmena), \kr{lower-roman} (římské číslice).
+
+Hodnota \kr{none} odrážky vypne. Tak se dělá \pojem{navigační menu}: v HTML je to seznam odkazů, protože to seznam opravdu je, a CSS mu dá podobu tlačítek \viz{sec:07-vypocty}.}
+
+\otazka{Co určuje vlastnost \kr{display}?}{
+\pojem{Jak se prvek chová vůči okolí} \zdroj{L18}{1}:
+\begin{itemize}
+  \item \kr{block} na vlastním řádku přes celou šířku,
+  \item \kr{inline} v řádku, šířka a výška nastavit nejdou,
+  \item \kr{inline-block} v řádku, ale s vlastní šířkou a výškou,
+  \item \kr{none} prvek zmizí a nezabírá místo,
+  \item \kr{flex}, \kr{grid} rozmístí své vnitřní prvky do řady nebo do mřížky.
+\end{itemize}
+Každý prvek má výchozí hodnotu, například \kr{p} je \kr{block} a \kr{span} je \kr{inline}. CSS ji smí změnit, význam značky v HTML se tím nemění \dopl.
+
+Proto na \kr{span} \pojem{nefunguje \kr{width}}: řádkový prvek se řídí jen textem. Jeho vodorovný padding a margin okolní text odsunou, svislé ne \zdroj{W09r}{}. Řešením je \kr{inline-block}, který mívají odkazy vypadající jako tlačítka. Výjimkou je obrázek, ten je v řádku a vlastní rozměry má \dopl.}
+
+\otazka{Jaké jsou způsoby umístění pomocí \kr{position}?}{
+Prezentace vyučujícího řadí k výhodám CSS „pozicování objektů pomocí souřadnic x, y“ \zdroj{P85}{2}. Slouží k tomu vlastnosti \kr{top}, \kr{right}, \kr{bottom} a \kr{left}, význam závisí na hodnotě \kr{position}:
+\begin{itemize}
+  \item \pojem{\kr{static}} výchozí, prvek leží, kam v kódu patří.
+  \item \pojem{\kr{relative}} posune se od svého původního místa, to po něm zůstane volné.
+  \item \pojem{\kr{absolute}} vyjme se z textu a umístí se podle nejbližšího nadřazeného prvku, který má jinou pozici než \kr{static}. Když žádný takový není, podle celé stránky.
+  \item \pojem{\kr{fixed}} drží v okně na stejném místě i při posouvání stránky.
+\end{itemize}
+\zdroj{SV15}{3}\zdroj{L18}{1}\zdroj{W107v}{} Příklad z hodiny: rámeček má \kr{relative} a logo v něm \kr{absolute; bottom: 10px; right: 10px;}, takže sedí v pravém dolním rohu rámečku \zdrojo{VP8}{CSS05}.
+
+Umístěné prvky se můžou překrývat. Prezentace mluví o podpoře vrstev a „využití třetího rozměru“ \zdroj{P85}{2}. Kdo je nahoře, určí \pojem{\kr{z-index}}, vyšší číslo je blíž k uživateli \zdroj{W107v}{}.}
+
+\otazka{K čemu slouží \kr{float} a \kr{clear}?}{
+\pojem{\kr{float}} posune prvek k levému nebo pravému kraji a \pojem{text ho obtéká}. Typicky obrázek v článku \zdrojo{VP8}{CSS05}. \pojem{\kr{clear: both}} obtékání ukončí, takže další prvek začne až pod ním \zdrojo{VP8}{CSS04}.
+
+V hodinách se tak dělaly i sloupce stránky: menu \kr{float: left}, obsah \kr{float: right}, patička \kr{clear: both}. Dnes se na sloupce používá \kr{flex} nebo \kr{grid}, protože sloupce mají samy stejnou výšku a neutíkají pod sebe \dopl.}

@@ -1,0 +1,88 @@
+% Podotázka e: spojování tabulek a vnořené dotazy
+\section{Více tabulek: JOIN a vnořené dotazy}\label{sec:11-spojovani}
+
+\otazka{Co dělá JOIN a co se píše za ON?}{
+\pojem{Připojí k řádku jedné tabulky odpovídající řádek druhé.} Podle vyučujících se data dají vybírat i z více tabulek, musí se ale spojit \zdroj{P14}{27}. Za ON je podmínka, podle které k sobě řádky patří, obvykle primární klíč se rovná cizímu:
+\kod{11/join_inner.sql}
+\kod{11/join_inner.out}
+Čapek je tu dvakrát, protože má dvě knihy. Řádků je tolik, \pojem{kolik je nalezených dvojic}. Když je stejně pojmenovaný sloupec v obou tabulkách, musí se před něj napsat název tabulky.}
+
+\otazka{Jaký je rozdíl mezi INNER, LEFT a RIGHT JOIN?}{
+V tom, \pojem{co se stane s řádkem, který nemá ve druhé tabulce protějšek} \zdroj{L16}{1}. V knihovně jsou takové dva, Hašek bez knihy a Sborník povídek bez autora.
+
+\begin{schema}{Které dvojice najde podmínka ON a kdo zůstane sám}{\dopl}
+\begin{tikzpicture}[zaklad, every node/.append style={minimum width=32mm}]
+  \node (at) at (0,0.75) {\textbf{autor} (levá)};
+  \node (kt) at (7,0.75) {\textbf{kniha} (pravá)};
+  \node[draw] (a1) at (0,-0.35) {Čapek};
+  \node[draw] (a2) at (0,-1.4) {Němcová};
+  \node[draw] (a3) at (0,-2.45) {Orwell};
+  \node[draw, dashed] (a4) at (0,-3.5) {Hašek};
+  \node[draw] (k1) at (7,0) {R.U.R.};
+  \node[draw] (k2) at (7,-0.7) {Válka s mloky};
+  \node[draw] (k3) at (7,-1.4) {Babička};
+  \node[draw] (k4) at (7,-2.1) {1984};
+  \node[draw] (k5) at (7,-2.8) {Farma zvířat};
+  \node[draw, dashed] (k6) at (7,-3.5) {Sborník povídek};
+  \draw (a1.east) -- (k1.west);
+  \draw (a1.east) -- (k2.west);
+  \draw (a2.east) -- (k3.west);
+  \draw (a3.east) -- (k4.west);
+  \draw (a3.east) -- (k5.west);
+\end{tikzpicture}
+\end{schema}
+
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{spojení} & \textbf{co je ve výsledku} & \textbf{řádků} \\
+\midrule
+INNER JOIN & jen dvojice & 5 \\
+LEFT JOIN & dvojice a navíc Hašek, místo knihy NULL & 6 \\
+RIGHT JOIN & dvojice a navíc Sborník, místo autora NULL & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Levá je tabulka napsaná před slovem JOIN. Samotné JOIN znamená INNER JOIN.}
+
+\otazka{Jak najdeš knihy, které si nikdo nepůjčil?}{
+Pomocí \pojem{LEFT JOIN a podmínky IS NULL}:
+\kod{11/nepujcene_left.sql}
+\kod{11/nepujcene_left.out}
+LEFT JOIN nechá ve výsledku všechny knihy. U těch bez výpůjčky jsou sloupce výpůjčky prázdné a podmínka nechá právě je. Testuje se primární klíč připojené tabulky, protože ten u skutečného řádku prázdný být nemůže \dopl.
+
+Obyčejný JOIN by tady nepomohl. Nepůjčené knihy by vyřadil hned na začátku.}
+
+\otazka{Co se stane, když podmínku ON vynecháš?}{
+Spojí se \pojem{každý řádek s každým}. Říká se tomu kartézský součin. Ze 4 autorů a 6 knih vznikne 24 řádků místo pěti a většina dvojic nedává smysl. Obyčejný JOIN to dovolí a žádnou chybu neohlásí.
+
+Pozná se to podle podezřele mnoha řádků, ve kterých se všechno opakuje. U dvou tabulek po tisíci řádcích je to milion řádků, takže může zahltit celý server \dopl.}
+
+\otazka{Jak spojit tři a víc tabulek, třeba u vztahu M:N?}{
+JOIN se prostě opakuje a \pojem{jde se od tabulky ke tabulce po klíčích}. U M:N začni spojovací tabulkou, protože ta zná obě strany. Kdo má právě půjčenou kterou knihu:
+\kod{11/nevracene.sql}
+\kod{11/nevracene.out}
+Písmena \kr{v}, \kr{c}, \kr{k} a \kr{a} jsou aliasy tabulek, zkracují zápis. Autor se připojuje přes LEFT JOIN, aby nezmizela kniha, která autora nemá \dopl.}
+
+\otazka{Co je vnořený dotaz?}{
+\pojem{SELECT v závorce uvnitř jiného příkazu.} Nejdřív se spočítá vnitřní a jeho výsledek použije vnější. Knihy dražší než průměr:
+\kod{11/nad_prumerem.sql}
+\kod{11/nad_prumerem.out}
+Vnitřní dotaz vrátil 197,33 a vnější s tím porovnal každou knihu. Bez něj to nejde, protože \kr{WHERE cena > AVG(cena)} skončí chybou.
+
+Za rovnítko nebo většítko patří vnořený dotaz, který vrátí \pojem{jedinou hodnotu}. Když jich vrací víc, použij IN \dopl.}
+
+\otazka{Jak správně najít nejdražší knihu?}{
+Vnořeným dotazem: \pojem{kniha, jejíž cena se rovná nejvyšší ceně}.
+\kod[firstline=2]{11/group_chyba.sql}
+\kod[firstline=6]{11/group_chyba.out}
+Lákavější je \kr{SELECT nazev, MAX(cena) FROM kniha}, ale ten k nejvyšší ceně přidá název libovolné knihy, nebo ho databáze rovnou odmítne. Řazení s LIMIT 1 funguje, jen při shodě ukáže jedinou knihu z několika \dopl.}
+
+\otazka{Kdy zvolit JOIN a kdy vnořený dotaz?}{
+\pojem{JOIN, když chceš vypsat sloupce z obou tabulek.} Třeba název knihy a příjmení autora.
+
+\pojem{Vnořený dotaz, když druhou tabulku potřebuješ jen do podmínky} nebo když porovnáváš s vypočítanou hodnotou, třeba s průměrem.
+
+Často jde úloha vyřešit oběma způsoby. Knihy, které si nikdo nepůjčil, najde LEFT JOIN i tenhle dotaz a výsledek je stejný:
+\kod{11/nepujcene_notin.sql}
+U zkoušky zvol ten, který umíš lépe vysvětlit \dopl.}

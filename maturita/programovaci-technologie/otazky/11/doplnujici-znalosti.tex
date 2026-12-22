@@ -1,0 +1,96 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak databáze dotaz provádí}\label{sec:11-dopl-server}
+
+\otazka{Co je index a co za něj zaplatíš?}{
+Pomocná seřazená struktura, díky které databáze najde řádek \pojem{bez čtení celé tabulky}. Funguje jako rejstřík na konci knihy: místo listování se podíváš na heslo a jdeš rovnou na stránku \zdroj{W03n}{}.
+
+Zaplatíš tím, že zabere místo a \pojem{zpomalí zápis}, protože se při každém INSERT, UPDATE a DELETE musí opravit i on. Dává se proto jen na sloupce, podle kterých se často hledá nebo spojuje. Primární klíč a UNIQUE svůj index mají automaticky, jinak by databáze při každém vložení musela kvůli kontrole projít všechno \dopl.}
+
+\otazka{Proč index nepomůže, když znáš jen konec slova?}{
+Protože je seřazený \pojem{od začátku slova}. Podmínka \texttt{LIKE 'Nov\%'} se v něm najde rychle, podmínka \texttt{LIKE '\%ová'} musí projít všechny řádky. Zkus v abecedním seznamu třídy najít všechny, jejichž příjmení končí na ová.
+
+Stejně dopadne sloupec schovaný ve funkci. U \kr{MONTH(pujceno) = 10} se měsíc musí nejdřív spočítat pro každý řádek. Když ti jde o jeden rok, napiš rozmezí od 1. do 31. října a index se využije. Jednoduché případy, třeba \kr{YEAR(pujceno) = 2026}, už novější MariaDB převede na rozmezí sama \dopl.
+
+Jestli dotaz index používá, ukáže slovo \kr{EXPLAIN} napsané před něj. Hodnota ALL ve sloupci type znamená, že se čte celá tabulka \zdrojo{W03o}{Type Column}.}
+
+\otazka{Jak funguje logika s hodnotou NULL?}{
+Vedle pravdy a nepravdy je v SQL třetí stav, \pojem{neznámo}. Výsledek je jasný jen tehdy, když na chybějící hodnotě nezáleží:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{výraz} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+pravda AND NULL & NULL & rozhodla by neznámá hodnota \\
+nepravda AND NULL & nepravda & jedna nepravda stačí \\
+pravda OR NULL & pravda & jedna pravda stačí \\
+nepravda OR NULL & NULL & rozhodla by neznámá hodnota \\
+NOT NULL & NULL & opak neznámého je neznámý \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podmínka WHERE pustí jen pravdu. Neznámo i nepravdu vyřadí stejně, a proto to vypadá, jako by řádky s NULL mizely \dopl.}
+
+\otazka{Proč dotaz s NOT IN někdy nevrátí vůbec nic?}{
+Protože seznam obsahuje NULL. \pojem{NOT IN jsou nerovnosti spojené slovem AND} a jediná neznámá mezi nimi stačí, aby pravda nikdy nevyšla \zdroj{W03d}{}. Hledá se autor bez knihy:
+\kod{11/not_in_null.sql}
+První dotaz nevrátí nic, protože Sborník povídek má autora NULL. Druhý správně najde Haška. Bezpečnější je LEFT JOIN s podmínkou IS NULL, tam tahle past není \dopl.}
+
+\section{Další možnosti dotazů}\label{sec:11-dopl-dotazy}
+
+\otazka{Jaký je rozdíl mezi JOIN a UNION?}{
+\pojem{JOIN lepí tabulky vedle sebe, UNION dává výsledky pod sebe.} JOIN přidá sloupce podle společné hodnoty, UNION přidá řádky z druhého dotazu.
+\kod{11/union.sql}
+Vznikne jeden seznam osmi příjmení, čtyři autoři a čtyři čtenáři. Oba dotazy musí mít stejný počet sloupců \zdroj{W03f}{}. Opakované řádky UNION odstraní, UNION ALL je nechá.}
+
+\otazka{Jak nahradit FULL OUTER JOIN, který MySQL nemá?}{
+Úplné spojení nechá řádky bez protějšku \pojem{z obou stran}. Složíš ho z levého a pravého spojení pomocí UNION:
+\kod{11/join_full.sql}
+\kod{11/join_full.out}
+Je tu Hašek bez knihy i sborník bez autora. Dvojice, které našly oba dotazy, UNION nechal jen jednou \dopl.}
+
+\otazka{Co je pohled (VIEW) a k čemu slouží?}{
+\pojem{Uložený SELECT, který má jméno a dá se číst jako tabulka} \zdroj{W111a}{}:
+\kod{11/dopl/pohled/4_pohled.sql}
+\kod{11/dopl/pohled/4_pohled.out}
+Data se neukládají podruhé. Při každém čtení se spustí uložený dotaz, takže výsledek je vždy aktuální.
+
+Hodí se ze dvou důvodů. Složité spojení napíšeš jednou a pak používáš krátký dotaz. A uživateli můžeš dát přístup jen k pohledu, takže neuvidí sloupce, které vidět nemá, třeba hesla \dopl.}
+
+\section{Změny, které patří k sobě}\label{sec:11-dopl-transakce}
+
+\otazka{Co je transakce a k čemu je dobrá?}{
+Skupina příkazů, která \pojem{proběhne celá, nebo vůbec}. Zahájí ji \kr{START TRANSACTION}, potvrdí \kr{COMMIT} a zruší \kr{ROLLBACK} \zdroj{W03i}{}.
+
+Typický příklad je převod peněz. Jeden UPDATE odečte, druhý přičte. Kdyby mezi nimi vypadl proud, peníze by zmizely. V transakci se první změna vrátí. Na knihovně:
+\kod{11/dopl/transakce/3_smazani.sql}
+Uvnitř transakce jsou čtenáři tři, po ROLLBACK zase čtyři. Bez transakce se každý příkaz potvrdí hned. Příkazy DDL jako DROP se vrátit nedají, protože transakci samy ukončí \zdrojo{W03i}{DDL Statements}.}
+
+\otazka{Co znamená zkratka ACID?}{
+Čtyři vlastnosti, které má správná transakce \zdroj{W02b}{6}:
+\begin{itemize}
+  \item \pojem{Atomicita}: buď všechno, nebo nic.
+  \item \pojem{Konzistence}: před ní i po ní data splňují všechna pravidla.
+  \item \pojem{Izolace}: souběžné transakce si navzájem nevidí rozdělanou práci.
+  \item \pojem{Trvalost}: co je potvrzené, přežije i výpadek proudu.
+\end{itemize}
+Na převodu peněz: nezmizí půlka, nikdo se nedostane pod povolený limit, druhý převod nepočítá se starým zůstatkem a potvrzená platba se neztratí \dopl.}
+
+\otazka{Co znamenají zkratky DCL a TCL?}{
+Další dvě části jazyka, které vyučující zvlášť nerozlišují \zdroj{L15}{1}:
+\begin{itemize}
+  \item \pojem{DCL} řídí práva: GRANT je dá, REVOKE vezme.
+  \item \pojem{TCL} řídí transakce: COMMIT a ROLLBACK.
+\end{itemize}
+Práva mají smysl i u obyčejného webu. Stránka, která jen vypisuje zboží, nepotřebuje právo mazat tabulky. Když ji někdo napadne, napáchá menší škodu \dopl.}
+
+\section{Stejný příkaz, jiný výsledek}\label{sec:11-dopl-prostredi}
+
+\otazka{Proč tentýž příkaz doma projde a na jiném serveru skončí chybou?}{
+Servery mají různou verzi a hlavně různě nastavenou přísnost, \pojem{sql\_mode} \zdroj{W03j}{}. Ta rozhodne, jestli se příliš dlouhý text odmítne, nebo zkrátí, a jestli projde GROUP BY se sloupcem, podle kterého se neseskupuje.
+
+Nastavení zjistíš dotazem \kr{SELECT VERSION(), @@sql_mode;}. Nejjistější je psát dotazy tak, aby prošly i v přísném režimu: do GROUP BY všechny vypsané sloupce, texty v apostrofech a datum ve tvaru rok-měsíc-den \dopl.}
+
+\otazka{Záleží při porovnávání textu na velikosti písmen a na háčcích?}{
+Rozhoduje \pojem{collation}, tedy pravidla porovnávání nastavená u databáze nebo sloupce. Obvykle na velikosti písmen nezáleží, takže podmínka \kr{prijmeni = 'novák'} najde i Nováka.
+
+S diakritikou je to různé. Na zkušební databázi s českým řazením platí, že Novák a Novak je totéž, ale Čapek a Capek ne. S obecnějším nastavením \kr{utf8mb4_unicode_ci} vyjde stejně i to druhé. České řazení také správně zařadí ch za h \dopl.}

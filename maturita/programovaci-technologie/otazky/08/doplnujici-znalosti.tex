@@ -1,0 +1,48 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Co se děje pod proudem}\label{sec:08-dopl-system}
+
+\otazka{Jsou data po zavření souboru opravdu na disku?}{
+Nemusí být hned. \kr{close} i \kr{flush} je \pojem{předají operačnímu systému}, a ten má vlastní vyrovnávací paměť. Že jsou fyzicky na disku, metoda \kr{flush} nezaručuje \zdroj{W108b}{}.
+
+Pád programu proto už předaným datům neublíží, výpadek proudu ano. Ze stejného důvodu se má flash disk před vytažením bezpečně odebrat: systém při tom zbytek dopíše. Databáze si skutečný zápis na disk umí vynutit, a proto je potvrzení každé změny stojí čas \dopl.}
+
+\otazka{Proč vadí, když program otevírá soubory a nezavírá je?}{
+Každý otevřený soubor má v operačním systému \pojem{záznam s číslem, takzvaný popisovač}, a těch má program přidělený omezený počet. Když se vyčerpají, neotevře se už žádný další soubor ani síťové spojení.
+
+V krátkém programu si toho nevšimneš, protože po skončení systém všechno zavře. Server, který běží měsíce a při každém požadavku jeden soubor zapomene, po čase přestane fungovat \dopl.}
+
+\otazka{Proč se binární soubor z jednoho programu nemusí dát přečíst v jiném?}{
+Protože se oba musí shodnout na \pojem{typech, délkách a pořadí bajtů}. Číslo typu \kr{int} má čtyři bajty a dá se uložit od nejvyššího, nebo od nejnižšího.
+
+\kr{DataOutputStream} v Javě píše nejvyšší bajt první \zdroj{W108c}{}. Program v jazyce C na běžném počítači s procesorem x86 je čeká obráceně, takže místo čísla 1 přečte 16\,777\,216. Proto mají binární formáty jako PNG pořadí bajtů přesně předepsané. U textu tenhle problém není, číslice jdou za sebou vždycky stejně \dopl.}
+
+\section{Ukládání složitějších dat}\label{sec:08-dopl-data}
+
+\otazka{Jak uložit do souboru celý objekt?}{
+Buď si jeho atributy zapíšeš sám, nebo použiješ \pojem{serializaci}: Java převede objekt i s objekty, na které odkazuje, na řadu bajtů. Třída musí implementovat rozhraní \kr{Serializable}, zapisuje \kr{ObjectOutputStream} a čte \kr{ObjectInputStream} \zdroj{W108d}{}.
+
+Je to pohodlné, ale soubor přečte zase jen Java a po změně třídy se starý soubor nemusí načíst. Číst takhle soubor z cizího zdroje je navíc nebezpečné, dokumentace před tím výslovně varuje \zdroj{W108d}{}. K výměně dat se proto častěji používá text ve formátu JSON.}
+
+\otazka{Kdy zvolit CSV, JSON a kdy vlastní binární formát?}{
+Rozhoduje \pojem{tvar dat a kdo je bude číst}.
+\begin{itemize}
+  \item \pojem{CSV:} tabulka, na každém řádku stejné sloupce. Otevře ji i Excel.
+  \item \pojem{JSON:} data vnořená do sebe, například objednávka se seznamem položek. Používá se hlavně mezi webovými aplikacemi.
+  \item \pojem{Binární formát:} velké množství čísel, obraz a zvuk, kde záleží na velikosti a rychlosti.
+\end{itemize}
+CSV má jednu past: oddělovač se může objevit i uvnitř hodnoty. Taková hodnota se dává do uvozovek a obyčejné rozdělení metodou \kr{split} pak nestačí \dopl.}
+
+\otazka{Jak neztratit starý soubor, když program spadne uprostřed zápisu?}{
+Zapiš nová data do \pojem{dočasného souboru} a teprve po úspěšném zavření ho přejmenuj na původní jméno. V Javě to udělá \kr{Files.move} s volbou \kr{REPLACE_EXISTING} \zdrojo{W11a}{Files}.
+
+Otevření k zápisu totiž starý obsah smaže hned. Kdyby program spadl v polovině, zůstal by z obou verzí jen kus té nové. Takhle je v každém okamžiku na disku aspoň jedna úplná verze \dopl.}
+
+\otazka{Co se stane, když do jednoho souboru zapisují dva programy najednou?}{
+Můžou si \pojem{změny navzájem přepsat}. Příklad je počítadlo návštěv na webu: dva skripty současně přečtou číslo 10, oba přičtou jedničku a oba zapíšou 11. Jedna návštěva se ztratila.
+
+Pomůže \pojem{zámek}. V PHP ho nastaví funkce \kr{flock}: kdo přijde druhý, počká, až první skončí. Funguje to ale jen tehdy, když si o zámek řeknou všechny programy \zdroj{W108h}{}. Databáze řeší současné zápisy sama, a to je jeden z hlavních důvodů, proč se na webu používá místo souborů \dopl.}
+
+\otazka{Jak databáze najde záznam, aniž by četla celý soubor?}{
+Spojuje dvě věci: \pojem{přímý přístup a index}. Index je seřazený seznam klíčů a u každého je pozice záznamu v souboru.
+
+Databáze najde klíč v indexu podobně jako při binárním vyhledávání, přečte si pozici a skočí na ni. U milionu záznamů stačí několik čtení místo projití celého souboru. Funguje to jako rejstřík na konci knihy. Cena je v tom, že se při každé změně musí upravit i index \dopl.}

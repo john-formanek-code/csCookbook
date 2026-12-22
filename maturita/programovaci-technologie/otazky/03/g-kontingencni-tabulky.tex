@@ -1,0 +1,74 @@
+% Banka otázek g: kontingenční tabulky a grafy
+\section{Kontingenční tabulky a grafy}\label{sec:03-kontingencni}
+
+\otazka{Co je kontingenční tabulka?}{
+„Kontingenční tabulka je výkonný nástroj pro výpočet, sumarizaci a analýzu dat, který umožňuje zobrazit porovnání, vzorky a trendy v datech“ \zdroj{P48}{1}. Prakticky: z dlouhého seznamu udělá \pojem{malou tabulku, kde každá buňka shrnuje jednu kombinaci hodnot}, třeba počet vysokoškoláků v oddělení elektro.
+
+Vznikne zvlášť, většinou na novém listu, a zdrojová data nechá beze změny. Název je ze statistiky: \pojem{kontingence} je vzájemný vztah dvou znaků, třeba oddělení a vzdělání \zdroj{SA08}{2}.}
+
+\otazka{Z jakých čtyř oblastí se skládá?}{
+\begin{itemize}
+  \item \pojem{Řádky} a \pojem{Sloupce} určují, podle čeho se skupí.
+  \item \pojem{Hodnoty} určují, co se počítá a jakou funkcí.
+  \item \pojem{Filtry} omezí celou tabulku, třeba jen na jedno oddělení.
+\end{itemize}
+Když pole jen zaškrtneš, Excel ho zařadí sám: „jiná než číselná pole se přidávají do oblasti Řádky“ a číselná do Hodnot \zdroj{P48}{2}. Potom je můžeš přetáhnout jinam.}
+
+\otazka{Kam patří který údaj, když chceš počty lidí podle vzdělání v odděleních?}{
+Oddělení do \pojem{Řádků}, Vzdělání do \pojem{Sloupců} a Vzdělání ještě jednou do \pojem{Hodnot} s funkcí Počet \zdroj{P47}{2}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{oddělení} & \textbf{SŠ} & \textbf{VŠ} & \textbf{ZŠ} & \textbf{celkem} \\
+\midrule
+elektro & 8 & 1 & 1 & 10 \\
+požární & 4 & 1 & & 5 \\
+ředitelství & 1 & 1 & & 2 \\
+sanita & 1 & & 2 & 3 \\
+stavební & 2 & 2 & 1 & 5 \\
+strojní & 4 & 1 & & 5 \\
+\midrule
+\textbf{celkem} & 20 & 6 & 4 & 30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prázdná buňka znamená, že taková kombinace v datech není. Do Sloupců patří údaj s málo různými hodnotami, jinak bude tabulka moc široká \dopl.}
+
+\otazka{Jak v jedné tabulce ukážeš součet i průměr platů?}{
+Pole Plat se do Hodnot přetáhne \pojem{dvakrát} a u druhého se funkce změní na Průměr \zdroj{P47}{2}. Oddělení elektro pak má součet 150\,600 a průměr 15\,060~Kč.
+
+Stejným způsobem jde místo čísel ukázat \pojem{podíl z celku} v procentech. Elektro má 29,59~\% všech platů, protože 150\,600 / 508\,900 = 0,2959. Nic se nemusí dopočítávat vedle tabulky \dopl.}
+
+\otazka{Proč se po změně dat kontingenční tabulka nezmění?}{
+Protože pracuje s \pojem{vlastní kopií dat}, kterou si udělala při vytvoření. Dokud ji neaktualizuješ, ukazuje starý stav \zdroj{W04o}{}. Díky kopii je zato rychlá i nad desítkami tisíc řádků.
+
+Nejnovější Excel ji umí aktualizovat i sám, Microsoft to ale zatím nabízí jen účastníkům zkušebního programu \zdroj{W04o}{}. Spolehlivé je proto tlačítko Aktualizovat.
+
+Aktualizace stačí, když se změnily hodnoty \pojem{uvnitř původní oblasti}. O řádcích přidaných pod ni tabulka neví a zdroj se musí rozšířit. Vyřeší to excelová tabulka (Ctrl+T) jako zdroj, ta se zvětšuje sama \dopl.}
+
+\otazka{K čemu je v kontingenční tabulce seskupování?}{
+Spojí jednotlivé hodnoty do \pojem{stejně širokých intervalů}: věk po deseti letech, datum po měsících, čtvrtletích nebo rocích. Bez něj by měl každý den nebo každý věk vlastní řádek.
+
+Na nestejně široké skupiny nestačí. Školní úloha dělí praxi na 0--1, 2--4, 5--9 a dál po deseti letech, a proto chce \pojem{pomocný sloupec} s vnořeným KDYŽ a teprve ten jde do kontingenční tabulky \zdroj{P47}{3}.}
+
+\otazka{Kdy použít souhrn a kdy kontingenční tabulku?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+ & \textbf{souhrn} & \textbf{kontingenční tabulka} \\
+\midrule
+kde vznikne & přímo mezi daty & zvlášť, data se nezmění \\
+řazení předem & nutné & není potřeba \\
+rozměr & jen skupiny pod sebou & řádky i sloupce \\
+jiný pohled & zrušit a udělat znovu & přetáhnout pole \\
+změna dat & přepočítá se sám & musí se aktualizovat \\
+hodí se & seznam s mezisoučty k tisku & rozbor podle víc hledisek \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontingenční tabulku jako náhradu souhrnu uvádějí i poznámky absolventa \zdroj{SA08}{1}. Souhrn má výhodu v tom, že \pojem{podrobná data zůstanou vidět} hned vedle výsledku \dopl.}
+
+\otazka{Co je kontingenční graf a čím se liší od obyčejného?}{
+Graf \pojem{svázaný s kontingenční tabulkou}. Když v ní přesuneš pole nebo nastavíš filtr, změní se i graf \zdroj{W103d}{}. Obyčejný graf čte pevnou oblast buněk.
+
+Zobrazuje vždycky celou tabulku, takže z něj nejde vynechat jedna řada bez zásahu do tabulky. Některé typy grafů, třeba bodový, pro něj dostupné nejsou. Hodí se na data, která se mají prohlížet z různých stran, obyčejný na hotový výsledek do dokumentu \dopl.}

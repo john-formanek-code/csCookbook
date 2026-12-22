@@ -1,0 +1,55 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Automaty v praxi}\label{sec:18-dopl-automaty}
+
+\otazka{Jak souvisí konečné automaty s regulárními výrazy?}{
+Jsou to dva zápisy téhož. Každý \pojem{regulární výraz lze převést na konečný automat} a naopak. Výraz \kr{[+-]?[0-9]+} popisuje stejné texty jako automat na celé číslo z praktických úloh výše.
+
+Proto má regulární výraz i stejné omezení. Nepozná správně vnořené závorky, takže se nehodí na rozbor HTML nebo zdrojového kódu. Knihovny v Javě i PHP sice přidávají rozšíření, která tuhle hranici překračují, ale platí se za to rychlostí \dopl.}
+
+\otazka{Jak se nedeterministický automat převede na deterministický?}{
+Deterministický automat si místo jednoho stavu pamatuje \pojem{množinu všech stavů, ve kterých by nedeterministický mohl právě být}. Množin je konečně mnoho, takže výsledek je pořád konečný automat \zdroj{W19a}{13}.
+
+Příklad: automat má přijmout dvojková slova, která končí na 01. Nedeterministický v každé nule může tušit začátek koncovky. Má stavy a (čekám), b (viděl jsem 0), c (viděl jsem 01).
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{množina} & \textbf{přijde 0} & \textbf{přijde 1} \\
+\midrule
+\{a\} (začátek) & \{a, b\} & \{a\} \\
+\{a, b\} & \{a, b\} & \{a, c\} \\
+\{a, c\} (přijímající) & \{a, b\} & \{a\} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vyšly tři stavy. V nejhorším případě jich z \textit{n} může být až \(2^n\), protože tolik je podmnožin \zdroj{W19a}{13}.}
+
+\section{Hranice výpočtů}\label{sec:18-dopl-hranice}
+
+\otazka{Jak se dá dokázat, že problém zastavení nejde vyřešit?}{
+\pojem{Sporem.} Předpokládej, že existuje metoda \kr{zastavi(program, vstup)}, která vždy správně odpoví. Pak napiš program Potvora:
+\begin{enumerate}
+  \item Dostane na vstup zdrojový kód nějakého programu.
+  \item Zeptá se metody \kr{zastavi}, jestli tenhle program skončí, když dostane na vstup sám sebe.
+  \item Když ano, zacyklí se. Když ne, skončí.
+\end{enumerate}
+Co udělá Potvora, když jí dáš její vlastní kód? Pokud metoda řekne „skončí“, zacyklí se. Pokud řekne „neskončí“, skončí. Metoda se pokaždé splete, takže nemůže existovat \dopl.}
+
+\otazka{Proč v praxi vadí exponenciální složitost, když jsou počítače pořád rychlejší?}{
+Protože \pojem{dvakrát rychlejší počítač zvládne jen o jeden prvek víc}. U \(2^n\) každý další prvek práci zdvojnásobí.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{n} & \textbf{\(n^2\)} & \textbf{\(2^n\)} & \textbf{\(2^n\) při miliardě kroků za sekundu} \\
+\midrule
+20 & 400 & asi 1 milion & asi 1 ms \\
+40 & 1600 & asi 1,1 bilionu & asi 18 minut \\
+60 & 3600 & asi 1,15 trilionu & asi 36,5 roku \\
+\bottomrule
+\end{tabular}
+\end{center}
+Proto se u takových úloh hledá aspoň přibližné řešení, nebo se zkoušení omezuje. Na stejném principu stojí i bezpečnost hesel: každý další znak útočníkovi práci vynásobí \dopl.}
+
+\otazka{Co znamená, že je jazyk turingovsky úplný?}{
+Že v něm jde zapsat \pojem{každý algoritmus}, který zvládne Turingův stroj. Stačí k tomu překvapivě málo: proměnné s neomezenou pamětí, podmínka a cyklus s předem neznámým počtem opakování.
+
+Java nebo PHP to splňují. Samotné HTML ne, protože jen popisuje obsah stránky a nic nepočítá. Proto se o něm říká, že je to značkovací, a ne programovací jazyk \dopl.}

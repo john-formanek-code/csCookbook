@@ -1,0 +1,96 @@
+% Binární strom: popis, pojmy, realizace, použití
+\section{Binární strom}\label{sec:16-strom}
+
+\otazka{Co je binární strom?}{
+Struktura z uzlů, kde má každý uzel \pojem{nejvýš dva potomky, levého a pravého} \zdroj{L4}{2}\zdroj{W16d}{84}. Nahoře je jeden kořen a ke každému uzlu od něj vede právě jedna cesta.
+\begin{schema}{Binární strom se šesti uzly, stejný strom používají všechny další příklady}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (a) at (0,0) {50};
+  \node[uzel] (b) at (-2,-1.2) {30};
+  \node[uzel] (c) at (2,-1.2) {70};
+  \node[uzel] (d) at (-3,-2.4) {20};
+  \node[uzel] (e) at (-1,-2.4) {40};
+  \node[uzel] (f) at (1,-2.4) {60};
+  \draw (a) -- (b) -- (d);
+  \draw (b) -- (e);
+  \draw (a) -- (c) -- (f);
+  \node[znak, right=2mm of a] {kořen};
+  \node[znak, right=3mm of f] {listy: 20, 40, 60};
+\end{tikzpicture}
+\end{schema}
+Na rozdíl od zásobníku a fronty nejsou prvky v řadě za sebou. Strom se \pojem{větví}, a proto se dá od kořene rychle dojít k mnoha uzlům.}
+
+\otazka{Co znamenají pojmy kořen, rodič, potomek, list a podstrom?}{
+Na stromu z předchozí otázky:
+\begin{itemize}
+  \item \pojem{kořen} je uzel úplně nahoře, jediný bez rodiče: 50,
+  \item \pojem{rodič} leží přímo nad uzlem, \pojem{potomek} přímo pod ním: 30 je rodič 20 a 40,
+  \item \pojem{list} je uzel bez potomků: 20, 40, 60,
+  \item \pojem{podstrom} je uzel se vším, co visí pod ním: levý podstrom kořene tvoří 30, 20 a 40.
+\end{itemize}
+Základní pojmy uvádí \zdroj{L4}{1}, příklad je doplněný. Potomkům se říká i synové nebo děti.}
+
+\otazka{Co je hloubka uzlu a výška stromu?}{
+\pojem{Hloubka uzlu} je počet kroků od kořene k němu. \pojem{Výška stromu} je největší hloubka, tedy cesta k nejvzdálenějšímu listu \zdroj{L4}{2}.
+
+V našem stromu má 50 hloubku 0, 30 a 70 hloubku 1, zbytek 2. Výška je 2, i když má strom tři patra. Někdo počítá patra místo kroků a vyjde mu o jedničku víc. Řekni proto vždycky, co počítáš \dopl.}
+
+\otazka{Jaké má binární strom vlastnosti?}{
+\begin{itemize}
+  \item Každý uzel kromě kořene má \pojem{právě jednoho rodiče}. Strom s \(n\) uzly má proto přesně \(n-1\) spojnic \zdroj{W1}{36}.
+  \item Nejsou v něm \pojem{kružnice}, od kořene k uzlu vede jediná cesta \zdroj{W1}{36}.
+  \item Je \pojem{rekurzivní}: každý podstrom je zase binární strom.
+  \item Záleží na \pojem{stranách}. Uzel jen s levým potomkem je jiný strom než uzel jen s pravým \dopl.
+\end{itemize}}
+
+\otazka{Kolik uzlů se vejde do binárního stromu dané výšky?}{
+Nejvýš \(2^{h+1}-1\), protože \pojem{každé patro může mít dvakrát víc uzlů} než to nad ním. Pro výšku 2 je to \mbox{1 + 2 + 4 = 7.}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+výška & 0 & 1 & 2 & 3 & 4 \\
+nejvíc uzlů & 1 & 3 & 7 & 15 & 31 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Platí to i obráceně, a to je hlavní síla stromu: milion uzlů se vejde do dvaceti pater. Při zdvojnásobení počtu uzlů přibude jediné patro \dopl.}
+
+\otazka{Kdy je binární strom vyvážený a kdy úplný?}{
+\pojem{Vyvážený} strom má u každého uzlu obě strany podobně velké, takže je nízký. \pojem{Dokonale vyvážený} je strom, kde se počty uzlů vlevo a vpravo liší u každého uzlu nejvýš o jeden \zdroj{W1}{79}\zdroj{W16d}{189}.
+
+\pojem{Úplný} strom má všechna patra plná \zdroj{L4}{2}\zdroj{W16d}{190}. U haldy stačí, když není plné poslední patro a zaplňuje se zleva. Protože se ten pojem používá různě, řekni k němu vždycky i význam \dopl.}
+
+\otazka{Jaké jsou základní operace binárního stromu?}{
+\pojem{Vložit hodnotu, najít hodnotu, smazat hodnotu a projít celý strom} \dopl.
+
+U obyčejného binárního stromu není dané, kam nová hodnota patří. Hledat pak znamená projít všechno. Proto se operace vkládání, hledání a mazání skoro vždycky ukazují na \pojem{vyhledávacím stromu}, který má pravidlo, co patří vlevo a co vpravo \viz{sec:16-bvs}.}
+
+\otazka{Jak se binární strom realizuje spojovou strukturou?}{
+Uzel má hodnotu a \pojem{dva odkazy}, na levého a na pravého potomka. Prázdné místo je \kr{null}. Program si pamatuje jen \pojem{kořen}, ke všemu ostatnímu se dojde po odkazech.
+\kod[firstline=5, lastline=9, gobble=4]{16/BinarniStrom.java}
+Je to stejný nápad jako uzel zásobníku, jen má odkazy dva místo jednoho. Spojový seznam je vlastně strom, který se nikde nevětví. Prázdný strom je odkaz \kr{null}, list má \kr{null} v obou odkazech \dopl. Stejně popisuje uzel stromu i \zdroj{W1}{76}.}
+
+\otazka{Jak se binární strom uloží do pole?}{
+Kořen dáš na index 1 a \pojem{potomky uzlu s indexem \(i\) na \(2i\) a \(2i+1\)}. Rodič je na indexu \(i/2\) zaokrouhleném dolů \zdroj{W1}{27--28}\zdroj{W16d}{84--85}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+index & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+hodnota & – & 50 & 30 & 70 & 20 & 40 & 60 & – \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 30 leží na indexu 2, potomci mají být na 4 a 5, tam je 20 a 40. Číslo 70 má jen levého potomka, proto je index 7 prázdný.
+
+Vyplatí se to, když je strom \pojem{plný a nízký}: nejsou potřeba odkazy a k rodiči se dostaneš výpočtem. Takhle se ukládá halda z řazení Heap sort \zdroj{W1}{27--28}. Nevyplatí se u stromu s dírami, protože i chybějící uzly zabírají místo. Větev z deseti uzlů, která jde pořád doprava, by potřebovala index 1023 \dopl.}
+
+\otazka{K čemu se binární stromy používají?}{
+\begin{itemize}
+  \item \pojem{Rychlé hledání} a udržování seřazených dat, třeba třída \kr{TreeMap} \zdrojo{W13a}{TreeMap}.
+  \item \pojem{Komprese:} v Huffmanově kódování jsou znaky ve stromu a spojnice znamenají 0 nebo 1 \zdroj{P79}{36} (viz otázka 1).
+  \item \pojem{Řazení:} Heap sort využívá binární haldu \zdroj{P2}{41}.
+  \item \pojem{Morseovka:} tečka vede vlevo, čárka vpravo \zdroj{SR20}{4} (viz otázka 19).
+  \item \pojem{Výrazy:} u \((8-3)\cdot 2\) je v kořeni násobení a pod ním jeho operandy \dopl.
+\end{itemize}
+Obecné stromy, kde má uzel i víc potomků, najdeš ve složkách na disku nebo ve značkách HTML \dopl.}

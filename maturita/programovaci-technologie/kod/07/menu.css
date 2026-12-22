@@ -1,0 +1,6 @@
+nav ul       { list-style-type: none; padding: 0; }
+nav li       { display: inline-block; }
+nav a        { display: block; padding: 10px;
+               color: white; background-color: navy;
+               text-decoration: none; }
+nav a:hover  { background-color: green; }

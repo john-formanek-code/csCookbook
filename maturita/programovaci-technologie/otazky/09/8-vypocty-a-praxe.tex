@@ -1,0 +1,100 @@
+% Výpočty a praktické úlohy k otázce 9
+\section{Výpočty a praktické úlohy}\label{sec:09-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Postupy krok za krokem a další příklady jsou v přípravě na praktickou zkoušku, témata 13 a 14.
+
+\otazka{Do pole 4, 7, 9, 12 vlož pětku na index 1 a potom smaž první prvek.}{
+Pole musí mít \pojem{místo navíc}, třeba délku 6, a zvlášť si pamatuješ počet obsazených míst.
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{co se děje} & \textbf{pole} & \textbf{počet} \\
+\midrule
+začátek & 4 7 9 12 0 0 & 4 \\
+posun 12, 9 a 7 o místo doprava, odzadu & 4 7 7 9 12 0 & 4 \\
+zápis pětky na index 1 & 4 5 7 9 12 0 & 5 \\
+smazání indexu 0, posun všech doleva, odpředu & 5 7 9 12 12 0 & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Druhá dvanáctka na konci nevadí. Počet je 4, takže platí jen první čtyři místa. Kdyby se při vkládání posouvalo odpředu, vzniklo by 4 7 7 7 7, protože první posunutá sedmička by se kopírovala pořád dál. Výsledky ověřil program \dopl.}
+
+\otazka{Hledej v poli 3 7 4 10 9 6 1 8 5 2 čísla 3, 6 a 11. Kolik porovnání udělá každý algoritmus?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.15\textwidth}p{0.32\textwidth}p{0.18\textwidth}@{}}
+\toprule
+\textbf{hledané číslo} & \textbf{naivní} & \textbf{bez zarážky} & \textbf{se zarážkou} \\
+\midrule
+3 (index 0) & 10 & 1 a k tomu 1 test konce & 1 \\
+6 (index 5) & 10 & 6 a k tomu 6 testů konce & 6 \\
+11 (chybí) & 10 & 10 a k tomu 11 testů konce & 11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Z tabulky je vidět všechno podstatné. Naivní hledání dělá \pojem{pořád stejně}. Bez zarážky závisí na poloze prvku. Se zarážkou zmizely \pojem{testy konce} a přibylo jediné porovnání, to se samotnou zarážkou.
+
+U čísla 11 skončí hledání se zarážkou s \kr{i} = 11, a to je délka nového pole. Proto je odpověď nenalezeno. Počty ověřil program \dopl.}
+
+\otazka{Krokuj binární vyhledávání čísel 23 a 24 v poli 2 5 8 12 16 23 38 56 72 91.}{
+Piš si levou hranici, pravou hranici, střed a hodnotu uprostřed. Střed je součet hranic dělený dvěma, desetinná část se zahodí.
+\begin{center}\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+\textbf{krok} & \textbf{L} & \textbf{R} & \textbf{střed} & \textbf{hodnota} & \textbf{rozhodnutí při hledání 23} \\
+\midrule
+1 & 0 & 9 & 4 & 16 & 16 < 23, doprava, L = 5 \\
+2 & 5 & 9 & 7 & 56 & 56 > 23, doleva, R = 6 \\
+3 & 5 & 6 & 5 & 23 & nalezeno na indexu 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pro 24 jsou první dva kroky stejné a pokračuje se dál:
+\begin{center}\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+\textbf{krok} & \textbf{L} & \textbf{R} & \textbf{střed} & \textbf{hodnota} & \textbf{rozhodnutí při hledání 24} \\
+\midrule
+3 & 5 & 6 & 5 & 23 & 23 < 24, doprava, L = 6 \\
+4 & 6 & 6 & 6 & 38 & 38 > 24, doleva, R = 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Teď je L = 6 a R = 5. Hranice se \pojem{překřížily}, číslo 24 v poli není. Tabulky ověřil program \dopl.}
+
+\otazka{Ukaž na příkladu, že binární vyhledávání v neseřazeném poli selže.}{
+Řádek z testovacích dat vyučujících je 11 2 3 4 5 6 7 8 9 10 \zdrojo{P7}{zadani.txt}. Hledej v něm jedenáctku:
+\begin{center}\small
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+\textbf{krok} & \textbf{L} & \textbf{R} & \textbf{střed} & \textbf{hodnota} & \textbf{rozhodnutí} \\
+\midrule
+1 & 0 & 9 & 4 & 5 & 5 < 11, doprava, L = 5 \\
+2 & 5 & 9 & 7 & 8 & 8 < 11, doprava, L = 8 \\
+3 & 8 & 9 & 8 & 9 & 9 < 11, doprava, L = 9 \\
+4 & 9 & 9 & 9 & 10 & 10 < 11, doprava, L = 10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je nenalezeno, přitom jedenáctka leží \pojem{hned na indexu 0}. Zahodila se už v prvním kroku. Pole má na špatném místě jediný prvek a stačilo to \dopl.}
+
+\otazka{Jak v programu zjistíš, jestli je pole seřazené?}{
+Stačí jeden průchod a porovnávat \pojem{sousedy}. Jakmile je levý větší než pravý, pole seřazené není.
+\kod[firstline=20, lastline=25, gobble=4]{09/Bisekce.java}
+Cyklus začíná jedničkou, aby měl první porovnávaný prvek levého souseda. Je to \(O(N)\). Test před každou bisekcí by tedy zrušil celou její výhodu, dělá se jen jednou po načtení dat. Přesně takové rozhodnutí chce zadání \zdrojo{P7}{zadani.txt}.}
+
+\otazka{Co vypíše tento kód?}{
+\kod[firstline=3, lastline=10, gobble=8]{09/CoVypise.java}
+Vypíše \pojem{true 2}. Osmička je na indexu 1, ale \kr{i} se zvýší ještě jednou po nálezu, až pak se vyhodnotí podmínka cyklu. Index nálezu je tedy \kr{i - 1}. Druhá osmička na indexu 3 se už neprohlíží \dopl.}
+
+\otazka{Kolik kroků binárního vyhledávání stačí na telefonní seznam s milionem jmen?}{
+\pojem{Nejvýš 20.} Hledej nejmenší mocninu dvou, která je větší než počet prvků: \(2^{20}\) = 1\,048\,576 je víc než milion, \(2^{19}\) = 524\,288 je méně.
+
+Na tisíc prvků stejně vyjde 10, protože \(2^{10}\) = 1024. U tabule si stačí pamatovat, že deset kroků odpovídá tisícinásobku \dopl.}
+
+\otazka{Od kolika hledání se vyplatí pole o 1000 prvcích seřadit?}{
+Porovnej celkovou práci obou postupů:
+\begin{itemize}
+  \item \pojem{Bez řazení:} jedno úspěšné hledání stojí v průměru 500,5 porovnání, \textit{k} hledání 500,5 · \textit{k}.
+  \item \pojem{S řazením:} jednou 12\,760 porovnání za Quick sort a pak nejvýš 10 kroků na hledání, tedy 12\,760 + 10 · \textit{k}.
+\end{itemize}
+Rovnost nastane pro \textit{k} = 12\,760 / 490,5 ≈ 26,01. Řadit se tedy vyplatí \pojem{od 27 hledání}. Pro sto hledání je to 50\,050 proti 13\,760. Počet porovnání Quick sortu změřil program na jednom náhodném pořadí, pro jiné se trochu změní \dopl.}

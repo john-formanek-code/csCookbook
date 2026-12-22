@@ -1,0 +1,17 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:24-rozpory}
+
+Od vyučujících jsou k dispozici zadání písemek a ukázkové programy, které náhodná čísla používají. Výklad seedu ani míchání v nich není.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Dvouprůchodová metoda prohazuje každý prvek s kteroukoli pozicí v poli \zdrojo{H7}{PermutationGenerator}, stejně i cvičný program \zdrojo{VP1}{MichaniPole.java}. & Výsledek je permutace a na cvičení to stačí. Některá pořadí ale vycházejí častěji. Správně se losuje jen z dosud nehotové části \zdroj{W16l}{}. \\
+Dva průchody jsou uvedené jako nevýhoda \zdroj{SR22}{1}. & Dvakrát projít pole je pořád lineární práce. Tentýž zdroj metodu hodnotí jako nejrychlejší. \\
+\kr{Rnd} vrací „náhodné číslo“ \zdroj{P22}{2}. & Přesně je pseudonáhodné. V běžné řeči se to nerozlišuje, u zkoušky na rozdíl upozorni. \\
+Permutace je „skupina všech prvků“ v jakémkoli pořadí \zdroj{SR22}{1}. & Rozhoduje právě pořadí. Skupina prvků je u všech permutací stejná, liší se jen tím, jak jdou za sebou. \\
+\bottomrule
+\end{tabular}
+\end{center}

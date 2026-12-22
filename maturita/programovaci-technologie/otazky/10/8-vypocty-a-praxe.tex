@@ -1,0 +1,71 @@
+% Výpočty a praktické úlohy k otázce 10
+\section{Výpočty a praktické úlohy}\label{sec:10-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Postupy krok za krokem a další příklady jsou v přípravě na praktickou zkoušku, téma 14.
+
+\otazka{Jak si poradíš, když máš libovolný algoritmus krokovat u tabule?}{
+\begin{enumerate}
+  \item Napiš pole a pod něj \pojem{indexy od nuly}.
+  \item Řekni, kterou variantu používáš: vzestupně, u Select sortu minimum na začátek, u Quick sortu prostřední pivot.
+  \item Piš stav pole \pojem{po každé fázi} na nový řádek a podtrhni hotovou část.
+  \item U Quick sortu piš pod pole ukazatele \kr{i} a \kr{j} a před každou výměnou řekni, proč se zastavily.
+  \item Nakonec zkontroluj, že je pole seřazené a \pojem{žádný prvek nezmizel ani nepřibyl} \dopl.
+\end{enumerate}}
+
+\otazka{Vypočítej počet porovnání Bubble sortu pro 5, 10 a 1000 prvků.}{
+Dosaď do vzorce \(\frac{1}{2}(n^2-n)\) \zdroj{P2}{11}, pohodlněji \(n \cdot (n-1) / 2\):
+\begin{itemize}
+  \item 5 · 4 / 2 = \pojem{10}
+  \item 10 · 9 / 2 = \pojem{45}
+  \item 1000 · 999 / 2 = \pojem{499\,500}
+\end{itemize}
+Součet \((n-1) + \dots + 1\) si odvodíš i bez vzorce. První a poslední sčítanec dají dohromady \textit{n}, druhý a předposlední taky, a takových dvojic je \((n-1)/2\).}
+
+\otazka{Bubble sort seřadil 10\,000 prvků za sekundu. Jak dlouho potrvá 100\,000? A Quick sort?}{
+Bubble sort asi \pojem{100 sekund}. Prvků je 10krát víc a složitost je kvadratická, čas tedy vzroste \(10^2\)krát.
+
+U Quick sortu porovnej \(n \log_2 n\): pro 10\,000 je to asi 10\,000 · 13,3, pro 100\,000 asi 100\,000 · 16,6. Podíl vychází \pojem{12,5krát}.
+
+Odpovídá to i měření z hodin. Bubble sortu vzrostl čas z 0,94 s na 89 s, Quick sortu z 0,0021 s na 0,026 s \zdroj{P2}{43}.}
+
+\otazka{Podle stavu pole poznej algoritmus.}{
+Pole bylo na začátku 7 2 5 9 1. Po \pojem{dvou fázích} vypadá takto:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{stav} & \textbf{algoritmus} & \textbf{podle čeho to poznáš} \\
+\midrule
+2 5 1 7 9 & Bubble sort & dvě největší čísla jsou na konci \\
+1 2 5 9 7 & Select sort (minimum) & dvě nejmenší čísla jsou na začátku \\
+2 5 7 9 1 & Insert sort & první tři prvky jsou seřazené, zbytek je nedotčený \\
+\bottomrule
+\end{tabular}
+\end{center}
+U Insert sortu po dvou fázích nezměněná jednička čeká na konci, i když patří na začátek. U Select sortu by už byla první \dopl.}
+
+\otazka{Co vypíše tento kód? Kolik fází Bubble sortu to je?}{
+\kod[firstline=5, lastline=13, gobble=8]{10/CoVypise.java}
+Vypíše \pojem{[2, 6, 4, 3, 9]}. Je to jediná fáze: 6 a 2 se prohodí, 6 a 9 ne, 9 a 4 ano, 9 a 3 ano. Devítka je na místě, zbytek seřazený není. Chybí vnější cyklus \dopl.}
+
+\otazka{Co vypíše výměna bez pomocné proměnné?}{
+\kod[firstline=17, lastline=20, gobble=8]{10/CoVypise.java}
+Vypíše \pojem{[4, 4]}. První přiřazení přepsalo devítku čtyřkou a původní hodnota už nikde není.
+
+Správně jsou to tři kroky: \kr{pom = data[0]}, \kr{data[0] = data[1]}, \kr{data[1] = pom}. Proto se jedna výměna počítá jako tři přesuny \dopl.}
+
+\otazka{Co vypíše toto jedno rozdělení Quick sortu?}{
+\kod[firstline=24, lastline=37, gobble=8]{10/CoVypise.java}
+Vypíše \pojem{[2, 1, 5, 6, 9, 8, 7] i = 3, j = 2}. Pivot je 5.
+\begin{enumerate}
+  \item \kr{i} stojí na 8 (index 0), \kr{j} přeskočí 7 a stojí na 2 (index 5). Prohodí se.
+  \item \kr{i} přeskočí 1 a stojí na 6 (index 2), \kr{j} přeskočí 9 a stojí na 5 (index 3). Prohodí se.
+  \item \kr{i} = 3 a \kr{j} = 2, ukazatele se překřížily.
+\end{enumerate}
+Dál se řadí úseky 0 až 2 a 3 až 6 \dopl.}
+
+\otazka{Seřaď pole knih podle ceny. Co se v algoritmu změní?}{
+Jen \pojem{porovnání}. Objekty nejde porovnat znaménkem \kr{>}, proto má třída metodu \kr{compareTo}. Ta vrátí záporné číslo, nulu, nebo kladné číslo podle toho, jestli je první objekt menší, stejný, nebo větší \zdroj{W14c}{}.
+\kod[firstline=13, lastline=17, gobble=4]{10/Kniha.java}
+Insert sort ji pak jen zavolá:
+\kod[firstline=4, lastline=14, gobble=4]{10/RazeniObjektu.java}
+Podmínka \kr{data[j].compareTo(key) > 0} čti jako \textit{data[j] je větší než key}. Zbytek je Insert sort beze změny. Metodu předepisuje rozhraní \kr{Comparable} (viz otázka 14) \dopl.}

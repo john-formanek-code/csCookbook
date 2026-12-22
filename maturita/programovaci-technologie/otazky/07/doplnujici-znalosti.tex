@@ -1,0 +1,61 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak prohlížeč s kódem pracuje}\label{sec:07-dopl-prohlizec}
+
+\otazka{Co udělá prohlížeč od stažení HTML po hotovou stránku?}{
+\begin{enumerate}
+  \item Přečte HTML a sestaví z něj v paměti \pojem{strom prvků (DOM)}. Kořen je \kr{html}, z něj vedou větve \kr{head} a \kr{body} a tak dál až k jednotlivým textům.
+  \item Když narazí na \kr{<link>} nebo \kr{<img>}, soubory si stáhne dalšími požadavky.
+  \item Podle CSS přiřadí každému prvku vzhled.
+  \item Spočítá rozměry a polohu.
+  \item Vykreslí výsledek na obrazovku.
+\end{enumerate}
+\zdroj{W107s}{} Strom vysvětluje několik věcí najednou. Selektor \kr{nav a} hledá uzel pod uzlem. Při dědění teče barva stromem dolů. A JavaScript mění stránku tak, že mění tenhle strom, soubor na serveru zůstane stejný \dopl.}
+
+\otazka{Proč se „zobrazit zdroj stránky“ a záložka Prvky v F12 můžou lišit?}{
+Zdroj je \pojem{text, který přišel ze serveru}. Prvky ukazují \pojem{DOM po opravách a změnách}: s doplněnými zavíracími značkami, s opraveným křížením a s tím, co přidal JavaScript \zdroj{W107l}{}.
+
+Porovnání obou prozradí, jak prohlížeč pochopil chybný kód. Validátor je potřeba pustit na zdroj, v DOM už jsou chyby opravené \dopl.}
+
+\section{Stránka pro různé obrazovky}\label{sec:07-dopl-responzivni}
+
+\otazka{Co je responzivní web a jak funguje media query?}{
+Stránka, která se \pojem{sama přizpůsobí šířce okna}. Není to druhá verze pro mobil, HTML je jedno a mění se jen CSS. Stojí na třech věcech \zdroj{W107u}{}:
+\begin{itemize}
+  \item rozměry v relativních jednotkách místo pevných pixelů,
+  \item obrázky, které nepřetečou: \texttt{max-width: 100\%},
+  \item \pojem{media queries}, tedy podmínky kolem pravidel CSS. Pravidla uvnitř platí, jen když podmínku okno splňuje \zdroj{L33}{4}.
+\end{itemize}
+\kod{07/responzivni.css}
+Na širokém okně jsou sloupce vedle sebe, do šířky 600 px pod sebou. Podmínka \pojem{nepřidává přesnost selektoru}, proto se píše až za běžná pravidla: při shodě rozhoduje pořadí \dopl.}
+
+\otazka{Proč se do hlavičky píše \kr{meta viewport}?}{
+Mobilní prohlížeče počítají s tím, že web je dělaný pro monitor. Stránku proto vykreslí na myšlené \pojem{široké ploše a celou ji zmenší}. Text je pak nečitelný a media query pro úzké okno se nespustí \zdroj{W107u}{}.
+
+Zápis \kr{<meta name="viewport" content="width=device-width, initial-scale=1.0">} řekne: použij skutečnou šířku displeje. Editor ho vkládá do nové stránky sám, proto ho najdeš i ve svých cvičeních \zdrojo{VP8}{CSS01}.}
+
+\otazka{Co umí flexbox a proč nahradil \kr{float}?}{
+\kr{float} vznikl na obtékání obrázků textem, na sloupce se používal z nouze. \pojem{Flexbox} je na rozmístění přímo určený: rodiči se nastaví \kr{display: flex} a jeho přímí potomci se srovnají \pojem{podél hlavní osy}, standardně do řady \zdroj{W107y}{}\zdroj{L18}{1}.
+\begin{itemize}
+  \item \kr{justify-content} rozmístí prvky podél hlavní osy, například \kr{space-between} s mezerami mezi nimi.
+  \item \kr{align-items} je zarovná napříč, \kr{center} tedy vyřeší i svislé vystředění.
+  \item Sloupce mají automaticky stejnou výšku.
+\end{itemize}}
+
+\section{Stránka pro každého}\label{sec:07-dopl-pristupnost}
+
+\otazka{Co znamená přístupný web a jak s ním souvisí HTML?}{
+Dá se používat \pojem{i bez zraku, bez myši nebo s horším viděním}. Většinu práce udělá správné HTML, protože předčítací programy se řídí značkami, ne vzhledem \zdroj{W107d}{}\zdroj{W107ad}{}:
+\begin{itemize}
+  \item nadpisy ve správných úrovních, uživatel po nich skáče jako po obsahu,
+  \item \kr{alt} u obrázků, popisek \kr{label} u políček,
+  \item skutečný odkaz nebo tlačítko, na které se dá dostat klávesou Tab, ne \kr{div} s JavaScriptem.
+\end{itemize}
+V CSS k tomu patří dostatečný kontrast textu a pozadí. Pomáhá to i ostatním, třeba s mobilem na slunci \dopl.}
+
+\otazka{Co z HTML využije vyhledávač?}{
+Čte stránku podobně jako předčítací program: \pojem{bez vzhledu, jen podle značek}. Titulek z \kr{title} použije jako nadpis výsledku, \kr{meta description} jako popisek pod ním \zdroj{W107e}{}. Z nadpisů a textů odkazů usuzuje, o čem stránka je \zdroj{W107i}{}.}
+
+\otazka{Co znamená označení HTML5?}{
+Dnes je to volné označení \pojem{současného HTML}. Dřív vycházely číslované verze s dlouhými přestávkami, teď je norma \pojem{živý dokument}, který se průběžně doplňuje a opravuje \zdroj{W107c}{}.
+
+Proti starším verzím přibyly hlavně sémantické značky jako \kr{header} a \kr{footer} a přehrávání zvuku a videa přímo ve stránce \zdroj{SV14}{1}. Staré stránky fungují dál: zastaralá značka se zakáže autorům, ale prohlížeče ji zobrazovat nepřestanou \zdroj{W107b}{}.}

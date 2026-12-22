@@ -1,0 +1,41 @@
+% Banka 05 e: sestavy
+\section{Sestavy}\label{sec:05-sestavy}
+
+\otazka{Co je sestava a k čemu slouží?}{
+Výstup dat \pojem{ve tvaru vhodném pro tisk}, například dodací list, faktura nebo seznam upomínek \zdroj{P30}{1}.
+
+Materiály říkají: „Sestavy slouží k prezentaci dat, zejména k jejich tisku v předem definované podobě na tiskárně“ \zdroj{P33}{1}. Podobu navrhneš jednou a při každém dalším otevření se naplní aktuálními daty. Vytváří se průvodcem nebo v návrhovém zobrazení.
+
+Zvláštní druh jsou \pojem{štítky}, třeba adresy na obálky nebo cenovky \zdroj{P33}{18--22}. Je to pořád sestava se zdrojem záznamů. Jen neskládá záznamy pod sebe, ale vedle sebe do mřížky, která odpovídá archu samolepek \dopl.}
+
+\otazka{Čím se liší sestava od formuláře?}{
+\pojem{V sestavě se data nedají měnit a umí se seskupovat.} Formulář je pro obrazovku a zápis \zdroj{P33}{1}, \zdroj{W05h}{}.
+
+Společné mají to, že oba potřebují zdroj záznamů a jsou rozdělené na sekce. Podle materiálů ale jen „lze v sestavách vytvářet tzv. úrovně seskupení dat“ \zdroj{P33}{1}. Každá skupina pak dostane vlastní záhlaví a zápatí.}
+
+\otazka{Jaké sekce sestava má a proč na nich záleží?}{
+Sekce určuje, \pojem{kolikrát se její obsah vytiskne} \zdroj{P33}{1}, \zdroj{W05h}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.30\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Sekce} & \textbf{Vytiskne se} & \textbf{Typický obsah} \\
+\midrule
+záhlaví, zápatí sestavy & jednou za celou sestavu & nadpis, celkový součet \\
+záhlaví, zápatí stránky & na každé straně & názvy sloupců, číslo strany \\
+záhlaví, zápatí skupiny & u každé skupiny & jméno čtenáře, počet jeho knih \\
+tělo & pro každý záznam & kniha a datum půjčení \\
+\bottomrule
+\end{tabular}
+\end{center}
+\obr[0.62\textwidth]{05/sekce-sestavy}{Návrh sestavy žáků seskupené podle třídy. Stejný výraz pro součet hodin je v zápatí třídy i sestavy.}{\zdroj{P35}{8}}
+Pole vložené do špatné sekce je častá chyba. Příjmení v záhlaví stránky by se ukázalo jen u prvního žáka na straně \dopl.}
+
+\otazka{Jak funguje seskupení v sestavě?}{
+Vybereš pole a sestava \pojem{záznamy se stejnou hodnotou dá k sobě}. Mezi skupiny vloží záhlaví a zápatí. Uvnitř skupiny se dá ještě řadit \zdroj{P33}{1, 15}.
+
+Sestava upomínek má skupinu podle čtenáře. V záhlaví je jméno jednou, pod ním všechny jeho nevrácené knihy a v zápatí počet. Bez seskupení by se jméno opakovalo na každém řádku a součet za čtenáře by nebylo kam dát \dopl.}
+
+\otazka{Proč dává stejný výraz \texttt{=Sum([Cena])} na dvou místech jiný výsledek?}{
+Protože souhrnná funkce počítá \pojem{záznamy, ke kterým patří její sekce} \zdroj{W05g}{}. V zápatí skupiny sečte jen skupinu, v zápatí sestavy všechno.
+
+Školní zadání toho využívá: součet zameškaných hodin za třídu a stejným výrazem za celou sestavu \zdroj{P35}{7--8}. Do zápatí stránky součet nepatří. Strana není skupina záznamů a ukázala by se chyba \dopl.}

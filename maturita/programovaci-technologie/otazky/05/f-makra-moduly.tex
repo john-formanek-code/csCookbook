@@ -1,0 +1,60 @@
+% Banka 05 f: makra a moduly
+\section{Makra a moduly}\label{sec:05-makra}
+
+Materiály vyučujících popisují hlavně modul a kód VBA. Makro jako samostatný objekt je proto doplněné z nápovědy Microsoftu.
+
+\otazka{Co je makro v Accessu?}{
+\pojem{Seznam hotových akcí, které Access provede po sobě.} Sestavuje se výběrem z nabídky, ke každé akci se jen doplní údaje, třeba název formuláře \zdroj{W105b}{}.
+
+Nemusíš přitom znát VBA \zdroj{SA11}{1}. Příklady akcí jsou otevření formuláře nebo sestavy, zavření okna, hledání záznamu a zpráva pro uživatele. Akce se dají i podmínit blokem Pokud, takže makro umí i jednoduché rozhodnutí \zdroj{W105c}{}.}
+
+\otazka{Jak se makro spustí a kde je uložené?}{
+Nejčastěji \pojem{událostí}, tedy něčím, co se ve formuláři stane: klepnutím na tlačítko, otevřením okna, změnou hodnoty. Makro se zapíše k události ve vlastnostech prvku \zdroj{W105b}{}. Dá se spustit i ručně z navigačního podokna, z jiného makra \zdroj{W105c}{}, nebo samo při otevření databáze, když se jmenuje \pojem{AutoExec} \zdroj{W105i}{}.
+
+\pojem{Samostatné} makro je vlastní objekt v navigačním podokně. Vyplatí se, když ho použije víc tlačítek, protože se pak opravuje na jednom místě. \pojem{Vložené} je schované uvnitř formuláře nebo sestavy a kopíruje se s nimi \zdroj{W105b}{}. V dnešním souboru .accdb vytvoří průvodce tlačítkem právě vložené makro \zdroj{W105d}{}.}
+
+\otazka{Co je modul?}{
+\pojem{Objekt, ve kterém je uložený kód VBA}, tedy deklarace, procedury a funkce. Podle umístění jsou dva hlavní případy \zdroj{P21}{4}:
+\begin{itemize}
+  \item \pojem{Standardní modul} je samostatný objekt a jeho veřejné funkce může použít celá databáze.
+  \item \pojem{Modul formuláře nebo sestavy} patří ke konkrétnímu oknu a jsou v něm reakce na jeho události.
+\end{itemize}
+Funkce na výpočet pokuty patří do standardního modulu, reakce na tlačítko Uložit do modulu formuláře. Samotný jazyk je v otázce 6.}
+
+\otazka{Čím se liší makro od kódu VBA a kdy už makro nestačí?}{
+Makro nabízí \pojem{jen část toho, co VBA} \zdroj{W105b}{}, zato ho sestaví i člověk, který neprogramuje.
+\begin{center}\small
+\begin{tabular}{@{}p{0.20\textwidth}p{0.35\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{Makro} & \textbf{VBA} \\
+\midrule
+jak vzniká & výběrem akcí z nabídky & psaním kódu \\
+co umí & otevřít, zavřít, filtrovat, hlásit & navíc cykly, vlastní funkce, práci se soubory a jinými programy \\
+záznamy & celou sadu najednou & i jeden po druhém \\
+bezpečnost & s bezpečnými akcemi běží i v nedůvěryhodné databázi & jen v důvěryhodné databázi \\
+\bottomrule
+\end{tabular}
+\end{center}
+Obsah tabulky vychází z nápovědy \zdroj{W105b}{}, \zdroj{W105d}{}. Obě cesty jsou propojené: kód může akci makra spustit přes objekt \kr{DoCmd} \zdroj{P21}{38}.
+
+Makro nestačí, když potřebuješ \pojem{vlastní funkci, cyklus přes záznamy nebo práci mimo Access}. Otevřít sestavu upomínek zvládne. Projít nevrácené výpůjčky jednu po druhé a každému čtenáři připravit jiný text podle počtu dní už je úkol pro VBA. Rozumné pravidlo: začít makrem a kód napsat, až když je opravdu potřeba \dopl.}
+
+\otazka{Jak se vlastní funkce z modulu dostane do dotazu?}{
+\pojem{Zavoláš ji ve vypočítaném poli stejně jako vestavěnou}. Stačí, aby byla veřejná a ve standardním modulu \zdroj{W105d}{}, \dopl.
+\kod{05/Pokuta.bas}
+V dotazu pak bude sloupec \kr{Částka: Pokuta([pujceno];Nz([vraceno];Date()))}. Funkce \kr{Nz} dosadí dnešek tam, kde kniha ještě není vrácená. Při 32 dnech vyjde \(2 \cdot 2 = 4\)~Kč, při 14 dnech nula. Výpočet je na jednom místě, a když se sazba změní, opraví se jen konstanta.}
+
+\otazka{Jak jedno tlačítko otevře sestavu jen pro vybrané město?}{
+Spojí se čtyři objekty a \pojem{dotaz si hodnotu vezme z otevřeného formuláře} \zdroj{W105g}{}:
+\begin{enumerate}
+  \item Formulář \textit{Výběr} má nevázané pole \textit{město} a tlačítko.
+  \item Dotaz má u města kritérium \texttt{[Forms]![Výběr]![město]}, tedy cestu formulář a prvek.
+  \item Sestava má tento dotaz jako zdroj záznamů.
+  \item Makro po klepnutí na tlačítko sestavu otevře.
+\end{enumerate}
+Od obyčejného parametru se to liší pohodlím: hodnota se vybírá ze seznamu a může ji použít víc dotazů najednou. Formulář musí zůstat otevřený, jinak si dotaz o hodnotu řekne oknem jako u parametru \dopl.}
+
+\otazka{Proč Access po otevření souboru blokuje obsah?}{
+Protože kód, některá makra a akční dotazy \pojem{můžou data nebo počítač poškodit}, a databáze přitom může být od kohokoli \zdroj{W105b}{}, \zdroj{W05j}{}.
+
+Dokud obsah nepovolíš, tlačítka s kódem nereagují a akční dotazy se neprovedou. Školní cvičení proto začínají povolením obsahu \zdroj{P31}{1}. U souboru neznámého původu ho nepovoluj, prohlédnout tabulky jde i bez toho \dopl.}

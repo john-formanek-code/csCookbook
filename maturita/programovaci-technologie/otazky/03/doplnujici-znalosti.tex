@@ -1,0 +1,61 @@
+% Doplňující znalosti k otázce 3
+\section{Nové funkce a co je za nimi}\label{sec:03-dopl-funkce}
+
+\otazka{Jak se změnily maticové vzorce v novém Excelu?}{
+Výsledek se sám \pojem{rozlije} do sousedních buněk a stačí Enter. Výslednou oblast není třeba předem označovat ani znát její velikost. Vzorec je jen v první buňce a ostatní z něj čtou \zdroj{W04w}{}.
+
+Když rozlití něco překáží, ukáže se \texttt{\#PŘESAH!} \zdroj{W04w}{}. Zápis přes Ctrl+Shift+Enter funguje dál, takže školní postup neselže v žádné verzi. Přibyly i funkce, které vracejí celé seznamy, třeba UNIQUE pro hodnoty bez opakování.}
+
+\otazka{Čím nahrazuje XLOOKUP starší SVYHLEDAT?}{
+Hledá a vrací ve \pojem{dvou samostatných oblastech}: \kr{XLOOKUP(co;kde_hledat;co_vrátit)}. Umí proto hledat i doleva, nevadí mu vložený sloupec, výchozí je přesná shoda a text pro nenalezeno má jako další argument \zdroj{W04v}{}.
+
+Odstraňuje tedy přesně ty chyby, kvůli kterým SVYHLEDAT tiše vrací špatný údaj. V Excelu 2016 a 2019 ale není a sešit tam ukáže chybu. Proto se pořád vyplatí umět SVYHLEDAT a INDEX s POZVYHLEDAT.}
+
+\otazka{Proč potřebuje přibližná shoda seřazenou tabulku?}{
+Protože Excel neprochází řádky po jednom, ale \pojem{půlí interval}, tedy hledá binárně. Podívá se doprostřed, podle výsledku zahodí polovinu tabulky a pokračuje ve zbytku. To funguje jen v seřazených datech (viz otázka 9).
+
+V neseřazené tabulce zahodí i polovinu, ve které správná hodnota byla. Nevypíše chybu, jen skončí jinde. Odměnou za seřazení je rychlost: v tisíci řádcích stačí asi deset porovnání \dopl.}
+
+\otazka{Co říká směrodatná odchylka?}{
+\pojem{Jak daleko jsou hodnoty obvykle od průměru.} Malá znamená, že jsou si podobné, velká, že jsou rozházené \zdroj{W103e}{}. Průměr a směrodatná odchylka spolu dávají mnohem lepší obraz než průměr sám.
+
+Třída se známkami 3, 3, 3, 3 má průměr 3 a odchylku 0. Třída se známkami 1, 1, 5, 5 má průměr také 3, ale odchylku 2. Excel má dvě verze: SMODCH.P, když máš všechny hodnoty, a SMODCH.VÝBĚR.S, když máš jen vzorek z většího celku \zdroj{W103e}{}.}
+
+\otazka{Jak se v Excelu spočítá vážený průměr známek?}{
+Funkcí \pojem{SOUČIN.SKALÁRNÍ děleno součtem vah}: \kr{=SOUČIN.SKALÁRNÍ(A2:A4;B2:B4)/SUMA(B2:B4)}, kde A jsou známky a B jejich váhy.
+
+Pro známky 1, 2, 4 s váhami 6, 3, 1 je to (6 + 6 + 4) / 10 = \pojem{1,6}. Obyčejný průměr by vyšel 2,33, protože by zkoušení s váhou 1 počítal stejně jako čtvrtletní práci. Stejně se počítá průměrná cena při nákupu různého množství \dopl.}
+
+\section{Souvislosti a praxe}\label{sec:03-dopl-praxe}
+
+\otazka{Čemu odpovídá kontingenční tabulka a SVYHLEDAT v databázi?}{
+Jsou to \pojem{tytéž operace, jen jinak zapsané} (viz otázka 11):
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Excel} & \textbf{SQL} \\
+\midrule
+filtr & WHERE \\
+řazení & ORDER BY \\
+souhrn, kontingenční tabulka & GROUP BY se SUM, COUNT, AVG \\
+SVYHLEDAT & JOIN dvou tabulek přes klíč \\
+filtr hodnot v kontingenční tabulce & HAVING \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozdíl je v tom, že SQL dotaz se zapíše jednou a pokaždé pracuje s aktuálními daty. V Excelu se výsledek vytvoří v listu a dá se hned dál upravovat \dopl.}
+
+\otazka{Dá se zjistit, jaký vstup vede k požadovanému výsledku, i bez finanční funkce?}{
+Ano, nástrojem \pojem{Hledání řešení} (Data, Citlivostní analýza). Zadáš buňku se vzorcem, cílovou hodnotu a buňku, kterou smí Excel měnit. Ten pak zkouší hodnoty, dokud se výsledek netrefí.
+
+Hodí se tam, kde by se rovnice špatně obracela: kolik kusů prodat, aby byl zisk nula, nebo kolik měsíčně spořit na určitou částku. Mění jen jedinou buňku a najde nejvýš jedno řešení. Tak hledá výsledek i počítač v numerické matematice: postupným přibližováním (viz otázka 21) \dopl.}
+
+\otazka{Proč se makro v souboru staženém z internetu nedá jen tak povolit?}{
+Office \pojem{makra v souborech stažených z internetu rovnou blokuje}, protože se přes ně šíří škodlivé programy. Místo tlačítka pro povolení ukáže jen upozornění \zdroj{W06u}{}. Windows si totiž u staženého souboru pamatují, odkud přišel.
+
+Když souboru věříš, odblokuje se ve vlastnostech souboru v Průzkumníku \zdroj{W06u}{}. Krok navíc je záměrný: dřív stačilo jedno bezmyšlenkovité kliknutí. Potká tě to i u vlastní práce stažené z cloudu \dopl.}
+
+\otazka{Čím se dnes dá makro nahradit?}{
+Na opakovaný import a čištění dat má Excel nástroj \pojem{Power Query}. Pamatuje si kroky podobně jako záznam makra: načti soubor, smaž prázdné řádky, rozděl sloupec. Po příchodu nového souboru se jen aktualizuje a kroky proběhnou znovu.
+
+Proti makru má dvě výhody: nic se neprogramuje a sešit nepotřebuje povolení, protože v něm není kód VBA. Na formuláře, tlačítka a reakce na uživatele ale nestačí, tam zůstává VBA \dopl.}

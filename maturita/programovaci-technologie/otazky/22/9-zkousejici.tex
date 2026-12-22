@@ -1,0 +1,60 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 22
+\section{Doplňující otázky zkoušejícího}\label{sec:22-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Proč se učit další paradigmata, když hrubá síla řešení vždycky najde?}{
+Protože ho nemusí najít \pojem{v rozumném čase}. Najít nejkratší cestu přes 10 měst zkoušením všech pořadí znamená 3,6 milionu možností, to jde. Pro 20 měst jich je přes dva triliony a při miliardě za sekundu by to trvalo asi 77 let.
+
+Ostatní paradigmata využívají něco, co o úloze platí: že se dá rozdělit, že se části opakují nebo že se slepá ulička pozná brzy \dopl.}
+
+\otazka{Čím se liší backtrack od hladového algoritmu?}{
+\pojem{Backtrack se umí vrátit, hladový algoritmus nikdy.} Oba skládají řešení po krocích.
+
+Hladový projde jedinou cestu, a když byla špatná, neví o tom. Backtrack projde všechny nadějné cesty, a proto nejlepší řešení najde, jen za to platí časem. Absolvent školy backtrack popisuje jako „Opak hladového algoritmu“ \zdroj{SR23}{1}.}
+
+\otazka{Dají se paradigmata spojit?}{
+Ano, a běžně se to dělá. Náš backtrack na mince zkouší \pojem{nejdřív největší minci}, takže jeho první řešení je přesně to hladové, 4 + 1 + 1. To hned slouží jako laťka: všechno, co nebude lepší, se ořízne.
+
+Podobně se u metody rozděl a panuj dělí jen velké úlohy a ty malé se dořeší hrubou silou, protože je to na malých datech rychlejší \zdroj{W15c}{251}, příklad s mincemi \dopl.}
+
+\otazka{Máš chytrý rychlý algoritmus, ale nevíš, jestli je správný. Jak ho ověříš?}{
+\pojem{Porovnej ho s hrubou silou na malých datech.} Ta je pomalá, ale skoro jistě správná. Program nechá oba postupy spočítat stovky malých vstupů a vypíše první, na kterém se liší.
+
+Takhle se u mincí 1, 3, 4 hned ukáže, že hladový postup selže na šestce. Shoda na malých datech není důkaz, ale jediný rozdíl stačí jako \pojem{protipříklad} \dopl.}
+
+\otazka{Co se stane, když metoda rozděl a panuj nemá nejmenší případ?}{
+\pojem{Nikdy se nezastaví.} Volá sama sebe pořád dál, každé volání zabere místo na zásobníku a Java program ukončí chybou \kr{StackOverflowError}.
+
+Nejmenší případ je tedy totéž co ukončovací podmínka rekurze (viz otázka 13). U Quick sortu je to část s jediným prvkem, u mincí částka, na kterou stačí jedna mince \dopl.}
+
+\otazka{Jak souvisí návrh shora dolů s jednotkovým testováním?}{
+Dobrý rozklad vytvoří \pojem{malé metody s jasným vstupem a výstupem} a přesně takové se dobře testují. Metodě \kr{spoctiPrumer} dáš pole a porovnáš výsledek.
+
+Kdyby všechno bylo v \kr{main}, nejde vyzkoušet výpočet bez čtení souboru a bez výpisu. Když se něco testuje špatně, je to často znamení, že je to \pojem{špatně rozdělené} \dopl.}
+
+\otazka{Kdy se testuje ve vodopádovém modelu a kdy v agilním vývoji?}{
+Ve vodopádu je hlavní testování \pojem{samostatná fáze po dopsání kódu}. V agilním vývoji se testuje \pojem{v každém kole}, protože každá část se hned předává.
+
+Agilní vývoj se proto bez automatických testů skoro neobejde. S každou novou částí se musí znovu ověřit i všechny předchozí a ručně by to brzy trvalo déle než samotné programování \dopl.}
+
+\otazka{Který model zvolíš pro program na výpočet mezd a který pro novou mobilní hru?}{
+\begin{itemize}
+  \item \pojem{Mzdy: spíš vodopád.} Pravidla dává zákon, jsou známá předem a chyba je drahá.
+  \item \pojem{Hra: agilní vývoj.} Nikdo předem neví, co bude hráče bavit. Vydá se malá část, sleduje se ohlas a podle něj se pokračuje.
+\end{itemize}
+Důležitější než volba je zdůvodnění: \pojem{jak dobře je na začátku známý cíl a jak často se bude měnit} \dopl.}
+
+\otazka{Uveď skutečnou chybu, kterou by odhalila hraniční hodnota.}{
+Dochovaná metoda na prvočísla hledá dělitele v cyklu, dokud platí \kr{index < Math.sqrt(value)} \zdrojo{H7}{Numbers}. Pro 2, 13 i 15 odpoví správně. O devítce ale tvrdí, že \pojem{je prvočíslo}.
+
+Odmocnina z devíti je 3, cyklus skončí u dvojky a dělitele 3 nezkusí. Hranicí jsou tu čísla, jejichž odmocnina je celá: 4, 9, 25. Oprava je \texttt{<=} místo \texttt{<}, ověřeno programem.}
+
+\otazka{Může být chyba v samotném testu?}{
+Může, a dá se na to přijít těžko, protože takový test \pojem{svítí zeleně}. Nejčastější případy:
+\begin{itemize}
+  \item test metodu jen zavolá a \pojem{nic netvrdí},
+  \item očekávaná hodnota je \pojem{opsaná z výpisu programu}, takže test potvrzuje chybu,
+  \item test závisí na tom, co před ním udělal jiný test.
+\end{itemize}
+Pomůže jednoduchá zkouška: schválně pokaz program nebo očekávanou hodnotu. Když test ani tak neselže, nic nehlídá \dopl.}

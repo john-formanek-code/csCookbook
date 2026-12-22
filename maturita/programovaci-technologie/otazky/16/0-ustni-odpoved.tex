@@ -1,0 +1,102 @@
+% Ústní odpověď na celou otázku 16. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:16-ustni}
+
+\subsection*{O čem otázka je}
+
+Když v programu ukládám data, nejdřív se ptám, co s nimi budu dělat. Potřebuju se vracet k poslední věci? Zpracovat je v pořadí, v jakém přišla? Nebo v nich rychle hledat? Na každou z těch potřeb se hodí jiná struktura: zásobník, fronta a binární strom.
+
+Říká se jim \pojem{abstraktní datové typy}, zkratkou ADT. Takový typ je popsaný jen tím, \pojem{jaké má operace a jak se chovají}. Jak jsou data uložená uvnitř, neříká. Je to jako volant v autě: vím, že s ním zatočím, a nemusím vědět, co se děje pod kapotou.
+
+Má to praktický důvod. Vnitřek můžu \pojem{kdykoliv vyměnit} za lepší a program, který strukturu používá, zůstane stejný. A nikdo zvenku nemůže data uvnitř omylem rozbít, protože k nim smí jen přes předepsané operace. V Javě k tomu slouží rozhraní. To předepíše metody a konkrétní třída je pak provede.
+
+\subsection*{Z čeho se staví}
+
+Uvnitř jsou v podstatě dvě možnosti. První je \pojem{pole}, tedy řada očíslovaných míst v paměti hned vedle sebe. Na kterékoli místo se dostanu okamžitě, ale délka pole je pevná.
+
+Druhá je \pojem{spojová struktura}. Tvoří ji \pojem{uzly}, malé objekty, kde každý nese hodnotu a odkaz na další uzel. Poslední odkaz je null, nevede tedy nikam. Funguje to jako hledání pokladu, kde na každém stanovišti leží lístek s cestou k dalšímu. Uzlů můžu přidat, kolik chci, ale doprostřed se dostanu jen postupně.
+
+\subsection*{Zásobník}
+
+\pojem{Zásobník} si představím jako stoh talířů. Nový talíř položím navrch a beru zase ten vrchní. Kdo přišel poslední, odchází první, anglicky last in, first out, zkratkou \pojem{LIFO}.
+
+Přidání prvku se jmenuje \pojem{push} a odebrání \pojem{pop}. Operace \pojem{peek}, někdy se jí říká top, vrchní prvek jen ukáže a nechá ho ležet. Poslední je dotaz, jestli je zásobník prázdný. K ničemu jinému než k vrcholu se nedostanu.
+
+Když tedy postupně vložím A, B a C, vrátí se mi v opačném pořadí: C, B, A. \pojem{Obrácení pořadí} je vlastnost, kvůli které se zásobník používá nejčastěji.
+
+Z prázdného zásobníku se odebírat nedá. Správně napsaný pop to nejdřív zkontroluje a \pojem{vyhodí výjimku}, aby program nepočítal s nesmyslem.
+
+\subsection*{Realizace zásobníku}
+
+Když zásobník postavím \pojem{z pole}, pamatuju si k němu jediné číslo, a to počet prvků. Je to zároveň index prvního volného místa. Při přidání tam hodnotu zapíšu a počet zvýším, při odebrání počet snížím a hodnotu přečtu. Když se pole naplní, vytvořím dvakrát větší a prvky do něj zkopíruju.
+
+Ve \pojem{spojové struktuře} si pamatuju jen odkaz na vrchol. Při přidání vytvořím nový uzel, \pojem{nejdřív} ho napojím na dosavadní vrchol a \pojem{teprve potom} na něj vrchol přesunu. V opačném pořadí by se celý zbytek zásobníku ztratil, protože by na něj nevedl žádný odkaz. Při odebrání posunu vrchol o uzel níž.
+
+V obou případech sáhnu jen na jedno místo. Operace proto trvá \pojem{pořád stejně dlouho}, ať je v zásobníku deset prvků, nebo milion. Výjimkou je chvíle, kdy se plné pole kopíruje do většího. Díky zdvojnásobení ale přichází čím dál vzácněji, takže v průměru skoro nic nestojí.
+
+Pole bývá v praxi rychlejší, protože má data u sebe. Spojová struktura zase roste po jednom a nikdy se nemusí kopírovat, jen každý uzel zabere navíc místo na odkaz.
+
+Zásobník používá každý program, i když o tom neví. Java si na něj ukládá \pojem{volané metody}, protože naposledy zavolaná metoda skončí první. Když se rekurze nezastaví, zásobník přeteče a program spadne na chybu StackOverflowError. Na stejném principu funguje krok zpět v editoru.
+
+Pěkný příklad je \pojem{kontrola závorek}. Procházím text a každou otevírací závorku dám na zásobník. Když přijde zavírací, vezmu si vrchol a podívám se, jestli je stejného typu. Funguje to, protože jako první se musí zavřít ta závorka, která se otevřela poslední. Na konci musí být zásobník prázdný, jinak zůstalo něco otevřené.
+
+\subsection*{Fronta}
+
+\pojem{Fronta} funguje jako lidé u pokladny. Kdo přišel první, odchází první, anglicky first in, first out, \pojem{FIFO}. Přidávám na konec operací \pojem{add} a odebírám ze začátku operací \pojem{remove}. I tady se na první prvek můžu jen podívat a zeptat se, jestli je fronta prázdná.
+
+Použiju ji všude, kde se má zpracovávat \pojem{v pořadí příchodu}. Typicky jsou to dokumenty, které čekají na tiskárnu, nebo požadavky na server. Fronta tak vyrovnává to, že požadavky chodí rychleji, než se stihnou vyřizovat. V algoritmech ji potřebuje průchod grafem do šířky.
+
+\subsection*{Realizace fronty}
+
+Ve spojové struktuře potřebuju \pojem{dva odkazy}, na první a na poslední uzel. Nový uzel připojím za poslední a posunu na něj odkaz na konec. Při odebrání posunu odkaz na začátek o uzel dál. Bez odkazu na konec by se při každém přidání musela projít celá fronta.
+
+Jedno místo je tu ošidné. Když odejde poslední prvek, musí se vynulovat \pojem{oba odkazy}. Jinak ten na konec dál ukazuje na uzel, který už ve frontě není, a další přidaný prvek se připojí za něj a ztratí se.
+
+V poli je problém jiný. Když odebírám ze začátku, zůstává tam prázdné místo, a posouvat kvůli němu všechny ostatní prvky by bylo pomalé.
+
+Používá se proto \pojem{kruhové pole}. Posunu jen index začátku, a když dojdu na konec pole, pokračuju zase od nuly. Uvolněná místa se tak použijí znovu. Třeba z plného pole o čtyřech místech dvakrát odeberu a další dva prvky zapíšu na indexy nula a jedna, i když fronta začíná na indexu dvě. Vedle začátku si pamatuju i \pojem{počet prvků}, jinak by prázdná a plná fronta vypadaly stejně.
+
+\subsection*{Binární strom}
+
+Když dám uzlu místo jednoho odkazu dva, vznikne \pojem{binární strom}. Každý uzel má \pojem{nejvýš dva potomky}, levého a pravého. Nahoře je \pojem{kořen}, jediný uzel bez rodiče, a uzlu bez potomků se říká \pojem{list}. Každý uzel i se vším, co je pod ním, je zase menší strom, takzvaný \pojem{podstrom}. Počet kroků od kořene k nejvzdálenějšímu listu je \pojem{výška} stromu.
+
+Nejčastěji se realizuje spojovou strukturou. Uzel má hodnotu a dva odkazy a program si pamatuje jen kořen. Jde to ale i v poli. Kořen dám na index jedna a levý potomek leží vždycky na \pojem{dvojnásobku} indexu svého rodiče, pravý hned za ním. Odkazy nepotřebuju, polohu spočítám. Hodí se to pro strom bez děr, jinak v poli zůstává spousta prázdných míst.
+
+Binární stromy se používají třeba při kompresi dat. V \pojem{Huffmanově kódování} jsou znaky v listech a cesta vlevo nebo vpravo znamená nulu nebo jedničku. Častý znak leží blízko kořene, takže má krátký kód.
+
+\subsection*{Vyhledávací strom}
+
+Nejužitečnější je \pojem{binární vyhledávací strom}. Platí v něm jednoduché pravidlo: \pojem{vlevo od každého uzlu jsou jen menší hodnoty, vpravo jen větší}.
+
+Ukážu to na číslech padesát, třicet, sedmdesát, dvacet, čtyřicet a šedesát. Padesátka je první, takže je to kořen. Třicítka je menší, jde vlevo, sedmdesátka vpravo. Dvacítka je menší než padesát i než třicet, skončí tedy úplně vlevo. Čtyřicítka patří vpravo pod třicítku a šedesátka vlevo pod sedmdesátku. Nový uzel se vždycky připojí jako list, nic se nepřesouvá.
+
+Stejně se i hledá. Chci čtyřicítku: je menší než padesát, jdu vlevo, je větší než třicet, jdu vpravo a mám ji. Když dojdu na prázdné místo, hodnota ve stromu není. \pojem{Každým porovnáním zahodím celou jednu větev}, podobně jako při půlení intervalu.
+
+Kroků je tedy nejvýš tolik, kolik má strom pater. Do dobře rozvětveného stromu se vejde milion hodnot \pojem{asi do dvaceti pater}. Proč na to nestačí pole nebo spojový seznam? V seřazeném poli hledám rychle, ale při vložení musím všechny další prvky posunout. Do seznamu vložím snadno, ale hledám v něm uzel po uzlu. Vyhledávací strom \pojem{spojuje obě výhody}: rychle hledá a při vložení změní jediný odkaz.
+
+Nejpracnější je \pojem{mazání}. List jen odpojím a uzel s jedním potomkem tím potomkem nahradím. Když má potomky dva, přepíšu ho největší hodnotou z levého podstromu a její původní uzel odstraním. Tahle hodnota je větší než všechno ostatní vlevo a menší než všechno vpravo, takže pravidlo stromu dál platí.
+
+\subsection*{Průchody stromem}
+
+Celý strom můžu projít třemi způsoby. Liší se tím, \pojem{kdy přijde na řadu sám uzel}. \pojem{Preorder} vezme nejdřív uzel a pak oba podstromy. \pojem{Inorder} vezme levý podstrom, potom uzel a potom pravý. \pojem{Postorder} si nechá uzel až na konec.
+
+Nejdůležitější je inorder, protože vyhledávací strom vypíše \pojem{seřazený od nejmenší hodnoty}. Z mého příkladu tedy vyjde dvacet, třicet, čtyřicet, padesát, šedesát, sedmdesát. Je to vidět přímo z pravidla: nejdřív všechno menší, potom uzel, potom všechno větší. Postorder se hodí, když nejdřív potřebuju výsledky zdola, třeba když velikost složky na disku skládám z velikostí jejích podsložek.
+
+Píše se to \pojem{rekurzí}, protože každý podstrom je zase strom. Metoda zavolá sama sebe na levý a na pravý podstrom a zastaví se na prázdném místě.
+
+\subsection*{Kdy vyhledávací strom zklame}
+
+Strom má jednu slabinu. Když do něj vkládám \pojem{už seřazená čísla}, každé je větší než všechna předchozí a jde doprava. Místo stromu vznikne \pojem{jedna dlouhá větev}, vlastně spojový seznam. O tvaru stromu tedy nerozhodují jen hodnoty, ale i pořadí, v jakém přišly. Hledání mezi tisícem hodnot pak může stát tisíc porovnání místo zhruba deseti.
+
+Pomůže čísla předem zamíchat, nebo použít strom, který se sám \pojem{vyvažuje}. Ten po každém vložení ohlídá, aby jedna strana nebyla o moc hlubší než druhá. V Javě ho má uvnitř hotová třída TreeMap. Na zásobník i na frontu je v Javě hotová třída ArrayDeque.
+
+Všechny tři struktury mají společné, že \pojem{předepisují, jak se k datům dostanu}, a díky tomu jsou rychlé. Zásobník mi vydá poslední prvek, fronta první a vyhledávací strom ten, který hledám. A jestli je uvnitř pole, nebo uzly s odkazy, to ten, kdo je používá, řešit nemusí.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 až 12 minut. Na tabuli se hodí nakreslit tři věci: zásobník se šipkami při operaci push, strom z čísel 50, 30, 70, 20, 40, 60 a vedle něj dlouhou větev ze seřazených čísel. Když čas dochází, vynech přirovnání k volantu, uložení stromu v poli a postorder.\par
+\textbf{Zdroje k odpovědi.}
+ADT: \zdrojo{W116a}{Definice}, \zdroj{W16d}{81}.
+Spojová struktura: \zdroj{SR15}{1}, \zdroj{L4}{1}.
+Zásobník a fronta: \zdroj{SR15}{2--3}, \zdroj{SR16}{1--3}, \zdroj{W1}{36}, \zdrojo{VP1}{MujZasobnikDDS.java, MojeFrontaDDS.java}.
+Zásobník volání: \zdrojo{W116b}{2.5.2, 2.6}. Kruhové pole: \zdroj{L3}{1}.
+Binární strom: \zdroj{L4}{1--2}, \zdroj{W1}{27, 75--79}, \zdroj{W16d}{185--189}.
+Hotové třídy: \zdrojo{W13a}{ArrayDeque, TreeMap}.
+Přirovnání a příklady jsou doplněné. Vyučující mají v dostupných materiálech jen úlohu na zásobník \zdrojo{P6}{zasobnik} a zmínku o haldě a Huffmanově stromu \zdroj{P2}{41}\zdroj{P79}{36}.}

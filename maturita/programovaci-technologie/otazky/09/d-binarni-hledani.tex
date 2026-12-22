@@ -1,0 +1,76 @@
+% Podotázka b, druhá část: binární vyhledávání
+\section{Binární vyhledávání}\label{sec:09-binarni}
+
+\otazka{Co je binární vyhledávání a jakou má podmínku?}{
+Hledání, které v každém kroku \pojem{zahodí polovinu zbývajících prvků}. Podmínkou je \pojem{seřazené pole}, diagram vyučujících proto začíná krokem \textit{Načti seřazené Pole[N]} \zdrojo{P1}{BINARNI}.
+
+Říká se mu také \pojem{bisekce} \zdrojo{P7}{zadani.txt} nebo hledání půlením intervalu \zdroj{W1}{24}. Slovo binární tu nesouvisí s dvojkovou soustavou, znamená dělení na dvě části. Stejně hledáš slovo v papírovém slovníku: otevřeš ho uprostřed a podle písmene pokračuješ v jedné půlce.}
+
+\otazka{Proč binární vyhledávání potřebuje seřazené pole?}{
+Protože o zahozené polovině rozhoduje, \pojem{aniž by se do ní podívalo}. V seřazeném poli z jednoho prvku plyne něco o všech ostatních: je-li prostřední větší než hledaný, jsou větší i všechny napravo a hledaný mezi nimi být nemůže \zdroj{W1}{24}.
+
+V neseřazeném poli prostřední prvek o zbytku nic neříká. Algoritmus by zahodil i polovinu, ve které hledaný prvek je, a odpověděl by, že chybí. Nespadne a nic neohlásí, takže si chyby nevšimneš \dopl.}
+
+\otazka{Nakresli vývojový diagram binárního vyhledávání.}{
+Indexy L a R ohraničují část, kde prvek ještě může být. Cyklus má \pojem{podmínku na konci}.
+
+\begin{schema}{Binární vyhledávání podle diagramu vyučujících}{\zdrojo{P1}{BINARNI}}
+\begin{tikzpicture}[vd, node distance=3.4mm and 12mm]
+  \node[mezni] (z) {Z};
+  \node[podprogram, minimum width=40mm, below=of z] (n) {Načti seřazené Pole[N]};
+  \node[vstup, below=of n] (c) {Čti HLEDANE};
+  \node[proces, below=of c] (i) {L = 0\\R = N - 1};
+  \node[proces, below=8mm of i] (s) {STRED = (L + R) / 2};
+  \node[podm, below=of s] (r) {Pole[STRED] ==\\HLEDANE};
+  \node[podm, below=of r] (m) {Pole[STRED] <\\HLEDANE};
+  \node[proces, below=of m] (p) {R = STRED - 1};
+  \node[proces, right=10mm of p] (l) {L = STRED + 1};
+  \node[podm, below=9mm of p] (k) {L <= R};
+  \node[vstup, below=of k] (ne) {Piš NENALEZENO};
+  \node[vstup, right=34mm of ne] (an) {Piš NALEZENO};
+  \node[mezni, below=8mm of ne] (e) {K};
+  \draw (z) -- (n) (n) -- (c) (c) -- (i) (i) -- (s) (s) -- (r);
+  \draw (r) -- node[znak, left]{-} (m);
+  \draw (m) -- node[znak, left]{-} (p);
+  \draw (m.east) -- node[znak, above, pos=0.4]{+} (m.east -| l.north) -- (l.north);
+  \draw (p) -- (k);
+  \coordinate (pk) at ($(p.south)!0.5!(k.north)$);
+  \draw (l.south) -- (l.south |- pk) -- (pk);
+  \draw (k) -- node[znak, left]{-} (ne);
+  \draw (r.east) -- node[znak, above, pos=0.1]{+} (r.east -| an.north) -- (an.north);
+  \coordinate (is) at ($(i.south)!0.5!(s.north)$);
+  \draw[tok] (k.west) -- node[znak, above, pos=0.3]{+} ++(-14mm,0) coordinate (kw) -- (kw |- is) -- (is);
+  \draw (ne) -- (e);
+  \coordinate (nee) at ($(ne.south)!0.5!(e.north)$);
+  \draw (an.south) -- (an.south |- nee) -- (nee);
+\end{tikzpicture}
+\end{schema}
+
+Pořadí otázek: nejdřív rovnost, potom kterou polovinu nechat.}
+
+\otazka{Jak se binární vyhledávání zapíše v Javě?}{
+Dvěma hranicemi a cyklem, který běží, \pojem{dokud mezi nimi něco zbývá}.
+\kod[firstline=2, lastline=18, gobble=4]{09/Bisekce.java}
+O správnosti rozhodují tři místa: \pojem{počáteční} \kr{right = data.length - 1}, \pojem{posuny} \kr{middle - 1} a \kr{middle + 1} a \pojem{podmínka} \kr{left <= right} \zdrojo{P1}{Search.java}.
+
+Kód vyučujících má cyklus \kr{do ... while}. Dělá totéž, jen na prázdném poli spadne, protože do něj sáhne dřív, než otestuje meze \dopl.}
+
+\otazka{Proč se hranice posouvá na \kr{middle - 1} a \kr{middle + 1}, a ne jen na \kr{middle}?}{
+Prostřední prvek už je prověřený, takže do dalšího hledání \pojem{nepatří}. Hlavně by se ale cyklus mohl \pojem{zacyklit}.
+
+Příklad: \kr{left} = 4, \kr{right} = 5. Střed je (4 + 5) / 2 = 4, protože celočíselné dělení zahodí desetinnou část. S příkazem \kr{left = middle} by \kr{left} zůstalo 4, úsek by se nezmenšil a stejný krok by se opakoval pořád dokola \dopl.}
+
+\otazka{Podle čeho algoritmus pozná, že prvek v poli není?}{
+\pojem{Indexy se překříží}, \kr{left} je větší než \kr{right}. Úsek, kde by prvek mohl být, je prázdný \zdrojo{P1}{BINARNI}.
+
+Dokud platí \kr{left <= right}, zbývá aspoň jeden prvek. S podmínkou \kr{left < right} by cyklus skončil o krok dřív a poslední zbylý prvek by nikdo neprověřil \dopl.}
+
+\otazka{Hledaná hodnota je v seřazeném poli víckrát. Kterou bisekce najde?}{
+\pojem{Kteroukoli z nich}, podle toho, na kterou padne střed. Neplatí, že první. Totéž říká dokumentace o metodě \kr{Arrays.binarySearch} \zdroj{W14a}{}.
+
+Na otázku, jestli tam hodnota je, to stačí. Když potřebuješ první výskyt, po nálezu neskonči: zapamatuj si index a pokračuj v levé části. V poli 1, 4, 4, 4, 4, 7, 9 je první střed na indexu 3, první čtyřka je ale na indexu 1 \dopl.}
+
+\otazka{Dá se binárně hledat i v textech?}{
+Ano, na všem, co jde \pojem{porovnat a seřadit}. U textů se místo \kr{<} a \kr{>} použije metoda \kr{compareTo}, která vrátí záporné číslo, nulu, nebo kladné číslo \zdroj{W14c}{}.
+
+Pole musí být seřazené \pojem{stejným pravidlem}, kterým se hledá. U sestupně seřazeného pole stačí obě větve prohodit \dopl.}

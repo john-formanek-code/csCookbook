@@ -1,0 +1,77 @@
+% Podotázka b, druhá část: Caesarova šifra
+\section{Caesarova šifra}\label{sec:19-caesar}
+
+\otazka{Jak funguje Caesarova šifra?}{
+Absolvent školy ji popisuje takhle: „Šifrování spočívá v tom, že se abeceda posune o zadaný počet písmen“ \zdroj{SR21}{1}. Ten počet je \pojem{klíč}. Pro posun 3:
+\begin{center}\small
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{text} & A & B & C & D & E & \dots & W & X & Y & Z \\
+\midrule
+\textbf{šifra} & D & E & F & G & H & \dots & Z & A & B & C \\
+\bottomrule
+\end{tabular}
+\end{center}
+Každé písmeno horního řádku se nahradí tím pod ním, z AHOJ vznikne DKRM. Dešifruje se opačně, zdola nahoru. Abeceda se bere jako \pojem{kruh}: po Z pokračuje zase od A.}
+
+\otazka{Zapiš šifrování a dešifrování vzorcem.}{
+Pro pořadí písmene \(x\) od nuly a posun \(k\):
+\begin{itemize}
+  \item šifrování: \pojem{\((x + k) \bmod 26\)},
+  \item dešifrování: \pojem{\((x - k + 26) \bmod 26\)} \zdroj{SR21}{1}\zdroj{W16b}{34}.
+\end{itemize}
+Zápis mod znamená zbytek po dělení, v Javě operátor \texttt{\%}. V programu se kolem toho přidá převod znaku na pořadí a zpátky: \texttt{(char) ((c - 'A' + k) \% 26 + 'A')}.}
+
+\otazka{K čemu je v šifře zbytek po dělení?}{
+\pojem{Vrací posun z konce abecedy na začátek.} Z má pořadí 25 a po posunu o 3 vyjde 28, takové písmeno ale není. Zbytek po dělení 26 je 2, tedy C.
+
+Součty menší než 26 zbytek nezmění, proto se dá počítat vždycky a není potřeba žádná podmínka. Číslo 26 je počet písmen, pro jinou abecedu by bylo jiné \dopl.}
+
+\otazka{Proč se při dešifrování přičítá 26?}{
+Protože rozdíl \(x - k\) může být záporný a Java vrací pro záporné číslo i \pojem{záporný zbytek}: \texttt{-3 \% 26} je \(-3\). Po přičtení \kr{'A'} by vyšel znak před písmenem A.
+
+Přičtení 26 na výsledku nic nemění, je to jedna celá otočka kruhu. Absolvent k tomu píše „Proto, aby nebylo možné se dostat do záporných čísel“ \zdroj{SR21}{1}. Jistější je metoda \kr{Math.floorMod}: její výsledek je pro dělitel 26 vždycky 0 až 25, i když je posun větší než 26 \zdrojo{W16g}{floorMod}.}
+
+\otazka{Jak se Caesarova šifra naprogramuje?}{
+Jádrem je \pojem{metoda pro jediný znak}. Zašifrovat text pak znamená zavolat ji pro každý znak a výsledky připojovat.
+\kod[firstline=2, lastline=6, gobble=4]{19/Caesar.java}
+Dešifrování nepotřebuje vlastní metodu, stačí ji zavolat s posunem \kr{-k}. Malá písmena se počítají zvlášť, protože v tabulce znaků leží jinde než velká \dopl.}
+
+\otazka{Co s mezerami a interpunkcí?}{
+Obvykle se \pojem{nechávají beze změny}, protože posun platí jen pro písmena \zdrojo{H7}{CaesarovaSifra}.
+
+Zprávu to ale oslabuje, mezery luštění hodně usnadní \zdroj{W16b}{44}. Je podle nich vidět délka slov a krátké slovo se snadno uhodne. Kdo chce šifru aspoň trochu ztížit, mezery vynechá, nebo je zařadí do abecedy jako další znak \dopl.}
+
+\otazka{Kolik má Caesarova šifra klíčů a co z toho plyne?}{
+\pojem{25 použitelných.} Posun 26 vrátí původní text a posun 27 je totéž co 1. Podle absolventa hrubou silou „nejhůře na 25 kroků lze získat správný výsledek“ \zdroj{SR21}{1}.
+
+Stačí tedy vypsat 25 řádků a vybrat ten, který dává smysl. Počítač na to potřebuje zlomek sekundy, člověk pár minut \dopl.}
+
+\otazka{Jak funguje frekvenční analýza?}{
+Porovná \pojem{četnost písmen v šifře s četností písmen v jazyce}. Stejné písmeno má vždycky stejnou náhradu, takže se jeho četnost nezmění, jen se objeví pod jiným písmenem \zdroj{W16b}{44}.
+\begin{enumerate}
+  \item Spočítej výskyty písmen v šifře.
+  \item Předpokládej, že nejčastější z nich zastupuje E.
+  \item Posun je rozdíl jejich pořadí. Když vede O (14), je to \(14 - 4 = 10\).
+  \item Dešifruj. Když to nedává smysl, zkus místo E další časté písmeno \zdroj{W16b}{47}.
+\end{enumerate}
+V češtině bez diakritiky jsou nejčastější E, O a A \dopl.}
+
+\otazka{Kdy frekvenční analýza selže?}{
+\begin{itemize}
+  \item \pojem{Na krátkém textu}, kde o četnostech rozhoduje náhoda. V šifře ZYHG QL C WHYRB jsou nejčastější H a Y, obě jen dvakrát. H dá posun 3, Y posun 20. Správný je přitom 7.
+  \item \pojem{Když má stejné písmeno pokaždé jinou náhradu.} To už ale není Caesarova šifra.
+\end{itemize}
+Krátký text proto řeš hrubou silou. U delšího je výhoda, že posun dostaneš jediným výpočtem \dopl.}
+
+\otazka{Pomůže zašifrovat text Caesarovou šifrou dvakrát?}{
+\pojem{Ne.} Posun o 3 a potom o 5 je totéž jako jediný posun o 8. Útočník pořád zkouší jen 25 možností a o dvojím šifrování vůbec nemusí vědět.
+
+Platí to i u posunů, které se nasčítají přes 26: 20 a 10 dá 30, tedy 4 \dopl.}
+
+\otazka{Jaké má Caesarova šifra výhody a nevýhody?}{
+\begin{itemize}
+  \item \pojem{Výhody:} snadno se vysvětlí, naprogramuje i spočítá z hlavy, klíč je jediné číslo a šifra není delší než text.
+  \item \pojem{Nevýhody:} málo klíčů, zachované četnosti písmen a potřeba předat klíč.
+\end{itemize}
+K ochraně dat se nehodí. Hodí se na výuku, protože je na ní vidět všechno podstatné: klíč, šifrování, dešifrování i oba základní útoky \dopl.}

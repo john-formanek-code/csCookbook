@@ -1,0 +1,57 @@
+% Banka otázek e: rozšířený filtr a databázové funkce
+\section{Rozšířené filtry}\label{sec:03-filtr}
+
+\otazka{Co je rozšířený filtr a kdy ho potřebuješ?}{
+Filtr, který si \pojem{podmínky čte z oblasti buněk na listu}, ne z nabídky v záhlaví. V Excelu je pod příkazem Data, Upřesnit \zdroj{P46}{1}.
+
+Potřebuješ ho hlavně tehdy, když je mezi podmínkami \pojem{NEBO v různých sloupcích}, například plat nad 13\,000 nebo praxe pod 15 let. Automatický filtr sloupce vždy spojí přes A.
+
+Hodí se i tehdy, když se má výsledek zkopírovat jinam, vypsat bez opakování nebo když mají být podmínky vidět a snadno se měnit \dopl.}
+
+\otazka{Z jakých tří oblastí se rozšířený filtr skládá?}{
+\begin{itemize}
+  \item \pojem{Oblast seznamu}: filtrovaná data i se záhlavím.
+  \item \pojem{Oblast kritérií}: malá tabulka, nahoře názvy sloupců opsané z dat a pod nimi podmínky.
+  \item \pojem{Cíl}: kam se má výsledek zkopírovat. Je nepovinný, bez něj se řádky jen skryjí na místě.
+\end{itemize}
+Zadání proto říká: „Zde si nejprve musíte připravit oblast (tabulku) kritérií a potom pracovat s filtrem“ \zdroj{P46}{1}. Kritéria se dávají \pojem{nad data} a pod nimi zůstane aspoň jeden prázdný řádek \zdroj{W04m}{}. Vedle dat by je filtr mohl skrýt spolu s řádky \dopl.}
+
+\otazka{Jak se v oblasti kritérií zapíše A a jak NEBO?}{
+\pojem{Na jednom řádku je A, na různých řádcích NEBO} \zdroj{W04m}{}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{chci} & \textbf{záhlaví kritérií} & \textbf{řádky pod ním} \\
+\midrule
+dělník a zároveň plat nad 13\,000 & Funkce, Plat & jeden: dělník, \texttt{>13000} \\
+dělník nebo mistr & Funkce & dva: dělník; mistr \\
+plat mezi 13\,000 a 20\,000 & Plat, Plat & jeden: \texttt{>13000}, \texttt{<20000} \\
+\bottomrule
+\end{tabular}
+\end{center}
+U intervalu se záhlaví sloupce \pojem{napíše dvakrát vedle sebe}. Pod sebou by to bylo NEBO a vyhověl by každý plat, protože každé číslo je buď větší než 13\,000, nebo menší než 20\,000.}
+
+\otazka{Proč filtr na slovo dělník našel i dělníka montéra?}{
+Protože textové kritérium znamená \pojem{začíná na}, ne rovná se. Přesnou shodu je potřeba zapsat do buňky jako \kr{="=dělník"} \zdroj{W04m}{}.
+
+Stejně se chovají databázové funkce, které používají stejnou oblast kritérií. Na velikosti písmen nezáleží \dopl.}
+
+\otazka{Rozšířený filtr vrátil všechny řádky, nebo žádný. Kde je chyba?}{
+\begin{itemize}
+  \item \pojem{Všechny:} v oblasti kritérií je navíc prázdný řádek. Řádky znamenají NEBO a prázdný neomezuje nic, takže mu vyhoví každý.
+  \item \pojem{Žádný:} podmínky, které měly být pod sebou, stojí na jednom řádku a nikdo je nesplní naráz.
+  \item \pojem{Jiný počet, než čekáš:} záhlaví kritéria se neshoduje se záhlavím dat, stačí překlep nebo mezera. Proto se záhlaví kopíruje, neopisuje.
+\end{itemize}
+Filtr se po změně dat ani kritérií \pojem{nespustí sám}, musí se použít znovu \dopl.}
+
+\otazka{Jak se získá seznam bez opakujících se hodnot?}{
+Rozšířeným filtrem s volbou \pojem{Bez duplicitních záznamů} a s kopírováním jinam. Původní data zůstanou, jak byla. Školní úloha potřebuje takové seznamy zaměstnání, titulů a středisek, aby z nich pak šlo v buňce vybírat \zdrojo{P56}{Zadani1, list Zadání}.
+
+Druhá cesta je příkaz Odebrat duplicity. Ten ale opakované řádky \pojem{opravdu smaže}, takže patří na kopii dat \dopl.}
+
+\otazka{Co jsou databázové funkce a jak souvisí s rozšířeným filtrem?}{
+Funkce, které počítají \pojem{jen z řádků vyhovujících kritériím zapsaným na listu}. Kritéria mají stejnou podobu jako u rozšířeného filtru. Filtr řádky ukáže, funkce z nich vrátí jedno číslo.
+
+Všechny mají tři argumenty: \kr{DSUMA(databáze;pole;kritéria)}. Databáze je tabulka i se záhlavím, pole je název sloupce v uvozovkách, ze kterého se počítá. Ve škole se používají DSUMA, DPRŮMĚR, DMAX, DMIN, DPOČET, DPOČET2 a DZÍSKAT \zdrojo{P56}{databázové funkce, list zdroj}.
+
+Proti SUMIFS zvládnou i \pojem{NEBO} a podmínky jde měnit přímo na listu. SUMIFS je lepší, když se vzorec kopíruje do mnoha řádků, protože databázová funkce by pro každý potřebovala vlastní kritéria \dopl.}

@@ -1,0 +1,95 @@
+% Banka otázek a: základní pojmy, vzorce, základní funkce
+\section{Vzorce a základní funkce}\label{sec:02-funkce}
+
+\otazka{Co je tabulkový procesor a k čemu slouží?}{
+Program na práci s daty v tabulce, která \pojem{sama počítá}. Podle školního materiálu umožňuje „pohodlně vytvářet rozsáhlé tabulky, provádět automatické výpočty na základě zadávaných dat, definovat vzorce, funkce, vytvářet grafy v návaznosti na data v tabulce“ \zdroj{P87}{1}.
+
+S tabulkou se dá pracovat i jako s jednoduchou databází: jeden řádek je jeden záznam a záznamy jdou třídit a vybírat. Kromě Excelu sem patří třeba OpenOffice Calc \zdroj{P87}{1}.}
+
+\otazka{Co je sešit, list, buňka a oblast?}{
+\begin{itemize}
+  \item \pojem{Sešit} je celý soubor. Skládá se z listů a data v nich mohou být provázaná.
+  \item \pojem{List} je mřížka sloupců (písmena) a řádků (čísla). Do adresy z jiného listu se píše jeho jméno s vykřičníkem.
+  \item \pojem{Buňka} je průsečík sloupce a řádku, třeba B4.
+  \item \pojem{Oblast} je „vybraná skupina buněk“ \zdroj{P87}{5}.
+\end{itemize}
+Adresu souvislé oblasti tvoří levá horní a pravá dolní buňka s dvojtečkou, například \kr{B2:E4}. Nesouvislá oblast má víc takových částí oddělených středníkem, \kr{B2:E4;D3:F8} \zdroj{P87}{1, 5, 7}.}
+
+\otazka{Co všechno může být v buňce?}{
+Buď \pojem{konstanta}, tedy číslo, text nebo datum, nebo \pojem{vzorec}. Konstanta se sama nezmění, vzorec se přepočítá pokaždé, když se změní buňky, ze kterých čte \zdrojo{P88}{list 29\_1}.
+
+V buňce je vidět výsledek, celý obsah ukáže \pojem{řádek vzorců} nahoře \zdroj{P87}{2}. Podle něj poznáš, jestli je číslo v buňce spočítané, nebo jen napsané.
+
+Když má číslo zůstat textem, třeba telefon nebo PSČ s nulou na začátku, napíše se před něj apostrof. Excel ho pak nepočítá \zdrojo{P88}{list 29\_1}.}
+
+\otazka{Jaký je rozdíl mezi vzorcem a funkcí?}{
+\pojem{Vzorec} je celý výpočet v buňce, začíná rovnítkem. \pojem{Funkce} je hotový výpočet, který se ve vzorci použije. Vzorec \kr{=E7*$D$2} žádnou funkci nemá, vzorec \kr{=SUMA(E5:E8)/2} jednu má.
+
+Bez rovnítka bere Excel zápis jako text. Napíšeš-li jen \kr{11/2}, vznikne dokonce datum 11. února \zdroj{W04x}{}. Ve vzorci platí běžná priorita operátorů, proto se používají závorky \zdrojo{P88}{list 29\_1}.
+
+Funkce s oblastí je lepší než dlouhý součet \kr{=B2+B3+B4}. Když doprostřed oblasti vložíš nový řádek, \pojem{SUMA se sama rozšíří}, do součtu s plusy se nová buňka nedostane. Slovo v oblasti SUMA přeskočí, kdežto plus s ním skončí chybou \texttt{\#HODNOTA!} \dopl.}
+
+\otazka{Z čeho se skládá zápis funkce a co je vnořená funkce?}{
+Z \pojem{názvu a argumentů} v závorce. Argumenty jsou vstupy a v české verzi je odděluje středník, protože čárka už slouží jako desetinná: \kr{=ZAOKROUHLIT(A1;2)}. Některé argumenty jsou nepovinné a některé funkce žádný nemají, třeba \kr{DNES()}.
+
+\pojem{Vnořená funkce} je funkce použitá jako argument jiné funkce \zdroj{SA07}{1}, například
+
+\kr{=ZAOKROUHLIT(PRŮMĚR(B2:B11);1)}
+
+Nejdřív se spočítá průměr a jeho výsledek se zaokrouhlí. Počítá se tedy \pojem{zevnitř ven}.}
+
+\otazka{Do jakých skupin se funkce v Excelu dělí?}{
+Podle toho, s čím pracují \zdroj{SA07}{1}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.36\textwidth}p{0.33\textwidth}@{}}
+\toprule
+\textbf{skupina} & \textbf{k čemu} & \textbf{příklady} \\
+\midrule
+matematické & součty a zaokrouhlení & SUMA, ZAOKROUHLIT \\
+statistické & shrnutí mnoha čísel & PRŮMĚR, MAX, POČET \\
+logické & rozhodování & KDYŽ, A, NEBO \\
+textové & rozbor a skládání textu & ZLEVA, ČÁST, DÉLKA \\
+datum a čas & práce s daty & DNES, ROK, DENTÝDNE \\
+vyhledávací, finanční, databázové & viz otázka 3 & SVYHLEDAT, PLATBA \\
+\bottomrule
+\end{tabular}
+\end{center}
+Skupiny jsou i v průvodci funkcí. Ten po výběru funkce nabídne pole pro každý argument a rovnou ukáže výsledek, takže se názvy ani pořadí argumentů nemusíš učit zpaměti \dopl.}
+
+\otazka{Jaký je rozdíl mezi POČET, POČET2 a COUNTIF?}{
+\pojem{POČET} spočítá jen buňky s čísly, \pojem{POČET2} všechny neprázdné, COUNTIF ty, které splňují zadanou podmínku. Pro oblast s hodnotami 5, 0, \textit{xx} a jednou prázdnou buňkou vrátí POČET 2 a POČET2 3.
+
+Školní sešit to ukazuje na velké tabulce čísel, do které se vloudilo \textit{xx}: buněk je 390, ale čísel jen 389 \zdrojo{P91}{list 01 Čísla}. Rozdíl obou funkcí je tak i rychlá kontrola, jestli ve sloupci s čísly není text.}
+
+\otazka{Počítá PRŮMĚR i prázdné buňky a nuly?}{
+\pojem{Prázdné buňky a text vynechá, nuly započítá.} Průměr z hodnot 1, 3 a prázdné buňky je 2. Když místo prázdné buňky napíšeš nulu, vyjde 1,33.
+
+Proto záleží na tom, co chybějící údaj znamená. Neodevzdaný test za nula bodů patří do průměru jako nula, žák, který chyběl, má mít buňku prázdnou \dopl.}
+
+\otazka{Mění formát čísla jeho hodnotu?}{
+\pojem{Ne, mění jen zobrazení.} Buňka s hodnotou 2,6 a formátem bez desetinných míst ukáže 3, ale vzorce počítají s 2,6. Materiál k formátům tomu říká „optické“ zaokrouhlení \zdroj{P45}{8}.
+
+Skutečně hodnotu změní až funkce ZAOKROUHLIT. Rozdíl je vidět na součtu: 2,6 + 2,6 = 5,2, a list proto ukáže 3 + 3 = 5. Když mají čísla v dokladu sedět, zaokrouhluje se funkcí. Pro kusy se hodí ROUNDUP, která jde vždy nahoru: na 14,2 balení je potřeba 15 krabic \dopl.}
+
+\otazka{Co znamenají jednotlivé chybové hodnoty?}{
+Každá prozrazuje \pojem{druh chyby} \zdroj{W04f}{}\zdroj{W04x}{}:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.62\textwidth}@{}}
+\toprule
+\textbf{chyba} & \textbf{co se stalo} \\
+\midrule
+\texttt{\#DĚLENÍ\_NULOU!} & dělí se nulou nebo prázdnou buňkou \\
+\texttt{\#HODNOTA!} & do výpočtu se dostal text \\
+\texttt{\#NÁZEV?} & překlep ve jménu funkce nebo text bez uvozovek \\
+\texttt{\#ODKAZ!} & odkaz vede na smazanou buňku, řádek nebo list \\
+\texttt{\#NENÍ\_K\_DISPOZICI} & hledaná hodnota se nenašla \\
+\texttt{\#ČÍSLO!} & výpočet nemá řešení nebo má nepřípustný vstup \\
+\bottomrule
+\end{tabular}
+\end{center}
+Samé křížky \texttt{\#\#\#\#} chyba nejsou, jen se číslo nevejde do šířky sloupce. Jedna chyba se přenese do všech vzorců, které z buňky čtou. Hledej proto tu první, ostatní zmizí s ní.}
+
+\otazka{Jak místo chyby zobrazíš vlastní text a kdy se to nehodí?}{
+Funkcí \pojem{IFERROR}: \kr{=IFERROR(A1/B1;"chybí počet")}. Když první argument spočítat jde, vrátí se výsledek, jinak druhý argument.
+
+Nehodí se, dokud vzorec ladíš. Funkce \pojem{skryje všechny chyby}, tedy i překlep ve jménu nebo smazaný odkaz, a list pak vypadá v pořádku, i když není. Přidává se až k hotovému vzorci, u kterého přesně víš, jaká chyba smí nastat \dopl.}

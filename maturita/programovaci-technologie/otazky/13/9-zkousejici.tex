@@ -1,0 +1,54 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 13
+\section{Doplňující otázky zkoušejícího}\label{sec:13-zkousejici}
+
+Otázky spojují víc podotázek nebo míří na časté omyly. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Když má atribut getter i setter, proč ho rovnou neudělat veřejný?}{
+Protože metoda může \pojem{něco udělat navíc}, holý atribut ne. Setter dnes zkontroluje zápornou hodnotu, zítra může změnu zapsat do souboru. Getter může hodnotu dopočítat jako u draka v letu. Volající kód se přitom nezmění.
+
+S veřejným atributem by se kontrola musela opisovat na každé místo, odkud se do něj zapisuje. A když setter opravdu nic nehlídá a nikdo ho nepotřebuje, je lepší ho vůbec nenapsat \dopl.}
+
+\otazka{Dva vojáci na sebe navzájem ukazují, ale žádná proměnná na ně už nevede. Uklidí je garbage collector?}{
+\pojem{Ano.} Nerozhoduje, jestli na objekt vede nějaký odkaz, ale jestli se k němu \pojem{program dostane od živé proměnné}. K téhle dvojici cesta nevede, i když se drží navzájem \zdrojo{W113a}{Generational Garbage Collection}.
+
+Poučka „nepotřebný objekt pozná podle toho, že na něj už neukazuje žádná reference“ \zdroj{SR03}{2} je tedy zjednodušení. Pro jednoduché příklady stačí, pro dvojici vzájemných odkazů už ne.}
+
+\otazka{Kolik vojáků vznikne příkazem \kr{Vojak[] rada = new Vojak[3];}?}{
+\pojem{Žádný.} Vznikne pole se třemi prázdnými místy a v každém je \kr{null}. Volání \kr{rada[0].getZivoty()} by skončilo výjimkou \kr{NullPointerException}.
+
+Každého vojáka je potřeba vytvořit zvlášť: \kr{rada[0] = new Vojak("Švejk");}. Konstruktor se volá jen tam, kde je \kr{new} a za ním jméno třídy se závorkami. U pole čísel ten problém není, tam jsou rovnou nuly \dopl.}
+
+\otazka{Napíšeš metodu \kr{prohod(Vojak a, Vojak b)}, která parametry prohodí. Bude fungovat?}{
+\pojem{Nebude.} Metoda prohodí jen svoje dvě kopie odkazů. Proměnné volajícího ukazují dál na původní vojáky.
+
+Je to nejrychlejší důkaz, že Java nepředává odkazem, protože v jazyce s předáním odkazem by taková metoda fungovala. V Javě pomůže prohodit prvky pole, \kr{prohod(int[] pole, int i, int j)}. Pole je objekt, takže jeho obsah metoda změnit může. Přesně to dělají řadicí algoritmy \dopl.}
+
+\otazka{Všichni vojáci mají najednou stejné životy. Kde je chyba?}{
+Atribut je \pojem{omylem statický}. Existuje pak jen jednou a každý nový voják ho přepíše všem. Často to vznikne tak, že se slovem \kr{static} umlčí hláška, že z \kr{main} nejde na instanční atribut.
+
+Druhá možnost: \kr{new} se provedlo jen jednou před cyklem a do seznamu se pořád vkládá \pojem{tentýž voják}. Odkazů je tam deset, objekt jeden \dopl.}
+
+\otazka{Setter zápornou hodnotu odmítá, a přesto ji objekt má. Jak se tam dostala?}{
+Nejspíš přes \pojem{konstruktor}, ve kterém kontrola chybí. V tvém cvičení s obdélníkem setter hlídá velikost do 75, ale konstruktor hodnotu jen uloží, takže výška 76 projde \zdrojo{VP1}{Draw\_rectangle.java}.
+
+Pravidlo má platit od vzniku objektu, proto patří na obě místa. Nejjednodušší je v konstruktoru setter zavolat, pak je kontrola napsaná jen jednou \zdrojo{VP1}{Rectangle.java}. Když se má od třídy dědit, označ takový setter \kr{final}, aby ho potomek nemohl přepsat (viz otázka 14). Třetí cesta je getter, který vydá odkaz na měnitelný objekt \viz{sec:13-dopl-objekty}.}
+
+\otazka{Dá se konstruktor přetížit? A přepsat?}{
+\pojem{Přetížit ano, přepsat ne.} Přetížení znamená víc konstruktorů s různými parametry v jedné třídě.
+
+Přepsat jde jen zděděnou metodu, a konstruktory se nedědí \zdrojo{W12b}{Inheritance}. Navíc by neměl stejné jméno, protože se vždy jmenuje podle své třídy. Potomek proto má vlastní konstruktor a ten předka zavolá přes \kr{super} \zdrojo{P5}{dedicnost/Shooter.java}.}
+
+\otazka{V konstruktoru studenta z hodiny je u záporného věku \kr{age = 0;}. Co je na tom špatně a proč to funguje?}{
+Příkaz nastaví \pojem{parametr, ne atribut}, protože ho parametr stejného jména zastínil. Správně je \kr{this.age = 0;} \zdrojo{P5}{tridy/Student.java}.
+
+Výsledek je přesto nula. Atribut totiž konstruktor vůbec nevyplnil a nevyplněný \kr{int} má výchozí hodnotu 0. Kdyby výchozí věk měl být 18, chyba by se ukázala: vyšla by pořád nula \dopl.}
+
+\otazka{Proč je \kr{n * faktorial(n--)} chyba?}{
+Protože \kr{n--} nejdřív \pojem{předá starou hodnotu} a teprve potom ji zmenší. Další volání dostane zase stejné číslo, k ukončovací podmínce se nikdy nepřiblíží a program skončí chybou \kr{StackOverflowError}, ověřeno programem.
+
+Správně je \kr{faktorial(n - 1)}. Vlastní \textit{n} se tím nezmění, což je dobře, protože se jím po návratu ještě násobí \dopl. V ukázce \kr{callSelfEnd} je naopak \kr{++count}. To hodnotu nejdřív zvýší, takže rekurze skončí \zdrojo{P4}{Sorts.java}.}
+
+\otazka{Jaký je rozdíl mezi \kr{StackOverflowError} a \kr{OutOfMemoryError}?}{
+Došlo \pojem{jiné místo v paměti}. \kr{StackOverflowError} znamená plný zásobník volání, typicky kvůli rekurzi bez konce. \kr{OutOfMemoryError} obvykle znamená plnou haldu, tedy příliš mnoho objektů, na které stále vede odkaz \zdrojo{W15g}{2.5.2, 2.5.3}.
+
+V prvním případě hledej ukončovací podmínku. Ve druhém seznam, do kterého se pořád přidává a nic se z něj neodebírá \dopl.}

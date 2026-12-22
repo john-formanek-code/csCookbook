@@ -1,0 +1,79 @@
+% Podotázka b: Numerické metody řešení rovnic, společné pojmy
+\section{Numerické řešení rovnic}\label{sec:21-rovnice}
+
+\otazka{Co je numerická matematika?}{
+Část matematiky, která místo úprav vzorců \pojem{hledá přibližný výsledek opakovaným výpočtem}. Absolvent školy to popisuje jako využití „neúnavnosti počítače (opakování výpočtů)“ \zdroj{SR24}{1}.
+
+Každý krok je jednoduchý a trochu zlepší předchozí odhad. Stejně počítá i kalkulačka, když po ní chceš odmocninu \dopl.}
+
+\otazka{Proč se rovnice řeší numericky, když existují vzorce?}{
+Protože \pojem{pro většinu rovnic použitelný vzorec není} \zdroj{W3}{3}. V rovnici \(2^x = -4x + 3\) je neznámá v exponentu i mimo něj a běžnými úpravami ji samotnou nedostaneš. Kořen přitom má, je to asi 0,4164.
+
+A i tam, kde vzorec je, potřebuješ nakonec číslo. Zápis \(\sqrt{2}\) je přesný, ale na výkres napíšeš 1,414 \dopl.}
+
+\otazka{Co je kořen a jak na něj převedeš libovolnou rovnici?}{
+\pojem{Kořen funkce} je bod, kde \(f(x) = 0\), tedy kde graf protne osu \textit{x} \zdroj{W3}{3}.
+
+Rovnici na to převedeš tak, že \pojem{všechno přesuneš na jednu stranu}. Z \(2^x = -4x + 3\) je \(2^x + 4x - 3 = 0\) a levá strana je funkce \textit{f}. Metoda se pak napíše jednou a pro další rovnici stačí vyměnit funkci \dopl.}
+
+\otazka{Co znamená iterace, aproximace a konvergence?}{
+\begin{itemize}
+  \item \pojem{Iterace} je jedno opakování výpočtu, tedy jeden průchod cyklem.
+  \item \pojem{Aproximace} je přibližná hodnota, kterou průchod vydal.
+  \item \pojem{Konvergence} znamená, že se aproximace blíží ke správnému výsledku \zdroj{W3}{5}.
+\end{itemize}
+Samo opakování ke konvergenci nestačí. Posloupnost z písemky \kr{novy = -2 * stary + 3} s prvním členem 3 \zdrojo{P6}{Závěrečná písemka} dává 3, −3, 9, −15, 33. Hodnoty utíkají pryč, výpočet \pojem{diverguje} \dopl.}
+
+\otazka{Co je separace kořenů?}{
+Příprava před samotnou metodou: najdeš \pojem{intervaly, z nichž každý obsahuje právě jeden kořen} \zdroj{W3}{4}. Bez ní nevíš, kolik kořenů rovnice má, ani odkud začít.
+
+Dělá se z grafu, nebo tabulkou: dosazuješ třeba celá čísla a sleduješ, kde se změní znaménko.}
+
+\otazka{Proč opačná znaménka na krajích zaručí, že uvnitř je kořen?}{
+Protože \pojem{spojitá} funkce, tedy taková, jejíž graf nakreslíš jedním tahem, nemůže přejít ze záporných hodnot do kladných jinak než přes nulu \zdroj{W3}{4}.
+
+V programu se to pozná součinem \(f(a) \cdot f(b) < 0\). Záporný součin dají jen dvě čísla s opačnými znaménky.}
+
+\otazka{Na krajích je stejné znaménko. Znamená to, že tam kořen není?}{
+\pojem{Neznamená}, jen ho takhle nepoznáš. Možnosti jsou dvě:
+\begin{itemize}
+  \item Kořenů je uvnitř sudý počet. Funkce \(x^3 - 4x + 1\) má v bodech 0 i 2 hodnotu 1, a přesto mezi nimi leží dva kořeny.
+  \item Graf se osy jen dotkne a vrátí se. Funkce \((x - 1)^2\) znaménko nezmění nikde, i když v bodě 1 kořen má \zdroj{W18a}{22}.
+\end{itemize}
+Pomůže jemnější krok tabulky nebo graf \dopl.}
+
+\otazka{Kdy se numerický výpočet zastaví?}{
+Když je sledovaná veličina \pojem{menší než zvolená přesnost epsilon} (\(\varepsilon\)). Přednáška VUT uvádí tři možnosti, u půlení je navíc čtvrtá \zdroj{W3}{5}\zdroj{W18a}{23}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.34\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{co se sleduje} & \textbf{kdy se hodí} \\
+\midrule
+rozdíl dvou odhadů po sobě & běžná volba u Newtonovy metody a u sečen \\
+tentýž rozdíl vydělený odhadem & když je kořen velmi velký, nebo blízko nuly \\
+velikost \(|f(x)|\) & rychlá kontrola, jak blízko jsi nule \\
+délka intervalu & jen u půlení, jako jediná zaručuje chybu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Skutečnou chybu sledovat nemůžeš, protože přesný kořen neznáš.}
+
+\otazka{Je po splnění zastavovací podmínky chyba určitě menší než epsilon?}{
+\pojem{Není}, kromě délky intervalu u půlení. Ostatní podmínky jsou jen odhad \zdroj{W3}{5--6}.
+
+Splést je může třeba plochý graf. Funkce \((x - 1)^4\) má v bodě 1,09 hodnotu jen 0,00007, ale ke kořeni zbývá ještě 0,09. Jistotu dá kontrola znamének kousek vlevo a kousek vpravo od výsledku: když jsou opačná, je kořen mezi nimi \dopl.}
+
+\otazka{Proč v podmínce nestačí napsat \kr{f(x) == 0}?}{
+Protože přesná nula \pojem{nemusí vyjít nikdy}. Typ \kr{double} má omezený počet číslic a výsledky zaokrouhluje. Pro \(x^2 - 2\) vrátí i nejlepší možná odmocnina ze dvou asi \(4 \cdot 10^{-16}\), ne nulu, a cyklus by běžel donekonečna.
+
+Desetinná čísla se proto neporovnávají na rovnost. Ptáš se, jestli je jejich rozdíl v absolutní hodnotě dost malý \dopl.}
+
+\otazka{Co znamená, že jde o přesnost proti rychlosti?}{
+Menší epsilon dá \pojem{přesnější výsledek za cenu víc průchodů}. Absolvent školy to staví do středu celého tématu: „Celá numerická matematika je o poměru přesnosti proti době průběhu.“ \zdroj{SR24}{1}
+
+U půlení stojí každé další desetinné místo přes tři průchody. Přesnost 0,1 z intervalu délky 1 jsou 4 průchody, přesnost 0,000001 jich je 20 \dopl.}
+
+\otazka{Proč omezit počet průchodů, když už mám epsilon?}{
+Protože podmínka s epsilonem \pojem{nemusí nastat nikdy}. Zaokrouhlování může způsobit, že se požadované přesnosti nedosáhne \zdroj{W3}{6}. Newtonova metoda se navíc může zacyklit nebo utíkat pryč od kořene \viz{sec:21-newton}.
+
+S omezením program skončí a oznámí, že kořen nenašel. Bez něj zamrzne a nedozvíš se nic.}

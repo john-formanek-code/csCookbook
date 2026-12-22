@@ -1,0 +1,92 @@
+% Banka 06 d: procedury, funkce, parametry, chyby
+\section{Podprogramy}\label{sec:06-podprogramy}
+
+\otazka{Co je podprogram a proč program dělit?}{
+\pojem{Pojmenovaná posloupnost příkazů}, která má začátek a konec, dá se ovlivnit parametry a zavolat jménem. Může volat jiné podprogramy i sám sebe, tomu se říká rekurze, ale zapsat jeden dovnitř druhého nejde \zdroj{P21}{35}.
+
+Důvody jsou tři \dopl:
+\begin{itemize}
+  \item \pojem{Bez opakování:} výpočet je napsaný jednou, takže se i opravuje jednou.
+  \item \pojem{Přehlednost:} hlavní procedura se čte jako seznam kroků.
+  \item \pojem{Zkoušení po částech:} funkci ověříš na pár hodnotách dřív, než na ní postavíš zbytek.
+\end{itemize}}
+
+\otazka{Jaký je rozdíl mezi procedurou a funkcí?}{
+Funkce \pojem{vrací hodnotu}, procedura jen něco provede \zdroj{P21}{35}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.35\textwidth}@{}}
+\toprule
+ & \textbf{Procedura} & \textbf{Funkce} \\
+\midrule
+Zápis & \kr{Sub … End Sub} & \kr{Function … End Function} \\
+Výsledek & žádný & hodnota určitého typu \\
+Volání & samostatný příkaz & uvnitř výrazu \\
+Příklad & zapiš známky do tabulky & vrať známku podle bodů \\
+\bottomrule
+\end{tabular}
+\end{center}
+V Javě proceduře odpovídá metoda s návratovým typem \kr{void} \dopl.}
+
+\otazka{Jak funkce ve VBA vrátí výsledek?}{
+Hodnota se \pojem{přiřadí jménu funkce}: ve funkci \kr{VynasobDvema} stojí \kr{VynasobDvema = 2 * i} \zdroj{P21}{36}.
+
+Přiřazení na rozdíl od \kr{return} v Javě funkci \pojem{neukončí}, kód běží dál a výsledek jde ještě přepsat. Ukončí ji až \kr{End Function} nebo \kr{Exit Function}. Když na přiřazení zapomeneš, vrátí funkce výchozí hodnotu svého typu, u čísla nulu. Chyba se neohlásí \dopl.}
+
+\otazka{Jak se podprogram volá a kdy se píšou závorky?}{
+Procedura \pojem{bez závorek}, nebo se slovem \kr{Call} a se závorkami. Funkce \pojem{se závorkami}, když její výsledek používáš \zdroj{P21}{36}, \zdroj{W06ag}{}:
+\begin{itemize}
+  \item \kr{Zdvojnasob x, y}
+  \item \kr{Call Zdvojnasob(x, y)}
+  \item \kr{vysledek = Znamka(82)}
+\end{itemize}
+Zápis \kr{Zdvojnasob(x, y)} bez \kr{Call} je syntaktická chyba. S jediným parametrem projde, ale závorky z něj udělají výraz, takže se předá jen kopie a změna se ven nedostane \dopl.}
+
+\otazka{Jaký je rozdíl mezi ByVal a ByRef a co platí, když nenapíšeš nic?}{
+\pojem{ByVal předá kopii hodnoty, ByRef odkaz na původní proměnnou} \zdroj{P21}{36}, \zdroj{W06l}{}. Změna parametru se u ByVal ven nedostane, u ByRef ano.
+\kod{06/Predani.bas}
+Program vypíše \kr{5 a 10}. Proměnná a byla kopií x, kdežto b bylo jen druhé jméno pro y.
+
+Bez uvedení platí \pojem{ByRef} \zdroj{W06l}{}. Java to má u jednoduchých typů opačně, tam se vždy předává kopie. Bezpečnější je proto psát \kr{ByVal}, protože podprogram pak nemůže omylem přepsat proměnnou toho, kdo ho zavolal. \kr{ByRef} má smysl, když ji změnit opravdu má, třeba prohodit dvě hodnoty nebo vrátit víc výsledků. Pole se jinak než odkazem předat nedá \dopl.}
+
+\otazka{Co znamená Public, Private a Static před podprogramem?}{
+První dvě slova určují, \pojem{kdo ho smí zavolat}, třetí, \pojem{jestli si pamatuje proměnné} \zdroj{P21}{35}:
+\begin{itemize}
+  \item \pojem{Public:} všechny moduly. Platí i tehdy, když nenapíšeš nic \zdroj{W106c}{}.
+  \item \pojem{Private:} jen podprogramy stejného modulu. Tak editor zakládá událostní procedury, protože klepnutí na tlačítko se týká jen jeho formuláře.
+  \item \pojem{Static:} lokální proměnné si uchovají hodnotu mezi voláními.
+\end{itemize}}
+
+\otazka{Jaké hotové funkce VBA nabízí?}{
+Vyučující je dělí podle toho, \pojem{s čím pracují} \zdroj{P22}{1--11}. Stačí vědět, co se dá čekat, přesný název se dohledá:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.3\textwidth}p{0.44\textwidth}@{}}
+\toprule
+\textbf{Skupina} & \textbf{Funkce} & \textbf{K čemu} \\
+\midrule
+matematické & \kr{Abs}, \kr{Sqr}, \kr{Int}, \kr{Rnd} & absolutní hodnota, odmocnina, celá část, náhoda \\
+řetězcové & \kr{Len}, \kr{Left}, \kr{Mid}, \kr{InStr} & délka, část textu, pozice hledaného textu \\
+převodní & \kr{CLng}, \kr{CDbl}, \kr{CStr} & změna typu \\
+datum a čas & \kr{Date}, \kr{Year}, \kr{DateSerial} & dnešek, rok z data, datum složené z čísel \\
+kontrolní & \kr{IsDate}, \kr{IsEmpty} & jde hodnotu převést na datum, je proměnná prázdná \\
+\bottomrule
+\end{tabular}
+\end{center}
+Do poslední skupiny patří i \kr{IsNumeric}, které ověří, jestli jde hodnota převést na číslo \zdroj{W06d}{}.}
+
+\otazka{Jak program komunikuje s uživatelem bez formuláře?}{
+\pojem{InputBox se zeptá, MsgBox oznámí}. \kr{InputBox} vrátí zadaný text, po stisku Storno prázdný řetězec \zdroj{W06h}{}. Protože je to vždycky text, před výpočtem se kontroluje a převádí.
+
+\kr{MsgBox} ukáže zprávu, a když mu dáš tlačítka Ano a Ne, vrátí číslo stisknutého \zdroj{P24}{1--2}. Zápis \kr{If MsgBox("Smazat?", vbYesNo) = vbYes Then} tak slouží jako pojistka před nevratnou akcí.}
+
+\otazka{Jak se ve VBA ošetřují chyby za běhu a proč je Resume Next nebezpečný?}{
+Příkazem \pojem{On Error} \zdroj{P21}{33}:
+\begin{itemize}
+  \item \kr{On Error GoTo Chyba} při chybě skočí na návěstí Chyba,
+  \item \kr{On Error Resume Next} chybu přeskočí a pokračuje dalším řádkem,
+  \item \kr{On Error GoTo 0} zachytávání vypne.
+\end{itemize}
+Co se stalo, je v objektu \kr{Err}, jeho vlastnosti \kr{Number} a \kr{Description} dávají číslo a popis.
+\kod{06/Podil.bas}
+\kr{Exit Sub} před návěstím být musí, jinak by hlášení vyskočilo i po správném výpočtu. Dělení nulou má číslo 11, jen nula dělená nulou se hlásí jako přetečení, tedy 6 \dopl.
+
+\kr{On Error Resume Next} je nebezpečný, protože \pojem{chybu nevyřeší, jen ji schová}. Do dalších výpočtů pustí starou nebo nulovou hodnotu a špatný výsledek pak vypadá jako správný. Smysl má na jediném řádku, kde chybu čekáš a hned za ním ji otestuješ přes \kr{Err.Number}. Potom se zachytávání vypne příkazem \kr{On Error GoTo 0} \dopl.}

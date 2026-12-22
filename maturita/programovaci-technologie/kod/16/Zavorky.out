@@ -1,0 +1,6 @@
+"{[a+b]*(c)}" -> true
+"(]" -> false
+"(()" -> false
+")(" -> false
+"(({{)}}))" -> false
+"" -> true

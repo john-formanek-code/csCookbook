@@ -1,0 +1,44 @@
+% Doplňující otázky zkoušejícího k otázce 05
+\section{Doplňující otázky zkoušejícího}\label{sec:05-zkousejici}
+
+Otázky spojují víc objektů. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Popiš cestu jednoho údaje od zapsání až po vytištění.}{
+Knihovnice vybere ve \pojem{formuláři} čtenáře a knihu a zapíše datum. Access hodnoty uloží do \pojem{tabulky} výpůjček a při tom zkontroluje typy, ověřovací pravidla a integritu.
+
+Po měsíci stiskne tlačítko Upomínky. \pojem{Makro} otevře \pojem{sestavu}, sestava si řekne o data svému \pojem{dotazu} a ten je právě v tu chvíli přečte z tabulek. Datum vrácení je pořád prázdné, takže se výpůjčka vytiskne \dopl.}
+
+\otazka{Kam patří pravidlo, že cena musí být kladná: do tabulky, nebo do formuláře?}{
+\pojem{Do tabulky.} Platí pak vždycky, i pro jiný formulář, přidávací dotaz a ruční zápis.
+
+Kontrola jen ve formuláři se dá obejít jakoukoli jinou cestou. Do formuláře patří to, co pomáhá uživateli dřív, než udělá chybu: rozbalovací seznam, zamčené pole nebo srozumitelná hláška \dopl.}
+
+\otazka{Spojit tabulky jde i přímo v dotazu. K čemu tedy relace jsou?}{
+Čára v dotazu tabulky \pojem{jen spojí pro ten jeden dotaz}. Relace v okně Relace navíc \pojem{hlídá data při každém zápisu}, když má zapnutou integritu.
+
+Bez relace dotaz fungovat bude, ale mezi výpůjčkami se časem můžou objevit odkazy na smazané čtenáře. Relace je tedy pravidlo celé databáze, spojení v dotazu jen způsob čtení. Hotovou relaci navíc nový dotaz převezme sám \zdroj{W105f}{}.}
+
+\otazka{Nový záznam nejde uložit. Kde budeš hledat příčinu?}{
+V pravidlech tabulky, protože \pojem{ta rozhodují při ukládání}, i když píšeš do formuláře. Podle hlášky:
+\begin{itemize}
+  \item Access chce záznam v jiné tabulce: cizí klíč nemá protějšek a brání integrita.
+  \item Pole musí mít hodnotu: povinné pole není vyplněné.
+  \item Vlastní hláška: hodnota neprošla ověřovacím pravidlem.
+  \item Vznikla by duplicita: opakuje se primární klíč nebo jedinečný index.
+\end{itemize}
+Když ve formuláři nejde ani psát, je příčina jinde: zakázané úpravy, zamčený prvek nebo zdroj, který se měnit nedá, třeba souhrnný dotaz \dopl.}
+
+\otazka{Součet v dotazu vyšel větší, než je možné. Čím to bývá?}{
+Spojením 1:N se \pojem{záznam ze strany 1 zopakuje} tolikrát, kolik má protějšků, a jeho hodnota se započítá pokaždé.
+
+Součet cen všech knih je 1~184~Kč. Když do dotazu přidáš výpůjčky, 1984 a R.U.R. se započítají dvakrát, protože se dvakrát půjčily, a nepůjčené knihy naopak zmizí. Sčítej tedy jen nad tabulkou, které se součet týká, a teprve hotový výsledek spoj s ostatními \dopl.}
+
+\otazka{Dotaz je seřazený podle data, sestava nad ním ale ne. Proč?}{
+Sestava má \pojem{vlastní seskupení a řazení} a to platí před pořadím z dotazu.
+
+Když je seskupená podle čtenáře, musí nejdřív dát k sobě jeho knihy, takže řazení dotazu poruší. Pořadí uvnitř skupiny se proto nastavuje přímo v sestavě přidáním řazení \zdroj{P33}{15}, \dopl.}
+
+\otazka{Pro koho Access stačí a kdy sáhneš po MySQL a PHP?}{
+Access stačí, když s databází pracuje \pojem{pár lidí v jedné kanceláři na počítačích s Windows}. Okna i tisk vzniknou rychle a bez programování.
+
+Jakmile má být přístupná z webu nebo pro mnoho lidí najednou, patří data na \pojem{databázový server} a obrazovky do prohlížeče (viz otázky 11 a 12). Za to se platí tím, že formuláře i výpisy musíš naprogramovat. Návrh tabulek a relací zůstane stejný \dopl.}

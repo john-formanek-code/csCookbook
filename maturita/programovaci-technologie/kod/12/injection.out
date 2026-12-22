@@ -1,0 +1,3 @@
+SELECT * FROM ctenar WHERE email = '' OR '1'='1'
+Slepený dotaz: 4 čtenáři
+Připravený dotaz: 0 čtenářů

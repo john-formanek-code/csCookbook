@@ -1,0 +1,102 @@
+% Ústní odpověď na celou otázku 3. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:03-ustni}
+
+\subsection*{O čem otázka je}
+
+Základní Excel umí spočítat řádek a vzorec zkopírovat dolů. Tahle otázka je o tom, co dělat, když je dat hodně: \pojem{jak z velké tabulky dostat krátkou odpověď}. Jsou na to složitější funkce, nástroje na shrnutí dat a nakonec makra, která opakovanou práci udělají za mě.
+
+Budu se držet tabulky třiceti zaměstnanců. Na každém řádku je jeden člověk, jeho oddělení, funkce, vzdělání, plat a délka praxe.
+
+\subsection*{Maticové vzorce}
+
+Obyčejný vzorec vrátí jednu hodnotu do jedné buňky. \pojem{Maticový vzorec} pracuje s celými oblastmi najednou a může vrátit víc výsledků. \pojem{Matice} je přitom jen obdélníková tabulka čísel.
+
+Nejdřív si rozmyslím, jak velký výsledek bude, a tu oblast označím. Potom napíšu vzorec a potvrdím ho klávesami Ctrl, Shift a Enter. Že je maticový, poznám podle složených závorek kolem něj. V novém Excelu stačí Enter a výsledek se do okolních buněk rozlije sám.
+
+Výsledek takového vzorce drží pohromadě. Jednu jeho buňku nejde přepsat ani smazat, vždycky se upravuje celá oblast. Chrání mě to před tím, že si část výpočtu omylem pokazím.
+
+Typický příklad je \pojem{násobení matic} funkcí SOUČIN.MATIC. Nenásobí se buňka s buňkou, ale každý řádek první matice s každým sloupcem druhé. Proto musí mít první matice tolik sloupců, kolik má druhá řádků. Když vynásobím matici dva krát tři maticí tři krát tři, vyjde mi zase dva krát tři. Obráceně to nejde vůbec, takže záleží na pořadí.
+
+Dá se tak vyřešit i soustava rovnic. Koeficienty zapíšu jako matici, funkcí INVERZE k ní najdu \pojem{inverzní matici} a tu vynásobím pravou stranou. Předem si ověřím \pojem{determinant}. Když je nula, inverzní matice neexistuje a soustava nemá právě jedno řešení.
+
+V praxi se nejvíc hodí SOUČIN.SKALÁRNÍ. Vynásobí kusy s cenou v každém řádku a všechno sečte, takže mám cenu celého skladu v jedné buňce.
+
+\subsection*{Statistické funkce}
+
+\pojem{Statistické funkce} shrnou mnoho čísel do několika. Vedle průměru je důležitý \pojem{medián}. Je to prostřední hodnota, když čísla seřadím podle velikosti. Polovina lidí je pod ní a polovina nad ní.
+
+V naší tabulce je průměrný plat skoro sedmnáct tisíc, ale medián jen šestnáct tisíc tři sta. Průměr totiž nahoru táhne ředitel se třiceti pěti tisíci. S mediánem jeden extrém nepohne, a proto líp ukazuje, kolik bere běžný člověk. \pojem{Modus} je hodnota, která se opakuje nejčastěji.
+
+Často potřebuju statistiku jen z některých řádků. AVERAGEIF spočítá průměr pro jednu podmínku, třeba průměrný plat dělníků. Pro víc podmínek zároveň jsou funkce s písmenem S na konci, například \pojem{SUMIFS} sečte platy dělníků z oddělení elektro.
+
+Když mě zajímá rozložení, použiju funkci \pojem{ČETNOSTI}. Zadám jí hranice a ona spočítá, kolik hodnot padne do kterého intervalu, třeba kolik žáků má jedničku, dvojku a tak dál. Vidím tak, jestli jsou výsledky vyrovnané, nebo jestli jsou ve třídě dvě skupiny. Průměr by mi tohle neřekl. Pořadí jedné hodnoty mezi ostatními zase určí RANK.
+
+\subsection*{Finanční funkce}
+
+\pojem{Finanční funkce} počítají spoření a půjčky. Všechny stojí na pěti údajích: sazba, počet období, pravidelná splátka, částka na začátku a částka na konci. Čtyři zadám a pátý Excel dopočítá.
+
+Kolik se naspoří, řekne BUDHODNOTA. Třeba ze sto tisíc při sedmi a půl procentech ročně bude za dvanáct let asi dvě stě třicet osm tisíc. Kolik je potřeba vložit dnes, aby za deset let byla na účtu určitá částka, řekne SOUČHODNOTA. A měsíční splátku půjčky spočítá PLATBA. Všechny počítají se složeným úročením, takže se úročí i dřív připsané úroky.
+
+Dvě věci se tu snadno pokazí. Sazba a počet období musí mluvit o \pojem{stejně dlouhém období}. Když se splácí měsíčně, roční sazbu vydělím dvanácti a roky převedu na měsíce. A \pojem{znaménko ukazuje směr peněz}: co dávám z ruky, je záporné, co dostávám, kladné. Proto splátka půjčky vychází s mínusem.
+
+Půjčka sto tisíc na rok se šesti procenty vyjde asi na osm tisíc šest set korun měsíčně. Splátka je pořád stejná, ale mění se, co je v ní. Na začátku je v ní nejvíc úroku, ke konci už se splácí skoro jen dluh.
+
+\subsection*{Vyhledávací funkce}
+
+\pojem{Vyhledávací funkce} dohledají údaj v jiné tabulce. Nejznámější je \pojem{SVYHLEDAT}. V objednávce mám třeba číslo výrobku a potřebuju k němu cenu. Funkce to číslo najde v prvním sloupci ceníku a vrátí hodnotu ze sloupce, který jí určím. Vodorovnou tabulku stejně prohledá VVYHLEDAT.
+
+Poslední argument rozhoduje, \pojem{jestli chci přesnou, nebo přibližnou shodu}. U kódů a jmen musí být přesná, takže napíšu NEPRAVDA. Přibližná se hodí na pásma, třeba na převod bodů na známku. Funkce tam najde nejbližší nižší hranici a tabulka hranic musí být seřazená vzestupně. Devatenáct bodů tak spadne k hranici šestnáct a vyjde trojka.
+
+Když přesnou shodu nenajde, vypíše chybu, že hodnota není k dispozici. To je v pořádku, aspoň o tom vím. Když ale ten argument vynechám, platí přibližná shoda. Vzorec pak většinou něco vrátí, ale z jiného řádku, a \pojem{žádnou chybu neohlásí}. 
+
+SVYHLEDAT taky neumí hledat doleva. Když je výsledek vlevo od hledaného údaje, použiju dvojici INDEX a POZVYHLEDAT.
+
+\subsection*{Rozšířené filtry}
+
+Obyčejný filtr spojuje sloupce vždycky přes A. \pojem{Rozšířený filtr} zvládne i NEBO mezi různými sloupci. Podmínky nevybírám v nabídce, ale \pojem{píšu je na list do malé tabulky}, která má stejné záhlaví jako data.
+
+Platí jednoduché pravidlo: \pojem{co je na jednom řádku, musí platit zároveň, co je pod sebou, stačí jedno z toho}. Když hledám dělníky s platem nad třináct tisíc nebo s praxí pod patnáct let, napíšu dva řádky a na oba slovo dělník. Obyčejný filtr by mi našel jen ty, kteří splňují obojí.
+
+Výsledek se dá rovnou zkopírovat jinam a vypustit z něj opakující se záznamy. Stejně zapsané podmínky používají i \pojem{databázové funkce}. Třeba DSUMA z vyhovujících řádků nic nevypíše, ale rovnou sečte vybraný sloupec.
+
+\subsection*{Souhrny}
+
+\pojem{Souhrn} vloží přímo do tabulky mezisoučty. Data přitom musím nejdřív \pojem{seřadit} podle sloupce, podle kterého se mají tvořit skupiny. Excel totiž novou skupinu pozná jen podle toho, že se hodnota změnila. V neseřazených datech by byl mezisoučet skoro za každým řádkem.
+
+Seřadím tedy podle oddělení a zvolím průměr z platu. Pod každým oddělením se objeví jeho průměr a úplně dole celkový. Počítá je funkce SUBTOTAL, která ostatní mezisoučty přeskočí, takže se nic nezapočítá dvakrát. Tlačítky na kraji listu podrobnosti sbalím a zůstanou jen výsledky.
+
+Nevýhoda je, že se mezi data vloží další řádky a tabulka přestane být čistým seznamem. Když chci shrnutí podle něčeho jiného, musím souhrn odebrat, data znovu seřadit a udělat nový.
+
+\subsection*{Kontingenční tabulky a grafy}
+
+\pojem{Kontingenční tabulka} umí totéž, ale pružněji. Z dlouhého seznamu udělá malou přehlednou tabulku vedle a původních dat se nedotkne. Řadit předem nemusím. Určím jenom, co bude v \pojem{řádcích}, co ve \pojem{sloupcích} a co se má počítat v \pojem{hodnotách}.
+
+Do řádků dám třeba oddělení, do sloupců vzdělání a do hodnot počet lidí. Hned vidím, kolik vysokoškoláků je v kterém oddělení. Když chci jiný pohled, přetáhnu pole jinam a tabulka se přestaví. Čtvrtou oblastí jsou filtry, které omezí celou tabulku, třeba jen na lidi s praxí nad deset let.
+
+Čísla se v hodnotách sama sčítají, u textu se spočítá počet. Stejné pole tam můžu dát i dvakrát, jednou jako součet platů a podruhé jako jejich průměr. A když mám v řádcích třeba délku praxe, seskupím ji po deseti letech.
+
+Má to jeden háček. Tabulka pracuje s \pojem{kopií dat}, takže se po jejich změně sama nepřepočítá a musím ji \pojem{aktualizovat}. \pojem{Kontingenční graf} je s ní svázaný. Co v tabulce přesunu nebo vyfiltruju, to se ukáže i v grafu.
+
+\subsection*{Makra}
+
+\pojem{Makro} je uložená posloupnost kroků, kterou spustím najednou. Hodí se na práci, která se pořád opakuje, třeba když každý měsíc stejně upravuju výpis z pokladny.
+
+Vznikne dvěma způsoby. Buď ho \pojem{zaznamenám}: zapnu záznam, jednou všechno udělám ručně a Excel si kroky zapíše. Nebo ho \pojem{napíšu} v jazyce VBA. Záznam je rychlý, ale neumí se rozhodovat ani opakovat a pracuje pořád se stejnými buňkami. Podmínky a cykly se musí dopsat ručně.
+
+Hotové makro spustím ze seznamu maker, klávesovou zkratkou nebo tlačítkem na listu. Ve VBA jde napsat i vlastní funkce, která se pak používá ve vzorcích stejně jako SUMA. Ve škole to byla třeba funkce, která z textu odstraní háčky a čárky.
+
+Makro je ale program, takže může i škodit. Proto má sešit s makry vlastní příponu \pojem{xlsm} a Excel před spuštěním maker varuje. Povolím je jen u souboru, kterému věřím. A před spuštěním sešit uložím, protože makro nejde vzít krokem zpět.
+
+Celou otázku si pamatuju podle toho, na co se ptám. Jeden údaj mi dá funkce, vybrané řádky filtr, přehled po skupinách souhrn nebo kontingenční tabulka a opakovanou práci makro.
+
+\poznamky{\textbf{Čas.} Asi 10 až 11 minut. Na tabuli se hodí podmínky rozšířeného filtru a čtyři oblasti kontingenční tabulky. Když čas dochází, vynech soustavu rovnic, modus a INDEX s POZVYHLEDAT.\par
+\textbf{Zdroje k odpovědi.}
+Matice: \zdroj{P51}{1--3}, \zdroj{W04w}{}.
+Statistické funkce: \zdroj{P40}{1}, \zdrojo{P92}{list zadání}, \zdroj{W103a}{}.
+Finanční funkce: \zdrojo{P44}{list Finanční}, \zdroj{W04c}{}.
+Vyhledávání: \zdrojo{P56}{listy Formulář a Sklad}, \zdroj{W04b}{}, \zdroj{W04j}{}.
+Rozšířený filtr: \zdroj{P46}{1}, \zdroj{W04m}{}.
+Souhrny: \zdroj{P49}{1}, \zdrojo{P50}{list Příklad}.
+Kontingenční tabulky: \zdroj{P47}{1--3}, \zdroj{P48}{1--2}, \zdroj{W04o}{}, \zdroj{W103d}{}.
+Makra: \zdroj{SA08}{1}, \zdroj{W06s}{}, \zdroj{W103b}{}, \zdroj{W103c}{}.
+Platy jsou z tabulky ke cvičením P46 až P49.}

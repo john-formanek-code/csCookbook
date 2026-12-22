@@ -1,0 +1,51 @@
+% Banka otázek a: maticové vzorce
+\section{Maticové vzorce}\label{sec:03-matice}
+
+\otazka{Co je maticový vzorec a čím se liší od obyčejného?}{
+Vzorec, který \pojem{pracuje s celými oblastmi najednou a může vrátit víc hodnot}. Obyčejný vzorec vrací jednu hodnotu do jedné buňky a do dalších se kopíruje.
+
+Výsledkem může být podle zadání skalár, vektor nebo matice \zdroj{P51}{1}. \pojem{Skalár} je jedno číslo, \pojem{vektor} jeden řádek nebo sloupec čísel, \pojem{matice} obdélníková tabulka. Rozměr se udává jako řádky krát sloupce.}
+
+\otazka{Jak se maticový vzorec zadá a proč zrovna takhle?}{
+\begin{enumerate}
+  \item Určíš \pojem{rozměr výsledku}.
+  \item Celou výslednou oblast označíš.
+  \item Napíšeš vzorec.
+  \item Skalár potvrdíš klávesou Enter, matici klávesami \pojem{Ctrl+Shift+Enter} \zdroj{P51}{1}.
+\end{enumerate}
+Teprve trojice kláves řekne Excelu, že má výsledky rozdělit do všech označených buněk. Samotný Enter by ve starší verzi vyplnil jen první. Když je označená oblast větší než výsledek, přebytečné buňky ukážou \texttt{\#NENÍ\_K\_DISPOZICI}. Excel vzorec obalí \pojem{složenými závorkami}, podle nich poznáš, že je zadaný správně. Ručně se nepíšou, vznikl by obyčejný text \dopl.
+
+V novém Excelu stačí Enter a výsledek se rozlije sám. Školní postup v něm ale funguje dál \zdroj{W04w}{}.}
+
+\otazka{Proč nejde změnit jen jedna buňka maticového výsledku?}{
+Protože všechny buňky výsledku mají \pojem{jeden společný vzorec}. Excel změnu části odmítne, aby výsledek zůstal celý.
+
+Upravuje se proto celá oblast: označíš ji, stiskneš F2, opravíš a znovu potvrdíš Ctrl+Shift+Enter. Stejně se maže, celá najednou. Má to i výhodu: vzorec v jednom řádku se nedá omylem přepsat \dopl.}
+
+\otazka{Kdy se dají dvě matice vynásobit a jak velký bude výsledek?}{
+Když má první matice \pojem{tolik sloupců, kolik má druhá řádků}. „Rozměr výsledné matice pak bude RA x SB“ \zdroj{P51}{1}, tedy řádky první a sloupce druhé.
+
+Pomůcka: napiš rozměry vedle sebe. U 2 × 3 a 3 × 3 se \pojem{vnitřní čísla rovnají}, takže násobit jde, a vnější dávají výsledek 2 × 3. V opačném pořadí 3 × 3 a 2 × 3 se vnitřní čísla 3 a 2 nerovnají. Funkce pak vrátí \texttt{\#HODNOTA!}.}
+
+\otazka{Jaký je rozdíl mezi SOUČIN.MATIC, SOUČIN.SKALÁRNÍ a obyčejným násobením oblastí?}{
+\begin{itemize}
+  \item \pojem{SOUČIN.MATIC} násobí každý řádek první matice s každým sloupcem druhé. Výsledkem je matice.
+  \item \pojem{SOUČIN.SKALÁRNÍ} vynásobí prvky, které leží na stejném místě, a všechno sečte. Výsledkem je jedno číslo.
+  \item \kr{=D3:D5*C3} jako maticový vzorec vynásobí každý prvek zvlášť a zůstane vektor. Z čísel 6, 3, 8 a násobku 3 vznikne 18, 9, 24 \zdroj{P51}{3}.
+\end{itemize}
+Zadání na to upozorňuje: „Nelze napsat prosté násobení, to není součin matic“ \zdroj{P51}{3}.}
+
+\otazka{Jak se spočítá cena celého skladu jedním vzorcem?}{
+Funkcí \pojem{SOUČIN.SKALÁRNÍ}: \kr{=SOUČIN.SKALÁRNÍ(B6:B12;C6:C12)}, kde B jsou kusy a C cena za kus. Vynásobí je v každém řádku a výsledky sečte, takže odpadne pomocný sloupec. Školní úloha to chce výslovně bez pomocných výpočtů \zdroj{P51}{1}.
+
+Pro 64 kusů po 4~Kč, 32 po 6~Kč a 128 po 8~Kč je to 256 + 192 + 1\,024 = 1\,472~Kč. Potvrdí se jen klávesou Enter, protože výsledkem je jediné číslo.}
+
+\otazka{Co je inverzní matice a co prozradí determinant?}{
+\pojem{Inverzní matice} je taková, která po vynásobení s původní dá jednotkovou matici, tedy jedničky na úhlopříčce a jinde nuly. U čísel jí odpovídá převrácená hodnota: 5 krát 1/5 je 1. Počítá ji funkce INVERZE.
+
+\pojem{Determinant} je číslo spočítané ze čtvercové matice. Když je nula, inverzní matice \pojem{neexistuje}, stejně jako nejde dělit nulou. INVERZE pak skončí chybou \texttt{\#ČÍSLO!} \zdroj{P51}{1}\dopl.}
+
+\otazka{Jak souvisí matice se soustavou rovnic?}{
+Soustava se zapíše jako \pojem{A · x = b}. A je matice koeficientů, x sloupec neznámých a b sloupec pravých stran. Řešení je x = A\textsuperscript{-1} · b, takže stačí jeden vzorec s funkcemi SOUČIN.MATIC a INVERZE \zdroj{P51}{3}.
+
+Je to stejná úvaha jako u jedné rovnice 5x = 10, kde se obě strany vynásobí převrácenou hodnotou pětky. U matic ale \pojem{záleží na pořadí}, proto musí stát A\textsuperscript{-1} vlevo. Vyřešený příklad je \viz{sec:03-vypocty}.}

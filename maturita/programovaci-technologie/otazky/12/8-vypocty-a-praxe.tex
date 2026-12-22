@@ -1,0 +1,88 @@
+% Krátké úlohy k otázce 12
+\section{Krátké úlohy}\label{sec:12-ulohy}
+
+\otazka{Napiš formulář na rezervaci knihy. Co z něj přijde na server?}{
+\kod{12/formular.html}
+Když uživatel vyplní jen jméno Eva a odešle ho, na server přijde \zdroj{W09p}{}:
+\kod{12/odeslano.txt}
+\begin{itemize}
+  \item \kr{kniha=3}: přišla hodnota z \kr{value}, ne slovo Babička.
+  \item \kr{zprava} chybí, protože políčko není zaškrtnuté.
+  \item \kr{vzkaz=} přišel prázdný.
+  \item \kr{krok=1} je skryté pole.
+\end{itemize}}
+
+\otazka{Napiš stránku, která sečte dvě čísla.}{
+Formulář i výpočet jsou v jednom souboru:
+\kod{12/soucet.php}
+Pro adresu \kr{soucet.php?a=6&b=7} vypíše \textit{Součet: 13}. První podmínka řeší \pojem{první otevření}, kdy v adrese nic není. Druhá řeší \pojem{nesmyslný vstup}. Metoda GET je tu vhodná, na serveru se nic nemění a výsledek jde poslat jako odkaz \zdroj{W112c}{}. Podobnou kalkulačku najdeš v ukázkách z hodin \zdrojo{P9}{cv3}.}
+
+\otazka{Rozeber adresu \kr{https://www.example.com/knihy.php?autor=1&razeni=cena}.}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{část} & \textbf{název} & \textbf{význam} \\
+\midrule
+\kr{https} & protokol & HTTP se šifrováním \\
+\kr{www.example.com} & doména & který server \\
+\kr{/knihy.php} & cesta & který skript \\
+\kr{autor=1&razeni=cena} & parametry & data pro skript \\
+\bottomrule
+\end{tabular}
+\end{center}
+V PHP pak platí \kr{$_GET["autor"]} je \kr{"1"} a \kr{$_GET["razeni"]} je \kr{"cena"}. Obojí je text. Otazník odděluje cestu od parametrů a \kr{&} parametry od sebe \zdroj{W112b}{}.}
+
+\otazka{Počitadlo návštěv: co uvidí uživatel v různých situacích?}{
+Skript při každém načtení zvýší číslo a vypíše ho. Uživatel si stránku otevře třikrát, takže vidí 3. Co uvidí potom?
+\begin{center}\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{situace} & \textbf{cookie na hodinu} & \textbf{session} \\
+\midrule
+hned znovu načte stránku & 4 & 4 \\
+zavře a znovu otevře prohlížeč & 4 & 1 \\
+otevře stránku v jiném prohlížeči & 1 & 1 \\
+smaže v prohlížeči cookies & 1 & 1 \\
+vrátí se za dvě hodiny & 1 & 1 nebo 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Session zanikne se zavřením prohlížeče, protože její cookie nemá dobu platnosti. Rozdíl ukazuje i tvoje domácí cvičení, kde cookie zavření prohlížeče přežila a session ne \zdrojo{VP2}{24\_pocitadlo\_session\_vs\_cookie}. Některé prohlížeče umí po spuštění obnovit předchozí relaci, pak vydrží i session \zdroj{W112a}{}.
+
+Po dvou hodinách v pořád otevřeném prohlížeči záleží na serveru. Data starší než 24 minut smazat smí, ale úklid spouští jen občas. Dokud neproběhl, počítadlo pokračuje \zdroj{W112i}{}.}
+
+\otazka{Jak se naprogramuje aplikace ping-pong z prezentace?}{
+Zadání: dvě podobné stránky, při první návštěvě uživatel dostane náhodné ID a počet je 1. Přepíná se mezi nimi, ID zůstává a počet roste \zdroj{P16}{18}. Řešení odkazem:
+\begin{enumerate}
+  \item Zjisti, jestli ID přišlo: \kr{isset($_GET["id"])}.
+  \item Když ne, vymysli ho: \kr{rand(0, 1000)}, počet je 1.
+  \item Když ano, převezmi ho a počet zvyš o 1.
+  \item Vypiš obě hodnoty.
+  \item Do odkazu na druhou stránku obě hodnoty připiš.
+\end{enumerate}
+Druhá stránka je stejná, jen odkazuje zpátky. S \pojem{cookies} odpadne krok 5, místo něj se hodnoty uloží přes \kr{setcookie}. Se \pojem{session} se uloží do \kr{$_SESSION} a uživatel je neuvidí ani v adrese, ani v prohlížeči \zdroj{P17}{27}\zdroj{P18}{27}.}
+
+\otazka{Popiš krok za krokem, co se stane při přidání autora do databáze.}{
+\begin{enumerate}
+  \item Prohlížeč pošle \kr{POST /pridat.php}, v těle je \kr{jmeno=Alois&prijmeni=...}
+  \item Server spustí \kr{pridat.php}, ten se připojí k databázi.
+  \item Skript zkontroluje, že obě hodnoty nejsou prázdné.
+  \item \kr{prepare} a \kr{execute} pošlou \kr{INSERT}, databáze přidá řádek a přidělí mu id.
+  \item Skript odpoví stavem 302 s hlavičkou \kr{Location: autori.php} a skončí. Stránku nepošle žádnou.
+  \item Prohlížeč sám pošle druhý požadavek, \kr{GET /autori.php}.
+  \item Druhý skript se znovu připojí, přečte autory příkazem \kr{SELECT} a vrátí HTML.
+\end{enumerate}
+Jedno kliknutí tedy znamená \pojem{dva požadavky a dvě připojení k databázi} \zdroj{W09t}{}.}
+
+\otazka{Najdi v tomhle skriptu chyby.}{
+\kod{12/chyby.php}
+\begin{enumerate}
+  \item \kr{session_start} a \kr{header} jsou \pojem{až po výpisu} nadpisu, takže nemusí fungovat.
+  \item Nekontroluje se, jestli \kr{email} a \kr{id} přišly a mají správný tvar.
+  \item Hodnoty jsou \pojem{přilepené do SQL}: hrozí SQL injection.
+  \item Id přichází z formuláře, takže kdokoli změní e-mail \pojem{komukoli}. Má být ze session.
+  \item E-mail se vypisuje bez \kr{htmlspecialchars}: hrozí XSS.
+  \item Za přesměrováním chybí \kr{exit}.
+\end{enumerate}
+Opraveno \zdroj{W10b}{}\zdroj{W09e}{}\zdroj{W112d}{}:
+\kod[firstline=2, lastline=12]{12/opraveno.php}}

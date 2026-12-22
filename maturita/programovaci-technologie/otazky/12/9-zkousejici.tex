@@ -1,0 +1,49 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 12
+\section{Doplňující otázky zkoušejícího}\label{sec:12-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Kam uložíš jazyk webu, přihlášení, objednávku a číslo zobrazené knihy?}{
+\begin{itemize}
+  \item \pojem{Jazyk webu} do cookie: má vydržet do příště a nevadí, když ho uživatel změní.
+  \item \pojem{Přihlášení} do session: uživatel ho nesmí přepsat a po odhlášení má zmizet.
+  \item \pojem{Objednávku} do databáze: musí zůstat natrvalo a vidí ji i prodejce.
+  \item \pojem{Číslo zobrazené knihy} do odkazu: stránku pak jde uložit a poslat.
+\end{itemize}
+Pomáhají dvě otázky: musí se tomu dát věřit a jak dlouho to má vydržet \dopl.}
+
+\otazka{Co se stane, když uživatel zakáže cookies?}{
+Přestane fungovat všechno, co na nich stojí, \pojem{včetně session}, protože její id cestuje v cookie. Při každém požadavku by PHP založilo novou session a uživatel by se nedokázal přihlásit \zdroj{W112h}{}.
+
+Odkaz a skryté pole fungují dál, ty cookies nepotřebují. Id session by šlo přenášet i v adrese, ale nedělá se to: kdo by odkaz poslal kamarádovi, předal by mu i své přihlášení \dopl.}
+
+\otazka{Proč filtrovat data v SQL a ne až v PHP?}{
+Kdyby PHP načetlo všechny knihy a teprve potom vybíralo levné, přenesly by se \pojem{tisíce zbytečných řádků}. S podmínkou \kr{WHERE} pošle databáze jen ty, které jsou potřeba, a může je najít pomocí indexu.
+
+Rozdělení práce: databáze \pojem{hledá, řadí a počítá}, PHP \pojem{rozhoduje a skládá HTML} \dopl. Příkazy SQL vysvětluje otázka 11.}
+
+\otazka{Stránka s výpisem z databáze je prázdná. Jak budeš hledat chybu?}{
+Jdi po cestě požadavku a zjisti, kam data ještě došla:
+\begin{enumerate}
+  \item Spustilo se PHP vůbec? Vypiš na začátku libovolný text.
+  \item Přišel vstup? \kr{print_r($_GET);}
+  \item Povedlo se připojení a dotaz? Zapni zobrazení chyb.
+  \item Vrací dotaz řádky? Vyzkoušej ho \pojem{přímo v databázi}, třeba v phpMyAdminu.
+  \item Vypisuje se správný klíč? Překlep v názvu sloupce dá prázdnou buňku.
+\end{enumerate}
+\zdroj{P15}{85} Když se místo výsledku ukáže kód PHP, soubor neprošel serverem: otevřel se z disku, nebo má špatnou příponu \dopl.}
+
+\otazka{Proč je proměnná v PHP po dalším kliknutí pryč, když v Javě zůstane?}{
+Program v Javě běží, \pojem{dokud ho uživatel nezavře}, a po celou dobu drží objekty v paměti. Skript v PHP se spustí pro jediný požadavek, vypíše stránku a \pojem{skončí}. Dalším kliknutím začíná úplně nové spuštění.
+
+Souvisí to s bezestavovým protokolem: mezi požadavky není nic, co by proměnnou drželo. Proto se hodnoty předávají přes session nebo databázi \dopl.}
+
+\otazka{Dá se dynamický web udělat bez databáze?}{
+\pojem{Ano.} Dynamický znamená, že stránku skládá program. Kalkulačka, převod jednotek nebo počitadlo v session databázi nepotřebují. Málo dat se dá uložit i do souboru.
+
+Databáze se vyplatí, jakmile je dat víc \zdroj{SV26}{1}, často se mění nebo je sdílí víc uživatelů. Soubor by se musel při každém hledání přečíst celý a při souběžném zápisu by si ho dva uživatelé mohli přepsat \dopl.}
+
+\otazka{Dva uživatelé ve stejné chvíli rezervují poslední výtisk. Co se může stát?}{
+Oba skripty se zeptají databáze, oba zjistí, že výtisk je volný, a \pojem{oba rezervaci zapíšou}. Každý požadavek vyřizuje server samostatně a jeden o druhém neví.
+
+Řešení musí být v databázi, protože ta je společná: jedinečný klíč, který druhý zápis odmítne, nebo \pojem{transakce}, která si řádek na chvíli zamkne \zdroj{W10h}{}\dopl. Kontrola v PHP sama nestačí.}

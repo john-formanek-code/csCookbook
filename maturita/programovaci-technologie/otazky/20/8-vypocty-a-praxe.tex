@@ -1,0 +1,115 @@
+% Krokování a praktické úlohy k otázce 20
+\section{Výpočty a praktické úlohy}\label{sec:20-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Průchody a vzdálenosti jsou ověřené spuštěným programem.
+
+\otazka{Graf má uzly P až V a hrany PQ, PR, PS, QT, RT, SU, TV, UV. Napiš seznam sousedů a řádek matice pro uzel T.}{
+Uzel T sousedí s \pojem{Q, R a V}. V řádku T jsou proto jedničky ve sloupcích Q, R a V: \kr{0 1 1 0 0 0 1}.
+\begin{schema}{Zadaný graf}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (p) at (0,0) {P};
+  \node[uzel] (q) at (2,1.1) {Q};
+  \node[uzel] (r) at (2,0) {R};
+  \node[uzel] (s) at (2,-1.1) {S};
+  \node[uzel] (t) at (4,0.55) {T};
+  \node[uzel] (u) at (4,-1.1) {U};
+  \node[uzel] (v) at (6,-0.3) {V};
+  \draw (p) -- (q) -- (t) -- (v) -- (u) -- (s) -- (p);
+  \draw (p) -- (r) -- (t);
+\end{tikzpicture}
+\end{schema}
+\begin{center}\small
+\begin{tabular}{@{}clcl@{}}
+\toprule
+\textbf{uzel} & \textbf{sousedé} & \textbf{uzel} & \textbf{sousedé} \\
+\midrule
+P & Q, R, S & T & Q, R, V \\
+Q & P, T & U & S, V \\
+R & P, T & V & T, U \\
+S & P, U & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 8 hran, v seznamech musí být \pojem{16 položek}. 3 + 2 + 2 + 2 + 3 + 2 + 2 = 16 \dopl.}
+
+\otazka{V jakém pořadí projde tenhle graf BFS z uzlu P? Jaká je nejkratší cesta do V?}{
+Pořadí je \pojem{P, Q, R, S, T, U, V} a cesta \pojem{P–Q–T–V} má tři hrany.
+\begin{center}\small
+\begin{tabular}{@{}clll@{}}
+\toprule
+\textbf{odeberu} & \textbf{noví} & \textbf{fronta po kroku} & \textbf{vzdálenost nových} \\
+\midrule
+ & P & P & 0 \\
+P & Q, R, S & Q, R, S & 1 \\
+Q & T & R, S, T & 2 \\
+R & žádní, T už znám & S, T & \\
+S & U & T, U & 2 \\
+T & V & U, V & 3 \\
+U & žádní, V už znám & V & \\
+V & žádní & prázdná & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Předchůdce V je T, předchůdce T je Q a předchůdce Q je P. Stejně krátké jsou i cesty přes R a přes S a U. BFS vrátí tu, na kterou narazí jako první \dopl.}
+
+\otazka{V jakém pořadí ho projde DFS z uzlu P?}{
+V pořadí \pojem{P, Q, T, R, V, U, S}.
+\begin{enumerate}
+  \item P → Q → T. Prvním neznámým sousedem T je R.
+  \item R sousedí s P a T, oba znám. \pojem{Návrat} do T.
+  \item T → V → U → S. Sousedy S, tedy P a U, už znám.
+  \item Návraty přes U, V, T, Q do P. Zbylí sousedé P, tedy R a S, už jsou označení. Konec.
+\end{enumerate}
+Uzel S je přímý soused P, a přesto přišel na řadu poslední. DFS k němu došlo oklikou přes pět hran \dopl.}
+
+\otazka{Orientovaný graf má šipky A→B, B→C, C→A, D→A, D→E. Kam se dá dojít z A a kam z D?}{
+Z A jen do \pojem{B a C}, z D \pojem{všude}.
+\begin{schema}{Z A se šipky vracejí do kružnice, do D nevede žádná}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (d) at (0,0) {D};
+  \node[uzel] (e) at (-2,0) {E};
+  \node[uzel] (a) at (2,0) {A};
+  \node[uzel] (b) at (4,0.8) {B};
+  \node[uzel] (c) at (4,-0.8) {C};
+  \draw[->] (d) -- (e);
+  \draw[->] (d) -- (a);
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (c) -- (a);
+\end{tikzpicture}
+\end{schema}
+Vzdálenosti z D jsou: A 1, E 1, B 2, C 3. Průchod je stejný jako v neorientovaném grafu, jen se jde \pojem{po směru šipek}, takže soused je jen ten, do koho šipka vede. V kružnici A, B, C by se program bez značek zacyklil \dopl.}
+
+\otazka{Jak najdeš nejmenší počet kroků z bludiště?}{
+Bludiště je graf: \pojem{uzel je volné políčko, hrana vede na sousední volné políčko}. Protože každý krok stojí stejně, stačí BFS.
+
+Každé políčko dostane číslo o jedna větší než to, ze kterého se do něj přišlo. Start S má 0, cíl je vpravo dole, znak \# je zeď.
+\begin{schema}{Bludiště 4 × 5 a vzdálenosti spočítané průchodem do šířky, cíl má 7}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=8mm, minimum height=8mm}]
+  \foreach \x/\t in {0/S,1/1,2/2,3/\#,4/6} \node[bunka] at (0.8*\x,0) {\t};
+  \foreach \x/\t in {0/1,1/\#,2/3,3/4,4/5} \node[bunka] at (0.8*\x,-0.8) {\t};
+  \foreach \x/\t in {0/2,1/\#,2/4,3/\#,4/6} \node[bunka] at (0.8*\x,-1.6) {\t};
+  \foreach \x/\t in {0/3,1/4,2/5,3/\#,4/7} \node[bunka] at (0.8*\x,-2.4) {\t};
+\end{tikzpicture}
+\end{schema}
+Graf se nemusí nikam ukládat. Sousedy políčka \textit{(r, s)} spočítáš jako \textit{(r±1, s)} a \textit{(r, s±1)} a zkontroluješ, že nejsou mimo pole ani ve zdi. Cestu najdeš z cíle zpátky, pokaždé na políčko s číslem o jedna menším: 7, 6, 5, 4, 3, 2, 1, S.}
+
+\otazka{Z matice poznej, jestli je graf orientovaný, kolik má hran a který uzel má nejvyšší stupeň.}{
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+& \textbf{K} & \textbf{L} & \textbf{M} & \textbf{N} \\
+\midrule
+\textbf{K} & 0 & 1 & 1 & 1 \\
+\textbf{L} & 1 & 0 & 0 & 1 \\
+\textbf{M} & 1 & 0 & 0 & 0 \\
+\textbf{N} & 1 & 1 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}
+  \item Matice je souměrná podle úhlopříčky, graf je tedy \pojem{neorientovaný}.
+  \item Jedniček je 8, každá hrana se počítá dvakrát, hran je \pojem{4}: KL, KM, KN, LN.
+  \item Nejvíc jedniček má řádek \pojem{K}, stupeň 3.
+\end{enumerate}
+Navíc obsahuje kružnici K–L–N–K, takže to není strom. Napověděl by to i počet hran: strom se čtyřmi uzly by měl tři \dopl.}

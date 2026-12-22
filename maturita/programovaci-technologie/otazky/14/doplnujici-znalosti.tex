@@ -1,0 +1,60 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak to funguje uvnitř}\label{sec:14-dopl-uvnitr}
+
+\otazka{Prohledává se při každém volání opravdu celá řada předků?}{
+Myšlenkově ano, ve skutečnosti si to program \pojem{připraví předem}. Pro každou třídu existuje tabulka, ve které je u každé metody napsané, která verze platí. Střelec má v řádku \kr{utok} svoji, v řádku \kr{getJmeno} tu od vojáka.
+
+Objekt si nese odkaz na tabulku své třídy. Volání se tak změní na \pojem{podívej se do tabulky a skoč} \zdrojo{W114a}{Implementation}. Proto je pozdní vazba jen o málo pomalejší než časná a nemá smysl se jí kvůli rychlosti vyhýbat.}
+
+\otazka{Co se stane, když konstruktor předka zavolá metodu, kterou potomek přepsal?}{
+Spustí se verze potomka \pojem{dřív, než jsou jeho atributy vyplněné}:
+\kod[firstline=1, lastline=9]{14/dopl/Predek.java}
+\kod[firstline=1, lastline=7]{14/dopl/Potomek.java}
+Příkaz \kr{new Potomek()} vypíše \pojem{číslo 0}, ne 7. Nejdřív totiž běží konstruktor předka a sedmička se uloží až po něm \zdrojo{W12d}{12.5}.
+
+Je to nenápadná chyba, protože každá třída zvlášť vypadá správně. Z konstruktoru proto volej jen metody, které potomek změnit nemůže, tedy \kr{private} nebo \kr{final} \zdrojo{W12b}{Final Classes and Methods}.}
+
+\otazka{Co když dvě rozhraní nabídnou stejnou hotovou metodu?}{
+Program se \pojem{nepřeloží, dokud nerozhodneš}. Je to přesně ten problém, kvůli kterému Java nemá dva předky, jen se tady dá snadno vyřešit:
+\kod[firstline=1, lastline=14]{14/dopl/Kachna.java}
+Třída metodu přepíše a přes \kr{Leta.super.pohyb()} si vybere, kterou verzi použije. Kachna tu vrátí \textit{letí a plave}. Když stejnou metodu nabízí předek i rozhraní, spor nevznikne, \pojem{předek má přednost} \zdrojo{W12b}{Overriding and Hiding}.}
+
+\section{Návrh, který vydrží změny}\label{sec:14-dopl-navrh}
+
+\otazka{Proč se často radí skládat objekty místo dědění?}{
+Protože \pojem{vlastnosti se kombinují}. Kdyby měl voják s mečem, voják s lukem, jízdní voják s mečem a jízdní voják s lukem být vždy zvláštní třída, s každou další zbraní přibudou dvě. Se zbraní jako atributem přibude jedna:
+\kod[firstline=1, lastline=14]{14/zbran/Vojak.java}
+\kr{Zbran} je rozhraní s jedinou metodou \kr{poskozeni()}. Plní ho třída \kr{Luk} a taky \kr{Mec}:
+\kod[firstline=1, lastline=6]{14/zbran/Mec.java}
+Příkaz \kr{svejk.setZbran(new Mec());} vojáka přezbrojí za běhu.
+
+Polymorfismus nezmizel, jen se \pojem{přestěhoval z vojáka do zbraně} \dopl.}
+
+\otazka{Je čtverec obdélník? Proč to v programu nemusí platit?}{
+V geometrii ano, v programu \pojem{záleží na metodách}. Když má obdélník \kr{setSirka} a \kr{setVyska}, volající čeká, že změna šířky výšku nechá být. Čtverec musí změnit obě. Kód, který obdélníku nastaví 5 a 4 a čeká obsah 20, dostane od čtverce 16.
+
+Věta s \textit{je} tedy nestačí. Potomek má předka zastoupit \pojem{bez překvapení}, a to i v tom, co metody dělají, ne jen jak se jmenují. Kdyby obdélník settery neměl, dědičnost by byla v pořádku \dopl.}
+
+\otazka{Proč může změna v předkovi rozbít potomka, na kterého nikdo nesáhl?}{
+Protože potomek závisí i na tom, \pojem{jak předek uvnitř pracuje}. Představ si oddíl s metodami \kr{pridej(v)} a \kr{pridejVsechny(rada)}. Potomek obě přepíše, aby počítal přidané vojáky: v první přičte jedničku, ve druhé délku řady.
+
+Když \kr{pridejVsechny} uvnitř volá \kr{pridej}, započítá se každý \pojem{dvakrát}, protože se díky pozdní vazbě zavolá verze potomka. Z hlaviček se to poznat nedá. U skládání tohle nehrozí, protože vnitřní volání zůstanou uvnitř druhého objektu \dopl.}
+
+\otazka{Co je tovární metoda a co má společného s polymorfismem?}{
+Metoda, která podle zadání \pojem{vybere třídu, vytvoří objekt a vrátí ho jako předka}. Ve tvém cvičení je to \kr{Movie.getMovie(type, title)}: podle písmene A, C nebo D vrátí jiný druh filmu, ale typ výsledku je vždy \kr{Movie} \zdrojo{VP1}{movie-polymorfismus/Main.java}.
+
+Podmínky podle druhu úplně nezmizí, někde se rozhodnout musí. Jsou ale \pojem{na jediném místě}, při vzniku objektu, a zbytek programu už jen volá \kr{watchMovie()} \dopl.}
+
+\section{Kratší zápisy v novější Javě}\label{sec:14-dopl-zapisy}
+
+\otazka{Co má lambda společného s rozhraním?}{
+Lambda je \pojem{zkrácený zápis objektu, který plní rozhraní s jedinou abstraktní metodou}. Metoda \kr{uder(int sila, Zbran zbran)} čeká zbraň s metodou \kr{poskozeni(int sila)}:
+\kod[firstline=18, lastline=20, gobble=8]{14/dopl/Lambda.java}
+První dva řádky dají totéž, 15. Třetí vytvoří jinou zbraň přímo na místě a dá 20. Jméno metody psát nemusíš, protože je v rozhraní jen jedna.
+
+V ukázkách JavaFX je starší podoba, bezejmenná třída \kr{new ChangeListener<Number>()} s tělem hned za závorkou \zdrojo{P20}{03\_ColorMixer}. Lambda ji zkrátí na řádek \dopl.}
+
+\otazka{Co znamená zápis \kr{if (v instanceof Strelec s)}?}{
+Test a přetypování \pojem{v jednom}. Když je ve \kr{v} střelec, vznikne rovnou proměnná \kr{s} a řádek \kr{Strelec s = (Strelec) v;} odpadne. Nejde pak zapomenout na test ani přetypovat na něco jiného, než na co se ptáš.
+
+Funguje v novějších verzích Javy, ve starší se nepřeloží. Dvouřádkový zápis funguje všude \dopl.}

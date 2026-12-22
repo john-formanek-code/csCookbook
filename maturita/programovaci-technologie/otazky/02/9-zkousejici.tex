@@ -1,0 +1,57 @@
+% Otázky napříč celou otázkou 2
+\section{Doplňující otázky zkoušejícího}\label{sec:02-zkousejici}
+
+\otazka{V čem je tabulka v Excelu jiná než tabulka ve Wordu?}{
+\pojem{Excel tabulku počítá, Word ji jen zobrazuje.} V Excelu má každá buňka adresu, takže na ni jde odkázat vzorcem, a výsledky i grafy se po změně dat samy upraví. Data jdou řadit a filtrovat v řádu tisíců záznamů.
+
+Word je lepší, když je tabulka součástí textu a záleží na vzhledu, třeba v žádosti nebo v protokolu. Běžně se kombinují: výpočet a graf vzniknou v Excelu a do dokumentu se vloží hotové (viz otázka 1) \dopl.}
+
+\otazka{Které chyby Excel ohlásí a které ne?}{
+Ohlásí to, co \pojem{nejde spočítat}: dělení nulou, text ve výpočtu, neznámé jméno funkce, smazanou buňku. V buňce se objeví chybová hodnota s křížkem.
+
+Neohlásí \pojem{chybu v úvaze}. Špatná oblast, obrácené pořadí podmínek, chybějící dolar vedoucí na jiné číslo nebo \kr{>} místo \kr{>=} dají výsledek, který vypadá normálně. Proto se aspoň jeden řádek přepočítá ručně nebo odhadem. Stejný rozdíl je v programování mezi chybou, která program zastaví, a logickou chybou \dopl.}
+
+\otazka{Vzorec vypadá správně, ale výsledek nesedí. Kde začneš hledat?}{
+\pojem{U oblasti, ze které čte.} Nejčastěji nezahrnuje poslední řádek, nebo naopak bere i záhlaví či součet. Po klávese F2 je oblast v tabulce orámovaná.
+
+Taková chyba nemusí být dlouho vidět. Minimum z oblasti bez posledního řádku vyjde správně, dokud nejmenší číslo leží výš. Pomáhá zkouška: do posledního řádku na chvíli napiš nápadnou hodnotu a sleduj, jestli se výsledek změní \dopl.}
+
+\otazka{KDYŽ vrátilo slovo malé, i když v buňce nic není. Jak to?}{
+\pojem{Prázdná buňka se při porovnání s číslem chová jako nula}, a ta je menší než každá kladná hranice. Podmínka tedy platí a žádná chyba se neohlásí.
+
+Pokud může vstup chybět, přidá se na začátek test na prázdnou buňku \dopl:
+
+\kr{=KDYŽ(C31="";"";KDYŽ(C31<100;"malé";"velké"))}}
+
+\otazka{V zadání je „do 10 dní“ a „nad 162\,000 kWh“. Jaké znaménko napíšeš?}{
+\pojem{Do, nejvýše a včetně} znamenají \kr{<=}, krajní hodnota patří dovnitř. \pojem{Nad, více než a pod} ji vylučují, takže \kr{>} nebo \kr{<}.
+
+Na jednom znaménku závisí výsledek. Ve školní úloze na odběr energie má jedna firma přesně horní mez 162\,000 kWh. S podmínkou \kr{>} penále neplatí, s \kr{>=} by zaplatila 4\,374~Kč \zdrojo{P43}{list energie}. Krajní hodnotu proto vyzkoušej jako první.}
+
+\otazka{Proč se sloupec čísel seřadil jako 1, 10, 2?}{
+Protože jsou čísla uložená \pojem{jako text}. Text se porovnává znak po znaku zleva, takže 10 začíná jedničkou a patří před dvojku \zdroj{W102a}{}. Vzniká to při importu nebo kopírování z webu, případně apostrofem na začátku.
+
+Poznáš to podle toho, že čísla stojí u \pojem{levého okraje} buňky a SUMA je nepočítá. Skutečná čísla se zarovnávají doprava. Převede je funkce HODNOTA nebo nabídka u zeleného rohu buňky. Změna formátu na Číslo sama nestačí, hodnota uvnitř zůstane textem \dopl.}
+
+\otazka{Co se stane se vzorcem, když smažeš řádek, ze kterého čte?}{
+Záleží na tom, jestli četl \pojem{jednu buňku, nebo oblast}. Odkaz na jedinou smazanou buňku se změní na \texttt{\#ODKAZ!} a výpočet skončí chybou. Oblast se jen o řádek zkrátí a počítá se dál: z \kr{B2:B31} bude \kr{B2:B30}.
+
+Vymazání obsahu klávesou Delete je něco jiného. Buňka zůstane, jen je prázdná, a ve výpočtu se chová jako nula \dopl.}
+
+\otazka{Jak zjistíš, kolik je v tabulce žen? Najdi víc cest.}{
+\begin{itemize}
+  \item \pojem{COUNTIF}: \kr{=COUNTIF(C4:C3003;"žena")}. Výsledek zůstane v buňce a po změně dat se přepočítá.
+  \item \pojem{Filtr}: po výběru \textit{žena} ukáže stavový řádek počet nalezených záznamů. Rychlé na jednorázový dotaz, ale nikam se to neuloží.
+  \item \pojem{Kontingenční tabulka} (viz otázka 3): počty žen i mužů najednou.
+\end{itemize}
+Ve školních datech je to 1\,548 žen z 3\,000 osob \zdrojo{P90}{list 03\_ukol}. Vzorec se vyplatí tam, kde se výsledek dál používá, filtr tam, kde chceš vidět i ty lidi \dopl.}
+
+\otazka{Potřebuješ v tabulce upozornit na vysoké hodnoty. Filtr, nebo podmíněné formátování?}{
+Filtr ostatní řádky \pojem{schová}, podmíněné formátování všechno nechá a vyhovující buňky \pojem{jen obarví}. Když mají být hodnoty vidět v souvislosti s ostatními, hodí se barva. Když se má pracovat jen s nimi, filtr.
+
+Podmíněné formátování se navíc \pojem{vyhodnocuje průběžně}: když číslo klesne pod hranici, barva zmizí. Ručně obarvená buňka by zůstala červená \zdroj{W04g}{}. Školní cvičení chce oba nástroje na stejných datech \zdrojo{P92}{list zadání}.}
+
+\otazka{Co je na tomto grafu zavádějící?}{
+Osa hodnot \pojem{nezačíná nulou}, ale na 36\,000. Dálný východ s 45\,000 má víc než dvakrát delší pruh než Evropa se 40\,000, přitom rozdíl je jen 12,5~\%.
+\obr[0.42\textwidth]{02/pruhovy}{Prodej podle oblastí}{\zdroj{P54}{1}}
+U sloupcového a pruhového grafu porovnáváš délky, a proto má osa začínat nulou. U spojnicového je jiný začátek přijatelný, protože sleduješ tvar čáry. Klamat umí i prostorový efekt, kde bližší sloupec vypadá větší \dopl.}

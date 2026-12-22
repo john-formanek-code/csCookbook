@@ -1,0 +1,131 @@
+% Podotázka b, první část: vyhledávání v neseřazeném poli
+\section{Vyhledávání v neseřazeném poli}\label{sec:09-linearni}
+
+\otazka{Co je vyhledávání?}{
+\pojem{Zjištění, jestli je hledaný prvek v datech přítomen.} Výsledkem bývá \kr{true}, nebo \kr{false} \zdroj{SV18}{1}, případně index nálezu.
+
+Vyučující rozlišují čtyři algoritmy: \pojem{naivní}, \pojem{bez zarážky}, \pojem{se zarážkou} a \pojem{binární} \zdrojo{P1}{vývojové diagramy}. První tři fungují na jakémkoli poli, poslední jen na seřazeném.}
+
+\otazka{Co musíš vědět, než vyhledávací algoritmus vybereš?}{
+\begin{itemize}
+  \item \pojem{Jsou data seřazená?} Jen pak se smí hledat binárně.
+  \item \pojem{Kolikrát se v nich bude hledat?} Kvůli jedinému dotazu se řadit nevyplatí.
+  \item \pojem{Stačí první výskyt, nebo chceš všechny?} Na všechny je potřeba projít celé pole.
+\end{itemize}
+Zadání testu z vyhledávání tohle rozhodování výslovně chce: seřazené pole prohledat bisekcí, neseřazené jinou metodou \zdrojo{P7}{zadani.txt}.}
+
+\otazka{Jak funguje naivní vyhledávání?}{
+Projde \pojem{celé pole od prvního prvku do posledního} a při shodě si do proměnné poznamená, že prvek našlo. Po nálezu pokračuje dál \zdrojo{P1}{NAIVNI}.
+\kod[firstline=2, lastline=10, gobble=4]{09/Hledani.java}
+Říká se mu také \pojem{hrubá síla}, v kódu vyučujících se metoda jmenuje \kr{bruteforce} \zdrojo{P1}{Search.java}. Udělá vždy \textit{N} porovnání, i když je hledaný prvek hned první.
+
+Ve vývojovém diagramu je to jeden cyklus s pevným počtem opakování a v něm jediný kosočtverec \textit{Pole[I] == HLEDANE}. Z kosočtverce nevede žádná čára ven z cyklu, proto se po nálezu pokračuje dál \zdrojo{P1}{NAIVNI}.}
+
+\otazka{Kdy se naivní vyhledávání hodí, i když prochází zbytečně celé pole?}{
+Když musíš \pojem{vidět všechny prvky tak jako tak}: počítáš výskyty, chceš všechny pozice, hledáš maximum nebo součet. Předčasný konec by tam výsledek pokazil.
+
+Stačí malá úprava, místo \kr{vysledek = true} se napíše \kr{pocet++}. Tuhle možnost uvádějí i poznámky absolventa školy jako výhodu metody \zdroj{SV18}{1}.}
+
+\otazka{Jak funguje vyhledávání bez zarážky?}{
+Cyklus běží, \pojem{dokud prvek nenašel a zároveň není na konci pole}. Po nálezu tedy hned skončí \zdrojo{P1}{BEZ\_ZARAZKY}.
+\kod[firstline=12, lastline=22, gobble=4]{09/Hledani.java}
+Když je prvek na začátku, stačí jediné porovnání. Když v poli není, projde se celé stejně jako u naivního. Cenou jsou \pojem{dva testy} v podmínce při každém kroku \zdroj{SV18}{2}.
+
+Totéž udělá cyklus \kr{for}, který se po nálezu ukončí příkazem \kr{break} \zdrojo{P1}{Search.java, bruteforce2}. Test konce pole v něm zůstal, jen je schovaný v hlavičce cyklu.}
+
+\otazka{Proč musí vyhledávání bez zarážky hlídat konec pole?}{
+Jinak by při chybějícím prvku \pojem{četlo za koncem pole} a program by spadl na výjimce, že je index mimo meze. Dokud nevíš, že tam prvek je, bez testu \kr{i < data.length} se neobejdeš.
+
+Podmínku cyklu jde zapsat i takhle, bez pomocné proměnné \kr{vysledek}. \pojem{Mez pak musí stát vpředu:}
+\begin{center}
+\kr{while (i < data.length && data[i] != hledane)}
+\end{center}
+Operátor \kr{&&} druhou část nevyhodnotí, pokud neplatí první, takže se na neexistující prvek vůbec nesáhne \dopl.}
+
+\otazka{Co je zarážka?}{
+Prvek navíc, který se přidá \pojem{za konec pole} a má \pojem{stejnou hodnotu jako hledaný}. Cyklus díky němu shodu určitě najde \zdrojo{P1}{SE\_ZARAZKOU}.
+\kod[firstline=24, lastline=40, gobble=4]{09/Hledani.java}
+Pole v Javě má pevnou délku, proto se musí založit nové, o jeden prvek delší, a data do něj zkopírovat. Kdo tohle vynechá a zarážkou přepíše poslední prvek, přijde o něj.}
+
+\otazka{Proč zarážka šetří práci?}{
+Protože odstraní test, který se jinak dělá \pojem{v každém kroku}. Bez zarážky se cyklus pořád ptá: nejsem už na konci pole? Se zarážkou je ta otázka zbytečná, hledaná hodnota se najde nejpozději na posledním místě.
+
+Pro 1000 prvků a chybějící číslo je to 1001 testů konce, které odpadnou. Místo nich přibude \pojem{jediný test po cyklu}: zastavilo nás až to přidané místo? Práce se tedy přesunula z opakované části ven. Počet porovnání s hledaným prvkem se nesníží, složitost zůstává \(O(N)\) \dopl.}
+
+\otazka{Nakresli vývojové diagramy hledání bez zarážky a se zarážkou. V čem je rozdíl?}{
+Porovnej horní kosočtverce: vlevo má cyklus \pojem{dvě podmínky}, vpravo \pojem{jednu}. Vpravo zato přibyl test až za cyklem.
+
+\begin{schema}{Bez zarážky (vlevo) a se zarážkou (vpravo) podle diagramů vyučujících}{\zdrojo{P1}{BEZ\_ZARAZKY, SE\_ZARAZKOU}}
+\begin{tikzpicture}[vd, node distance=3.6mm and 5mm]
+  % bez zarážky
+  \node[mezni] (z) {Z};
+  \node[podprogram, minimum width=38mm, below=of z] (n) {Načti vektor Pole[N]};
+  \node[vstup, below=of n] (c) {Čti HLEDANE};
+  \node[proces, below=of c] (s) {NALEZENO = 0\\I = 0};
+  \node[podm, below=8mm of s] (w) {NALEZENO == 0\\\&\& I < N};
+  \node[podm, below=of w] (d) {Pole[I] ==\\HLEDANE};
+  \node[proces, minimum width=22mm, right=of d] (a) {NALEZENO = 1};
+  \node[proces, below=8mm of d] (i) {I++};
+  \node[vstup, below=9mm of i] (o) {Piš NALEZENO};
+  \node[mezni, below=of o] (k) {K};
+  \draw (z)--(n) (n)--(c) (c)--(s) (s)--(w) (o)--(k);
+  \draw (w) -- node[znak, right]{+} (d);
+  \draw (d) -- node[znak, right, pos=0.25]{-} (i);
+  \draw (d) -- node[znak, above]{+} (a);
+  \coordinate (di) at ($(d.south)!0.55!(i.north)$);
+  \draw (a.south) -- (a.south |- di) -- (di);
+  \coordinate (sw) at ($(s.south)!0.5!(w.north)$);
+  \draw[tok] (i.west) -- ++(-12mm,0) coordinate (l) -- (l |- sw) -- (sw);
+  \coordinate (io) at ($(i.south)!0.5!(o.north)$);
+  \coordinate (e) at ($(a.east)+(3mm,0)$);
+  \draw (w.east) -- node[znak, above, pos=0.15]{-} (w.east -| e) -- (e |- io) -- (io) -- (o);
+  % se zarážkou
+  \begin{scope}[xshift=88mm]
+  \node[mezni] (z2) {Z};
+  \node[podprogram, minimum width=38mm, below=of z2] (n2) {Načti vektor Pole[N]};
+  \node[vstup, below=of n2] (c2) {Čti HLEDANE};
+  \node[podprogram, minimum width=42mm, below=of c2] (kp) {Zkopíruj Pole do N\_Pole};
+  \node[proces, below=of kp] (s2) {N\_Pole[N] = HLEDANE\\NALEZENO = 0,\ \ I = 0};
+  \node[podm, below=8mm of s2] (w2) {NALEZENO == 0};
+  \node[podm, below=of w2] (d2) {N\_Pole[I] ==\\HLEDANE};
+  \node[proces, minimum width=22mm, right=of d2] (a2) {NALEZENO = 1};
+  \node[proces, below=8mm of d2] (i2) {I++};
+  \node[podm, below=9mm of i2] (t2) {I == N + 1};
+  \node[vstup, minimum width=20mm] (o1) at ($(t2.south)+(-21mm,-6mm)$) {Piš NENALEZENO};
+  \node[vstup, minimum width=20mm] (o2) at ($(t2.south)+(21mm,-6mm)$) {Piš NALEZENO};
+  \node[mezni] (k2) at ($(o1)!0.5!(o2)+(0,-12mm)$) {K};
+  \draw (z2)--(n2) (n2)--(c2) (c2)--(kp) (kp)--(s2) (s2)--(w2);
+  \draw (w2) -- node[znak, right]{+} (d2);
+  \draw (d2) -- node[znak, right, pos=0.25]{-} (i2);
+  \draw (d2) -- node[znak, above]{+} (a2);
+  \coordinate (di2) at ($(d2.south)!0.55!(i2.north)$);
+  \draw (a2.south) -- (a2.south |- di2) -- (di2);
+  \coordinate (sw2) at ($(s2.south)!0.5!(w2.north)$);
+  \draw[tok] (i2.west) -- ++(-12mm,0) coordinate (l2) -- (l2 |- sw2) -- (sw2);
+  \coordinate (io2) at ($(i2.south)!0.5!(t2.north)$);
+  \coordinate (e2) at ($(a2.east)+(3mm,0)$);
+  \draw (w2.east) -- node[znak, above, pos=0.15]{-} (w2.east -| e2) -- (e2 |- io2) -- (io2) -- (t2);
+  \draw (t2.west) -- node[znak, above]{+} (t2.west -| o1) -- (o1);
+  \draw (t2.east) -- node[znak, above]{-} (t2.east -| o2) -- (o2);
+  \coordinate (kk) at ($(k2.north)+(0,3mm)$);
+  \draw (o1.south) -- (o1.south |- kk) -- (kk) (o2.south) -- (o2.south |- kk) -- (kk) -- (k2);
+  \end{scope}
+\end{tikzpicture}
+\end{schema}
+Kopírování pole je v originálu rozepsané jako samostatný cyklus, tady je zkrácené do jednoho bloku.}
+
+\otazka{Jak u hledání se zarážkou poznáš, jestli byl prvek v původních datech?}{
+Podle toho, \pojem{kde se cyklus zastavil}. V kódu i diagramu vyučujících se \kr{i} zvýší ještě po nálezu. Když hledání zastaví až zarážka na indexu \textit{N}, je \kr{i} rovno \textit{N} + 1, tedy délce nového pole, a výsledek je nenalezeno \zdrojo{P1}{SE\_ZARAZKOU}.
+
+Bez téhle závěrečné kontroly by metoda vracela pokaždé \kr{true}, protože zarážku najde vždycky.}
+
+\otazka{Vyplatí se vyhledávání se zarážkou v Javě?}{
+Jen když \pojem{pole nemusíš kvůli zarážce kopírovat}. Kopírování \textit{N} prvků stojí víc, než kolik se ušetří na testech, a potřebuje dalších \textit{N} míst v paměti.
+
+Smysl to má, když si místo navíc necháš od začátku, třeba pole o 101 prvcích pro 100 hodnot. Java navíc kontroluje meze pole při každém čtení sama. Na zkoušce jde hlavně o princip: v kroku je o jeden test méně \dopl.}
+
+\otazka{Kdy má vyhledávací metoda vrátit \kr{boolean} a kdy index?}{
+\kr{boolean} stačí na otázku \pojem{je tam?}, takhle to řeší kód vyučujících \zdrojo{P1}{Search.java}. Index vrať, když chceš s nálezem dál pracovat, tedy změnit ho, smazat nebo vypsat jeho pozici.
+
+Pro nenalezený prvek se pak vrací \kr{-1}, protože to nikdy není platný index. Nula by nešla, ta znamená první prvek \dopl.
+\kod[firstline=42, lastline=47, gobble=4]{09/Hledani.java}}

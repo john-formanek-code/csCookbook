@@ -1,0 +1,61 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 23
+\section{Doplňující otázky zkoušejícího}\label{sec:23-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Když je \kr{HashMap} tak rychlá, proč se nepoužívá na všechno?}{
+Protože rychle umí jen jednu věc: \pojem{najít hodnotu podle klíče}. Nemá pořadí ani index, takže neřekne, který prvek je třetí nebo poslední.
+
+Potřebuje také víc paměti. Drží volné přihrádky a ke každé dvojici si ukládá hash a odkaz na další. Když data jen načteš a vypíšeš ve stejném pořadí, je seznam jednodušší i úspornější \dopl.}
+
+\otazka{Co se stane, když \kr{hashCode} bude vždycky vracet 1?}{
+Program poběží správně, ale \pojem{pomalu}. Pravidlo je splněné, protože stejné objekty mají stejné číslo. Všechny dvojice ale skončí v jedné přihrádce a hledání se změní v procházení, tedy v nejhorší případ \zdroj{W1}{90}.
+
+Opačná chyba je horší. Kdyby \kr{hashCode} vracel pokaždé náhodné číslo, mapa by byla rychlá, ale nic by v ní nenašla \dopl.}
+
+\otazka{V cyklu voláš \kr{seznam.contains(x)}. Co je na tom špatně?}{
+Výsledek je správný, ale složitost je \pojem{kvadratická}. Na řádku je vidět jeden cyklus, druhý se schovává uvnitř \kr{contains}, které prochází celý seznam.
+
+Náprava je jednoduchá: vyměnit seznam za \kr{HashSet}. V pokusu trvalo dvacet tisíc dotazů v seznamu o dvaceti tisících prvcích asi třetinu sekundy, v množině jednotky milisekund \dopl.}
+
+\otazka{Kdy je lepší zůstat u obyčejného pole?}{
+Když \pojem{počet předem znáš a ukládáš čísla}, nebo když jde o tabulku, matici či šachovnici. Pole \kr{int[]} drží hodnoty přímo a těsně za sebou, seznam \kr{ArrayList<Integer>} jen odkazy na objekty.
+
+Pole je také lepší místo mapy, když jsou klíče malá celá čísla. Četnost písmen se dá počítat v poli o 26 místech, kde index je pořadí písmene v abecedě \dopl.}
+
+\otazka{Proč porovnání \kr{seznam.get(0) == seznam.get(1)} u čísel někdy nefunguje?}{
+Protože v seznamu jsou objekty \kr{Integer} a \kr{==} porovnává \pojem{odkazy, ne hodnoty}. Dvě tisícovky v seznamu bývají dva různé objekty a výsledek je pak \kr{false}.
+
+Zrádné je, že u malých čísel to vyjde. Pro −128 až 127 Java zaručeně používá pořád tytéž objekty \zdrojo{W12d}{5.1.7}. Správně je \kr{equals}, nebo uložit prvek nejdřív do proměnné typu \kr{int}. Podrobněji v otázce 15 \dopl.}
+
+\otazka{Metoda dostane seznam jako parametr a přidá do něj prvek. Uvidí to volající?}{
+\pojem{Uvidí.} Předává se kopie odkazu, ale obě proměnné ukazují na tentýž seznam. Kopírovat se nemusí ani milion prvků.
+
+Neuvidí jen to, když metoda do parametru přiřadí úplně nový seznam. Tím přesměruje pouze svoji proměnnou. Když metoda seznam měnit nemá, vytvoř na začátku kopii: \kr{new ArrayList<>(puvodni)} \dopl.}
+
+\otazka{Dá se v seznamu hledat půlením?}{
+V seřazeném \kr{ArrayListu} ano, protože skočit doprostřed jde okamžitě. Hotová metoda je \kr{Collections.binarySearch(seznam, x)} a složitost je \(O(\log n)\).
+
+V \kr{LinkedListu} se půlení \pojem{nevyplatí}. K prostřednímu prvku se musí dojít krok za krokem, takže se ušetří jen porovnání, ne chůze. Půlení popisuje otázka 9 \dopl.}
+
+\otazka{Metoda \kr{get} vrátila \kr{null}. Znamená to, že klíč v mapě není?}{
+\pojem{Většinou ano, jisté to není.} \kr{HashMap} dovoluje uložit \kr{null} i jako hodnotu. Z výsledku pak nepoznáš, jestli klíč chybí, nebo má hodnotu \kr{null} \zdrojo{W13a}{HashMap, get}.
+
+Rozhodne \kr{containsKey}. Prakticky je nejlepší \kr{null} jako hodnotu vůbec neukládat \dopl.}
+
+\otazka{Zdvojnásobíš počet prvků. Co to udělá s dobou jednotlivých operací?}{
+\begin{itemize}
+  \item \kr{get(i)} v \kr{ArrayListu} a \kr{get(klic)} v \kr{HashMap}: \pojem{nic}, v průměru trvají pořád stejně.
+  \item \kr{contains} a vložení na začátek \kr{ArrayListu}: \pojem{dvakrát déle}.
+  \item Hledání v \kr{TreeMap}: \pojem{o jeden krok} navíc.
+  \item \kr{contains} v seznamu volané pro každý prvek: \pojem{čtyřikrát déle}.
+\end{itemize}
+Tím se složitost \(O(1)\), \(O(n)\), \(O(\log n)\) a \(O(n^2)\) vysvětlí bez vzorců \dopl.}
+
+\otazka{Navrhni, jak uložit žáky školy, aby šlo najít žáka podle čísla průkazu i vypsat třídu podle abecedy.}{
+Dvě kolekce nad \pojem{stejnými objekty}:
+\begin{itemize}
+  \item \kr{Map<Integer, Zak>} pro hledání podle čísla průkazu. Číslo je jedinečné, a proto se hodí jako klíč.
+  \item \kr{Map<String, List<Zak>>} pro třídy. Klíč je název třídy a seznam se seřadí podle příjmení.
+\end{itemize}
+Objekt žáka existuje jen jednou, v kolekcích jsou na něj odkazy. Příjmení jako klíč nestačí, protože dva Novákové by se přepsali. Cena za rychlé hledání je, že nového žáka musíš přidat do obou map. V databázi stejnou službu dělají indexy \dopl.}

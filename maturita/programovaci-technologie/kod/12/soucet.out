@@ -1,0 +1,5 @@
+<form action="soucet.php" method="get">
+  <input type="number" name="a"> + <input type="number" name="b">
+  <input type="submit" value="Sečti">
+</form>
+<p>Součet: 13</p>

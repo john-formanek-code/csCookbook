@@ -1,0 +1,62 @@
+% Banka otázek f: řazení a automatický filtr
+\section{Filtry a řazení}\label{sec:02-filtry}
+
+\otazka{Jak má vypadat tabulka, aby šla řadit a filtrovat?}{
+Jako seznam záznamů: \pojem{jeden řádek záhlaví, pod ním jeden záznam na řádek, v každém sloupci jeden druh údaje}. Materiál ke kontingenčním tabulkám to říká takto: „Data by neměla obsahovat prázdné řádky ani sloupce. Musí mít jenom jeden řádek záhlaví“ \zdroj{P48}{1}.
+
+Excel si totiž rozsah tabulky odhadne podle okolí aktivní buňky a u prázdného řádku skončí. Zbytek dat by zůstal neseřazený nebo mimo filtr. Vadí i sloučené buňky a součtový řádek nalepený hned pod daty \dopl.}
+
+\otazka{Co dělá řazení a podle čeho se dá řadit?}{
+\pojem{Mění pořadí řádků podle hodnot ve zvoleném sloupci}, vzestupně nebo sestupně. Text se řadí podle abecedy, čísla podle velikosti a data podle času. Řadit jde i podle barvy buňky, písma nebo ikony \zdroj{SA08}{1}.
+
+Dny v týdnu by abeceda začala čtvrtkem. Pro pořadí pondělí, úterý, středa se v okně pro řazení zvolí \pojem{vlastní seznam} \zdrojo{S25}{MS Excel 2, Řazení dat}\zdroj{W102a}{}.
+
+Prázdné buňky skončí vždycky dole, ať je směr jakýkoli \zdroj{W102a}{}. Původní pořadí vrátí jen krok zpět, po zavření sešitu už ne. Když na něm záleží, přidá se předem sloupec s pořadovým číslem \dopl.}
+
+\otazka{Co je víceúrovňové řazení?}{
+Řazení podle \pojem{několika sloupců s určeným pořadím důležitosti}. Nejdřív rozhoduje první úroveň a \pojem{další se použije jen tam, kde je předchozí stejná}.
+
+Školní úlohy: podle příjmení a při shodě podle jména \zdroj{P46}{1}, nebo nejdřív muži od nejstaršího a pod nimi ženy \zdrojo{P90}{list 02\_razeni}. Ve druhé je první úrovní pohlaví a druhou datum narození vzestupně, protože nejstarší člověk má nejmenší datum.
+
+Když úrovně prohodíš, dostaneš jiný výsledek. Podle data narození se málokdo shoduje, takže by pohlaví skoro nic nerozhodlo \dopl.}
+
+\otazka{Co se stane, když označíš a seřadíš jen jeden sloupec?}{
+\pojem{Rozpadnou se záznamy.} Platy se seřadí, ale jména zůstanou na místě, takže každý má plat někoho jiného. Excel před tím varuje a nabídne rozšířit výběr na celou tabulku.
+
+Proto se před řazením klikne jen do jediné buňky tabulky a její rozsah si Excel najde sám. Když se chyba stane, hned pomůže krok zpět. Po uložení a zavření už data zpátky nedáš \dopl.}
+
+\otazka{Co dělá automatický filtr a co se děje se skrytými řádky?}{
+\pojem{Skryje řádky, které nevyhovují podmínce}, ale nesmaže je. Podle poznámek absolventa jsou po filtrování „zobrazeny jenom řádky, které splňují zadaná kritéria“ a zbylé jsou skryté \zdroj{SA08}{1}. Po zrušení filtru jsou zpátky.
+
+Podmínka se vybírá šipkou v záhlaví sloupce. Buď zaškrtneš hodnoty, nebo zadáš pravidlo, třeba \textit{větší než}, \textit{začíná na} nebo \textit{prvních 10}. Filtr na funkci referent nechá z tabulky třiceti zaměstnanců vidět 5 řádků \zdroj{P46}{1}. Že je filtr zapnutý, prozradí ikona trychtýře v záhlaví a čísla řádků, která na sebe nenavazují. Při kopírování se přenesou jen viditelné řádky \zdroj{W102b}{}.}
+
+\otazka{Jaký je rozdíl mezi řazením a filtrem?}{
+\pojem{Řazení mění pořadí a nechá všechno, filtr pořadí nechá a část řádků schová.} Řazení se používá, když hledáš nejvyšší, nejstarší nebo když mají být stejné hodnoty u sebe. Filtr, když tě zajímá jen část dat.
+
+Často jdou dohromady. Školní úloha chce vozidla lidí z Prahy, Brna a Ostravy vyrobená po roce 2003 a k tomu seřazená podle roku \zdrojo{P90}{list 03\_ukol}. Filtr z 3\,000 osob nechá 24 a řazení je pak srovná.}
+
+\otazka{Jak se spojují podmínky v automatickém filtru?}{
+\pojem{Mezi sloupci platí vždy A}, každý další filtr výběr zužuje \zdroj{W102b}{}. \pojem{Uvnitř jednoho sloupce} se dají zadat dvě podmínky a mezi nimi zvolit A, nebo NEBO.
+
+Na školních datech se třemi tisíci osob \zdrojo{P90}{list 03\_ukol}:
+\begin{itemize}
+  \item muži \textit{a} město začínající na Praha: 10 osob, dva sloupce,
+  \item věk aspoň 30 \textit{a} nejvýš 50: 838 osob, jeden sloupec s A,
+  \item věk pod 30 \textit{nebo} nad 50: 2\,162 osob, jeden sloupec s NEBO.
+\end{itemize}
+Druhá a třetí podmínka jsou přesné opaky, proto dají dohromady 3\,000.}
+
+\otazka{Proč po filtrování nesedí součet funkcí SUMA?}{
+Protože SUMA sečte \pojem{i skryté řádky}. Pro viditelné je \kr{=SUBTOTAL(9;G2:G31)}. Číslo 9 znamená součet, 1 průměr a 3 počet neprázdných, takže jedna funkce zastoupí několik \zdroj{W04l}{}.
+
+V tabulce třiceti zaměstnanců vrátí SUMA vždy 508\,900. Po zapnutí filtru na dělníky ukáže SUBTOTAL 185\,000. Tatáž funkce tvoří mezisoučty v souhrnech (viz otázka 3).}
+
+\otazka{Změní se výsledek filtru sám, když se změní data?}{
+\pojem{Ne.} Filtr se vyhodnotí ve chvíli, kdy ho zapneš. Když pak někomu změníš plat tak, že už nevyhovuje, řádek zůstane vidět, dokud filtr nepoužiješ znovu \zdroj{W102b}{}.
+
+Stejně je na tom řazení: nový řádek se sám nezařadí na správné místo. V tom se oba nástroje liší od vzorců, které se přepočítávají průběžně \dopl.}
+
+\otazka{Kdy automatický filtr nestačí?}{
+Když je mezi podmínkami \pojem{NEBO v různých sloupcích}, například plat nad 13\,000 nebo praxe pod 15 let. Automatický filtr sloupce vždycky spojí přes A, takže by našel jen lidi, kteří splňují obojí.
+
+Na to je \pojem{rozšířený filtr}, který si podmínky čte z buněk na listu a výsledek umí rovnou zkopírovat jinam (viz otázka 3) \dopl.}

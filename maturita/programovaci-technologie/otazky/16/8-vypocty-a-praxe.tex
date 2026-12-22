@@ -1,0 +1,128 @@
+% Krokování a praktické úlohy k otázce 16
+\section{Výpočty a praktické úlohy}\label{sec:16-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Všechny výsledky jsou ověřené spuštěným programem.
+
+\otazka{Zásobník i fronta dostanou stejné operace: vlož A, B, C, odeber, vlož D, dvakrát odeber. Co vrátí a co v nich zůstane?}{
+Zásobník vrátí \pojem{C, D, B} a zůstane v něm A. Fronta vrátí \pojem{A, B, C} a zůstane v ní D \dopl.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{operace} & \textbf{zásobník (vrchol vpravo)} & \textbf{fronta (začátek vlevo)} \\
+\midrule
+vlož A, B, C & A B C & A B C \\
+odeber & A B, vrátí C & B C, vrátí A \\
+vlož D & A B D & B C D \\
+odeber & A B, vrátí D & C D, vrátí B \\
+odeber & A, vrátí B & D, vrátí C \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Jak se pomocí zásobníku sečtou čísla? Zadání z písemky, čísla 12, \(-4\), 7, 20, \(-9\).}{
+Opakovaně odebereš dvě čísla a \pojem{vrátíš na zásobník jejich součet}, až zbude jediné číslo \zdrojo{P6}{zasobnik}.
+\begin{center}\small
+\begin{tabular}{@{}rllll@{}}
+\toprule
+\textbf{kolo} & \textbf{zásobník (vrchol vpravo)} & \textbf{první pop} & \textbf{druhý pop} & \textbf{push} \\
+\midrule
+1 & 12, \(-4\), 7, 20, \(-9\) & \(-9\) & 20 & 11 \\
+2 & 12, \(-4\), 7, 11 & 11 & 7 & 18 \\
+3 & 12, \(-4\), 18 & 18 & \(-4\) & 14 \\
+4 & 12, 14 & 14 & 12 & 26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod[firstline=5, lastline=12, gobble=4]{16/SoucetZasobnikem.java}
+V zadání stojí „Postupuj tak dlouho dokud není zásobník prázdný“ \zdrojo{P6}{zasobnik}. Podmínka v programu ale musí být \pojem{\kr{size() > 1}}. Každé kolo dvě čísla odebere a jedno vrátí, takže se zásobník sám nikdy nevyprázdní. Sto čísel ze zadání potřebuje 99 kol.}
+
+\otazka{Jak se zkontroluje, že jsou závorky správně spárované?}{
+Otevírací závorku \pojem{ulož}, u zavírací \pojem{odeber vrchol a porovnej typ}. Na konci musí být zásobník prázdný. Funguje to, protože jako první se musí zavřít závorka, která se otevřela poslední, a to je přesně LIFO.
+\kod[firstline=5, lastline=20, gobble=4]{16/Zavorky.java}
+Krokování výrazu \texttt{\{[a+b]*(c)\}}, znaky kromě závorek se přeskočí:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{znak} & \textbf{co se udělá} & \textbf{zásobník (vrchol vpravo)} \\
+\midrule
+\texttt{\{} & ulož & \texttt{\{} \\
+\kr{[} & ulož & \texttt{\{ [} \\
+\kr{]} & odeber \kr{[}, typ sedí & \texttt{\{} \\
+\kr{(} & ulož & \texttt{\{ (} \\
+\kr{)} & odeber \kr{(}, typ sedí & \texttt{\{} \\
+\texttt{\}} & odeber \texttt{\{}, typ sedí & prázdný, výraz je správně \\
+\bottomrule
+\end{tabular}
+\end{center}
+Chyby jsou tři a každá se pozná jinde: \kr{(]} má jiný typ, \kr{)(} zavírá, když je zásobník prázdný, a u \kr{(()} na konci něco zůstane. Pro jediný druh závorek by stačilo počítadlo, u více druhů už musíš vědět, které jsou otevřené a v jakém pořadí.
+
+Stejnou úlohu řeší vlastní cvičení \zdrojo{VP1}{KontrolaZavorek.java}, má ale chybu. Po nálezu špatné závorky ukončí jen cyklus, takže u \kr{(]} vypíše, že závorky neplatí, a hned nato, že jsou správně. Po první chybě musí skončit \pojem{celá metoda} \dopl.}
+
+\otazka{Jak se pomocí zásobníku spočítá výraz \kr{8 3 - 2 *}?}{
+Vyjde \pojem{10}. Je to postfixový zápis, kde je znaménko až za čísly, a znamená \((8-3)\cdot 2\). Číslo ulož na zásobník. U znaménka odeber dvě čísla, spočítej a výsledek vrať.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{čtu} & \textbf{co se udělá} & \textbf{zásobník (vrchol vpravo)} \\
+\midrule
+8 & ulož & 8 \\
+3 & ulož & 8, 3 \\
+\(-\) & 8 \(-\) 3 = 5 & 5 \\
+2 & ulož & 5, 2 \\
+\(\cdot\) & 5 \(\cdot\) 2 = 10 & 10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pozor na pořadí: nahoře leží \pojem{druhý} operand. V opačném pořadí by vyšlo \(3-8=-5\). Přesně tuhle chybu má dochované žákovské řešení takové kalkulačky \zdrojo{H7}{PolskyRevCalc}. Výhoda zápisu je, že nepotřebuje závorky ani přednost operátorů \dopl.}
+
+\otazka{Kruhové pole délky 4: přidej 1, 2, 3, 4, dvakrát odeber, přidej 5 a 6. Co je v poli a co vrátí další odebrání?}{
+V poli je \pojem{5, 6, 3, 4} a další odebrání vrátí \pojem{3}.
+\begin{center}\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+\textbf{operace} & \textbf{pole} & \textbf{začátek} & \textbf{počet} & \textbf{výpočet indexu} \\
+\midrule
+přidej 1, 2, 3, 4 & 1 2 3 4 & 0 & 4 & 0, 1, 2, 3 \\
+odeber dvakrát & 1 2 3 4 & 2 & 2 & vrátí 1 a 2 \\
+přidej 5 & \pojem{5} 2 3 4 & 2 & 3 & (2 + 2) \% 4 = 0 \\
+přidej 6 & 5 \pojem{6} 3 4 & 2 & 4 & (2 + 3) \% 4 = 1 \\
+odeber & 5 6 3 4 & 3 & 3 & vrátí 3 \\
+odeber & 5 6 3 4 & 0 & 2 & (3 + 1) \% 4 = 0, vrátí 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Odebrané hodnoty v poli zůstávají, dokud je nové nepřepíšou. Platné jsou jen ty, které určuje začátek a počet \dopl.}
+
+\otazka{Postav vyhledávací strom z čísel 40, 60, 20, 50, 10, 30, 70, 55 a vypiš všechny tři průchody.}{
+Čísla vkládej v tomto pořadí a u každého začni znovu v kořeni. Nejdelší cestu má 55: větší než 40, menší než 60, větší než 50.
+\begin{schema}{Výsledný strom, výška 3}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (a) at (0,0) {40};
+  \node[uzel] (b) at (-2,-1.1) {20};
+  \node[uzel] (c) at (2,-1.1) {60};
+  \node[uzel] (d) at (-3,-2.2) {10};
+  \node[uzel] (e) at (-1,-2.2) {30};
+  \node[uzel] (f) at (1,-2.2) {50};
+  \node[uzel] (g) at (3,-2.2) {70};
+  \node[uzel] (h) at (1.8,-3.3) {55};
+  \draw (a) -- (b) -- (d);
+  \draw (b) -- (e);
+  \draw (a) -- (c) -- (f) -- (h);
+  \draw (c) -- (g);
+\end{tikzpicture}
+\end{schema}
+\begin{itemize}
+  \item pre-order: 40 20 10 30 60 50 55 70
+  \item in-order: 10 20 30 40 50 55 60 70
+  \item post-order: 10 30 20 55 50 70 60 40
+\end{itemize}
+Kontrola: in-order musí být \pojem{seřazený}, pre-order začíná kořenem a post-order jím končí.
+
+Navazující úkol bývá \pojem{smazat 60}. Má dva potomky, takže na jeho místo přijde největší hodnota zleva. Od 60 jednou vlevo (50) a pak pořád vpravo (55). List 55 zmizí, pod novým uzlem 55 zůstane vlevo 50 a vpravo 70 a výška klesne na 2.}
+
+\otazka{Jak se spočítá výška stromu, počet uzlů nebo součet hodnot?}{
+Vždycky stejným vzorem: \pojem{výsledek uzlu se složí z výsledků podstromů}. Výška je o jedničku víc než výška vyššího z nich.
+\kod[firstline=58, lastline=61, gobble=4]{16/BinarniStrom.java}
+Prázdný strom má výšku \(-1\). Vypadá to divně, ale díky tomu vyjde listu nula: 1 + max(\(-1\), \(-1\)) = 0 \zdroj{W16d}{186}. Uzel 30 má výšku 1, kořen 50 výšku 2.
+
+Počet uzlů je 1 + počet vlevo + počet vpravo, u našeho stromu 1 + 3 + 2 = 6. Součet je hodnota uzlu + součet vlevo + součet vpravo, tedy 50 + 90 + 130 = 270. Prázdný strom vrátí v obou případech nulu \dopl.}

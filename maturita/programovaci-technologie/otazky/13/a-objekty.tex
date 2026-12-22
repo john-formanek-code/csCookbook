@@ -1,0 +1,143 @@
+% Podotázka a: Objekt, třída, instance, vytváření a rušení
+\section{Objekt, třída, instance}\label{sec:13-objekty}
+
+\otazka{Co je objektově orientované programování a jaký problém řeší?}{
+Způsob programování, ve kterém se \pojem{data a činnosti, které s nimi pracují, spojí do jednoho celku}, objektu.
+
+Bez objektů má program zvlášť pole jmen, zvlášť pole sil a zvlášť pole životů. Voják je v nich jen společný index. Stačí jedno pole seřadit, na ostatní zapomenout a data se rozsypou. Objekt si svoje údaje nese s sebou, ať ho přesuneš kamkoli \dopl.
+
+Hlavní principy jsou tři: zapouzdření, dědičnost a polymorfismus \zdroj{SR09}{1--2}. Tady je potřeba hlavně první, ostatní dva řeší otázka 14.}
+
+\otazka{Co je třída, co objekt a co instance?}{
+\pojem{Třída} je předpis, \pojem{objekt} konkrétní věc vytvořená podle něj. Absolvent školy píše o třídě: „Obecný předpis objektu (šablona pro instance)“ \zdroj{SR03}{1}.
+
+Třída určí, jaké atributy a metody objekt bude mít, objekt k nim dodá skutečné hodnoty. Třída \kr{Soldier} z hodiny říká, že voják má jméno, sílu, zbroj a životy. Švejk a Lukáš jsou dva objekty s různými hodnotami \zdrojo{P5}{dedicnost/TestSoldier.java}.
+
+\pojem{Instance} je totéž co objekt \zdroj{SR03}{1}. Slovo jen zdůrazňuje, ke které třídě patří: Švejk je instance třídy \kr{Soldier}.}
+
+\otazka{Z čeho se třída skládá?}{
+Ve třídách z hodin je pořadí vždy stejné \zdrojo{P5}{tridy/Student.java}:
+\begin{enumerate}
+  \item \pojem{atributy}, v komentáři vyučujícího „vlastnosti / atributy / data / fields“ \zdrojo{P5}{tridy/Student.java},
+  \item \pojem{konstruktor},
+  \item \pojem{gettery a settery}, tedy metody pro čtení a změnu atributů,
+  \item metoda \kr{toString} a \pojem{další metody}, u vojáka třeba boj.
+\end{enumerate}
+Atributy popisují, \pojem{co objekt ví}, metody, \pojem{co umí}. V diagramu tříd se kreslí jako obdélník se třemi díly:
+
+\begin{schema}{Třída Voják: minus je private, plus public, podtržené je statické}{\dopl\ podle \zdrojo{P5}{dedicnost/Soldier.java}, značky \zdrojo{W12e}{Visibility}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=66mm] (n) {\textbf{Vojak}};
+  \node[proces, minimum width=66mm, text width=62mm, align=left, below=-0.5pt of n] (a) {\texttt{- jmeno: String}\\\texttt{- sila: int}\\\texttt{- zbroj: int}\\\texttt{- zivoty: int}\\\underline{\texttt{- pocet: int}}};
+  \node[proces, minimum width=66mm, text width=62mm, align=left, below=-0.5pt of a] (m) {\texttt{+ getSila(): int}\\\texttt{+ setSila(sila: int): void}\\\texttt{+ bojuj(nepritel: Vojak): void}\\\texttt{+ toString(): String}\\\underline{\texttt{+ getPocet(): int}}};
+  \node[right=8mm of n] {jméno třídy};
+  \node[right=8mm of a] {atributy};
+  \node[right=8mm of m] {metody};
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Co se stane, když se provede \kr{Vojak a = new Vojak("Švejk", 10, 5, 20);}?}{
+\begin{enumerate}
+  \item V paměti se \pojem{vyhradí místo} pro všechny atributy. Zatím mají výchozí hodnotu: čísla 0, \kr{boolean} hodnotu \kr{false}, ostatní \kr{null}.
+  \item Parametry se předají konstruktoru.
+  \item Nejdřív proběhne \pojem{konstruktor předka}, tady třídy \kr{Object}, a pak tělo konstruktoru, které atributy vyplní.
+  \item \kr{new} vrátí \pojem{odkaz} na hotový objekt a ten se uloží do proměnné \kr{a}.
+\end{enumerate}
+Pořadí předepisuje jazyk \zdrojo{W12d}{12.5}. Kdyby konstruktor uprostřed vyhodil výjimku, ke čtvrtému kroku nedojde a v proměnné žádný nový voják nebude.}
+
+\otazka{Co je v proměnné, jejímž typem je třída?}{
+\pojem{Odkaz (reference) na objekt}, ne objekt sám \zdroj{SR03}{1}. Proměnná typu \kr{int} obsahuje přímo číslo.
+
+Přiřazení \kr{b = a} proto zkopíruje jen odkaz. Vojáků je dál stejně:
+
+\begin{schema}{Tři proměnné, dva objekty: a i b vedou na stejného vojáka}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=12mm] (a) {a};
+  \node[proces, minimum width=12mm, below=3mm of a] (b) {b};
+  \node[proces, minimum width=12mm, below=3mm of b] (c) {c};
+  \node[proces, minimum width=48mm, right=30mm of $(a)!0.5!(b)$] (o1) {Švejk, zivoty = 20};
+  \node[proces, minimum width=48mm, right=30mm of c.center] (o2) {Lukáš, zivoty = 20};
+  \draw[tok] (a.east) -- (o1.west);
+  \draw[tok] (b.east) -- (o1.west);
+  \draw[tok] (c.east) -- (o2.west);
+\end{tikzpicture}
+\end{schema}
+Plynou z toho tři věci: změnu přes \kr{b} uvidíš i přes \kr{a}, metoda může změnit objekt, který dostala, a \kr{==} porovnává odkazy, ne obsah \dopl.}
+
+\otazka{Kde v paměti leží proměnné a kde objekty?}{
+Lokální proměnné a parametry leží na \pojem{zásobníku volání}, objekty na \pojem{haldě} \zdrojo{W15g}{2.5.2, 2.5.3}.
+\begin{itemize}
+  \item \pojem{Zásobník:} každé volání metody dostane svůj díl, a když metoda skončí, díl zmizí i s proměnnými.
+  \item \pojem{Halda} je společná. Objekt na ní zůstává, i když metoda, která ho vytvořila, už skončila. Uklízí ji garbage collector.
+\end{itemize}
+Atributy leží uvnitř objektu, tedy taky na haldě. Díky tomuhle rozdělení se dá odvodit předávání parametrů i rekurze: parametr je nová proměnná na zásobníku, objekt je na haldě jen jednou \dopl.}
+
+\otazka{Co je konstruktor a čím se liší od obyčejné metody?}{
+Konstruktor \pojem{připraví nový objekt k použití}. Vyučující ho v kódu popisuje slovy „naplnime data objektu, svymi hodnotami“ \zdrojo{P5}{tridy/Student.java}.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+& \textbf{konstruktor} & \textbf{metoda} \\
+\midrule
+jméno & stejné jako třída & libovolné, začíná malým písmenem \\
+návratový typ & nepíše se žádný, ani \kr{void} & vždy, třeba \kr{void} \\
+kdy se provede & při vytvoření objektu přes \kr{new} & kdykoli ji někdo zavolá \\
+kolikrát & pro každý objekt jednou & libovolně často \\
+dědí se & ne & ano \\
+\bottomrule
+\end{tabular}
+\end{center}
+Díky konstruktoru \pojem{nikdo nedostane do ruky nevyplněný objekt}. O dědění konstruktorů \zdrojo{W12b}{Inheritance}, zbytek \zdroj{SR03}{1}.}
+
+\otazka{Co je výchozí konstruktor a kdy o něj přijdeš?}{
+Když ve třídě nenapíšeš \pojem{žádný} konstruktor, překladač přidá prázdný bez parametrů. Proto pak funguje \kr{new Student()}.
+
+Jakmile napíšeš jakýkoli vlastní, ten výchozí \pojem{už nevznikne} \zdrojo{W12a}{Constructors} a volání \kr{new Student()} se nepřeloží. Má to smysl: kdo napsal konstruktor se jménem a věkem, nechce, aby šel vytvořit student bez nich. Když mají jít obě možnosti, konstruktor bez parametrů dopiš.}
+
+\otazka{Může mít třída víc konstruktorů?}{
+Ano, když se liší \pojem{počtem nebo typy parametrů}. Je to stejné přetěžování jako u metod. Voják tak jde vytvořit se všemi údaji, nebo jen se jménem:
+\kod[firstline=20, lastline=22, gobble=4]{13/vojak/Vojak.java}
+Zápis \kr{this(...)} zavolá jiný konstruktor téže třídy a musí být první \zdrojo{W12a}{Using the this Keyword}. Kontrola hodnot je díky tomu napsaná jen jednou.}
+
+\otazka{K čemu slouží slovo \kr{this}?}{
+Znamená \pojem{objekt, na kterém metoda právě běží}. Používá se hlavně dvakrát:
+\begin{itemize}
+  \item \kr{this.sila = sila;} rozliší atribut od stejně pojmenovaného parametru \zdrojo{P5}{dedicnost/Soldier.java},
+  \item \kr{this(...)} na začátku konstruktoru zavolá jiný konstruktor \zdrojo{W12a}{Using the this Keyword}.
+\end{itemize}
+Ve volání \kr{svejk.bojuj(lukas)} je uvnitř metody \kr{this} Švejk a parametr je Lukáš. Statická metoda \kr{this} nemá, protože neběží na žádném objektu.}
+
+\otazka{Co znamená \kr{null} a co je NullPointerException?}{
+\kr{null} je \pojem{prázdný odkaz}, proměnná na žádný objekt neukazuje. Kdo přes ni zavolá metodu, dostane za běhu výjimku \kr{NullPointerException}, protože není koho se zeptat.
+
+Příklad z hodiny: \kr{EmberDragon ed1 = null;} a v bloku \kr{try} se do ní teprve ukládá nový drak \zdrojo{P5}{beasts/EmberDragonTest.java}. Kdyby konstruktor skončil výjimkou, zůstane v \kr{ed1} hodnota \kr{null} a první \kr{ed1.ignite()} program shodí \dopl.}
+
+\otazka{Jak objekt v Javě zanikne?}{
+Sám. Jakmile k němu program \pojem{nemá žádnou cestu}, paměť po něm časem uvolní \pojem{garbage collector}, součást virtuálního stroje Javy \zdroj{SR03}{2}\zdrojo{W113a}{Generational Garbage Collection}.
+
+Cesta zmizí nejčastěji takhle:
+\begin{itemize}
+  \item skončí metoda, ve které byla místní proměnná,
+  \item do proměnné uložíš jiný objekt,
+  \item uložíš do ní \kr{null}. Objekt tím nesmažeš, jen zrušíš jeden odkaz na něj.
+\end{itemize}
+Dokud k objektu vede cesta odjinud, třeba ze seznamu, který program ještě používá, zůstává \dopl.
+
+Čistič se spouští sám, hlavně když se zaplní místo pro nové objekty \zdrojo{W113a}{Generations}. Krátký program proto může skončit dřív, než k úklidu vůbec dojde \dopl.}
+
+\otazka{Dá se úklid paměti vynutit?}{
+\pojem{Nedá.} Příkaz \kr{System.gc()} je jen prosba. Dokumentace výslovně neslibuje, že se nějaký objekt opravdu uklidí \zdrojo{W12c}{System}.
+
+Podobně se nedá spolehnout na finalizér, metodu, která se má spustit při rušení objektu \zdroj{SR03}{2}. Od Javy 9 je označená za zastaralou a zavolat se nemusí vůbec \zdrojo{W12c}{Object}. Co se musí uzavřít včas, třeba soubor, proto zavírej sám v programu.}
+
+\otazka{Jaké má garbage collector výhody a nevýhody?}{
+\begin{itemize}
+  \item \pojem{Výhoda:} odpadají dvě časté chyby ručního uvolňování. Paměť nezapomeneš uvolnit a neuvolníš objekt, který někdo ještě používá.
+  \item \pojem{Nevýhoda:} úklid může program na okamžik pozastavit \zdrojo{W113a}{Performance Considerations} a ty nevíš, kdy proběhne.
+\end{itemize}
+V jazyce C nebo C++ se paměť vyhrazená příkazem zase příkazem uvolňuje. Programátor přesně ví, kdy se to stane, ale za správnost ručí sám \dopl.}
+
+\otazka{Jaký je rozdíl mezi \kr{==} a \kr{equals} u objektů?}{
+\kr{==} se ptá, jestli jde o \pojem{tentýž objekt}. \kr{equals} se má ptát, jestli mají dva objekty \pojem{stejný obsah}.
+
+Slovo \textit{má} je podstatné. Dokud třída \kr{equals} nepřepíše, dělá zděděná verze totéž co \kr{==} \zdrojo{W12c}{Object}. Třída \kr{String} ho přepsaný má, proto se texty porovnávají přes něj (viz otázka 15).}

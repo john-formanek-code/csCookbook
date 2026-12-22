@@ -1,0 +1,66 @@
+% Podotázka a: Náhodné / pseudonáhodné číslo
+\section{Náhodné a pseudonáhodné číslo}\label{sec:24-nahoda}
+
+\otazka{Co je náhodné číslo?}{
+Číslo, které \pojem{nejde předem určit}, ani když znáš všechna předchozí. Vzniká z fyzikálního děje, třeba ze šumu nebo z rozpadu radioaktivní látky \zdroj{W124b}{}.
+
+Náhodu nepoznáš z jednoho čísla. Šestka je stejně dobrý výsledek jako kterýkoli jiný. Rozhoduje, \pojem{jak číslo vzniklo}, ne jak vypadá \dopl.}
+
+\otazka{Co je pseudonáhodné číslo?}{
+Číslo, které \pojem{vypadá náhodně, ale spočítal ho algoritmus} z předchozího stavu. Poznámky jiné školy ho popisují slovy „deterministický (= předvídatelný algoritmus)“ \zdroj{L2}{1}.
+
+Kdo zná výpočet a stav generátoru, určí všechna další čísla dopředu. Kdo je nezná, na nich žádné pravidlo nevidí. Předpona pseudo znamená zdánlivě \dopl.}
+
+\otazka{Proč si počítač náhodné číslo nevymyslí sám?}{
+Protože jen \pojem{slepě plní příkazy} a ze stejných vstupů dojde vždycky ke stejnému výsledku \zdroj{W124b}{}. Od každého jiného programu to přesně tak chceš. Kalkulačka, která na stejný příklad pokaždé odpoví jinak, by byla k ničemu.
+
+Náhoda se proto do počítače musí dostat zvenčí, měřením. Všechno, co se jen vypočítá vzorcem, je pseudonáhodné \dopl.}
+
+\otazka{Porovnej náhodná a pseudonáhodná čísla.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.35\textwidth}p{0.36\textwidth}@{}}
+\toprule
+& \textbf{pseudonáhodná} & \textbf{skutečně náhodná} \\
+\midrule
+odkud jsou & z výpočtu & z měření fyzikálního děje \\
+rychlost & velká & malá, na děj se čeká \\
+zopakování řady & jde, stačí stejný začátek & nejde \\
+perioda & řada se jednou začne opakovat & žádná není \\
+hodí se na & simulace, hry, testování & klíče, hesla, loterie \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podle \zdroj{W124b}{}. Opakovatelnost je tedy \pojem{výhoda i nevýhoda}: při ladění ji chceš, u hesla by byla chyba \dopl.}
+
+\otazka{Jak generátor spočítá další číslo?}{
+\pojem{Předchozí stav vynásobí, přičte konstantu a nechá si zbytek po dělení.} Je to lineární kongruentní generátor a pracuje tak i třída \kr{Random} \zdrojo{W16e}{popis třídy}. Zmenšená ukázka:
+\kod[firstline=4, lastline=7, gobble=4]{24/Generator.java}
+Od stavu 7 dává 6, 1, 8, 11, 10, 5, 12, 15 a tak dál. Každá část má svůj úkol. Násobení čísla rozhází, přičtení zabrání tomu, aby se stav zasekl na nule, a zbytek po dělení ho drží v mezích \dopl.}
+
+\otazka{Co je perioda generátoru?}{
+\pojem{Počet čísel, po kterých se celá řada začne opakovat.} Různých stavů je jen konečně mnoho. Jakmile se jeden vrátí, vrátí se po něm i všechna další čísla, protože se počítají pořád stejně.
+
+Ukázkový generátor se zbytkem po dělení 16 má periodu 16. Třída \kr{Random} má stav o 48 bitech \zdrojo{W16e}{popis třídy}, takže na opakování v běžném programu nenarazíš \dopl.}
+
+\otazka{Jaké vlastnosti má dobrý generátor?}{
+\begin{itemize}
+  \item \pojem{Rovnoměrnost:} všechny hodnoty mají stejnou šanci.
+  \item \pojem{Žádný viditelný vzor:} z předchozího čísla se nedá uhodnout další.
+  \item \pojem{Dlouhá perioda:} řada se za běhu programu nezopakuje.
+  \item \pojem{Rychlost:} simulace potřebuje milióny čísel.
+\end{itemize}
+Samotná rovnoměrnost nestačí. Řada 1, 2, 3, 4, 5, 6, 1, 2, 3, \dots{} má všechna čísla stejně často, a přesto náhodná není. Pro hesla musí být navíc výsledek opravdu \pojem{nepředvídatelný} \dopl.}
+
+\otazka{Co je rovnoměrné rozdělení a proč ho součet kostek nemá?}{
+Rovnoměrné rozdělení znamená, že \pojem{každá hodnota padá se stejnou pravděpodobností}. Má ho jedna kostka i metoda \kr{nextInt} \zdrojo{W16e}{nextInt}.
+
+Součet tří kostek ho nemá, protože různé součty vznikají různě mnoha způsoby. Trojku dá jediný hod, tři jedničky, desítku 27 různých hodů z 216. Písemka chce sledovat právě četnosti těchto součtů \zdrojo{P6}{pisemnka 1.pol}. Losovat rovnou číslo od 3 do 18 by bylo špatně, i když meze sedí. Musíš \pojem{hodit třikrát a sečíst} \dopl.}
+
+\otazka{K čemu se náhodná čísla v programech používají?}{
+\begin{itemize}
+  \item \pojem{Hry:} tah počítače, hod kostkou, rozdání karet.
+  \item \pojem{Testovací data:} v písemkách se jimi plní pole a zásobník \zdrojo{P6}{zasobnik} nebo tabulka teplot \zdrojo{P6}{prvni pololetí - závěr}.
+  \item \pojem{Simulace:} děj s náhodou se mnohokrát zopakuje a sleduje se, jak často co nastane.
+  \item \pojem{Zabezpečení:} hesla, klíče a jednorázové kódy.
+\end{itemize}
+Na první tři stačí pseudonáhodná čísla. Na zabezpečení se obyčejný generátor \pojem{nehodí} \zdrojo{W16e}{popis třídy}, protože jeho další čísla jde dopočítat \dopl.}

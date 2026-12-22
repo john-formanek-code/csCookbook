@@ -1,0 +1,92 @@
+% Ústní odpověď na celou otázku 19. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:19-ustni}
+
+\subsection*{O čem otázka je}
+
+Celá otázka je o jediné věci. Vezmu text, znak po znaku ho převedu do jiného zápisu a pak zase zpátky. Liší se jen důvod, proč to dělám.
+
+\pojem{Kódování} mění zápis proto, aby šla zpráva přenést nebo uložit, a pravidlo zná každý. \pojem{Šifrování} mění zápis proto, aby zprávu nepřečetl nikdo cizí, a k tomu je potřeba tajný klíč. Morseova abeceda je tedy kódování. Caesarova šifra a VIC jsou šifry.
+
+\subsection*{Morseova abeceda}
+
+Morseovka zapisuje každé písmeno jako skupinu krátkých a dlouhých signálů, na papíře \pojem{teček a čárek}. Dá se přenést světlem, zvukem nebo po drátě. Stačí umět signál zapnout a vypnout.
+
+Kódy nejsou stejně dlouhé. \pojem{Častá písmena mají krátký kód} a vzácná dlouhý, aby byla zpráva co nejkratší. E je jediná tečka, T jediná čárka. Q má čtyři znaky a číslice dokonce pět.
+
+Něco to ale stojí. Když přijde tečka a čárka, může to být A. Může to být taky E a za ním T. Podobně tři tečky můžou být S, ale i I a E. \pojem{Kód jednoho písmene bývá začátkem jiného}, takže nepoznám, kde jedno končí a druhé začíná.
+
+Proto morseovka \pojem{potřebuje oddělovače}. Při vysílání je to pauza, v zápisu lomítko. Jedno lomítko ukončí písmeno, dvě slovo a tři větu.
+
+\subsection*{Efektivní převod textu na morseovku}
+
+Kódy mám uložené v tabulce. Mohlo by se zdát, že stačí tabulku pro každé písmeno procházet od začátku, dokud ho nenajdu. Funguje to, ale kvůli písmenu Z projdu všech dvacet šest řádků. U dlouhého textu se to opakuje pro každé písmeno znovu.
+
+\pojem{Efektivní převod} znamená, že nehledám, ale sáhnu rovnou na správné místo. Využiju toho, že znak je v počítači uložený jako číslo a písmena jdou v tabulce znaků za sebou. Když od písmene odečtu písmeno A, vyjde mi jeho pořadí. A má nulu, B jedničku, H sedmičku.
+
+Kódy si tedy uložím do \pojem{pole} seřazeného podle abecedy a pořadí písmene použiju jako \pojem{index}. Pro H sáhnu na index sedm a mám čtyři tečky. Trvá to pořád stejně dlouho, ať je písmeno na začátku abecedy, nebo na konci.
+
+Program pak text jednou projde. Písmena převede na velká, za každý kód připíše lomítko a za mezeru připíše ještě jedno. Mezi slovy tak samy vzniknou dvě. Práce roste jen s délkou textu, je to tedy \pojem{lineární složitost}.
+
+Znaky, které v tabulce nejsou, musím ošetřit. Třeba písmeno ř by dalo index daleko za koncem pole a program by spadl. Buď takový znak vynechám, nebo text předem zbavím háčků a čárek.
+
+\subsection*{Efektivní převod zpátky}
+
+Zpátky je to těžší. Kód z teček a čárek není číslo, které by šlo hned použít jako index. Zprávu nejdřív rozdělím podle lomítek na jednotlivé kódy. Když mezi dvěma lomítky nic není, je tam mezera mezi slovy.
+
+Pro každý kód pak potřebuju rychle najít písmeno. První možnost je \pojem{mapa}, v Javě HashMap. Ukládá dvojice klíč a hodnota, tady kód a k němu písmeno. Zeptám se na čárku, tečku, čárku a vrátí mi K. Ostatní dvojice přitom neprochází, protože si z klíče spočítá, kde má hodnotu uloženou.
+
+Druhá možnost je \pojem{binární strom}, kde z každého uzlu vedou nejvýš dvě cesty. Začnu nahoře v kořeni. \pojem{Tečka mě pošle doleva, čárka doprava}, a kde kód skončí, tam je moje písmeno. U čárky, tečky, čárky jdu přes T a N až na K. Udělám tolik kroků, kolik má kód znaků, u písmen a číslic tedy nejvýš pět.
+
+Strom se dá uložit do obyčejného pole. Kořen dám na pozici jedna. Za tečku pozici \pojem{vynásobím dvěma}, za čárku ji vynásobím dvěma a \pojem{přičtu jedničku}. Pro K to je jedna, tři, šest, třináct a na třináctém místě pole leží K. Z kódu tak nakonec přece jen vznikne index.
+
+Rychlé jsou obě cesty. Mapa je v Javě hotová, takže mám míň psaní. Strom se hodí, když signály přicházejí postupně, protože se po každé tečce nebo čárce posunu o krok a nemusím čekat na celý kód.
+
+\subsection*{Princip šifrování}
+
+Morseovku přečte každý, kdo zná tabulku. Šifra tomu má zabránit. \pojem{Šifra} je převod otevřeného textu na uzavřený, tedy pro cizí lidi nečitelný. \pojem{Otevřený text} je původní zpráva a \pojem{klíč} je tajná informace, se kterou se dá zpráva převést zpátky.
+
+Tajný má být jen klíč, ne postup. Postup se dřív nebo později prozradí a vymyslet nový je těžké. Klíč vyměním snadno. Je to jako se zámkem: jak funguje, ví každý, ale bez správného klíče ho neotevřu.
+
+Šifra má v zásadě dvě možnosti. Buď znaky nahradí jinými, a to je \pojem{substituce}, nebo jim změní pořadí, a to je \pojem{transpozice}. Caesarova šifra jen nahrazuje, VIC spojuje obojí.
+
+Podle klíčů se šifry dělí na dvě skupiny. \pojem{Symetrická} šifruje i dešifruje stejným klíčem. Je rychlá, ale obě strany si ten klíč musí předem bezpečně předat. \pojem{Asymetrická} má klíče dva. Veřejným zprávu zašifruje kdokoli, přečte ji jen majitel soukromého. Caesarova šifra i VIC jsou symetrické.
+
+\subsection*{Caesarova šifra}
+
+Caesarova šifra \pojem{posune každé písmeno v abecedě o stejný počet míst} a ten počet je klíč. Při posunu tři se z A stane D a ze slova AHOJ vznikne DKRM.
+
+Abecedu přitom beru jako kruh, po Z následuje zase A. V programu to zařídí \pojem{zbytek po dělení}. Písmeno převedu na pořadí od nuly, přičtu posun a vezmu zbytek po dělení dvaceti šesti, protože tolik má abeceda písmen. Z má pořadí dvacet pět, plus tři je dvacet osm, zbytek je dva, a to je C.
+
+Při dešifrování posun odečtu. Rozdíl ale může vyjít záporný a Java pak vrátí i záporný zbytek. Proto k němu nejdřív \pojem{přičtu dvacet šest}. U písmene C mám dva minus tři, tedy minus jedna. Plus dvacet šest je dvacet pět a jsem zpátky u Z. Mezery, číslice a tečky nechávám beze změny.
+
+Bezpečná tahle šifra není ze dvou důvodů. Za prvé má jen \pojem{dvacet pět použitelných klíčů}. Všechny je vyzkouším a vyberu výsledek, který dává smysl. Tomu se říká \pojem{hrubá síla}. Nepomůže ani šifrovat dvakrát. Posun o tři a potom o pět je totéž jako jeden posun o osm.
+
+Za druhé se stejné písmeno zašifruje pokaždé stejně. Když je v češtině nejčastější E, bude v delší šifře nejčastější písmeno, které ho nahrazuje. Z rozdílu jejich pořadí dostanu posun. Když v šifře vede O, které je v abecedě o deset míst dál než E, zkusím posun deset. To je \pojem{frekvenční analýza}. Na krátkém textu může selhat, protože tam o četnostech rozhoduje náhoda.
+
+\subsection*{Šifra VIC}
+
+VIC je ruční šifra, kterou v padesátých letech používali sovětští agenti. Stačí na ni tužka a papír a \pojem{písmena mění na číslice}. Ukážu její zjednodušenou podobu, samotnou tabulku. Skutečná šifra s číslicemi dělala ještě něco navíc a k tomu se dostanu na konci.
+
+Nahoru napíšu deset číslic v tajném pořadí, třeba čtyři, sedm, jedna, devět, nula, tři, šest, dva, osm, pět. Pod ně přijde \pojem{klíč}, tři krátká slova i s mezerami, dohromady deset míst. Vezmu si KDO JE TAM. Má osm písmen, žádné se neopakuje, a dvě mezery.
+
+Nad mezerami stojí devítka a šestka. \pojem{Těmi označím další dva řádky.} Do nich po řadě doplním zbylá písmena abecedy, tedy B, C, F, G a tak dál. Zbydou dvě místa. Jedno je pro mezeru a druhé pro značku, kterou zpráva začíná a končí.
+
+Při šifrování má písmeno z prvního řádku \pojem{jednu číslici}, tu nad ním. Písmeno ze spodních řádků má \pojem{dvě}, nejdřív řádek a potom sloupec. Zkusím slovo AHOJ. A stojí v prvním řádku pod osmičkou, takže je to osm. H leží v řádku devět pod nulou, má tedy devět nula. O je jednička a J nula. Dohromady osm, devět, nula, jedna, nula.
+
+Oddělovače chybí, a přesto to jde přečíst. Devítka a šestka totiž nikdy nestojí samy, vždycky za nimi patří ještě jedna číslice. Čtu zleva. Osmička řádek neoznačuje, takže je to hned A. Devítka ano, vezmu si k ní nulu a mám H. Zbylá jednička je O a nula J.
+
+Funguje to díky tomu, že \pojem{žádný kód není začátkem jiného}. Přesně tohle morseovce chybí, a proto bez oddělovačů nevystačí.
+
+Útočník tabulku nezná, a tak neví, kde má číslice rozdělit. Do klíče se hodí častá písmena, třeba E, O a A. Mají pak jen jednu číslici a šifra je kratší. Je to stejná úspora jako u morseovky. V programu si z tabulky udělám dvě mapy, jednu pro cestu tam a druhou pro cestu zpátky.
+
+Samotná tabulka ale moc bezpečná není. Stejné písmeno má pořád stejnou náhradu, takže na ni platí frekvenční analýza jako na Caesara. Skutečná šifra proto číslice ještě \pojem{dvakrát zpřeházela} podle dalších klíčů. Dvojice, které patřily k sobě, se tím roztrhly a nebylo co počítat. Americké úřady zachycenou zprávu nerozluštily, dokud jim postup neprozradil přeběhlík.
+
+Tím se vracím na začátek. Všechny tři převody mají stejné jádro: projdu text znak po znaku a náhradu najdu přímo, ne hledáním. Morseovka nic netají, jen potřebuje oddělovače. Caesarova šifra se prolomí za chvilku. A VIC ukazuje, že několik jednoduchých kroků za sebou dá něco mnohem silnějšího.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli patří tabulka VIC s klíčem KDO JE TAM a kousek stromu s cestou ke K. Bez tabule nemusíš říkat celou hlavičku. Stačí, že nad mezerami v klíči stojí devítka a šestka, a pak čtyři kódy pro AHOJ. Když čas dochází, vynech uložení stromu do pole, ošetření ostatních znaků a dělení na symetrické a asymetrické šifry.\par
+\textbf{Zdroje k odpovědi.}
+Morseovka a převod: \zdroj{SR20}{1--5}, \zdroj{W16b}{45}, \zdrojo{W119a}{popis třídy}.
+Princip šifrování: \zdroj{SR21}{1}, \zdroj{W16b}{17--23}, \zdroj{W119b}{}.
+Caesarova šifra: \zdroj{SR21}{1}, \zdroj{W16b}{34, 44, 47}.
+VIC: \zdroj{SR21}{2}, \zdroj{W16c}{1--6, 15--16}.
+Tabulka s klíčem KDO JE TAM, výpočty a srovnání jsou doplněné. Materiály vyučujících přímo k tomuto okruhu nejsou k dispozici.}

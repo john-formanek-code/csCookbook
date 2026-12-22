@@ -1,0 +1,56 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 24
+\section{Doplňující otázky zkoušejícího}\label{sec:24-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Dva generátory mají stejný seed, a přesto dávají jiná čísla. Jak je to možné?}{
+Nedostaly \pojem{stejná volání}. Stačí, aby si jeden řekl o číslo navíc, a je od té chvíle v řadě o krok dál. Generátor se seedem 2027 háže 4 1 1 1 1 6 3. Když se za třetím hodem jedno číslo vylosuje a zahodí, program vypíše 4 1 1 1 6 3.
+
+Záleží i na rozsahu. \kr{nextInt(6)} a \kr{nextInt(100)} vyjdou ze stejného stavu, ale výsledek z něj spočítají jinak \dopl.}
+
+\otazka{Program losuje výrazem \kr{(int) Math.random() * 9 + 1} a vypisuje samé jedničky. Proč?}{
+Kvůli \pojem{prioritě přetypování}. Nejdřív se na celé číslo převede samotné \kr{Math.random()}, a to je vždycky 0. Potom \(0 \cdot 9 + 1 = 1\).
+
+Násobení musí být v závorce: \kr{(int) (Math.random() * 9) + 1}. S výrazem \kr{rnd.nextInt(9) + 1} podobná chyba vůbec vzniknout nemůže \dopl.}
+
+\otazka{Šestka padla pětkrát za sebou. Je generátor rozbitý?}{
+\pojem{Nemusí být.} Pravděpodobnost pěti šestek v řadě je \(1 : 6^5\), tedy 1 : 7776. Při desítkách tisíc hodů se to běžně stane. Podezřelé by naopak bylo, kdyby se to nestalo nikdy.
+
+Hody na sobě nezávisí, takže šance na další šestku je pořád jedna šestina. Generátor se posuzuje podle \pojem{velkého počtu čísel}, ne podle pěti \dopl.}
+
+\otazka{Proč se předvídatelnost někdy hodí, když je to vlastně nedostatek náhody?}{
+Protože program, který se chová pokaždé jinak, se \pojem{nedá pořádně testovat}. S pevným seedem se test zopakuje přesně a po opravě zjistíš, jestli chyba opravdu zmizela.
+
+Stejně tak jde zopakovat simulaci a výsledky porovnat. Skutečná náhoda tohle neumí. Pseudonáhodné číslo tedy není samo o sobě horší. Záleží na účelu: testování chce \pojem{opakovatelnost}, bezpečnost \pojem{nepředvídatelnost} \dopl.}
+
+\otazka{Jak ověříš, že losování v intervalu funguje?}{
+Vylosuj aspoň desítky tisíc čísel a zkontroluj tři věci:
+\begin{enumerate}
+  \item \pojem{Minimum a maximum} se přesně rovnají požadovaným mezím. Tím se odhalí chyba o jedničku.
+  \item \pojem{Četnosti} jsou podobné, u kostky každé číslo zhruba v šestině případů.
+  \item \pojem{Součet četností} odpovídá počtu pokusů.
+\end{enumerate}
+Úplně stejné četnosti nečekej. Při 600 hodech vyšlo v pokusu od 83 do 116 místo sta a generátor byl v pořádku \dopl.}
+
+\otazka{A jak ověříš míchání?}{
+Dvěma kontrolami:
+\begin{itemize}
+  \item \pojem{Je to permutace?} Po seřazení musí být v poli zase všechny prvky, každý jednou.
+  \item \pojem{Je spravedlivé?} Zamíchej malé pole mnohokrát a počítej, kolikrát vyšlo každé pořadí. Tři prvky stačí, protože pořadí je jen šest.
+\end{itemize}
+První kontrola naivní míchání neodhalí, výsledek je opravdu permutace. Chybu ukáže \pojem{až druhá} \dopl.}
+
+\otazka{Pomůže naivně zamíchat dvakrát za sebou?}{
+\pojem{Zlepší to, ale neopraví.} Pro tři prvky je teď průběhů \(27 \cdot 27 = 729\). Na šest pořadí by připadlo 121,5 a půlka průběhu neexistuje. Tři pořadí proto vyjdou 121krát a tři 122krát.
+
+Rozdíl už je malý, ale zbytečně se dělá víc práce než při jednom správném míchání \dopl.}
+
+\otazka{Zamíchané pořadí má být pro všechny hráče stejné. Musíš ho posílat celé?}{
+\pojem{Nemusíš, stačí poslat seed.} Každý si vytvoří generátor se stejným seedem a zamíchá stejně naplněný seznam stejným algoritmem: \kr{Collections.shuffle(karty, new Random(seed))}. Všem vyjde totéž.
+
+Platí to i opačně. Kdo seed zjistí, zná celé rozdání dopředu. U hry o peníze je proto potřeba \kr{SecureRandom} a seed se nikomu neposílá \dopl.}
+
+\otazka{Proč nejde náhodnou permutaci vybrat z předem připraveného seznamu všech?}{
+Pro malé \textit{n} jde. Vypíšeš všech \(n!\) pořadí a jedno vylosuješ. Je to dokonce spravedlivé. Jenže deset prvků znamená \pojem{přes tři milióny řádků} a dvacet se do paměti nevejde vůbec.
+
+Míchání postaví totéž pořadí postupně, \(n - 1\) malými rozhodnutími místo jednoho obrovského. Možností je pořád \(n!\), ale žádná se nemusí předem vypsat \dopl.}

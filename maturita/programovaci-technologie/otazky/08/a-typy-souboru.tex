@@ -1,0 +1,92 @@
+% Podotázka: co je soubor a typy souborů
+\section{Soubor a typy souborů}\label{sec:08-typy}
+
+\otazka{Co je soubor?}{
+\pojem{Pojmenovaná řada bajtů uložená mimo program}, obvykle na disku. V poznámkách absolventa školy: „Pojmenovaná sada dat uložených na paměťovém médiu, se kterou lze pracovat jako s jedním celkem“ \zdroj{SV16}{1}.
+
+Podle jména a cesty se soubor najde. Obsah je pro počítač jen posloupnost čísel od 0 do 255. Co znamenají, ví až program, který soubor čte \dopl.}
+
+\otazka{Proč program ukládá data do souboru, když má proměnné?}{
+Protože proměnné \pojem{zmizí, jakmile program skončí}. Leží v operační paměti, soubor leží na disku a vydrží i vypnutí počítače \dopl.
+
+Podle poznámek absolventa soubor slouží „k uložení dat z programu nebo načtení dat do programu“ \zdroj{SV16}{1}. Hodí se tedy i k předání dat: jeden program tabulku zapíše, druhý ji přečte. A vejde se do něj víc, než kolik je volné paměti.}
+
+\otazka{Co jsou metadata souboru?}{
+\pojem{Údaje o souboru, které nejsou jeho obsahem:} jméno, velikost, datum vytvoření nebo změny, vlastník \zdrojo{S25}{2.Soubory v programování}.
+
+Vede si je operační systém. Program je zjistí, aniž soubor otevře. V Javě se na velikost zeptáš metodou \kr{length} třídy \kr{File} \zdroj{SR17}{1}.}
+
+\otazka{Podle čeho se soubory dělí?}{
+Podle dvou hledisek, která na sobě nezávisí:
+\begin{itemize}
+  \item podle \pojem{obsahu} na textové a binární, tedy podle toho, co bajty znamenají,
+  \item podle \pojem{přístupu} na sekvenční a s přímým přístupem, tedy podle toho, jak se k datům dostaneš.
+\end{itemize}
+Příklad: video je binární soubor a při kopírování se čte sekvenčně. Soubor databáze je také binární, ale program v něm skáče přímo na potřebné místo \dopl.}
+
+\otazka{Čím se liší textový a binární soubor?}{
+Tím, \pojem{co jeho bajty znamenají}.
+\begin{itemize}
+  \item \pojem{Textový} (\kr{.txt}, \kr{.csv}, \kr{.java}): bajty se podle kódování čtou jako znaky.
+  \item \pojem{Binární} (\kr{.jpg}, \kr{.exe}): bajty jsou barvy, zvuk, čísla nebo instrukce.
+\end{itemize}
+Na disku mezi nimi rozdíl není. Absolvent to shrnuje: „Rozdíl je v tom, jak se data čtou (zapisují)“ \zdroj{SV16}{1}. Tytéž čtyři bajty se dají vyložit různě:
+\begin{schema}{Význam dá bajtům až program}{\dopl}
+\begin{tikzpicture}[zaklad, node distance=6mm and 22mm]
+  \node[proces, minimum width=34mm] (b) {bajty na disku\\41 48 4F 4A};
+  \node[proces, minimum width=42mm, right=of b] (c) {typ \texttt{int}:\\číslo 1095257930};
+  \node[proces, minimum width=42mm, above=of c] (t) {text v UTF-8:\\slovo AHOJ};
+  \node[proces, minimum width=42mm, below=of c] (o) {odstíny šedé:\\čtyři body obrázku};
+  \foreach \x in {t,c,o} \draw[tok] (b.east) -- (\x.west);
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Jaké výhody a nevýhody má textový a binární soubor?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.39\textwidth}p{0.39\textwidth}@{}}
+\toprule
+& \textbf{textový} & \textbf{binární} \\
+\midrule
+výhody & přečte ho člověk, opravíš ho v každém editoru, rozumí mu každý jazyk & menší, čte se bez převádění, záznamy můžou mít stejnou délku \\
+nevýhody & větší, čísla se musí převádět z textu, záleží na kódování a oddělovačích & bez znalosti formátu je nečitelný, v editoru ho neopravíš \\
+použití & nastavení, tabulky CSV, zdrojový kód & obrázky, zvuk, video, programy, databáze \\
+\bottomrule
+\end{tabular}
+\end{center}
+Že je text větší, ukazuje tentýž obrázek ze cvičení uložený v obou podobách: textově má 3\,146\,255 bajtů, binárně 786\,447, tedy \pojem{čtyřikrát méně} \zdrojo{VP1}{08\_soubory/ppm\_obrazky/pva2-konverze}. Porovnání je doplněné \dopl.}
+
+\otazka{Podle čeho program pozná, jaká data v souboru jsou?}{
+\pojem{Sám od sebe to nepozná}, musí formát znát předem. Přípona je jen část jména. Když přejmenuješ fotku na \kr{.txt}, obsah se nezmění. Systém podle přípony jen vybírá, který program soubor otevře \dopl.
+
+Spolehlivější je značka na začátku obsahu. Textový obrázek PPM začíná znaky \kr{P3}, binární \kr{P6}. Program ze cvičení si ji nejdřív přečte, a když nesouhlasí, soubor odmítne \zdrojo{VP1}{08\_soubory/ppm\_obrazky/pva2-konverze}.}
+
+\otazka{Proč u textového souboru záleží na kódování?}{
+Protože kódování je \pojem{tabulka, podle které se z bajtů stanou znaky}. Slovo žák zabere v UTF-8 pět bajtů, ve Windows-1250 tři \dopl.
+
+Když program čte podle jiné tabulky, než podle které se zapisovalo, bajty zůstanou stejné, ale vyjdou z nich jiné znaky a čeština se rozsype. Anglická písmena a číslice mají v obou kódováních stejná čísla, takže na nich chyba vidět není. Podrobně viz otázka 1.}
+
+\otazka{Jaký je rozdíl mezi sekvenčním a přímým přístupem?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.38\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{sekvenční} & \textbf{přímý} \\
+\midrule
+jak se čte & od začátku, jeden údaj za druhým & skokem na zvolenou pozici \\
+cesta k 1000.\ záznamu & přečíst předchozích 999 & spočítat pozici a skočit na ni \\
+změna záznamu & zapsat celý soubor znovu & přepsat jen ten záznam \\
+hodí se na & text, kopírování, zpracování všeho & hledání jednotlivých záznamů \\
+v Javě & \kr{FileReader}, \kr{Scanner} & \kr{RandomAccessFile} \zdroj{W108a}{} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Smysl přímého přístupu vystihují poznámky absolventa, i když mluví o příkazech ve VBA: dovoluje „manipulovat se záznamy v libovolném pořadí na rozdíl od sekvenčního přístupu“ \zdroj{SV16}{4}. Vlastnosti v tabulce jsou doplněné \dopl.}
+
+\otazka{Proč se pro přímý přístup hodí záznamy stejné délky?}{
+Protože se pak \pojem{pozice dá spočítat}: pořadí záznamu krát jeho délka, když se čísluje od nuly. Záznam číslo 700 o délce 4 bajty začíná na bajtu 2800.
+
+U řádků textu to nejde. Každý je jinak dlouhý, takže kde začíná sedmistý, zjistíš jen tak, že předchozí přečteš. Pomůže zvláštní tabulka pozic, takzvaný index, a tu si vedou databáze \dopl.}
+
+\otazka{Jak se v textovém souboru pozná konec řádku?}{
+Podle \pojem{zvláštního znaku}, který se nezobrazuje. Windows píše dva: návrat vozíku s kódem 13 a nový řádek s kódem 10. Linux píše jen kód 10 \dopl.
+
+Metoda \kr{readLine} v Javě pozná oba způsoby a do přečteného řádku je nedává \zdrojo{W11a}{BufferedReader}. Stejně se chová příkaz pro čtení řádku ve VBA \zdroj{SV16}{3}. Řádky tedy v souboru nejsou žádné přihrádky, je to pořád jedna dlouhá řada znaků.}

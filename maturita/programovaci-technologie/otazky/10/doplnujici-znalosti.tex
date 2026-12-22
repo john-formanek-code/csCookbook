@@ -1,0 +1,54 @@
+% Doplňující znalosti k otázce 10: nic z toho není v materiálech vyučujících ani v zadání
+\section{Proč to nejde rychleji}\label{sec:10-dopl-mez}
+
+\otazka{Dá se řadit rychleji než \(n \log n\)?}{
+Porovnáváním \pojem{v nejhorším případě ne}. Jedno porovnání má dvě možné odpovědi, takže \textit{k} porovnání rozliší nejvýš \(2^k\) situací. Program ale musí rozlišit každé možné pořadí prvků a těch je \(n!\). Vychází z toho, že \textit{k} roste aspoň jako \(n \log n\) \zdroj{W1}{20--21}.
+
+Příklad: čtyři prvky mají 24 možných pořadí. Čtyři porovnání rozliší jen 16 situací, takže nestačí. Pět jich rozliší 32.
+
+Counting sort je rychlejší jen proto, že prvky neporovnává, a tak se ho tahle mez netýká.}
+
+\section{Quick sort v praxi}\label{sec:10-dopl-quick}
+
+\otazka{Jak se dá Quick sort pojistit proti špatnému pivotovi?}{
+\begin{itemize}
+  \item \pojem{Náhodný pivot.} Žádné konkrétní pořadí dat pak není špatné pokaždé, nejhorší případ by musel vzniknout opakovanou smůlou \zdroj{W1}{18}.
+  \item \pojem{Medián ze tří.} Vezme se první, prostřední a poslední prvek a použije se ten prostřední podle velikosti. Pivot pak nikdy není nejmenší ani největší, pokud jsou ty tři hodnoty různé.
+\end{itemize}
+Na 1000 náhodných číslech snížil medián ze tří počet porovnání z 12\,760 na 12\,375 \dopl.}
+
+\otazka{Proč se Quick sort kombinuje s Insert sortem?}{
+Každé volání něco stojí: založí proměnné, vybere pivota, vrátí se. U úseku s několika prvky je to \pojem{víc práce než samotné řazení} a takových úseků vznikne na konci rekurze nejvíc.
+
+Hybridní verze proto řadí Quick sortem jen velké úseky a krátké dokončí Insert sortem. Mez se hledá měřením, ve vlastním cvičení je 10 \zdrojo{VP1}{10\_razeni/RazeniPrehled.java}. Už pět seřazených čísel stojí Quick sort 12 porovnání a Insert sort jen 4 \dopl.}
+
+\otazka{Co udělá Quick sort s polem, kde je tisíckrát stejná hodnota?}{
+Záleží na variantě. \pojem{Hoareova} se zastavuje i na prvcích stejných jako pivot a prohazuje je. Vypadá to zbytečně, ale ukazatele se díky tomu potkají uprostřed a pole se dělí na poloviny.
+
+\pojem{Lomutova} dá všechny stejné prvky na jednu stranu a oddělí vždy jen jeden. Pokus s tisícem pětek: Hoare 10\,104 porovnání, Lomuto 499\,500. Data s málo různými hodnotami, třeba známky nebo pohlaví, přitom nejsou nic zvláštního \dopl.}
+
+\otazka{Jde Quick sort napsat bez rekurze?}{
+Ano, \pojem{s vlastním zásobníkem}. Rekurze si na zásobníku volání jen pamatuje, které úseky ještě zbývá seřadit. Totéž zvládneš ručně:
+\begin{enumerate}
+  \item Ulož na zásobník meze celého pole.
+  \item Dokud není prázdný, vyjmi jednu dvojici mezí a úsek rozděl.
+  \item Meze částí, které mají víc než jeden prvek, ulož zpátky.
+\end{enumerate}
+Na pořadí částí nezáleží, vzájemně se neovlivňují. Vlastní zásobník leží v běžné paměti, a tak nepřeteče tak snadno \dopl.}
+
+\section{Řazení ve skutečných programech}\label{sec:10-dopl-praxe}
+
+\otazka{Jak seřadíš lidi podle příjmení a při shodě podle jména, když máš jen stabilní řazení?}{
+Seřaď je dvakrát, \pojem{nejdřív podle vedlejšího} kritéria, tedy jména, a potom podle příjmení. Stabilní řazení nechá lidi se stejným příjmením v pořadí, ve kterém je našlo, tedy podle jména \zdrojo{W14e}{Stabilita řazení}.
+
+Opačně to nefunguje, druhé řazení by to první rozbilo. V Javě se obvykle obě kritéria spojí do jednoho porovnání \dopl.}
+
+\otazka{Jak se seřadí data, která se nevejdou do paměti?}{
+Po částech, pomocí \pojem{slévání}. Načte se tolik dat, kolik se vejde, seřadí se a uloží do pomocného souboru. Tak se zpracuje celý vstup.
+
+Seřazené soubory se pak slévají jako u Merge sortu: z každého stačí mít v paměti jen začátek a vždy se vezme nejmenší prvek. Quick sort se na to nehodí, protože skáče po celém poli, a skoky po disku jsou pomalé \dopl.}
+
+\otazka{Proč je zápis \kr{return this.cena - jina.cena} v \kr{compareTo} nebezpečný?}{
+Protože rozdíl dvou velkých čísel se \pojem{nemusí vejít do typu int}. Pro 2\,000\,000\,000 a \(-\)2\,000\,000\,000 vyjde \(-\)294\,967\,296, tedy záporné číslo, a větší hodnota by se zařadila před menší.
+
+U cen knih se to nestane, ale na obecných datech je to chyba, která se projeví jen občas. Metoda \kr{Integer.compare} funguje vždycky \dopl.}

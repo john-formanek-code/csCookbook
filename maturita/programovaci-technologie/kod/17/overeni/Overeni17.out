@@ -1,0 +1,21 @@
+try finally 1
+2
+1
+finally druhá
+zachycen Error: StackOverflowError
+je Exception? false
+blok, potlačená: zavření
+ruční zavření: zavření, potlačených 0
+řádek 3 je vadný <- java.lang.NumberFormatException: For input string: "x"
+Infinity NaN -2147483648
+NullPointerException: Cannot invoke "String.length()" because "<parameter1>" is null
+ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5
+ClassCastException: class java.lang.String cannot be cast to class java.lang.Integer (java.lang.String and java.lang.Integer are in module java.base of loader 'bootstrap')
+NegativeArraySizeException: -1
+NumberFormatException: For input string: "12,5"
+StringIndexOutOfBoundsException: String index out of range: 10
+IndexOutOfBoundsException: Index 0 out of bounds for length 0
+NoSuchElementException: null
+InputMismatchException: null
+neni.txt (No such file or directory)
+true

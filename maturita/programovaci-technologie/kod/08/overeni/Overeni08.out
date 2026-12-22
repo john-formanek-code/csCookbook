@@ -1,0 +1,18 @@
+bez close, znaků 4: 0
+po close: 4
+bez close, znaků 20000: 8192
+po close: 20000
+C5 BE C3 A1 6B | 9E E1 6B
+File bez souboru: false 0
+obrázek přes znaky: EF BF BD EF BF BD EF BF BD 41
+po otevření k zápisu: 0
+zápis po zavření: java.io.IOException: Stream closed
+chybí složka: FileNotFoundException
+složka místo souboru: FileNotFoundException
+[a][][b][null]
+Eva;10Jan;7|
+true false true false
+EOFException
+double+UTF+boolean: 16
+checkError: true
+P6: 786447, P3/P6 4.000593809881658

@@ -1,0 +1,89 @@
+% Graf, uzel, hrana a základní pojmy
+\section{Graf, uzel, hrana}\label{sec:20-pojmy}
+
+\otazka{Co je graf?}{
+Popis \pojem{věcí a vztahů mezi nimi}. Věci se jmenují uzly a vztahy hrany \zdroj{W1}{32--33}\zdroj{L4}{1}.
+
+S grafem funkce z matematiky nemá nic společného. Také nezáleží na tom, jak je nakreslený. Dva obrázky, na kterých jsou stejné uzly spojené stejnými hranami, jsou \pojem{pořád tentýž graf}, i když vypadají jinak.}
+
+\otazka{Co je uzel, hrana, soused a stupeň uzlu?}{
+\begin{itemize}
+  \item \pojem{Uzel} (vrchol) je jedna věc, třeba město.
+  \item \pojem{Hrana} spojuje dva uzly, třeba silnice mezi městy.
+  \item \pojem{Sousedé} jsou uzly spojené hranou.
+  \item \pojem{Stupeň} uzlu je počet hran, které se ho dotýkají \zdroj{W17a}{497}.
+\end{itemize}
+\begin{schema}{Graf se šesti uzly a šesti hranami, používají ho všechny další příklady}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (a) at (0,0) {A};
+  \node[uzel] (b) at (2,0.9) {B};
+  \node[uzel] (c) at (2,-0.9) {C};
+  \node[uzel] (d) at (4.2,0.9) {D};
+  \node[uzel] (e) at (4.2,-0.9) {E};
+  \node[uzel] (f) at (6.2,-0.9) {F};
+  \draw (a) -- (b) -- (d) -- (e) -- (f);
+  \draw (a) -- (c) -- (e);
+\end{tikzpicture}
+\end{schema}
+Uzel E má tři sousedy C, D a F, jeho stupeň je tedy 3. Uzel F má stupeň 1, ostatní 2.}
+
+\otazka{Jaký je rozdíl mezi orientovaným a neorientovaným grafem?}{
+V neorientovaném grafu platí hrana \pojem{oběma směry}, v orientovaném jen \pojem{jedním} a kreslí se jako šipka \zdroj{W1}{32}.
+
+Přátelství je neorientované: když se zná Petr s Janou, zná se i Jana s Petrem. Sledování na sociální síti je orientované, ten druhý tě sledovat nemusí. Stejně fungují jednosměrky a odkazy na webu.
+
+U orientovaného grafu se proto rozlišují dva stupně: \textit{vstupní} je počet šipek dovnitř, \textit{výstupní} počet šipek ven \zdroj{W17a}{503}.}
+
+\otazka{Co je ohodnocený graf?}{
+Graf, kde má každá hrana \pojem{číslo}. Říká se mu váha nebo ohodnocení a může znamenat délku, cenu, čas nebo rychlost linky \zdroj{W1}{32--33}.
+
+Váhy mění i to, co znamená \textit{nejkratší cesta}. V neohodnoceném grafu je to cesta s nejmenším počtem hran, v ohodnoceném cesta s \pojem{nejmenším součtem vah}. To druhé průchod do šířky neumí. Směr a váhy se dají i kombinovat, graf může být zároveň orientovaný a ohodnocený.}
+
+\otazka{Co je cesta a co kružnice?}{
+\pojem{Cesta} je posloupnost různých uzlů, kde jsou každé dva sousední spojené hranou \zdroj{W1}{34}. \pojem{Kružnice} je cesta, která se navíc uzavře zpátky do prvního uzlu \zdroj{W1}{35}. Musí mít aspoň tři uzly \zdroj{W17a}{498}, projít jednu hranu tam a zpátky se nepočítá. V orientovaném grafu se jí říká spíš cyklus.
+
+V našem grafu je A–C–E–F cesta a A–B–D–E–C–A kružnice. Délka cesty je \pojem{počet hran}, ne uzlů, takže ta první má délku 3.
+
+Kružnice je důležitá ze dvou důvodů. Znamená, že mezi uzly vede víc cest, takže výpadek jednoho spojení nevadí. A pro program je to past, ve které se může točit dokola.}
+
+\otazka{Kdy je graf souvislý a co je komponenta?}{
+Souvislý je tehdy, když se \pojem{z každého uzlu dá dojít do každého jiného}. Když to nejde, rozpadne se na oddělené části a každé se říká \pojem{komponenta souvislosti} \zdroj{W1}{34}.
+
+Souvislý graf má tedy jedinou komponentu. Neznamená to, že by každé dva uzly spojovala hrana, stačí cesta přes jiné. Když z našeho grafu odebereš hranu E–F, vzniknou dvě komponenty: pětice A až E a samotné F.}
+
+\otazka{Čím je strom zvláštní případ grafu?}{
+Strom je \pojem{souvislý graf bez kružnic} \zdroj{W1}{36}. Plyne z toho několik věcí:
+\begin{itemize}
+  \item mezi každými dvěma uzly vede \pojem{právě jedna cesta},
+  \item hran je o jednu méně než uzlů,
+  \item odebráním kterékoli hrany se rozpadne,
+  \item přidáním jakékoli hrany vznikne kružnice.
+\end{itemize}
+Náš graf strom není, protože má šest uzlů i šest hran. Stačí ale vynechat třeba hranu D–E a strom z něj bude. Strom v teorii grafů nemusí mít kořen ani omezený počet potomků, to přidává až binární strom (viz otázka 16).}
+
+\otazka{Proč je součet stupňů všech uzlů dvojnásobek počtu hran?}{
+Protože \pojem{každá hrana má dva konce} a u každého se započítá jednou \zdroj{W17a}{498}. V našem grafu vyjde \mbox{2 + 2 + 2 + 2 + 3 + 1 = 12,} tedy dvakrát šest hran.
+
+Dá se tím rychle zkontrolovat, jestli je graf dobře zapsaný. Když vyjde lichý součet, někde chybí nebo přebývá konec hrany. Stejné číslo je i součet délek všech seznamů sousedů \dopl.}
+
+\otazka{Kolik hran může graf mít? Co je úplný a co řídký graf?}{
+\pojem{Úplný} graf má hranu mezi každými dvěma uzly, což je \(\frac{N^2-N}{2}\) hran \zdroj{L4}{1}. Každý z \(N\) uzlů se spojí s \(N-1\) ostatními a každá hrana se tak počítá dvakrát, proto dělení dvěma.
+
+Pro 6 uzlů je to 15 hran, pro tisíc uzlů skoro půl milionu. \pojem{Řídký} graf jich má mnohem méně, každý uzel jen pár. Takové jsou skoro všechny skutečné sítě: z křižovatky vedou čtyři silnice, ne tisíc. Na tom závisí, jak se graf vyplatí uložit \viz{sec:20-reprezentace}.}
+
+\otazka{K čemu se grafy používají?}{
+Všude, kde jde o \pojem{spojení, cesty nebo závislosti} \dopl:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{oblast} & \textbf{uzly} & \textbf{hrany} & \textbf{typická otázka} \\
+\midrule
+mapa & křižovatky & silnice s délkou & kudy nejkratší cestou \\
+počítačová síť & zařízení & kabely & je síť souvislá \\
+sociální síť & lidé & přátelství & přes kolik lidí se známe \\
+bludiště & políčka & průchody mezi nimi & jak se dostat ven \\
+projekt & úkoly & co na čem závisí & v jakém pořadí pracovat \\
+\bottomrule
+\end{tabular}
+\end{center}
+Velká výhoda je, že úlohu jednou převedeš na graf a pak na ni použiješ hotový algoritmus.}

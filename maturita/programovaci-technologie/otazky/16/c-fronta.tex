@@ -1,0 +1,141 @@
+% Fronta: popis, vlastnosti, operace, realizace
+\section{Fronta}\label{sec:16-fronta}
+
+\otazka{Co je fronta?}{
+Struktura, ze které se odebírá \pojem{vždy nejdéle čekající prvek}. Říká se tomu FIFO, first in, first out \zdroj{SR16}{1}\zdroj{W1}{36}.
+
+Přirovnání: lidé u pokladny. Nový se postaví na konec, obsluhuje se ten vepředu a nikdo nepředbíhá.}
+
+\otazka{Čím se fronta liší od zásobníku?}{
+Tím, \pojem{ze které strany se odebírá}. Zásobník přidává i odebírá na jednom konci, fronta na jednom přidává a na druhém odebírá.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{zásobník} & \textbf{fronta} \\
+\midrule
+pravidlo & LIFO & FIFO \\
+vložíš A, B, C a odebíráš & C, B, A & A, B, C \\
+odebírá se & na stejném konci jako přidává & na opačném konci \\
+pamatuješ si & jeden odkaz: vrchol & dva odkazy: první, poslední \\
+typické použití & krok zpět, volání metod & čekání na zpracování \\
+\bottomrule
+\end{tabular}
+\end{center}
+Přidávání je stejné, prvek jde vždycky na konec řady. O všem rozhoduje odebírání \dopl.}
+
+\otazka{Jaké má fronta vlastnosti?}{
+\begin{itemize}
+  \item Prvky vycházejí \pojem{ve stejném pořadí}, v jakém přišly.
+  \item Přístupné jsou jen kraje. Doprostřed se nedostaneš a předběhnout nejde.
+  \item Všechny základní operace jsou \(O(1)\), pokud je fronta správně napsaná \dopl.
+  \item Je \pojem{spravedlivá}: na každý prvek jednou dojde řada, protože nové prvky jdou vždycky až za něj \dopl.
+\end{itemize}}
+
+\otazka{Jaké jsou základní operace fronty?}{
+Absolvent školy uvádí \zdroj{SR16}{1}:
+\begin{itemize}
+  \item \pojem{add:} přidá prvek na konec.
+  \item \pojem{remove:} odebere prvek ze začátku a vrátí ho.
+  \item \pojem{first}, \pojem{last:} ukážou první a poslední prvek, nechají ho ve frontě.
+  \item \pojem{isEmpty:} řekne, jestli je fronta prázdná.
+\end{itemize}
+V knížkách potkáš i názvy \textit{enqueue} (zařaď) a \textit{dequeue} (vyřaď) \zdroj{W16d}{81}. V Javě se pohled na první prvek jmenuje \kr{peek}.}
+
+\otazka{Jak se fronta realizuje spojovou strukturou?}{
+Potřebuješ \pojem{dva odkazy}, na první a na poslední uzel. Každý uzel ukazuje na ten, který přišel po něm \zdroj{SR16}{2}\zdrojo{VP1}{MojeFrontaDDS.java}.
+\begin{schema}{Fronta: odebírá se vlevo u qOut, přidává vpravo za qIn}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=11mm, minimum height=6mm}]
+  \node[bunka] (a) {10};
+  \node[bunka, right=14mm of a] (b) {20};
+  \node[bunka, right=14mm of b] (c) {30};
+  \node[right=10mm of c] (nil) {null};
+  \node[below=6mm of a] (o) {qOut (první)};
+  \node[below=6mm of c] (i) {qIn (poslední)};
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (c);
+  \draw[->] (c) -- (nil);
+  \draw[->] (o) -- (a);
+  \draw[->] (i) -- (c);
+\end{tikzpicture}
+\end{schema}
+\kod[firstline=8, lastline=35, gobble=4]{16/FrontaSeznam.java}
+Nový uzel se připojí za poslední a odkaz \kr{qIn} se na něj přesune. Odebrání posune \kr{qOut} o uzel dál.}
+
+\otazka{Proč má fronta dva odkazy a proč se odebírá ze začátku seznamu?}{
+Protože se \pojem{pracuje na obou koncích}. S jediným odkazem na začátek by se před každým přidáním musela projít celá fronta až na konec. Přidání by pak trvalo tím déle, čím je fronta delší, tedy \(O(n)\) místo \(O(1)\).
+
+Odebírá se ze začátku, protože uzel zná \pojem{jen toho za sebou}. Po odebrání prvního uzlu se novým prvním stane jeho následník a na něj odkaz máš. Kdyby se odebíralo na konci, musel by se odkaz vrátit na předposlední uzel, a k tomu by se došlo jen průchodem od začátku \dopl.}
+
+\otazka{Co se stane, když se při odebrání posledního prvku nevynuluje druhý odkaz?}{
+Fronta \pojem{ztratí další přidané prvky}. Odkaz na začátek je po odebrání \kr{null}, ale \kr{qIn} dál ukazuje na vyřazený uzel.
+
+Metoda \kr{isEmpty} testuje \kr{qIn}, a tak tvrdí, že fronta prázdná není. Příkaz \kr{add} připojí nový prvek za vyřazený uzel a k tomu už ze začátku žádná cesta nevede. Další \kr{remove} spadne na \kr{NullPointerException}. Proto je v metodě \kr{remove} podmínka \kr{if (qOut == null) qIn = null} \dopl. Hlídá to i vlastní cvičení \zdrojo{VP1}{MojeFrontaDDS.java}.
+
+Kam mají oba odkazy ukazovat, když přidáš 10 a 20, dvakrát odebereš a přidáš 30:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{operace} & \textbf{qOut} & \textbf{qIn} & \textbf{obsah fronty} & \textbf{vráceno} \\
+\midrule
+na začátku & null & null & prázdná & \\
+add(10) & 10 & 10 & 10 & \\
+add(20) & 10 & 20 & 10 → 20 & \\
+remove() & 20 & 20 & 20 & 10 \\
+remove() & null & \pojem{null} & prázdná & 20 \\
+add(30) & 30 & 30 & 30 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+I při prvním přidání se nastavují oba, protože jediný prvek je zároveň první i poslední.}
+
+\otazka{Jak se fronta realizuje polem a proč se dělá jako kruhové?}{
+Za posledním indexem pokračuje \pojem{znovu index 0}, takže se uvolněná místa použijí znovu. V obyčejném poli zůstane po každém odebrání na začátku díra. Buď se všechny zbylé prvky posunou, a to stojí \(O(n)\), nebo by pole za chvíli došlo na konec, i když je vepředu volno. Kruhové pole pro frontu zmiňují i poznámky z jiné školy \zdroj{L3}{1}.
+
+Pamatuješ si index začátku a počet prvků. Místo pro nový prvek spočítáš jako \texttt{(zacatek + pocet) \% delka}. Zbytek po dělení zařídí návrat na nulu.
+\begin{schema}{Fronta 3, 4, 5, 6 v poli délky 4: začíná na indexu 2 a pokračuje od nuly}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=13mm, minimum height=7mm}]
+  \node[bunka] (a) at (0,0) {5};
+  \node[bunka] (b) at (1.3,0) {6};
+  \node[bunka] (c) at (2.6,0) {3};
+  \node[bunka] (d) at (3.9,0) {4};
+  \node[znak] at (0,-0.6) {0};
+  \node[znak] at (1.3,-0.6) {1};
+  \node[znak] at (2.6,-0.6) {2};
+  \node[znak] at (3.9,-0.6) {3};
+  \node (z) at (2.6,1.2) {začátek};
+  \draw[->] (z) -- (c);
+  \draw[->] (d.east) -- (5.1,0) -- (5.1,-1.1) -- (-1.2,-1.1) -- (-1.2,0) -- (a.west);
+\end{tikzpicture}
+\end{schema}
+\kod[firstline=6, lastline=22, gobble=4]{16/FrontaKruh.java}}
+
+\otazka{Proč si kruhová fronta pamatuje počet prvků, a ne indexy začátku a konce?}{
+Protože by se \pojem{nepoznala prázdná fronta od plné}. V obou případech ukazují začátek i konec na stejné místo: v prázdné ještě nic není, v plné konec oběhl kolem a začátek dohonil.
+
+Počet to rozliší hned: nula je prázdná fronta, délka pole plná. Se dvěma indexy to jde také, jen se musí v poli nechávat vždycky \pojem{jedno místo volné}. Plná fronta je pak ta, kde je konec těsně před začátkem.
+
+Plná fronta může nový prvek odmítnout výjimkou jako v ukázce, nebo si pořídit dvakrát větší pole. Při zvětšení se ale prvky musí přerovnat, aby začínaly znovu od nuly \dopl.}
+
+\otazka{K čemu se fronta používá?}{
+Všude, kde něco \pojem{čeká na zpracování v pořadí příchodu}:
+\begin{itemize}
+  \item dokumenty pro tiskárnu, požadavky na server, stisky kláves,
+  \item předávání práce: jedna část programu úkoly přidává, druhá je odebírá a zpracovává,
+  \item kruh lidí, ze kterého vypadává každý třetí: kdo projde, vrací se na konec \zdrojo{VP1}{JosephusProblem.java},
+  \item průchod grafem do šířky (viz otázka 20) \zdroj{SR16}{1}.
+\end{itemize}
+Fronta tu funguje jako \pojem{vyrovnávací paměť}. Když přijde víc práce najednou, nic se neztratí, jen to chvíli počká.}
+
+\otazka{Jak se zásobník a fronta používají hotové v Javě?}{
+Na obojí stačí třída \pojem{\kr{ArrayDeque}}, která umí přidávat i odebírat na obou koncích \zdrojo{W13a}{ArrayDeque}. Patří mezi kolekce (viz otázka 23). Pro zásobník jsou metody \kr{push}, \kr{pop}, \kr{peek}, pro frontu \kr{add}, \kr{remove}, \kr{peek}.
+\kod[firstline=7, lastline=17, gobble=8]{16/ZasobnikFrontaJava.java}
+Program vypíše \kr{C B 2} a \kr{A B 2}.
+
+Vedle metody \kr{remove} existuje i \kr{poll}. Liší se jen na \pojem{prázdné frontě}: \kr{remove} vyhodí výjimku, \kr{poll} vrátí \kr{null} \zdrojo{W13a}{Queue}. Metoda \kr{poll} se hodí, když je prázdná fronta běžný stav a ne chyba. V Javě je i starší třída \kr{Stack}, dokumentace ale doporučuje místo ní \kr{Deque} \zdrojo{W13a}{Stack}.}
+
+\otazka{Co je prioritní fronta a obousměrná fronta?}{
+Dvě obměny fronty:
+\begin{itemize}
+  \item \pojem{Prioritní fronta} nevydá prvek, který čeká nejdéle, ale ten \pojem{s nejvyšší prioritou} \zdroj{W16d}{81}. Přirovnání: čekárna na pohotovosti, kde jde vážný úraz první. V Javě je to \kr{PriorityQueue}, která jako první vydává nejmenší prvek \zdrojo{W13a}{PriorityQueue}.
+  \item \pojem{Obousměrná fronta}, anglicky \textit{deque}, dovolí přidávat i odebírat \pojem{na obou koncích}. Uzly proto potřebují odkaz na dalšího i na předchozího \zdrojo{H7}{ZasobnikFronta}. Umí nahradit zásobník i frontu, a proto na obojí v Javě stačí \kr{ArrayDeque}.
+\end{itemize}}

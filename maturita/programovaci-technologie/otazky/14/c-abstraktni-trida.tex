@@ -1,0 +1,39 @@
+% Banka otázek: abstraktní metody a třídy
+\section{Abstraktní metody a třídy}\label{sec:14-abstraktni}
+
+\otazka{Co je abstraktní metoda?}{
+Metoda, která má \pojem{jen hlavičku a místo těla středník}: \kr{public abstract int utok();}. Předek jí říká, že každý potomek ji mít bude, ale neurčuje jak \zdroj{SR10}{2}.
+
+Používá se, když obecná verze \pojem{nedává smysl}. Jak útočí postava? Dokud nevíš, jestli je to voják, nebo drak, nejde to napsat. Kdyby metoda vracela třeba nulu, potomek by ji mohl zapomenout přepsat a nikdo by na to nepřišel. Takhle to ohlásí překladač \dopl.}
+
+\otazka{Co je abstraktní třída?}{
+Třída označená \kr{abstract}, ze které \pojem{nejde vytvořit objekt}. „Instanci abstraktní třídy nelze vytvořit“ \zdroj{SR10}{2}. Slouží jako společný základ potomků:
+\kod{14/hra/Postava.java}
+Obsahuje obojí: co je společné, je hotové, a co se liší, je jen předepsané. Potomek píše jen zbytek \dopl.}
+
+\otazka{Proč nejde z abstraktní třídy vytvořit objekt?}{
+Protože by \pojem{nebyl celý}. Kdyby šlo napsat \kr{new Postava("Kdosi", 10)}, co by se mělo stát při volání \kr{utok()}? Tělo neexistuje.
+
+Dává to smysl i mimo programování. Po ulici neběhá zvíře jako takové, vždycky je to pes nebo kočka. Proměnnou typu \kr{Postava} ale mít můžeš a používá se pořád, třeba \kr{Postava p = drak;} \dopl.}
+
+\otazka{K čemu má abstraktní třída konstruktor, když z ní objekt nevytvoříš?}{
+Volají ho \pojem{potomci přes \kr{super}}. Postava má soukromé jméno a životy a nikdo jiný je vyplnit neumí. Konstruktor vojáka i draka proto začíná \kr{super(jmeno, zivoty);}.
+
+Přes \kr{new} ho zavolat nejde, jako součást stavby potomka ano \dopl.}
+
+\otazka{Co musí udělat potomek abstraktní třídy?}{
+\pojem{Doplnit všechny abstraktní metody}, nebo být sám taky \kr{abstract} \zdrojo{W12b}{Abstract Methods and Classes}. Jinak se nepřeloží. Hotové metody přepisovat nemusí:
+\kod{14/hra/Vojak.java}
+\kr{@Override} se píše i tady. Metoda sice u předka tělo nemá, ale překladač stejně zkontroluje, že sedí jméno a parametry \dopl.}
+
+\otazka{Může hotová metoda volat abstraktní?}{
+\pojem{Ano, a právě v tom je síla abstraktní třídy.} Metoda \kr{zautoc} je v postavě napsaná jednou a volá \kr{utok()}, který tam tělo nemá:
+\kod[firstline=12, lastline=14, gobble=4]{14/hra/Postava.java}
+Ve chvíli, kdy se provádí, existuje konkrétní objekt, voják nebo drak, a ten metodu doplněnou má. Vybere se pozdní vazbou.
+
+Předek tak určuje \pojem{postup} a potomci jen \pojem{jednotlivé kroky}. Stejně funguje JavaFX: spuštění okna je hotové v knihovně a zavolá tvoji metodu \kr{start} \zdrojo{P20}{01\_HelloWorld/Main.java}.}
+
+\otazka{Může být abstraktní třída bez abstraktní metody? A naopak?}{
+\pojem{Bez abstraktní metody ano}, stačí napsat \kr{abstract}. Hodí se, když má třída sloužit jen jako předek a samostatný objekt by nedával smysl.
+
+\pojem{Naopak ne.} Jakmile má třída aspoň jednu abstraktní metodu, musí být abstraktní celá. Jinak by šel vytvořit objekt, kterému metoda chybí \zdrojo{W12b}{Abstract Methods and Classes}.}

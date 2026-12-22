@@ -1,0 +1,88 @@
+% Ústní odpověď na celou otázku 24. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:24-ustni}
+
+\subsection*{O čem otázka je}
+
+Náhodná čísla potřebuju všude, kde se program nemá chovat pokaždé stejně. Ve hře, při losování, při simulaci nebo když si vyrábím testovací data. Počítač ale umí jen přesně provádět příkazy. Zajímá mě tedy, kde tu náhodu vezme, jak ji nastavím a jak s ní spravedlivě zamíchám nějaké prvky.
+
+\subsection*{Náhodné a pseudonáhodné číslo}
+
+\pojem{Náhodné číslo} nejde předem určit, ani když znám všechna předchozí. Takhle padá kostka, předchozí hody jí nic neřeknou. Skutečná náhoda vzniká z fyzikálního děje, třeba z elektrického šumu. Počítač ji umí změřit, ale sám si ji nevymyslí.
+
+Program je totiž \pojem{deterministický}. To znamená, že ze stejného začátku dojde vždycky ke stejnému výsledku. Čísla, která si vypočítá, jsou proto jen \pojem{pseudonáhodná}. Vypadají náhodně a všechna padají zhruba stejně často, ale ve skutečnosti jsou celá předem daná.
+
+Jak takový generátor pracuje? Pamatuje si jedno číslo, kterému se říká \pojem{stav}. Když chci další číslo, stav vynásobí jednou konstantou, přičte druhou a nechá si \pojem{zbytek po dělení}. Tím vznikne nový stav a z něj výsledek. Říká se tomu \pojem{lineární kongruentní generátor} a v Javě tak funguje třída Random.
+
+Ukážu to na malých číslech. Stav vynásobím pěti, přičtu tři a vezmu zbytek po dělení šestnácti. Začnu sedmičkou a vychází mi šest, jedna, osm, jedenáct, deset. Na pohled v tom pravidlo nevidím. Kdo ho ale zná, spočítá všechna další čísla dopředu.
+
+Zbytků po dělení šestnácti je jen šestnáct, takže se stav časem zopakuje a řada poběží znovu dokola. Její délce se říká \pojem{perioda}. Skutečný generátor má stavů tolik, že na opakování v běžném programu nenarazím.
+
+Od dobrého generátoru chci ještě jednu věc, a to \pojem{rovnoměrné rozdělení}. Všechna čísla mají mít stejnou šanci. Neznamená to, že se budou pravidelně střídat. Šestka může padnout třikrát po sobě a generátor je v pořádku. Vyrovná se to teprve při velkém počtu pokusů.
+
+Pro hry, simulace a losování pseudonáhodná čísla stačí. Jsou rychlá a dají se zopakovat. Na hesla a šifrovací klíče se obyčejný generátor nehodí, protože tam nesmí jít nic předpovědět.
+
+\subsection*{Jak je v Javě vytvořím}
+
+Základ je třída \pojem{Random}. Vytvořím jeden objekt a pak po něm chci čísla. Metoda nextInt vrací celá čísla, nextDouble desetinná od nuly do jedné a nextBoolean jen pravdu, nebo nepravdu. Generátor si vytvořím jednou na začátku a pak ho používám pořád dokola.
+
+Druhá možnost je \pojem{Math.random}. Nic nevytvářím, jen zavolám metodu a dostanu desetinné číslo od nuly do jedné. Nula přitom padnout může a jednička ne. Je to pohodlné, když chci jediné číslo. Uvnitř ale stejně běží obyčejný Random, nejde nastavit jeho začátek a celé číslo si musím dopočítat.
+
+Na hesla, klíče a přihlašovací kódy je \pojem{SecureRandom}. Používá se stejně, ale jeho začátek pochází z dějů, které nikdo nepředpoví, takže další číslo nejde uhodnout. U obyčejného Randomu by si útočník z několika čísel dopočítal stav a znal by všechna další. Za bezpečnost platím rychlostí.
+
+A když v programu pracuje víc \pojem{vláken}, tedy několik částí běží současně, použiju \pojem{ThreadLocalRandom}. Každé vlákno má svůj vlastní generátor, takže na sebe nečekají.
+
+\subsection*{Seed}
+
+Generátor počítá každé číslo z předchozího, takže musí někde začít. Počátečnímu stavu se říká \pojem{seed}, česky semínko. Zadám ho do závorky, když objekt Random vytvářím.
+
+Seed \pojem{určí všechna další čísla}. Dva generátory se stejným seedem mi při stejných voláních dají úplně stejná čísla, dneska, zítra i na jiném počítači. Neurčuje, která čísla smí padnout. Určuje, kde v té dlouhé řadě začnu. Můžu si to představit jako knihu plnou náhodných čísel. Seed mi řekne, na které stránce ji otevřu, a dál už jen čtu. Stejná ale musí být i volání. Když si jeden z generátorů řekne o číslo navíc, posune se o krok a od té chvíle se výsledky liší.
+
+Hodí se to při ladění. Když program spadne jen při určitém rozlosování, nastavím pevný seed a chyba se pokaždé zopakuje. Podobně hry umí ze zadaného čísla postavit vždycky stejnou mapu.
+
+Když seed nezadám, Java si při každém vytvoření zvolí prakticky vždy jiný a jiná jsou i čísla. Častá chyba je vytvářet generátor s pevným seedem uvnitř cyklu. Pokaždé začne znovu od začátku a losuje pořád totéž.
+
+\subsection*{Omezení intervalu}
+
+Číslo většinou potřebuju v nějakém rozsahu. Výpočet generátoru přitom neměním, jen jeho výsledek upravím. Metodě nextInt dám do závorky, \pojem{kolik je možností}. Pro šestku mi vrátí nula až pět, tedy šest různých čísel. Samotná šestka nepadne nikdy. Přesně to se hodí, když chci náhodný prvek z pole. Jako počet možností dám délku pole a dostanu platný index.
+
+Kostka má ale jedna až šest, takže výsledek o jedničku posunu. Obecně jsou to dva kroky. Spočítám, kolik čísel v intervalu je, to je \pojem{horní mez minus dolní plus jedna}. Tolik možností vylosuju od nuly a potom \pojem{přičtu dolní mez}. Třeba pro teploty od minus deseti do třiceti je to čtyřicet jedna možností. Losuju nula až čtyřicet, odečtu deset a jsem přesně v intervalu.
+
+Proč plus jedna? Od jedné do šesti je rozdíl pět, ale čísel je šest, protože se počítají oba kraje. Od minus pěti set do pěti set je tedy tisíc jedna možností. Kdo napíše jen tisíc, tomu pětistovka nikdy nepadne a na výpisu to skoro nejde poznat.
+
+Novější Java umí vzít obě meze rovnou. Musím si jen pamatovat, že \pojem{dolní mez do výsledku patří a horní už ne}. Pro kostku tedy napíšu jedničku a sedmičku.
+
+U Math.random číslo vynásobím počtem možností, uříznu desetinnou část a přičtu dolní mez. Záleží na závorce, nejdřív se musí násobit a teprve pak uříznout. Jinak se na nulu uřízne už to malé číslo a vyjde pořád totéž.
+
+\subsection*{Permutace}
+
+\pojem{Permutace} je jedno konkrétní pořadí všech prvků. Žádný se neopakuje a žádný nechybí. Písmena A, B, C jdou seřadit šesti způsoby. Na první místo dám kterékoli ze tří, na druhé jedno ze dvou zbylých a na třetí to poslední. Možnosti se násobí a jejich počet je \pojem{faktoriál}. Čtyři písmena jich proto mají už dvacet čtyři.
+
+Faktoriál roste strašně rychle. Deset prvků má přes tři miliony pořadí. U dvaceti už je všechna ani počítač v rozumném čase neprojde. Když opravdu potřebuju všechna, vypíšu je \pojem{rekurzí}. Na první místo zkusím postupně každý prvek a zbytek nechám uspořádat tutéž metodu.
+
+Mnohem častěji ale potřebuju jen \pojem{jedno náhodné pořadí}, třeba když míchám karty, přehazuju otázky v testu nebo losuju pořadí zkoušených.
+
+\subsection*{Jak vygeneruju náhodnou permutaci}
+
+První nápad je losovat čísla a ta, která už padla, zahodit. Použitá si označím v pomocném poli. Ze začátku je to rychlé. Ke konci ale zbývá volné jediné číslo třeba ze sta a skoro všechny pokusy přijdou nazmar. Pro sto čísel tak losuju v průměru víc než pětsetkrát.
+
+Lepší je čísla nelosovat, ale \pojem{zamíchat}. Naplním pole po řadě a pak ho procházím od konce. Pro poslední místo vylosuju jednu ze všech pozic a oba prvky prohodím. Tím je poslední místo hotové. Pro předposlední losuju už jen ze zbylých, a tak dál až na začátek. Je to \pojem{Fisherův-Yatesův algoritmus}.
+
+Ukážu to na číslech jedna až pět. Pro páté místo vylosuju třeba druhou pozici. Prohodím pětku s dvojkou a dvojka už na konci zůstane. Pro čtvrté místo vylosuju čtvrtou pozici, takže čtyřka zůstane, kde je. I to je správně. Kdyby prvek na svém místě zůstat nesměl, některá pořadí by nikdy nevyšla. Takhle pokračuju, až zbude první místo, a to už je dané.
+
+Nic se nezahazuje. Sto prvků zamíchám devadesáti devíti losováními, takže složitost je \pojem{lineární}, a nepotřebuju ani další pole.
+
+Efektivní ale neznamená jen rychlý. \pojem{Každé pořadí musí mít stejnou šanci.} Při tomhle míchání mají tři prvky tři krát dva, tedy šest možných průběhů, a permutací je taky šest. Na každou připadne přesně jeden.
+
+Láká to zjednodušit a každý prvek prohodit s kteroukoli pozicí v celém poli. Vypadá to stejně zamíchaně, ale je to chyba. Průběhů je tři krát tři krát tři, tedy dvacet sedm, a ty se mezi šest permutací \pojem{rovným dílem rozdělit nedají}. Některé vyjdou pětkrát a jiné jen čtyřikrát.
+
+Na jediném zamíchání chybu nepoznám, dá se ale ověřit pokusem. Program zamíchá tři čísla šestsettisíckrát a počítá, kolikrát které pořadí vyšlo. Při správném míchání má každé kolem sta tisíc. Při tom zjednodušeném mají tři pořadí asi sto jedenáct tisíc a tři jen osmdesát devět.
+
+V Javě míchání psát nemusím. Na seznam je hotová metoda \pojem{Collections.shuffle}, která používá právě ten správný postup. Můžu jí předat i vlastní generátor se seedem, a pak zamíchá pokaždé stejně. Tím se vracím na začátek. I zamíchané pořadí je jen pseudonáhodné a celé ho určuje seed. Pro hru to stačí, u losování o peníze by generátor musel být nepředvídatelný.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli patří vzorec pro interval s příkladem a jeden krok míchání na poli 1 až 5. Když čas dochází, vynech ThreadLocalRandom, periodu a výpočet přes Math.random.\par
+\textbf{Zdroje k odpovědi.}
+Náhodné a pseudonáhodné číslo: \zdroj{L2}{1}, \zdroj{W124b}{}, \zdrojo{W16e}{popis třídy}.
+Možnosti v Javě: \zdrojo{P20}{07\_KNP}, \zdrojo{W16e}{popis třídy}, \zdrojo{W16g}{random}, \zdrojo{W16j}{popis třídy}, \zdrojo{W124a}{popis třídy}.
+Seed a interval: \zdrojo{W16e}{konstruktory, nextInt}, \zdrojo{P6}{Závěrečná písemka}.
+Permutace a míchání: \zdroj{SR22}{1}, \zdroj{W16l}{}, \zdrojo{W16f}{shuffle}.
+Malý generátor, pokus s mícháním a vysvětlení pojmů jsou doplněné.}

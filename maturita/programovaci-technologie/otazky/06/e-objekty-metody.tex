@@ -1,0 +1,98 @@
+% Banka 06 e: objekty, vlastnosti, metody, události, kolekce
+\section{Objekty a metody}\label{sec:06-objekty}
+
+\otazka{Co je ve VBA objekt?}{
+\pojem{Prvek aplikace, se kterým umí kód pracovat}: sešit, list, buňka, dokument, formulář, tabulka \zdroj{W106b}{}. Vyučující píše: „Objekty - základní stavební kameny VBA.“ \zdroj{P21}{37}
+
+Objekt spojuje údaje o sobě s tím, co umí. Rozdíl proti Javě: tam si třídy většinou píšeš, tady je \pojem{dostaneš hotové} od Excelu nebo Accessu a učíš se je používat \dopl.}
+
+\otazka{Jaký je rozdíl mezi vlastností, metodou a událostí?}{
+Vlastnost říká, \pojem{jaký objekt je}, metoda, \pojem{co umí}, a událost, \pojem{co se s ním stalo} \zdroj{P21}{37}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.26\textwidth}p{0.24\textwidth}p{0.27\textwidth}@{}}
+\toprule
+ & \textbf{Vlastnost} & \textbf{Metoda} & \textbf{Událost} \\
+\midrule
+Pomůcka & přídavné jméno & sloveso & něco se stalo \\
+Kdo s ní začíná & kód čte nebo mění & kód volá & uživatel nebo systém \\
+Sešit & \kr{Name}, jméno & \kr{Save}, ulož se & \kr{Open}, byl otevřen \\
+Tlačítko & \kr{Caption}, popisek & \kr{SetFocus}, vyber se & \kr{Click}, klepnutí \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Jak se vlastnost a metoda zapisují?}{
+Obě \pojem{za tečku}: Objekt.Vlastnost a Objekt.Metoda \zdroj{P21}{37}. Poznáš je podle toho, co se s nimi děje:
+\begin{itemize}
+  \item \kr{Range("A1").Value = 5} vlastnost nastaví,
+  \item \kr{x = Range("A1").Value} ji přečte,
+  \item \kr{Range("A1").ClearContents} zavolá metodu, rovnítko chybí.
+\end{itemize}
+Některé vlastnosti jsou jen ke čtení \zdroj{W106b}{}. Počet listů v \kr{Worksheets.Count} nejde přepsat, změní se až přidáním listu. Metoda může mít parametry, které upřesní, jak se má provést \zdroj{P21}{43}.}
+
+\otazka{Co je kolekce a jak z ní vybrat jeden prvek?}{
+\pojem{Objekt, který obsahuje další objekty}, obvykle stejného typu \zdroj{P21}{37}, \zdroj{W106b}{}. Například \kr{Workbooks} jsou otevřené sešity a \kr{Worksheets} listy.
+
+Prvek se vybírá \pojem{jménem nebo pořadím}: \kr{Worksheets("Test")}, \kr{Worksheets(1)}. Jméno je bezpečnější, protože pořadí změní každé přetažení listu. V Excelu se pořadí na rozdíl od polí čísluje od jedničky \dopl, otevřené formuláře \kr{Forms} v Accessu ale od nuly \zdroj{W106t}{}. Celou kolekci projde \kr{For Each}.}
+
+\otazka{Co je objektový model a čím se liší v Excelu a v Accessu?}{
+\pojem{Hierarchie objektů, které aplikace kódu nabízí} \zdroj{W106a}{}. Vyšší objekt obsahuje nižší, takže se k buňce jde postupně přes sešit a list.
+\begin{schema}{Cesta k buňce v Excelu a k prvku formuláře v Accessu}{\zdroj{W106a}{}, \dopl}
+\begin{tikzpicture}[zaklad, node distance=8mm and 9mm]
+  \node[proces] (a) {Application\\Excel};
+  \node[proces, right=of a] (b) {Workbook\\sešit};
+  \node[proces, right=of b] (c) {Worksheet\\list};
+  \node[proces, right=of c] (d) {Range\\buňka, oblast};
+  \draw[->] (a) -- (b); \draw[->] (b) -- (c); \draw[->] (c) -- (d);
+  \node[proces, below=of a] (e) {Application\\Access};
+  \node[proces, right=of e] (f) {Form\\formulář};
+  \node[proces, right=of f] (g) {Control\\ovládací prvek};
+  \draw[->] (e) -- (f); \draw[->] (f) -- (g);
+\end{tikzpicture}
+\end{schema}
+Úplný zápis \kr{Workbooks("Body.xlsx").Worksheets("Test").Range("B2").Value} se smí zkrátit. Ve standardním modulu se vynechané části doplní \pojem{aktivním} sešitem a listem. To je častá chyba: kód funguje, dokud uživatel nepřepne na jiný list.
+
+Jazyk je v obou aplikacích stejný, \pojem{liší se jen objekty}. V Accessu jsou to formuláře, sestavy, ovládací prvky a databáze \zdroj{P21}{40--41}. Funkce Znamka z této kapitoly proto poběží v obou beze změny, žádný objekt nepoužívá. Procedura, která zapisuje do buněk, v Accessu fungovat nebude \dopl.}
+
+\otazka{K čemu je příkaz Set?}{
+Uloží do proměnné \pojem{odkaz na objekt} \zdroj{P21}{40}. U čísla a textu se \kr{Set} nepíše, u objektu ano:
+\begin{itemize}
+  \item \kr{Dim ws As Worksheet}
+  \item \kr{Set ws = Worksheets("Test")}
+\end{itemize}
+Objekt se \pojem{nekopíruje} \zdroj{W106j}{}. Dvě proměnné můžou ukazovat na jeden list a změna přes jednu je vidět i přes druhou. Bez \kr{Set} se VBA pokusí přiřadit hodnotu dovnitř objektu, který v proměnné ještě není, a ohlásí chybu 91 \zdroj{W06w}{}. Odkaz se uvolní přiřazením \kr{Nothing}.}
+
+\otazka{Jak kód čte a zapisuje buňky v Excelu?}{
+Přes \pojem{Range} nebo \pojem{Cells} a vlastnost \pojem{Value}:
+\begin{itemize}
+  \item \kr{Range("B2")} je adresa jako ve vzorci, hodí se na pevné místo,
+  \item \kr{Cells(radek, sloupec)} má čísla, takže řádek může být čítač cyklu.
+\end{itemize}
+Kde data končí, zjistí \kr{Cells(Rows.Count, 1).End(xlUp).Row}. Začne na posledním řádku listu a jde nahoru k první plné buňce, stejně jako Ctrl + šipka nahoru \zdroj{W06p}{}. Program tak funguje pro deset i pro tisíc žáků.
+
+Vynechané \kr{.Value} chyba není, u buňky je to výchozí vlastnost. Napsat ji je ale srozumitelnější \dopl.}
+
+\otazka{Co je DoCmd?}{
+Objekt Accessu, který v kódu \pojem{provádí akce maker} \zdroj{P21}{38}. Každá akce je jeho metoda:
+\begin{itemize}
+  \item \kr{DoCmd.OpenForm "Zakaznik"} otevře formulář,
+  \item \kr{DoCmd.Close acForm, "Clen"} zavře formulář,
+  \item \kr{DoCmd.OpenQuery} spustí uložený dotaz,
+  \item \kr{DoCmd.RunSQL} provede příkaz SQL, který v kódu sestavíš jako text \zdroj{P21}{41}.
+\end{itemize}
+Kód se tak vyrovná makru a navíc může akci podmínit nebo opakovat. V Excelu \kr{DoCmd} není.}
+
+\otazka{Jak kód v Accessu projde záznamy tabulky?}{
+Přes objekt \pojem{Recordset}, množinu záznamů s ukazatelem na jeden aktuální \zdroj{P21}{41, 43}, \zdroj{W06af}{}.
+\kod{06/Zaznamy.bas}
+\kr{OpenRecordset} množinu otevře, \kr{MoveNext} posune ukazatel a \kr{EOF} řekne, že už žádný záznam není. Bez \kr{MoveNext} by cyklus nikdy neskončil. Na hromadnou změnu je ale lepší jeden příkaz SQL, databáze ho provede rychleji než procházení po řádcích \dopl.}
+
+\otazka{Co je Me?}{
+\pojem{Formulář, sestava nebo list, ve kterém kód právě je.} Zápis \kr{Me.Caption} tedy nastaví titulek vlastního formuláře. Vyučující přes \kr{For Each o In Me} prochází ovládací prvky formuláře \zdroj{P21}{30}.
+
+Odpovídá slovu \kr{this} v Javě. Kód s \kr{Me} zůstane platný i po přejmenování formuláře. Ve standardním modulu \kr{Me} použít nejde, protože k žádnému objektu nepatří \dopl.}
+
+\otazka{Jaké ovládací prvky má formulář a jak s nimi kód pracuje?}{
+Nejběžnější jsou \pojem{popisek, textové pole, tlačítko, výběrové pole, zaškrtávací pole a přepínač} \zdroj{P21}{34}. Každý je objekt se svými vlastnostmi a událostmi.
+
+Obvyklé rozdělení práce: \pojem{textové pole vstup dodá, událost tlačítka ho zpracuje, popisek ukáže výsledek}. Zaškrtávací políčka jsou na nezávislé volby, přepínače na výběr právě jedné možnosti. Prvky se pojmenovávají podle druhu, třeba txtVek nebo tlUloz, aby bylo v kódu jasné, co je co \dopl.}

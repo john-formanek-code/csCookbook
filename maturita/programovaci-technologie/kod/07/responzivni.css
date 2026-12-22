@@ -1,0 +1,5 @@
+.sloupce { display: flex; gap: 20px; }
+
+@media (max-width: 600px) {
+  .sloupce { flex-direction: column; }
+}

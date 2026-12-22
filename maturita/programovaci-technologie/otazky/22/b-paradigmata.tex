@@ -1,0 +1,129 @@
+% Podotázka b: Paradigmata návrhu algoritmů
+\section{Paradigmata návrhu algoritmů}\label{sec:22-paradigmata}
+
+Společný příklad: mince mají hodnoty 1, 3 a 4 a máš zaplatit 6 co nejmenším počtem mincí. Nejlepší řešení je 3 + 3. Celé výpočty i s kódem jsou mezi praktickými úlohami \viz{sec:22-ulohy}.
+
+\otazka{Která paradigmata návrhu algoritmů znáš a čím se liší?}{
+Zadání jich jmenuje \pojem{pět} \zdroj{Z2}{3}. Liší se tím, jak zacházejí s možnostmi a s menšími úlohami:
+\begin{center}\small
+\begin{tabular}{@{}p{0.16\textwidth}p{0.28\textwidth}p{0.22\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{paradigma} & \textbf{myšlenka} & \textbf{výhoda} & \textbf{hranice} \\
+\midrule
+hrubá síla & vyzkoušej všechny možnosti & jednoduchá, najde vše & možností rychle přibývá \\
+backtrack & skládej po částech, slepou uličku hned opusť & vynechá marné pokusy & v nejhorším jako hrubá síla \\
+hladový algoritmus & vezmi, co je teď nejlepší, a nevracej se & velmi rychlý & nemusí dát nejlepší výsledek \\
+rozděl a panuj & rozděl na nezávislé části, vyřeš, spoj & rychlý i na velká data & části se nesmějí opakovat \\
+dynamické programování & opakované menší úlohy si zapiš & každou řeší jen jednou & potřebuje paměť na tabulku \\
+\bottomrule
+\end{tabular}
+\end{center}
+První dvě prohledávají možnosti, třetí se rozhoduje bez hledání, poslední dvě skládají výsledek z menších úloh \dopl.}
+
+\otazka{Co je hrubá síla?}{
+\pojem{Vyzkoušení všech možností a výběr té, která vyhovuje.} U mincí to znamená projít všechny kombinace počtu čtyřek, trojek a jedniček a nechat si nejkratší z těch, které dají 6.
+
+Od vyučujících ji znáš z vyhledávání: metoda \kr{bruteforce} porovná hledané číslo s každým prvkem pole, i když už ho našla \zdrojo{P1}{Search.java}.
+
+\pojem{Výhoda:} snadno se napíše a zaručeně najde nejlepší řešení. \pojem{Nevýhoda:} nevyužívá nic, co o úloze víš, a proto dělá spoustu zbytečné práce \dopl.}
+
+\otazka{Kdy hrubá síla stačí a kdy ne?}{
+Rozhoduje \pojem{počet možností}. Nezávislé volby se násobí:
+\begin{itemize}
+  \item PIN ze čtyř číslic: \(10^4 = 10\,000\) možností, projde hned.
+  \item Heslo z osmi malých písmen: \(26^8\), tedy přes 208 miliard.
+  \item Výběr z \textit{n} věcí, každou vzít, nebo nevzít: \(2^n\). Každá další věc práci zdvojnásobí.
+\end{itemize}
+Záleží tedy na úloze. Projít celé pole je taky hrubá síla, ale jen \(O(n)\), takže stačí i na velká data. Vyzkoušet všechny podmnožiny je \(O(2^n)\) (viz otázka 18) a jde to jen pro malé vstupy.
+
+Hodí se i ke kontrole: chytřejší program porovnáš s hrubou silou na malých datech. Někdy pomůže část možností předem vyloučit, u prvočísel tomu zadání říká inteligentní hrubá síla (viz otázka 25) \dopl.}
+
+\otazka{Co je backtrack?}{
+Prohledávání, které \pojem{skládá řešení po krocích, a když rozdělané řešení nikam nevede, vrátí se o krok zpátky} a zkusí další možnost. Česky prohledávání s návratem \zdroj{W15a}{1--2}. Zapisuje se rekurzí.
+
+U mincí přidáváš jednu po druhé. Po čtyřce a jedničce zbývá 1, přidáš jedničku a máš řešení ze tří mincí. Pak se vracíš a místo čtyřky zkusíš trojku.
+
+Absolvent školy to nazývá „Organizovaná hrubá síla“ \zdroj{SR23}{1}. Typické úlohy jsou sudoku, bludiště nebo osm dam na šachovnici.}
+
+\otazka{Čím backtrack ušetří práci proti hrubé síle?}{
+Tím, že kontroluje \pojem{po každém kroku, ne až na konci}. Když rozdělané řešení už nemůže vyjít, přeskočí najednou všechna jeho pokračování. Říká se tomu \pojem{ořezávání} \zdroj{W15a}{8}.
+
+Příklad: osm dam na šachovnici se nesmí ohrožovat. Všech výběrů osmi polí ze 64 je přes 4 miliardy \zdroj{W15a}{9}. Když se kolize kontroluje hned po každé dámě, stačí vyzkoušet 15\,720 umístění, ověřeno programem.
+
+Když podmínky skoro nic nevyřadí, je backtrack \pojem{stejně pomalý} jako hrubá síla. Použitelný je proto jen na dost malé úlohy \zdroj{W15a}{7}.}
+
+\otazka{Proč se v backtracku poslední volba po návratu ruší?}{
+Protože další možnost se musí zkoušet \pojem{ze stejného výchozího stavu}. Seznam vybraných mincí je společný pro všechna volání. Kdyby v něm čtyřka zůstala, následující pokus s trojkou by počítal s oběma.
+
+Proto má krok tři části: \pojem{vyber, pokračuj, vrať zpátky}. Zapomenuté vrácení je nejčastější chyba, program pak některá řešení nenajde nebo vypíše špatná \dopl.}
+
+\otazka{Co je hladový algoritmus?}{
+Postup, který v každém kroku vybere \pojem{možnost, která je právě teď nejlepší, a už ji nezmění} \zdroj{W15c}{169}. Nic nezkouší a nevrací se.
+
+Příklad je vracení peněz: ber vždy největší bankovku nebo minci, která se vejde \zdrojo{H7}{VraceniPenez}. \pojem{Výhoda} je rychlost, protože se na každou hodnotu podíváš jen jednou. \pojem{Nevýhoda} je, že výsledek nemusí být nejlepší. Pro každou úlohu je potřeba zdůvodnit, že to vyjde \dopl.}
+
+\otazka{Kdy hladový algoritmus selže?}{
+Když \pojem{výhodná volba teď pokazí to, co přijde potom}.
+\begin{itemize}
+  \item \pojem{Horší výsledek:} mince 1, 3, 4 a částka 6. Hladově 4 + 1 + 1, to jsou tři mince. Stačí 3 + 3.
+  \item \pojem{Žádný výsledek:} bankomat má jen pětistovky a dvoustovky a má vydat 600. Hladově vezme 500 a zbylou stovku nesloží. Přitom 3 × 200 vyjde.
+\end{itemize}
+Že hladový postup nefunguje pro všechny sady mincí, uvádí i přednáška ČVUT \zdroj{W122a}{17}. Pro české hodnoty funguje, program to ověřil pro částky 1 až 20\,000 \dopl.}
+
+\otazka{Co je metoda rozděl a panuj?}{
+Úloha se \pojem{rozdělí na menší úlohy stejného druhu, ty se vyřeší stejným postupem a výsledky se spojí} \zdroj{W15c}{243}. Končí se u tak malé úlohy, že je odpověď vidět. Zapisuje se rekurzí.
+
+Na Quick sortu od vyučujících jsou vidět všechny tři kroky:
+\begin{enumerate}
+  \item \pojem{Rozděl} pole na čísla menší a větší než pivot \zdroj{P2}{32}.
+  \item \pojem{Vyřeš} obě části stejným postupem, rekurzivně.
+  \item \pojem{Spoj:} tady není co dělat. „Pokud budou obě části samostatně seřazeny, je seřazené i celé pole.“ \zdroj{P2}{33}
+\end{enumerate}
+Merge sort to má naopak. Dělení je triviální, prostě v půlce, a práce je ve spojování dvou seřazených částí \zdroj{W15c}{246}.}
+
+\otazka{Proč je rozděl a panuj rychlé a kdy přestane být?}{
+Protože půlením se velmi rychle dostaneš k malým úlohám. \pojem{Milion prvků má jen asi 20 úrovní dělení.} Na každé se dohromady projdou všechny prvky, takže vyjde \(n \cdot \log n\) místo \(n^2\) \zdroj{W1}{58}.
+
+Platí to, jen když jsou části \pojem{zhruba stejně velké}. Oddělí-li se pokaždé jediný prvek, úrovní je \textit{n} a Quick sort zpomalí na \(n^2\) \zdroj{P2}{39}.
+
+Druhá podmínka je, že se části \pojem{neopakují}. Jinak se počítá totéž pořád dokola a patří tam dynamické programování.}
+
+\otazka{Je binární vyhledávání rozděl a panuj?}{
+Ano, jen se \pojem{řeší pouze jedna ze dvou částí} \zdroj{W15c}{259}. Prostřední prvek řekne, ve které polovině hledané číslo může být, a druhá se zahodí. Spojovat není co.
+
+Proto stačí \(\log n\) kroků, zatímco Quick sort musí seřadit obě části (viz otázky 9 a 10) \dopl.}
+
+\otazka{Co je dynamické programování?}{
+Způsob, jak \pojem{každou menší úlohu vyřešit jen jednou a výsledek si zapsat}, nejčastěji do pole. Větší úlohy se pak skládají z už hotových výsledků \zdroj{W122a}{13}.
+
+U mincí je menší úloha zaplacení menší částky. Do pole se postupně zapíše nejmenší počet mincí pro částku 1, 2, 3 a tak dál. Pro šestku se jen porovnají tři hotová čísla.
+
+\pojem{Výhoda:} z výpočtu, který by trval věčně, je krátký cyklus. \pojem{Nevýhoda:} potřebuje paměť na tabulku a není hned vidět, co do ní zapisovat. S psaním programů název nesouvisí, programování tu znamenalo plánování \zdroj{W15c}{299}.}
+
+\otazka{Jak se k dynamickému programování dojde?}{
+Obvykle přes pomalou rekurzi \zdroj{W15c}{301}:
+\begin{enumerate}
+  \item Napiš řešení \pojem{rekurzivně}, i když je pomalé.
+  \item Všimni si, že se \pojem{stejné menší úlohy opakují}.
+  \item Výsledky si \pojem{ukládej do pole}. Než něco spočítáš, podívej se, jestli to tam už není.
+  \item Zjisti, v jakém pořadí se pole plní, a \pojem{vyplň ho cyklem} od nejmenší úlohy. Rekurze zmizí.
+\end{enumerate}
+Skončit se dá už po třetím kroku, tomu se říká \pojem{memoizace}. Čtvrtý krok má výhodu, že při velkém vstupu nepřeteče zásobník volání \zdroj{W122a}{19--20}.}
+
+\otazka{Čím se liší dynamické programování od metody rozděl a panuj?}{
+\pojem{Tím, jestli se menší úlohy opakují.} Obě metody úlohu rozkládají na menší \zdroj{W15c}{299}.
+\begin{itemize}
+  \item \pojem{Rozděl a panuj:} části jsou nezávislé. Levá a pravá část pole u Quick sortu nemají nic společného, není co si pamatovat.
+  \item \pojem{Dynamické programování:} stejná menší úloha je potřeba na víc místech. Nejlepší zaplacení dvou korun využije výpočet pro 3, pro 5 i pro 6, tak se spočítá jednou a uloží \dopl.
+\end{itemize}}
+
+\otazka{Jak vybereš paradigma pro novou úlohu?}{
+Ptej se v tomhle pořadí a zastav se u prvního ano:
+\begin{enumerate}
+  \item Dá se rozdělit na \pojem{stejné a nezávislé} části? Rozděl a panuj.
+  \item Rozkládá se na menší úlohy, které se \pojem{opakují}? Dynamické programování.
+  \item Umíš \pojem{zdůvodnit}, že nejlepší volba teď nic nepokazí? Hladový algoritmus.
+  \item Skládá se řešení po krocích a \pojem{slepá ulička se pozná brzy}? Backtrack.
+  \item Je možností \pojem{málo}? Hrubá síla.
+\end{enumerate}
+Spousta úloh ale žádné paradigma nepotřebuje. Na maximum v poli stačí jeden průchod \dopl.}

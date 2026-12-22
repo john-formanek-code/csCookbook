@@ -1,0 +1,97 @@
+% Ústní odpověď na celou otázku 05. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:05-ustni}
+
+\subsection*{Co je Access a z čeho se skládá}
+
+\pojem{Databáze} je sbírka údajů stejného druhu, třeba telefonní seznam nebo evidence zboží v obchodě. Access je \pojem{databázový program} z balíku Office, ve kterém se taková sbírka dá ukládat, prohledávat a tisknout, a to skoro bez programování.
+
+Celá databáze je jeden soubor a v něm leží několik druhů \pojem{objektů}.
+
+Těch druhů je šest: \pojem{tabulky, dotazy, formuláře, sestavy, makra a moduly}. Každý dělá jinou práci a nejde je vysvětlit úplně odděleně, protože navazují jeden na druhý. Ukážu to na malé knihovně, která eviduje knihy, čtenáře a výpůjčky.
+
+Nejdůležitější je hned první věc: \pojem{data jsou uložená jen v tabulkách}. Všechno ostatní je buď čte, nebo mění. Když smažu formulář, nepřijdu o jediného čtenáře. Když smažu tabulku čtenářů, přestanou fungovat formuláře, dotazy i sestavy, které z ní berou.
+
+\subsection*{Tabulky a relace}
+
+Začíná se tedy tabulkami. Řádku se říká \pojem{záznam} a obsahuje všechno o jedné věci, třeba o jednom čtenáři. Sloupci se říká \pojem{pole} a je v něm vždycky stejný druh údaje, například příjmení.
+
+Od listu v Excelu se tabulka liší tím, že každé pole má předem daný \pojem{datový typ}. Do data půjčení napíšu jen datum, do ceny jen číslo. K poli můžu přidat ještě \pojem{ověřovací pravidlo}, třeba že cena musí být větší než nula. Zjevný nesmysl se pak do databáze vůbec nedostane.
+
+Typ volím podle toho, co s hodnotou budu dělat. Telefon je radši text, i když je z číslic. Číslo by zahodilo nulu na začátku a sčítat telefony stejně nikdo nebude.
+
+Každého čtenáře musím umět jednoznačně najít, i kdyby měla knihovna dva lidi stejného jména. K tomu slouží \pojem{primární klíč}, většinou automatické číslo. V tabulce se neopakuje a nesmí být prázdný.
+
+Knihovna má tabulek víc. Kdyby byla jen jedna, musel by se u každé výpůjčky znovu vypisovat název knihy i celé jméno čtenáře. Takhle si výpůjčka pamatuje jen číslo knihy a číslo čtenáře. Takovému číslu, které ukazuje na záznam v jiné tabulce, se říká \pojem{cizí klíč}.
+
+Aby Access věděl, že k sobě ta dvě čísla patří, nakreslím mezi tabulkami \pojem{relaci}. Jeden čtenář může mít víc výpůjček, ale každá výpůjčka patří jen jednomu čtenáři. To je vztah \pojem{jedna ku N} a je nejčastější.
+
+Čtenáři a knihy jsou k sobě ve vztahu \pojem{M ku N}. Čtenář si půjčí víc knih a kniha postupně projde rukama víc čtenářů. Jednou čarou se to nakreslit nedá. Proto mezi nimi stojí tabulka výpůjček a rozdělí ten vztah na dva obyčejné.
+
+U relace zapnu \pojem{referenční integritu}. Access pak nedovolí zapsat výpůjčku čtenáři, který neexistuje. A nedovolí ani smazat čtenáře, který má nějaké výpůjčky, pokud výslovně nenastavím, že se mají smazat s ním. Data tak drží pohromadě, i když někdo udělá chybu.
+
+\subsection*{Dotazy}
+
+Data rozdělená do tabulek se dobře ukládají, ale špatně čtou. Ve výpůjčkách vidím jen samá čísla. Potřebuju je zase spojit a to je práce pro \pojem{dotaz}. Dotaz je uložená otázka, kterou pokládám tabulkám.
+
+Zeptám se třeba, kdo nevrátil knihu. Do dotazu vložím všechny tři tabulky, vyberu příjmení, název knihy a datum půjčení a jako podmínku napíšu, že datum vrácení je prázdné. Access podle relací spojí, co k sobě patří, a ukáže jen vyhovující řádky. To je \pojem{výběrový dotaz}.
+
+Pozor si dám na čtenáře, který si ještě nic nepůjčil. Ten se ve výsledku neobjeví, protože k němu není co připojit. Když ho tam chci mít taky, nastavím u spojení, že se mají ukázat \pojem{všichni čtenáři}, i ti bez výpůjčky.
+
+Podstatné je, že se ukládá \pojem{otázka, ne odpověď}. Když zítra někdo knihu vrátí, otevřu ten samý dotaz a řádek už tam nebude. Uvnitř je to příkaz jazyka SQL, jen ho nemusím psát, protože si dotaz sestavím v návrhové mřížce a Access příkaz vytvoří sám.
+
+Výsledek dotazu vypadá jako tabulka a dá se s ním tak i zacházet. Může na něm stát další dotaz, formulář nebo sestava. Dotaz je proto takový \pojem{prostředník} mezi uloženými daty a tím, co vidí uživatel.
+
+Dotaz se může před spuštěním na něco zeptat, třeba na město. Tomu se říká \pojem{parametrický dotaz} a jeden návrh pak stačí pro všechna města. Dotaz umí taky počítat. \pojem{Souhrnný} zjistí, kolik výpůjček má každý čtenář. \pojem{Křížový} udělá totéž podle dvou hledisek najednou, například města v řádcích a měsíce ve sloupcích.
+
+Úplně jiná skupina jsou \pojem{akční dotazy}. Ty data neukazují, ale hromadně mění. Vytvářecí založí novou tabulku, přidávací připíše záznamy, aktualizační změní hodnoty a odstraňovací záznamy smaže. Když mají všechny knihy zdražit o deset procent, nepřepisuju je po jedné, udělá to aktualizační dotaz.
+
+Vzít zpátky se to ale nedá, a když ho spustím dvakrát, zdražím dvakrát. Proto si vždycky nejdřív výběrovým dotazem ověřím, kterých záznamů se změna dotkne.
+
+\subsection*{Formuláře}
+
+Psát se dá i přímo do tabulky, ale je to nepohodlné. Vidím všechny řádky najednou, u výpůjčky místo jména jen číslo, a snadno přepíšu něco, co nemám. Proto se dělá \pojem{formulář}. To je okno, přes které se s daty pracuje.
+
+Formulář má \pojem{zdroj záznamů}, tedy tabulku nebo dotaz, na který je napojený. Jsou v něm \pojem{ovládací prvky}: textová pole, rozbalovací seznamy, zaškrtávací políčka a tlačítka. Textové pole obvykle ukazuje jedno pole tabulky, a co do něj napíšu, uloží se rovnou tam. Formulář sám si data nepamatuje.
+
+Při nové výpůjčce si čtenáře vyberu ze seznamu podle příjmení a Access uloží jeho číslo. Čísla tedy nikdo nemusí znát zpaměti a nikdo se v nich nesplete.
+
+Když chci vidět jednoho čtenáře a pod ním všechny jeho výpůjčky, vložím do formuláře \pojem{podformulář}. Přesně kopíruje vztah jedna ku N: nahoře je jeden čtenář, dole jeho výpůjčky. Obě části spojuje číslo čtenáře. Přejdu nahoře na dalšího a dole se seznam sám změní.
+
+Formulář ale nemusí ukazovat žádná data. Můžu udělat \pojem{rozcestník}, na kterém jsou jen tlačítka k ostatním formulářům a sestavám, a nastavit, ať se otevře hned po spuštění databáze.
+
+\subsection*{Sestavy}
+
+Formulář je na obrazovku. Na papír nebo do PDF je určená \pojem{sestava}. Data se v ní měnit nedají, jen se přehledně uspořádají. Zdroj záznamů má stejně jako formulář a obvykle je to dotaz.
+
+Její hlavní síla je \pojem{seskupení}. Seznam nevrácených knih seskupím podle čtenářů. Každý čtenář pak má svoje záhlaví se jménem, pod ním svoje knihy a v zápatí jejich počet. Úplně na konci je počet za celou knihovnu.
+
+Sestava je rozdělená na \pojem{sekce} a ty určují, kolikrát se co vytiskne. Nadpis dám do záhlaví sestavy, takže se vytiskne jednou. Názvy sloupců dám do záhlaví stránky, takže budou na každé straně. A jednotlivé knihy jsou v těle, které se zopakuje pro každý záznam.
+
+\subsection*{Makra a moduly}
+
+Zatím otevírám každý objekt ručně. Knihovnice ale o tabulkách a dotazech nic vědět nemusí, chce na něco kliknout a mít hotovo. K tomu jsou makra a moduly.
+
+\pojem{Makro} je seznam hotových akcí, které Access provede po sobě, například otevři sestavu a zavři formulář. Nepíšu žádný kód. Akce vybírám z nabídky a jen doplním, čeho se týkají. Makro se napojí na \pojem{událost}, třeba na kliknutí. Kliknu na tlačítko Upomínky a otevře se sestava nevrácených knih.
+
+Když hotové akce nestačí, přijde na řadu \pojem{modul}. V něm je program v jazyce \pojem{VBA}. Napíšu si třeba vlastní funkci, která z data půjčení a vrácení spočítá pokutu, a použiju ji v dotazu, ve formuláři i v sestavě.
+
+Makro je tedy jednodušší, VBA toho umí víc. Na otevření sestavy stačí makro. Když ale potřebuju projít záznamy jeden po druhém a s každým udělat něco jiného, neobejdu se bez kódu.
+
+Kód by ale mohl napáchat i škodu, stejně jako akční dotaz. Proto Access u souboru, kterému nevěří, takové věci zablokuje a nahoře ukáže varování. Obsah povolím jen tehdy, když vím, odkud databáze je.
+
+\subsection*{Jak to celé drží pohromadě}
+
+Skoro každý objekt má dvě podoby. V \pojem{návrhovém zobrazení} ho stavím, ve druhém zobrazení s ním pracuju. A teď tu cestu projdu ještě jednou celou. V \pojem{tabulkách} jsou knihy, čtenáři a výpůjčky a relace říkají, co k čemu patří. Přes \pojem{formulář} se zapíše nová výpůjčka. \pojem{Dotaz} vybere ty nevrácené. \pojem{Sestava} je vytiskne jako upomínky. A \pojem{makro nebo modul} to všechno spustí jedním kliknutím.
+
+Tím je dané i pořadí, v jakém se databáze staví. Nejdřív tabulky a relace, potom dotazy, nad nimi formuláře a sestavy a až nakonec tlačítka. Chyba v návrhu tabulek se totiž přenese do všeho, co na nich stojí, a pak se předělává úplně všechno.
+
+Access se hodí pro menší databázi, třeba pro školu nebo malou firmu, kde s ní pracuje pár lidí. Výhoda je, že data, obrazovky i tisk vzniknou v jednom programu. Pro web nebo pro stovky uživatelů najednou se bere \pojem{databázový server}, například MySQL. Tabulky, klíče a relace tam ale fungují stejně.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli nakresli tři tabulky knihovny s relacemi a pod ně řetěz tabulka, dotaz, formulář a sestava. Když čas dochází, vynech křížový dotaz, sekce sestavy a poslední odstavec.\par
+\textbf{Zdroje k odpovědi.}
+Pojmy, tabulka a sestava: \zdroj{P30}{1, 9}, \zdroj{P33}{1}.
+Relace a integrita: \zdroj{P35}{1, 3, 5--7}, \zdroj{W05c}{}.
+Dotazy: \zdroj{P31}{1--14}, \zdroj{P35}{6--7}.
+Formulář a podformulář: \zdroj{P32}{1, 7}, \zdroj{P35}{5--6}.
+Makra a moduly: \zdroj{P21}{4, 38--39}, \zdroj{SA11}{1}, \zdroj{W105b}{}, \zdroj{W105d}{}. Makro jako objekt materiály vyučujících skoro nepopisují, proto je doplněné z nápovědy Microsoftu.
+Příklad s knihovnou vychází ze vztahu čtenáři, výpůjčky, knihy \zdroj{P29}{1}, jeho rozvedení je doplněné.}

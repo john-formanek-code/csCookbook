@@ -1,0 +1,21 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:11-rozpory}
+
+Až na poslední řádek nejde o výroky vyučujících, ale o poznámky absolventů a jiných škol a o jedna vysokoškolská skripta.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.4\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+SELECT patří do DML \zdroj{SV23}{1}, \zdroj{L15}{1}, \zdroj{W02b}{4}. & Používá se obojí. Vyučující i zadání mají výběr dat jako samostatnou část SQL \zdroj{P14}{16}, \zdroj{Z2}{2}. Drž se toho a druhé dělení jen zmiň. \\
+LIKE je samostatná část dotazu vedle WHERE \zdroj{SV23}{1}. & Je to operátor uvnitř podmínky, píše se místo rovnítka \zdroj{W03h}{}. \\
+VARCHAR má délku nejvýš 255 \zdroj{SV21}{2}. & Platilo ve starých verzích. Dnes je to až 65\,532 znaků, podle velikosti řádku \zdroj{W03m}{}. \\
+Názvy databází jsou v apostrofech \zdroj{SV21}{2}. & Do apostrofů patří hodnoty. Název se píše bez nich, jinak příkaz skončí chybou \dopl. \\
+Cizí klíč „Je to primární klíč v cizí tabulce“ \zdrojo{S25}{5.SQL}. & Je to sloupec v této tabulce, který na primární klíč jiné tabulky ukazuje \zdroj{W03e}{}. \\
+FULL OUTER JOIN je uvedený mezi běžnými spojeními \zdrojo{L32}{Spojení (Joins)}. & V SQL existuje, ale MySQL ho nemá \viz{sec:11-dopl-dotazy}. \\
+Zdražení o 30 \% je zapsané jako \kr{plat*1,3} \zdrojo{S25}{5.SQL}. & V SQL se píše desetinná tečka, \kr{plat * 1.3}. Čárka odděluje další sloupec. \\
+Text v podmínce je na snímku v typografických uvozovkách \zdroj{P14}{31}. & Způsobila to sazba prezentace. Do příkazu patří rovné apostrofy: \kr{(rezie = 'Menzel')}. \\
+\bottomrule
+\end{tabular}
+\end{center}

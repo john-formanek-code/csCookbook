@@ -1,0 +1,19 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:14-rozpory}
+
+Vyučující mají v materiálech ukázky kódu, ale ne výklad pojmů. O polymorfismu, abstraktních třídách a rozhraní píšou absolvent a jiné školy, a ne všechno sedí.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.53\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+V rozhraní „žádná deklarovaná metoda nesmí obsahovat zdrojový kód“ \zdroj{SR10}{1}. & Dřív to platilo. Dnes smí mít kód metody \kr{default} a \kr{static} \zdrojo{W12b}{Default Methods}. \\
+Třída je abstraktní „právě tehdy, když obsahuje alespoň jednu abstraktní metodu“ \zdroj{SR10}{2}. & S abstraktní metodou být abstraktní musí, ale může být i bez ní \zdrojo{W12b}{Abstract Methods and Classes}. \\
+Polymorfismus: „Jeden objekt má metody se stejným názvem, ale různými parametry“ \zdrojo{L30}{vlastnosti\_oop.md}. & To je \pojem{přetížení}. Někdy se počítá jako polymorfismus při překladu, zadání ale míří na přepsané metody a pozdní vazbu. Druhá věta téže poznámky už to popisuje správně. \\
+Překrytí jako anglické \textit{hide}, přepsání jako \textit{override} \zdroj{L6}{1}. & Poznámka je k jinému jazyku. V českých textech o Javě se slovem \pojem{překrytí} běžně myslí přepsání. Přidej anglické \textit{override} a nedorozumění nevznikne \dopl. \\
+Nejde „dědit (přepisovat)“ metody s \kr{final} \zdroj{SR09}{1}. & Zdědí se a volat jdou, jen je potomek nesmí přepsat \zdrojo{W12b}{Final Classes and Methods}. \\
+Potomek dědí to, co je viditelné \zdroj{SR09}{1}, podle komentáře z hodiny i jméno, sílu a životy, které jsou soukromé \zdrojo{P5}{dedicnost/Shooter.java}. & Obojí popisuje totéž. V paměti objektu ty hodnoty \pojem{jsou}, ale potomek k nim musí přes metody. Specifikace Javy o soukromých složkách výslovně píše, že se nedědí \zdrojo{W12d}{8.2}. \\
+\bottomrule
+\end{tabular}
+\end{center}

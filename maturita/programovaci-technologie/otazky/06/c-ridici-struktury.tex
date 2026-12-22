@@ -1,0 +1,111 @@
+% Banka 06 c: větvení a cykly
+\section{Řídicí struktury}\label{sec:06-rizeni}
+
+\otazka{Co jsou řídicí struktury a jak se dělí?}{
+Příkazy, které \pojem{mění pořadí provádění kódu}. Bez nich by program vykonal řádky jednou shora dolů. Vyučující je dělí na dvě skupiny \zdroj{P21}{19}:
+\begin{itemize}
+  \item \pojem{větvení} vybere, která část se provede: \kr{If}, \kr{Select Case},
+  \item \pojem{cykly} část opakují: \kr{For}, \kr{For Each}, \kr{Do} a \kr{While}.
+\end{itemize}
+Spolu s obyčejnou posloupností příkazů to na zápis libovolného algoritmu stačí \dopl.}
+
+\otazka{Jak funguje příkaz If a proč u ElseIf záleží na pořadí podmínek?}{
+\pojem{Vyhodnotí podmínku a podle výsledku True nebo False vybere větev} \zdroj{P21}{21}.
+\begin{itemize}
+  \item \kr{If … Then … End If} provede příkazy jen při splnění.
+  \item S \kr{Else} se provede právě jedna ze dvou větví.
+  \item S \kr{ElseIf} se podmínky zkoušejí shora dolů a provede se \pojem{první splněná}.
+\end{itemize}
+Když se celý příkaz vejde na jeden řádek, \kr{End If} se nepíše. U víceřádkového chybět nesmí.
+
+Po první splněné podmínce se \pojem{zbytek přeskočí}. V příkladu vyučujícího se zkouší věk pod 15, pod 30 a pod 60 \zdroj{P21}{21}. Dvacetiletý první podmínku nesplní, druhou ano a dál se nejde. Druhá podmínka díky tomu nemusí hlídat, že je věk aspoň 15, to už je jisté. Kdyby byla první podmínka pod 60, dostalo by desetileté dítě stejnou zprávu jako padesátiletý. Postupuje se tedy od nejpřísnější hranice k nejvolnější.}
+
+\otazka{Co umí Select Case?}{
+\pojem{Porovná jednu hodnotu s několika možnostmi} a provede první větev, která sedí. V \kr{Case} může být \zdroj{P21}{23}:
+\begin{itemize}
+  \item jedna hodnota nebo výčet: \kr{Case 6, 7, 8},
+  \item rozsah, menší mez první: \kr{Case 1 To 5},
+  \item porovnání se slovem \kr{Is}: \kr{Case Is >= 90}.
+\end{itemize}
+\kr{Case Else} zachytí všechno ostatní. Na rozdíl od příkazu \kr{switch} v Javě se \kr{break} nepíše, po provedení větve se pokračuje za \kr{End Select} \dopl.
+\kod{06/Znamka.bas}}
+
+\otazka{Kdy If a kdy Select Case?}{
+\kr{Select Case}, když se \pojem{jedna hodnota porovnává s mnoha možnostmi}: známka podle bodů, den v týdnu, zvolená operace. Testovaný výraz je napsaný jednou a větve jsou pod sebou jako tabulka.
+
+\kr{If}, když se \pojem{podmínky týkají různých věcí} nebo se skládají: žák má dost bodů a zároveň odevzdal práci. Každý \kr{Select Case} jde přepsat na \kr{ElseIf}, opačně to jde jen někdy \dopl.}
+
+\otazka{Jak se podmínky spojují?}{
+Logickými operátory \zdroj{P25}{2}: \pojem{\kr{And}} platí, když platí obě části, \pojem{\kr{Or}}, když aspoň jedna, \pojem{\kr{Not}} výsledek obrátí.
+
+VBA \pojem{vyhodnotí vždy obě strany}, i když o výsledku rozhodla už první. Podmínka \kr{b <> 0 And a / b > 2} proto při nulovém b skončí chybou dělení nulou. Řešením je vložit druhou podmínku do vnořeného \kr{If}. V Javě s \kr{&&} by první část stačila \dopl.}
+
+\otazka{Jak funguje cyklus For?}{
+Opakuje příkazy \pojem{pro čítač od počáteční do koncové hodnoty}, obě včetně. Krok je 1, jiný se zapíše slovem \kr{Step}, i záporný \zdroj{P21}{27}.
+
+Průběh: čítač dostane počáteční hodnotu, porovná se s koncem, proběhne tělo, \kr{Next} přičte krok a zase se porovnává. Po skončení je proto čítač \pojem{o krok za koncem}. Po cyklu od 1 do 10 má hodnotu 11. Měnit ho uvnitř těla vyučující nedoporučuje, „ať z programu nemáte guláš“ \zdroj{P21}{27}. Z hlavičky cyklu by totiž přestalo být poznat, kolikrát proběhne \dopl.}
+
+\otazka{Jaký je rozdíl mezi podmínkou na začátku a na konci cyklu Do?}{
+S podmínkou na začátku \pojem{nemusí tělo proběhnout ani jednou}, na konci \pojem{proběhne aspoň jednou} \zdroj{P21}{26}, \zdroj{W106i}{}.
+
+Začátek se hodí na zpracování, kde nemusí být co zpracovat, třeba prázdná tabulka. Konec na opakovaný dotaz: číslo od uživatele musíš nejdřív získat a teprve pak je co kontrolovat.
+\begin{schema}{Vlevo podmínka na začátku, vpravo na konci. Plus znamená, že podmínka platí.}{\dopl}
+\begin{tikzpicture}[vd]
+  % podmínka na začátku
+  \node[podm] (p) at (0,0) {podmínka};
+  \node[proces] (t) at (0,-1.5) {příkazy};
+  \draw[tok] (0,1.3) -- (p.north);
+  \draw[tok] (p) -- node[znak, right] {+} (t);
+  \draw[tok] (t.west) -- (-2.2,-1.5) -- (-2.2,0.9) -- (0,0.9);
+  \draw[tok] (p.east) -- node[znak, above, pos=0.3] {-} (2.3,0) -- (2.3,-2.4);
+  % podmínka na konci
+  \node[proces] (u) at (6.6,0) {příkazy};
+  \node[podm] (q) at (6.6,-1.5) {podmínka};
+  \draw[tok] (6.6,1.3) -- (u.north);
+  \draw[tok] (u) -- (q);
+  \draw[tok] (q.west) -- node[znak, above, pos=0.4] {+} (4.2,-1.5) -- (4.2,0.9) -- (6.6,0.9);
+  \draw[tok] (q.south) -- node[znak, right] {-} (6.6,-2.6);
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Jaký je rozdíl mezi While a Until?}{
+\pojem{While opakuje, dokud podmínka platí, Until, dokud neplatí} \zdroj{P21}{28}. Obojí jde převést na druhé obrácením podmínky: \kr{Do While n > 0} je totéž co \kr{Do Until n <= 0}.
+
+Vybírá se podle toho, co se čte přirozeněji. Opakuj, dokud jsou další řádky, to je \kr{While}. Ptej se, dokud nepřijde číslo, to je \kr{Until}. Pozor při obracení hranice: opakem \kr{>} je \kr{<=}.
+
+V materiálech je i starší \kr{While … Wend} \zdroj{P21}{29}. Dělá totéž co \kr{Do While … Loop}, ale nejde předčasně opustit příkazem Exit \dopl.}
+
+\otazka{K čemu je For Each?}{
+Projde \pojem{všechny prvky kolekce nebo pole}, bez indexu a počtu \zdroj{W106k}{}. Vyučující jím prochází prvky formuláře a vybírá z nich textová pole \zdroj{P21}{30}.
+\kod{06/SoucetOblasti.bas}
+Proti \kr{For} má výhodu, že nejde přestřelit meze. Nevýhodou je, že nevíš, kolikátý prvek zpracováváš. Při průchodu polem musí být řídicí proměnná Variant \zdroj{W106k}{}.}
+
+\otazka{Který cyklus kdy použít?}{
+Rozhodni podle toho, \pojem{co o opakování víš předem} \dopl:
+\begin{center}\small
+\begin{tabular}{@{}p{0.24\textwidth}p{0.33\textwidth}p{0.34\textwidth}@{}}
+\toprule
+\textbf{Cyklus} & \textbf{Kdy} & \textbf{Příklad} \\
+\midrule
+\kr{For} & známý počet & řádky 2 až 31 \\
+\kr{For Each} & všechny prvky skupiny & každý list sešitu \\
+\kr{Do While … Loop} & neznámý počet, i nula & číslice čísla, záznamy \\
+\kr{Do … Loop Until} & neznámý počet, aspoň jednou & dotaz na správné heslo \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Co dělá příkaz Exit?}{
+\pojem{Předčasně opustí} cyklus nebo podprogram: \kr{Exit For}, \kr{Exit Do}, \kr{Exit Sub}, \kr{Exit Function} \zdroj{P21}{31}.
+
+Typické použití je hledání. Jakmile je prvek nalezený, další opakování nemá smysl. U vnořených cyklů opustí \kr{Exit For} jen ten vnitřní. \kr{Exit Sub} na začátku procedury odmítne chybný vstup, takže zbytek kódu už pracuje jen se správnými hodnotami \dopl.}
+
+\otazka{Jak vznikne nekonečný cyklus a jak mu předejít?}{
+Když se v těle \pojem{nezmění nic, na čem podmínka závisí}. V cyklu \kr{Do While i <= 10} chybí \kr{i = i + 1}, podmínka platí pořád a aplikace přestane reagovat.
+
+U každého \kr{Do} si proto najdi řádek, který vede k jeho konci. U záznamů je to \kr{MoveNext}, u rozkladu čísla dělení deseti. Běžící kód zastaví klávesa Esc nebo Ctrl + Break. Než takový cyklus poprvé spustíš, sešit ulož \dopl.}
+
+\otazka{Co dělá GoTo a proč se mu vyhýbat?}{
+Skočí na \pojem{označený řádek téže procedury} \zdroj{P21}{32}. Kód pak neběží shora dolů a z místa, kam se skáče, nepoznáš, odkud se tam přišlo. Dokumentace doporučuje větvení a cykly, protože častý \kr{GoTo} zhoršuje čitelnost i hledání chyb \zdroj{W106q}{}.
+
+Běžně se používá jen v podobě \kr{On Error GoTo}, tedy při ošetření chyb.}

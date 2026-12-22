@@ -1,0 +1,58 @@
+% Otázky zkoušejícího napříč podbody
+\section{Na co se může zkoušející zeptat}\label{sec:06-zkousejici}
+
+\otazka{V čem se VBA liší od Javy?}{
+Hlavní rozdíl je, že VBA je \pojem{součást aplikace a pracuje s jejími objekty}, kdežto Java je samostatný obecný jazyk. Řídicí struktury a dělení na podprogramy mají stejné, liší se v tomhle \dopl:
+\begin{center}\small
+\begin{tabular}{@{}p{0.22\textwidth}p{0.33\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ & \textbf{VBA} & \textbf{Java} \\
+\midrule
+Kde běží & uvnitř Office & samostatně na JVM \\
+Deklarace & nepovinná, výchozí Variant & povinná vždy \\
+Výsledek funkce & přiřazení jménu funkce & \kr{return} \\
+Předání parametru & výchozí odkazem & vždy hodnotou \\
+Bloky & slovy, \kr{End If} & složené závorky \\
+Dědičnost tříd & není & je \\
+\bottomrule
+\end{tabular}
+\end{center}}
+
+\otazka{Proč funkce Znamka nepíše rovnou do buňky?}{
+Protože by se pak dala použít \pojem{jen na jednom místě}. Takhle dostane číslo a vrátí text. Zavolá ji procedura, jiná funkce, formulář v Accessu i vzorec přímo v buňce Excelu \zdroj{W06t}{}.
+
+Je to oddělení \pojem{výpočtu} od \pojem{vstupu a výstupu}. Funkci navíc vyzkoušíš bez tabulky, stačí hraniční hodnoty 50, 75 a 90 a čísla těsně pod nimi \dopl.}
+
+\otazka{Co se stane, když uživatel do pole na věk napíše text „dvacet“?}{
+Převod \kr{CLng} skončí chybou 13, \pojem{nesouhlasí typ}, a program se zastaví \zdroj{W06w}{}. Pomůžou tři úrovně obrany \dopl:
+\begin{enumerate}
+  \item Vstup \pojem{ověřit} přes \kr{IsNumeric} a vypsat srozumitelnou zprávu.
+  \item Ověřit i \pojem{rozsah}, protože minus pět je číslo, ale věk ne.
+  \item Zbytek zachytit přes \pojem{On Error}.
+\end{enumerate}
+Předvídatelná chyba patří do podmínky. \kr{On Error} je na to, co předem zjistit nejde, třeba chybějící soubor.}
+
+\otazka{Proč se po klepnutí na tlačítko nic nestane?}{
+Nejčastěji proto, že \pojem{událost není spojená s procedurou}. Postupně zkontroluj \dopl:
+\begin{enumerate}
+  \item Souhlasí jméno procedury s názvem tlačítka? Po přejmenování ne.
+  \item Je v Accessu u události Při klepnutí nastavená událostní procedura?
+  \item Jsou makra v souboru povolená?
+  \item Neskrývá chybu \kr{On Error Resume Next}?
+\end{enumerate}
+Na první řádek procedury dej \kr{MsgBox} nebo zarážku. Zjistíš tím, jestli se kód vůbec spustil.}
+
+\otazka{Je VBA objektově orientovaný jazyk?}{
+\pojem{Částečně.} S objekty pracuje pořád, umožňuje psát vlastní třídy s vlastnostmi a metodami a skrýt vnitřek slovem \kr{Private}. Chybí mu ale \pojem{dědičnost} tříd, jeden ze základů objektového programování \dopl.
+
+Vyučující ho proto označuje opatrněji jako jazyk „zaměřený na události a objekty“ \zdroj{P21}{9}. Principy objektového programování jsou v otázkách 13 a 14.}
+
+\otazka{Vysvětli po částech řádek, který zapisuje známku do buňky.}{
+Jde o \kr{Worksheets("Test").Cells(radek, 3).Value = Znamka(body)}. Čte se \pojem{zprava}: nejdřív se spočítá pravá strana, pak se uloží vlevo.
+\begin{enumerate}
+  \item \kr{Znamka(body)} je volání funkce, body jsou parametr.
+  \item \kr{Worksheets} je kolekce, \kr{"Test"} z ní vybere jeden objekt, list.
+  \item \kr{Cells(radek, 3)} je buňka v aktuálním řádku a třetím sloupci.
+  \item \kr{Value} je její vlastnost a rovnítko do ní výsledek přiřadí.
+\end{enumerate}
+\kr{Set} tu není, protože se neukládá objekt, ale text \dopl.}

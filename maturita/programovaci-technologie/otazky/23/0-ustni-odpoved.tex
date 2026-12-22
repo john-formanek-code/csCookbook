@@ -1,0 +1,96 @@
+% Ústní odpověď na celou otázku 23. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:23-ustni}
+
+\subsection*{Co jsou kolekce}
+
+Pole má v Javě pevnou velikost. Když ho vytvořím pro třicet žáků, třicátý první se do něj nevejde. Často ale předem nevím, kolik dat přijde, třeba když čtu soubor. \pojem{Kolekce} jsou hotové třídy, které \pojem{ukládají skupinu objektů a o velikost se starají samy}.
+
+Dvě nejpoužívanější jsou ArrayList a HashMap. \pojem{ArrayList} je seznam. Prvky v něm mají pořadí, můžou se opakovat a najdu je podle čísla pozice, která se počítá od nuly. \pojem{HashMap} je mapa. Ukládá dvojice a hodnotu v ní najdu podle klíče, třeba telefon podle jména.
+
+U obou napíšu do špičatých závorek, jaký typ do nich patří. Tomu se říká \pojem{generika}. Do seznamu textů mi pak překladač nedovolí vložit číslo, takže chybu vidím hned, a ne až za běhu. Kolekce navíc umí ukládat jen objekty. Místo int proto píšu jeho obalovou třídu \pojem{Integer}, což je třída, která číslo zabalí do objektu. Převod dělá Java sama.
+
+Proměnnou přitom deklaruju jako List a ArrayList napíšu až za new. \pojem{List} je rozhraní, tedy popis toho, co musí umět každý seznam. Když se později rozhodnu pro jiné provedení, změním jediné slovo a zbytek programu zůstane.
+
+Stejně je \pojem{Map} rozhraní pro mapy a \pojem{Set} pro množiny, ve kterých je každý prvek jen jednou. Seznam a množina mají společného předka, rozhraní \pojem{Collection}. Mapa pod něj nepatří, protože neukládá jednotlivé prvky, ale dvojice. Ke kolekcím se přesto počítá.
+
+\subsection*{ArrayList}
+
+ArrayList má uvnitř \pojem{obyčejné pole} a k němu počítadlo, kolik míst je obsazených. To pole je schválně delší, než kolik mám prvků. Má tedy rezervu.
+
+Když přidám prvek na konec, zapíše se na první volné místo a počítadlo se zvýší. Zajímavé je, co se stane, když rezerva dojde. Pole zvětšit nejde, a tak si seznam \pojem{vytvoří nové, v běžné Javě asi o polovinu delší}, třeba místo deseti míst patnáct. Všechny prvky do něj překopíruje a staré pole zahodí.
+
+To kopírování je drahé, ale děje se vzácně. A čím je seznam delší, tím větší dostane rezervu a tím déle má zase klid. Když tu práci rozpočítám na všechna přidání, vychází na jedno pořád zhruba stejně. Proto se říká, že přidání na konec je \pojem{v průměru konstantní}.
+
+Z pole plynou i ostatní vlastnosti. \pojem{Čtení podle indexu je okamžité.} Počítač ví, kde pole začíná a jak velké je jedno místo, takže i k pětitisícímu prvku skočí rovnou. Je jedno, jestli jich je v seznamu deset, nebo milion.
+
+\pojem{Vložení na začátek je naopak pomalé.} První místo je obsazené a v poli nesmí vzniknout díra ani překryv. Všechny prvky se proto nejdřív posunou o jedno místo doprava a teprve pak se nový zapíše. U milionu prvků je to milion přesunů kvůli jedinému. Mazání ze začátku je stejné, jen se posouvá doleva.
+
+A když hledám hodnotu a nevím, kde je, seznam musí prvky projít jeden po druhém. To je \pojem{lineární hledání}: dvakrát delší seznam, dvakrát víc práce.
+
+Existuje i \pojem{LinkedList}, kde každý prvek drží odkaz na sousedy. Na začátek vloží hned, stačí přepojit odkazy. K prvku podle indexu ale musí dojít krok za krokem. V běžném programu se víc čte než vkládá na začátek, a proto beru skoro vždycky ArrayList.
+
+Proti obyčejnému poli získám pohodlí, protože přidávání, mazání, hledání i výpis jsou hotové. Zaplatím za to trochou paměti navíc, kvůli rezervě a kvůli zabaleným číslům.
+
+\subsection*{HashMap}
+
+Právě hledání řeší HashMap. Ukládá \pojem{dvojice klíč a hodnota}. Každý klíč je v ní jen jednou, hodnoty se opakovat můžou.
+
+Představím si chodbu se šestnácti skříňkami. Když do nich věci dám, jak mě napadne, musím při hledání otevřít všechny. Místo toho mám pravidlo, které z názvu věci spočítá číslo skříňky. Podle něj ukládám i hledám, takže otevřu jen jednu.
+
+HashMap to dělá stejně. Uvnitř má pole a jeho místům se říká \pojem{přihrádky}. Klíč má metodu \pojem{hashCode}, která z něj spočítá celé číslo, takzvaný hash. Z něj se udělá číslo přihrádky, v podstatě jako zbytek po dělení počtem přihrádek. Tam se dvojice uloží.
+
+Při hledání se výpočet zopakuje. Ze stejného klíče vyjde stejné číslo, takže mapa sáhne rovnou do správné přihrádky a ostatních si nevšímá. Proto hledá \pojem{v průměru stejně rychle}, ať je v ní deset dvojic, nebo milion.
+
+Přihrádek je ale omezený počet, a tak do jedné můžou padnout dva různé klíče. Při šestnácti přihrádkách se to stane třeba jménům Jan a Petr. To je \pojem{kolize}. Nic se neztratí. Dvojice se v přihrádce zařadí za sebe jako články řetězu a správná se pozná tak, že se \pojem{klíče porovnají metodou equals}.
+
+Kdyby dvojic přibývalo a přihrádek ne, řady v nich by se prodlužovaly a hledání by zpomalovalo. Jakmile je proto dvojic víc než tři čtvrtiny počtu přihrádek, \pojem{počet přihrádek se zdvojnásobí} a dvojice se rozmístí znovu.
+
+Celé to stojí na tom, že hash klíče dobře rozhazuje. Kdyby hashCode vracel pořád stejné číslo, všechno skončí v jedné přihrádce a mapa se chová jako obyčejný seznam, který se musí procházet. Fungovat bude, ale pomalu.
+
+\subsection*{Proč k sobě patří equals a hashCode}
+
+Každá z těch metod má svůj úkol. \pojem{hashCode vybere přihrádku, equals v ní pozná správný klíč.} Proto spolu musí souhlasit: když jsou dva objekty podle equals stejné, musí mít i stejný hashCode.
+
+U textů a čísel je to zařízené. Pozor si dávám na vlastní třídu. Vezmu si bod se souřadnicemi, který má být klíčem. Přepíšu mu metodu equals, takže dva body se stejnými souřadnicemi jsou stejné, ale na hashCode zapomenu.
+
+Zděděný hashCode souřadnice nezná a dvěma objektům dá prakticky vždy jiné číslo. Uložím tedy něco k bodu tři čtyři a pak to hledám pod novým bodem tři čtyři. Mapa ho podle jiného čísla nenajde a vrátí null, i když v ní ta hodnota je. Řešení je \pojem{přepsat vždycky obě metody} a počítat v nich ze stejných atributů.
+
+Ze stejného důvodu se klíč po vložení nesmí měnit. Vyšlo by mu jiné číslo a mapa by ho hledala jinde. Dobrým klíčem je proto String, ten změnit nejde.
+
+\subsection*{Vlastnosti a vybrané metody}
+
+U seznamu metoda \pojem{add} přidá prvek na konec, nebo na zadaný index. \pojem{get} prvek podle indexu vrátí, \pojem{set} ho přepíše a \pojem{remove} smaže. Metoda size řekne počet prvků a contains, jestli tam hodnota je. Seřadím ho metodou sort. Čísla a texty mají přirozené pořadí, u vlastní třídy řeknu, podle čeho řadit.
+
+Jedna past je u seznamu čísel. Když napíšu remove a do závorky dvojku, nesmaže se hodnota dva, ale prvek na indexu dva.
+
+U mapy dvojici uloží \pojem{put}. Když tam klíč už je, hodnotu přepíše. \pojem{get} vrátí hodnotu ke klíči, a když klíč chybí, vrátí null. S tím musím počítat, jinak program spadne. Pohodlnější je \pojem{getOrDefault}, kde rovnou řeknu, co chci dostat, když klíč chybí. \pojem{containsKey} zjistí, jestli tam klíč je, remove dvojici smaže.
+
+Seznam projdu cyklem for each. Mapu taky, jen si nejdřív metodou \pojem{entrySet} řeknu o její dvojice. Na pořadí se nespoléhám, HashMap žádné nezaručuje. Když chci klíče seřazené, vezmu \pojem{TreeMap}. Ta má uvnitř vyhledávací strom, takže hledá o něco pomaleji.
+
+Při procházení cyklem for each nesmím ze seznamu mazat. Cyklus většinou pozná, že se mu seznam mění pod rukama, a skončí výjimkou. Na mazání je metoda \pojem{removeIf}, které řeknu podmínku.
+
+\subsection*{Použití na příkladech}
+
+ArrayList použiju, když načítám řádky ze souboru. Kolik jich bude, nevím, a pořadí chci zachovat. Hodí se i na Josefův problém, kde lidé stojí v kruhu a každý čtvrtý vypadne. Vypadlého prostě odeberu podle indexu a seznam se sám zkrátí.
+
+HashMap se hodí na \pojem{počítání četností}. Mám text a chci vědět, kolikrát je v něm které slovo. Klíč je slovo, hodnota je počet. Vezmu slovo, zeptám se mapy, kolik jich zatím má, a když žádné, beru nulu. Přičtu jedničku a uložím zpátky. Stačí jeden průchod textem.
+
+Třeba pro slova pes, kočka, pes: po prvním má pes jedničku, po druhém přibude kočka s jedničkou a po třetím se pes zvedne na dvě. Se seznamem musím u každého slova projít všechna dosud nalezená. Když je v textu hodně různých slov, roste práce kvadraticky.
+
+Druhý příklad je \pojem{seskupení}. Mám seznam žáků a chci je rozdělit podle tříd. Klíč je název třídy a hodnota je celý ArrayList žáků. Když třída v mapě ještě není, založím jí prázdný seznam, a pak do něj žáka přidám. Obě kolekce tu pracují spolu.
+
+Mapa je dobrá i jako slovník. Při převodu z Morseovy abecedy je klíčem kód z teček a čárek a hodnotou písmeno.
+
+Při výběru se ptám, \pojem{podle čeho budu hledat}. Podle pozice, pak ArrayList. Podle klíče, pak HashMap. Když chci jen vědět, jestli tam něco už je, stačí množina \pojem{HashSet}. Je to vlastně HashMap bez hodnot. A když počet znám předem a jde o čísla, zůstanu u pole, protože je nejúspornější.
+
+Obě kolekce tedy uvnitř stojí na obyčejném poli. ArrayList do něj ukládá popořadě, HashMap si místo \pojem{vypočítá z klíče}. Z toho si odvodím, co je u nich rychlé a co pomalé, a nemusím se učit tabulku.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli nakresli pole s rezervou a šipky posunu při vložení na začátek, vedle něj šestnáct přihrádek a v jedné z nich Jana a Petra. Když čas dochází, vynech \kr{LinkedList}, past s \kr{remove}, Josefův problém a Morseovu abecedu.\par
+\textbf{Zdroje k odpovědi.}
+Materiály vyučujících kolekce nerozebírají, výklad proto stojí na dokumentaci a na vlastních cvičeních.
+Kolekce a generika: \zdrojo{W13c}{Interfaces, Implementations}, \zdrojo{W13d}{Why Use Generics?}, \zdrojo{L30}{kolekce.md}.
+ArrayList: \zdrojo{W13a}{ArrayList}, \zdrojo{W123a}{grow, add}.
+HashMap: \zdrojo{W13a}{HashMap}, \zdrojo{W123b}{hash, getNode, putVal}, \zdroj{W1}{88--91}.
+equals a hashCode: \zdrojo{W13g}{hashCode}.
+Příklady: \zdrojo{VP1}{Josefus.java, Morse.java}.
+Skříňky a ostatní příklady jsou doplněné.}

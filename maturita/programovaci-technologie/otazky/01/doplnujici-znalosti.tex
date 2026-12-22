@@ -1,0 +1,67 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Text a bezeztrátová komprese}\label{sec:01-dopl-text}
+
+\otazka{Jak počítač v UTF-8 pozná, kde jeden znak končí a druhý začíná?}{
+Podle \pojem{prvních bitů každého bajtu}. Bajt začínající nulou je celý znak, a to z ASCII. Dvě, tři nebo čtyři jedničky na začátku říkají, že znak má tolik bajtů. Každý další bajt znaku začíná vždycky bity 10.
+
+Z toho plyne několik užitečných věcí:
+\begin{itemize}
+  \item Čtení se dá začít i uprostřed souboru. Stačí přeskočit bajty s 10 a najde se začátek dalšího znaku.
+  \item Poškozený bajt zničí jen jeden znak, ne zbytek textu.
+  \item Program pozná, že soubor v UTF-8 není, protože náhodné bajty tato pravidla skoro jistě poruší.
+\end{itemize}
+Proto se záměna jedním směrem ohlásí náhradním znakem, zatímco opačně projde potichu a vznikne rozsypaný čaj \dopl.}
+
+\otazka{Proč nemůže existovat bezeztrátová komprese, která zmenší každý soubor?}{
+Protože \pojem{krátkých souborů je méně než dlouhých}. Souborů s 10~bity je 1024, všech kratších dohromady jen 1023. Kdyby se každý zkrátil, musely by dva různé skončit jako stejný výsledek a při rozbalení by se nepoznalo, který to byl.
+
+Každá metoda tedy některé soubory zmenší a jiné musí zvětšit. V praxi to nevadí. Data, která používáme, mají pravidelnosti, a právě na ně jsou metody stavěné. Náhodná data je nemají, proto je zmenšit nejde \dopl.}
+
+\otazka{Jak ZIP najde opakování, která nejsou hned za sebou?}{
+Pamatuje si kus textu, který už prošel, a když v něm najde stejný úsek, zapíše místo něj \pojem{odkaz: jak daleko zpátky a jak dlouhý} \zdroj{W101l}{}.
+
+Příklad: \textit{kódování textu, kódování zvuku}. Druhé slovo \textit{kódování} včetně mezery je stejné jako před 16 znaky, uloží se tedy jen dvě čísla: vrátit se o 16 znaků a zkopírovat jich 9. Odkazy a zbylé znaky se nakonec ještě zakódují Huffmanem, takže časté hodnoty zaberou méně bitů.
+
+Oproti RLE tak pomůže i u běžného textu nebo zdrojového kódu, kde se neopakují písmena, ale celá slova.}
+
+\section{Obraz a video uvnitř}\label{sec:01-dopl-obraz}
+
+\otazka{Co se děje uvnitř JPEG, když se fotka ukládá?}{
+Pět kroků, ztrátové jsou jen dva z nich \zdroj{W101r}{}:
+\begin{enumerate}
+  \item Barvy se převedou z RGB na \pojem{jas a dvě barevné složky}.
+  \item Barevné složky se uloží v \pojem{menším rozlišení}. První ztráta.
+  \item Obraz se rozdělí na bloky 8\,×\,8 bodů a každý se vyjádří jako součet vzorů od hladké plochy po jemnou mřížku. To je transformace DCT, kterou jmenuje i prezentace \zdroj{P79}{4}.
+  \item \pojem{Kvantizace}: podíly jemných vzorů se hrubě zaokrouhlí, většina na nulu. Druhá a hlavní ztráta, řídí se nastavením kvality.
+  \item Výsledek se bezeztrátově zapíše, dlouhé řady nul úsporně a zbytek Huffmanem.
+\end{enumerate}
+Tím se vysvětlí obě známé vady. Čtverečky v silně zkomprimované fotce jsou hranice bloků. Šmouhy kolem písmen vznikají proto, že ostrá hrana potřebuje právě ty jemné vzory, které se zahodily \dopl.}
+
+\otazka{Co znamená označení 4:2:0 u videa?}{
+Říká, \pojem{o kolik hrubší je barva než jas}. Při 4:2:0 má každý bod vlastní jas, ale čtveřice bodů 2\,×\,2 sdílí jednu barvu. Při 4:2:2 ji sdílejí dva body vedle sebe, při 4:4:4 má barvu každý \zdroj{W101j}{}.
+
+Na osm bodů připadá při 4:4:4 celkem 24 hodnot, při 4:2:2 jich je 16 a při 4:2:0 jen 12. Video je tak \pojem{poloviční ještě dřív, než začne komprese}. Umožňuje to model YUV: oko má mnohem víc buněk citlivých na světlo než na barvu \zdroj{W101j}{}.
+
+Poznat se to dá na červeném textu na černém pozadí, okraje písmen jsou rozmazané \dopl.}
+
+\otazka{Proč vznikají další formáty jako WebP, AVIF a AV1, když JPEG a H.264 fungují?}{
+Protože \pojem{lépe komprimují a za jejich používání se neplatí}. Zmenší obrázek nebo video při stejné kvalitě, stránka se rychleji načte a provozovatel zaplatí méně za přenos. WebP a AVIF navíc umí v jednom formátu průhlednost i animaci \zdroj{W101g}{}, dřív na to byly potřeba tři různé. AV1 komprimuje lépe než H.265 a používat ho může každý zdarma \zdroj{W101i}{}.
+
+Starší formáty přesto nezmizí. Nový se prosadí až ve chvíli, kdy ho umí většina programů a zařízení. Navíc lepší komprese stojí výkon: bez podpory přímo v čipu přehrávání vybíjí baterii \dopl.}
+
+\otazka{Jak je možné, že se kvalita videa na internetu mění podle rychlosti připojení?}{
+Server má stejné video uložené \pojem{v několika kvalitách a rozdělené na několikasekundové kousky}. Seznam všech variant dostane přehrávač na začátku v malém souboru. Pak před každým kouskem změří, jak rychle se stáhl ten minulý, a podle toho si řekne o lepší, nebo horší verzi \zdroj{W101v}{}.
+
+Rozhoduje tedy přehrávač, ne server. Kousky musí začínat klíčovým snímkem, jinak by se mezi verzemi nedalo přepnout. Jmenuje se to adaptivní streamování \dopl.}
+
+\section{Zvuk a lidské ucho}\label{sec:01-dopl-zvuk}
+
+\otazka{Proč člověk některé tóny neslyší, i když v nahrávce jsou?}{
+Kvůli \pojem{maskování}. Hlasitý zvuk zvedne hranici, od které je slyšet tišší zvuk s podobnou frekvencí. Škrábání kočky slyšíš v tichém pokoji, vedle zapnutého vysavače už ne \zdroj{W101u}{}.
+
+Funguje to i v čase: krátce po silné ráně ucho tiché zvuky nevnímá \zdroj{W101u}{}. Kodér proto zvuk rozdělí na krátké úseky a pásma a pro každé spočítá, co je schované. To vynechá, nebo zapíše méně bity. Vzniklý šum je slyšitelný jen málo, protože ho hlasitý tón zakryje \dopl.}
+
+\otazka{Proč obyčejný ZIP nedokáže dobře zmenšit nahrávku?}{
+Protože se ve zvuku \pojem{skoro nic přesně neopakuje}. Dva tóny znějí stejně, ale naměřené hodnoty se vždycky trochu liší a ZIP hledá jen úplně stejné úseky \zdroj{W101k}{}.
+
+FLAC je taky bezeztrátový, ale o zvuku něco ví. Používá lineární predikci \zdroj{P76}{18}: z předchozích vzorků \pojem{odhadne následující} a uloží jen rozdíl. Signál se mění plynule, rozdíly jsou proto malá čísla a stačí na ně méně bitů. Stejně uvažují P-snímky ve videu \dopl.}

@@ -1,0 +1,103 @@
+% Výpočty a praktické úlohy k otázce 23
+\section{Výpočty a praktické úlohy}\label{sec:23-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře, potom porovnej.
+
+\otazka{Krokuj vložení čísla 5 na začátek seznamu 10, 20, 30, 40.}{
+Posouvá se \pojem{od konce}, jinak by se hodnoty přepsaly:
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{krok} & \textbf{0} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} \\
+\midrule
+začátek & 10 & 20 & 30 & 40 & \\
+40 o jedno doprava & 10 & 20 & 30 & 40 & 40 \\
+30 o jedno doprava & 10 & 20 & 30 & 30 & 40 \\
+20 o jedno doprava & 10 & 20 & 20 & 30 & 40 \\
+10 o jedno doprava & 10 & 10 & 20 & 30 & 40 \\
+zápis 5 & 5 & 10 & 20 & 30 & 40 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čtyři prvky, čtyři přesuny. Kdyby se začalo zleva, desítka by přepsala dvacítku a v celém poli by zůstaly samé desítky \dopl.}
+
+\otazka{Napiš vlastní zvětšovací seznam čísel.}{
+Stačí \pojem{pole a počítadlo}. Metoda \kr{pridej} nejdřív zkontroluje, jestli je místo:
+\kod[firstline=2, lastline=25, gobble=4]{23/MujSeznam.java}
+\begin{itemize}
+  \item \kr{pocet} je zároveň počet prvků i index prvního volného místa.
+  \item \kr{vloz} posouvá od konce a skončí na zadaném indexu.
+  \item \kr{zvetsi} vytvoří pole delší o polovinu, překopíruje prvky a přesměruje na něj odkaz.
+\end{itemize}
+Začíná se čtyřmi místy. Po pátém přidání má pole délku 6. Skutečný \kr{ArrayList} pracuje stejně, jen začíná deseti místy \zdrojo{W123a}{grow}. Kapacitu menší než dva by tento vzorec nezvětšil, protože 1 · 3 / 2 je zase 1 \dopl.}
+
+\otazka{Kolik prvků se překopíruje při tisíci přidáních na konec?}{
+\begin{enumerate}
+  \item Pole má postupně délku 10, 15, 22, 33, 49, 73, 109, 163, 244, 366, 549, 823 a 1234.
+  \item Při každém zvětšení se kopíruje všechno, co v seznamu je, tedy předchozí délka: 10 + 15 + 22 + … + 823.
+  \item Součet je \pojem{2\,456}, asi dva a půl přesunu na jeden přidaný prvek.
+\end{enumerate}
+Kdyby se pole zvětšovalo jen o jedno místo, kopírovalo by se při každém přidání: 1 + 2 + … + 999 = 999 · 1000 / 2 = \pojem{499\,500}. To je dvěstěkrát víc. Pro deset tisíc prvků by byl rozdíl asi 1\,800násobný. Součty přepočítal program \dopl.}
+
+\otazka{Spočítej ručně \kr{hashCode} slova \kr{"Jan"} a jeho přihrádku v mapě s 16 přihrádkami.}{
+\begin{enumerate}
+  \item Kódy znaků: J = 74, a = 97, n = 110.
+  \item Mezivýsledek se vždy vynásobí 31 a přičte se další znak \zdrojo{W11a}{String, hashCode}: 74 · 31 + 97 = 2\,391 a 2\,391 · 31 + 110 = \pojem{74\,231}.
+  \item Přimíchání horních bitů: 74\,231 / 65\,536 je celočíselně 1. Číslo je liché, takže XOR s jedničkou ho o jednu zmenší na 74\,230.
+  \item Zbytek po dělení 16: 74\,230 = 16 · 4\,639 + 6. Přihrádka je \pojem{6}.
+\end{enumerate}
+Třetí krok je zvláštnost \kr{HashMap} \zdrojo{W123b}{hash}. U tabule stačí říct hash, zbytek po dělení počtem přihrádek, a máš číslo přihrádky \dopl.}
+
+\otazka{Rozmísti klíče Eva, Petr, Jan, Karel a Ota do 16 a potom do 32 přihrádek.}{
+Čísla přihrádek spočítal program stejným výpočtem jako \kr{HashMap}:
+\kod{23/Prihradky.out}
+V šestnácti přihrádkách jsou dvě kolize: v šestce \pojem{Petr a Jan}, ve třináctce \pojem{Karel a Ota}. Po zvětšení na 32 se Karel s Otou rozejdou, Petr s Janem zůstanou spolu ve dvaadvacítce.
+
+Všimni si pravidla. Při zdvojnásobení klíč buď zůstane na svém čísle, nebo se posune přesně o 16. Přibyl totiž jediný bit, který o tom rozhoduje \dopl.}
+
+\otazka{Krokuj počítání četností pro slova \texttt{pes a kocka a pes a mys} a najdi nejčastější.}{
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{slovo} & \textbf{getOrDefault} & \textbf{put} & \textbf{mapa po kroku} \\
+\midrule
+pes & 0 & 1 & pes 1 \\
+a & 0 & 1 & pes 1, a 1 \\
+kocka & 0 & 1 & pes 1, a 1, kocka 1 \\
+a & 1 & 2 & pes 1, a 2, kocka 1 \\
+pes & 1 & 2 & pes 2, a 2, kocka 1 \\
+a & 2 & 3 & pes 2, a 3, kocka 1 \\
+mys & 0 & 1 & pes 2, a 3, kocka 1, mys 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejčastější slovo se najde druhým průchodem přes dvojice, stejně jako maximum v poli:
+\kod[firstline=12, lastline=18, gobble=8]{23/Slova.java}
+Vypíše \kr{a 3, různých slov 4}. V tabulce je pořadí podle vložení jen pro přehlednost, mapa ho nezaručuje \dopl.}
+
+\otazka{Zjisti, jestli se v poli nějaké číslo opakuje.}{
+S množinou stačí \pojem{jeden průchod}. Metoda \kr{add} vrátí \kr{false}, když prvek v množině už je \zdrojo{W13a}{HashSet}:
+\kod[firstline=5, lastline=11, gobble=4]{23/Duplicity.java}
+Pro 7, 3, 9, 3, 1 skončí u druhé trojky a vrátí \kr{true}. Bez množiny by se musel porovnat každý s každým, tedy \(O(n^2)\). Množina to zvládne v průměru v \(O(n)\), ale potřebuje paměť navíc. Je to obvyklý obchod: \pojem{paměť za čas} \dopl.}
+
+\otazka{Vypiš slova od nejčastějšího.}{
+Mapu podle hodnot seřadit nejde. \pojem{Dvojice se proto přesypou do seznamu} a ten se seřadí:
+\kod[firstline=13, lastline=17, gobble=8]{23/Nejcastejsi.java}
+\kod{23/Nejcastejsi.out}
+Pravidlo v závorce porovnává dvě dvojice. Záporný výsledek znamená, že první patří dřív. Odečtení v opačném pořadí, \textit{b} minus \textit{a}, dá sestupné řazení. U počtů je odečítání bezpečné, u libovolných čísel může rozdíl přetéct (viz otázka 15) a patří tam \kr{Integer.compare}. \kr{TreeMap} by tu nepomohla, ta řadí podle klíčů \dopl.}
+
+\otazka{Co udělá cyklus, který ze seznamu 4, 6, 7, 8, 8, 5 maže sudá čísla odpředu?}{
+\kod[firstline=14, lastline=16, gobble=8]{23/Mazani.java}
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{i} & \textbf{seznam před krokem} & \textbf{prvek} & \textbf{co se stane} \\
+\midrule
+0 & 4, 6, 7, 8, 8, 5 & 4 & smaže se, šestka se nasune na index 0 \\
+1 & 6, 7, 8, 8, 5 & 7 & zůstane, \textbf{šestka se přeskočila} \\
+2 & 6, 7, 8, 8, 5 & 8 & smaže se, druhá osmička se nasune na index 2 \\
+3 & 6, 7, 8, 5 & 5 & zůstane, \textbf{druhá osmička se přeskočila} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zbude 6, 7, 8, 5 místo správného 7, 5. Příčina je pokaždé stejná: po smazání se \pojem{index neměl zvýšit}. Nejjednodušší oprava je procházet odzadu: tam se posunou jen prvky, které už jsou zkontrolované \dopl.}

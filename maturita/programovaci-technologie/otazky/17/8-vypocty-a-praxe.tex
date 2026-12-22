@@ -1,0 +1,122 @@
+% Výpočty a praktické úlohy k otázce 17
+\section{Výpočty a praktické úlohy}\label{sec:17-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív si zakryj odpověď a výpis programu napiš na papír.
+
+\otazka{O jaký druh chyby jde?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.45\textwidth}p{0.47\textwidth}@{}}
+\toprule
+\textbf{situace} & \textbf{druh a zdůvodnění} \\
+\midrule
+\kr{int a = 5} bez středníku & syntaktická, program se nepřeloží \\
+\kr{int a = "5";} & překladová, nesouhlasí typ \\
+\kr{int a = Integer.parseInt("pět");} & běhová, \kr{NumberFormatException} \\
+\kr{pole[pole.length]} & běhová, poslední index je o jedničku menší \\
+\kr{if (vek > 18)}, ale osmnáctiletý má projít & logická, správně je \kr{>=} \\
+obvod místo obsahu obdélníku & logická, program počítá něco jiného \\
+\kr{while (i < 10)} a \kr{i} se nemění & logická, program se zacyklí a výjimka nevznikne \\
+\bottomrule
+\end{tabular}
+\end{center}
+Postup: \pojem{Přeloží se to?} Když ne, je překladová. \pojem{Spadne to?} Když ano, je běhová. Jinak je logická \dopl.}
+
+\otazka{Metoda \kr{a} volá \kr{b}, ta volá \kr{c} a v ní se dělí nulou. Co program vypíše?}{
+\kod[firstline=2, lastline=28, gobble=4]{17/Putovani.java}
+
+Po zavolání \kr{a()} z metody \kr{main} se vypíše:
+\kod{17/Putovani.out}
+
+Zásobník je zapsaný od nejstaršího volání, poslední metoda právě běží:
+\begin{center}\small
+\begin{tabular}{@{}rlp{0.62\textwidth}@{}}
+\toprule
+\textbf{krok} & \textbf{zásobník} & \textbf{co se děje} \\
+\midrule
+1 & main, a, b, c & v \kr{c} vznikne výjimka, \kr{catch} tu není, metoda končí \\
+2 & main, a, b & výjimka se objeví na řádku \kr{c(0)}, zbytek \kr{try} se přeskočí, provede se \kr{finally}, \kr{catch} tu není, metoda končí \\
+3 & main, a & výjimka se objeví na řádku \kr{b()}, typ souhlasí s \kr{catch}, je zachycená \\
+4 & main, a & pokračuje se za blokem \kr{try}, metoda \kr{a} skončí normálně \\
+5 & main & \kr{main} o výjimce vůbec neví a pokračuje \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Nevypíšou se čtyři texty. V metodě \kr{c} je to \kr{c končí}, v \kr{b} zbytek bloku \kr{try} i řádek \kr{b končí} za ním a v \kr{a} jen \kr{a po volání b}. Metoda \kr{a} totiž výjimku zachytila, proto se její konec už provede \dopl.}
+
+\otazka{V jakém pořadí se vypíšou čísla pro vstup 20, abc a 0?}{
+\kod[firstline=2, lastline=16, gobble=4]{17/Poradi.java}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{vstup} & \textbf{výpis} & \textbf{proč} \\
+\midrule
+\kr{20} & 1 2 3 5 6 & bez výjimky, \kr{catch} se přeskočí \\
+\kr{abc} & 1 4 5 6 & převod selže, \kr{catch} pro tento typ existuje \\
+\kr{0} & 1 2 5 & dělení nulou nikdo nechytá, provede se jen \kr{finally} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Číslo \pojem{5 je ve všech třech řádcích}, protože \kr{finally} se provede vždycky. Číslo 6 ve třetím chybí: výjimka po \kr{finally} letí dál a metoda skončí. Musí ji zachytit ten, kdo metodu zavolal \dopl.}
+
+\otazka{V bloku \kr{try} se vyhodí \kr{IOException}. Pod ním jsou \kr{catch} pro \kr{ArithmeticException}, \kr{RuntimeException} a \kr{Exception}. Který se provede?}{
+\pojem{Poslední}, pro \kr{Exception}. Bloky se zkoušejí shora:
+\begin{enumerate}
+  \item \kr{ArithmeticException}: \kr{IOException} není její potomek, nevyhovuje.
+  \item \kr{RuntimeException}: také ne, \kr{IOException} dědí přímo z \kr{Exception}.
+  \item \kr{Exception}: je to předek, vyhovuje.
+\end{enumerate}
+Je to ukázka vyučujícího. Program vypíše \kr{Nastala vyjimka} a po bloku ještě \kr{Tohle se vypise} \zdrojo{P5}{vyjimky/Vyjimky4.java}. Kdyby se místo toho dělilo nulou, provedl by se jen první blok, i když by vyhověly všechny tři.}
+
+\otazka{Metoda pro průměr vrátila pro známky 1, 2, 2 hodnotu 1.0. Najdi chybu a oprav ji.}{
+Chyba je v dělení: součet i počet jsou celá čísla, takže Java \pojem{dělí celočíselně} a desetinnou část zahodí. Až výsledek 1 se převede na 1.0.
+\kod[firstline=2, lastline=12, gobble=4]{17/Prumer.java}
+Ruční výpočet: součet 1 + 2 + 2 = 5, počet 3, průměr 5 / 3 = 1,67. Celočíselně vyjde 5 / 3 = 1 a zbytek 2.
+
+Oprava přetypuje součet na \kr{double} \pojem{ještě před dělením}. Zápis \kr{(double) (soucet / pocet)} by nepomohl, protože by převáděl už zkažený výsledek. Pozor i na prázdné pole: chybná verze vyhodí \kr{ArithmeticException}, opravená vrátí \kr{NaN}, tedy hodnotu, která není číslo \dopl.}
+
+\otazka{Které z výjimek jsou kontrolované: \kr{IOException}, \kr{NullPointerException}, \kr{FileNotFoundException}, \kr{NumberFormatException}, \kr{StackOverflowError}?}{
+\pojem{IOException a FileNotFoundException.} Postup je vždycky stejný: jdi po předcích nahoru. Když cestou narazíš na \kr{RuntimeException} nebo \kr{Error}, je nekontrolovaná.
+\begin{itemize}
+  \item \kr{FileNotFoundException} → \kr{IOException} → \kr{Exception}: kontrolovaná,
+  \item \kr{NullPointerException} → \kr{RuntimeException}: nekontrolovaná,
+  \item \kr{NumberFormatException} → \kr{IllegalArgumentException} → \kr{RuntimeException}: nekontrolovaná,
+  \item \kr{StackOverflowError} → … → \kr{Error}: nekontrolovaná.
+\end{itemize}
+Pravidlo podle dokumentace \zdroj{W117b}{}, předkové jednotlivých tříd \zdrojo{W11b}{Exceptions}.}
+
+\otazka{Program spadl s tímto výpisem. Kde je chyba?}{
+\kod{17/Vypis.txt}
+\begin{enumerate}
+  \item \pojem{První řádek:} typ \kr{NumberFormatException} a hodnota \kr{x}. Něco se pokusilo převést na číslo písmeno x.
+  \item \pojem{Seznam volání} se čte shora, nahoře je nejnovější. První tři řádky patří knihovně Javy, tam chyba není. Ve skutečném výpisu před nimi stojí ještě \kr{java.base/}, tady je to kvůli délce vynechané.
+  \item \pojem{První řádek s vlastní třídou:} metoda \kr{prumer}, soubor \kr{Vypis.java}, řádek 10.
+  \item Pod ním je, kdo ji zavolal: \kr{main} na řádku 4.
+\end{enumerate}
+Podívej se tedy na oba řádky:
+\kod[firstline=2, lastline=13, gobble=4]{17/Vypis.java}
+Řádek 10 je převod \kr{Integer.parseInt(z)} a příčinou je třetí prvek pole v metodě \kr{main}. Místo, kde program spadl, a místo, kde vznikla špatná hodnota, tedy \pojem{nemusí být totéž} \dopl.}
+
+\otazka{Napiš metodu, která se ptá na věk tak dlouho, dokud uživatel nezadá správné číslo.}{
+\kod[firstline=4, lastline=16, gobble=4]{17/NactiCislo.java}
+Blok \kr{try} je \pojem{uvnitř cyklu}, takže po chybě se cyklus zopakuje. Text, který není číslo, řeší výjimka. Záporné číslo převést jde, proto ho musí zachytit obyčejná podmínka.
+
+Pro vstupy \kr{osmnáct}, \kr{-3} a \kr{18} program dvakrát vypíše, co je špatně, a napotřetí vrátí 18. Kdyby byl \kr{try} kolem celého cyklu, skončila by metoda po prvním překlepu \dopl.}
+
+\otazka{Účet má zůstatek 500 a vlastní výjimku z otázky výše. Co vypíše tenhle program?}{
+\kod[firstline=17, lastline=27, gobble=4]{17/Ucet.java}
+\kod{17/Ucet.out}
+První výběr projde a zůstane 300. Druhý chce 400, chybí tedy 100 a metoda vyhodí výjimku. Text \kr{obojí vybráno} se přeskočí.
+
+Zůstatek je \pojem{300, ne 500}: co se stihlo před výjimkou, to platí. Výjimka sama nic nevrací zpátky \dopl.}
+
+\otazka{V závorce za \kr{try} se otevřou dva zdroje a uvnitř nastane výjimka. V jakém pořadí se co stane?}{
+Program používá zkušební třídu, která při otevření a zavření jen vypíše svoje jméno:
+\kod[firstline=15, lastline=26, gobble=4]{17/Zdroje.java}
+\kod{17/Zdroje.out}
+\begin{itemize}
+  \item Zdroje se zavírají \pojem{v opačném pořadí}, než se otevřely. Novější může starší používat, proto musí skončit dřív.
+  \item Zavřou se \pojem{ještě před blokem catch}. V něm už je tedy otevřený soubor nedostupný.
+  \item \kr{finally} je jako vždy poslední.
+\end{itemize}
+Chování odpovídá dokumentaci \zdroj{W117g}{}\zdroj{W117d}{}.}

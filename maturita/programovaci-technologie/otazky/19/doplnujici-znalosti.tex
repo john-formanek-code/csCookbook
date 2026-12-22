@@ -1,0 +1,61 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Kódy a stromy}\label{sec:19-dopl-kody}
+
+\otazka{Jak podle stromu poznáš, jestli kód potřebuje oddělovače?}{
+Podle toho, \pojem{kde ve stromu leží písmena}. V morseovce jsou i ve vnitřních uzlech: E leží na cestě k A. Když dojdeš do E, nevíš, jestli máš zastavit, nebo pokračovat. Rozhodne až oddělovač.
+
+Když jsou všechna písmena jen v listech, tedy v uzlech bez pokračování, zastavíš se vždycky jednoznačně. Takovému kódu se říká \pojem{prefixový}. Patří k nim tabulka VIC a také Huffmanovo kódování z bezeztrátové komprese \zdroj{P79}{35--37} (viz otázka 1). Ušetří tím místo za oddělovače \dopl.}
+
+\otazka{Je Base64 šifra?}{
+\pojem{Není, je to kódování.} Převádí libovolná data na 64 běžných znaků, aby prošla tam, kde se smí posílat jen text \zdroj{W119e}{}. Z AHOJ vznikne \kr{QUhPSg==}.
+
+Vypadá to tajemně, ale klíč neexistuje a zpátky to převede kdokoli. Heslo nebo přihlašovací token uložený v Base64 je proto stejně čitelný jako v obyčejném textu. Je to stejný omyl jako u tajné zprávy v morseovce \dopl.}
+
+\section{Silnější šifry}\label{sec:19-dopl-sifry}
+
+\otazka{Jak se dá Caesarova šifra vylepšit, aby četnosti nepomohly?}{
+Každé písmeno posunout \pojem{o jiný počet míst} podle klíčového slova, které se pořád opakuje. To je Vigenèrova šifra \zdroj{W16b}{40}. S klíčem KLIC se první písmeno posune o 10, druhé o 11, třetí o 8, čtvrté o 2 a páté zase o 10. AHOJ se změní na KSWL.
+
+Stejné písmeno má pak na různých místech různou náhradu. Slabinou je opakování klíče. Písmena vzdálená o jeho délku mají stejný posun, takže se text dá rozdělit na několik obyčejných Caesarových šifer. Bezpečná proto není ani tahle \zdroj{W16b}{41}.}
+
+\otazka{Je šifra bezpečná, když má obrovský počet klíčů?}{
+\pojem{Sama o sobě ne.} Když se abeceda libovolně zpřehází, existuje asi \(4 \cdot 10^{26}\) klíčů \zdroj{W16b}{39}. Hrubou silou je projít nejde.
+
+Každé písmeno má ale pořád jednu náhradu, takže ji prozradí četnosti. Velký počet klíčů je tedy podmínka nutná, ne dostačující. Útočník si vybere nejslabší místo, ne to, které je dobře pohlídané \dopl.}
+
+\otazka{Jak VIC číslice zpřeházela?}{
+\pojem{Sloupcovou transpozicí:} číslice se zapíšou do tabulky po řádcích a přečtou po sloupcích v pořadí podle klíče \zdroj{W16c}{6}. Příklad na začátku šifry AHOJ SVETE, tedy 658901068676, s klíčem 3 1 4 2:
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{3} & \textbf{1} & \textbf{4} & \textbf{2} \\
+\midrule
+6 & 5 & 8 & 9 \\
+0 & 1 & 0 & 6 \\
+8 & 6 & 7 & 6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nejdřív se přečte sloupec 1, pak 2, 3 a 4: \pojem{516 966 608 807}. Číslice zůstaly stejné, ale devítka a nula, které tvořily H, jsou teď daleko od sebe. Příjemce zná klíč, zapíše číslice zpátky po sloupcích a přečte je po řádcích.}
+
+\otazka{Kde vzal agent dlouhé klíče, když si pamatoval jen pár údajů?}{
+\pojem{Vypočítal si je řetězovým sčítáním.} Z několika číslic vznikne libovolně dlouhá řada: sečtou se první dvě, desítky se zahodí a výsledek se připíše na konec. Pak se sečte druhá s třetí a tak dál \zdroj{W16c}{9}.
+
+Ze začátku 3 9 6 4 vznikne \(3 + 9 = 12\), tedy \pojem{2}, pak \(9 + 6 = 15\), tedy \pojem{5}, a \(6 + 4 = 10\), tedy \pojem{0}. Řada pokračuje 3 9 6 4 2 5 0 6 7. Je to ručně počítaný generátor pseudonáhodných čísel a začátek je jeho seed (viz otázka 24) \dopl.}
+
+\otazka{Existuje šifra, kterou nejde prolomit?}{
+Ano, \pojem{Vernamova šifra}. Funguje jako Caesarova, ale každé písmeno má vlastní, náhodně zvolený posun. Platí to jen za tří podmínek: klíč je stejně dlouhý jako zpráva, je opravdu náhodný a použije se jedinkrát \zdroj{W119c}{}.
+
+Proč nepomůže hrubá síla? Vyzkoušením všech klíčů vyjdou \pojem{všechny možné zprávy} té délky a nic neřekne, která je ta pravá. V praxi vadí, že se musí bezpečně předat stejně dlouhý klíč, jako je sama zpráva. Vyplatí se to jen tehdy, když se obě strany můžou setkat předem \dopl.}
+
+\section{Šifrování dnes}\label{sec:19-dopl-dnes}
+
+\otazka{Jak se v praxi kombinuje symetrická a asymetrická šifra?}{
+\pojem{Asymetrickou se předá klíč, symetrickou se šifrují data.} Asymetrická je pomalá a nehodí se na dlouhé zprávy. Symetrická je rychlá, ale obě strany potřebují stejný klíč. Dohromady se slabiny vyruší \zdroj{W119b}{}.
+
+Na stejné myšlence stojí HTTPS. Prohlížeč a server se nejdřív pomocí veřejných klíčů domluví na jednorázovém tajném klíči a celá stránka se pak přenáší symetricky. Odpadá tím to, na čem naráží Caesarova šifra i VIC: osobní předání klíče \dopl.}
+
+\otazka{Proč se hesla v databázi nešifrují, ale hashují?}{
+Protože \pojem{hash nejde převést zpátky} \zdroj{W119d}{}. Zašifrované heslo by přečetl každý, kdo ukradne i klíč, a ten na serveru někde být musí.
+
+Při přihlášení se spočítá hash zadaného hesla a porovná se s uloženým. Původní heslo server vůbec nezná. Ke každému heslu se navíc přidá náhodný řetězec, sůl, aby dva lidé se stejným heslem neměli stejný hash \zdroj{W119d}{}. V PHP to celé udělá funkce \kr{password_hash} \dopl.}

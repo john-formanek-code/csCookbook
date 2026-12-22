@@ -1,0 +1,93 @@
+% Banka 05 a: objekty databáze a jejich propojení
+\section{Objekty a jejich propojení}\label{sec:05-objekty}
+
+\otazka{Co je MS Access a co je databáze?}{
+Access je \pojem{program na tvorbu databází}, ve kterém v jednom souboru vzniknou tabulky, dotazy, obrazovky i tiskové výstupy \zdroj{SA11}{1}, \zdroj{W105a}{}.
+
+Databázi vyučující vysvětlují jednoduše: „Databáze je sbírka údajů stejného druhu.“ Příkladem je telefonní seznam nebo údaje firmy. Musí obsahovat alespoň jednu tabulku, většina jich má víc a jsou spojené \zdroj{P30}{1}.}
+
+\otazka{Z jakých objektů se databáze v Accessu skládá?}{
+Ze šesti: \pojem{tabulky, dotazy, formuláře, sestavy, makra a moduly} \zdroj{SA11}{1}, \zdroj{W105a}{}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.42\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{Objekt} & \textbf{K čemu je} & \textbf{V příkladu knihovna} \\
+\midrule
+tabulka & ukládá data & čtenáři, knihy, výpůjčky \\
+dotaz & vybírá, spojuje, počítá, nebo hromadně mění & nevrácené knihy se jmény čtenářů \\
+formulář & zadávání a prohlížení na obrazovce & okno pro novou výpůjčku \\
+sestava & přehledný výstup pro tisk & upomínky podle čtenářů \\
+makro & seznam hotových akcí & tlačítko, které sestavu otevře \\
+modul & kód v jazyce VBA & funkce na výpočet pokuty \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny jsou vypsané v \pojem{navigačním podokně} u levého okraje okna:
+\obr[0.56\textwidth]{05/podokno}{Databáze v Accessu 2007. Vlevo jsou objekty podle druhu, tady jedna tabulka, formuláře a modul.}{\zdroj{P21}{2}}}
+
+\otazka{Proč se říká, že data leží jen v tabulkách?}{
+Protože žádný jiný objekt \pojem{vlastní kopii dat nemá}. Dotaz je uložený předpis, formulář a sestava si data při otevření načtou a makro s modulem jsou jen postupy.
+
+Vyzkoušíš to mazáním. Smazaný formulář znamená jen ztrátu okna, záznamy zůstanou. Smazaná tabulka vezme data a zároveň přestane fungovat všechno, co z ní čte. Vytvářecí dotaz výjimka není. Výsledek sice uloží, ale zase do tabulky \zdroj{P31}{10}, \dopl.}
+
+\otazka{Jak na sebe objekty navazují?}{
+Každý další objekt \pojem{staví na výsledku předchozího}. Dole jsou tabulky, nad nimi dotazy, nad dotazy to, co vidí uživatel, a makra s moduly to spouštějí.
+\begin{schema}{Dotaz stojí mezi uloženými daty a tím, co vidí uživatel.}{\dopl}
+\begin{tikzpicture}[zaklad, node distance=12mm and 20mm]
+  \node[proces] (tab) {Tabulky\\a relace};
+  \node[proces, right=of tab] (dot) {Dotaz};
+  \node[proces, right=of dot] (frm) {Formulář};
+  \node[proces, below=of dot] (ses) {Sestava};
+  \node[proces, below=of frm] (mak) {Makro\\nebo modul};
+  \draw[->] (tab) -- node[above, font=\scriptsize] {čte} (dot);
+  \draw[->] (dot) -- node[above, font=\scriptsize] {zdroj} (frm);
+  \draw[->] (dot) -- node[left, font=\scriptsize] {zdroj} (ses);
+  \draw[->] (frm) to[bend right=22] node[above, font=\scriptsize] {zapíše novou hodnotu} (tab);
+  \draw[->] (frm) -- node[right, font=\scriptsize] {klepnutí} (mak);
+  \draw[->] (mak) -- node[above, font=\scriptsize] {otevře} (ses);
+\end{tikzpicture}
+\end{schema}
+Dotaz se dá i přeskočit, formulář nebo sestava můžou číst přímo tabulku \zdroj{P32}{1}. Jakmile ale potřebuješ data z víc tabulek, výběr nebo výpočet, dotaz mezi ně patří \dopl.}
+
+\otazka{V jakém pořadí se databáze staví a proč?}{
+\pojem{Tabulky, relace, dotazy, formuláře a sestavy, nakonec makra.} I školní databáze kurzů začíná relacemi s integritou a rozcestník v ní vzniká až nakonec \zdroj{P35}{9, 11}.
+
+Důvod je závislost: tabulky obsahují všechna data a ostatní objekty z nich berou, proto se návrh začíná jimi \zdroj{W105e}{}. Relace se vyplatí mít hotové před dotazy, protože Access podle nich spojí tabulky sám a průvodci nabídnou správná pole \zdroj{W105f}{}. Kdo začne formulářem a pak rozdělí tabulku na dvě, předělává obojí.}
+
+\otazka{Co je zdroj záznamů a proč na něm propojení stojí?}{
+\pojem{Zdroj záznamů} je vlastnost formuláře a sestavy, ve které je zapsané, \pojem{ze které tabulky nebo dotazu berou data} \zdroj{P33}{9}. Materiály na to upozorňují: „je vždy potřeba, aby byl formulář připojen k tabulce nebo dotazu“ \zdroj{P32}{1}.
+
+Je to hlavní spoj mezi oknem a daty. Díky němu se dá formulář přepojit z celé tabulky čtenářů na dotaz, který vybírá jen čtenáře z Jihlavy, a okno se přitom nemusí předělávat. Když dotaz přejmenuješ nebo smažeš, spoj se přeruší a formulář data nenačte \dopl.}
+
+\otazka{Co všechno může stát na dotazu a proč pod sestavou bývá dotaz, a ne tabulka?}{
+Další dotaz, formulář i sestava, protože výsledek dotazu se \pojem{chová jako tabulka} \zdroj{W05q}{}.
+
+Sestava obvykle potřebuje \pojem{data z víc tabulek a jen některé záznamy}. Školní sestava nákladů na kurzy bere jméno učitele z první tabulky, datum z druhé a název s cenou kurzu ze třetí \zdroj{P35}{10}. Spojení i výběr udělá dotaz. Když ho nejdřív otevřeš zvlášť, poznáš chybu ve spojení dřív, než začneš ladit vzhled \dopl.
+
+Dotaz nad dotazem se hodí na výpočet po krocích. První spočítá výpůjčky každého čtenáře, druhý z něj vezme jen ty, kteří jich mají víc než dvě \dopl.}
+
+\otazka{Jaká zobrazení objekty mají a kdy se které použije?}{
+Základní dvojice je \pojem{návrhové zobrazení} pro stavbu a druhé zobrazení pro práci s daty:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Objekt} & \textbf{Stavba} & \textbf{Práce s daty} \\
+\midrule
+tabulka & návrhové & datový list \\
+dotaz & návrhové (mřížka), SQL & datový list \\
+formulář & návrhové, rozložení & formulářové \\
+sestava & návrhové, rozložení & sestava, náhled před tiskem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zobrazení rozložení je uprostřed: vidíš v něm skutečná data a zároveň můžeš měnit šířku a umístění prvků \zdroj{W05y}{}. Typy a klíče tabulky patří do návrhu, protože jejich změna se týká všech záznamů najednou \dopl.}
+
+\otazka{Čím se databáze v Accessu liší od sešitu v Excelu?}{
+Access \pojem{hlídá strukturu a vztahy}, Excel \pojem{počítá s volně zapsanými buňkami}. Vzhledem si tabulka obou programů je podobná, připomínají to i materiály \zdroj{P30}{1}.
+\begin{itemize}
+  \item V Accessu má celý sloupec jeden typ a řádek patří k sobě. V Excelu může být v každé buňce něco jiného.
+  \item Access umí relace mezi tabulkami a nedovolí odkaz na neexistující záznam.
+  \item Access má pro zadávání formuláře a pro tisk sestavy se součty za skupiny.
+  \item Excel je pohodlnější na výpočty, grafy a pokusy s čísly.
+\end{itemize}
+Rozhodnutí: tisíce stejných záznamů, které se roky doplňují, patří do Accessu, jednorázový rozbor čísel do Excelu \dopl.}

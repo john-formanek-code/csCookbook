@@ -1,0 +1,50 @@
+% Banka otázek c: textové a datumové funkce
+\section{Text a datum}\label{sec:02-text-datum}
+
+\otazka{Jak se text rozdělí na části?}{
+Funkcemi \pojem{ZLEVA, ZPRAVA a ČÁST}. První dvě berou zadaný počet znaků od kraje, ČÁST navíc potřebuje pozici prvního znaku. DÉLKA vrátí počet znaků i s mezerami. V buňce A5 je věta \textit{Dnes je pěkný den.}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{vzorec} & \textbf{výsledek} & \textbf{co dělá} \\
+\midrule
+\kr{=DÉLKA(A5)} & 18 & počítá i mezery a tečku \\
+\kr{=ZLEVA(A5;7)} & Dnes je & sedm znaků zleva \\
+\kr{=ZPRAVA(A5;4)} & den. & čtyři znaky zprava \\
+\kr{=ČÁST(A5;9;5)} & pěkný & od devátého znaku pět \\
+\kr{=VELKÁ(A5)} & DNES JE PĚKNÝ DEN. & MALÁ dělá opak \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hodí se všude, kde je v jednom textu víc údajů pohromadě, typicky v rodném čísle \zdroj{P52}{1}.}
+
+\otazka{Proč vzorec \kr{=KDYŽ(ČÁST(A2;3;2)>50;"žena";"muž")} vždycky vrátí žena?}{
+Protože ČÁST vrací \pojem{text} a Excel při porovnání bere \pojem{každý text za větší než jakékoli číslo}. Text \kr{"06"} je tedy větší než 50 a podmínka platí vždy.
+
+Pomůže převod funkcí HODNOTA: \kr{=KDYŽ(HODNOTA(ČÁST(A2;3;2))>50;"žena";"muž")}. Pro rodné číslo \kr{050622/3223} pak vyjde muž, pro \kr{736028/5163} žena \dopl.}
+
+\otazka{Jak se spojí text s číslem nebo datem?}{
+Operátorem \pojem{\&}, případně funkcí CONCATENATE. Pevný text patří do uvozovek i s mezerami: \kr{="Celkem "&E9&" t"}. Spojení jména a příjmení \kr{=G20&" "&H20} je i ve školním sešitu \zdrojo{P88}{list 29\_1}.
+
+Číslo se tím přenese bez formátu a z data by zbylo jen pořadové číslo. Funkce \pojem{HODNOTA.NA.TEXT} proto dostane i požadovaný vzhled \zdrojo{S25}{Praktická část, Excel}. Pro datum 10. 8. 2009 v A2 vrátí \kr{="Den: "&HODNOTA.NA.TEXT(A2;"dddd")} text \textit{Den: pondělí}.}
+
+\otazka{Jak je v Excelu uložené datum a co z toho plyne?}{
+Jako \pojem{pořadové číslo dne}, číslo 1 je 1. 1. 1900. Čas je desetinná část, poledne je tedy 0,5. Čitelné datum z toho dělá až formát buňky.
+
+Díky tomu se s daty dá počítat. Vzorec \kr{=C11-$L$4} vrátí počet dní do konce trvanlivosti \zdrojo{P43}{list slevy} a \kr{=C11+14} posune datum o dva týdny. Stejně školní cvičení zjišťuje, kolik dní je někdo na světě \zdrojo{P88}{list 29\_4}.
+
+Když se místo počtu dní ukáže třeba 10.1.1900, výpočet je správně. Jen má buňka formát data a stačí ji přepnout na obecný \dopl.}
+
+\otazka{Které datumové funkce potřebuješ nejčastěji?}{
+\begin{itemize}
+  \item \kr{=DNES()} je dnešní datum, každý den se samo změní.
+  \item \pojem{DEN, MĚSÍC, ROK} vytáhnou z data jednu část jako číslo.
+  \item \kr{=DATUM(1973;10;28)} datum složí. Pořadí je rok, měsíc, den.
+  \item \kr{=DENTÝDNE(A2;2)} vrátí 1 pro pondělí až 7 pro neděli. Bez dvojky začíná týden \pojem{nedělí} \zdroj{W04k}{}.
+\end{itemize}
+Pevné datum, třeba den odevzdání, se funkcí DNES nepíše. Zítra by se celý výpočet změnil. Úloha na slevy proto den rozvahy zadává jako obyčejnou hodnotu v buňce \zdrojo{P43}{list slevy}.}
+
+\otazka{Jak se spočítá věk z data narození?}{
+\kr{=DATEDIF(A2;DNES();"y")} vrátí počet \pojem{celých dokončených let} od data v A2 do dneška. Tak ho počítá i školní sešit se třemi tisíci osob \zdrojo{P90}{list 02\_razeni}. Průvodce funkcí ji nenabídne, musí se napsat ručně.
+
+Prostý rozdíl roků přidá rok každému, kdo ještě letos neměl narozeniny. Pro narozeného 22. 6. 2005 dá k 1. 3. 2026 číslo 21, ale ve skutečnosti mu je 20 \dopl.}

@@ -1,0 +1,94 @@
+% Ústní odpověď na celou otázku 14. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:14-ustni}
+
+\subsection*{O čem otázka je}
+
+Mám hru a v ní třídu Voják. Voják má jméno a sílu a umí zaútočit. Teď chci přidat střelce, který umí totéž, jen má navíc přesnost. Můžu třídu vojáka zkopírovat a kousek dopsat. Když ale v původní třídě najdu chybu, musím ji pak opravit na dvou místech.
+
+S každým dalším druhem postavy by takových kopií přibývalo.
+
+Tahle otázka je o tom, jak společné věci \pojem{napsat jen jednou} a jak s různými objekty zacházet \pojem{stejným způsobem}.
+
+\subsection*{Dědičnost}
+
+\pojem{Dědičnost} znamená, že nová třída převezme atributy a metody existující třídy a dopíše jen to, čím se liší. Původní třídě se říká \pojem{předek} neboli rodič, nové \pojem{potomek}. V Javě se to zapisuje slovem \pojem{extends}. Střelec dědí od vojáka, takže jméno a sílu má po něm a přidá jen přesnost.
+
+V diagramu tříd to nakreslím jako dva obdélníky nad sebou. Nahoře je voják, dole střelec a šipka s prázdným trojúhelníkem vede \pojem{od potomka k předkovi}. Ukazuje tedy k tomu obecnějšímu.
+
+Jestli je dědičnost správně, poznám podle věty se slovem je. Střelec je voják, to sedí. Meč ale není voják, voják ho jen má. Bude to tedy jeho atribut.
+
+Konstruktory se nedědí. Konstruktor střelce proto nejdřív slovem \pojem{super} zavolá konstruktor vojáka. Ten vyplní jméno a sílu a střelec si pak zkontroluje a uloží jen přesnost. Je to jako u domu, základy se staví dřív než patro.
+
+Když tam to volání nenapíšu, Java zkusí zavolat konstruktor předka bez parametrů. Voják takový nemá, takže se program nepřeloží.
+
+Atributy vojáka jsou soukromé. Střelec je v sobě má, ale přímo na ně nesáhne a čte je přes metody. Kdyby k nim měl vidět rovnou, musely by být \pojem{protected}, to pustí i potomky.
+
+Zděděná metoda nemusí potomkovi vyhovovat. Voják útočí celou svojí silou, ale u střelce záleží na přesnosti. Při osmdesáti procentech dá jen osmdesát procent síly. Napíše si proto vlastní metodu útok se stejným jménem i parametry. V ní si může přes super zavolat původní verzi a výsledek jen upravit. Tomu se říká \pojem{přepsání}, někdy taky překrytí metody. Nad ni patří \pojem{@Override}, aby překladač ohlásil překlep.
+
+Plete se to s \pojem{přetížením}. Přetížené metody mají stejné jméno, ale \pojem{různé parametry}, a vybírá mezi nimi překladač podle toho, co je v závorce. Přepsaná metoda má parametry stejné a vybírá se až za běhu programu.
+
+Třída může mít v Javě \pojem{jen jednoho přímého předka}. Kdyby měla dva a každý měl jinou metodu útok, nebylo by jasné, kterou zdědila. Předek ale může mít zase svého předka. Úplně nahoře je třída \pojem{Object}, po které má každý objekt třeba metodu toString.
+
+Výhoda dědičnosti je méně opakovaného kódu. Nevýhoda je, že jsou třídy pevně svázané: když změním předka, projeví se to ve všech potomcích. Když nechci, aby někdo třídu dědil nebo metodu přepsal, označím ji slovem \pojem{final}.
+
+\subsection*{Polymorfismus}
+
+Polymorfismus znamená mnohotvárnost. \pojem{Stejné volání udělá u různých objektů různou věc.}
+
+Stojí na tom, že \pojem{potomek může zastoupit předka}. Do proměnné typu Voják smím uložit i střelce, protože umí všechno, co voják. Můžu tak mít jedno pole, ve kterém jsou vojáci i střelci dohromady. Projdu ho cyklem a u každého zavolám útok. Voják se silou deset vrátí deset. Střelec se silou třicet a přesností osmdesát procent vrátí dvacet čtyři. V cyklu je přitom pořád stejný řádek.
+
+Jak Java pozná, kterou metodu má spustit? Rozhoduje se dvakrát. Při překladu se podle \pojem{typu proměnné} zkontroluje, jestli metoda útok vůbec existuje. Za běhu se pak podle \pojem{skutečného objektu} vybere, která verze se provede.
+
+Hledá se od třídy toho objektu směrem nahoru. Když je v proměnné střelec, začne se ve třídě Střelec, a je-li tam metoda útok, použije se. Metoda, která vrací jméno, tam není, takže se pokračuje k předkovi a najde se ve třídě Voják.
+
+Říká se tomu \pojem{pozdní vazba}, protože se volání s konkrétní metodou spojí až za běhu. Dřív to nejde. Překladač neví, koho do pole uloží třeba hráč v menu. U přetížených a u statických metod naopak stačí \pojem{časná vazba}, tam je rozhodnuto už při překladu.
+
+K čemu to je? Bez polymorfismu by v cyklu byla řada podmínek: když je to voják, počítej takhle, když střelec, jinak. S každým novým druhem by se musely všechny opravit. Takhle \pojem{přidám jen novou třídu} a cyklus se nezmění.
+
+Stejně to funguje u parametrů. Metoda bojuj z hodiny čeká jako nepřítele vojáka. Můžu jí ale předat i střelce, a přitom vznikla dřív, než nějaký střelec existoval.
+
+Přes proměnnou typu Voják ale zavolám jen to, co zná voják. Na metodu zamiř, kterou má jen střelec, musím proměnnou \pojem{přetypovat}. Předtím se operátorem \pojem{instanceof} zeptám, jestli v ní střelec opravdu je, jinak by program mohl skončit výjimkou. Objekt se tím nijak nezmění, jen se na něj dívám jako na střelce.
+
+\subsection*{Abstraktní metody a třídy}
+
+Zatím byl předkem voják, ze kterého se dají normálně vytvářet objekty. Teď do hry přidám draka. Drak není voják, ale taky má jméno a životy a taky útočí. Společné věci proto vytáhnu do obecné třídy Postava a od ní bude dědit voják i drak.
+
+Jenže jak útočí obecná postava? To napsat nejde, každá to dělá jinak. Metodu útok v ní proto jen vyjmenuju a nechám ji bez těla. To je \pojem{abstraktní metoda} a pro potomky je to povinnost, každý ji musí doplnit.
+
+Třída, která má abstraktní metodu, musí být sama \pojem{abstraktní}. \pojem{Objekt z ní vytvořit nejde}, protože by mu část chyběla. Jinak může mít všechno, co obyčejná třída: atributy, konstruktor i hotové metody. Ani ten konstruktor není zbytečný, volají ho potomci přes super.
+
+Hotová metoda přitom může tu abstraktní používat. Metoda zaútoč je napsaná jednou v postavě: zjistí sílu útoku a cíli ubere životy. Kolik to bude, dodá díky pozdní vazbě konkrétní voják nebo drak.
+
+Abstraktní třída je tedy rozepsaný plán. Co je společné, je hotové, a co se liší, je v něm jako prázdná kolonka. Když ji potomek nevyplní, překladač to ohlásí. Vynechat ji smí jen potomek, který je taky abstraktní.
+
+\subsection*{Rozhraní}
+
+Drak navíc umí létat. Létat ale umí i balón, a ten postava není, nemá životy ani útok. Společného předka jim tedy nedám, ale společnou schopnost ano. K tomu je \pojem{rozhraní}, anglicky interface.
+
+Rozhraní je \pojem{seznam metod, které třída slibuje umět}. Rozhraní Létající má třeba metody vzlétni a přistaň. Třída se k němu přihlásí slovem \pojem{implements} a obě metody musí doplnit. Ani z rozhraní objekt nevytvořím a místo atributů v něm můžou být jen konstanty.
+
+\pojem{Rozhraní může třída plnit, kolik chce}, kdežto předka má jen jednoho. Drak tedy dědí od postavy a zároveň plní rozhraní Létající. Polymorfismus funguje i tady: do jednoho pole dám draka i balón a oběma řeknu vzlétni. Drak si poznamená, že letí, a bude mít poloviční sílu. Balón prostě začne stoupat.
+
+Dá se to přirovnat k zásuvce ve zdi. Určuje tvar a napětí, ale je jí jedno, jestli do ní zapojím lampu, nebo počítač. Program taky závisí jen na tom, že daná věc umí létat, ne na konkrétní třídě.
+
+V novější Javě můžou být v rozhraní i hotové metody označené slovem \pojem{default}. Díky nim jde do rozhraní něco přidat a nerozbijí se třídy, které ho už plní. Rozhraní Létající tak může mít hotovou metodu přeleti, která jen zavolá vzlétni a přistaň.
+
+\subsection*{Kdy co použít}
+
+Obojí předepisuje metody, které musí někdo doplnit, a proto se to plete. Abstraktní třídu zvolím, když jsou třídy \pojem{příbuzné} a mají společné atributy nebo kód. Říká, \pojem{čím objekt je}. Rozhraní zvolím, když mají totéž umět třídy, které spolu nesouvisejí, nebo když už třída jiného předka má. Říká, \pojem{co objekt umí}.
+
+V mojí hře je to vidět na drakovi. Postavou drak je, proto dědí jméno a životy. Létání je jen jeho schopnost, proto rozhraní.
+
+A když věta se slovem je nesedí, nepoužiju ani jedno a objekt uložím jako atribut. Voják není zbraň, voják zbraň má. Tomu se říká \pojem{kompozice}, tedy skládání objektů. Je volnější, protože zbraň můžu za běhu vyměnit, kdežto předka ne.
+
+V hotových knihovnách je to vidět pořád. Okno v JavaFX vznikne tak, že moje třída dědí od abstraktní třídy \pojem{Application} a doplní metodu start. A když chci vojáky seřadit podle síly, splním rozhraní \pojem{Comparable}. Řadicí metoda o vojácích nic neví, jen si zavolá moje porovnání. Je to zase polymorfismus: volá se metoda rozhraní a provede se ta moje.
+
+Dědičnost tedy šetří kód, polymorfismus dovolí zacházet s různými objekty stejně a abstraktní třídy a rozhraní zaručují, na jaké metody se u nich můžu spolehnout.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli postupně kresli diagram: Voják a pod ním Střelec, potom nad ně Postava, vedle Drak a nakonec rozhraní Létající s čárkovanou šipkou od draka a balónu. Když čas dochází, vynech protected, final, metody default a příklady z knihoven.\par
+\textbf{Zdroje k odpovědi.}
+Voják a střelec: \zdrojo{P5}{dedicnost/Soldier.java}, \zdrojo{P5}{dedicnost/Shooter.java}. Drak: \zdrojo{P5}{beasts/EmberDragon.java}.
+Dědičnost a polymorfismus: \zdroj{SR09}{1--2}, \zdrojo{W12b}{Inheritance, Polymorphism}. Časná a pozdní vazba: \zdroj{L6}{1}, \zdrojo{W12d}{15.12.4}.
+Abstraktní třída a rozhraní: \zdroj{SR10}{1--2}, \zdrojo{W12b}{Abstract Methods and Classes, Default Methods}.
+JavaFX: \zdrojo{P20}{01\_HelloWorld/Main.java}.
+Postava, balón a rozhraní Létající jsou doplněné, výpočet útoku střelce taky.}

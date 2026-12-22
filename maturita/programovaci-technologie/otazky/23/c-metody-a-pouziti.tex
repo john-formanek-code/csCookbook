@@ -1,0 +1,189 @@
+% Podotázka b: Vlastnosti, vybrané metody, použití v konkrétních příkladech
+\section{Vybrané metody a průchod}\label{sec:23-metody}
+
+\otazka{Které metody seznamu potřebuješ znát?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{metoda} & \textbf{co udělá} & \textbf{rychlost} \\
+\midrule
+\kr{add(x)} & přidá na konec & v průměru \(O(1)\) \\
+\kr{add(i, x)} & vloží na index, ostatní posune & \(O(n)\) \\
+\kr{get(i)} & vrátí prvek na indexu & \(O(1)\) \\
+\kr{set(i, x)} & prvek na indexu přepíše & \(O(1)\) \\
+\kr{remove(i)}, \kr{remove(x)} & smaže podle indexu, podle hodnoty & \(O(n)\) \\
+\kr{contains(x)} & jestli tam hodnota je & \(O(n)\) \\
+\kr{indexOf(x)} & pozice hodnoty, nebo −1 & \(O(n)\) \\
+\kr{size()}, \kr{isEmpty()} & počet prvků, jestli je prázdný & \(O(1)\) \\
+\kr{clear()} & smaže všechno & \(O(n)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metody popisuje dokumentace \zdrojo{W13a}{ArrayList}. Třetí sloupec se neuč, odvodíš ho z otázky, \pojem{jestli se při tom musí něco posouvat nebo procházet}.}
+
+\otazka{Co vypíše tento kód se seznamem měst?}{
+\kod[firstline=6, lastline=15, gobble=8]{23/SeznamMetody.java}
+Vypíše:
+\kod{23/SeznamMetody.out}
+\kr{add(1, …)} Telč vloží mezi Prahu a Brno a \pojem{nic nepřepíše}. \kr{set(0, …)} Prahu \pojem{přepíše} Plzní. Po smazání Brna zbudou tři města. Praha už v seznamu není, \kr{indexOf} proto vrátí −1 \dopl.}
+
+\otazka{Co smaže \kr{cisla.remove(2)} v seznamu čísel?}{
+Prvek na \pojem{indexu 2}, ne hodnotu 2. Metoda \kr{remove} má dvě verze a číslo typu \kr{int} odpovídá té s indexem \zdrojo{W13a}{List}.
+
+Hodnotu smažeš, když předáš \pojem{objekt}:
+\kod[firstline=7, lastline=12, gobble=8]{23/IndexHodnota.java}
+První výpis je \kr{[5, 1, 2]}, zmizela osmička. Druhý je \kr{[5, 1]}. U seznamu textů se to splést nedá, tam text index být nemůže \dopl.}
+
+\otazka{Které metody mapy potřebuješ znát?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{metoda} & \textbf{co udělá} \\
+\midrule
+\kr{put(klic, hodnota)} & uloží dvojici; když klíč existuje, hodnotu přepíše a starou vrátí \\
+\kr{get(klic)} & vrátí hodnotu, nebo \kr{null}, když klíč chybí \\
+\kr{getOrDefault(klic, x)} & vrátí hodnotu, a když klíč chybí, vrátí \textit{x} \\
+\kr{containsKey(klic)} & jestli klíč existuje \\
+\kr{remove(klic)} & smaže dvojici \\
+\kr{size()} & počet dvojic \\
+\kr{keySet()}, \kr{values()} & jen klíče, jen hodnoty \\
+\kr{entrySet()} & všechny dvojice, hlavně pro průchod cyklem \\
+\bottomrule
+\end{tabular}
+\end{center}
+Chování \zdrojo{W13a}{Map}. Existuje i \kr{containsValue}, ale ta musí projít celou mapu. \pojem{Rychle se hledá jen podle klíče}, podle hodnoty se číslo přihrádky spočítat nedá \dopl.}
+
+\otazka{Co vypíše tento kód s mapou telefonních linek?}{
+\kod[firstline=6, lastline=13, gobble=8]{23/Mapa.java}
+Vypíše:
+\kod{23/Mapa.out}
+Druhé \kr{put} pro Evu starou linku přepíše a \pojem{vrátí ji}, proto se vypíše 101. Ota v mapě není, \kr{get} tedy vrátí \kr{null} a \kr{getOrDefault} nulu. Eva se počítá jednou, a proto jsou dvojice dvě. Také \kr{remove} vrátí hodnotu, kterou smazal \dopl.}
+
+\otazka{Co se stane, když \kr{put} dostane klíč, který už v mapě je?}{
+Hodnota se \pojem{přepíše a stará zmizí}. Počet dvojic se nezmění a metoda starou hodnotu vrátí \zdrojo{W13a}{Map}.
+
+Ve cvičení s morseovkou je to dobře vidět. Mapa na dekódování se plní nejdřív velkými písmeny a potom malými se stejným kódem. Malá písmena velká přepíšou, takže kód \texttt{.-} se dekóduje na \textit{a}, ne na \textit{A} \zdrojo{VP1}{Morse.java}. Když přepsání nechceš, zeptej se předem přes \kr{containsKey} \dopl.}
+
+\otazka{Proč \kr{int x = mapa.get(klic)} někdy skončí výjimkou?}{
+Protože klíč v mapě není, \kr{get} vrátí \kr{null} a prázdný odkaz se \pojem{nedá rozbalit na číslo}. Přijde \kr{NullPointerException}, i když na řádku žádnou metodu na prázdném objektu nevidíš.
+
+Pomůže \kr{mapa.getOrDefault(klic, 0)}, nebo předchozí dotaz \kr{containsKey}. Klíč často chybí jen kvůli mezeře navíc nebo jiné velikosti písmen \dopl.}
+
+\otazka{Jak se dá projít seznam?}{
+\begin{itemize}
+  \item \pojem{For each:} \kr{for (String m : mesta)}. Základní volba, když jen čteš.
+  \item \pojem{Cyklus s indexem:} \kr{for (int i = 0; i < mesta.size(); i++)}. Hodí se, když potřebuješ pozici nebo prvek přepsat přes \kr{set}.
+  \item \pojem{Iterátor:} objekt s metodami \kr{hasNext()} a \kr{next()}, který umí prvek během průchodu i bezpečně smazat metodou \kr{remove()} \zdrojo{L30}{kolekce.md}.
+\end{itemize}
+For each používá iterátor také, jen není vidět. Množina a mapa indexy nemají, proto na ně cyklus s indexem nejde \dopl.}
+
+\otazka{Jak se projde mapa?}{
+Přes dvojice, které vrátí \kr{entrySet()}. Každá je typu \kr{Map.Entry} a má \kr{getKey()} a \kr{getValue()}:
+\kod[firstline=21, lastline=23, gobble=8]{23/Skupiny.java}
+Když stačí klíče, projdi \kr{keySet()}. Volat v takovém cyklu \kr{get(klic)} funguje také, jen se každá hodnota hledá zvlášť. \pojem{Na pořadí se nespoléhej}, u \kr{HashMap} zaručené není \zdrojo{W13a}{HashMap}.}
+
+\otazka{Proč se v cyklu for each nesmí ze seznamu mazat a jak to udělat správně?}{
+Iterátor uvnitř cyklu si pamatuje, kolikrát se seznam změnil. Když ho \pojem{změní někdo jiný než on}, při dalším kroku si toho obvykle všimne a skončí výjimkou \kr{ConcurrentModificationException}. Zaručené to není \zdrojo{W13a}{ArrayList}.
+
+Cyklus s indexem odpředu výjimku nevyhodí, ale přeskočí prvek, který se nasunul na smazané místo. Mazání sudých čísel ze seznamu 4, 6, 7, 8, 8, 5:
+\kod{23/Mazani.out}
+Správně jsou poslední tři způsoby. Nejkratší je \texttt{seznam.removeIf(x -> x \% 2 == 0)}, kde se do závorky píše podmínka pro smazání \dopl.}
+
+\otazka{Jak se seznam seřadí?}{
+Metodou \pojem{Collections.sort(seznam)} v přirozeném pořadí, nebo \pojem{seznam.sort(pravidlo)} s vlastním pravidlem.
+\begin{itemize}
+  \item Přirozené pořadí mají čísla a texty. Vlastní třída ho získá rozhraním \kr{Comparable} a metodou \kr{compareTo}.
+  \item Vlastní pravidlo dostane dva prvky a vrátí záporné číslo, když první patří dřív. Podle délky řadí \kr{mesta.sort((a, b) -> a.length() - b.length())}.
+\end{itemize}
+Obojí popisuje dokumentace \zdrojo{W13c}{Object Ordering}. Ve cvičení je seznam seřazený i ručně, prohazováním sousedů přes \kr{get} a \kr{set} \zdrojo{VP1}{ArrayListRazeni.java}. To je Bubble sort (viz otázka 10) a pro deset tisíc prvků je mnohem pomalejší než hotová metoda \dopl.}
+
+\otazka{Jak převést pole na seznam a zpátky?}{
+\begin{itemize}
+  \item Pole na seznam: \kr{new ArrayList<>(Arrays.asList(pole))}.
+  \item Seznam na pole: \kr{seznam.toArray(new String[0])}.
+  \item Pole primitivních typů, třeba \kr{int[]}, cyklem po jednom prvku.
+\end{itemize}
+Samotné \kr{Arrays.asList(pole)} nestačí. Je to jen \pojem{pohled na původní pole}, má pevnou velikost a \kr{add} skončí výjimkou \zdrojo{W13a}{Arrays, asList}.}
+
+\section{Použití a výběr kolekce}\label{sec:23-pouziti}
+
+\otazka{Uveď konkrétní příklady, kde se \kr{ArrayList} a \kr{HashMap} hodí.}{
+Všechny jsou z vlastních cvičení, takže se o nich dobře mluví:
+\begin{center}\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.14\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{úloha} & \textbf{kolekce} & \textbf{proč zrovna ta} \\
+\midrule
+seznam úkolů & \kr{ArrayList} & počet předem neznáš, pořadí se má zachovat \\
+Josefův problém & \kr{ArrayList} & vypadlý se odebere podle indexu a kruh se zkrátí sám \\
+všechny permutace & \kr{ArrayList} & výsledky přibývají jeden po druhém \\
+kontrola závorek & \kr{HashMap} & klíč je zavírací závorka, hodnota otevírací \\
+psaní na mobilu (T9) & \kr{HashMap} & klíč je písmeno, hodnota stisknuté klávesy \\
+čtení morseovky & \kr{HashMap} & klíč je kód, hodnota písmeno \\
+\bottomrule
+\end{tabular}
+\end{center}
+Seznam: \zdrojo{VP1}{Todo.java, Josefus.java}, \zdrojo{VP1}{ObchodniCestujici.java}. Mapa: \zdrojo{VP1}{KontrolaZavorekMapa.java}, \zdrojo{VP1}{T9Kodovani.java, Morse.java}.
+
+U každého příkladu řekni, \pojem{podle čeho se hledá}. U seznamu podle pozice, u mapy podle klíče \dopl.}
+
+\otazka{Jak se v mapě počítají četnosti?}{
+Klíč je počítaná věc, hodnota je počet. Celé to udělá \pojem{jeden řádek v cyklu}:
+\kod[firstline=6, lastline=10, gobble=8]{23/Slova.java}
+\kr{getOrDefault} vrátí dosavadní počet, u nového slova nulu. Přičte se jedna a \kr{put} výsledek uloží zpátky.
+
+Projde se to jednou, tedy v průměru \(O(n)\). Řešení se seznamem dvojic, které se našlo mezi přípravnými úlohami, prochází u každého znaku seznam všech dosud nalezených \zdrojo{H7}{CetnostZnaku}. Když se skoro nic neopakuje, je to až \(O(n^2)\). Vlastní průběh krok za krokem je v praktických úlohách \viz{sec:23-ulohy} \dopl.}
+
+\otazka{Jak rozdělit záznamy do skupin?}{
+Klíčem mapy je název skupiny a \pojem{hodnotou je seznam} prvků, které do ní patří \zdrojo{W13c}{The Map Interface}:
+\kod[firstline=7, lastline=17, gobble=4]{23/Skupiny.java}
+\kod{23/Skupiny.out}
+Podmínka založí prázdný seznam, když skupina přijde poprvé. Bez ní by \kr{get} vrátil \kr{null} a \kr{add} skončil výjimkou. \kr{TreeMap} je tu kvůli seřazenému výpisu tříd, \kr{HashMap} by fungovala stejně \dopl.}
+
+\otazka{\kr{HashMap}, \kr{LinkedHashMap}, nebo \kr{TreeMap}?}{
+Liší se \pojem{pořadím klíčů}. Vložená slova byla pes, kocka, mys, had:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{třída} & \textbf{pořadí klíčů} & \textbf{výpis} & \textbf{hledání} \\
+\midrule
+\kr{HashMap} & žádné zaručené & kocka, mys, had, pes & v průměru \(O(1)\) \\
+\kr{LinkedHashMap} & podle vložení & pes, kocka, mys, had & v průměru \(O(1)\) \\
+\kr{TreeMap} & seřazené & had, kocka, mys, pes & \(O(\log n)\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kr{TreeMap} má uvnitř vyvážený vyhledávací strom (viz otázka 16), proto je o něco pomalejší \zdrojo{W13a}{HashMap, LinkedHashMap, TreeMap}. Metody rozhraní \kr{Map} mají všechny tři stejné, takže změna pořadí znamená přepsat jediné slovo. \kr{TreeMap} jen potřebuje klíče, které jdou porovnat. Vlastní třída bez \kr{Comparable} a bez pravidla řazení v ní skončí výjimkou \kr{ClassCastException}. Stejně se liší \kr{HashSet}, \kr{LinkedHashSet} a \kr{TreeSet} \dopl.}
+
+\otazka{Jak rychlé jsou základní operace?}{
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{operace} & \textbf{pole} & \kr{ArrayList} & \kr{HashMap} & \kr{TreeMap} \\
+\midrule
+čtení podle indexu & \(O(1)\) & \(O(1)\) & nemá index & nemá index \\
+hledání hodnoty nebo klíče & \(O(n)\) & \(O(n)\) & \(O(1)\) & \(O(\log n)\) \\
+přidání (u seznamu na konec) & nejde & \(O(1)\) & \(O(1)\) & \(O(\log n)\) \\
+přidání na začátek & posun, \(O(n)\) & \(O(n)\) & nemá pořadí & řadí se samo \\
+\bottomrule
+\end{tabular}
+\end{center}
+U \kr{HashMap} jde o průměr a u přidání do \kr{ArrayList} o rozpočítaný průměr přes mnoho přidání \zdrojo{W13a}{ArrayList, HashMap, TreeMap}. Nemusíš to umět zpaměti. \pojem{Stačí vědět, co je uvnitř}: pole, přihrádky, strom \dopl.}
+
+\otazka{Kterou strukturu zvolíš pro konkrétní zadání?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.2\textwidth}p{0.3\textwidth}@{}}
+\toprule
+\textbf{zadání} & \textbf{struktura} & \textbf{proč} \\
+\midrule
+načti řádky a vypiš je pozpátku & \kr{ArrayList} & počet neznáš, stačí index \\
+kolikrát je v textu které slovo & \kr{HashMap} & slovo je klíč \\
+totéž, výpis podle abecedy & \kr{TreeMap} & drží klíče seřazené \\
+kolik různých jmen je v seznamu & \kr{HashSet} & bez opakování \\
+četnost součtů tří kostek & pole & malá čísla jako index \\
+šachovnice & dvourozměrné pole & pevné rozměry \\
+zákazníci v pořadí příchodu & \kr{ArrayDeque} & fronta \\
+\bottomrule
+\end{tabular}
+\end{center}
+Úloha s kostkami je z písemné práce \zdrojo{P6}{pisemnka 1.pol}. Součty jsou jen 3 až 18, takže \pojem{mapa by fungovala, ale pole je kratší i rychlejší} \dopl.}

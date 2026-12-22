@@ -1,0 +1,61 @@
+% Doplňující otázky zkoušejícího napříč otázkou 16
+\section{Doplňující otázky zkoušejícího}\label{sec:16-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Co mají zásobník, fronta a strom společného a v čem se liší?}{
+Společné mají to, že jsou \pojem{popsané operacemi} a jdou postavit z uzlů i z pole. Liší se tím, \pojem{podle čeho se vybírá další prvek}: zásobník a fronta podle pořadí příchodu, vyhledávací strom podle hodnoty.
+
+Z toho plyne i rychlost. Zásobník a fronta sahají jen na kraj, takže jsou \(O(1)\). Strom musí místo najít, takže stojí tolik, kolik je jeho výška \dopl.}
+
+\otazka{Kterou strukturu použiješ? Historie stránek, tisková fronta, telefonní seznam, pět známek.}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{úloha} & \textbf{struktura} & \textbf{proč} \\
+\midrule
+tlačítko zpět v prohlížeči & zásobník & vracíš se k poslední stránce \\
+dokumenty na tiskárnu & fronta & pořadí příchodu \\
+seznam lidí podle jména & vyhledávací strom & rychlé hledání i seřazený výpis \\
+pět známek jednoho žáka & pole & malý, pevný počet \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozhoduje otázka \pojem{co budu s daty dělat nejčastěji}, ne to, jaká data to jsou \dopl.}
+
+\otazka{Co se stane, když v programu zaměníš frontu za zásobník?}{
+Program poběží, ale \pojem{obslouží věci v opačném pořadí}. Kdyby server ukládal požadavky do zásobníku, vyřídil by vždycky ten nejnovější. Při stálém provozu by se první požadavek nemusel dočkat nikdy.
+
+U úloh, kde na pořadí nezáleží, výsledek zůstane. Součet čísel vyjde stejně. U průchodu stromem vznikne z výpisu po patrech průchod do hloubky. U obecného grafu je potřeba upravit i označování uzlů (viz otázka 20) \dopl.}
+
+\otazka{Jak obrátíš pořadí prvků ve frontě?}{
+Přelij je \pojem{do zásobníku a zpátky}. Z fronty 1, 2, 3 vložíš na zásobník postupně 1, 2, 3, takže nahoře je trojka. Při vracení do fronty jde první trojka a vznikne 3, 2, 1 \dopl.
+
+Stejně se obrátí text nebo číslice při převodu do dvojkové soustavy, kde zbytky po dělení vycházejí od poslední číslice.}
+
+\otazka{Je každý binární strom vyhledávací? Jak se to pozná?}{
+Není. Binární strom říká jen to, že má uzel \pojem{nejvýš dva potomky}. Vyhledávací má navíc pravidlo o menších a větších hodnotách.
+
+Nejjednodušší kontrola je \pojem{in-order výpis}: když je rostoucí, strom je vyhledávací. Častý omyl je porovnat každý uzel jen s jeho dvěma potomky. Strom s kořenem 50, vlevo 30 a pod třicítkou vpravo 60 takovou kontrolou projde, ale šedesátka nesmí být vlevo od padesátky \dopl.}
+
+\otazka{Je halda vyhledávací strom?}{
+Není. V prezentaci vyučujícího je halda „struktura, která rekurzivně splňuje vlastnost, že každý rodič, je vyšší než oba jeho potomci“ \zdroj{P2}{41}. Říká tedy něco o rodiči a potomcích, ale \pojem{nic o tom, co je vlevo a co vpravo}.
+
+V haldě proto najdeš hned největší prvek, je v kořeni. Jakékoli jiné číslo v ní ale musíš hledat všude. Ve vyhledávacím stromu je to naopak: kořen není ničím zvláštní, zato se dá cíleně hledat \dopl.}
+
+\otazka{Vznikne ze stejných čísel vždycky stejný strom?}{
+Nevznikne, \pojem{tvar závisí na pořadí vkládání}. Čísla 50, 30, 70, 20, 40, 60 dají kořen 50. Stejná čísla v pořadí 40, 20, 60, 30, 50, 70 dají kořen 40 a seřazená jednu dlouhou větev.
+
+In-order výpis je ale u všech stejný. Z něj samotného se proto původní strom obnovit nedá. Z pre-order výpisu ano, protože v něm rodič stojí vždycky před svými potomky \dopl.}
+
+\otazka{Proč se u stromu používá rekurze a u spojového seznamu cyklus?}{
+Protože seznam pokračuje jedním směrem, kdežto \pojem{strom dvěma}. V seznamu stačí posouvat jediný odkaz. Ve stromu se po projití levé větve musíš vrátit a jít doprava, a místo návratu si za tebe pamatuje zásobník volání.
+
+Hledání ve stromu ale rekurzi nepotřebuje. Jde pořád dolů a nikam se nevrací, takže stačí cyklus.
+
+Najednou je otevřeno tolik volání, \pojem{kolik je pater}. U rozvětveného stromu s milionem uzlů je to asi dvacet. U větve ze seřazených dat by to byl milion a Java skončí se \kr{StackOverflowError} \dopl.}
+
+\otazka{Podle čeho by strom řadil objekty, třeba žáky?}{
+Podle \pojem{klíče}, který si určíš, například podle čísla žáka nebo příjmení. Strom potřebuje jediné: umět o dvou prvcích říct, který je menší.
+
+U čísel stačí znaménko menší. U textů a vlastních tříd se v Javě volá metoda \kr{compareTo} z rozhraní \kr{Comparable} (viz otázka 14). Klíč se nesmí změnit, dokud je prvek ve stromu. Zůstal by na starém místě a hledání by ho minulo \dopl.}

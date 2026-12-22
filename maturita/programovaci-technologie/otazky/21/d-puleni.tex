@@ -1,0 +1,93 @@
+% Podotázka b: Metoda půlení intervalu
+\section{Metoda půlení intervalu}\label{sec:21-puleni}
+
+\otazka{Vysvětli princip půlení intervalu.}{
+Je to jako hádání čísla otázkami víc, nebo míň: \pojem{pokaždé zkusíš prostředek a polovinu možností zahodíš}. Odpověď ti dává znaménko funkce.
+
+Vezmeš interval s opačnými znaménky na krajích, spočítáš funkci ve středu a necháš tu polovinu, ve které se znaménko mění. Opakuješ, dokud interval není dost krátký \zdroj{SR24}{2}. Metodě se říká také \pojem{bisekce}.
+\begin{schema}{Čtyři intervaly při hledání \(\sqrt{2}\): v každém průchodu zůstane polovina, na jejíchž krajích se znaménko liší}{\dopl}
+\begin{tikzpicture}[zaklad, x=78mm, y=9mm]
+  \draw[->] (0.93,0) -- (2.12,0) node[right]{x};
+  \draw[line width=1pt] plot[domain=0.97:2.03, samples=50] (\x, {\x*\x-2});
+  \node[anchor=west] at (1.78,1.75) {};
+  \node[anchor=east] at (1.86,1.75) {\(f(x) = x^2 - 2\)};
+  \draw[dashed] (1,-1) -- (1,0) node[above]{1};
+  \draw[dashed] (2,2) -- (2,0) node[below]{2};
+  \fill (1.4142,0) circle[radius=1.6pt] node[above left=1pt and -2pt]{kořen};
+  \foreach \a/\b/\s/\y/\z in {1/2/1.5/-1.6/{ve středu +, zahodí se pravá polovina}, 1/1.5/1.25/-2.3/{ve středu −, zahodí se levá}, 1.25/1.5/1.375/-3.0/{ve středu −, zahodí se levá}, 1.375/1.5/1.4375/-3.7/{ve středu +, zahodí se pravá}}
+    {\draw[|-|] (\a,\y) -- (\b,\y); \draw[vybrany] (\s,\y-0.13) -- (\s,\y+0.13); \node[anchor=west] at (2.04,\y) {\z};}
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Kdy půlení intervalu funguje jistě?}{
+Když jsou splněné \pojem{dvě podmínky} \zdroj{W3}{4, 6}:
+\begin{enumerate}
+  \item funkce je na intervalu \pojem{spojitá}, její graf nakreslíš jedním tahem,
+  \item na krajích má \pojem{opačná znaménka}, tedy \(f(a) \cdot f(b) < 0\).
+\end{enumerate}
+Potom uvnitř kořen je a metoda ho nemůže ztratit. V každém průchodu totiž necháváš interval, který druhou podmínku zase splňuje. Délka se pokaždé zmenší na polovinu, takže se jednou dostane pod jakoukoli přesnost \dopl.}
+
+\otazka{Jak program pozná, kterou polovinu nechat?}{
+Podle znaménka součinu \(f(a) \cdot f(s)\), kde \textit{s} je střed \zdroj{W3}{8}:
+\begin{itemize}
+  \item \pojem{záporný}: znaménko se mění vlevo, pravý kraj se posune do středu,
+  \item \pojem{kladný}: vlevo je znaménko stejné, kořen je vpravo a do středu se posune levý kraj,
+  \item \pojem{nula}: střed je přímo kořen.
+\end{itemize}
+V programu stačí podmínka \kr{f(a) * f(s) <= 0}. Při nule se kořen stane krajem intervalu a další půlení k němu interval přitáhne \dopl.}
+
+\otazka{Jak půlení naprogramuješ?}{
+Cyklem \pojem{while s podmínkou na délku intervalu}. Před ním patří kontrola znamének:
+\kod[firstline=6, lastline=16, gobble=4]{21/Puleni.java}
+Proměnné musí být typu \kr{double}. S celými čísly by \kr{(1 + 2) / 2} vyšlo 1 a interval by se nezkrátil \dopl.}
+
+\otazka{Kolik průchodů bude půlení potřebovat?}{
+\pojem{Kolikrát musíš délku intervalu vydělit dvěma, aby klesla pod přesnost.} Hledá se tedy nejmenší \textit{n}, pro které je \(2^n \ge (b - a) : \varepsilon\). Pro interval délky 1:
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{přesnost} & 0,1 & 0,01 & 0,001 & 0,0001 & 0,000001 \\
+\midrule
+\textbf{průchodů} & 4 & 7 & 10 & 14 & 20 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Počet nezávisí na funkci, jen na délce intervalu a přesnosti. Proto ho znáš ještě před výpočtem. Roste logaritmicky, desetkrát větší přesnost stojí jen tři až čtyři průchody navíc \dopl.}
+
+\otazka{Co je výsledkem půlení a jak velká je jeho chyba?}{
+\pojem{Střed posledního intervalu}. Chyba je nejvýš polovina jeho délky, protože kořen je někde uvnitř a dál než ke kraji to od středu být nemůže \zdroj{W18a}{23}.
+
+Tohle jiné metody zaručit neumějí. U nich jen odhaduješ podle toho, že se výsledek přestal měnit \dopl.}
+
+\otazka{Jaké jsou výhody a nevýhody půlení?}{
+\begin{itemize}
+  \item \pojem{Výhody:} při splněných podmínkách dojde k výsledku vždycky \zdroj{W3}{6}, počet průchodů i největší chybu znáš předem a nepotřebuješ derivaci.
+  \item \pojem{Nevýhody:} je pomalé, protože z hodnoty funkce využije jen znaménko. Musíš předem znát interval s opačnými znaménky a nenajdeš kořen, kde se graf osy jen dotkne.
+\end{itemize}
+Pomalé tady ale znamená desítky průchodů, a to počítač u jedné rovnice nepozná \dopl.}
+
+\otazka{Co půlení udělá, když funkce není spojitá?}{
+Může \pojem{najít kořen, který neexistuje}. Funkce \(1/x\) je v bodě −1 záporná a v bodě 2 kladná. Nulu nemá nikde, v bodě 0 je v grafu díra.
+
+Program přesto půlí dál a po 15 průchodech ohlásí číslo −0,000015. Prozradí to dosazení zpátky: místo hodnoty blízké nule vyjde obrovské číslo \dopl.}
+
+\otazka{V intervalu je víc kořenů. Který půlení najde?}{
+\pojem{Některý z nich, předem nevíš který} \zdroj{W3}{8}. Podmínka opačných znamének platí i pro tři kořeny, takže metoda poběží normálně a o ostatních se nedozvíš.
+
+Proto se před metodou dělá separace. Každý malý interval s jedním kořenem se pak řeší zvlášť.}
+
+\otazka{Čím se půlení intervalu podobá binárnímu vyhledávání?}{
+Je to \pojem{stejný nápad}: podívat se doprostřed a polovinu zahodit. Vyučující binárnímu vyhledávání dokonce říká bisekce \zdrojo{P7}{zadani.txt}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{binární vyhledávání} & \textbf{půlení intervalu} \\
+\midrule
+co se půlí & úsek seřazeného pole & úsek číselné osy \\
+co rozhoduje & porovnání s prostředním prvkem & znaménko funkce ve středu \\
+podmínka & seřazené pole & spojitá funkce, opačná znaménka \\
+konec & prvek nalezen, nebo úsek prázdný & interval kratší než přesnost \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pole má prvků konečně mnoho, kdežto číselnou osu půlíš libovolně dlouho. Konec si proto musíš určit přesností \dopl. Binární vyhledávání podrobně viz otázka 9.}

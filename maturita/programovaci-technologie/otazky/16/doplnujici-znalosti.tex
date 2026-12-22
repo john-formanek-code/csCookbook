@@ -1,0 +1,67 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Zásobník a fronta v praxi}\label{sec:16-dopl-praxe}
+
+\otazka{Jak v editoru fungují příkazy zpět a znovu?}{
+Pomocí \pojem{dvou zásobníků}. Každá úprava se uloží na zásobník \textit{zpět}. Příkaz zpět vezme jeho vrchol, změnu zruší a přesune ji na zásobník \textit{znovu}. Příkaz znovu udělá totéž opačně.
+
+Když po kroku zpět napíšeš něco nového, zásobník \textit{znovu} se smaže. Vrácené kroky totiž navazovaly na text, který už neexistuje. Proto se v editoru k zrušené větvi úprav obvykle nedostaneš \dopl.}
+
+\otazka{Jde postavit frontu ze dvou zásobníků?}{
+Jde. Přidávej do prvního, odebírej z druhého. Když je druhý prázdný, \pojem{přelij do něj celý první}, čímž se pořadí obrátí \zdroj{W16d}{222}.
+\kod[firstline=5, lastline=17, gobble=4]{16/FrontaZeZasobniku.java}
+Přelévání vypadá pomale, ale každý prvek se přelije jen jednou za život. V průměru tedy na jeden prvek připadá pořád stejně práce. Úloha hezky ukazuje, že stejné chování zvenku může mít uvnitř úplně jiné provedení.}
+
+\otazka{Co se stane, když do fronty přibývá víc, než se stíhá odebírat?}{
+Fronta \pojem{roste, prodlužuje se čekání a nakonec dojde paměť}. Fronta vyrovná krátkou špičku, ale trvalé přetížení jen odloží.
+
+Když přichází 12 požadavků za sekundu a server zvládne 10, po minutě jich čeká 120 a nový si počká 12 sekund. Řešení je dát frontě největší délku a další požadavky rovnou odmítnout, nebo přidat dalšího, kdo odebírá. Rychlé odmítnutí je pro uživatele lepší než odpověď, na kterou už dávno nečeká \dopl.}
+
+\otazka{Proč bývá pole v praxi rychlejší než spojová struktura, i když mají stejnou složitost?}{
+Kvůli tomu, \pojem{jak procesor čte paměť}. Nenačítá po jedné hodnotě, ale po celých blocích do rychlé vyrovnávací paměti, cache \zdroj{W16d}{204}. V poli leží další prvky hned vedle, takže už jsou načtené.
+
+Uzly můžou být v paměti rozházené a za každým odkazem se často musí do pomalé hlavní paměti. Složitost \(O(n)\) říká jen to, jak práce roste, ne kolik stojí jeden krok (viz otázka 18).}
+
+\otazka{Proč se u zásobníku objektů v poli má odebrané místo přepsat na null?}{
+Aby na odebraný objekt \pojem{nezůstal zapomenutý odkaz}. Metoda \kr{pop} jen sníží počet a v poli zůstane, co tam bylo. U čísel to nevadí.
+
+U objektů ale Java uklízí z paměti jen to, na co už nikdo neukazuje. Velký obrázek odebraný ze zásobníku by v paměti zůstal, dokud ho nepřepíše další \kr{push}. Stačí proto po přečtení přidat \kr{data[pocet] = null} \dopl.}
+
+\section{Stromy podrobněji}\label{sec:16-dopl-stromy}
+
+\otazka{Jak se vyhledávací strom sám vyvažuje?}{
+Po vložení zkontroluje výšky podstromů, a když se liší moc, \pojem{pootočí} kousek stromu. Té úpravě se říká \pojem{rotace} \zdroj{W1}{80}.
+\begin{schema}{Rotace doleva po vložení 20, 30, 40: prostřední hodnota se stane kořenem}{\dopl}
+\begin{tikzpicture}[graf]
+  \node[uzel] (a) at (0,0) {20};
+  \node[uzel, vybrany] (b) at (1.1,-1) {30};
+  \node[uzel] (c) at (2.2,-2) {40};
+  \draw (a) -- (b) -- (c);
+  \draw[->] (3.2,-1) -- (4.6,-1);
+  \node[uzel, vybrany] (d) at (6.6,-0.5) {30};
+  \node[uzel] (e) at (5.6,-1.6) {20};
+  \node[uzel] (f) at (7.6,-1.6) {40};
+  \draw (d) -- (e);
+  \draw (d) -- (f);
+\end{tikzpicture}
+\end{schema}
+Pravidlo menší vlevo, větší vpravo zůstane zachované a změní se jen pár odkazů. Nejznámější takový strom je \pojem{AVL}: výšky obou podstromů se v něm u žádného uzlu neliší o víc než jedna \zdroj{W16d}{191}. Podobný strom má uvnitř i \kr{TreeMap}.}
+
+\otazka{Proč se strom nevyvažuje dokonale?}{
+Protože by to stálo \pojem{víc, než kolik by se tím získalo}. Dokonale vyvážený strom může jediné vložení donutit k přestavbě téměř všech uzlů \zdroj{W16d}{189--191}.
+
+Volnější pravidlo dovolí stromu trochu křivosti. Je pak nanejvýš o několik pater vyšší, ale na opravu stačí pár rotací. Je to častý obchod: malé zhoršení jedné operace za velké zlevnění druhé \dopl.}
+
+\otazka{Jak projdeš stromem do hloubky bez rekurze?}{
+Vezmeš si \pojem{vlastní zásobník} místo zásobníku volání. Vlož do něj kořen. Pak opakuj: odeber uzel, vypiš ho, vlož jeho pravého potomka a potom levého.
+
+Pravý jde na zásobník první, aby byl levý nahoře a přišel na řadu dřív. Výsledek je pre-order. Pro strom s kořenem 50 a potomky 30 a 70: vypíše se 50, na zásobníku je 70 a 30, vypíše se 30 s celou levou větví a nakonec 70. Když v postupu vyměníš zásobník za frontu a potomky vložíš v opačném pořadí, dostaneš výpis po patrech \dopl.}
+
+\otazka{Jak prioritní fronta tak rychle najde nejmenší prvek?}{
+Nehledá ho, má ho \pojem{pořád v kořeni haldy}. Rodič je v ní vždycky menší než oba potomci, takže nejmenší je úplně nahoře.
+
+Nový prvek se připojí na konec posledního patra a \pojem{probublává nahoru}: dokud je menší než jeho rodič, vymění si s ním místo. Při odebrání se do kořene přesune poslední prvek a stejným způsobem klesá dolů. Obojí projde nejvýš jednu cestu, tedy \(O(\log n)\) \zdroj{W16d}{85--87}. Neseřazená řada by nejmenší prvek hledala pokaždé znovu.}
+
+\otazka{Proč databázový index není binární strom?}{
+Protože leží na disku a tam je drahý \pojem{každý skok na jiné místo}. Přečíst jeden blok trvá skoro stejně jako přečíst jediný bajt \zdroj{W16d}{204}. Binární strom by skákal při každém porovnání.
+
+Index proto používá \pojem{B-strom}, jehož uzel má stovky hodnot a potomků a zabere celý blok. Strom je pak velmi nízký, čtyři patra stačí na desítky milionů záznamů \zdroj{W16d}{204}. Hodnoty jsou v něm seřazené, takže pomůže i s podmínkou na rozsah, třeba věk mezi 18 a 26 \zdrojo{W116c}{B-tree Indexes}.}

@@ -1,0 +1,94 @@
+% Ústní odpověď na celou otázku 21. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:21-ustni}
+
+\subsection*{O čem otázka je}
+
+Kvadratickou rovnici vyřeším vzorcem. U většiny rovnic ale žádný použitelný vzorec není. Stačí, když je neznámá jednou v exponentu a jednou mimo něj, a běžnými úpravami ji samotnou nedostanu. Řešení přitom existuje a v praxi mi stačí znát ho na pár desetinných míst.
+
+Takový výsledek hledá \pojem{numerická matematika}. Vezmu odhad, jednoduchým výpočtem ho zlepším a opakuju to, dokud není dost přesný. Člověka by to unavilo, počítač ne. Vždycky přitom volím mezi \pojem{přesností a rychlostí}: čím přesnější výsledek chci, tím víc kroků to stojí.
+
+\subsection*{Polynom a jeho uložení v programu}
+
+Začnu výrazem, se kterým se počítá nejčastěji. \pojem{Polynom}, česky mnohočlen, je součet mocnin x, kde je každá mocnina vynásobená nějakým číslem. Třeba dvě x na třetí mínus šest x na druhou plus dvě x mínus jedna. Popisuje se jím například dráha hozeného míče. Pro počítač je pohodlný, protože k jeho výpočtu stačí násobit a sčítat.
+
+Číslům před mocninami se říká \pojem{koeficienty}, tady jsou to dva, mínus šest, dva a mínus jedna. Nejvyšší mocnina určuje \pojem{stupeň} polynomu, tenhle je třetího stupně.
+
+V programu uložím jen koeficienty, a to do \pojem{pole} desetinných čísel. Mocniny ukládat nemusím, protože je poznám z pozice v poli. Polynom třetího stupně má čtyři prvky, vždycky o jeden víc, než je stupeň. Proti samostatným proměnným je výhoda v tom, že stejný program zvládne polynom libovolného stupně.
+
+Pozor si dávám na dvě věci. Když některá mocnina chybí, musím na její místo uložit \pojem{nulu}. Třeba x na třetí mínus čtyři x plus jedna uložím jako jedna, nula, mínus čtyři, jedna. Bez nuly by se z x na třetí stalo x na druhou.
+
+Také si musím určit \pojem{pořadí}. Ukládám od nejvyšší mocniny, protože tak se polynom píše i počítá.
+
+\subsection*{Hornerovo schéma}
+
+S polynomem nejčastěji potřebuju dosadit za x a zjistit jeho \pojem{hodnotu}. Při přímém dosazení počítám x na třetí, potom zase od začátku x na druhou, každou mocninu vynásobím koeficientem a všechno sečtu. Část práce tím dělám dvakrát, protože přes x na druhou jdu už cestou k x na třetí.
+
+\pojem{Hornerovo schéma} se mocninám vyhne úplně. Z členů, které obsahují x, ho postupně vytýkám před závorku. Z mého polynomu vznikne závorka dvě x mínus šest, ta se násobí x, přičtou se dva, to celé se znovu násobí x a odečte se jedna. Hodnota zůstala stejná, ale žádná mocnina tam není.
+
+Počítám od vnitřní závorky ven a opakuju pořád totéž: \pojem{vynásob a přičti}. Zkusím to v bodě tři. První koeficient, dvojku, opíšu. Vynásobím ji trojkou, to je šest, a přičtu další koeficient, mínus šest. Vyjde nula. Nulu vynásobím trojkou, přičtu dvojku a mám dva. Dva krát tři je šest, bez jedné pět. Hodnota polynomu v bodě tři je \pojem{pět}.
+
+Násobení je přesně tolik, kolik je stupeň polynomu, tady tři. Při přímém dosazení jich je šest. U stupně sto už je to sto násobení proti pěti tisícům. Složitost je tedy \pojem{lineární} místo kvadratické. Vyplatí se to hlavně tehdy, když potřebuju hodnot hodně, třeba při kreslení grafu.
+
+V programu je to jediný cyklus. V jedné proměnné držím mezivýsledek, na začátku první koeficient. V každém kroku ho vynásobím zadaným bodem a přičtu další prvek pole. Když cyklus doběhne, je v té proměnné hledaná hodnota.
+
+Schéma mi navíc řekne, jestli je zadané číslo \pojem{kořen}. To je takové x, pro které polynom vyjde nula. Když je na konci schématu nula, kořen to je. Ostatní mezivýsledky jsou pak koeficienty menšího polynomu, ve kterém zůstaly zbylé kořeny.
+
+\subsection*{Numerické řešení rovnic}
+
+Tím se dostávám k rovnicím. Metody, které teď popíšu, umějí vlastně jedinou věc: najít, kde se funkce rovná nule. Každou rovnici proto převedu tak, že všechno přesunu na jednu stranu. Na grafu pak hledám místo, kde křivka \pojem{protíná vodorovnou osu}.
+
+Obě metody ukážu na odmocnině ze dvou. Hledám číslo, jehož druhá mocnina jsou dvě. Po převedení na jednu stranu mám funkci x na druhou mínus dva a její kladný kořen je právě odmocnina ze dvou, asi 1,4142. Výsledek znám, takže je dobře vidět, jak se k němu metody blíží.
+
+Nejdřív musím vědět, kde přibližně hledat. Dosazuju celá čísla a sleduju znaménko. V jedničce vyjde mínus jedna, ve dvojce plus dva, takže kořen leží mezi nimi. Téhle přípravě se říká \pojem{separace kořene}.
+
+A předem si zvolím \pojem{přesnost}, třeba jednu desetitisícinu. Čekat na přesnou nulu nemůžu. Počítač desetinná čísla zaokrouhluje, takže přesná nula nemusí vyjít nikdy. Výpočet zastavím, jakmile je výsledek dost blízko.
+
+\subsection*{Metoda půlení intervalu}
+
+První metoda funguje jako \pojem{hádání čísla}. Někdo si myslí číslo od jedné do tisíce a na každý tip odpoví víc, nebo míň. Nejlepší je ptát se vždy na prostředek, protože tím pokaždé zahodím polovinu možností.
+
+U rovnice mi místo člověka odpovídá \pojem{znaménko funkce}. Mám interval od jedné do dvou, vlevo vychází mínus, vpravo plus. Do funkce dosadím střed, jedna a půl, a vyjde čtvrtina, tedy plus. Znaménko se mění vlevo od středu, kořen je tedy tam a pravou polovinu zahodím. Dál hledám mezi jedničkou a jedna a půl.
+
+Další střed je 1,25. Tam vyjde mínus, znaménko se tedy mění vpravo a zahodím levou polovinu. Zbývá úsek od 1,25 do 1,5. Po dvou krocích je interval čtyřikrát kratší, než byl na začátku.
+
+Takhle pokračuju, dokud není interval kratší než zvolená přesnost. Na krajích nechávám vždycky opačná znaménka, a proto je kořen celou dobu uvnitř. Jen ho svírám čím dál těsněji. V programu držím oba kraje a v každém kroku jeden z nich přesunu do středu. Výsledek je střed posledního intervalu.
+
+Aby metoda fungovala jistě, musí platit dvě podmínky. Na krajích jsou \pojem{opačná znaménka} a funkce je \pojem{spojitá}, to znamená, že její graf nakreslím jedním tahem. Taková čára se z mínusu do plusu nedostane jinak než přes nulu. Když je v grafu díra, může osu přeskočit a metoda najde kořen, který neexistuje.
+
+Výhodou je \pojem{jistota}. Při splněných podmínkách dojdu k výsledku vždycky a počet kroků znám předem. Z intervalu délky jedna na desetitisícinu je to čtrnáct půlení, protože dva na čtrnáctou už je víc než deset tisíc. Nevýhoda je, že je metoda \pojem{pomalá}. Z hodnoty funkce totiž využije jen znaménko a nevšímá si, jestli je kořen blízko, nebo daleko.
+
+\subsection*{Newtonova metoda tečen}
+
+Newtonova metoda si všímá i toho, \pojem{kam graf míří}. Představím si, že stojím na křivce kus od kořene. Celou křivku nevidím, ale vím, jak je v mém místě strmá. Nakreslím proto přímku, která se křivky v tomhle bodě dotýká a má stejný sklon. To je \pojem{tečna}.
+
+Blízko místa dotyku se tečna od křivky skoro neliší. A kde protne osu přímka, to se na rozdíl od křivky spočítá snadno. Tenhle průsečík vezmu jako \pojem{nový, lepší odhad}. V něm se vrátím na křivku, udělám další tečnu a opakuju to. Na obrázku tečny postupně sjíždějí ke kořeni.
+
+Sklon tečny udává \pojem{derivace}. Říká, o kolik tečna stoupne, když se posunu o jedničku doprava. Když hodnotu funkce vydělím sklonem, vyjde mi, \pojem{jak daleko} se mám po ose posunout.
+
+Zkusím to na odmocnině ze dvou. Derivace mé funkce je dvě x. Začnu ve dvojce, kde má funkce hodnotu dva a sklon čtyři. Dva děleno čtyřmi je půl. Funkce je tu kladná a roste, kořen je tedy vlevo a posunu se na jedna a půl. Druhý krok dá 1,4167 a třetí už 1,4142. Čtvrtý jen potvrdí, že se výsledek už skoro nemění, a tím výpočet končí.
+
+V programu si stačí pamatovat starý a nový odhad. Zastavuju totiž ve chvíli, kdy se dva odhady po sobě liší o méně než zvolená přesnost.
+
+Čtyři kroky místo čtrnácti nejsou náhoda. Čím blíž jsem kořeni, tím víc se křivka podobá přímce a tím přesnější je další odhad. Počet správných číslic se tam v každém kroku obvykle zhruba \pojem{zdvojnásobí}.
+
+Za rychlost se ale platí jistotou, metoda \pojem{může selhat}. Když je tečna vodorovná, osu nikdy neprotne a ve výpočtu se dělí nulou. U mého příkladu se to stane, když začnu v nule. Odhady se taky můžou \pojem{zacyklit} a přeskakovat pořád mezi dvěma body. A z nešikovného startu můžou odskočit k úplně jinému kořeni, protože metoda na rozdíl od půlení žádný interval nehlídá.
+
+Proto začínám blízko kořene a do programu dám \pojem{největší povolený počet kroků}. Když se vyčerpá, program oznámí, že kořen nenašel, místo aby běžel donekonečna. Derivaci navíc musím znát. Když ji nemám, nahradím tečnu \pojem{sečnou}, tedy přímkou přes dva body grafu. To je metoda sečen.
+
+\subsection*{Kterou metodu zvolit}
+
+Půlení potřebuje jen interval s opačnými znaménky a dojde vždycky, ale pomalu. Newtonova metoda potřebuje derivaci a dobrý start, zato je velmi rychlá. V praxi se hodí je \pojem{spojit}: pár půleními se dostanu blízko kořene a zbytek dopočítá Newton.
+
+A vrátí se mi i Hornerovo schéma. Newtonova metoda chce v každém kroku hodnotu funkce i derivaci. Když je funkce polynom, dostanu obojí Hornerovým schématem, stačí ho použít dvakrát za sebou.
+
+Nakonec výsledek vždycky \pojem{dosadím zpátky} do rovnice. Když vyjde skoro nula, mám kontrolu, i když přesné řešení neznám.
+
+\poznamky{\textbf{Čas.} Asi 11 minut. Na tabuli si při řeči napiš Hornerovo schéma pro bod 3, nakresli úsečku od 1 do 2 se dvěma půleními a jednu tečnu ke křivce. Když času ubývá, vynech uložení nulového koeficientu a dělení polynomu kořenem.\par
+\textbf{Zdroje k odpovědi.}
+Proč numericky, přesnost a rychlost: \zdroj{SR24}{1}.
+Polynom a Hornerovo schéma: \zdroj{SR24}{1}, \zdroj{W2}{1--5}, \zdroj{W18b}{13}.
+Kořen, separace a zastavení výpočtu: \zdroj{W3}{3--6}.
+Půlení intervalu: \zdroj{SR24}{2}, \zdroj{W3}{8}.
+Newtonova metoda, její rychlost a selhání: \zdroj{W3}{16--18}, \zdroj{W18a}{27--30}.
+Metoda sečen: \zdroj{W3}{19}. Spojení metod: \zdroj{W3}{6}.
+Příklad s odmocninou, hádání čísla a vysvětlení pojmů jsou doplněné.}

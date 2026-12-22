@@ -1,0 +1,165 @@
+% Podotázka a: Efektivní algoritmy převodu textu na Morseovu abecedu a zpět
+\section{Převod textu na Morseovu abecedu a zpět}\label{sec:19-morse}
+
+\otazka{Co je Morseova abeceda a k čemu slouží?}{
+Zápis, ve kterém každému znaku odpovídá \pojem{skupina krátkých a dlouhých signálů}, na papíře teček a čárek \zdroj{SR20}{1}. K přenosu zprávy pak stačí cokoli, co jde zapnout a vypnout: světlo, zvuk nebo proud v drátu.
+
+Není to šifra. Tabulku zná každý, takže zprávu před nikým neskrývá \dopl.}
+
+\otazka{Jak vypadá tabulka Morseovy abecedy?}{
+\begin{center}\small
+\begin{tabular}{@{}ll@{\hspace{2.2em}}ll@{\hspace{2.2em}}ll@{\hspace{2.2em}}ll@{}}
+\toprule
+A & \kr{.-} & H & \kr{....} & N & \kr{-.} & U & \kr{..-} \\
+B & \kr{-...} & CH & \kr{----} & O & \kr{---} & V & \kr{...-} \\
+C & \kr{-.-.} & I & \kr{..} & P & \kr{.--.} & W & \kr{.--} \\
+D & \kr{-..} & J & \kr{.---} & Q & \kr{--.-} & X & \kr{-..-} \\
+E & \kr{.} & K & \kr{-.-} & R & \kr{.-.} & Y & \kr{-.--} \\
+F & \kr{..-.} & L & \kr{.-..} & S & \kr{...} & Z & \kr{--..} \\
+G & \kr{--.} & M & \kr{--} & T & \kr{-} & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tabulka je z \zdroj{SR20}{1}. CH má jen její česká podoba, v mezinárodní není \zdroj{W16i}{2}.
+
+\pojem{Číslice} mají vždy pět značek a pravidlo: 1 až 5 začínají tolika tečkami, kolik číslice udává, a zbytek jsou čárky, třeba 2 je \kr{..---}. U 6 až 9 je to obráceně, 6 začíná jednou čárkou a 9 čtyřmi. Nula je pět čárek.
+
+Celou tabulku umět nemusíš, k vysvětlení převodu stačí pár písmen, třeba E, T, A, N, S, O a K \dopl.}
+
+\otazka{Proč mají písmena v morseovce různě dlouhé kódy?}{
+Aby byla zpráva co nejkratší: \pojem{častá písmena mají krátký kód}. Absolvent školy píše, že abeceda „vyplývá ze statistiky a pravděpodobnosti“ \zdroj{SR20}{1}. V angličtině jsou nejčastější E a T, proto mají jedinou tečku a jedinou čárku \zdroj{W16b}{45}.
+
+Na stejné myšlence stojí komprese (viz otázka 1). Huffmanovo kódování podle prezentace vyučujících „zajišťuje, že se znak s nejvyšší četností bude kódovat pomocí nejkratší posloupnosti“ \zdroj{P79}{37}.}
+
+\otazka{Proč morseovka potřebuje oddělovače?}{
+Protože \pojem{kód jednoho znaku bývá začátkem jiného}. Bez hranic mezi písmeny se dá stejný zápis přečíst víc způsoby:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{zápis bez oddělovačů} & \textbf{co může znamenat} \\
+\midrule
+\kr{.-} & A, nebo E a T \\
+\kr{...} & S, nebo I a E, nebo E a I, nebo třikrát E \\
+\bottomrule
+\end{tabular}
+\end{center}
+Hranice se ztratí už při zápisu, takže je žádný program zpátky nedopočítá. Je to cena za různě dlouhé kódy. Kdyby měl každý znak přesně pět značek, stačilo by zprávu krájet po pěti \dopl.}
+
+\otazka{Jak se v morseovce odděluje písmeno, slovo a věta?}{
+V zápisu na počítači \pojem{jedním, dvěma a třemi lomítky} \zdroj{SR20}{1}. Při vysílání se odděluje pauzou: čárka trvá jako tři tečky, mezera mezi písmeny také a mezera mezi slovy jako sedm teček \zdroj{W16i}{3}.
+
+V programu z toho plyne jednoduché pravidlo. Za každým písmenem je jedno lomítko a mezera přidá další. Dvě lomítka mezi slovy tak vzniknou sama \zdrojo{H7}{Morseovka}.}
+
+\otazka{Co znamená, že je převod efektivní?}{
+Že se náhrada za znak \pojem{nehledá, ale rovnou se na ni sáhne}. Práce na jednom znaku pak nezávisí na tom, kolik znaků má tabulka.
+
+Neefektivní převod prochází tabulku od začátku. U 26 písmen je to v průměru 13,5 porovnání, pokud jsou všechna stejně častá. Text o tisíci písmenech tak stojí 13\,500 porovnání, kdežto podle indexu se do pole sáhne jen tisíckrát \dopl. U tabulky uložené v \kr{enum} absolvent jako nevýhodu píše „Pomalý (Vyhledávání)“ \zdroj{SR20}{2}.}
+
+\otazka{Jak převedeš text na morseovku bez hledání?}{
+\begin{enumerate}
+  \item Kódy ulož do \pojem{pole seřazeného podle abecedy}: index 0 je A, index 25 je Z.
+  \item Text převeď na velká písmena a projdi ho po znacích.
+  \item Od písmene odečti \kr{'A'}. Vyjde jeho pořadí a to je rovnou \pojem{index do pole} \zdroj{SR20}{3}.
+  \item Kód připoj k výsledku a za něj lomítko. Mezera přidá jen další lomítko.
+\end{enumerate}
+\kod[firstline=15, lastline=22, gobble=4]{19/Morse.java}
+Pro \kr{Ahoj} vyjde \kr{.-/..../---/.---/}.}
+
+\otazka{Proč se dá od písmene odečíst písmeno?}{
+Protože \kr{char} je v Javě celočíselný typ a ukládá \pojem{pořadové číslo znaku}. Při počítání se převede na \kr{int} \zdroj{W16k}{5.6}.
+
+A má číslo 65, B 66 a tak dál bez mezery až do Z. Pro H je to \(72 - 65 = 7\), tedy osmé písmeno, když se počítá od nuly. Opačně stačí číslo přičíst k \kr{'A'} a výsledek přetypovat na \kr{char} \dopl.}
+
+\otazka{Co s číslicemi, mezerou a ostatními znaky?}{
+\begin{itemize}
+  \item \pojem{Číslice} leží v tabulce znaků jinde než písmena, mají proto vlastní pole a index \kr{c - '0'}.
+  \item \pojem{Mezera} se změní na oddělovač slov.
+  \item \pojem{Písmena s háčky a čárkami} v tabulce nejsou. Index by padl mimo pole a program by skončil výjimkou. Text se jich předem zbaví, nebo se vynechají \dopl.
+  \item \pojem{CH} má vlastní kód \kr{----} \zdroj{SR20}{1}. Program se na něj musí zeptat dřív než na samotné C.
+\end{itemize}
+Jiná možnost je jedno pole o 128 prvcích, kde je indexem přímo číslo znaku: \kr{mtab['A']}, \kr{mtab['7']} \zdrojo{VP1}{Morse.java}. Nic se neodečítá, ale asi polovina míst je nevyužitá a musí v nich být aspoň otazník.}
+
+\otazka{Proč se výsledek skládá přes \kr{StringBuilder}, a ne operátorem \kr{+=}?}{
+Protože \kr{String} se nedá změnit. Každé \kr{+=} vytvoří \pojem{nový řetězec a celý dosavadní text do něj zkopíruje}. U dlouhé zprávy se tak kopíruje pořád víc a práce roste kvadraticky.
+
+\kr{StringBuilder} jen připisuje na konec (viz otázka 15). Ukázka absolventa používá \kr{+=} \zdroj{SR20}{3}. Funguje, na krátkém textu rozdíl nepoznáš, ale efektivní převod to pokazí \dopl.}
+
+\otazka{Proč je cesta zpátky těžší než cesta tam?}{
+Ze dvou důvodů:
+\begin{enumerate}
+  \item \pojem{Není předem jasné, kde kód končí.} Na vstupu není jeden znak, ale různě dlouhá skupina značek. Vyřeší to oddělovač.
+  \item \pojem{Kód není číslo}, takže ho nejde hned použít jako index. Vyřeší to mapa, nebo strom, který z kódu číslo spočítá \dopl.
+\end{enumerate}
+Procházet kvůli každému kódu celou tabulku by fungovalo taky, ale bylo by to zase hledání.}
+
+\otazka{Jak se zpráva rozdělí na jednotlivé kódy?}{
+Metodou \pojem{\kr{split("/")}}. Ze zápisu \kr{-/---//.---/.} vzniknou čtyři kódy a mezi nimi jeden prázdný řetězec: T, O, prázdný, J, E. Prázdný vznikne tam, kde jsou dvě lomítka za sebou, a znamená \pojem{mezeru mezi slovy}.
+
+Prázdné řetězce na úplném konci \kr{split} zahodí. Závěrečná lomítka proto není potřeba ošetřovat \dopl.}
+
+\otazka{Jak funguje převod zpátky přes mapu?}{
+\kr{HashMap} ukládá dvojice \pojem{klíč a hodnota}. Klíčem je kód, hodnotou písmeno. Mapa se jednou naplní z téže tabulky, která slouží ke kódování, jen se strany prohodí.
+\kod[firstline=24, lastline=31, gobble=4]{19/Morse.java}
+Mapa neprochází všechny dvojice. Z klíče spočítá číslo a podle něj ví, kde hodnota leží. Najít ji proto trvá v průměru pořád stejně dlouho \zdrojo{W119a}{popis třídy}. Metoda \kr{getOrDefault} vrátí pro neznámý kód otazník, takže program nespadne \dopl.}
+
+\otazka{Jak vypadá binární strom morseovky a jak se v něm hledá?}{
+Kořen je prázdný. \pojem{Tečka vede doleva, čárka doprava.} Písmeno leží v uzlu, kam dovede jeho kód \zdroj{SR20}{4}. Pro K, tedy \kr{-.-}, se jde doprava, doleva a doprava:
+\begin{schema}{Horní část stromu Morseovy abecedy. Pod písmenem je pozice v poli, zvýrazněná je cesta ke K}{\zdroj{SR20}{4}}
+\begin{tikzpicture}[graf]
+  \foreach \n/\p/\x/\y in {1/ /0/0, 2/E/-3.6/-1.3, 4/I/-5.4/-2.6, 5/A/-1.8/-2.6, 7/M/5.4/-2.6,
+    8/S/-6.3/-3.9, 9/U/-4.5/-3.9, 10/R/-2.7/-3.9, 11/W/-0.9/-3.9, 12/D/0.9/-3.9, 14/G/4.5/-3.9, 15/O/6.3/-3.9}
+    \node[uzel, label={[font=\scriptsize, inner sep=1pt]below:\n}] (n\n) at (\x,\y) {\p};
+  \foreach \n/\p/\x/\y in {3/T/3.6/-1.3, 6/N/1.8/-2.6, 13/K/2.7/-3.9}
+    \node[uzel, vybrany, label={[font=\scriptsize, inner sep=1pt]below:\n}] (n\n) at (\x,\y) {\p};
+  \foreach \a/\b in {1/2, 2/4, 2/5, 3/7, 4/8, 4/9, 5/10, 5/11, 6/12, 7/14, 7/15} \draw (n\a) -- (n\b);
+  \foreach \a/\b in {1/3, 3/6, 6/13} \draw[vybrany] (n\a) -- (n\b);
+\end{tikzpicture}
+\end{schema}
+Kroků je tolik, kolik má kód značek, u písmen a číslic nejvýš pět. Nezáleží na tom, kolik je ve stromu písmen \dopl.}
+
+\otazka{Proč je ve stromu v poli tečka krát dva a čárka krát dva plus jedna?}{
+Protože \pojem{každý uzel má dva potomky a každému musí patřit jiné místo}. Kořen je na pozici 1, jeho potomci na 2 a 3, jejich potomci na 4 až 7. Potomci uzlu \(p\) jsou vždy \(2p\) a \(2p + 1\) \zdroj{SR20}{4}.
+
+Žádné dva uzly tak nedostanou stejné číslo. Od nuly by se začít nedalo: dvojnásobek nuly je zase nula a cesta doleva by se nehnula z místa \dopl.}
+
+\otazka{Jak se strom v poli naprogramuje?}{
+Stačí metoda, která \pojem{z kódu spočítá pozici}. Strom jako samostatná struktura s odkazy vůbec nevznikne:
+\kod[firstline=4, lastline=11, gobble=4]{19/MorseStrom.java}
+Stejná metoda poslouží dvakrát. Při naplnění se zapíše \kr{STROM[pozice(kod)] = znak} pro každý řádek tabulky. Při čtení se jen vezme \kr{STROM[pozice(kod)]} \dopl.}
+
+\otazka{Jak velké pole strom potřebuje?}{
+\pojem{64 míst} pro písmena a číslice. Nejdelší kód má pět značek, tedy pět zdvojnásobení. Největší pozici má nula, pět čárek: 1, 3, 7, 15, 31, 63. Tečka na konci věty, otazník a další interpunkce mají značek šest \zdroj{SR20}{1}, s nimi by bylo potřeba míst 128 \dopl.
+
+Písmena mají nejvýš čtyři značky a stačilo by jim 32 míst. Ukázka absolventa má pole jen se 30 znaky \zdroj{SR20}{5}, takže na číslici skončí výjimkou \kr{ArrayIndexOutOfBoundsException} \zdrojo{H7}{Morseovka}.}
+
+\otazka{Mapa, nebo strom: co zvolit?}{
+\begin{itemize}
+  \item \pojem{Mapa} je v Javě hotová, kód je krátký a zvládne klíče libovolné délky. Pro běžný program je to první volba.
+  \item \pojem{Strom} nepotřebuje znát celý kód předem. Po každé značce se posune o krok, takže se hodí, když signály přicházejí postupně. Pole ale musí být dost velké a část míst v něm zůstane prázdná.
+\end{itemize}
+Rychlé jsou obě. Rozdíl nanejvýš pěti kroků na písmeno v praxi nepoznáš \dopl.}
+
+\otazka{Porovnej všechny způsoby převodu.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.27\textwidth}p{0.17\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{směr} & \textbf{práce na jeden znak} \\
+\midrule
+pole podle indexu \kr{c - 'A'} & text → kód & pořád stejná, nic se nehledá \\
+\kr{HashMap} kód → znak & kód → text & v průměru pořád stejná \\
+binární strom v poli & kód → text & tolik kroků, kolik má kód značek, u písmen a číslic nejvýš 5 \\
+\kr{enum} nebo seznam dvojic & oba & hledá se od začátku, až tolik kroků, kolik je znaků \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední způsob se nejsnáz napíše \zdroj{SR20}{2}, ale není efektivní. Na slovo \pojem{efektivní} v zadání odpovídají první tři \dopl.}
+
+\otazka{Jakou složitost má převod celého textu?}{
+\pojem{\(O(n)\)}, kde \textit{n} je délka textu. Každý znak se zpracuje jednou a práce na něm má pevný strop.
+
+Při prohledávání tabulky o \textit{m} znacích by to bylo \(O(n \cdot m)\). Protože \textit{m} je pořád 26, je to formálně také lineární, jen mnohonásobně pomalejší. U větší tabulky, například slovníku, by byl rozdíl zásadní \dopl.}
+
+\otazka{Kde jinde se stejný převod použije?}{
+Všude, kde má \pojem{každý znak svou pevnou náhradu}. V písemce se text převádí na kódování tlačítkového telefonu, z AHOJ má vyjít 2446665 \zdrojo{P6}{prvni pololetí - závěr}. Řešení je stejné: pole 26 řetězců, kde je indexem pořadí písmene.
+
+Stejně pracuje i Caesarova šifra. Náhradu si ale nemusí pamatovat v tabulce, protože ji umí spočítat \dopl.}

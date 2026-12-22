@@ -1,0 +1,44 @@
+% Na co se zkoušející ptá napříč otázkou 11
+\section{Na co se může zkoušející zeptat}\label{sec:11-zkousejici}
+
+\otazka{Jaký je rozdíl mezi ALTER TABLE a UPDATE? Oba přece něco mění.}{
+\pojem{ALTER TABLE mění sloupce, UPDATE hodnoty v nich.} Když má čtenář nově mít telefon, přidáš sloupec příkazem ALTER TABLE. Když si čtenář telefon změní, přepíšeš hodnotu příkazem UPDATE.
+
+ALTER se týká vždy celé tabulky a dělá se zřídka, při úpravě aplikace. UPDATE se týká vybraných řádků a běží pořád. Stejný vztah mají DROP a DELETE \dopl.}
+
+\otazka{Proč se data nejdřív rozdělí do tabulek a pak se v každém dotazu zase spojují?}{
+Rozdělení je kvůli \pojem{zápisu}, spojení kvůli \pojem{čtení}. Jméno autora je uložené jednou, takže se opravuje na jednom místě a nemůže si odporovat. Ve výpisu ho ale chceš vidět u každé knihy.
+
+JOIN je cena za pořádek v datech. Databáze jsou na něj připravené a spojení podle klíčů zvládají rychle. Proč se tabulky dělí a podle jakých pravidel, je v otázce 4 \dopl.}
+
+\otazka{V zadání stojí: vypiš čtenáře z Jihlavy a z Telče. Použiješ AND, nebo OR?}{
+\pojem{OR.} Podmínka se zkoumá na jednom řádku a jeden čtenář nemůže mít ve sloupci město obě hodnoty najednou. S AND nevyjde nikdo.
+
+Druhá past je zkrácený zápis. Podmínka \kr{mesto = 'Jihlava' OR 'Telč'} se nepřečte jako česká věta. Text Telč je pro ni samostatná podmínka a ta nikdy neplatí, takže se vrátí jen Jihlava. Správně je \kr{mesto = 'Jihlava' OR mesto = 'Telč'} nebo kratší \kr{mesto IN ('Jihlava', 'Telč')} \dopl.}
+
+\otazka{Dotaz má vypsat knihy, které nenapsal autor 1. Proč chybí Sborník povídek?}{
+Protože má autora NULL. Otázka, jestli se neznámý autor nerovná jedničce, \pojem{nemá odpověď}, a řádek s nejasným výsledkem se nevypíše \zdroj{W03c}{}.
+\kod{11/null_negace.sql}
+První dotaz vrátí tři knihy, druhý čtyři i se sborníkem. Kdykoli je v podmínce „není“ a sloupec smí být prázdný, rozhodni se, \pojem{co s prázdnými hodnotami} \dopl.}
+
+\otazka{Součet cen po spojení s výpůjčkami vyšel moc velký. Proč?}{
+Protože JOIN knihu \pojem{zopakuje tolikrát, kolikrát byla půjčená}, a SUM ji tolikrát i započítá.
+\kod{11/soucet_chyba.sql}
+První dotaz vrátí 1344, druhý správných 896. Rozdíl 448 je přesně druhá cena R.U.R. (149) a knihy 1984 (299), které se půjčily dvakrát. Před sčítáním si proto vypiš spojené řádky a podívej se, jestli se něco neopakuje \dopl.}
+
+\otazka{LEFT JOIN měl vypsat všechny autory, ale vrátil jen Orwella. Kde je chyba?}{
+V podmínce za WHERE, která se ptá na \pojem{sloupec připojené tabulky}:
+\kod{11/left_where.sql}
+U autorů bez vhodné knihy je rok NULL, podmínka tedy neplatí a WHERE je vyřadí. Z LEFT JOIN se tím stal obyčejný.
+
+Druhý dotaz má podmínku v ON. Ta rozhoduje jen o tom, \pojem{která kniha se připojí}, a autoři zůstanou všichni. Vrátí pět řádků: Orwella dvakrát, ostatní s NULL \dopl.}
+
+\otazka{Co se stane, když zadáš DROP TABLE autor?}{
+V knihovně nic, databáze příkaz \pojem{odmítne}. Z tabulky knih na autory ukazuje cizí klíč a po smazání by neměl kam vést. Nejdřív by se musela smazat tabulka knih, a před ní ještě výpůjčky.
+
+Bez cizího klíče by tabulka zmizela hned a bez dotazu. Je to další důvod, proč cizí klíče zapisovat, i když by dotazy fungovaly i bez nich \dopl.}
+
+\otazka{Kdo v hotové aplikaci příkazy SQL píše a posílá?}{
+\pojem{Program, ne uživatel.} Na webu je posílá stránka v PHP, v Javě aplikace přes připojení k databázi. Uživatel jen vyplní formulář nebo klikne na odkaz.
+
+Prezentace vyučujících tak mají rozdělené i téma: výpis dat je SELECT, vkládací formulář INSERT, odkaz na smazání DELETE a formulář na úpravu UPDATE \zdroj{P11}{16}, \zdroj{P12}{28}, \zdroj{P13}{29}. Příkazy DDL naopak spouští programátor při zakládání databáze, třeba v phpMyAdminu \dopl.}

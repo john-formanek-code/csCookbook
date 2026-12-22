@@ -1,0 +1,120 @@
+% Výpočty a praktické úlohy k otázce 19
+\section{Výpočty a praktické úlohy}\label{sec:19-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Převod celého souboru a časté chyby v programu jsou v přípravě na praktickou zkoušku, téma 16.
+
+\otazka{Převeď slovo AHOJ na morseovku a ukaž, jak index najde program.}{
+Index je číslo znaku mínus 65, tedy pořadí v abecedě od nuly:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{znak} & \textbf{číslo znaku} & \textbf{index \kr{c - 'A'}} & \textbf{kód z pole} \\
+\midrule
+A & 65 & 0 & \kr{.-} \\
+H & 72 & 7 & \kr{....} \\
+O & 79 & 14 & \kr{---} \\
+J & 74 & 9 & \kr{.---} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Za každý kód se přidá lomítko, výsledek je \pojem{\kr{.-/..../---/.---/}} \dopl.}
+
+\otazka{Dekóduj \kr{-.-/---/-..} průchodem stromem.}{
+Začíná se na pozici 1. Tečka pozici zdvojnásobí, čárka ji zdvojnásobí a přičte jedničku \zdroj{SR20}{4}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{kód} & \textbf{pozice} & \textbf{znak} \\
+\midrule
+\kr{-.-} & 1 → 3 → 6 → 13 & K \\
+\kr{---} & 1 → 3 → 7 → 15 & O \\
+\kr{-..} & 1 → 3 → 6 → 12 & D \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vyšlo slovo \pojem{KOD}. Na každém lomítku se pozice vrátí na 1. Obrázek stromu je v oddílu výš \viz{sec:19-morse}.}
+
+\otazka{Zašifruj ZITRA V OSM Caesarovou šifrou s posunem 3 a první písmeno dešifruj.}{
+Ke každému pořadí přičti 3 a vezmi zbytek po dělení 26:
+\begin{center}\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+písmeno & Z & I & T & R & A & V & O & S & M \\
+\midrule
+pořadí \(x\) & 25 & 8 & 19 & 17 & 0 & 21 & 14 & 18 & 12 \\
+\(x + 3\) & 28 & 11 & 22 & 20 & 3 & 24 & 17 & 21 & 15 \\
+zbytek po dělení 26 & 2 & 11 & 22 & 20 & 3 & 24 & 17 & 21 & 15 \\
+výsledek & C & L & W & U & D & Y & R & V & P \\
+\bottomrule
+\end{tabular}
+\end{center}
+Šifra zní \pojem{CLWUD Y RVP}. Zbytek po dělení změnil jen Z, ostatní součty jsou menší než 26.
+
+\pojem{Dešifrování C:} pořadí 2, po odečtení 3 vyjde \(-1\). Přičte se 26 a vyjde 25, tedy Z \dopl.}
+
+\otazka{Máš zachycenou zprávu ZYHG QL C WHYRB. Prolom šifru, když posun neznáš.}{
+Text je krátký, proto \pojem{hrubá síla}. Dešifruj ho všemi posuny od 1 do 25 a hledej řádek, který dává smysl. Čtyři z nich:
+\begin{center}\small
+\begin{tabular}{@{}rl@{}}
+\toprule
+\textbf{posun} & \textbf{dešifrovaný text} \\
+\midrule
+5 & UTCB LG X RCTMW \\
+6 & TSBA KF W QBSLV \\
+7 & \pojem{SRAZ JE V PARKU} \\
+8 & RQZY ID U OZQJT \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na papíře si práci zkrátíš: zkoušej posuny jen na nejkratším slově a celý text dešifruj, až když vyjde skutečné slovo. Samotné C je s posunem 7 předložka V, QL je JE \dopl.}
+
+\otazka{Jaký posun má delší šifra FO CDBONE YNZYVONXO CO COTNOWO E CDKBORY WVIXK?}{
+Tady už pomůžou \pojem{četnosti}. Nejčastější je O, v textu je devětkrát. Předpokládej, že zastupuje E.
+\begin{enumerate}
+  \item Pořadí O je 14, pořadí E je 4.
+  \item Posun je \(14 - 4 =\) \pojem{10}.
+  \item Dešifrování o 10 zpátky: F (5) → \(5 - 10 + 26 = 21\), tedy V. O → E. Začátek zní VE.
+\end{enumerate}
+Celý text je \textit{VE STREDU ODPOLEDNE SE SEJDEME U STAREHO MLYNA}. Výpočet v programu je jeden průchod textem:
+\kod[firstline=2, lastline=12, gobble=4]{19/Prolomeni.java}
+Stejná metoda na krátké šifře z předchozí úlohy vrátí 3 místo 7. E je v jejím textu jen jednou, nejčastější jsou A a R \dopl.}
+
+\otazka{Sestav tabulku VIC s hlavičkou 4719036285 a klíčem KDO JE TAM a zašifruj AHOJ SVETE.}{
+\pojem{Tabulka:} nad mezerami stojí 9 a 6, ty označí další řádky. Do nich se doplní zbylá písmena, mezera a α \zdroj{SR21}{2}:
+\begin{center}\small
+\begin{tabular}{@{}c|cccccccccc@{}}
+\toprule
+& \textbf{4} & \textbf{7} & \textbf{1} & \textbf{9} & \textbf{0} & \textbf{3} & \textbf{6} & \textbf{2} & \textbf{8} & \textbf{5} \\
+\midrule
+& K & D & O & & J & E & & T & A & M \\
+\textbf{9} & B & C & F & G & H & I & L & N & P & Q \\
+\textbf{6} & R & S & U & V & W & X & Y & Z & mezera & α \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Šifrování:}
+\begin{center}\small
+\begin{tabular}{@{}cccccccccccc@{}}
+\toprule
+α & A & H & O & J & mezera & S & V & E & T & E & α \\
+\midrule
+65 & 8 & 90 & 1 & 0 & 68 & 67 & 69 & 3 & 2 & 3 & 65 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je \pojem{658901068676932365}. Má 18 číslic. Kdyby měl každý z dvanácti znaků dvě, bylo by jich 24 \dopl.}
+
+\otazka{Stejnou tabulkou dešifruj 65585689786765.}{
+Čti zleva. Jen po číslicích 9 a 6 ber ještě jednu:
+\begin{center}\small
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+kód & 65 & 5 & 8 & 5 & 68 & 97 & 8 & 67 & 65 \\
+\midrule
+znak & α & M & A & M & mezera & C & A & S & α \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zpráva zní \pojem{MAM CAS}. Pozor na druhou a třetí číslici. První pětka patří k šestce a dohromady dávají α, druhá pětka stojí sama a je to M. Proto se musí číst od začátku, uprostřed nepoznáš, co k čemu patří.
+
+\pojem{Kontrola:} na obou krajích vyšla značka α a žádná číslice nezbyla \dopl.}

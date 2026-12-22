@@ -1,0 +1,102 @@
+% Podotázka: funkce pro práci se soubory v Javě
+\section{Funkce pro práci se soubory v Javě}\label{sec:08-funkce}
+
+\otazka{Které metody má třída \kr{File}?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{metoda} & \textbf{co udělá} \\
+\midrule
+\kr{exists()} & zjistí, jestli cesta existuje \\
+\kr{isFile()}, \kr{isDirectory()} & rozliší soubor a složku \\
+\kr{canRead()}, \kr{canWrite()} & zjistí, jestli se smí číst a zapisovat \\
+\kr{length()} & vrátí velikost v bajtech \\
+\kr{createNewFile()} & vytvoří prázdný soubor, pokud ještě není \\
+\kr{delete()} & smaže soubor nebo prázdnou složku \\
+\kr{listFiles()} & vrátí pole souborů ve složce \\
+\kr{getAbsolutePath()} & vrátí celou cestu, hodí se při hledání chyby \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metody jsou podle poznámek absolventa a dokumentace \zdroj{SR17}{1}\zdrojo{W11a}{File}. Všechny pracují se souborem \pojem{jako s celkem}. Pro obsah je potřeba proud. Metody \kr{delete} a \kr{createNewFile} při neúspěchu často jen vrátí \kr{false}, proto se jejich výsledek kontroluje \dopl.}
+
+\otazka{Jak přečteš textový soubor po řádcích?}{
+Otevřeš \kr{BufferedReader} a voláš \kr{readLine}, \pojem{dokud nevrátí null}. Metoda sečte čísla, která jsou v souboru každé na svém řádku:
+\kod[firstline=4, lastline=13, gobble=4]{08/SoucetCisel.java}
+Podmínka cyklu udělá tři věci za sebou: přečte řádek, uloží ho do proměnné a porovná ho s \kr{null}. Přečtený řádek je text, proto se musí převést metodou \kr{parseInt} \dopl.}
+
+\otazka{Co vrátí \kr{readLine} na prázdném řádku a co na konci souboru?}{
+Na prázdném řádku \pojem{prázdný řetězec}, na konci souboru \pojem{null} \zdrojo{W11a}{BufferedReader}.
+
+Prázdný řádek je pořád řádek, jen v něm nic není. Kdyby cyklus končil na prázdném řetězci, zastavil by se u prvního prázdného řádku a zbytek souboru by nepřečetl \dopl.}
+
+\otazka{Proč metoda \kr{read} vrací \kr{int}, když čte jeden bajt nebo znak?}{
+Protože potřebuje \pojem{o jednu hodnotu víc}. Bajt má hodnoty 0 až 255 a všechny se v souboru můžou vyskytnout. Konec souboru proto oznamuje číslo -1, které mezi nimi není \zdroj{W108b}{}.
+
+Výsledek se uloží do \kr{int}, porovná s -1 a teprve potom se s ním pracuje jako s bajtem nebo znakem \dopl.}
+
+\otazka{Jaké způsoby čtení textu Java nabízí?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.33\textwidth}p{0.35\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{jak čte} & \textbf{kdy ho zvolit} \\
+\midrule
+\kr{BufferedReader} & po řádcích & běžná volba, i pro velké soubory \\
+\kr{Scanner} & po slovech, číslech nebo řádcích & když chceš rovnou čísla \\
+\kr{Files.readAllLines} & celý soubor do seznamu řádků & malý soubor, který projdeš víckrát \\
+\bottomrule
+\end{tabular}
+\end{center}
+Tabulka vychází z dokumentace \zdrojo{W11a}{BufferedReader, Scanner, Files}. Ve cvičeních z hodin se používal hlavně \kr{Scanner} \zdrojo{VP1}{08\_soubory/cteni}. Je pohodlnější, protože čísla převádí sám. První dva způsoby drží v paměti jen část souboru, třetí celý. Třída \kr{Files} má hotové metody pro práci s celým souborem najednou a cestu jí předáš jako \kr{Path.of("data.txt")} \dopl.}
+
+\otazka{Jak se čte soubor pomocí třídy \kr{Scanner}?}{
+Scanner dělí text na \pojem{tokeny}, tedy kusy oddělené mezerou, tabulátorem nebo koncem řádku. Vždycky se \pojem{nejdřív zeptáš a pak čteš} \zdrojo{W11a}{Scanner}:
+\begin{itemize}
+  \item \kr{hasNext()} zjistí, jestli je ještě co číst, \kr{next()} vezme další token jako text,
+  \item \kr{hasNextInt()} zjistí, jestli je další token celé číslo, \kr{nextInt()} ho vezme,
+  \item \kr{hasNextLine()} a \kr{nextLine()} pracují s celým řádkem.
+\end{itemize}
+Cvičení takhle čte soubor, kde jsou čísla smíchaná s textem: co není číslo, vezme jako řetězec \zdrojo{VP1}{08\_soubory/cteni/NactiInt.java}. Jiný oddělovač, třeba čárku, nastaví metoda \kr{useDelimiter}.}
+
+\otazka{Jak zapíšeš text do souboru?}{
+Otevřeš \kr{FileWriter}, obalíš ho \kr{BufferedWriter} a voláš \kr{write} a \kr{newLine}. Tahle metoda připíše jeden řádek na konec:
+\kod[firstline=5, lastline=11, gobble=4]{08/ZapisTextu.java}
+Po dvou voláních jsou v souboru dva řádky. Bez parametru \kr{true} by zůstal jen ten druhý \dopl.}
+
+\otazka{Co udělá \kr{FileWriter}, když soubor už existuje, a co když ne?}{
+Existující soubor \pojem{přepíše} a neexistující \pojem{vytvoří}. Připisovat na konec začne jen tehdy, když je poslední parametr \kr{true} \zdrojo{W11a}{FileWriter}.
+
+Starý obsah zmizí hned při otevření, ne až při prvním zápisu. Chybějící \textit{složku} ale nevytvoří a skončí výjimkou \dopl.}
+
+\otazka{Čím se liší \kr{FileWriter}, \kr{BufferedWriter} a \kr{PrintWriter}?}{
+\begin{itemize}
+  \item \kr{FileWriter} \pojem{spojí program se souborem} a umí \kr{write}.
+  \item \kr{BufferedWriter} přidá \pojem{buffer} a metodu \kr{newLine}. Obaluje jiný zapisovací proud.
+  \item \kr{PrintWriter} přidá \pojem{pohodlné metody} \kr{println} a \kr{printf}, které znáš ze \kr{System.out}.
+\end{itemize}
+\kr{PrintWriter} má jednu zvláštnost: chybu při zápisu neohlásí výjimkou, musíš se zeptat metodou \kr{checkError} \zdrojo{W11a}{BufferedWriter, PrintWriter}.}
+
+\otazka{Proč příkaz \kr{fw.write(65)} zapíše písmeno A?}{
+Protože \kr{write} bere číslo jako \pojem{kód znaku} a kód 65 patří písmenu A \dopl.
+
+Když chceš zapsat číslici 6 a číslici 5, musíš číslo převést na text: \kr{Integer.toString(65)}. Upozorňuje na to i komentář ve cvičení \zdrojo{VP1}{08\_soubory/zapis/2026-01-03/Zapis.java}. Je na tom dobře vidět rozdíl mezi číslem a jeho textovou podobou.}
+
+\otazka{Jak se pracuje s binárním souborem?}{
+\pojem{Bajtovými proudy}. Metoda \kr{read} vrátí jeden bajt, \kr{write} jeden zapíše. Kopie libovolného souboru:
+\kod[firstline=6, lastline=14, gobble=4]{08/KopieSouboru.java}
+Funguje na obrázek i na text, protože při kopírování není potřeba vědět, co bajty znamenají \dopl.
+
+Celá čísla a desetinná čísla ukládá binárně \kr{DataOutputStream} metodami \kr{writeInt} a \kr{writeDouble} \zdroj{W108c}{}. Přečíst se musí ve stejném pořadí a stejnými typy, protože v souboru není napsáno, co je co.}
+
+\otazka{Které výjimky se při práci se souborem objevují?}{
+\begin{itemize}
+  \item \kr{IOException}: \pojem{obecná chyba vstupu a výstupu}, třeba plný disk nebo zápis do zavřeného proudu.
+  \item \kr{FileNotFoundException}: soubor se nedá otevřít, protože chybí, je to složka nebo k němu nemáš práva. Je to potomek předchozí \zdrojo{W11a}{FileReader}.
+  \item \kr{NumberFormatException}: soubor se přečetl, ale na řádku není číslo.
+\end{itemize}
+První dvě tě překladač donutí ošetřit, třetí ne, na tu musíš myslet \dopl. Vyučující v testu požaduje „ošetřete možné problémy se vstupním souborem“ \zdrojo{P7}{zadani.txt}.}
+
+\otazka{Stačí před otevřením zkontrolovat \kr{exists}?}{
+\pojem{Nestačí.} Soubor může zmizet nebo ho může jiný program zamknout mezi kontrolou a otevřením. A existující soubor ještě nemusí jít přečíst \dopl.
+
+Kontrola se přesto hodí, protože dovolí vypsat přesnější zprávu. Ve cvičení se při chybějícím souboru vypíše jeho úplná cesta a metoda skončí příkazem \kr{return} \zdrojo{VP1}{08\_soubory/cteni/NactiSoubor.java}. Základem je ale zachycení výjimky.}

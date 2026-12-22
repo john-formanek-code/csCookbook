@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji k otázce 16
+\section{Kde se zdroje rozcházejí}\label{sec:16-rozpory}
+
+Kromě zadání písemky nejde o výroky vyučujících, ale o poznámky absolventa, jiné školy a internetové kuchařky.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.37\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Písemka: „Postupuj tak dlouho dokud není zásobník prázdný“ \zdrojo{P6}{zasobnik}. & Poslední číslo je výsledek, takže se končí, když zbývá jediné. Podmínka je \kr{size() > 1} \viz{sec:16-ulohy}. \\
+V definici zásobníku stojí, že prvek „byl do fronty přidán jako poslední, je z fronty odebrán jako první“ \zdroj{SR15}{2}. & Jen záměna slova. Popis LIFO je správně, ale patří k zásobníku, ne k frontě. \\
+Výhoda zásobníku i fronty je „Nekonečný“ \zdroj{SR15}{2}\zdroj{SR16}{1}. & Nemá předem danou velikost. Nekonečný není, omezuje ho paměť. \\
+Zásobník „Zabere delší čas na vyhledávání, oproti poli, které má konstantní rychlost“ \zdroj{SR15}{2}. & Konstantní je v poli čtení podle indexu. Hledání hodnoty v neseřazeném poli je také \(O(n)\) (viz otázka 9). \\
+Prázdný zásobník vrátí \kr{null} \zdroj{SR15}{3}, prázdná fronta vyhodí výjimku \zdroj{SR16}{3}. & Možné je obojí, jen to musí být jednotné a popsané. Výjimka je bezpečnější, chyba se ukáže hned. \\
+Při mazání uzlu se dvěma potomky se celý pravý podstrom zavěsí pod nejpravější uzel levého \zdroj{L4}{2}. & Pravidlo stromu zůstane v platnosti, ale strom roste do výšky: po smazání 50 má náš strom výšku 3 místo 2. Lepší je nahradit jen hodnotu \zdroj{W1}{77}. \\
+Náhradník při mazání je největší hodnota zleva \zdroj{W1}{77}, jinde nejmenší zprava \zdroj{W16d}{187--188}. & Správně je obojí, vyber si jednu možnost. \\
+\bottomrule
+\end{tabular}
+\end{center}

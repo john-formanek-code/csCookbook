@@ -1,0 +1,106 @@
+% Podotázka c: výběr a filtrace dat
+\section{SQL: výběr a filtrace dat}\label{sec:11-select}
+
+\otazka{Z jakých částí se skládá SELECT?}{
+Nejvýš ze sedmi a píšou se \pojem{vždy v tomhle pořadí}:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{část} & \textbf{co říká} & \textbf{příklad} \\
+\midrule
+SELECT & které sloupce & \kr{SELECT nazev, cena} \\
+FROM & ze které tabulky & \kr{FROM kniha} \\
+WHERE & které řádky & \kr{WHERE cena > 200} \\
+GROUP BY & podle čeho seskupit & \kr{GROUP BY id_autor} \\
+HAVING & které skupiny & \kr{HAVING COUNT(*) > 1} \\
+ORDER BY & jak seřadit & \kr{ORDER BY cena DESC} \\
+LIMIT & kolik řádků nejvýš & \kr{LIMIT 3} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Povinný je začátek SELECT, při čtení z tabulky i FROM. Ostatní přidáš, jen když je potřebuješ. HAVING a LIMIT v prezentaci nejsou, ostatní části ano \zdroj{P14}{21--42}.
+
+Vyučující říkají, že vyhledávání je nejčastější věc, kterou uživatelé po databázi chtějí, a proto má SELECT nejbohatší syntaxi \zdroj{P14}{16}.}
+
+\otazka{Co je projekce a co restrikce?}{
+\pojem{Projekce je výběr sloupců}, píše se hned za SELECT \zdroj{P14}{21}. \pojem{Restrikce je výběr řádků}, dělá ji podmínka za WHERE \zdroj{L16}{1}. Restrikci se říká i selekce.
+\kod{11/projekce.sql}
+Projekce nechala tři sloupce, restrikce dvě knihy:
+\kod{11/projekce.out}
+Třetí sloupec v tabulce není. SELECT umí hodnoty i spočítat a slovo \pojem{AS} dá výsledku jméno, kterému se říká alias.}
+
+\otazka{Kdy použít hvězdičku a kdy vyjmenovat sloupce?}{
+Hvězdička znamená všechny sloupce \zdroj{P14}{21}. \pojem{Hodí se, když se chceš do tabulky rychle podívat.}
+
+V programu sloupce vyjmenuj. Nepřenáší se zbytečná data, třeba heslo nebo dlouhý popis, a je jasné, co v kterém pořadí přijde. Když někdo do tabulky přidá sloupec, výpis s hvězdičkou se změní, vyjmenovaný ne \dopl.}
+
+\otazka{Jaké operátory se používají v podmínce WHERE?}{
+Porovnání, spojky AND a OR a k tomu několik slov pro častější případy:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{operátor} & \textbf{význam} & \textbf{příklad} \\
+\midrule
+\kr{=}, \kr{<>}, \kr{<}, \kr{>=} & porovnání & \kr{rok >= 1945} \\
+AND, OR, NOT & spojení podmínek & \kr{cena < 200 AND rok > 1900} \\
+BETWEEN & rozmezí včetně krajů & \kr{rok BETWEEN 1936 AND 1949} \\
+IN & jedna hodnota ze seznamu & \kr{mesto IN ('Jihlava', 'Telč')} \\
+LIKE & text podle vzoru & \texttt{prijmeni LIKE 'Nov\%'} \\
+IS NULL & hodnota chybí & \kr{id_autor IS NULL} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podmínka se vyhodnotí \pojem{pro každý řádek zvlášť} a do výsledku jde jen ten, u kterého platí \zdroj{P14}{31}. Rovná se tu píše jedním rovnítkem, ne dvěma jako v Javě. Prezentace ukazuje jen rovnítko, ostatní operátory jsou doplněné \dopl.}
+
+\otazka{Proč tyhle dva dotazy vrátí každý něco jiného?}{
+\kod{11/and_or.sql}
+Protože \pojem{AND se vyhodnotí dřív než OR}, stejně jako násobení dřív než sčítání. První dotaz chce buď knihu z doby před rokem 1900 za jakoukoli cenu, nebo levnou knihu po roce 1940. Druhý chce knihu z jednoho nebo druhého období, ale vždy levnou.
+
+Rozdíl dělá Babička za 199 Kč, kterou vrátí jen první dotaz. Kdykoli je v podmínce AND i OR, \pojem{napiš závorky} \dopl.}
+
+\otazka{Jak se hledá text, ze kterého znáš jen část?}{
+Operátorem \pojem{LIKE} a dvěma zástupnými znaky \zdroj{W03h}{}:
+\begin{itemize}
+  \item \texttt{\%} nahradí libovolný počet znaků, i žádný,
+  \item \texttt{\_} nahradí přesně jeden znak.
+\end{itemize}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{vzor} & \textbf{co najde} & \textbf{co vyjde v knihovně} \\
+\midrule
+\texttt{'Nov\%'} & začíná na Nov & čtenáři Novák a Nováková \\
+\texttt{'\%ová'} & končí na ová & čtenářka Nováková, autorka Němcová \\
+\texttt{'\%a\%'} & obsahuje a & knihy Válka s mloky, Babička, Farma zvířat \\
+\bottomrule
+\end{tabular}
+\end{center}
+S obyčejným rovnítkem by se procento hledalo jako znak a nenašlo by se nic. Výsledky jsou vyzkoušené.}
+
+\otazka{Co je NULL a proč se na něj nejde zeptat rovnítkem?}{
+NULL znamená, že \pojem{hodnota chybí nebo není známá}. Porovnání s neznámou hodnotou nemůže vyjít ani pravda, ani nepravda, vyjde zase NULL \zdroj{W03c}{}. A do výsledku jdou jen řádky, kde vyšla pravda.
+
+Podmínka \kr{id_autor = NULL} proto nevrátí nikdy nic, ani tu jednu knihu bez autora. Správně je \pojem{IS NULL}, opak je IS NOT NULL. Nevrácené výpůjčky najdeš podmínkou \kr{vraceno IS NULL}.}
+
+\otazka{Jak se výsledek seřadí?}{
+Příkazem \pojem{ORDER BY} a názvem sloupce. \kr{ASC} řadí vzestupně, \kr{DESC} sestupně \zdroj{P14}{37}. Když nenapíšeš nic, platí vzestupně.
+\kod{11/razeni.sql}
+Sloupců může být víc. Druhý rozhodne jen tam, kde je první stejný. Tady se řadí podle města a oba čtenáři z Jihlavy podle příjmení sestupně:
+\kod{11/razeni.out}
+Bez ORDER BY není pořadí zaručené, i kdyby to třikrát vyšlo stejně \dopl.}
+
+\otazka{Co dělá DISTINCT?}{
+\pojem{Odstraní z výsledku opakované řádky} \zdroj{P14}{50}. Dotaz \kr{SELECT DISTINCT mesto FROM ctenar} vrátí Jihlavu, Třebíč a Telč, každé město jednou, i když jsou z Jihlavy čtenáři dva.
+
+Platí na celý řádek, ne jen na první sloupec. S \kr{SELECT DISTINCT mesto, prijmeni} budou řádky zase čtyři, protože dvojice Jihlava a Dvořák je jiná než Jihlava a Novák \dopl.}
+
+\otazka{K čemu je LIMIT?}{
+Vrátí \pojem{nejvýš zadaný počet řádků} \zdroj{L16}{1}. Hodí se na nejdražší tři knihy nebo na stránkování výpisu:
+\kod[lastline=3]{11/limit.sql}
+\kod[lastline=6]{11/limit.out}
+Vždy ho používej s ORDER BY, jinak dostaneš dvě náhodné knihy. Pozor na shodu: kdyby stály druhá a třetí kniha stejně, LIMIT 2 jednu z nich bez upozornění vynechá \dopl.}
+
+\otazka{Jak se v podmínce pracuje s datem?}{
+Datum se píše jako text \pojem{ve tvaru rok-měsíc-den}, třeba \kr{'2026-10-01'}. Databáze ho pak umí porovnat, takže \kr{pujceno >= '2026-10-01'} znamená od prvního října dál.
+
+Český zápis s tečkami vložit nejde, příkaz skončí chybou. Výpůjčky za říjen najde \kr{pujceno BETWEEN '2026-10-01' AND '2026-10-31'}, krajní dny patří do rozmezí taky. Dnešní datum vrátí funkce \kr{CURDATE()} \dopl.}

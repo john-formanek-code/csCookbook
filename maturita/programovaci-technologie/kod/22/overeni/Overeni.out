@@ -1,0 +1,6 @@
+české hodnoty 1 až 20000, hladově hůř: 0
+bankomat 500 a 200, částka 600: hladově -1, nejméně 3
+osm dam: umístění 15720, vyhovujících 2056, řešení 92
+výběrů 8 polí z 64: 4426165368, hesel 26^8: 208827064576
+9 prvočíslo? true, 15? false
+akce, 2000 zkoušek, hůř než nejlepší: podle konce 0, podle délky 94, podle začátku 804

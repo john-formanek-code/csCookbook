@@ -1,0 +1,98 @@
+% Ústní odpověď na celou otázku 17. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:17-ustni}
+
+\subsection*{Druhy chyb v programování}
+
+Chyba je cokoli, kvůli čemu program nedělá to, co má. Chyby rozlišuju podle toho, \pojem{kdy se projeví a kdo na ně přijde}. Jsou tři druhy: syntaktické, běhové a logické.
+
+\pojem{Syntaktická chyba} je chyba v zápisu. Porušuju pravidla jazyka, třeba chybí středník nebo závorka. Najde ji \pojem{překladač}, vypíše číslo řádku a program se vůbec nespustí. Podobně zachytí i to, když do celého čísla ukládám text. Tyhle chyby jsou nejsnazší, protože na ně hned přijdu.
+
+\pojem{Běhová chyba} se projeví až za běhu a často jen pro některá data. Zápis je v pořádku, program se přeloží, ale narazí na něco, co provést nejde. Typicky dělí nulou, sáhne za konec pole nebo převádí na číslo text, který číslo není. Java v takové chvíli vyhodí \pojem{výjimku}.
+
+Zrádné je, že se běhová chyba nemusí ukázat při každém spuštění. Program na dělení funguje měsíc a spadne, až když někdo zadá nulu. Proto ho zkouším i s krajními hodnotami, třeba s prázdným vstupem.
+
+\pojem{Logická chyba}, jinak taky sémantická, je chyba v myšlence. Program běží a nespadne, jen počítá něco jiného. Například průměr známek jedna, dva, dva vyjde jedna, protože se dělila dvě celá čísla a Java desetinnou část zahodila.
+
+Logické chyby jsou nejhorší, protože se samy neohlásí. Překladač ani Java nevědí, jaký výsledek čekám. Pomůže jedině porovnat výstup s \pojem{ručním výpočtem} nebo napsat testy.
+
+Za problém přitom nemůže vždycky programátor. Uživatel zadá text místo čísla nebo vypadne síť. S tím ale musím počítat a napsat program tak, aby to ustál.
+
+Když vím, že výsledek nesedí, hledám místo chyby. Tomu se říká \pojem{ladění}, anglicky debugging. Ve vývojovém prostředí si na podezřelý řádek dám \pojem{breakpoint}, tedy zarážku. Program se na něm zastaví, já ho pouštím po jednom řádku a dívám se, jak se mění proměnné. Kde se hodnota poprvé liší od očekávání, tam je chyba.
+
+Pokud ladicí nástroj po ruce nemám, pomůžou i kontrolní výpisy proměnných. A chybám se dá i předcházet: píšu program po malých částech, každou hned vyzkouším a vstupy od uživatele kontroluju.
+
+\subsection*{Co je výjimka}
+
+Běhové chyby řeší v Javě mechanismus výjimek. \pojem{Výjimka je objekt}, který vznikne, když program narazí na problém, a přeruší jeho normální běh. Nese v sobě typ problému, zprávu a seznam metod, které v té chvíli běžely.
+
+Proč to nestačí řešit návratovou hodnotou? Metoda, která převádí text na číslo, vrací číslo. Když dostane slovo ahoj, nemá co vrátit. Kdyby vrátila nulu, nepoznám, jestli tam opravdu nebyla nula. Výjimka je proto \pojem{druhá cesta ven z metody}, vedle normálního návratu.
+
+Má ještě jednu výhodu. Bez výjimek by za každým voláním musela být podmínka, jestli se povedlo, a vlastní práce programu by se v nich ztratila. Takhle napíšu nejdřív postup, jako by všechno vyšlo, a řešení potíží dám stranou na jedno místo.
+
+\subsection*{Jak výjimka putuje programem}
+
+Když metoda zavolá jinou metodu, Java si pamatuje, kam se má vrátit. Těmhle rozepsaným voláním se říká \pojem{zásobník volání}. Představím si tři metody: a zavolá b, b zavolá c, a v metodě c dojde k dělení nulou.
+
+V tu chvíli se metoda c \pojem{přeruší} a další řádky se neprovedou. Java se podívá, jestli je v ní ošetření pro tenhle typ výjimky. Když ne, metoda skončí a výjimka vyletí do metody b, přesně na místo, odkud se c volala. Když ji nezachytí ani b, skončí i ta a výjimka letí do a.
+
+Je to jako ve firmě. Dělník narazí na problém, který sám nevyřeší, a předá ho mistrovi. Když si neporadí ani mistr, jde to k řediteli. Problém tak stoupá, dokud nenarazí na někoho, kdo ví, co s ním.
+
+Dejme tomu, že v metodě a výjimka zachycená je. Provede se \pojem{ošetření} a program pokračuje dál za ním. Důležité je, že se \pojem{nevrací} na místo, kde chyba vznikla. Metody b a c už totiž skončily a jejich proměnné zanikly. Kdyby si ale metoda b potřebovala po sobě něco uklidit, může to udělat v bloku finally, který se cestou ještě provede.
+
+A když ji nezachytí nikdo, ani metoda main, program skončí. Java vypíše typ výjimky a \pojem{stack trace}, tedy výpis volání i s čísly řádků. Pro programátora je to nejlepší nápověda. Na prvním řádku přečtu, co se stalo, a pod ním najdu první řádek se svou třídou. Tam se začnu dívat.
+
+\subsection*{Hierarchie výjimek}
+
+Výjimky jsou třídy a tvoří \pojem{strom dědičnosti}. Úplně nahoře je třída \pojem{Throwable}, česky něco jako vyhoditelný. Pod ní jsou dvě větve.
+
+První je \pojem{Error}. To jsou vážné poruchy, třeba když dojde paměť nebo když se rekurze volá donekonečna. Ty se obvykle nechytají, protože program s nimi nic rozumného neudělá.
+
+Druhá větev je \pojem{Exception}, tedy problémy, na které reagovat jde. A z ní ještě vychází \pojem{RuntimeException}, kam patří dělení nulou, přístup mimo pole nebo práce s hodnotou null.
+
+Strom má praktický význam. Když zachytím předka, zachytím i všechny jeho potomky. Chybějící soubor je potomek obecné chyby vstupu a výstupu, takže mi na oba případy stačí jedno ošetření.
+
+Podle toho máme dva druhy. \pojem{Nekontrolované} výjimky jsou RuntimeException a Error i se všemi potomky. Překladač na ně neupozorní, protože většinou znamenají chybu v programu a můžou nastat skoro kdekoli.
+
+Všechny ostatní jsou \pojem{kontrolované}, například IOException při práci se souborem. Ty obvykle hlásí problém z okolí, kterému program nezabrání, třeba že soubor chybí. Překladač mě proto \pojem{donutí} s nimi něco udělat. Buď je ošetřím na místě, nebo v hlavičce metody přiznám, že z ní můžou vyletět.
+
+\subsection*{Try, catch a finally}
+
+K ošetření slouží tři bloky. Do bloku \pojem{try} dám kód, který se může nepovést. Do bloku \pojem{catch} napíšu, co se má stát, když nastane výjimka daného typu. A blok \pojem{finally} se provede vždycky, ať výjimka nastala, nebo ne.
+
+Pořadí ukážu na převodu textu na číslo. Když je text v pořádku, provede se celé try, catch se přeskočí a pak finally. Když v textu číslo není, try se v tom místě přeruší, provede se catch a po něm finally. Potom program v obou případech pokračuje dál.
+
+A třetí možnost: nastane výjimka, na kterou žádný catch nemám. Pak se \pojem{provede jen finally} a výjimka letí dál do volající metody. Proto se finally hodí na úklid, třeba na zavření souboru. Provede se dokonce i tehdy, když je uvnitř try příkaz return: metoda se vrátí až po něm.
+
+Bloků catch může být víc za sebou a řadím je \pojem{od nejpřesnějšího po nejobecnější}. Java totiž použije první, který vyhovuje. Kdyby byl obecný typ Exception první, na ostatní by nikdy nedošlo a překladač to ani nedovolí.
+
+Praktický příklad je čtení věku od uživatele. Program se zeptá, text převede na číslo, a když převod vyhodí výjimku, v bloku catch vypíše, že to číslo není. Celé je to v cyklu, takže se zeptá znovu. Bez výjimky by jediný překlep ukončil celý program.
+
+\subsection*{Vyhození výjimky}
+
+Výjimky nevyhazuje jen Java, v programu je vyhodím i já příkazem \pojem{throw}. Třeba konstruktor dostane záporný věk. Místo aby vytvořil nesmyslný objekt, vyhodí IllegalArgumentException se zprávou, co je špatně.
+
+Podobně vypadá slovo \pojem{throws}, ale znamená něco jiného. Píše se do hlavičky metody a jen oznamuje, že z ní výjimka může vyletět. Tím ošetření přenechám tomu, kdo metodu volá. Někdo ale výjimku nakonec zachytit musí. Když throws připíšu i k metodě main, překladač je spokojený, ale program při chybě stejně spadne.
+
+Když se mi nehodí žádná hotová, napíšu si \pojem{vlastní výjimku}. Je to obyčejná třída, která dědí z Exception, a pak je kontrolovaná, nebo z RuntimeException, a pak není.
+
+Třeba na bankovním účtu je pět set korun a někdo chce vybrat šest set. Metoda pro výběr vyhodí výjimku málo peněz se zprávou, že chybí stovka. Vyhodí ji dřív, než zůstatek změní, takže účet zůstane v pořádku. A ten, kdo metodu zavolal, rozhodne, co uživateli ukáže.
+
+\subsection*{Zavírání zdrojů a dobré zásady}
+
+Zvláštní podoba je \pojem{try-with-resources}. Soubor otevřu v závorce hned za slovem try a Java ho na konci zavře sama, i když uvnitř nastane výjimka. Bez toho musím zavírání napsat do bloku finally, zkontrolovat, že se soubor vůbec otevřel, a ošetřit i chybu při zavírání. Takhle to za mě udělá Java a nedá se na to zapomenout.
+
+Nakonec tři zásady. Výjimku chytám tam, kde \pojem{vím, co s ní udělat}. Když čtu soubor a jeden řádek je vadný, dám try dovnitř cyklu, aby se přeskočil jen ten řádek, a ne celý zbytek.
+
+Blok catch nenechávám \pojem{prázdný}, protože by se chyba jen schovala a nikdo by se o ní nedozvěděl. A co se dá snadno zjistit předem, třeba nulový dělitel, zkontroluju obyčejnou podmínkou.
+
+Výjimky tedy program nezbaví chyb. Díky nim ale nespadne bez vysvětlení, dá se na problém rozumně zareagovat a kód, který řeší chyby, je oddělený od toho, který dělá vlastní práci.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 10 až 11 minut. Zbytek času patří doplňujícím otázkám. Na tabuli se hodí nakreslit strom Throwable, Error, Exception, RuntimeException a tři metody pod sebou se šipkou, kudy výjimka letí. Když čas dochází, vynech breakpoint, vlastní výjimku a srovnání s návratovou hodnotou.\par
+\textbf{Zdroje k odpovědi.}
+Druhy chyb a ladění: \zdroj{SR18}{1}, \zdroj{L25}{1}.
+Výjimka a její cesta: \zdrojo{P5}{vyjimky/Vyjimky1.java}, \zdroj{W117a}{}, \zdroj{W117f}{}.
+Hierarchie: \zdroj{SR18}{1}, \zdroj{W117b}{}, \zdroj{W117c}{}, \zdroj{W117e}{}.
+Bloky try, catch a finally: \zdrojo{P5}{vyjimky/Vyjimky2.java až Vyjimky6.java}, \zdroj{W117d}{}.
+Vyhození a vlastní výjimka: \zdrojo{P5}{vyjimky/Vyjimky7.java}, \zdroj{SR18}{1}, \zdrojo{L30}{vyjimky.md}.
+Zavírání zdrojů a zásady: \zdroj{SR18}{2}, \zdroj{W117g}{}, \zdrojo{L30}{vyjimky.md}.
+Průměr známek, metody a, b, c a bankovní účet jsou doplněné příklady.}

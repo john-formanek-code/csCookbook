@@ -1,0 +1,105 @@
+% Banka otázek: polymorfismus a vazba
+\section{Polymorfismus}\label{sec:14-polymorfismus}
+
+\otazka{Co je polymorfismus?}{
+\pojem{Stejné volání udělá u různých objektů různou věc.} Česky mnohotvárnost \zdrojo{L30}{vlastnosti\_oop.md}.
+
+Absolvent školy to popisuje jako zastoupení: „Tam, kde se očekává rodič, lze použít potomka“ \zdroj{SR09}{2}. K tomu patří druhá polovina: všichni potomci mají metodu se stejnou hlavičkou, ale každý s vlastním tělem.
+
+Příkaz \kr{v.utok()} je v programu jednou. Když je ve \kr{v} voják, vrátí jeho sílu, když střelec, sníží ji podle přesnosti.}
+
+\otazka{Jak vypadá polymorfismus v programu?}{
+Typicky jako pole nebo seznam typu předek, ve kterém jsou \pojem{různí potomci}, a jeden cyklus:
+\kod[firstline=3, lastline=9, gobble=8]{14/strelec/Rada.java}
+Vypíše \pojem{10} a \pojem{24} \dopl. Cyklus neví, koho má zrovna v ruce, a ani to vědět nepotřebuje. Ve tvém cvičení na FizzBuzz je to pole typu \kr{Zvuk}, ve kterém je jeden \kr{ZvukLepsi} \zdrojo{VP1}{FizzBuzzMain.java}.}
+
+\otazka{Podle čeho Java vybere, která verze metody se zavolá?}{
+Podle \pojem{skutečného objektu}, ne podle typu proměnné. Rozhoduje se dvakrát \zdrojo{W12d}{15.12.4}:
+\begin{enumerate}
+  \item \pojem{Při překladu} se podle typu proměnné zkontroluje, že taková metoda existuje, a podle parametrů se vybere její signatura.
+  \item \pojem{Za běhu} se vezme třída objektu a hledá se v ní metoda s touhle signaturou. Když tam není, pokračuje se k předkovi, k jeho předkovi a tak dál.
+\end{enumerate}
+První nalezená se provede. Najít se musí, protože existenci ověřil překladač.
+
+\begin{schema}{Vojak v = new Strelec(\dots): hledá se od třídy objektu nahoru}{\dopl\ podle \zdrojo{W12d}{15.12.4}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=50mm] (o) {\textbf{Object}\\\texttt{toString}};
+  \node[proces, minimum width=50mm, below=7mm of o] (v) {\textbf{Vojak}\\\texttt{getJmeno, utok, toString}};
+  \node[proces, minimum width=50mm, below=7mm of v] (s) {\textbf{Strelec}\\\texttt{utok, zamir}};
+  \draw[tok] (s) -- (v);
+  \draw[tok] (v) -- (o);
+  \node[right=8mm of s, align=left] (a) {\texttt{v.utok()}: našlo se hned tady};
+  \node[right=8mm of v, align=left] (b) {\texttt{v.getJmeno()}: tady není, najde se o patro výš};
+  \node[left=8mm of s, align=right] (z) {tady hledání\\začíná};
+  \draw[tok] (z) -- (s);
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Jaký je rozdíl mezi časnou a pozdní vazbou?}{
+Vazba je \pojem{spojení volání s konkrétní metodou}. Liší se tím, kdy vznikne \zdroj{L6}{1}:
+\begin{center}\small
+\begin{tabular}{@{}lp{0.35\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{časná (statická)} & \textbf{pozdní (dynamická)} \\
+\midrule
+kdy & při překladu & za běhu programu \\
+podle čeho & typ proměnné a parametrů & skutečný objekt \\
+u čeho & výběr mezi přetíženými, metody \kr{static} a \kr{private} & přepsané metody \\
+rychlost & o něco rychlejší & o něco pomalejší \\
+co umožňuje & chybu ohlásí překladač & polymorfismus \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pozdní vazba je nutná, když se teprve za běhu rozhodne, co v proměnné bude. Třeba když si hráč v menu vybere, jestli chce vojáka, nebo střelce. Pro Javu to popisuje \zdrojo{W12d}{15.12.4}, příklady \dopl.}
+
+\otazka{Jaký je rozdíl mezi přepsáním (překrytím) a přetížením?}{
+\pojem{Přepsání} nahrazuje zděděnou metodu a vybírá se za běhu. \pojem{Přetížení} přidává další metodu stejného jména a vybírá se při překladu.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.35\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{přepsání (override)} & \textbf{přetížení (overload)} \\
+\midrule
+parametry & \pojem{stejné} & \pojem{jiné} \\
+kde & u předka a u potomka & obvykle v jedné třídě \\
+potřebuje dědičnost & ano, nebo rozhraní & ne \\
+vybírá se podle & skutečného objektu & typu parametrů v závorce \\
+vazba & pozdní & časná \\
+příklad & \kr{utok()} ve vojákovi a ve střelci & \kr{popis(Vojak)} a \kr{popis(Strelec)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pomůcka: \pojem{přepsaná} metoda je v objektu pořád jedna, jen jiná. \pojem{Přetížených} je víc vedle sebe. Pravidla, podle kterých překladač vybírá, vysvětluje otázka 13. Vlastnosti \zdrojo{W12b}{Overriding and Hiding}\zdroj{SR06}{3}, pomůcka \dopl.}
+
+\otazka{Co ušetříš, když místo podmínek použiješ polymorfismus?}{
+Nemusíš při každém novém druhu \pojem{hledat a opravovat stará místa}. Bez něj by u každého výpočtu bylo: když je to voják, počítej takhle, když střelec, jinak. Takových míst je v programu víc a na jedno se zapomene.
+
+S polymorfismem je výpočet uvnitř objektu. Kopiník znamená novou třídu s vlastní metodou \kr{utok()} a cyklus zůstane stejný. Kód, který pracuje s předkem, tak funguje i pro třídy, které \pojem{vzniknou až po něm} \dopl.}
+
+\otazka{Kde se polymorfismus skrývá v ukázce souboje z hodiny?}{
+V parametru metody \kr{fight(Soldier enemy)}. Čeká vojáka, ale dá se jí předat i \kr{Shooter}, protože \pojem{střelec je voják} \zdrojo{P5}{dedicnost/Soldier.java}.
+
+Uvnitř se volá \kr{enemy.getPower()} a \kr{enemy.getArmor()}. Kdyby střelec některou z nich přepsal, použila by se jeho verze, i když v metodě \kr{fight} se nezměnilo ani písmeno. Třída \kr{Soldier} o střelci nic neví \dopl.}
+
+\otazka{Které metody jde zavolat přes proměnnou typu předek?}{
+Jen ty, které \pojem{zná předek}. Po \kr{Vojak v = new Strelec("Katz", 30, 80);} projde \kr{v.utok()}, ale \kr{v.zamir()} se nepřeloží. Překladač vidí vojáka a ten metodu \kr{zamir} nemá.
+
+Typ proměnné tedy určuje, \pojem{co smíš zavolat}, a objekt určuje, \pojem{co se provede}. Kdo si pamatuje tuhle větu, vyřeší většinu úloh na polymorfismus \dopl.}
+
+\otazka{Jaký je rozdíl mezi přetypováním nahoru a dolů?}{
+\begin{itemize}
+  \item \pojem{Nahoru}, z potomka na předka: proběhne samo a je vždy bezpečné. Stačí \kr{Vojak v = strelec;}.
+  \item \pojem{Dolů}, z předka na potomka: musíš ho napsat, \kr{Strelec s = (Strelec) v;}. Je to slib, že ve \kr{v} střelec opravdu je. Když není, skončí to výjimkou \kr{ClassCastException}.
+\end{itemize}
+Objekt se přitom \pojem{nemění}, mění se jen to, jako co se na něj díváš \zdrojo{W12b}{Inheritance}. U čísel je to jinak: \kr{(int) 2.9} opravdu vytvoří novou hodnotu 2 \dopl.}
+
+\otazka{K čemu je \kr{instanceof}?}{
+Zjistí, jestli je objekt \pojem{dané třídy nebo jejího potomka}, případně jestli plní dané rozhraní. Používá se jako pojistka před přetypováním dolů \zdrojo{W12b}{Inheritance}:
+\kod[firstline=16, lastline=19, gobble=8]{14/strelec/Vazba.java}
+U střelce dá \kr{true} i dotaz na \kr{Vojak}, protože střelec je i voják. Pro \kr{null} vrátí \kr{false} \dopl.}
+
+\otazka{Platí polymorfismus i pro atributy a statické metody?}{
+\pojem{Neplatí.} Za běhu se vybírají jen přepsané instanční metody. Atribut a statická metoda se určí při překladu podle typu proměnné.
+
+Příklad: voják i střelec mají každý svůj atribut \kr{druh} a v proměnné \kr{v} typu \kr{Vojak} je střelec. Zápis \kr{v.druh} dá hodnotu od vojáka, přepsaná metoda \kr{v.getDruh()} tu od střelce, ověřeno programem. Atribut předka proto v potomkovi nezakládej znovu \dopl.
+
+Když potomek napíše statickou metodu se stejnou hlavičkou, předkovu verzi jen \pojem{skryje} (hiding). Volá se přes jméno třídy, žádný objekt, podle kterého by se vybíralo, tu není \zdrojo{W12b}{Overriding and Hiding}.}

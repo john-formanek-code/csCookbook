@@ -1,0 +1,94 @@
+% Zásobník: popis, vlastnosti, operace, realizace
+\section{Zásobník}\label{sec:16-zasobnik}
+
+\otazka{Co je zásobník?}{
+Struktura, ze které se odebírá \pojem{vždy naposledy přidaný prvek}. Říká se tomu LIFO, last in, first out \zdroj{SR15}{2}\zdroj{W1}{36}.
+
+Přirovnání: stoh talířů. Nový položíš navrch a bereš taky shora. K talíři vespod se dostaneš, až odebereš všechny nad ním.}
+
+\otazka{Jaké má zásobník vlastnosti, výhody a nevýhody?}{
+\begin{itemize}
+  \item Přístupný je \pojem{jen vrchol}. Zásobník nemá index a hledat se v něm nedá jinak než postupným odebíráním.
+  \item Prvky vycházejí \pojem{v opačném pořadí}, než v jakém přišly.
+  \item Všechny základní operace trvají \pojem{stejně dlouho} bez ohledu na počet prvků, tedy \(O(1)\). Výjimka je jediná: chvíle, kdy se plné pole kopíruje do většího.
+  \item Velikost se předem neurčuje. Poznámky absolventa to uvádějí jako hlavní výhodu proti poli s pevnou délkou \zdroj{SR15}{2}.
+\end{itemize}
+Nevýhoda je, že hledání hodnoty znamená zásobník rozebrat. To je ale zároveň účel: když potřebuješ sahat doprostřed, není zásobník správná volba \dopl.}
+
+\otazka{Jaké jsou základní operace zásobníku?}{
+Absolvent školy uvádí konstruktor a tyto metody \zdroj{SR15}{2}:
+\begin{itemize}
+  \item \pojem{push:} přidá prvek na vrchol.
+  \item \pojem{pop:} odebere prvek z vrcholu a vrátí ho.
+  \item \pojem{top}, v Javě \pojem{peek}: vrátí vrchní prvek, ale nechá ho tam.
+  \item \pojem{isEmpty:} řekne, jestli je zásobník prázdný.
+\end{itemize}
+Rozdíl mezi \kr{pop} a \kr{peek} je jen v tom, jestli prvek zůstane. Dvakrát zavolaný \kr{peek} vrátí totéž, dvakrát zavolaný \kr{pop} dva různé prvky.}
+
+\otazka{Jak se zásobník realizuje spojovou strukturou?}{
+Stačí si pamatovat \pojem{odkaz na vrchol}. Každý uzel ukazuje na prvek, který leží pod ním. Stejně je to v poznámkách absolventa \zdroj{SR15}{1--3} i ve vlastním cvičení \zdrojo{VP1}{MujZasobnikDDS.java}.
+\kod[firstline=2, lastline=8, gobble=4]{16/ZasobnikSeznam.java}
+Přidání i odebrání jsou dva kroky v pevném pořadí:
+\kod[firstline=14, lastline=27, gobble=4]{16/ZasobnikSeznam.java}
+Operace \kr{isEmpty} jen vrátí \kr{vrchol == null}. Operace \kr{peek} vypadá jako \kr{pop}, jen vrchol neposune.}
+
+\otazka{Proč v metodě push záleží na pořadí dvou přiřazení?}{
+Protože by se jinak \pojem{ztratil zbytek zásobníku}. Nejdřív musí nový uzel ukázat na starý vrchol, teprve potom se přesune vrchol.
+\begin{schema}{push(30): 1. nový uzel ukáže na starý vrchol, 2. vrchol se přesune}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=11mm, minimum height=6mm}]
+  \node[bunka] (n) {30};
+  \node[bunka, right=16mm of n] (a) {20};
+  \node[bunka, right=16mm of a] (b) {10};
+  \node[right=12mm of b] (nil) {null};
+  \node[below=8mm of a] (v1) {vrchol (předtím)};
+  \node[below=8mm of n] (v2) {vrchol (potom)};
+  \node[left=10mm of n] (t) {tmp};
+  \draw[->] (n) -- node[above]{1.} (a);
+  \draw[->] (a) -- (b);
+  \draw[->] (b) -- (nil);
+  \draw[->, dashed] (v1) -- (a);
+  \draw[->] (v2) -- node[right]{2.} (n);
+  \draw[->] (t) -- (n);
+\end{tikzpicture}
+\end{schema}
+V opačném pořadí přepíše \kr{vrchol = tmp} jediný odkaz na dvacítku. Příkaz \kr{tmp.next = vrchol} pak ukáže uzel sám na sebe. Zásobník tak nikdy neskončí a vrací pořád třicítku \dopl.}
+
+\otazka{Jak se zásobník realizuje polem?}{
+K poli si pamatuješ \pojem{počet prvků, který je zároveň indexem prvního volného místa}. Přidání zapíše hodnotu na tento index a počet zvýší. Odebrání počet sníží a hodnotu přečte \zdroj{SR15}{2}.
+\kod[firstline=4, lastline=25, gobble=4]{16/ZasobnikPole.java}
+Odebraná hodnota se z pole nemaže. Zůstane tam, ale leží nad vrcholem a příští \kr{push} ji přepíše.}
+
+\otazka{Proč se plné pole zdvojnásobí a nezvětší se jen o jedno místo?}{
+Aby se \pojem{nemuselo při každém dalším přidání všechno kopírovat}. Pole v Javě délku nezmění, takže zvětšení znamená vytvořit nové a prvky do něj přenést.
+
+Při tisíci přidáních se zkopíruje:
+\begin{itemize}
+  \item při zvětšování o jedno místo 1 + 2 + … + 999 = 499\,500 prvků,
+  \item při zdvojnásobování od délky 4 jen 4 + 8 + … + 512 = 1\,020 prvků.
+\end{itemize}
+Drahé kopírování je tedy čím dál vzácnější a na jedno přidání vychází v průměru asi jedna kopie. Proto se i u pole říká, že push je \(O(1)\), přesněji \pojem{amortizovaně}, tedy v průměru přes mnoho operací \zdroj{W16d}{219--220}. Počty kopií ověřil program \dopl.}
+
+\otazka{Co má udělat pop na prázdném zásobníku?}{
+\pojem{Vyhodit výjimku} se srozumitelnou zprávou. Kdo ji nechce riskovat, zeptá se předem metodou \kr{isEmpty}. Výjimky podrobně rozebírá otázka 17.
+
+Bez kontroly program sáhne na \kr{vrchol.next} a spadne na \kr{NullPointerException}, která příčinu neřekne. Takhle se chová vlastní cvičení \zdrojo{VP1}{MujZasobnikDDS.java}.
+
+Vracet místo výjimky nulu nebo \(-1\) je špatně. Volající nepozná, jestli je to skutečná uložená hodnota, nebo znamení chyby \dopl.}
+
+\otazka{K čemu se zásobník používá?}{
+Všude, kde se jde \pojem{zpátky v opačném pořadí}:
+\begin{itemize}
+  \item krok zpět v editoru a tlačítko zpět v prohlížeči,
+  \item volání metod a rekurze,
+  \item kontrola závorek \viz{sec:16-ulohy},
+  \item výpočet výrazů v kalkulačce s obráceným zápisem \zdrojo{H7}{PolskyRevCalc},
+  \item průchod grafem do hloubky (viz otázka 20) \zdroj{SR15}{2}.
+\end{itemize}
+Písemka z Javy ho procvičuje na součtu: odeber dvě čísla, sečti je a výsledek vlož zpátky \zdrojo{P6}{zasobnik}.}
+
+\otazka{Jak souvisí zásobník s voláním metod a s rekurzí?}{
+Java si volané metody ukládá \pojem{na zásobník volání}. Při každém zavolání přidá záznam s lokálními proměnnými, po skončení metody ho odebere \zdrojo{W116b}{2.5.2, 2.6}.
+
+Zásobník se hodí proto, že naposledy zavolaná metoda skončí vždycky první. Díky vlastním záznamům má i rekurzivní metoda při každém volání svoje proměnné.
+
+Velikost zásobníku je omezená. Když se rekurze nezastaví, záznamů přibývá, až Java vyhodí \kr{StackOverflowError} \zdrojo{W116b}{2.5.2}.}

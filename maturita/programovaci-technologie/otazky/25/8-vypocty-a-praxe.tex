@@ -1,0 +1,87 @@
+% Výpočty a praktické úlohy k otázce 25
+\section{Výpočty a praktické úlohy}\label{sec:25-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Postupy krok za krokem a typické programy jsou v přípravě na praktickou zkoušku, téma 16.
+
+\otazka{Rozhodni, jestli jsou 97 a 91 prvočísla.}{
+Obě čísla jsou lichá a odmocnina z obou leží mezi 9 a 10. Stačí tedy zkusit \pojem{3, 5, 7 a 9}.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{zbytek po dělení} & \textbf{3} & \textbf{5} & \textbf{7} & \textbf{9} & \textbf{výsledek} \\
+\midrule
+97 & 1 & 2 & 6 & 7 & prvočíslo \\
+91 & 1 & 1 & 0 & & složené, \(7 \cdot 13\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+U 91 test po sedmičce skončí, devítku už nezkouší. U tabule můžeš devítku vynechat úplně, protože co nedělí 3, nedělí ani 9. Program to neví, a proto ji zkusí \dopl.}
+
+\otazka{Kolik dělení potřebuje hrubá síla a kolik inteligentní pro číslo 101?}{
+\begin{itemize}
+  \item \pojem{Hrubá síla}: dělitele 2 až 100, to je \pojem{99} dělení. Žádné předem neskončí, 101 je prvočíslo.
+  \item \pojem{Do odmocniny}: odmocnina je asi 10,05, zkouší se 2 až 10, tedy \pojem{9} dělení.
+  \item \pojem{Jen dvojka a lichá}: 2, 3, 5, 7, 9, tedy \pojem{5} dělení \dopl.
+\end{itemize}}
+
+\otazka{Rozlož 360 a 84 na prvočísla a najdi jejich největší společný dělitel a nejmenší společný násobek.}{
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+360 : 2 = 180, : 2 = 90, : 2 = 45, : 3 = 15, : 3 = 5, zbývá 5 & \(360 = 2^3 \cdot 3^2 \cdot 5\) \\
+84 : 2 = 42, : 2 = 21, : 3 = 7, zbývá 7 & \(84 = 2^2 \cdot 3 \cdot 7\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \pojem{Společný dělitel}: z každého společného prvočísla \pojem{menší} mocnina, \(2^2 \cdot 3 = 12\).
+  \item \pojem{Společný násobek}: z každého prvočísla \pojem{větší} mocnina, \(2^3 \cdot 3^2 \cdot 5 \cdot 7 = 2520\).
+\end{itemize}
+Kontrola: dělitel krát násobek je stejné číslo jako součin obou čísel, \(12 \cdot 2520 = 360 \cdot 84 = 30\,240\) \dopl.}
+
+\otazka{Krokuj program na rozklad pro číslo 84.}{
+Dělitel \kr{i} začíná na 2 a cyklus běží, dokud \kr{i <= n / i}. Číslo \kr{n} se přitom zmenšuje.
+\begin{center}\small
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+\textbf{i} & \textbf{n} & \textbf{platí i <= n / i?} & \textbf{co se děje} & \textbf{činitele} \\
+\midrule
+2 & 84 & 2 <= 42, ano & dělí se dvakrát, zbude 21 & 2, 2 \\
+3 & 21 & 3 <= 7, ano & dělí se jednou, zbude 7 & 2, 2, 3 \\
+4 & 7 & 4 <= 1, ne & cyklus končí & 2, 2, 3 \\
+& 7 & & 7 je větší než 1, připíše se & 2, 2, 3, 7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pozor, \kr{n / i} je celočíselné dělení, proto \kr{7 / 4} dá 1 \dopl.}
+
+\otazka{Proveď Eratosthenovo síto pro čísla do 50.}{
+\begin{center}\small
+\begin{tabular}{@{}rrl@{}}
+\toprule
+\textbf{prvočíslo} & \textbf{škrtá od} & \textbf{nově škrtnutá čísla} \\
+\midrule
+2 & 4 & všechna sudá od 4 do 50, celkem 24 \\
+3 & 9 & 9, 15, 21, 27, 33, 39, 45 \\
+5 & 25 & 25, 35 \\
+7 & 49 & 49 \\
+11 & 121 & konec, 121 je větší než 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zbylo \pojem{15 prvočísel}: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47.
+
+Program škrtá i čísla, která už škrtnutá jsou, třeba 12 nebo 45. Celkem škrtne 45krát, i když složených čísel je jen 34. Kontrolovat to předem by se nevyplatilo \dopl.}
+
+\otazka{Vypiš všechna prvočísla od 1 do 100. Jak na to půjdeš?}{
+Nejjednodušší je \pojem{cyklus přes všechna čísla a uvnitř metoda s testem}. Tak to má i tvůj program \zdrojo{VP1}{PrvocislaDo100.java}. Výhoda je, že hotovou metodu jen zavoláš.
+
+U stovky na rychlosti nezáleží. Pro velkou hranici \pojem{síto}: jednou naplníš pole a potom vypíšeš indexy, které škrtnuté nejsou. Pro kontrolu: do sta je 25 prvočísel, první je 2 a poslední 97 \dopl.}
+
+\otazka{Najdi chyby v podmínce \kr{for (int i = 2; i < n / 2; i++)}.}{
+Cyklus je z tvého rozepsaného programu \zdrojo{VP1}{PrvocisloRozpracovane.java}. Vadí na něm dvě věci:
+\begin{itemize}
+  \item \pojem{Čtyřka vyjde jako prvočíslo.} Pro \textit{n} = 4 je podmínka \kr{2 < 2}, cyklus neproběhne a dvojka se nevyzkouší. S \kr{<=} by to bylo správně.
+  \item \pojem{Polovina je zbytečně daleko.} Pro číslo kolem milionu je to 500 000 dělení, do odmocniny jen tisíc.
+\end{itemize}
+Úvaha s polovinou je pravdivá, větší dělitel než polovina čísla kromě něj samého neexistuje. Odmocnina je jen mnohem lepší hranice \dopl.}

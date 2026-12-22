@@ -1,0 +1,142 @@
+% Praktické úlohy a krokování k otázce 13
+\section{Krokování a praktické úlohy}\label{sec:13-ulohy}
+
+Tohle se dá chtít u tabule. Nejdřív to zkus na papíře. Podrobné postupy, jak ze zadání navrhnout třídy, jsou v přípravě na praktickou zkoušku, téma 12, rekurze v tématu 15.
+
+\otazka{Napiš třídu Voják se zapouzdřenými atributy a konstruktorem.}{
+Pořadí je stejné jako v hodině: atributy, konstruktor, metody. Atributy jsou \kr{private}, kontrola je dřív, než se cokoli uloží:
+\kod[firstline=2, lastline=18, gobble=4]{13/vojak/Vojak.java}
+Potom getter a setter. Setter hlídá totéž co konstruktor:
+\kod[firstline=28, lastline=36, gobble=4]{13/vojak/Vojak.java}
+Při vysvětlování ukaž tři věci: proč je atribut \pojem{private}, proč je v konstruktoru \pojem{this} a co se stane, když někdo zadá sílu -5. Konstruktor vyhodí výjimku a objekt nevznikne \dopl. Vzorem je třída \zdrojo{P5}{dedicnost/Soldier.java}.}
+
+\otazka{Co vypíše program a kolik vojáků v něm vznikne?}{
+\kod[firstline=3, lastline=11, gobble=8]{13/vojak/Odkazy.java}
+Příkaz \kr{new} se provede dvakrát, vzniknou tedy \pojem{dva} vojáci. Označ je O1 a O2 a do proměnných piš jen označení:
+\begin{center}\small
+\begin{tabular}{@{}llllrrl@{}}
+\toprule
+\textbf{po příkazu} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{O1} & \textbf{O2} & \textbf{výpis} \\
+\midrule
+\kr{a = new Vojak(...)} & O1 & & & 20 & & \\
+\kr{b = a} & O1 & O1 & & 20 & & \\
+\kr{c = new Vojak(...)} & O1 & O1 & O2 & 20 & 20 & \\
+\kr{b.lec(10)} & O1 & O1 & O2 & \pojem{30} & 20 & \\
+první \kr{println} & O1 & O1 & O2 & 30 & 20 & \kr{30 20} \\
+druhý \kr{println} & O1 & O1 & O2 & 30 & 20 & \kr{true false} \\
+\kr{a = c} & \pojem{O2} & O1 & O2 & 30 & 20 & \\
+\kr{b = null} & O2 & null & O2 & 30 & 20 & \\
+třetí \kr{println} & O2 & null & O2 & 30 & 20 & \kr{20 null} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Po příkazu \kr{b = null} na O1 nevede žádný odkaz a garbage collector ho může uklidit. O2 mají dvě proměnné. Porovnání \kr{a == c} dalo \kr{false}, protože to v tu chvíli byli dva různí vojáci, i když se stejným jménem \dopl.}
+
+\otazka{Co vypíše program s předáváním parametrů a proč?}{
+\kod[firstline=2, lastline=12, gobble=4]{13/vojak/Predavani.java}
+\kod[firstline=15, lastline=23, gobble=8]{13/vojak/Predavani.java}
+\begin{center}\small
+\begin{tabular}{@{}lp{0.17\textwidth}p{0.31\textwidth}p{0.24\textwidth}@{}}
+\toprule
+\textbf{volání} & \textbf{kopie čeho} & \textbf{co metoda udělá} & \textbf{výpis po návratu} \\
+\midrule
+\kr{posil(sila)} & číslo 5 & svoji kopii přepíše na 15 & \pojem{5}, beze změny \\
+\kr{osetri(svejk)} & odkaz na Švejka & přidá mu 10 životů & \pojem{Švejk: 30} \\
+\kr{vymen(svejk)} & odkaz na Švejka & svoji kopii přesměruje na náhradníka & \pojem{Švejk: 30}, beze změny \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pravidlo: metoda může změnit \pojem{obsah objektu}, ke kterému dostala cestu, ale \pojem{ne proměnnou}, ze které ji dostala. Náhradník po návratu z metody zanikne, protože na něj nikdo jiný neukazuje. Stejný pokus popisuje dokumentace Javy \zdrojo{W12a}{Passing Information}.}
+
+\otazka{Krokuj souboj: Švejk (síla 15, zbroj 5, životy 20) útočí na Lukáše (síla 12, zbroj 5, životy 20).}{
+Metoda je zkrácená verze metody \kr{fight} z hodiny \zdrojo{P5}{dedicnost/Soldier.java}:
+\kod[firstline=50, lastline=63, gobble=4]{13/vojak/Vojak.java}
+Volání:
+\kod[firstline=5, lastline=8, gobble=8]{13/vojak/Souboj.java}
+Atributy bez tečky patří Švejkovi, \kr{nepritel} je Lukáš.
+\begin{center}\small
+\begin{tabular}{@{}rllll@{}}
+\toprule
+\textbf{kolo} & \textbf{zásah Švejka} & \textbf{životy Lukáše} & \textbf{zásah Lukáše} & \textbf{životy Švejka} \\
+\midrule
+1 & 15 - 5 = 10 & 20 - 10 = 10 & 12 - 5 = 7 & 20 - 7 = 13 \\
+2 & 10 & 10 - 10 = \pojem{0} & 7 & 13 - 7 = \pojem{6} \\
+3 & \multicolumn{4}{l}{Lukáš nežije, vypíše se \textit{Nelze bojovat} a nic se nezmění} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Ve druhém kole Lukáš padl, a přesto ránu vrátil. Životy se totiž kontrolují jen na začátku metody, stejně jako v ukázce z hodiny \dopl.}
+
+\otazka{V testu z hodiny bojuje Švejk (10, 20, 20) s Lukášem (15, 10, 15) a po souboji se nic nezmění. Proč?}{
+Čísla v závorce jsou síla, zbroj a životy \zdrojo{P5}{dedicnost/TestSoldier.java}. Zásah je síla útočníka minus zbroj obránce:
+\begin{itemize}
+  \item Švejk: 10 - 10 = \pojem{0}, podmínka \kr{dmg > 0} neplatí,
+  \item Lukáš: 15 - 20 = \pojem{-5}, podmínka zase neplatí.
+\end{itemize}
+Nikdo tedy zásah nedal. Ukazuje to, k čemu ta podmínka je: bez ní by se odečetla minus pětka a Švejkovi by životy \pojem{přibyly} na 25 \dopl.}
+
+\otazka{Co vypíše program s počítadlem vojáků?}{
+Třída \kr{Vojak} má statický atribut \kr{pocet}, který konstruktor zvyšuje o jedničku, a instanční atribut \kr{sila}. Voják vytvořený jen se jménem má sílu 10.
+\kod[firstline=3, lastline=9, gobble=8]{13/vojak/Pocitadlo.java}
+Vypíše \pojem{0}, \pojem{2} a \pojem{30 10 30}.
+\begin{itemize}
+  \item Nula jde vypsat ještě před prvním vojákem, protože statická metoda objekt nepotřebuje.
+  \item \kr{pocet} je společný, oba konstruktory zvýšily tutéž hodnotu. Příkaz \kr{c = a} vojáka nevytvořil.
+  \item \kr{sila} je instanční. Změna u \kr{a} se Lukáše netýká, u \kr{c} je vidět, protože je to tentýž voják.
+\end{itemize}
+Pozor, počítadlo říká, kolik vojáků \pojem{vzniklo}, ne kolik jich žije. Garbage collector ho nesníží \dopl.}
+
+\otazka{Která z přetížených metod se zavolá?}{
+Jsou tři: \kr{secti(int, int)}, \kr{secti(double, double)} a \kr{secti(int, int, int)}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{volání} & \textbf{výsledek} & \textbf{proč} \\
+\midrule
+\kr{secti(5, 2)} & \pojem{7} & dvě celá čísla, přesná shoda \\
+\kr{secti(5, 2.0)} & \pojem{7.0} & 2.0 se na \kr{int} samo nepřevede, pětka se rozšíří na 5.0 \\
+\kr{secti(5, 2, 1)} & \pojem{8} & rozhodl počet parametrů \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozšíření na větší typ proběhne při volání samo, zúžení nikdy. Dvojici se součtem celých a desetinných čísel používá i absolvent \zdroj{SR06}{3}, výsledky ověřil program \dopl.}
+
+\otazka{Krokuj rekurzivní výpočet faktoriálu čtyř a přepiš ho na cyklus.}{
+\kod[firstline=2, lastline=5, gobble=4]{13/rekurze/Faktorial.java}
+První dva sloupce vyplň odshora, třetí odspodu:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{volání} & \textbf{na co čeká} & \textbf{vrátí} \\
+\midrule
+faktorial(4) & 4 · faktorial(3) & 4 · 6 = \textbf{24} \\
+faktorial(3) & 3 · faktorial(2) & 3 · 2 = 6 \\
+faktorial(2) & 2 · faktorial(1) & 2 · 1 = 2 \\
+faktorial(1) & na nic, platí podmínka & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+V nejhlubším místě leží na zásobníku čtyři rámce najednou, každý se svým \textit{n}. V cyklu místo nich stačí jedna proměnná na mezivýsledek:
+\kod[firstline=7, lastline=13, gobble=4]{13/rekurze/Faktorial.java}
+Obě verze dávají pro 0 až 12 stejné výsledky. Od 13 už se faktoriál do typu \kr{int} nevejde \dopl. Faktoriál uvádí mezi příklady rekurze i absolvent \zdroj{SR08}{1}.}
+
+\otazka{Co vypíše metoda \kr{callSelfEnd} z hodiny, když se omezí na dvojku?}{
+Je to upravená ukázka z kódu vyučujících, kde je v podmínce desítka \zdrojo{P4}{Sorts.java}:
+\kod[firstline=2, lastline=8, gobble=4]{13/rekurze/Volani.java}
+Pro \kr{callSelfEnd(0)} vypíše:
+\kod{13/rekurze/Volani.out}
+\begin{enumerate}
+  \item Cestou dolů se vypíše \kr{IN} s hodnotami 0, 1, 2. Třetí volání podmínku nesplní a dál se nevolá.
+  \item Hned vypíše \kr{OUT count: 2} a skončí.
+  \item Druhé volání si před zavoláním svoje \kr{count} zvýšilo z 1 na 2, vypíše tedy taky 2.
+  \item První ho zvýšilo z 0 na 1, vypíše 1.
+\end{enumerate}
+Je na tom vidět obojí najednou: \pojem{návrat jde v opačném pořadí} a \pojem{každé volání má vlastní proměnnou}. Kdyby byla společná, byla by v posledních třech řádcích samá dvojka \dopl.}
+
+\otazka{Jak se výsledek změní, když výpis přesuneš za rekurzivní volání?}{
+\kod[firstline=2, lastline=12, gobble=4]{13/rekurze/Poradi.java}
+\kr{pred(3)} vypíše \pojem{3 2 1}, protože vypisuje cestou dolů. \kr{za(3)} vypíše \pojem{1 2 3}. Trojka se dostane na řadu, až když skončí celé volání pro dvojku.
+
+Obrácené pořadí se dá využít. Při převodu do dvojkové soustavy vznikají zbytky po dělení dvěma odzadu a návrat z rekurze je sám otočí:
+\kod[firstline=14, lastline=17, gobble=4]{13/rekurze/Poradi.java}
+Pro 13 se volá 13, 6, 3, 1 a cestou zpátky se vypíše 1, 1, 0, 1, tedy \pojem{1101} \dopl. Převod do dvojkové soustavy je i mezi příklady absolventa \zdroj{SR08}{1}.}

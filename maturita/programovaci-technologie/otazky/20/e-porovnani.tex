@@ -1,0 +1,51 @@
+% Porovnání BFS a DFS, složitost
+\section{Porovnání a složitost}\label{sec:20-porovnani}
+
+\otazka{Jaký je rozdíl mezi BFS a DFS?}{
+Liší se jediným: \pojem{který z čekajících uzlů si vezmou jako další}. BFS ten nejdéle čekající, DFS ten poslední.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{BFS} & \textbf{DFS} \\
+\midrule
+postup & ve vlnách kolem startu & jednou cestou až na konec \\
+odkladiště uzlů & fronta & zásobník nebo rekurze \\
+náš graf z A & A B C D E F & A B D E C F \\
+cesta do F & A–C–E–F, 3 hrany & A–B–D–E–F, 4 hrany \\
+nejkratší cesta & ano, na počet hran & bez záruky \\
+v paměti drží & celou vlnu & cestu, po které přišel \\
+hodí se na & nejmenší počet kroků & kružnice, zkoušení možností \\
+\bottomrule
+\end{tabular}
+\end{center}
+Oba navštíví přesně ty samé uzly, jen v jiném pořadí. A oba potřebují značky \dopl.}
+
+\otazka{Jakou mají BFS a DFS časovou složitost a proč?}{
+Obojí \pojem{\(O(n+m)\)}, kde \(n\) je počet uzlů a \(m\) počet hran \zdroj{W17a}{114, 120}\zdroj{W1}{37}.
+
+Každý uzel se zpracuje jen jednou, za to je \(n\). U každého se prohlédnou jeho sousedé, takže se každá hrana potká dvakrát, z každého konce jednou. To je \(2m\) a konstanta se vynechá. Náš graf má 6 uzlů a 6 hran, program tedy odebere 6 uzlů a prohlédne 12 sousedů.
+
+Rychlejší průchod existovat nemůže, protože na každou hranu se musí aspoň jednou podívat \dopl.}
+
+\otazka{Proč zadání mluví o efektivních algoritmech? Co by byl ten neefektivní?}{
+Neefektivní by bylo \pojem{zkoušet všechny možné cesty}. Těch bývá nesrovnatelně víc než uzlů. Stačí jednadvacet křižovatek za sebou, kde z každé na další vedou dvě různé ulice, a možností je \(2^{20}\), přes milion.
+
+BFS i DFS díky značkám do každého uzlu vstoupí jen jednou, ať do něj vede cest kolik chce. Těch jednadvacet křižovatek projdou prakticky hned \dopl.}
+
+\otazka{Proč je průchod s maticí sousednosti pomalejší?}{
+Protože najít sousedy znamená \pojem{projít celý řádek}, i když jsou v něm skoro samé nuly. Uzlů je \(n\) a každý řádek má \(n\) políček, dohromady tedy \(O(n^2)\) \dopl.
+
+U našeho grafu je to 36 políček místo 12 položek v seznamech. U sítě s 10\,000 lidmi po 200 přátelích 100 milionů proti 2 milionům. Jen v úplném grafu, kde jsou skoro samé jedničky, na tom jsou obě reprezentace podobně.}
+
+\otazka{Který z průchodů potřebuje víc paměti?}{
+Záleží na \pojem{tvaru grafu} \dopl:
+\begin{itemize}
+  \item BFS drží ve frontě celou vlnu. Když má každý uzel hodně sousedů, vlna rychle narůstá.
+  \item Rekurzivní DFS drží na zásobníku jen cestu od startu. Když je graf jedna dlouhá řada uzlů, může mít cesta délku celého grafu a rekurze skončí chybou \kr{StackOverflowError}.
+\end{itemize}
+V nejhorším případě můžou oba držet skoro všechny uzly, kromě samotného grafu tedy potřebují paměť \(O(n)\). DFS s vlastním zásobníkem, které značí uzly až při odebrání, může mít jeden uzel na zásobníku víckrát. Nejhůř je tam tolik položek, \pojem{kolik je v grafu hran}.}
+
+\otazka{Jak se pomocí průchodu zjistí, jestli je graf souvislý?}{
+Spustíš průchod z libovolného uzlu, a když nějaký uzel \pojem{zůstane neoznačený, graf souvislý není} \zdroj{W1}{34}. Je jedno, jestli použiješ BFS, nebo DFS. Program přitom nespadne, projde jen komponentu startu a o zbytku neví. V BFS má nedosažitelný uzel vzdálenost \(-1\).
+
+Počet komponent zjistíš tak, že pokračuješ: z prvního neoznačeného uzlu spustíš další průchod a zvýšíš počítadlo. Kolik průchodů potřebuješ, tolik je komponent. Celkem to stojí pořád jen \(O(n+m)\), protože každý uzel patří do jediné komponenty \zdroj{W17a}{115--116}. Stejný cyklus přes všechny uzly je potřeba vždycky, když se má projít opravdu celý graf. Má ho i pseudokód DFS v poznámkách absolventa \zdroj{SR23}{3}.}

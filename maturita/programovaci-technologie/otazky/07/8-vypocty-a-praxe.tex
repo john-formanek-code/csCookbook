@@ -1,0 +1,104 @@
+% Výpočty a praktické úlohy k otázce 07
+\section{Výpočty a krátké úlohy}\label{sec:07-vypocty}
+
+\otazka{Najdi v tomhle HTML chyby a oprav je.}{
+\kod{07/chyby.html}
+Je jich \pojem{sedm}:
+\begin{enumerate}
+  \item Chybí \kr{<!DOCTYPE html>}.
+  \item Chybí \kr{<meta charset="UTF-8">}, čeština se může rozsypat.
+  \item Nadpis se otevírá jako \kr{h1} a zavírá jako \kr{h2}.
+  \item \kr{<b>} a \kr{<i>} se kříží.
+  \item Obrázek nemá \kr{alt}.
+  \item \kr{<center>} je zastaralá značka, patří do CSS.
+  \item V \kr{<ul>} smí být přímo jen \kr{<li>}.
+\end{enumerate}
+Opravené tělo stránky (na větším webu by zarovnání patřilo do souboru CSS):
+\kod[firstline=8, lastline=12, gobble=4]{07/opraveno.html}
+\zdroj{W107a}{}\zdroj{W107b}{}\zdroj{W107c}{} V prohlížeči přitom první i opravená stránka vypadají podobně, takže bez validace by většina chyb unikla. Atribut \kr{lang} v opravené verzi povinný není, validátor ho jen doporučuje \dopl.}
+
+\otazka{Zapiš tabulku, ve které má pondělí dva řádky a nad matematikou a češtinou je dvouhodinovka PRT.}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Den} & \textbf{1.} & \textbf{2.} \\
+\midrule
+\textbf{Po} (přes dva řádky) & \multicolumn{2}{c}{PRT (přes dva sloupce)} \\
+ & M & ČJL \\
+\bottomrule
+\end{tabular}
+\end{center}
+\kod{07/tabulka.html}
+Kontrola po řádcích, každý musí dát \pojem{tři sloupce}:
+\begin{itemize}
+  \item 1. řádek: 1 + 1 + 1 = 3.
+  \item 2. řádek: „Po“ 1 + PRT 2 = 3.
+  \item 3. řádek: první sloupec obsadilo „Po“ shora, zbývá M a ČJL, tedy 1 + 1 + 1 = 3.
+\end{itemize}
+Buňka pro první sloupec se proto ve třetím řádku nepíše \dopl. Podobný rozvrh je i ve cvičení z hodiny \zdrojo{VP8}{04\_tabulky}.}
+
+\otazka{Stránka má 800 px a chceš dva sloupce vedle sebe. Každý má width 50 \%, padding 20 px a rámeček 1 px. Vejdou se?}{
+\pojem{Ve výchozím nastavení ne.}
+\begin{itemize}
+  \item 50 \% z 800 je 400 px, to je jen obsah.
+  \item Jeden sloupec: 400 + 2 · 20 + 2 · 1 = 442 px.
+  \item Dva: 884 px, tedy o 84 px víc, než je místa. Druhý sloupec spadne pod první.
+\end{itemize}
+Řešení je \kr{box-sizing: border-box}. Sloupec má pak přesně 400 px a na obsah zbude 400 $-$ 40 $-$ 2 = 358 px \zdroj{W09r}{}.}
+
+\otazka{Jakou barvu bude mít každý ze tří odstavců?}{
+\kod{07/specificita.html}
+\begin{center}\small
+\begin{tabular}{@{}lccl@{}}
+\toprule
+\textbf{pravidlo} & \textbf{id, třídy, značky} & \textbf{platí pro odstavec} & \textbf{barva} \\
+\midrule
+\kr{#uvod p} & 1, 0, 1 & první & zelená \\
+\kr{p} & 0, 0, 1 & všechny & černá \\
+\kr{.dulezite} & 0, 1, 0 & první, druhý & červená \\
+\kr{p.dulezite} & 0, 1, 1 & první, druhý & modrá \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item První: platí všechna pravidla, nejpřesnější je to s id. Bude \pojem{zelený}, i když je v souboru úplně nahoře.
+  \item Druhý: id se ho netýká, vyhraje \kr{p.dulezite}. Bude \pojem{modrý}.
+  \item Třetí: platí jen \kr{p}. Bude \pojem{černý}.
+\end{itemize}
+\zdroj{W09s}{} Pořadí pravidel tu nerozhodlo ani jednou, protože žádné dvě přesnosti nejsou stejné.}
+
+\otazka{Které prvky vyberou dané selektory?}{
+\kod{07/vyber.html}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{selektor} & \textbf{vybere} \\
+\midrule
+\kr{a} & všechny tři odkazy \\
+\kr{nav a} & Úvod, Knihy \\
+\kr{nav > a} & nic, odkazy jsou až uvnitř \kr{li} \\
+\kr{.aktivni a} & Knihy \\
+\kr{li:first-child} & první položku seznamu \\
+\kr{nav a, p} & Úvod, Knihy a celý odstavec \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čti selektor \pojem{odzadu}: \kr{nav a} jsou odkazy, které mají někde nad sebou \kr{nav} \zdroj{W107o}{}.}
+
+\otazka{Udělej ze seznamu odkazů vodorovné menu, které se pod myší přebarví.}{
+HTML zůstane obyčejný seznam v prvku \kr{nav}, stejně jako v předchozí úloze. Všechno ostatní udělá CSS:
+\kod{07/menu.css}
+\begin{itemize}
+  \item \kr{list-style-type: none} zruší puntíky.
+  \item \kr{inline-block} postaví položky vedle sebe.
+  \item \kr{display: block} u odkazu způsobí, že jde kliknout na celé tlačítko, ne jen na text.
+  \item \kr{text-decoration: none} zruší podtržení \zdroj{P86}{4}.
+  \item \kr{:hover} změní barvu pod myší \zdroj{SV15}{3}.
+\end{itemize}}
+
+\otazka{Přepiš zastaralý zápis do HTML a CSS.}{
+Zadáno:
+\kod{07/zastarale.html}
+Řešení:
+\kod{07/nove.html}
+Postup: každou značku a atribut, které mluví o vzhledu, \pojem{nahraď vlastností CSS} \zdroj{W107b}{}. Obsah dostane značku podle významu (odstavec) a třídu pojmenovanou podle toho, \pojem{co to je}, ne jak to vypadá. Název \kr{cerveny} by po změně barvy lhal \dopl.}

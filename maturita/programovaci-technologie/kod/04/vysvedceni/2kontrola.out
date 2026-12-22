@@ -1,0 +1,9 @@
++--------+----------+-------+---------+---------+------------+--------+
+| id_zak | prijmeni | trida | tridni  | zkratka | nazev      | znamka |
++--------+----------+-------+---------+---------+------------+--------+
+|      1 | Dvořák   | 3.A   | Veselá  | MAT     | matematika |      2 |
+|      1 | Dvořák   | 3.A   | Veselá  | FYZ     | fyzika     |      3 |
+|      2 | Malá     | 3.A   | Veselá  | MAT     | matematika |      1 |
+|      3 | Novák    | 3.B   | Král    | MAT     | matematika |      4 |
+|      3 | Novák    | 3.B   | Král    | FYZ     | fyzika     |      2 |
++--------+----------+-------+---------+---------+------------+--------+

@@ -1,0 +1,79 @@
+% Podotázka b: Navrhování databází
+\section{Navrhování databází}\label{sec:04-navrh}
+
+\otazka{Jaký je postup návrhu databáze?}{
+\begin{enumerate}
+  \item Urči \pojem{účel} a otázky, na které má databáze odpovídat.
+  \item Najdi \pojem{entity}, z každé bude tabulka.
+  \item Ke každé vypiš \pojem{atributy}, z nich budou sloupce.
+  \item Urči \pojem{primární klíče}.
+  \item Urči \pojem{vztahy}, jejich kardinalitu a přidej cizí klíče a spojovací tabulky.
+  \item Nakresli ER diagram.
+  \item Zkontroluj návrh \pojem{normalizací} a několika zkušebními záznamy.
+  \item Zvol typy a vytvoř tabulky v konkrétní databázi.
+\end{enumerate}
+Podobné kroky uvádí dokumentace Accessu \zdroj{W02e}{} i poznámky absolventa \zdroj{SA10}{3}. Normalizace je až ke konci, protože se dá zkontrolovat jen to, co už existuje.}
+
+\otazka{Jak ze zadání poznáš tabulky, sloupce a vztahy?}{
+Podtrhej si v textu slova. \pojem{Podstatná jména} jsou entity nebo jejich vlastnosti, \pojem{slovesa} jsou vztahy.
+
+\textit{Čtenář si půjčuje knihy. U knihy je název, rok a autor.} Tabulky budou čtenář, kniha a autor. Název a rok jsou sloupce knihy. Slovesa půjčuje si a napsal jsou vztahy.
+
+Vztah, který má vlastní údaje, se sám stane tabulkou. Půjčení má datum, a tak vznikne tabulka výpůjček \dopl.}
+
+\otazka{Jak rozhodneš, jestli je něco entita, nebo jen atribut?}{
+Zeptej se, \pojem{jestli si o té věci chceš pamatovat ještě něco dalšího} a jestli se opakuje u více záznamů.
+
+Město čtenáře je obvykle jen atribut, stačí název. Kdyby si knihovna u měst vedla vzdálenost nebo pobočku, bude město samostatná tabulka. Autor je entita vždy, když jeho jméno patří k více knihám a nechceš ho psát pokaždé znovu.
+
+Stejná věc tedy může být v jedné databázi sloupec a v jiné tabulka. Rozhoduje účel \dopl.}
+
+\otazka{Které údaje do tabulky nepatří?}{
+Hlavně ty, které se dají \pojem{spočítat z jiných}: věk z data narození, celková cena z ceny a počtu kusů, počet výpůjček čtenáře. Doporučuje to i návod k Accessu \zdroj{W02e}{}.
+
+Uložený výsledek zastará. Věk platí nejdéle rok a součet přestane sedět, jakmile někdo změní jednu položku. Výpočet se proto dělá až v dotazu, takže vždy odpovídá aktuálním datům. Sloupec celkem navíc závisí na ceně a počtu, ne na klíči, a tím porušuje třetí normální formu \zdroj{W02c}{17--19}.
+
+Nepatří tam ani víc údajů v jednom poli, třeba „Adam Dvořák, Jihlava“ \zdroj{W02e}{}.}
+
+\otazka{Čím se liší konceptuální, logický a fyzický návrh?}{
+Jsou to tři kroky \pojem{od skutečnosti ke konkrétnímu programu} \zdroj{W02b}{2}:
+\begin{itemize}
+  \item \pojem{Konceptuální}: entity, jejich vlastnosti a vztahy. Výsledkem je ER diagram a domluvíš se nad ním i se zákazníkem.
+  \item \pojem{Logický}: tabulky, sloupce, primární a cizí klíče. Tady se normalizuje.
+  \item \pojem{Fyzický}: konkrétní databáze, datové typy a indexy.
+\end{itemize}
+Výhoda je v tom, že první dva kroky na výběru databáze skoro nezávisí. Když se místo Accessu použije MySQL, předělává se hlavně ten poslední \dopl.}
+
+\otazka{Co je ER diagram a jak se čte?}{
+Obrázek, který ukazuje \pojem{entity, jejich atributy a vztahy mezi nimi} \zdroj{W02b}{2}. Zkratka znamená entity-relationship, tedy entita a vztah.
+
+\begin{schema}{Knihovna: PK je primární klíč, FK cizí klíč}{\zdroj{P29}{1} \dopl}
+\begin{tikzpicture}[zaklad]
+  \node[draw] (a) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{autor}}\\\hline PK & id\_autor\\ & jmeno\\ & prijmeni\end{tabular}};
+  \node[draw, right=12mm of a] (k) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{kniha}}\\\hline PK & id\_kniha\\ & nazev\\ & rok\\ & cena\\ FK & id\_autor\end{tabular}};
+  \node[draw, right=12mm of k] (v) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{vypujcka}}\\\hline PK & id\_vypujcka\\ FK & id\_kniha\\ FK & id\_ctenar\\ & pujceno\\ & vraceno\end{tabular}};
+  \node[draw, right=12mm of v] (c) {\begin{tabular}{@{}l@{\ \ }l@{}}\multicolumn{2}{@{}l@{}}{\textbf{ctenar}}\\\hline PK & id\_ctenar\\ & jmeno\\ & prijmeni\\ & mesto\\ & email\end{tabular}};
+  \draw (a) -- node[above, pos=0.2]{1} node[above, pos=0.8]{∞} (k);
+  \draw (k) -- node[above, pos=0.2]{1} node[above, pos=0.8]{∞} (v);
+  \draw (v) -- node[above, pos=0.2]{∞} node[above, pos=0.8]{1} (c);
+\end{tikzpicture}
+\end{schema}
+
+Obdélník je tabulka, čára vztah. Znak ∞ (někdy N) je u té tabulky, ve které je cizí klíč. První čára se čte: jeden autor má víc knih, jedna kniha má jednoho autora. Stejné značky 1 a ∞ kreslí Access v okně relací \zdroj{P35}{7}.
+
+Diagram se kreslí jako první, protože \pojem{chyba na papíře stojí minutu, chyba v hotové databázi den}. Pochopí ho i zákazník, který SQL nečte, a hned řekne, co chybí \dopl.}
+
+\otazka{V jakém pořadí se tabulky vytvářejí, plní a mažou?}{
+Vytvářejí se i plní \pojem{od těch, na které ostatní ukazují}: nejdřív autor a čtenář, pak kniha, nakonec výpůjčka. Mažou se přesně obráceně.
+
+Důvodem je cizí klíč. Kniha se nemůže odkazovat na tabulku autorů, která ještě neexistuje, a databáze takový příkaz odmítne \zdroj{W02f}{}. Pořadí poznáš z diagramu: začni tabulkami, které nemají žádný cizí klíč \dopl.}
+
+\otazka{Jak poznáš, že je návrh dobrý?}{
+Zkus na něm čtyři věci \dopl:
+\begin{enumerate}
+  \item Umí odpovědět na \pojem{všechny otázky ze zadání}?
+  \item Je každý údaj \pojem{jen na jednom místě}? Změň v duchu jméno autora. Opravuješ jeden řádek?
+  \item Dá se uložit i \pojem{neobvyklý případ}? Čtenář bez výpůjček, kniha bez autora, tatáž kniha půjčená podruhé.
+  \item Musí se při dalším roce nebo další třídě \pojem{přidávat řádky, a ne sloupce}?
+\end{enumerate}
+Kde vyjde ne, tam obvykle chybí tabulka. Druhý bod přesněji řeší normalizace \viz{sec:04-normalizace}.}

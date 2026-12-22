@@ -1,0 +1,133 @@
+% Podotázka b: Mechanismus výjimek v Javě
+\section{Mechanismus výjimek v Javě}\label{sec:17-mechanismus}
+
+\otazka{Co je výjimka?}{
+\pojem{Objekt, který vznikne, když v programu dojde k problému, a přeruší jeho normální běh}. Nese informace o tom, co se stalo \zdroj{W117a}{}.
+
+Vyučující ukazuje nejjednodušší případ: po příkazu \kr{int a = 10 / 0;} se další řádky už neprovedou. V kódu je u nich komentář „Sem uz se to nedostane“ \zdrojo{P5}{vyjimky/Vyjimky1.java}. Program skončí a vypíše \kr{ArithmeticException: / by zero}.}
+
+\otazka{Proč jsou výjimky lepší než vracet chybový kód?}{
+Dřív metoda oznamovala neúspěch zvláštní hodnotou, třeba -1. To má dvě potíže: \pojem{hodnota se může plést s platným výsledkem} a \pojem{snadno se zapomene zkontrolovat}. Program pak počítá dál s nesmyslem \dopl.
+
+Výjimky oddělují řešení chyb od vlastní práce programu a samy se předají až tomu, kdo si s nimi poradí \zdroj{W117f}{}. Bez nich by po každém kroku musela být podmínka, jestli se povedl.}
+
+\otazka{Co přesně se stane, když výjimka nastane?}{
+\begin{enumerate}
+  \item Vytvoří se \pojem{objekt výjimky} a zapíše se do něj, kde program právě je.
+  \item Provádění se \pojem{přeruší na místě}, další příkazy se přeskočí.
+  \item Java hledá odpovídající \kr{catch}, nejdřív v té samé metodě, potom v té, která ji zavolala, a tak dál \zdroj{W117a}{}.
+  \item Když ho najde, provede ho a \pojem{pokračuje za ním}. Na místo chyby se nevrací.
+  \item Když ho nenajde ani v metodě \kr{main}, program skončí a vypíše chybu.
+\end{enumerate}
+Cestou se provedou všechny bloky \kr{finally}, ze kterých výjimka odchází \zdroj{W117d}{}.}
+
+\otazka{Co je zásobník volání a jak jím výjimka putuje?}{
+\pojem{Seznam metod, které se zavolaly a ještě neskončily}. Naposledy zavolaná právě běží a po skončení se program vrátí tam, odkud byla zavolaná. Výjimka jde \pojem{stejnou cestou zpátky}, jen metody ukončuje předčasně, dokud nenajde vhodný \kr{catch} \zdroj{W117a}{}.
+
+\begin{schema}{Metody se volají dolů, výjimka se vrací nahoru}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=40mm] (m) at (0,0) {main()};
+  \node[proces, minimum width=40mm] (a) at (0,-1.3) {a() má catch};
+  \node[proces, minimum width=40mm] (b) at (0,-2.6) {b() má jen finally};
+  \node[proces, minimum width=40mm] (c) at (0,-3.9) {c() dělí nulou};
+  \draw[tok] (-1.2,-0.35) -- (-1.2,-0.95);
+  \draw[tok] (-1.2,-1.65) -- (-1.2,-2.25);
+  \draw[tok] (-1.2,-2.95) -- (-1.2,-3.55);
+  \draw[tok, dashed] (2.0,-3.9) -- (2.9,-3.9) -- (2.9,-2.75) -- (2.0,-2.75);
+  \draw[tok, dashed] (2.0,-2.45) -- (2.9,-2.45) -- (2.9,-1.3) -- (2.0,-1.3);
+  \node[znak, anchor=west] at (3.0,-3.3) {výjimka opustí c()};
+  \node[znak, anchor=west] at (3.0,-1.9) {provede se finally, výjimka opustí b()};
+  \node[znak, anchor=west] at (3.0,-1.1) {zachyceno, a() pokračuje};
+  \node[znak, anchor=east] at (-2.2,-1.95) {volání};
+\end{tikzpicture}
+\end{schema}
+Krok za krokem i s výpisem programu je to v úlohách \viz{sec:17-ulohy}.}
+
+\otazka{Co se stane, když výjimku nikdo nezachytí?}{
+\pojem{Program skončí} a na chybový výstup se vypíše typ výjimky, zpráva a seznam volání.
+
+V ukázce vyučujícího je dělení nulou v bloku \kr{try}, ke kterému patří jen \kr{finally}. Vypíše se „Tohle se vzdy provede“, ale text za celým blokem už ne a program skončí s \kr{ArithmeticException} \zdrojo{P5}{vyjimky/Vyjimky6.java}.}
+
+\otazka{Co nese objekt výjimky?}{
+\begin{itemize}
+  \item \pojem{Typ}, tedy název třídy. Podle něj se vybírá \kr{catch}.
+  \item \pojem{Zprávu} s podrobnostmi, vrátí ji \kr{getMessage}.
+  \item \pojem{Seznam volání} (stack trace) z okamžiku vzniku, vypíše ho \kr{printStackTrace}.
+  \item Někdy i \pojem{příčinu}, tedy jinou výjimku, která ji způsobila.
+\end{itemize}
+Tohle všechno má už společný předek \kr{Throwable} \zdroj{W117b}{}. Vyučující v bloku \kr{catch} vypisuje právě \kr{e.getMessage()} \zdrojo{P5}{vyjimky/Vyjimky7.java}. Při ladění je užitečnější \kr{printStackTrace}, uživateli stačí srozumitelná zpráva \dopl.}
+
+\otazka{Jak jsou výjimky v Javě uspořádané?}{
+Do \pojem{stromu dědičnosti}, na jehož vrcholu je \kr{Throwable} \zdroj{W117b}{}. Vyhodit a zachytit se dá jen objekt některé z těchto tříd.
+\begin{schema}{Hierarchie výjimek (některé stupně chybí)}{\zdroj{W117b}{}\zdrojo{W11b}{Exceptions}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=22mm] (t) at (0,0) {Throwable};
+  \node[proces, minimum width=22mm] (e) at (3.4,2.6) {Error};
+  \node[proces, minimum width=22mm] (x) at (3.4,-0.6) {Exception};
+  \node[proces, minimum width=32mm] (io) at (7.4,0.75) {IOException};
+  \node[proces, minimum width=32mm] (r) at (7.4,-1.6) {RuntimeException};
+  \node[anchor=west] (so) at (9.9,2.95) {StackOverflowError};
+  \node[anchor=west] (om) at (9.9,2.25) {OutOfMemoryError};
+  \node[anchor=west] (fn) at (9.9,0.75) {FileNotFoundException};
+  \node[anchor=west] (ar) at (9.9,-0.55) {ArithmeticException};
+  \node[anchor=west] (np) at (9.9,-1.25) {NullPointerException};
+  \node[anchor=west] (ai) at (9.9,-1.95) {ArrayIndexOutOfBoundsException};
+  \node[anchor=west] (nf) at (9.9,-2.65) {NumberFormatException};
+  \foreach \p/\q in {t/e,t/x,x/io,x/r,e/so,e/om,io/fn,r/ar,r/np,r/ai,r/nf} \draw (\p.east) -- (\q.west);
+  \node[znak] at (3.4,3.25) {nekontrolované};
+  \node[znak] at (7.4,1.4) {kontrolované};
+  \node[znak] at (7.4,-2.3) {nekontrolované};
+\end{tikzpicture}
+\end{schema}
+Kdo zachytí předka, zachytí i všechny jeho potomky. Je to obyčejná dědičnost: chybějící soubor \textit{je} zároveň chyba vstupu a výstupu, tedy \kr{IOException} (viz otázka 14).}
+
+\otazka{Čím se liší \kr{Error} a \kr{Exception}?}{
+\begin{itemize}
+  \item \kr{Error} je \pojem{vážná porucha}, kterou by rozumný program chytat neměl \zdroj{W117c}{}. Příklad: došla paměť nebo rekurze bez konce zaplnila zásobník.
+  \item \kr{Exception} je \pojem{problém, na který program reagovat může}. Příklad: soubor chybí, text není číslo.
+\end{itemize}
+Důvod je praktický. Po \kr{Error} program obvykle nemá jak pokračovat. Když ho rekurze zahltí, pomůže jen opravit kód, ne napsat \kr{catch} \dopl.}
+
+\otazka{Jaký je rozdíl mezi kontrolovanou a nekontrolovanou výjimkou?}{
+U \pojem{kontrolované} (checked) tě překladač donutí ji ošetřit nebo oznámit, u \pojem{nekontrolované} (unchecked) ne \zdrojo{W11b}{Exceptions}.
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.38\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{kontrolovaná} & \textbf{nekontrolovaná} \\
+\midrule
+které to jsou & \kr{Exception} a její potomci kromě \kr{RuntimeException} & \kr{RuntimeException}, \kr{Error} a jejich potomci \\
+příčina & okolí programu: chybí soubor, vypadla síť & většinou chyba v programu \\
+povinnost & zachytit, nebo uvést v \kr{throws} & žádná \\
+příklad & \kr{IOException} & \kr{ArithmeticException} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozhoduje jen to, \pojem{od které třídy výjimka dědí}. Za běhu se obě chovají úplně stejně \dopl.}
+
+\otazka{Proč překladač nehlídá i nekontrolované výjimky?}{
+Protože můžou nastat \pojem{skoro na každém řádku}: při každém dělení, každém přístupu do pole, každém volání metody objektu. Kdyby se musely všude ošetřovat, program by se v tom ztratil \zdroj{W117e}{}.
+
+Navíc většinou znamenají chybu v programu a tu je lepší opravit než ošetřit. Kontrolovaná výjimka naopak říká: tohle se může stát i ve správném programu, rozhodni se předem, co uděláš \dopl.}
+
+\otazka{Které výjimky se objevují nejčastěji a co znamenají?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{výjimka} & \textbf{obvyklá příčina} \\
+\midrule
+\kr{ArithmeticException} & celočíselné dělení nulou \\
+\kr{ArrayIndexOutOfBoundsException} & index mimo pole, často o jedničku za koncem \\
+\kr{NullPointerException} & volání metody na proměnné, ve které je \kr{null} \\
+\kr{NumberFormatException} & text se nedá převést na číslo \\
+\kr{IllegalArgumentException} & metoda dostala nesmyslnou hodnotu \\
+\kr{ClassCastException} & přetypování na typ, kterým objekt není \\
+\kr{FileNotFoundException} & soubor chybí nebo se nedá otevřít \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny kromě poslední jsou nekontrolované. Některé z nich jsou i v ukázkách vyučujícího \zdrojo{P5}{vyjimky/}, zbytek je doplněný \dopl.}
+
+\otazka{Vyhodí výjimku každé dělení nulou?}{
+Ne, jen \pojem{celočíselné}. Zápis \kr{10 / 0} skončí výjimkou, ale \kr{10.0 / 0} dá hodnotu \kr{Infinity}, tedy nekonečno. Desetinný typ má pro takové výsledky zvláštní hodnoty, celočíselný ne.
+
+Program s typem \kr{double} tedy nespadne, jen počítá dál s nekonečnem. Z běhové chyby se tak stane hůř viditelná logická \dopl.}

@@ -1,0 +1,82 @@
+% Úlohy u tabule s úplným řešením
+\section{Úlohy a praxe}\label{sec:06-praxe}
+
+\otazka{Jaký datový typ zvolíš pro počet obyvatel státu, cenu, průměr známek, rodné číslo a údaj, zda je zaplaceno?}{
+\pojem{Long, Currency, Double, String, Boolean.}
+\begin{itemize}
+  \item Počet obyvatel je celé číslo daleko za hranicí Integeru, do dvou miliard se vejde.
+  \item Cena potřebuje přesná desetinná místa.
+  \item Průměr je desetinné číslo a malá nepřesnost nevadí.
+  \item Rodné číslo je text. \pojem{Nepočítá se s ním} a jako číslo by přišlo o nulu na začátku. Stejně telefon nebo PSČ.
+  \item Zaplaceno má jen dvě možnosti.
+\end{itemize}
+Rozhoduje tedy, co se s hodnotou bude dělat, ne jak vypadá \dopl.}
+
+\otazka{Co vypíše cyklus od 1 do 10 s krokem 3?}{
+Program vypíše \pojem{22 a 13} \dopl.
+\kod[firstline=2,lastline=6,gobble=4]{06/KrokPoCyklu.bas}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+i při kontrole & 1 & 4 & 7 & 10 & 13 \\
+i ≤ 10 & ano & ano & ano & ano & ne \\
+s po průchodu & 1 & 5 & 12 & 22 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čítač končí na 13, protože se krok přičte ještě jednou a teprve potom podmínka neplatí.}
+
+\otazka{Urči hodnotu výrazů 2 + 3 * 4 Mod 5, 10 Mod 4 * 2 a 12.6 Mod 5.}{
+Vyjde \pojem{4, 2 a 3}. Násobení má přednost před \kr{Mod} a \kr{Mod} před sčítáním \zdroj{W06y}{}:
+\begin{enumerate}
+  \item 3 · 4 = 12, zbytek po dělení 5 je 2, nakonec 2 + 2 = 4.
+  \item Nejdřív 4 · 2 = 8, potom zbytek z 10 po dělení 8 je 2.
+  \item \kr{Mod} desetinné číslo zaokrouhlí, z 12,6 je 13 a zbytek je 3 \zdroj{P25}{1}.
+\end{enumerate}
+V Javě má \texttt{\%} stejnou přednost jako násobení, takže by druhý výraz vyšel (10 \% 4) · 2 = 4 \dopl.}
+
+\otazka{Napiš funkci, která spočítá ciferný součet, a ukaž její průběh pro 5273.}{
+Výsledek je \pojem{17}. Poslední číslici dá \kr{Mod 10}, odtrhne ji celočíselné dělení deseti:
+\kod{06/CifernySoucet.bas}
+\begin{center}\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\textbf{Průchod} & \textbf{Číslice} & \textbf{Součet} & \textbf{Zbylé n} \\
+\midrule
+1 & 3 & 3 & 527 \\
+2 & 7 & 10 & 52 \\
+3 & 2 & 12 & 5 \\
+4 & 5 & 17 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Je tu \kr{Do While}, protože počet číslic předem neznáš. Pro nulu tělo neproběhne a výsledek 0 je správně. Díky \kr{ByVal} zůstane číslo volajícího nezměněné \dopl.}
+
+\otazka{Napiš funkci, která zjistí, zda je číslo prvočíslo.}{
+Zkouší se \pojem{dělitelé od 2 do odmocniny}. První nalezený znamená, že prvočíslo to není:
+\kod{06/JePrvocislo.bas}
+Dál než k odmocnině se zkoušet nemusí. Kdyby měl dělitel větší než odmocnina, druhý z dvojice by byl menší a našel by se dřív.
+
+Zkouška: 91 má odmocninu asi 9,5 a dělí ho 7, protože 7 · 13 = 91. U 97 mají všechny dělitele od 2 do 9 nenulový zbytek, je to prvočíslo. Zjištění, zda je číslo prvočíslo, je i ve školním zadání \zdroj{P26}{1}.}
+
+\otazka{Najdi největší hodnotu v poli.}{
+Za největší se prohlásí \pojem{první prvek} a každý další se s ní porovná:
+\kod{06/Maximum.bas}
+Pro 7, 3, 12, 9 se průběžné maximum mění 7, 7, 12, 12. Začít nulou by byla chyba, u samých záporných čísel by vyšla nula, která v poli není. Meze \kr{LBound} a \kr{UBound} zajistí, že funkce zvládne pole jakékoli délky \dopl.}
+
+\otazka{Přepiš cyklus For na Do While.}{
+Tři věci, které \kr{For} dělá sám, je potřeba \pojem{napsat ručně}: počáteční hodnotu, podmínku a zvýšení čítače. Na faktoriálu:
+\kod{06/ForNaDo.bas}
+Obě funkce vrátí pro 5 hodnotu 120 a pro 0 hodnotu 1, protože tělo neproběhne. Typ Double je zvolený kvůli rozsahu, už 13! se nevejde do Long \dopl.}
+
+\otazka{Doplň do tabulky v Excelu známky podle bodů.}{
+Celý příklad z ústní odpovědi. Procedura \pojem{projde řádky, zkontroluje hodnotu a zavolá funkci Znamka}:
+\kod{06/ZnamkyTabulka.bas}
+\begin{enumerate}
+  \item \kr{Set} uloží odkaz na list, \kr{End(xlUp)} najde poslední řádek.
+  \item Cyklus začne na druhém řádku, v prvním je záhlaví.
+  \item Prázdná buňka by se převedla na 0 a žák by dostal nedostatečnou. Proto se zvlášť ptá \kr{IsEmpty}.
+  \item Proměnná hodnota je Variant a funkce čeká Integer. Díky \kr{ByVal} se hodnota převede, u \kr{ByRef} by se kód nepřeložil \zdroj{W06l}{}.
+  \item Výsledek se zapíše do třetího sloupce.
+\end{enumerate}
+Pro 89 bodů vyjde chvalitebný, pro 49 nedostatečný \dopl.}

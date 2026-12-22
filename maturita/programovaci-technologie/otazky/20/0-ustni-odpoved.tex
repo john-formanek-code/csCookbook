@@ -1,0 +1,97 @@
+% Ústní odpověď na celou otázku 20. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:20-ustni}
+
+\subsection*{O čem otázka je}
+
+Spousta úloh má stejné jádro: jsou tu nějaké věci a mezi nimi \pojem{vztahy}. Města a silnice mezi nimi. Lidé a jejich přátelství. Webové stránky a odkazy. Počítače a kabely.
+
+Když si z toho nechám jen body a čáry, dostanu \pojem{graf}. S grafem, který se kreslí v matematice jako křivka, to nemá nic společného. Výhoda je v tom, že \pojem{jeden algoritmus} pak vyřeší nejkratší cestu ve městě, spojení v síti i cestu z bludiště.
+
+\subsection*{Graf, uzel a hrana}
+
+Graf se skládá z uzlů a hran. \pojem{Uzel} je věc, kterou sleduju, třeba město. Někdy se mu říká vrchol. \pojem{Hrana} je spojení dvou uzlů, třeba silnice. Uzly spojené hranou jsou \pojem{sousedé} a počet hran, které z uzlu vedou, je jeho \pojem{stupeň}.
+
+Hrany můžou mít směr. V \pojem{neorientovaném} grafu platí spojení oběma směry, jako u přátelství. V \pojem{orientovaném} grafu je hrana šipka a vede jen jedním směrem, jako jednosměrka nebo odkaz na webu. Hrana může mít i číslo, třeba délku silnice. To je graf \pojem{ohodnocený}.
+
+Když jdu po hranách z uzlu do uzlu a žádný nenavštívím dvakrát, je to \pojem{cesta}. Když se takhle vrátím tam, kde cesta začala, a nejdu přitom zpátky po stejné hraně, je to \pojem{kružnice}. Graf je \pojem{souvislý}, když se z každého uzlu dostanu do každého. A souvislý graf bez kružnic je \pojem{strom}, například složky na disku. Mezi každými dvěma uzly v něm vede jen jedna cesta.
+
+\subsection*{Příklad, na kterém to ukážu}
+
+Všechno předvedu na jednom malém grafu. Má šest uzlů, označím je písmeny A až F, a šest hran. A sousedí s B a s C. B sousedí s D, C sousedí s E. D a E jsou také spojené. A z E vede ještě hrana do F.
+
+Vznikne tak okruh z pěti uzlů a na uzlu E visí navíc F. Na tomhle grafu se oba průchody hezky odliší, protože do F vedou \pojem{dvě různě dlouhé cesty}.
+
+\subsection*{Jak graf uložit v programu}
+
+Obrázek program nevidí, potřebuje \pojem{vědět, kdo s kým sousedí}. Uzly si proto očísluju od nuly, protože čísla se dají použít jako indexy. Hrany pak uložím jedním ze dvou obvyklých způsobů.
+
+První je \pojem{matice sousednosti}. To je dvourozměrné pole, tedy tabulka, kde má každý uzel svůj řádek i sloupec. Na průsečíku je jednička, když mezi nimi hrana vede, jinak nula. U ohodnoceného grafu tam místo jedničky dám délku. V neorientovaném grafu je tabulka \pojem{souměrná podle úhlopříčky}, protože hrana z A do B je zároveň hrana z B do A.
+
+Třeba v řádku uzlu E jsou jedničky ve sloupcích C, D a F, jinde nuly. Kolik je v řádku jedniček, takový má uzel stupeň.
+
+Matice odpoví \pojem{okamžitě}, jestli mezi dvěma uzly hrana je. Stačí se podívat na jedno políčko. Zabere ale místo na každou dvojici uzlů, i když mezi nimi nic nevede. Pro síť s deseti tisíci lidmi by tabulka měla sto milionů políček a skoro všude by byla nula.
+
+Druhý způsob je \pojem{seznam sousedů}. Každý uzel má svůj seznam a v něm jen ty, se kterými je opravdu spojený. Uzel E tak má v seznamu C, D a F, uzel F jen E. Paměti to zabere tolik, \pojem{kolik je v grafu uzlů a hran}. Všechny sousedy projdu rovnou, bez přeskakování nul.
+
+Horší je to s otázkou, jestli spolu dva konkrétní uzly sousedí. Na tu musím projít celý seznam jednoho z nich.
+
+Většina skutečných grafů je \pojem{řídká}, každý uzel má jen pár sousedů. Proto se pro procházení obvykle volí seznam sousedů. Matice se hodí pro malý nebo hustý graf. Někdy stačí i obyčejný \pojem{seznam hran}, tedy dvojice jako A–B. Hodí se na načtení ze souboru, ale sousedy uzlu v něm musím pokaždé hledat.
+
+\subsection*{Jak se graf prochází}
+
+Projít graf znamená \pojem{navštívit každý dosažitelný uzel právě jednou}. V poli stačí jít od začátku do konce. V grafu ale žádné pořadí není a navíc se dá chodit dokola. Z A dojdu do B a z B zase zpátky do A.
+
+Proto si u každého uzlu \pojem{značím, že už je objevený}, a podruhé do něj nejdu. Bez toho by se program v kružnici zacyklil. Uzel tak během průchodu vystřídá tři stavy. Nejdřív je \pojem{neobjevený}, pak \pojem{rozpracovaný}, když o něm vím, ale ještě neznám všechny jeho sousedy, a nakonec \pojem{hotový}.
+
+Rozpracované uzly si někam odkládám. A právě podle toho, \pojem{který z nich si vezmu jako další}, se liší dva základní průchody.
+
+\subsection*{Průchod do šířky, BFS}
+
+První je \pojem{průchod do šířky}, anglicky breadth-first search, \pojem{BFS}. Postupuje jako vlna na vodě. Nejdřív start, potom všichni jeho sousedé, potom sousedé těch sousedů.
+
+Začnu v A. Označím ho a zařadím do fronty. Pak pořád dokola vezmu uzel ze začátku fronty, podívám se na jeho sousedy a všechny nové označím a zařadím na konec. Z A tak přidám B a C. Z B přidám D, z C přidám E. D už nic nového nepřinese a z E přidám F. Pořadí návštěv je A, B, C, D, E, F.
+
+Uzel označím \pojem{hned, když ho dávám do fronty}, ne až při odebrání. E je totiž soused C i D. Kdyby zůstal neoznačený, zařadil by se dvakrát.
+
+Proč zrovna \pojem{fronta}? Protože vydává uzly \pojem{v pořadí, v jakém byly objevené}. Blízké uzly se objeví dřív, takže přijdou i dřív na řadu a vzdálenější si za nimi počkají. Fronta se nikdy nedostane ke vzdálenějšímu uzlu, dokud v ní čeká nějaký bližší. Do každého uzlu proto poprvé dojdu tou \pojem{nejkratší cestou}, tedy s nejmenším počtem hran.
+
+Když si u každého uzlu zapamatuju, odkud se do něj přišlo, složím cestu pozpátku. Do F se přišlo z E, do E z C a do C z A. Nejkratší cesta tedy vede přes C a E a má tři hrany.
+
+\subsection*{Průchod do hloubky, DFS}
+
+Druhý je \pojem{průchod do hloubky}, depth-first search, \pojem{DFS}. Ten jde \pojem{pořád dál, dokud to jde}, a když narazí na slepou uličku, vrátí se o krok a zkusí jinou odbočku. Tak se chodí bludištěm s klubkem nitě.
+
+Z A jdu do prvního souseda, do B, odtud do D a z D do E. E má souseda C, jdu tedy tam. C sousedí jen s A a s E, oba už znám, takže se vracím do E. Zbývá F. Pořadí je A, B, D, E, C, F.
+
+Je vidět zajímavá věc. C je přímý soused A, a přesto přišel na řadu skoro nakonec. Do F navíc vede tahle trasa přes B, D a E, a to jsou čtyři hrany místo tří. DFS tedy \pojem{cestu najde, ale nemusí být nejkratší}.
+
+Zato se při něm snadno pozná \pojem{kružnice}. Když stojím v C a vidím souseda A, který už je označený a není to uzel, ze kterého přicházím, znamená to jediné: do A vede i druhá cesta a okruh se uzavřel.
+
+Proč \pojem{zásobník}? Protože se vždycky vracím \pojem{k poslednímu rozdělanému uzlu}, a zásobník vydává jako první to, co do něj přišlo naposledy.
+
+Vlastní zásobník ale většinou psát nemusím. Stačí \pojem{rekurze}: metoda označí uzel a zavolá sama sebe na každého neoznačeného souseda. Rozdělaná volání si Java ukládá na svůj zásobník a návrat z metody je přesně ten krok zpátky. Oba průchody jsou si tedy velmi podobné, jen si čekající uzly odkládají jinam.
+
+\subsection*{Proč jsou oba průchody efektivní}
+
+Každý uzel zpracuju jen jednou a každou hranu si prohlédnu nejvýš dvakrát, z každého konce jednou. Práce proto roste jen s \pojem{počtem uzlů plus počtem hran}. Rychleji to nejde, protože celý graf musím aspoň jednou přečíst.
+
+U mého grafu je to šest uzlů a šest hran, takže stačí nahlédnout do seznamů dvanáctkrát. To platí pro seznam sousedů. U matice musím u každého uzlu projít celý řádek, takže práce roste s \pojem{druhou mocninou} počtu uzlů.
+
+Bez značení by se procházely pořád stejné uzly různými cestami. Těch cest může být obrovské množství, kdežto uzlů je pořád stejně. Právě v tom značení je tedy ta \pojem{efektivita}, a ne ve frontě nebo zásobníku.
+
+\subsection*{Kdy který použít}
+
+BFS volím, když chci \pojem{nejkratší cestu na počet kroků}: nejmíň přestupů, nejmíň tahů v hlavolamu, cestu z bludiště. DFS volím, když stačí zjistit, jestli cesta existuje, když hledám \pojem{kružnici} nebo zkouším možnosti jednu po druhé, třeba při řešení sudoku. Souvislost grafu ověří oba stejně dobře: spustím průchod z jednoho uzlu, a když nějaký zůstane neoznačený, graf souvislý není.
+
+BFS si ale musí pamatovat celou vlnu, DFS jen cestu, po které přišel. U velmi dlouhé cesty zase rekurzi může dojít místo na zásobníku.
+
+A na jednu věc je potřeba dát pozor. BFS počítá hrany, ne kilometry. Když mají silnice různou délku, nejkratší trasu nenajde a potřebuje se \pojem{Dijkstrův algoritmus}. Ten místo obyčejné fronty bere vždycky uzel, ke kterému je to zatím nejblíž.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 10 až 11 minut. Začni tím, že na tabuli nakreslíš graf A až F, a při obou průchodech si pod něj piš frontu nebo zásobník. Vedle stačí napsat řádek matice pro uzel E a jeho seznam sousedů. Když čas dochází, vynech přirovnání, příklad se sítí lidí a seznam hran.\par
+\textbf{Zdroje k odpovědi.}
+Pojmy: \zdroj{W1}{32--36}, \zdroj{W17a}{497--498}, \zdroj{L4}{1}.
+Reprezentace: \zdroj{W1}{33--34}, \zdroj{W17a}{112--113}.
+BFS: \zdroj{SR23}{2--3}, \zdroj{W1}{39}, \zdroj{W17a}{110--118}.
+DFS: \zdroj{SR23}{1}, \zdroj{W1}{36--37}, \zdroj{W17a}{119--122}.
+Složitost: \zdroj{W17a}{114}, \zdroj{W1}{37}. Dijkstra: \zdroj{W17a}{146--152}.
+Příklad grafu A až F a přirovnání jsou doplněné, průchody ověřil program. Vyučující k tomuto okruhu v dostupných materiálech nic nemají.}

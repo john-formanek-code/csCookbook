@@ -1,0 +1,100 @@
+% Ústní odpověď na celou otázku 06. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:06-ustni}
+
+\subsection*{Co je VBA}
+
+VBA je zkratka \pojem{Visual Basic for Applications}. Je to programovací jazyk zabudovaný přímo v aplikacích Office, hlavně v Excelu a v Accessu. Píšu v něm to, co hotové funkce a tlačítka neumí: vlastní výpočet, kontrolu zadaných hodnot nebo práci, která se opakuje na stovkách řádků.
+
+Kód je uložený v \pojem{modulech} uvnitř sešitu nebo databáze a ke spuštění potřebuje svoji aplikaci. Říká se, že je to jazyk zaměřený na \pojem{události a objekty}. Program tedy obvykle čeká, až se něco stane, třeba až uživatel klepne na tlačítko, a pak pracuje s hotovými prvky aplikace, jako je list nebo formulář.
+
+Moduly jsou v zásadě dvojí. \pojem{Standardní modul} je samostatný a patří do něj to, co používá celý projekt. Každý formulář má navíc \pojem{svůj vlastní modul}, kde jsou reakce na jeho tlačítka.
+
+Celé to ukážu na jednom příkladu. Učitel má v Excelu tabulku. V prvním sloupci jsou jména žáků, ve druhém body z testu a do třetího chce jedním klepnutím doplnit známky.
+
+\subsection*{Datové typy}
+
+Program si potřebuje hodnoty pamatovat a u každé musí vědět, co je zač. To říká \pojem{datový typ}. Určuje, kolik paměti hodnota zabere, v jakém rozsahu může být a co se s ní dá dělat.
+
+Pro celá čísla je tu \pojem{Integer} a \pojem{Long}. Integer končí už kousek nad dvaatřiceti tisíci. Když ho překročím, program se zastaví s chybou, které se říká \pojem{přetečení}. Long zvládne asi dvě miliardy, a proto je jistější.
+
+Desetinná čísla patří do typu \pojem{Double}. Ten je ale většinou ukládá jen přibližně, takže na peníze je lepší \pojem{Currency}, který drží přesně čtyři desetinná místa. Pro text je \pojem{String}, pro datum \pojem{Date} a pro odpověď ano, nebo ne \pojem{Boolean}.
+
+Zvláštní je typ \pojem{Variant}. Pojme cokoli a přizpůsobí se tomu, co do něj vložím. Zní to pohodlně, ale zabere víc paměti a hlavně schová chyby. Když do něj z formuláře přijdou dvě čísla jako text, plus je nesečte, ale napíše za sebe. Ze dvanácti a trojky je pak sto dvacet tři.
+
+Proto hodnotu od uživatele nejdřív zkontroluju a potom ji převedu na správný typ. VBA má na každý převod hotovou funkci.
+
+\subsection*{Proměnné a konstanty}
+
+\pojem{Proměnná} je pojmenované místo v paměti, jehož obsah se může měnit. Zavedu ji slovem \pojem{Dim}, za které napíšu jméno a typ. V příkladu budu potřebovat třeba proměnnou řádek typu Long, která říká, kde v tabulce zrovna jsem.
+
+VBA mi dovolí proměnnou použít i bez zavedení, a to je past. Stačí překlep v názvu, vznikne nová prázdná proměnná a program počítá špatně, aniž by cokoli ohlásil. Proto se na začátek modulu píše \pojem{Option Explicit}. Pak se musí zavést každá a překlep se ukáže hned.
+
+Záleží taky na tom, kde ji zavedu. Uvnitř podprogramu je \pojem{lokální}, nikdo jiný ji nevidí a na konci zanikne. Když na začátku modulu použiju slovo \pojem{Public}, je \pojem{globální} a vidí ji všechny moduly. Radši používám lokální. Globální může přepsat kdokoli a chyba se pak těžko hledá.
+
+Někdy ale chci, aby si podprogram hodnotu pamatoval do příštího zavolání, třeba když počítám klepnutí na tlačítko. Na to je místo Dim slovo \pojem{Static}. Proměnnou pořád nikdo jiný nevidí, jen na konci nezanikne.
+
+Víc hodnot stejného typu patří do \pojem{pole}. Body celé třídy jsou jedno pole o třiceti prvcích, a ne třicet proměnných. Má jedno jméno a prvky rozlišuje \pojem{index}, který normálně začíná nulou. Kolik prvků bude, můžu určit až za běhu, příkazem \pojem{ReDim}.
+
+\pojem{Konstanta} je pojmenovaná hodnota, která se za běhu změnit nedá. Zavedu ji slovem \pojem{Const}. Hranici, od kolika bodů žák prospěl, tedy nenapíšu na pět míst jako padesátku, ale jednou jako konstantu. Je hned jasné, co to číslo znamená, a když se pravidla změní, opravím ho na jednom místě.
+
+\subsection*{Řídicí struktury}
+
+Příkazy se normálně provádějí jeden po druhém. Řídicí struktury tohle pořadí mění a jsou dvojí: \pojem{větvení} a \pojem{cykly}.
+
+Větvení vybírá, co se provede. Příkaz \pojem{If} otestuje podmínku. Když platí, udělá jednu věc, jinak druhou. Víc podmínek spojím slovem \pojem{And}, když mají platit všechny, nebo \pojem{Or}, když stačí jedna.
+
+Pro víc možností je přehlednější \pojem{Select Case}. Vezme jednu hodnotu, třeba počet bodů, a hledá větev, do které patří. Od devadesáti je to výborný, od sedmdesáti pěti chvalitebný a tak dál. Provede jen první větev, která sedí, takže na pořadí záleží.
+
+Cyklus příkazy opakuje. Když předem vím, kolikrát, použiju \pojem{For}. Má čítač, který se po každém průchodu sám zvýší. Přesně takhle projdu tabulku od druhého řádku do posledního.
+
+Když počet předem neznám, použiju \pojem{Do Loop}. Varianta \pojem{While} opakuje, dokud podmínka platí, varianta \pojem{Until}, dokud platit nezačne. Podmínka může být na začátku, a pak se cyklus nemusí provést ani jednou. Nebo je na konci, a pak proběhne aspoň jednou. To se hodí, když se ptám uživatele na číslo a opakuju to, dokud ho nezadá správně.
+
+Tady musím hlídat, aby se podmínka uvnitř cyklu někdy změnila, jinak vznikne \pojem{nekonečný cyklus} a program se zasekne. U cyklu For to běžně nehrozí, protože čítač se mění automaticky. Kterýkoli z nich můžu opustit i dřív příkazem \pojem{Exit}, třeba když už mám, co hledám.
+
+A nakonec je tu \pojem{For Each}. Projde všechny prvky nějaké skupiny, třeba všechny listy sešitu, a já nemusím vědět, kolik jich je.
+
+\subsection*{Podprogramy}
+
+Kdyby byl celý program v jednom kuse, brzy by se v něm nikdo nevyznal. Proto se dělí na \pojem{podprogramy}, tedy pojmenované části, které se dají zavolat jménem. Napíšu je jednou a použiju kolikrát chci.
+
+Jsou dva druhy. \pojem{Procedura}, ve VBA slovo Sub, něco provede. \pojem{Funkce}, slovo Function, navíc vrátí hodnotu. V příkladu bude funkce, která dostane body a vrátí známku, a procedura, která projde tabulku a tu funkci zavolá pro každého žáka.
+
+Tohle rozdělení má praktický důvod. Funkci si můžu vyzkoušet samostatně, použít ji i jinde a při chybě hned vím, kde hledat. Hodně funkcí je navíc hotových, například pro počítání, pro práci s textem a s datem nebo \pojem{MsgBox}, který ukáže zprávu.
+
+Výsledek funkce se ve VBA vrací trochu zvláštně. Nepíše se return jako v Javě, ale hodnota se \pojem{přiřadí jménu funkce}, jako by to byla proměnná.
+
+Hodnoty, které podprogramu předám, jsou \pojem{parametry}. Slovo \pojem{ByVal} znamená, že dostane kopii, takže moji proměnnou nezmění. \pojem{ByRef} předá odkaz na původní proměnnou, takže se změna projeví i venku. Když nenapíšu nic, platí ByRef, a na to se snadno zapomene.
+
+Zvláštní případ je \pojem{událostní procedura}. Tu nevolám já, ale aplikace, když nastane událost. Pozná ji podle jména, ve kterém je název tlačítka, podtržítko a název události, například Click jako klepnutí.
+
+\subsection*{Objekty a metody}
+
+Zatím umím počítat, ale ještě se musím dostat k samotné tabulce. K tomu jsou \pojem{objekty}. Objekt je všechno, s čím v aplikaci pracuju: sešit, list, buňka, formulář nebo tlačítko.
+
+Každý objekt má \pojem{vlastnosti} a \pojem{metody}. Vlastnost je údaj o něm, třeba hodnota nebo barva buňky. Dá se přečíst a většinou i změnit. Metoda je činnost, kterou objekt umí, třeba uložit sešit nebo smazat list. Pomáhá mi, že vlastnost je jako \pojem{přídavné jméno} a metoda jako \pojem{sloveso}. V kódu stojí obojí za tečkou.
+
+K objektu patří i \pojem{události}, na které umí reagovat. Tlačítko pozná klepnutí, list změnu buňky a sešit to, že ho někdo otevřel. Na každou z nich můžu napojit svůj kód.
+
+Stejné objekty tvoří \pojem{kolekci}, například všechny listy sešitu. Jeden z ní vyberu jménem nebo pořadím.
+
+Objekty jsou do sebe zanořené. V Excelu je nahoře aplikace, v ní sešity, v sešitu listy a v listu buňky. Tomu se říká \pojem{objektový model}. Když zapisuju známku, jdu po téhle cestě dolů: na listu Test vezmu buňku v aktuálním řádku a třetím sloupci a její vlastnost Value nastavím na známku.
+
+V Accessu jsou místo listů a buněk formuláře, sestavy a tabulky, ale jazyk zůstává stejný. A je tam navíc objekt \pojem{DoCmd}, kterým z kódu otevřu formulář nebo spustím dotaz.
+
+Když s jedním listem pracuju déle, uložím si ho do proměnné příkazem \pojem{Set}. Je potřeba proto, že se do proměnné neukládá hodnota ani kopie listu, ale jen \pojem{odkaz na něj}.
+
+\subsection*{Jak to do sebe zapadne}
+
+Učitel klepne na tlačítko a \pojem{událost} spustí proceduru. Ta si přes \pojem{Set} vezme list a \pojem{cyklem} projde řádky. Body z každého řádku předá \pojem{funkci}, ta podle nich \pojem{větvením} vybere známku a procedura ji zapíše do \pojem{vlastnosti} vedlejší buňky. Tím jsou použité všechny části, o kterých mluvím.
+
+Zbývá myslet na chyby. Když je v buňce místo bodů text, program by se zastavil, a proto hodnotu nejdřív zkontroluju. Na to, co předem ověřit nejde, je příkaz \pojem{On Error}. Ten při chybě skočí na místo, kde uživateli řeknu, co se stalo.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli napiš krátkou funkci Znamka se Select Case a cestu Application, Workbook, Worksheet, Range. Když čas dochází, vynech pole, For Each a poslední odstavec.\par
+\textbf{Zdroje k odpovědi.}
+VBA a moduly: \zdroj{P21}{4, 9--10}.
+Datové typy: \zdroj{P23}{1--2}, \zdroj{P25}{2}.
+Proměnné, pole a konstanty: \zdroj{P21}{13--17}, \zdroj{W06c}{}.
+Řídicí struktury: \zdroj{P21}{19--31}.
+Podprogramy: \zdroj{P21}{35--36}, \zdroj{W06l}{}.
+Objekty, metody a chyby: \zdroj{P21}{33, 37, 40}, \zdroj{W106a}{}.
+Příklad s tabulkou bodů, přetečení a přesnost čísel jsou doplněné.}

@@ -1,0 +1,127 @@
+% Podotázka e: Normalizace
+\section{Normalizace}\label{sec:04-normalizace}
+
+Tady jsou pravidla a důvody. Celý postup na jednom příkladu si pak projdi u tabule \viz{sec:04-ulohy}.
+
+\otazka{Co je redundance a proč vadí?}{
+\pojem{Zbytečné opakování stejného údaje.} Místo na disku je to nejmenší. Údaj uložený na deseti místech musíš na deseti místech i opravit \zdroj{W02j}{}. Když na jedno zapomeneš, databáze tvrdí dvě různé věci a není jasné, která platí. Říká se, že je \pojem{nekonzistentní}.
+
+Slovo redundance v materiálech vyučujících není, myšlenka ano: vztah 1:N podle nich „snižuje množství opakujících se údajů v tabulce“ \zdroj{P29}{1}.}
+
+\otazka{Je každé opakování hodnoty redundance?}{
+\pojem{Ne.} Zkus otázku: když tuhle hodnotu změním na jednom řádku, musím ji změnit i na dalších? Jen když ano, je to redundance.
+\begin{itemize}
+  \item Třída 3.A u třiceti žáků redundance není. U každého říká něco nového a jeden žák může přestoupit jinam.
+  \item Jméno třídního u třiceti žáků redundance je. Změní se všem najednou.
+\end{itemize}
+Cizí klíče se tedy opakovat smějí. Opakovat se nemá to, na co ukazují \dopl.}
+
+\otazka{Jaké anomálie způsobuje špatný návrh?}{
+Tři: \pojem{při vkládání, při mazání a při změně} \zdroj{W02d}{7--10}. V téhle tabulce je smíchaný žák s třídou:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{\underline{id\_žáka}} & \textbf{příjmení} & \textbf{třída} & \textbf{třídní} \\
+\midrule
+1 & Dvořák & 3.A & Veselá \\
+2 & Malá & 3.A & Veselá \\
+3 & Novák & 3.B & Král \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \pojem{Vkládání}: nová třída 1.A s třídním nejde zapsat, dokud v ní není žák.
+  \item \pojem{Mazání}: když odejde Novák, zmizí i údaj, že 3.B má na starosti Král.
+  \item \pojem{Změna}: opravíš třídního jen u Dvořáka a 3.A má najednou dva.
+\end{itemize}
+Všechny tři mají stejnou příčinu, jedna tabulka popisuje dvě věci. Zmizí, když třída dostane vlastní tabulku \dopl.}
+
+\otazka{Co je normalizace a co jsou normální formy?}{
+Normalizace je \pojem{úprava tabulek podle pravidel}, aby se omezila redundance a data si neodporovala \zdroj{W02c}{1}. Pravidla jsou seřazená do normálních forem a vyšší forma vždy vyžaduje splnění všech nižších.
+
+Provádí se rozdělováním tabulek. Nic se neztratí, protože spojením přes klíče dostaneš původní data zpátky. Pro většinu aplikací stačí \pojem{třetí normální forma} \zdroj{W02j}{}.}
+
+\otazka{Co znamená, že jeden sloupec závisí na druhém?}{
+Že \pojem{ke každé hodnotě prvního patří právě jedna hodnota druhého}. Říká se tomu funkční závislost \zdroj{W02c}{2}.
+
+Když víš, že jde o třídu 3.A, víš i, kdo je třídní. Třídní tedy závisí na třídě. Číslo žáka zase určí příjmení. Obráceně to platit nemusí, Nováků může být víc.
+
+Závislost nepoznáš jen pohledem na data. Musíš vědět, \pojem{jaké pravidlo platí ve skutečnosti}. V malé tabulce může být náhodou každé příjmení jen jednou \dopl.}
+
+\otazka{Kdy je tabulka v první normální formě?}{
+Když je \pojem{v každém políčku jen jedna hodnota} a řádky se dají rozlišit klíčem \zdroj{W02c}{8}. Absolvent školy to píše takhle: „V každém průsečíku řádku a sloupce je právě jen jedna hodnota a ne seznam hodnot“ \zdrojo{S25}{APV, 4. Teorie DB}.
+
+Porušuje ji políčko „MAT 2, FYZ 3“. Pro databázi je to jeden text. Nespočítá z něj průměr a nepohlídá, jestli je známka od 1 do 5. Oprava: každá hodnota dostane vlastní řádek.}
+
+\otazka{Stačilo by místo seznamu přidat sloupce telefon1, telefon2 a telefon3?}{
+Ne, \pojem{seznam se tím jen rozložil do šířky} a první normální forma je porušená dál \zdroj{W02d}{13}.
+\begin{itemize}
+  \item Kdo má čtyři telefony, na toho nezbylo místo. Muselo by se měnit složení tabulky i program.
+  \item Kdo má jeden, má dvě políčka prázdná.
+  \item Hledat se musí ve třech sloupcích.
+\end{itemize}
+Správně vznikne tabulka telefonů s cizím klíčem na osobu. Řádků může přibýt kolik chce, sloupců ne \dopl.}
+
+\otazka{Porušuje první normální formu celé jméno v jednom sloupci?}{
+Záleží na tom, \pojem{jestli s jeho částmi pracuješ zvlášť}. Když řadíš podle příjmení nebo píšeš oslovení, patří jméno a příjmení do dvou sloupců. Když se celé jméno jen vypisuje, je to pro tuhle aplikaci jedna hodnota.
+
+U zkoušky údaje raději rozděl. Spojit je při výpisu je snadné, rozdělit složené jméno spolehlivě nejde \dopl.}
+
+\otazka{Kdy je tabulka ve druhé normální formě?}{
+Když je v první a \pojem{každý neklíčový sloupec závisí na celém primárním klíči}, „a ne jenom na jeho části“ \zdrojo{S25}{APV, 4. Teorie DB}\zdroj{W02c}{12}.
+
+Tabulka známek má klíč (žák, předmět). Známka závisí na obou. Název předmětu ale jen na předmětu, takže by se psal znovu u každého žáka. Oprava: název odejde do tabulky předmětů a s ním i zkratka, která ho určuje.
+
+Neklíčový je sloupec, který nepatří do žádného kandidátního klíče \zdroj{W02c}{6}.}
+
+\otazka{Tabulka má primární klíč z jednoho sloupce a je v první normální formě. Je i ve druhé?}{
+\pojem{Obvykle ano.} Jeden sloupec nemá žádnou část, na které by se dalo záviset, a tak se to ve výkladu bere jako automatické \zdroj{W02d}{15}. Přesně to platí, jen když v tabulce není ani jiný složený kandidátní klíč \zdroj{W02c}{12}.
+
+Rozdíl je vidět na triku s přidaným číslem. Tabulka známek dostane vlastní id, ale řádek dál určuje i dvojice (žák, předmět). Název předmětu závisí pořád jen na její části a pořád se opakuje, takže druhá forma splněná není. Umělé číslo chybu neopraví, jen ji schová \dopl.}
+
+\otazka{Kdy je tabulka ve třetí normální formě?}{
+Když je ve druhé a \pojem{žádný neklíčový sloupec nezávisí na jiném neklíčovém sloupci} \zdroj{W02c}{16}.
+
+Příklad porušení: žák, třída, třídní. Číslo žáka určí třídu a třída určí třídního. Třídní tak na žákovi závisí jen přes prostředníka, čemuž se říká \pojem{tranzitivní závislost}. Oprava: tabulka tříd se zkratkou a třídním, u žáka zůstane jen zkratka. Přesně takhle to má rozdělené cvičení vyučujících s tabulkami TRIDY a ZACI \zdroj{P35}{6--7}.
+
+Záleží na slově neklíčový. Když má každý žák vlastní školní e-mail, určuje e-mail i jeho příjmení. Třetí formu to neporušuje, protože takový e-mail je taky kandidátní klíč, jen nebyl vybraný jako primární \dopl.}
+
+\otazka{Jaký je rozdíl mezi druhou a třetí normální formou?}{
+V tom, \pojem{na čem sloupec závisí místo celého klíče}:
+\begin{itemize}
+  \item druhá hlídá závislost na \pojem{části klíče},
+  \item třetí hlídá závislost na \pojem{sloupci mimo klíč}.
+\end{itemize}
+Oprava je vždy stejná: závislý sloupec odejde do vlastní tabulky i s tím, co ho určuje, a to se v nové tabulce stane primárním klíčem. V původní tabulce zůstane jako cizí klíč \dopl.}
+
+\otazka{Jak si tři formy zapamatovat?}{
+Každý sloupec má záviset \pojem{na klíči, na celém klíči a na ničem jiném}.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{forma} & \textbf{část věty} & \textbf{co hledáš} & \textbf{co s tím} \\
+\midrule
+1NF & na klíči & seznam v políčku & každá hodnota na vlastní řádek \\
+2NF & na celém klíči & závislost na části klíče & vlastní tabulka \\
+3NF & na ničem jiném & závislost na jiném sloupci & vlastní tabulka \\
+\bottomrule
+\end{tabular}
+\end{center}
+Věta je pomůcka, ne definice. U zkoušky k ní vždy přidej příklad \dopl.}
+
+\otazka{Musí se město a PSČ rozdělit do dvou tabulek?}{
+Podle učebnicového výkladu ano, protože spolu souvisejí. \pojem{V praxi se to většinou nedělá.} Přednáška o normalizaci u stejného příkladu sama připouští, že rozdělení nemusí být nejvýhodnější \zdroj{W02d}{20}, a návod Microsoftu taky \zdroj{W02j}{}.
+
+PSČ se skoro nemění, takže nehrozí to, kvůli čemu se normalizuje. A každý výpis adresy by potřeboval další tabulku. Když se tě na to zeptají, řekni, že závislost vidíš a proč ji necháváš \dopl.}
+
+\otazka{Co je denormalizace a kdy dává smysl?}{
+\pojem{Záměrné uložení údaje na víc místech}, aby se nemusel pokaždé skládat nebo počítat. Hodí se u velkých přehledů a statistik, které se hodně čtou a málo mění \zdroj{W02b}{5}.
+
+Platí se tím, že program musí obě kopie udržovat ve shodě. Postup je proto vždy stejný: nejdřív navrhnout do třetí formy a teprve potom, když je výpis opravdu pomalý, něco vrátit. Nepořádek, který vznikl náhodou, denormalizace není \dopl.}
+
+\otazka{Jaké má normalizace výhody a nevýhody?}{
+\begin{itemize}
+  \item \pojem{Výhody}: údaj se mění na jednom místě, data si neodporují, nehrozí anomálie a databáze se snáz rozšiřuje.
+  \item \pojem{Nevýhody}: tabulek je víc, dotazy jsou delší a spojování stojí čas.
+\end{itemize}
+Zápis se tím zrychlí, čtení trochu zpomalí. U běžné aplikace výhody převáží, protože špatná data se opravují hůř než pomalý dotaz \dopl.}

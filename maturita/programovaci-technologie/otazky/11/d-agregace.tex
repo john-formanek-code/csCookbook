@@ -1,0 +1,59 @@
+% Podotázka d: agregační funkce a seskupování
+\section{Agregační funkce a GROUP BY}\label{sec:11-agregace}
+
+\otazka{Co je agregační funkce a které znáš?}{
+Funkce, která \pojem{z více řádků udělá jednu hodnotu}. Vyučující uvádějí COUNT (počet), SUM (součet), MIN, MAX a AVG (průměr) \zdroj{P14}{50}.
+\kod{11/souhrn.sql}
+\kod{11/souhrn.out}
+Ze šesti knih vznikl jeden řádek. \kr{ROUND} agregační funkce není, jen zaokrouhlí průměr na dvě místa.}
+
+\otazka{Jaký je rozdíl mezi COUNT(*) a COUNT(sloupec)?}{
+\pojem{COUNT(*) počítá všechny řádky, COUNT(sloupec) jen ty, kde hodnota nechybí} \zdroj{W03l}{}. S DISTINCT se navíc každá hodnota počítá jednou.
+\kod{11/count.sql}
+\kod{11/count.out}
+Výpůjček je šest, vrácené jsou tři, protože u ostatních je datum vrácení NULL. A půjčovali si tři různí čtenáři.
+
+Stejně přeskakují NULL i SUM a AVG. Průměr se tedy počítá jen z vyplněných hodnot \dopl.}
+
+\otazka{Jak funguje GROUP BY?}{
+\pojem{Rozdělí řádky do skupin podle stejné hodnoty} a agregační funkce pak spočítá výsledek za každou zvlášť. Vyučující má příklad \kr{SELECT zanr, COUNT(*) FROM filmy GROUP BY zanr;} \zdroj{P14}{42}.
+
+Na čtenářích podle města:
+\kod{11/skupiny.sql}
+\kod{11/skupiny.out}
+Čtyři čtenáři vytvořili tři skupiny a každá skupina je jeden řádek výsledku. Slovo „každý“ nebo „podle“ v zadání (počet čtenářů v každém městě) skoro vždy znamená GROUP BY \dopl.}
+
+\otazka{Které sloupce smíš vypsat v dotazu s GROUP BY?}{
+Jen ty, \pojem{podle kterých se seskupuje}, a agregační funkce \dopl. V Jihlavě jsou dva čtenáři a řádek je jen jeden. Které příjmení by se v něm mělo objevit?
+
+MySQL takový dotaz ve výchozím nastavení odmítne \zdroj{W111c}{}. MariaDB vrátí libovolnou hodnotu ze skupiny, a to je horší, protože výsledek vypadá správně. Tady je skupinou celá tabulka:
+\kod[lastline=1]{11/group_chyba.sql}
+\kod[lastline=5]{11/group_chyba.out}
+R.U.R. ale stojí 149 Kč, nejdražší je 1984. Správně se na nejdražší knihu ptá vnořený dotaz \viz{sec:11-spojovani}.}
+
+\otazka{Jaký je rozdíl mezi WHERE a HAVING?}{
+\pojem{WHERE filtruje řádky před seskupením, HAVING hotové skupiny po něm} \zdrojo{W03b}{HAVING}. Podmínka s agregační funkcí proto patří do HAVING, protože dřív součet ještě neexistuje.
+\kod{11/having.sql}
+WHERE vynechá knihu bez autora. HAVING pak nechá jen autory, jejichž knihy stojí dohromady víc než 300 Kč:
+\kod{11/having.out}
+Podmínku, která se týká jednotlivých řádků, dej vždy do WHERE. Databáze pak seskupuje míň dat \dopl.}
+
+\otazka{V jakém pořadí databáze části dotazu vyhodnotí?}{
+Jinak, než jak se píšou. SELECT je skoro na konci:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+ & \textbf{část} & \textbf{co se děje} \\
+\midrule
+1. & FROM, JOIN & vezmou se tabulky a spojí se \\
+2. & WHERE & vyřadí se řádky \\
+3. & GROUP BY & zbylé řádky se rozdělí do skupin \\
+4. & HAVING & vyřadí se skupiny \\
+5. & SELECT & vyberou a spočítají se sloupce, DISTINCT vyřadí opakování \\
+6. & ORDER BY, LIMIT & seřadí se a zkrátí výsledek \\
+\bottomrule
+\end{tabular}
+\end{center}
+Z pořadí se dá odvodit skoro všechno: proč \pojem{COUNT nesmí do WHERE} (skupiny ještě nejsou) i proč WHERE nezná alias ze SELECTu (sloupec ještě nevznikl), kdežto ORDER BY ano \dopl. MySQL a MariaDB navíc dovolují alias i v GROUP BY a HAVING, ve standardním SQL to nejde \zdroj{W111c}{}\zdroj{W03b}{}.
+
+Podle téhle tabulky si výsledek odvodíš. Uvnitř si databáze může práci uspořádat jinak, ale vyjít musí totéž \dopl.}

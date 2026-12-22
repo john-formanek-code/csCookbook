@@ -1,0 +1,141 @@
+% Podotázka c: Vektorová grafika a barevné modely
+\section{Vektorová grafika}\label{sec:01-vektor}
+
+\otazka{Na jakém principu funguje vektorová grafika?}{
+Obrázek je \pojem{složený z přesně definovaných útvarů}: bodů, přímek, křivek a mnohoúhelníků \zdroj{P74}{9}. Ukládají se souřadnice bodů, způsob jejich propojení a výplně \zdroj{P74}{32}. K tvarům patří i barva, styl a tloušťka čáry \zdroj{SA03}{1}.
+
+Je to \pojem{návod, jak obrázek nakreslit}, ne hotový obrázek. Červený kruh jsou jen střed, poloměr a barva. V rastru by to byly tisíce stejně červených bodů. Takhle vypadá celý soubor ve formátu SVG:
+\kod{01/kruh.svg}
+Kruh se středem uprostřed a poloměrem 40 program nakreslí stejně ostře na ikonu i na billboard \dopl.}
+
+\otazka{Co je Bézierova křivka?}{
+Křivka určená několika body, základ vektorové grafiky \zdroj{P74}{32}. Obvykle má čtyři: \pojem{dva kotevní}, kde začíná a končí, a \pojem{dva kontrolní}, které určují její tvar \zdroj{SA03}{1}. Křivka kontrolními body neprochází, jen se k nim přiklání.
+
+Úseky se napojují za sebe do cesty. Libovolně složitý tvar se tak dá uložit jako krátká řada souřadnic. Ze stejných křivek se skládají i písmena ve fontech.
+
+\obr[0.52\textwidth]{01/bezier}{Cesta složená z Bézierových křivek. Na úsečkách jsou kontrolní body, kterými se křivka tvaruje.}{\zdroj{P74}{32}}}
+
+\otazka{Jaké má vektorová grafika výhody a nevýhody?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{výhody} & \textbf{nevýhody} \\
+\midrule
+zvětšení a zmenšení bez ztráty kvality, ostré hrany & nehodí se na složité předlohy, třeba fotografie \\
+malý objem dat u jednoduchých tvarů & obrázek se složitěji pořizuje, musí se nakreslit \\
+každý tvar jde kdykoli upravit zvlášť & pro zobrazení se musí převést na bitmapu \\
+snadný převod do rastru & složitý obrázek zatíží procesor, každý prvek se kreslí jednotlivě \\
+\bottomrule
+\end{tabular}
+\end{center}
+Je to skoro přesný opak rastru, protože se ukládají \pojem{tvary, ne body} \zdroj{P74}{10--13}\zdroj{SA03}{1}.}
+
+\otazka{Co je rasterizace a co vektorizace?}{
+\pojem{Rasterizace} převádí vektor na body. Je nutná při každém zobrazení, protože monitor i tiskárna kreslí jen body \zdroj{SA03}{2}\zdroj{P74}{11}. Je jednoduchá a jednoznačná: program pro každý bod spočítá, jestli leží v tvaru.
+
+\pojem{Vektorizace} jde opačně, z rastru na tvary \zdroj{SA02}{3}. Je mnohem těžší, protože program musí uhodnout, které body patří k sobě. U loga vyjde dobře, u fotky vzniknou tisíce barevných skvrn a soubor může být větší než původní \dopl.}
+
+\otazka{Kde se vektorová grafika používá, v jakých formátech a programech?}{
+\begin{itemize}
+  \item \pojem{Využití:} loga, ilustrace, animace, fonty \zdroj{P74}{32}, diagramy, plány a výkresy \zdroj{SA03}{1}. Tedy všude, kde se obrázek použije v různých velikostech.
+  \item \pojem{Formáty:} SVG pro web, AI (Illustrator), CDR (CorelDRAW), EPS, WMF \zdroj{P74}{15}. Vektory umí nést i PDF, které vychází z jazyka PostScript \zdroj{SA03}{1}.
+  \item \pojem{Programy:} Adobe Illustrator, CorelDRAW a Zoner Callisto \zdroj{P74}{14}. Zdarma je Inkscape, program s otevřeným kódem \zdrojo{L34}{Vektorová grafika}.
+\end{itemize}
+SVG je obyčejný text se značkami podobnými HTML \zdroj{W101x}{}. Dá se proto vložit rovnou do stránky a měnit pomocí CSS a JavaScriptu.}
+
+\otazka{Jak souvisí 3D grafika s vektorovou?}{
+Je to její \pojem{zvláštní případ}. Geometrická data se ukládají v prostorové soustavě souřadnic a základním útvarem je polygon, tedy mnohoúhelník \zdroj{P74}{33}.
+
+Výsledný obrázek na monitoru je ale zase rastr. Výpočtu, který ho z modelu vytvoří, se říká \pojem{rendering} \zdroj{P74}{34}. Počítá se osvětlení, stíny a textury, proto je náročný na výkon. Známé programy jsou Blender a Maya \zdroj{P74}{34}.}
+
+\section{Barevné modely}\label{sec:01-barvy}
+
+\otazka{Co je barevný model, barevný prostor a barevný profil?}{
+\begin{itemize}
+  \item \pojem{Barevný model} je „matematický model popisující barvy na základě podílu jednotlivých složek“ \zdroj{P75}{2}. Říká, z čeho se barva skládá, například RGB.
+  \item \pojem{Barevný prostor} je „předem definovaná množina barev, kterou je zařízení schopno snímat, zobrazit nebo reprodukovat“ \zdroj{P75}{21}. Má přesně určené základní barvy. Příklad je sRGB, standard většiny monitorů \zdroj{P75}{7}.
+  \item \pojem{Barevný profil} (ICC) popisuje, jak barvy podává konkrétní zařízení. Podle něj se barvy převádějí, aby vypadaly všude podobně \zdroj{P75}{39}.
+\end{itemize}
+Souvislost: model RGB řekne „nejvíc červené“. Teprve prostor určí, jak červená ta červená je. A profil přiřadí monitoru, co má pro ni udělat \dopl.}
+
+\otazka{Čím se liší aditivní a subtraktivní míchání barev?}{
+\pojem{Aditivní} skládá světlo: složky se sčítají a výsledek je světlejší. Základní barvy jsou červená, zelená a modrá, dohromady dají bílou. Používají ho monitory a projektory, které samy svítí \zdroj{P75}{4}.
+
+\pojem{Subtraktivní} světlo ubírá: každá vrstva barvy část pohltí a vidíš jen to, co se odrazí. Základní barvy jsou azurová, purpurová a žlutá, dohromady dají černou. Používají ho tiskárny \zdroj{P75}{5}.
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/aditivni}\caption{aditivní, RGB}
+  \end{subfigure}\hspace{3em}
+  \begin{subfigure}[b]{0.26\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/subtraktivni}\caption{subtraktivní, CMY}
+  \end{subfigure}
+  \caption{Oba způsoby jsou zrcadlově opačné: dvě základní barvy jednoho dají základní barvu druhého. \textcolor{citace}{\zdroj{P75}{4--5}}}
+\end{figure}}
+
+\otazka{Jak se barva zapisuje v modelu RGB?}{
+Trojicí čísel, která říkají, \pojem{jak silně svítí červená, zelená a modrá}. S 8~bity na složku má každá hodnotu 0 až 255, celkem 24~bitů a asi 16,7 milionu barev \zdroj{P75}{22}.
+
+(0, 0, 0) je černá, protože nic nesvítí, (255, 255, 255) bílá. Stejné hodnoty všech složek dají vždycky šedou. Červená s plnou zelenou je žlutá: (255, 255, 0). V CSS se totéž píše šestnáctkově, dvě číslice na složku: \texttt{\#FFFF00} \dopl.
+
+Model vychází z toho, že oko má citlivost právě na tyto tři barvy. Kreslí se jako krychle, kde každá osa patří jedné složce \zdroj{P75}{6}.}
+
+\otazka{Proč má CMYK čtvrtou, černou barvu?}{
+Ze dvou důvodů \zdroj{P75}{8}:
+\begin{itemize}
+  \item Složením azurové, purpurové a žluté by černá vzniknout měla, ale s běžnými barvami \pojem{není dost kvalitní}, spíš tmavě hnědá.
+  \item Černý pigment je \pojem{levnější} než barevný.
+\end{itemize}
+Většina tisku je přitom černý text. Bez černé by se navíc na jedno místo nanášely tři vrstvy inkoustu, papír by se promáčel a písmena by měla barevné okraje, kdyby se vrstvy přesně nekryly \dopl.}
+
+\otazka{Proč vytištěná fotka vypadá jinak než na monitoru?}{
+Protože monitor a tiskárna mají \pojem{jiný gamut}. Gamut je „dosažitelná oblast barev v určitém barevném prostoru“ \zdroj{P75}{22}. CMYK má menší rozsah než sRGB, takže některé svítivé barvy vytisknout nejde \zdroj{P75}{36}.
+
+Nedostupné barvy se musí něčím nahradit \zdroj{P75}{36}:
+\begin{itemize}
+  \item \pojem{perceptuální} převod posune všechny barvy tak, aby vztahy mezi nimi zůstaly; vhodný pro fotografie,
+  \item \pojem{kolorimetrický} změní jen ty nedostupné na nejbližší možnou; dvě různé barvy tak můžou splynout,
+  \item \pojem{sytý} dá přednost živým barvám před přesností; vhodný pro grafy.
+\end{itemize}
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.29\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/gamut-srgb}\caption{sRGB}
+  \end{subfigure}\hspace{2em}
+  \begin{subfigure}[b]{0.29\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/gamut-adobe}\caption{Adobe RGB}
+  \end{subfigure}
+  \caption{Celá barevná plocha jsou barvy viditelné okem, trojúhelník vyznačuje gamut. Adobe RGB zachytí víc zelených. \textcolor{citace}{\zdroj{P75}{27}}}
+\end{figure}}
+
+\otazka{K čemu jsou modely HSV a HSL, když monitor stejně používá RGB?}{
+Popisují barvu tak, \pojem{jak o ní přemýšlí člověk}, proto se používají při výběru barvy a úpravách, ne k ukládání fotek \zdroj{P75}{10--11}.
+\begin{itemize}
+  \item \pojem{Hue}, odstín: úhel na barevném kole, 0° až 360° \zdroj{P75}{14}.
+  \item \pojem{Saturation}, sytost: 0 \% je šedá, 100 \% čistá barva \zdroj{P75}{15}.
+  \item \pojem{Value} (jas), nebo \pojem{Lightness} (světlost) \zdroj{P75}{10, 13}.
+\end{itemize}
+Rozdíl je v poslední složce. Nejvyšší světlost v HSL je vždycky bílá, prostředek je čistá barva. Nejvyšší jas v HSV je čistá barva a bílá vznikne až ubráním sytosti.
+
+Výhoda: když chceš z modré světlejší modrou, změníš jedno číslo. V RGB musíš správně upravit několik složek najednou, jinak se posune i odstín \dopl.}
+
+\otazka{Co je model YUV a proč ho používá video?}{
+Odděluje \pojem{jas (Y) od barvy (U a V)}. Vznikl, aby barevné televizní vysílání zvládly i černobílé televize: k jasové složce, kterou už znaly, se přidala barva. Používá ho PAL i HDTV \zdroj{P75}{18}.
+
+Dnes má jiný důvod. Člověk vnímá jas přesněji než barvu, takže pro barevné složky stačí menší šířka pásma \zdroj{P75}{18}. Barva se uloží v menším rozlišení a soubor se zmenší, aniž by si toho někdo všiml. V RGB to nejde, protože jas je schovaný ve všech třech složkách.
+
+\begin{figure}[!htbp]\centering
+  \begin{subfigure}[b]{0.21\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/yuv-original}\caption{originál}
+  \end{subfigure}\hspace{0.8em}
+  \begin{subfigure}[b]{0.21\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/yuv-y}\caption{jas Y}
+  \end{subfigure}\hspace{0.8em}
+  \begin{subfigure}[b]{0.21\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/yuv-u}\caption{barva U}
+  \end{subfigure}\hspace{0.8em}
+  \begin{subfigure}[b]{0.21\textwidth}\centering
+    \includegraphics[width=\linewidth]{01/yuv-v}\caption{barva V}
+  \end{subfigure}
+  \caption{Skoro všechny detaily nese jasová složka, barevné jsou bez ostrých hran. \textcolor{citace}{\zdroj{P75}{20}}}
+\end{figure}}

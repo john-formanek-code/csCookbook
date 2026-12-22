@@ -1,0 +1,91 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Relační algebra}\label{sec:04-dopl-algebra}
+
+V zadání pro rok 2027 relační algebra není. Pomáhá ale pochopit, co dotaz v SQL vlastně dělá.
+
+\otazka{Co je relační algebra?}{
+Sada operací, které \pojem{z tabulek udělají zase tabulku} \zdroj{W104a}{}. Podobně jako sčítání udělá ze dvou čísel číslo.
+
+Právě v tom je její síla. Výsledek jedné operace můžeš rovnou použít jako vstup další, takže se ze tří jednoduchých kroků složí i složitý dotaz. Proto jde i v SQL vložit jeden dotaz do druhého. Databáze si navíc příkaz SQL převede na takové kroky a hledá, v jakém pořadí budou nejrychlejší \dopl.}
+
+\otazka{Co dělá selekce, projekce a spojení?}{
+\begin{itemize}
+  \item \pojem{Selekce} vybere řádky, které splňují podmínku.
+  \item \pojem{Projekce} vybere sloupce.
+  \item \pojem{Spojení} složí dvě tabulky podle společné hodnoty.
+\end{itemize}
+Zdroj: \zdroj{W104a}{}. Dotaz \textit{příjmení žáků 3.A a jejich třídní} je tedy: spoj žáky s třídami, selekcí nech jen 3.A, projekcí nech příjmení a třídního. Vyjde Dvořák a Malá, u obou Veselá.
+
+Pozor na název. Selekce neodpovídá slovu \kr{SELECT}, ale podmínce za \kr{WHERE}. Sloupce za \kr{SELECT} jsou projekce \dopl.}
+
+\otazka{Jak fungují sjednocení, průnik a rozdíl tabulek?}{
+Stejně jako u množin, jen se místo čísel berou \pojem{celé řádky}. Obě tabulky proto musí mít stejné sloupce \zdroj{W104a}{}.
+
+Tabulka A obsahuje členy šachového kroužku Dvořáka a Malou, tabulka B členy fotokroužku Malou a Nováka:
+\begin{itemize}
+  \item \pojem{sjednocení}: Dvořák, Malá, Novák (Malá jen jednou),
+  \item \pojem{průnik}: Malá,
+  \item \pojem{rozdíl} A bez B: Dvořák.
+\end{itemize}
+Není to totéž co spojení. Sjednocení dává řádky pod sebe, spojení lepí sloupce vedle sebe \dopl.}
+
+\otazka{Co je relační kalkul a čím se liší od algebry?}{
+Algebra je \pojem{postup}: nejdřív spoj, pak vyber řádky. Kalkul jen \pojem{popíše výsledek}: chci všechny žáky, pro které platí, že existuje třída, do které chodí a jejíž třídní je Veselá. Poznámky absolventa to shrnují tak, že kalkul říká, co se má zjistit, ne jak \zdrojo{S25}{APV, 4. Teorie DB}.
+
+Oba zápisy umí vyjádřit totéž \zdroj{W104a}{}. SQL se podobá spíš kalkulu, protože v něm taky popisuješ výsledek. Uvnitř ho pak databáze převede na kroky algebry \dopl.}
+
+\section{Návrh do větší hloubky}\label{sec:04-dopl-navrh}
+
+\otazka{Co přidává Boyce-Coddova normální forma ke třetí?}{
+Vyžaduje, aby \pojem{všechno, na čem něco závisí, bylo kandidátním klíčem} \zdroj{W02d}{23}. Třetí forma kontroluje jen sloupce mimo klíč, tahle i ty, které jsou jeho součástí.
+
+Příklad: student, kurz a instruktor, kde každý instruktor učí jen jeden kurz. Klíčem je dvojice student a kurz. Kurz ale závisí na instruktorovi, takže se u každého studenta opakuje, co kdo učí \zdroj{W02d}{24}. Řešením jsou dvě tabulky: instruktor s kurzem a student s instruktorem \zdroj{W02d}{25}. V běžných databázích na to narazíš málokdy \dopl.}
+
+\otazka{Jak se čtou vraní nohy v ER diagramu?}{
+Je to jiný zápis kardinality než 1 a ∞. \pojem{Rozvětvený konec čáry} znamená víc, obyčejný konec s čárkou jeden. Druhá značka říká nejmenší počet: \pojem{kroužek nula, čárka jeden}.
+\begin{schema}{Jeden čtenář má nula až mnoho výpůjček, výpůjčka má právě jednoho čtenáře}{\dopl}
+\begin{tikzpicture}[zaklad]
+  \node[draw, minimum width=22mm, minimum height=9mm] (c) {ctenar};
+  \node[draw, minimum width=22mm, minimum height=9mm, right=42mm of c] (v) {vypujcka};
+  \draw (c.east) -- ($(v.west)+(-5.6mm,0)$);
+  \draw ($(v.west)+(-3.6mm,0)$) -- (v.west);
+  \draw ($(v.west)+(-3.6mm,0)$) -- ($(v.west)+(0,2.4mm)$);
+  \draw ($(v.west)+(-3.6mm,0)$) -- ($(v.west)+(0,-2.4mm)$);
+  \draw ($(v.west)+(-4.6mm,0)$) circle (1mm);
+  \draw ($(c.east)+(2mm,-1.8mm)$) -- ($(c.east)+(2mm,1.8mm)$);
+  \draw ($(c.east)+(3.4mm,-1.8mm)$) -- ($(c.east)+(3.4mm,1.8mm)$);
+\end{tikzpicture}
+\end{schema}
+Oproti jedničce a nekonečnu je hned vidět i to, jestli je vztah povinný. Takhle kreslí většina programů na návrh databází \dopl.}
+
+\otazka{Jak se do relační databáze uloží strom, třeba kategorie a podkategorie?}{
+Tabulka \pojem{ukáže sama na sebe}. Kategorie dostane sloupec s číslem nadřazené kategorie, který je cizím klíčem do stejné tabulky. Kategorie úplně nahoře ho má prázdný.
+
+Je to obyčejný vztah 1:N, jen je na obou koncích stejná tabulka. Stejně se uloží zaměstnanec a jeho vedoucí. Relační model tak zvládne i to, kvůli čemu vznikl hierarchický. Porovnání obou má přednáška o modelech \zdroj{W02a}{8}.}
+
+\otazka{Proč se záznamy často jen označí jako smazané?}{
+Protože na ně ukazují jiné, \pojem{které zmizet nesmí}. Zboží se přestalo prodávat, ale loňské objednávky ho mají v položkách.
+
+Přidá se sloupec, třeba \kr{aktivni}, a výpisy ukazují jen aktivní zboží. Odkazy zůstanou v pořádku a omyl se dá vrátit. Cenou je, že na podmínku nesmíš v žádném dotazu zapomenout. U osobních údajů to nestačí vždycky, ty se někdy musí smazat doopravdy \dopl.}
+
+\section{Za hranicí relačního modelu}\label{sec:04-dopl-modely}
+
+\otazka{Co jsou NoSQL databáze a k čemu se hodí?}{
+Databáze, které \pojem{neukládají data do propojených tabulek}. Některé si pamatují jen dvojice klíč a hodnota, jiné celé dokumenty, obvykle ve formátu JSON \zdroj{W02a}{34--36}. Vznikly hlavně kvůli obrovským objemům dat rozloženým na mnoho serverů \zdroj{W02a}{29}.
+
+V dokumentové databázi je objednávka i s položkami v jednom celku. Načte se naráz a nic se nespojuje. Je v tom ale stejná slabina jako u hierarchického modelu: název zboží se opakuje v každé objednávce.
+
+Hodí se tam, kde má každý záznam jiný tvar nebo se struktura pořád mění, třeba na zprávy z čidel. Knihovna, škola nebo e-shop mají pevnou strukturu a hodně vztahů, takže pro ně zůstává lepší relační databáze \dopl.}
+
+\otazka{Co je ORM a jaký problém řeší?}{
+Objektově-relační mapování je knihovna, která \pojem{převádí řádky tabulek na objekty a zpátky} \zdroj{W104b}{}. V programu pracuješ s objektem Kniha a příkazy SQL napíše knihovna za tebe.
+
+Řeší rozdíl mezi dvěma světy. Java má dědičnost a odkazy, tabulky mají cizí klíče. Objektová databáze ho chtěla odstranit úplně, ORM ho jen překlene a data nechá v ověřené relační databázi. I proto se objektové databáze tolik nerozšířily. Kdo nerozumí SQL, snadno ale pomocí ORM vytvoří stovky zbytečných dotazů \dopl.}
+
+\otazka{Proč má firma na statistiky jinou databázi než na provoz?}{
+Protože každá dělá \pojem{opačný druh práce} \zdroj{W02b}{7}:
+\begin{itemize}
+  \item \pojem{Provozní} (OLTP) zapisuje spoustu malých změn, třeba nákupy na pokladně. Musí být normalizovaná, aby se změna týkala jednoho řádku.
+  \item \pojem{Analytická} (OLAP) počítá souhrny z milionů řádků, třeba tržby podle krajů. Skoro se do ní nezapisuje, a proto se vyplatí denormalizovat.
+\end{itemize}
+Data se z první do druhé pravidelně kopírují. Těžký výpočet tak nezdrží zákazníka u pokladny \dopl.}

@@ -1,0 +1,57 @@
+% Podotázka 2, čtvrtá část: vkládání CSS do HTML a jeho výhody
+\section{Vkládání CSS do HTML a výhody CSS}\label{sec:07-vkladani}
+
+\otazka{Jakými způsoby se CSS vkládá do HTML?}{
+Třemi \zdroj{P85}{3--5}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.47\textwidth}p{0.26\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{zápis} & \textbf{platí pro} \\
+\midrule
+přímo v prvku (inline) & \kr{<p style="color: red">odstavec</p>} & jeden prvek \\
+v hlavičce (interní) & \kr{<style> p {color: red;} </style>} & celou stránku \\
+externí soubor & \kr{<link rel="stylesheet" href="styly.css">} & všechny stránky, které ho připojí \\
+\bottomrule
+\end{tabular}
+\end{center}
+V prvním případě chybí selektor, protože je jasné, koho se styl týká.}
+
+\otazka{Co znamenají atributy značky \kr{link}?}{
+Vyučující uvádí zápis \kr{<link rel="stylesheet" href="styly.css" type="text/css" media="all" />} \zdroj{P85}{5}:
+\begin{itemize}
+  \item \pojem{\kr{rel}} je vztah připojeného souboru ke stránce, tady stylopis. Bez něj se soubor nepoužije.
+  \item \pojem{\kr{href}} je adresa souboru CSS.
+  \item \kr{type} je typ obsahu. Dnes se vynechává, jiný typ stylů se nepoužívá.
+  \item \kr{media} určuje, pro jaký výstup styl platí. Tady pro všechno, \kr{print} by byl jen pro tisk: schová menu a nastaví černé písmo na bílé.
+\end{itemize}
+Značka patří do hlavičky a je nepárová. V připojeném souboru už žádné HTML není, ani značka \kr{style}, jen pravidla \dopl.}
+
+\otazka{Kdy který způsob vložení použít?}{
+\begin{itemize}
+  \item \pojem{Externí soubor} je běžná volba, protože ho sdílí celý web. Změna se udělá jednou.
+  \item \pojem{\kr{style} v hlavičce} stačí, když je stránka jediná nebo má jako jediná zvláštní vzhled. Na webu s dvaceti stránkami by se musel dvacetkrát zkopírovat a při změně dvacetkrát opravit.
+  \item \pojem{Styl přímo ve značce} se hodí na rychlé vyzkoušení a na hodnotu, kterou počítá program, třeba šířku ukazatele průběhu.
+\end{itemize}
+\zdroj{W107c}{}\zdroj{W107ac}{} Stylu ve značce se jinak vyhýbej: musí se opakovat u každého prvku, \pojem{vrací vzhled zpátky do obsahu} a pravidlo v souboru ho přebije jen s \kr{!important}. Nejde v něm použít ani \kr{:hover} \dopl.}
+
+\otazka{Který ze tří způsobů má přednost, když si odporují?}{
+Vyhraje styl \pojem{přímo ve značce}. Mezi hlavičkou a souborem žádné zvláštní pořadí není: rozhoduje přesnější selektor a při shodě to, co je v hlavičce stránky \pojem{později} \zdroj{W09s}{}.
+\kod{07/vlozeni.html}
+Připojený soubor \kr{styl.css} přitom dává nadpisu modrou:
+\kod{07/styl.css} První nadpis je přesto zelený, protože \kr{style} je v hlavičce až za \kr{link} a selektory jsou stejně přesné. Druhý je červený díky atributu.}
+
+\otazka{Jaké jsou výhody používání CSS?}{
+\begin{itemize}
+  \item \pojem{Oddělí vzhled od obsahu} \zdroj{P85}{2}. Web má 100 stránek a na každé 5 nadpisů: se vzhledem v HTML je změna barvy 500 úprav, v CSS jedna.
+  \item Celý web má \pojem{jednotný vzhled}.
+  \item „mnohem větší možnosti designování“ \zdroj{P85}{2}: přesné umístění, vrstvy, stíny, reakce na myš.
+  \item Stránky jsou \pojem{menší}, protože se zápis vzhledu neopakuje u každé značky \zdroj{W107c}{}.
+  \item Soubor se styly si prohlížeč uloží a na dalších stránkách ho znovu nestahuje \dopl.
+  \item Tentýž obsah může mít jiný vzhled na monitoru, mobilu a při tisku.
+  \item Čisté HTML líp čtou předčítací programy a vyhledávače \zdroj{W107c}{}.
+\end{itemize}}
+
+\otazka{Má CSS i nevýhody?}{
+Ano, hlavně \pojem{těžší hledání chyb}. Prohlížeč chybu nenahlásí a u velkého souboru není hned vidět, které pravidlo vyhrálo. Pravidlo napsané pro jednu stránku může nechtěně změnit jinou.
+
+Nové vlastnosti navíc neumí každý prohlížeč stejně. Přehled vyučujícího proto u některých uvádí, od které verze fungují \zdroj{P86}{3, 5}. Externí soubor znamená i jedno stahování navíc \dopl.}

@@ -1,0 +1,117 @@
+% Praktické úlohy a krokování k otázce 14
+\section{Krokování a praktické úlohy}\label{sec:14-ulohy}
+
+Úlohy navazují na stejnou hru. U každé zkus nejdřív říct výsledek a důvod, teprve potom čti dál. Další příklady jsou v přípravě na praktickou zkoušku, téma 12.
+
+\otazka{Nakresli diagram tříd hry, ve které je voják, střelec, drak a balón.}{
+Postup: najdi společné věci, urči vztahy podle slov \pojem{je} a \pojem{umí}, potom kresli.
+\begin{enumerate}
+  \item Voják i drak mají jméno a životy a útočí, každý jinak. Vznikne abstraktní třída \kr{Postava} s abstraktní metodou \kr{utok}.
+  \item Střelec je voják, dědí tedy od něj.
+  \item Drak a balón umějí létat, ale nesouvisejí spolu. Vznikne rozhraní \kr{Letajici}.
+\end{enumerate}
+
+\begin{schema}{Plná čára je dědičnost, čárkovaná splnění rozhraní, kurzívou je abstraktní}{\dopl, značky \zdrojo{W12e}{Inheritance, Interfaces, Abstract classes}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=54mm] (p) {\textbf{\textit{Postava}}\\\texttt{- jmeno, zivoty}\\\textit{+ utok(): int}\\\texttt{+ zautoc(cil: Postava): void}};
+  \node[proces, minimum width=46mm, right=16mm of p] (l) {«interface»\\\textbf{Letajici}\\\texttt{+ vzletni(): void}\\\texttt{+ pristan(): void}};
+  \node[proces, minimum width=32mm, below left=13mm and -26mm of p] (v) {\textbf{Vojak}\\\texttt{- sila}\\\texttt{+ utok(): int}};
+  \node[proces, minimum width=32mm, right=12mm of v.north east, anchor=north west] (d) {\textbf{Drak}\\\texttt{- sila, leti}\\\texttt{+ utok(): int}\\\texttt{+ vzletni(): void}\\\texttt{+ pristan(): void}};
+  \node[proces, minimum width=32mm, right=12mm of d.north east, anchor=north west] (b) {\textbf{Balon}\\\texttt{+ vzletni(): void}\\\texttt{+ pristan(): void}};
+  \node[proces, minimum width=32mm, below=9mm of v] (s) {\textbf{Strelec}\\\texttt{- presnost}\\\texttt{+ utok(): int}};
+  \begin{scope}[every path/.style={-{Triangle[open, length=3.2mm, width=3.2mm]}}]
+    \draw (v.north) -- ++(0,4mm) -| ($(p.south)+(-8mm,0)$);
+    \draw ($(d.north)+(-6mm,0)$) -- ++(0,4mm) -| ($(p.south)+(8mm,0)$);
+    \draw (s.north) -- (v.south);
+    \draw[dashed] ($(d.north)+(6mm,0)$) -- ++(0,4mm) -| ($(l.south)+(-8mm,0)$);
+    \draw[dashed] (b.north) -- ++(0,4mm) -| ($(l.south)+(8mm,0)$);
+  \end{scope}
+\end{tikzpicture}
+\end{schema}
+Drak má dvě šipky: jednu plnou k předkovi a jednu čárkovanou k rozhraní.}
+
+\otazka{Co vypíše tenhle program a proč?}{
+Drak má životy 100 a sílu 40, Švejk životy 60 a sílu 10. Drak má v letu poloviční sílu.
+\kod[firstline=3, lastline=16, gobble=8]{14/hra/Hra.java}
+Vypíše:
+\kod[firstline=1, lastline=4]{14/hra/Hra.out}
+\begin{enumerate}
+  \item První cyklus zná jen rozhraní. Drak si při \kr{vzletni()} nic nevypíše, jen si poznamená, že letí. Balón vypíše text.
+  \item Druhý cyklus zná jen postavy. U draka se vybere jeho \kr{utok()} a ten vrátí 40 / 2 = \pojem{20}.
+  \item \kr{zautoc} je napsaná jen jednou, v předkovi, a sílu si zjistí přes \kr{utok()}. Šmak má 100 - 10 = \pojem{90}, Švejk 60 - 20 = \pojem{40}.
+\end{enumerate}
+Drak je v obou polích \pojem{tentýž objekt}. Vzlétl přes proměnnou typu \kr{Letajici} a změna se projevila i přes \kr{Postava} \dopl.}
+
+\otazka{Která metoda se zavolá? Urči výpis řádek po řádku.}{
+Voják má tyhle dvě metody, střelec přepisuje jen \kr{utok()} na sílu krát přesnost:
+\kod[firstline=14, lastline=21, gobble=4]{14/strelec/Vojak.java}
+K tomu jsou dvě přetížené metody. \kr{popis(Vojak v)} vypíše slovo voják a útok, \kr{popis(Strelec s)} slovo střelec a útok.
+\kod[firstline=11, lastline=20, gobble=8]{14/strelec/Vazba.java}
+\begin{center}\small
+\begin{tabular}{@{}lp{0.23\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{řádek} & \textbf{výpis} & \textbf{proč} \\
+\midrule
+\kr{v.getJmeno()} & \kr{Katz} & ve střelci není, najde se u vojáka \\
+\kr{v.utok()} & \pojem{\kr{24}} & přepsaná metoda, rozhodl objekt \\
+\kr{println(v)} & \kr{Katz, útok 24} & \kr{toString} je od vojáka, ale uvnitř volá \kr{utok()} střelce \\
+\kr{popis(v)} & \pojem{\kr{voják 24}} & přetíženou vybral překladač podle typu \kr{Vojak}, uvnitř už zase rozhodl objekt \\
+po \kr{zamir()} & \kr{30} & přesnost je 100, změnil se tentýž objekt \\
+\bottomrule
+\end{tabular}
+\end{center}
+Čtvrtý řádek je nejčastější chyták. Slovo \textit{voják} určila \pojem{časná vazba}, číslo 24 \pojem{pozdní} \dopl.}
+
+\otazka{V jakém pořadí se vypíšou zprávy konstruktorů?}{
+Ostřelovač dědí od střelce a střelec od vojáka. Konstruktory jen vypisují:
+\kod[firstline=1, lastline=17]{14/poradi/Konstruktory.java}
+Příkaz \kr{new Ostrelovac("Katz")} vypíše \pojem{voják, střelec, ostřelovač Katz}.
+
+Volá se odspodu nahoru, ale těla se provedou \pojem{shora dolů}, protože volání předka je vždy první příkaz. V žádné třídě napsané není, takže ho doplnil překladač. Vznikl přitom \pojem{jeden objekt}, ne tři \dopl.}
+
+\otazka{Přepiš tuhle metodu tak, aby v ní nebyly podmínky podle druhu postavy.}{
+\kod[firstline=2, lastline=11, gobble=4]{14/podminky/Podminky.java}
+Každá větev se přestěhuje do vlastní třídy:
+\begin{enumerate}
+  \item Ze slova \kr{druh} se stane \pojem{třída}: voják, střelec, drak.
+  \item Z parametrů se stanou \pojem{atributy}, a to jen tam, kam patří. Přesnost má jen střelec, let jen drak.
+  \item Z větve se stane \pojem{přepsaná metoda} \kr{utok()} bez parametrů.
+  \item Místo celé metody se volá \kr{p.utok()}.
+\end{enumerate}
+Všimni si posledního řádku. Na kopiníka se zapomnělo a metoda tiše vrátí nulu. U abstraktní metody by se třída kopiníka bez \kr{utok()} \pojem{vůbec nepřeložila} \dopl.}
+
+\otazka{Navrhni třídy Zaměstnanec a Manažer podle zadání z hodiny.}{
+Zaměstnanec má jméno, věk, plat a metodu \kr{vypisInfo()}. Manažer navíc oddělení a výpis má obsahovat i to \zdrojo{VP1}{Úkol 1.docx}. Manažer \pojem{je} zaměstnanec, takže dědičnost:
+\kod[firstline=6, lastline=18, gobble=4]{14/firma/Zamestnanec.java}
+\kod[firstline=1, lastline=14]{14/firma/Manazer.java}
+Na dvou místech se láme známka:
+\begin{itemize}
+  \item \pojem{Konstruktor} předá společné údaje předkovi a nenastavuje je znovu.
+  \item \pojem{\kr{super.vypisInfo()}} použije hotový výpis. Kdo ho opíše, musí při změně formátu opravit obě třídy.
+\end{itemize}
+Protože jsou atributy zaměstnance soukromé, bez \kr{super} by se k nim manažer musel dostat přes gettery \dopl.}
+
+\otazka{Atribut, dědičnost, rozhraní, nebo výčet? Rozhodni.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.38\textwidth}p{0.17\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{situace} & \textbf{řešení} & \textbf{důvod} \\
+\midrule
+kapitán velí a jinak je voják & \pojem{dědičnost} & kapitán je voják, přibude metoda \\
+voják nosí zbraň & \pojem{atribut} & má, dá se vyměnit \\
+uložit do souboru jde voják i mapa & \pojem{rozhraní} & nesouvisejí, umějí totéž \\
+zákusek a dort mají název, cenu počítá každý jinak & \pojem{abstraktní třída} & příbuzní se společným kódem \\
+hodnost: vojín, desátník, kapitán & \pojem{výčet} & pevný seznam hodnot bez vlastního chování \\
+voják má víc životů než jiný & \pojem{nic z toho} & stejná třída, jiná hodnota atributu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek je častá chyba. Nová třída má smysl, jen když se liší \pojem{chování nebo sada atributů}, ne pouhá hodnota \dopl.}
+
+\otazka{Jak seřadíš vojáky podle síly, když řadicí metoda vojáky nezná?}{
+Voják splní hotové rozhraní \pojem{Comparable} a v metodě \kr{compareTo} řekne, kdo je menší:
+\kod[firstline=3, lastline=15]{14/razeni/Vojak.java}
+\kod[firstline=23, lastline=26, gobble=8]{14/razeni/Vojak.java}
+Vypíše \pojem{Švejk 10, Lukáš 15, Katz 30} v hranatých závorkách.
+
+Číslo záporné znamená, že tenhle voják je menší než druhý, nula shodu, kladné že je větší. \kr{Arrays.sort} o vojácích nic neví, umí řadit \pojem{cokoli, co se dá porovnat}. Rozhraní je jediné, na čem se obě strany dohodly \dopl.}

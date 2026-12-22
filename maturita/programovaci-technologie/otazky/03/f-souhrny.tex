@@ -1,0 +1,32 @@
+% Banka otázek f: souhrny
+\section{Souhrny}\label{sec:03-souhrny}
+
+\otazka{Co je souhrn a k čemu slouží?}{
+Nástroj, který do seřazené tabulky \pojem{vloží mezisoučet za každou skupinu a na konec celkový výsledek}. Podle poznámek absolventa se tak dá rozsáhlejší tabulka „zpřehlednit a doplnit ji o součty sloupců“ \zdroj{SA08}{1}.
+
+Nemusí jít o součet. Umí i průměr, počet, maximum a minimum. Školní cvičení chce součet dětí za oddělení, průměrný plat za jednotlivé funkce a počet lidí v oddělení \zdroj{P49}{1}.
+
+Vlevo přitom vzniknou tlačítka 1, 2 a 3. Podrobnosti se jimi \pojem{sbalí} jen na celkový výsledek, na mezisoučty, nebo se zase všechno ukáže \zdroj{W04d}{}.}
+
+\otazka{Proč musí být data před souhrnem seřazená?}{
+Protože Excel pozná novou skupinu jen podle toho, že se \pojem{ve sloupci změnila hodnota}. Stejné hodnoty po celé tabulce nehledá.
+
+V rozvozu zboží se střídají Matičky, Šroubky, Podložky a Ložiska, takže by vzniklo skoro tolik mezisoučtů, kolik je řádků. Po seřazení jsou čtyři: Ložiska 355, Matičky 200, Podložky 95 a Šroubky 105, celkem 755 \zdrojo{P50}{list Příklad}. Řadit se musí podle \pojem{téhož sloupce}, podle kterého se tvoří skupiny.}
+
+\otazka{Jaké tři věci se u souhrnu volí?}{
+\begin{enumerate}
+  \item \pojem{Podle čeho} se skupí: u každé změny ve sloupci, třeba Oddělení.
+  \item \pojem{Jakou funkcí} se počítá: součet, počet, průměr.
+  \item \pojem{Z kterého sloupce}: třeba Plat.
+\end{enumerate}
+Plést se dá počet a součet. Počet lidí v oddělení zjistí funkce Počet, u elektra vyjde 10. Součet ze sloupce Počet dětí odpovídá na jinou otázku a dá u elektra 9 \zdroj{P49}{1}.}
+
+\otazka{Čím se mezisoučty počítají a proč se v celkovém součtu nezapočítají dvakrát?}{
+Funkcí \pojem{SUBTOTAL}, třeba \kr{=SUBTOTAL(9;C22:C25)} \zdrojo{P50}{list Příklad}. Ta ve své oblasti \pojem{přeskočí všechny buňky, které samy obsahují SUBTOTAL} \zdroj{W04l}{}.
+
+Celkový součet v C39 má oblast \kr{C22:C37}, tedy i s mezisoučty uvnitř, a přesto vyjde 755. SUMA nad stejnou oblastí by mezisoučty přičetla a výsledek by neseděl. Protože jde o vzorce, souhrn se po změně čísla přepočítá sám \dopl.}
+
+\otazka{Jaké má souhrn nevýhody?}{
+\pojem{Vkládá řádky přímo mezi data.} Tabulka pak není čistý seznam, takže ji nejde rozumně řadit ani použít jako zdroj pro kontingenční tabulku. Školní cvičení proto pracuje s kopiemi listu \zdroj{P49}{1}.
+
+Skupí se jen podle sloupců pod sebou, porovnání dvou hledisek do kříže nejde. Pro jiný pohled se musí souhrn odebrat, data znovu seřadit a vytvořit nový \dopl.}

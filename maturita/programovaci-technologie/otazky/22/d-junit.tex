@@ -1,0 +1,144 @@
+% Podotázka d: Testování a JUnit
+\section{Jednotkové testování a JUnit}\label{sec:22-junit}
+
+Materiály vyučujících JUnit neukazují, zadání ho ale výslovně jmenuje. Vysvětlení je proto podle dokumentace JUnit 5 a přednášky z Univerzity Palackého.
+
+\otazka{Co je testování softwaru a co se jím dá dokázat?}{
+\pojem{Spuštění programu se známým vstupem a porovnání výsledku s očekávaným.} Slouží k nalezení chyb a k jejich prevenci \zdroj{L25}{1}.
+
+Testem dokážeš, že v programu chyba je. \pojem{Nedokážeš, že tam žádná není}, protože vždycky mohlo něco uniknout \zdroj{W15e}{13}. Metoda se dvěma parametry typu \kr{int} má přes \(10^{19}\) různých vstupů, všechny je vyzkoušet nejde \dopl.}
+
+\otazka{Jaké jsou úrovně testování?}{
+Jdou od nejmenší části k celku \zdroj{L25}{1}:
+\begin{enumerate}
+  \item \pojem{Jednotkové:} jedna metoda nebo třída samostatně.
+  \item \pojem{Integrační:} jestli spolu části správně komunikují.
+  \item \pojem{Systémové:} celá aplikace.
+  \item \pojem{Akceptační:} zákazník ověřuje, že dostal, co chtěl.
+  \item \pojem{Pilotní:} zkušební provoz před ostrým nasazením.
+\end{enumerate}
+Příklad: metoda na výpočet pokuty počítá správně a metoda na čtení data z databáze taky, jednotkové testy projdou. Jedna ale vrací dny a druhá čeká hodiny. To odhalí až integrační test \dopl.}
+
+\otazka{Co je jednotkový test?}{
+Krátká metoda, která \pojem{automaticky ověří chování jedné malé části programu}, obvykle jedné metody. Píše ji sám programátor a zkouší ji bez závislosti na ostatních částech \zdroj{W15e}{23}.
+
+Dobrý jednotkový test:
+\begin{itemize}
+  \item ověřuje \pojem{jednu věc}, takže podle názvu poznáš, co se pokazilo,
+  \item \pojem{nezávisí} na ostatních testech, na souborech ani na síti,
+  \item je \pojem{rychlý} a pokaždé dopadne stejně \dopl.
+\end{itemize}}
+
+\otazka{Proč se píšou jednotkové testy, když se dá program vyzkoušet ručně?}{
+Hlavně proto, že \pojem{se dají kdykoli spustit znovu}. Ručně vyzkoušíš program jednou, ale po další úpravě je potřeba začít od začátku.
+\begin{itemize}
+  \item \pojem{Odvaha k úpravám:} po změně hned vidíš, jestli něco přestalo fungovat.
+  \item \pojem{Přesné místo chyby:} selže test jedné metody, ne celý program.
+  \item \pojem{Včasné nalezení:} chyba se najde, dokud je oprava levná.
+  \item \pojem{Popis chování:} z testů se dá vyčíst, co má metoda vracet i v krajních případech.
+\end{itemize}
+Cenou je čas na jejich psaní a udržování. A chyba může být i v samotném testu \zdroj{W15e}{23}, zbytek \dopl.}
+
+\otazka{Co je JUnit?}{
+\pojem{Knihovna pro psaní a spouštění jednotkových testů v Javě.} Testovací metody se označí anotací, výsledek se ověří tvrzením a prostředí ukáže, které testy prošly \zdrojo{W15f}{2}.
+
+Anotace je značka se zavináčem, podle které JUnit pozná, co má s metodou udělat. Testovací třída proto \pojem{nemá metodu \kr{main}}. Testy si najde a spustí JUnit sám \dopl.}
+
+\otazka{Jak vypadá test v JUnit a z čeho se skládá?}{
+Ze tří kroků: \pojem{připrav, proveď, porovnej}. Tady se všechny vejdou na jeden řádek:
+\kod[firstline=5, lastline=8, gobble=4]{22/ZnamkovaniTest.java}
+Vstup je 80, zkouší se metoda \kr{znamka} a čeká se dvojka.
+\begin{itemize}
+  \item \pojem{\kr{@Test}} označí metodu jako test. Metoda nic nevrací a nesmí být soukromá \zdrojo{W15f}{2.3}.
+  \item \pojem{\kr{assertEquals}} je tvrzení. Když neplatí, test v tom místě skončí jako neúspěšný.
+  \item \pojem{Název} popisuje, co se zkouší, protože právě ten uvidíš ve výpisu \dopl.
+\end{itemize}}
+
+\otazka{Která tvrzení (assert) JUnit nabízí?}{
+Nejčastější je \pojem{\kr{assertEquals}}, tedy porovnání s očekávanou hodnotou. Další ověřují podmínku, pole nebo výjimku:
+\begin{center}\small
+\begin{tabular}{@{}p{0.43\textwidth}p{0.47\textwidth}@{}}
+\toprule
+\textbf{tvrzení} & \textbf{projde, když} \\
+\midrule
+\kr{assertEquals(ocekavane, skutecne)} & hodnoty jsou stejné (podle \kr{equals}) \\
+\kr{assertTrue(podm)}, \kr{assertFalse(podm)} & podmínka platí, neplatí \\
+\kr{assertNull(x)}, \kr{assertNotNull(x)} & \textit{x} je, není \kr{null} \\
+\kr{assertArrayEquals(a, b)} & pole mají stejné prvky ve stejném pořadí \\
+\kr{assertThrows(Typ.class, () -> kod)} & kód vyhodí výjimku tohoto typu nebo jejího potomka \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechna jsou \pojem{statické metody třídy \kr{Assertions}} \zdrojo{W15l}{přehled metod}. Pole se nesmí porovnávat přes \kr{assertEquals}, protože by se porovnaly odkazy, ne obsah \dopl.}
+
+\otazka{Proč se v \kr{assertEquals} píše očekávaná hodnota první?}{
+Kvůli \pojem{hlášce při neúspěchu}. JUnit vypíše třeba \textit{expected: <1> but was: <2>} a první parametr bere jako očekávaný \zdrojo{W15l}{assertEquals}.
+
+Když je prohodíš, test dopadne stejně, ale hláška tvrdí opak a chybu budeš hledat na špatném místě \dopl.}
+
+\otazka{Jak se volí hodnoty pro test a co jsou hraniční hodnoty?}{
+Vstupy se rozdělí do \pojem{skupin, ve kterých se má program chovat stejně}. Říká se jim třídy rozkladu nebo ekvivalence. Z každé stačí jeden zástupce a k tomu se přidají hodnoty na hranicích \zdroj{W15e}{27}.
+
+\pojem{Hraniční hodnota} leží na okraji skupiny. Zkouší se i její soused z druhé strany. Pro jedničku od 90 bodů je to 90 a 89.
+
+Chyby se tam drží proto, že se snadno splete \texttt{>} a \texttt{>=}, první a poslední index nebo prázdný vstup. Hodnota uprostřed skupiny takovou chybu neukáže \dopl.}
+
+\otazka{Jaké vstupy vyzkoušet kromě běžných?}{
+Platné i \pojem{neplatné} \zdroj{W15e}{14}. Pomůže tenhle seznam:
+\begin{itemize}
+  \item \pojem{čísla:} nula, jednička, záporné číslo, největší povolené a o jedna větší,
+  \item \pojem{text:} prázdný, jeden znak, \kr{null}, znaky s diakritikou,
+  \item \pojem{pole:} prázdné, jeden prvek, hledaný prvek na začátku, na konci a dvakrát,
+  \item \pojem{soubor:} neexistuje, je prázdný, má chybný řádek.
+\end{itemize}
+Pro neplatný vstup musí být předem jasné, co má metoda udělat, třeba vyhodit výjimku. Bez toho nejde napsat ani test \dopl.}
+
+\otazka{Jak otestuješ, že metoda vyhodí výjimku?}{
+Tvrzením \pojem{\kr{assertThrows}}. Dostane typ výjimky a kód, který ji má způsobit \zdrojo{W15f}{2.5}:
+\kod[firstline=22, lastline=26, gobble=4]{22/ZnamkovaniTest.java}
+Zápis \kr{() ->} je lambda výraz. Kód se díky němu nespustí hned, ale až uvnitř \kr{assertThrows}, který výjimku zachytí. Když výjimka nepřijde, test selže \dopl.}
+
+\otazka{K čemu je anotace \kr{@BeforeEach}?}{
+Označí metodu, která proběhne \pojem{před každým testem} \zdrojo{W15f}{2.1}. Připraví objekt, který potřebují všechny:
+\kod[firstline=6, lastline=16, gobble=4]{22/KouleTest.java}
+Každý test tak dostane čerstvý objekt a co jeden změní, neovlivní další. Podobně \kr{@AfterEach} proběhne po každém testu a \kr{@BeforeAll} jednou před všemi.
+
+Třída \kr{Koule} je zjednodušená podle ukázky vyučujících \zdrojo{P5}{koule/Koule.java}.}
+
+\otazka{Proč má \kr{assertEquals} u desetinných čísel třetí parametr?}{
+Je to \pojem{tolerance}, tedy o kolik se hodnoty smějí lišit. Typ \kr{double} ukládá většinu desetinných čísel jen přibližně, takže \kr{0.1 + 0.2} dá 0.30000000000000004 a přesné porovnání s 0.3 selže.
+
+U koule v ukázce výše se povrch 78,54 zkouší s tolerancí 0,01 \zdrojo{W15l}{assertEquals}. Toleranci zvol podle toho, jaká přesnost je potřeba \dopl.}
+
+\otazka{Vyučující zkouší třídy vlastní třídou s metodou \kr{main}. Čím se to liší od JUnit?}{
+Třída \kr{TestKoule} vytvoří koule, zavolá metody a výsledky vypíše, i pro nesmyslný poloměr −4 \zdrojo{P5}{koule/TestKoule.java}. Je to také test. \pojem{Jen ho musí vyhodnotit člověk.}
+\begin{center}\small
+\begin{tabular}{@{}p{0.23\textwidth}p{0.33\textwidth}p{0.33\textwidth}@{}}
+\toprule
+& \textbf{třída s \kr{main}} & \textbf{JUnit} \\
+\midrule
+výsledek & čteš výpis a porovnáváš & prošel, nebo neprošel \\
+po úpravě & číst všechno znovu & spustit jedním kliknutím \\
+když něco spadne & zbytek se neprovede & ostatní testy běží dál \\
+potřebuje & nic navíc & knihovnu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na jednorázové vyzkoušení je \kr{main} rychlejší. JUnit se vyplatí, jakmile se program bude měnit \dopl.}
+
+\otazka{Jaký je rozdíl mezi testováním černé a bílé skříňky?}{
+\begin{itemize}
+  \item \pojem{Černá skříňka (black box):} kód nevidíš, zkoušíš jen vstupy a výstupy podle zadání \zdroj{W15e}{16}.
+  \item \pojem{Bílá skříňka (white box):} kód vidíš \zdroj{W15e}{15} a testy navrhuješ tak, aby se prošly všechny jeho větve \zdroj{W15e}{27}.
+\end{itemize}
+Doplňují se. Podle zadání poznáš, že v programu něco chybí. Podle kódu najdeš větev, kterou ještě nikdo nevyzkoušel \dopl.}
+
+\otazka{Co je regresní testování?}{
+\pojem{Opakované spuštění dřívějších testů po každé změně.} Ověřuje, že úprava nerozbila něco, co už fungovalo \zdroj{W15e}{15}.
+
+Ručně je to zdlouhavé, proto se to automatizuje a jednotkové testy jsou na to ideální. Když se najde nová chyba, přidá se na ni test, a už se nevrátí nepozorovaně \dopl.}
+
+\otazka{Čím se liší testování od ladění?}{
+\pojem{Test zjistí, že je něco špatně. Ladění hledá, proč a kde.} Přijde na řadu až po testu, který selhal \zdroj{W15e}{5}.
+
+Při ladění se program zastaví na zarážce (breakpoint), krokuje se po řádcích a sledují se hodnoty proměnných \zdroj{L25}{1}. První hodnota, která nesedí, ukazuje na místo chyby. Druhy chyb a výjimky rozebírá otázka 17.}

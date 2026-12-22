@@ -1,0 +1,42 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 18
+\section{Doplňující otázky zkoušejícího}\label{sec:18-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Jak spolu souvisí výpočetní modely a složitost?}{
+Jsou to dvě po sobě jdoucí otázky:
+\begin{enumerate}
+  \item \pojem{Dá se úloha algoritmem vůbec vyřešit?} To je vyčíslitelnost a měří se Turingovým strojem.
+  \item \pojem{Kolik to bude stát?} To je složitost, tedy počet kroků a paměť.
+\end{enumerate}
+Problém zastavení neprojde už první otázkou. Zkoušení všech pořadí 30 měst u obchodního cestujícího první otázkou projde, ale druhou ne: algoritmus existuje, jen by neskončil v rozumném čase \dopl.}
+
+\otazka{Jakou složitost má konečný automat?}{
+Časovou \pojem{\(O(n)\)}, kde \textit{n} je délka vstupu. Každý znak přečte právě jednou a na každý udělá jeden přechod.
+
+Paměťovou \pojem{\(O(1)\)}: drží jen aktuální stav, ať je vstup jakkoli dlouhý. Proto se hodí na velké soubory, které se zpracovávají postupně \dopl.}
+
+\otazka{Je tvůj počítač spíš konečný automat, nebo Turingův stroj?}{
+Přísně vzato je to \pojem{obrovský konečný automat}, protože paměť i disk mají pevnou velikost, takže i počet možných stavů je konečný.
+
+Prakticky se s ním ale zachází jako s Turingovým strojem. Stavů je tak nepředstavitelně mnoho, že na omezení u běžných úloh nenarazíš, a paměť se dá přidat \dopl.}
+
+\otazka{Kontrola závorek: proč nestačí konečný automat a co použiješ v programu?}{
+Závorky můžou být vnořené libovolně hluboko a automat \pojem{nemá kam si hloubku uložit}.
+
+V programu stačí přidat paměť. Pro jeden druh závorek postačí čítač: levá přičte jedničku, pravá odečte, na konci musí být nula a cestou nesmí klesnout pod ni. Pro víc druhů se použije zásobník (viz otázka 16), protože je potřeba vědět, která závorka se má zavřít jako první \dopl.}
+
+\otazka{Program běží správně, ale na velkých datech trvá hodiny. Co s tím?}{
+Nejdřív \pojem{urči složitost} nejpomalejší části. Pokud je kvadratická, rychlejší počítač moc nepomůže: dvakrát rychlejší zvládne za stejný čas jen asi 1,4krát větší data.
+
+Pomůže lepší algoritmus. V měření vyučujících řadil Bubble sort milion prvků 9165 sekund, tedy asi dvě a půl hodiny, Quick sort 0,3 sekundy \zdroj{P2}{43}. Místo opakovaného procházení pole se vyplatí data seřadit a hledat binárně, nebo použít \kr{HashMap} (viz otázka 23) \dopl.}
+
+\otazka{V čem je chyba, když si automat pro každé číslo dělá zvláštní stav?}{
+Pamatuje si \pojem{něco, co k rozhodnutí nepotřebuje}. Stavů by muselo být nekonečně mnoho, a to už není konečný automat.
+
+Zeptej se znovu: co z minulosti ovlivní další krok? U dělitelnosti třemi je to jen zbytek, tedy tři stavy, ne celé číslo \dopl.}
+
+\otazka{Automat přijme i nesmyslný vstup. Čím to bývá?}{
+Nejčastěji chybí \pojem{kontrola stavu po skončení cyklu}. Program jen projde vstup a předpokládá, že všechno dobře dopadlo.
+
+Druhá možná příčina je chybějící větev \kr{default}. Neznámý znak se pak přeskočí a automat zůstane, kde byl. Podobně sčítačka bez zpracování konce vstupu zapomene poslední přenos: 1111 + 0001 pak vyjde 0000 místo 10000 \dopl.}

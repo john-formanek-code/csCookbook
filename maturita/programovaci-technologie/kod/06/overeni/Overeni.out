@@ -1,0 +1,40 @@
+92 výborný
+90 výborný
+89 chvalitebný
+75 chvalitebný
+74 dobrý
+50 dobrý
+49 nedostatečný
+0 nedostatečný
+vek 14 dítě
+vek 15 mlaďoch
+vek 29 mlaďoch
+vek 30 nejlepší léta
+vek 60 téměř v důchodu
+  1: cislice 3 soucet 3 n 527
+  2: cislice 7 soucet 10 n 52
+  3: cislice 2 soucet 12 n 5
+  4: cislice 5 soucet 17 n 0
+  vysledek 17
+1 neni, 2: je, 91: 2->1 3->1 4->3 5->1 6->1 7->0 neni, 97: 2->1 3->1 4->1 5->2 6->1 7->6 8->1 9->7 je
+krok po cyklu: 22 a 13
+  i 2 prvek 3.0 max 7.0
+  i 3 prvek 12.0 max 12.0
+  i 4 prvek 9.0 max 12.0
+max 12.0
+0! = 1.0 = 1.0
+1! = 1.0 = 1.0
+5! = 120.0 = 120.0
+vyrazy: 3 2 4 2 15 3
+double 0.1+0.2==0.3: false
+Integer 2000*365=730000 > 32767
+while <= 40 skonci na 41
+Case Is > (8 And 8<11): false
+Case Is > (8 And 9<11): true
+Case Is > (8 And 10<11): true
+Case Is > (8 And 11<11): true
+Case Is > (8 And 20<11): true
+1 < -5 < 10 jako (1 < x) < 10: true
+1 < 5 < 10 jako (1 < x) < 10: true
+1 < 50 < 10 jako (1 < x) < 10: true
+prvku pole Dim p(9): 10, UBound-LBound+1 pro 1 To 10: 10

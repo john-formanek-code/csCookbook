@@ -1,0 +1,61 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak je to uvnitř doopravdy}\label{sec:23-dopl-uvnitr}
+
+\otazka{Proč má \kr{HashMap} počet přihrádek vždycky mocninu dvou?}{
+Protože zbytek po dělení mocninou dvou se dá získat \pojem{bez dělení}. Pro 16 přihrádek stačí vzít poslední čtyři bity čísla, a to je pro procesor rychlejší operace než dělení.
+
+Má to háček. O přihrádce by rozhodovaly jen dolní bity a klíče, které se liší až v horních, by kolidovaly. \kr{HashMap} proto předem přimíchá horní polovinu bitů k dolní:
+\kod[firstline=2, lastline=6, gobble=4]{23/Prihradky.java}
+Přesně tyto dva výrazy jsou ve zdrojovém kódu \zdrojo{W123b}{hash, getNode}.}
+
+\otazka{Co mapa udělá, když je v jedné přihrádce dlouhá řada?}{
+Přestaví ji na \pojem{vyhledávací strom}. Stane se to, když má řada víc než osm dvojic a mapa aspoň 64 přihrádek. Menší mapa se místo toho rovnou zvětší \zdrojo{W123b}{TREEIFY\_THRESHOLD}.
+
+I nejhorší případ je pak místo \(O(n)\) jen \(O(\log n)\), pokud jdou klíče porovnat. Chrání to před úmyslně zvolenými klíči se stejným hashem, kterými se dal zpomalit webový server \dopl. Při rozumném \kr{hashCode} strom skoro nikdy nevznikne.}
+
+\otazka{Proč se v \kr{hashCode} textu násobí číslem 31?}{
+Aby záleželo na \pojem{pořadí znaků}. Kdyby se kódy jen sečetly, slova \textit{les} a \textit{sel} by měla stejné číslo a kolidovaly by všechny přesmyčky.
+
+Vzorec s 31 určuje dokumentace \zdrojo{W11a}{String, hashCode}. Liché prvočíslo zbytečně nezahazuje bity, sudé číslo by je při násobení vytlačovalo pryč. Dokonalé to není: \kr{"Aa"} a \kr{"BB"} mají stejný hash 2112. Zkus si to: 65 · 31 + 97 a 66 · 31 + 66 \dopl.}
+
+\otazka{Má smysl zadat seznamu počáteční kapacitu?}{
+Má, když přibližně víš, \pojem{kolik prvků přijde}. \kr{new ArrayList<>(100000)} rovnou připraví dost místa a kopírování při růstu odpadne \zdrojo{W13a}{ArrayList}.
+
+Pozor na omyl: seznam je pořád prázdný, \kr{size()} vrátí nulu a \kr{set(0, x)} skončí výjimkou. Rezervujou se místa, ne prvky. Opačným směrem funguje \kr{trimToSize()}, které přebytečnou rezervu zahodí. V běžném programu nepotřebuješ ani jedno \dopl.}
+
+\otazka{Co z generik zůstane po překladu?}{
+Skoro nic. Překladač typy zkontroluje, doplní přetypování a informaci o typu prvků \pojem{vymaže} \zdrojo{W12d}{4.6}. Za běhu je \kr{ArrayList<String>} i \kr{ArrayList<Integer>} tatáž třída, porovnání jejich \kr{getClass()} dá \kr{true}.
+
+Plyne z toho, proč nejde napsat \kr{new T[10]} a proč se u neznámého objektu nedá zjistit, jestli je to seznam textů, nebo čísel. Za běhu už tu informaci nikdo nemá. Vymazání se zvolilo proto, aby nový kód fungoval se starými knihovnami bez generik \dopl.}
+
+\section{Praktické použití}\label{sec:23-dopl-praxe}
+
+\otazka{Čím se liší \kr{List.of}, \kr{Arrays.asList} a \kr{new ArrayList}?}{
+Tím, co se s nimi dá \pojem{potom dělat}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{přepsat prvek} & \textbf{přidat, smazat} & \textbf{k čemu} \\
+\midrule
+\kr{List.of(1, 2)} & ne & ne & stálý seznam hodnot \\
+\kr{Arrays.asList(pole)} & ano, změní se i pole & ne & pohled na pole \\
+\kr{new ArrayList<>(…)} & ano & ano & běžná práce \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zakázaná operace skončí výjimkou \kr{UnsupportedOperationException}. Překladač ji neodhalí, protože typ je ve všech třech případech \kr{List} \dopl.}
+
+\otazka{Mazání ve for each někdy projde bez výjimky. Je to v pořádku?}{
+Není. Kontrola proběhne až při \pojem{čtení dalšího prvku}. Když smažeš předposlední, velikost klesne tak, že cyklus usoudí, že je na konci, a skončí potichu:
+\kod[firstline=7, lastline=12, gobble=8]{23/TichaChyba.java}
+Vypíše \kr{1 2 3 -> [1, 2, 4]}, na čtyřku se vůbec nedostalo. Dokumentace upozorňuje, že na výjimku se spoléhat nedá, slouží jen k odhalení chyb \zdrojo{W13a}{ArrayList}.}
+
+\otazka{Jak udělat klíč ze dvou hodnot bez psaní \kr{equals} a \kr{hashCode}?}{
+Pomůže \pojem{record}, zkrácený zápis třídy, která jen drží data:
+\kod[firstline=5, lastline=10, gobble=4]{23/Zaznam.java}
+Vypíše \kr{král}. Překladač k recordu vytvoří konstruktor, \kr{equals}, \kr{hashCode} i \kr{toString} sám a hodnoty po vytvoření změnit nejde \zdrojo{W12d}{8.10}. Splňuje tak všechno, co má dobrý klíč mít. Record funguje v Javě od verze 16 \dopl.}
+
+\otazka{Co se stane, když do jedné kolekce zapisují dvě vlákna současně?}{
+Data se můžou \pojem{ztratit}. Dvě vlákna přečtou stejnou velikost seznamu, obě zapíšou na totéž místo a jeden prvek zmizí. \kr{ArrayList} ani \kr{HashMap} před tím nechrání \zdrojo{W13a}{ArrayList, HashMap}.
+
+Na okna v JavaFX a běžné konzolové programy to vliv nemá, pracují v jednom vlákně. U serverů se používá \kr{ConcurrentHashMap}, která zvládne zápis z více vláken \dopl.}

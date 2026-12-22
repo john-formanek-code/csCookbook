@@ -1,0 +1,96 @@
+% Ústní odpověď na celou otázku 15. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:15-ustni}
+
+\subsection*{Primitivní a složené datové typy}
+
+Datový typ říká, \pojem{jaké hodnoty může proměnná mít a co se s nimi dá dělat}. Když napíšu, že věk je celé číslo, počítač ví, kolik paměti má vyhradit. A překladač ví, že k věku můžu něco přičíst, ale nemůžu v něm hledat písmeno.
+
+Java má typy dvou druhů. \pojem{Primitivní} proměnná obsahuje přímo hodnotu, třeba číslo pět. \pojem{Složený} typ je objekt poskládaný z více částí, například pole, řetězec nebo vlastní třída. V proměnné pak není samotný objekt, ale \pojem{odkaz} na místo v paměti, kde leží. Proto se mu říká i referenční typ.
+
+Rozdíl je vidět při přiřazení. Když zkopíruju číslo, mám dvě nezávislá čísla. Když zkopíruju proměnnou s polem, mám dva odkazy na jedno pole. Změna přes první je vidět i přes druhý. Odkaz navíc může být \pojem{null}, tedy nemíří nikam. Primitivní typ prázdný být nemůže.
+
+Primitivních typů je osm. Na celá čísla jsou čtyři, \pojem{byte, short, int a long}, a liší se jen velikostí. Na desetinná čísla jsou \pojem{float a double}. Jeden znak uloží \pojem{char} a pravdu nebo nepravdu \pojem{boolean}. V běžném programu mi stačí int, double, char a boolean, long beru na velké součty.
+
+\subsection*{Rozsahy}
+
+Rozsah typu plyne z počtu bitů. Byte má osm bitů a z osmi bitů se dá složit dvě stě padesát šest různých kombinací. Polovina připadne na záporná čísla, druhá polovina na nulu a kladná. Proto je byte od \pojem{mínus 128 do plus 127}. Nahoře je o jedno méně, protože jedno místo zabrala nula.
+
+Int funguje stejně, jen má třicet dva bitů, a vyjde zhruba \pojem{plus mínus dvě miliardy}. To stačí na počet obyvatel státu, ale ne celého světa. Na ten potřebuju long, který má šedesát čtyři bitů.
+
+Char má šestnáct bitů a je v něm \pojem{číslo znaku} z tabulky Unicode. Proto se se znaky dá počítat. K písmenu A přičtu jedničku a dostanu číslo písmene B.
+
+\subsection*{Operace s čísly}
+
+Čísla sčítám, odčítám, násobím, dělím a porovnávám. K tomu je operátor \pojem{procento}, který vrátí zbytek po dělení. Poznám s ním třeba sudé číslo. Na třech místech se ale snadno udělá chyba.
+
+První je \pojem{přetečení}. Když k největšímu intu přičtu jedničku, výsledek se do třiceti dvou bitů nevejde a vyjde nejmenší záporné číslo. Je to jako počítadlo kilometrů v autě, které po samých devítkách začne znovu, jen tady se nezačíná od nuly, ale od nejnižšího čísla.
+
+Java přitom žádnou chybu neohlásí a program počítá dál se špatným výsledkem. Pomůže long, ale čísla na něj musím převést \pojem{už před výpočtem}. Převádět až výsledek je pozdě, ten už je pokažený.
+
+Druhé místo je \pojem{celočíselné dělení}. Sedm děleno dvěma jsou v Javě tři. Desetinná část se zahodí, nezaokrouhlí. Stačí ale, aby jedno z čísel bylo double, a vyjde tři a půl. Když tedy počítám průměr, převedu nejdřív součet na double a teprve potom dělím. Dělení celého čísla nulou skončí výjimkou.
+
+Třetí je \pojem{přesnost}. Double ukládá čísla ve dvojkové soustavě a jedna desetina tam má nekonečný rozvoj, podobně jako třetina v desítkové. Uloží se proto trochu zaokrouhlená. Desetinná čísla tedy neporovnávám na rovnost, ale ptám se, jestli je jejich rozdíl dost malý.
+
+Menší typ se na větší převede sám, třeba int na double. Opačně se může kus hodnoty ztratit, a proto to musím potvrdit \pojem{přetypováním}. Před hodnotu napíšu do závorky cílový typ. Z 3,99 pak zbude trojka.
+
+S hodnotami boolean pracují \pojem{logické operátory} a zároveň, nebo a negace. Java z nich vyhodnotí jen tolik, kolik potřebuje. Když u a zároveň neplatí první část, druhou už nezkouší. Hodí se to, když se nejdřív ptám, jestli text není null, a teprve potom na jeho délku.
+
+Ke každému primitivnímu typu existuje \pojem{obalová třída}, třeba Integer k intu. Zabalí číslo do objektu. Potřebuju ji hlavně u kolekcí, které umí ukládat jen objekty, a k převodu textu na číslo.
+
+\subsection*{Datový typ String}
+
+Na text je typ \pojem{String}. Není primitivní, je to třída a každý řetězec je její objekt. Uvnitř má řadu znaků, každý má svou pozici a počítá se \pojem{od nuly}.
+
+Jeho nejdůležitější vlastnost je, že je \pojem{neměnný}. Jakmile řetězec vznikne, jeho obsah už nejde změnit. Metoda, která ho zdánlivě upraví, třeba převod na velká písmena, ve skutečnosti vytvoří a vrátí nový řetězec. Původní zůstane, jak byl. Když si výsledek neuložím, přijdu o něj.
+
+Proč je to tak zařízené? Díky tomu může Java jeden text \pojem{bezpečně sdílet}. Když v programu napíšu na deseti místech slovo Praha, v paměti je jen jednou. Kdyby řetězce měnit šly, oprava na jednom místě by přepsala všech deset. A když řetězec předám cizí metodě, mám jistotu, že mi ho nezmění.
+
+Souvisí s tím porovnávání. \pojem{Dvě rovnítka} porovnají odkazy, tedy jestli jde o tentýž objekt. Metoda \pojem{equals} porovná obsah znak po znaku. Když uživatel napíše Praha na klávesnici, vznikne nový objekt. Text je stejný, ale dvě rovnítka řeknou, že ne. Proto texty porovnávám vždycky přes equals.
+
+Zrádné je, že u textů napsaných přímo v programu dvě rovnítka vyjdou, protože jsou sdílené. Chyba se pak ukáže až se skutečnými daty.
+
+Z metod používám nejčastěji \pojem{length}, která vrátí délku, \pojem{charAt}, která vrátí znak na dané pozici, \pojem{indexOf}, která najde pozici hledaného textu, a \pojem{substring}, která vyřízne část. Řádek ze souboru rozdělím podle středníku metodou \pojem{split}. Z operátorů má String navíc \pojem{plus}, který řetězce spojuje. Když za text připojuju součet dvou čísel, dám ho do závorky. Jinak se čísla nesečtou a jen se přilepí za sebe.
+
+Třeba slovo ABCDE pootočím takhle: vezmu poslední znak a za něj připojím všechno kromě posledního. Vyjde EABCD.
+
+\subsection*{Metoda toString}
+
+Znaménkem plus můžu k textu připojit cokoli, i objekt. Java si přitom sama zavolá jeho metodu \pojem{toString}, která vrací \pojem{textovou podobu objektu}. Má ji každá třída, protože ji dědí od společného předka, třídy Object.
+
+Zděděná verze ale vypíše jen název třídy, zavináč a nějaké číslo. Ve své třídě ji proto \pojem{přepíšu}, aby vrátila něco čitelného, třeba u studenta jméno a věk. Pak stačí objekt předat příkazu pro výpis.
+
+\subsection*{StringBuilder a StringBuffer}
+
+Neměnnost má i nevýhodu. Když v cyklu připojuju k textu po jednom znaku, každé připojení vytvoří nový řetězec a \pojem{všechno dosavadní se do něj opíše}. U tisíce znaků je to skoro půl milionu opsaných znaků, u dvou tisíc čtyřikrát tolik. Práce tedy roste kvadraticky, i když v programu vidím jediný cyklus.
+
+Od toho je \pojem{StringBuilder}, tedy text, který se měnit dá. Uvnitř má pole s volným místem navíc a nové znaky jen dopisuje na konec. Když místo dojde, vezme zhruba dvakrát větší pole a obsah přesune. To se ale stane jen občas. Metoda append přidává na konec, insert vkládá na zadané místo a nakonec si metodou toString řeknu o hotový String.
+
+\pojem{StringBuffer} umí totéž, ale je \pojem{synchronizovaný}. Můžou ho tedy bezpečně používat i dvě vlákna, což jsou části programu, které běží současně. Za to hlídání se platí rychlostí. Text většinou skládá jen jedno vlákno, a proto beru StringBuilder.
+
+\subsection*{Výčtový typ enum}
+
+Zbývá výčtový typ. \pojem{Enum} je typ, u kterého \pojem{přímo vyjmenuju všechny přípustné hodnoty}. Hodí se, když je jich pevný počet: dny v týdnu, světové strany nebo barvy na semaforu.
+
+Kdyby byl den obyčejné číslo, šlo by do něj uložit i devadesát devět. A nikdo by nevěděl, jestli je pondělí nula, nebo jedna. U textu zase projde překlep. U enumu takovou hodnotu odmítne \pojem{už překladač} a program se čte sám.
+
+Deklarace vypadá podobně jako u třídy. Místo slova class napíšu enum a do složených závorek jména hodnot oddělená čárkami. Píšou se velkými písmeny, protože jsou to konstanty. V programu pak napíšu název typu, tečku a hodnotu.
+
+V Javě je enum \pojem{opravdová třída} a každá hodnota je její objekt, který existuje jen jednou. Plynou z toho dvě věci. Hodnoty můžu porovnávat dvěma rovnítky, protože druhé pondělí neexistuje. A enum může mít vlastní atributy, konstruktor a metody.
+
+Vezmu si semafor. Ke každé barvě napíšu do závorky, kolik sekund svítí. Konstruktor to číslo uloží do atributu a metoda ho vrátí. Konstruktor je přitom \pojem{soukromý}, aby nikdo zvenku nevyrobil čtvrtou barvu.
+
+Každý enum má i hotové metody. \pojem{values} vrátí pole všech hodnot, takže je projdu cyklem. \pojem{ordinal} vrátí pořadí hodnoty, počítané od nuly. \pojem{valueOf} převede text na hodnotu, a když taková není, vyhodí výjimku. Pořadí ale neukládám do souboru. Kdyby někdo hodnoty přeházel, znamenala by stejná čísla něco jiného.
+
+Nejčastěji se enum potká s příkazem \pojem{switch}, kde má každá hodnota svou větev. Takhle se programuje třeba automat, který přechází mezi stavy.
+
+Všechno to spojuje jedna myšlenka: \pojem{typ hlídá, co do proměnné patří}. Primitivní typ drží hodnotu, složený odkaz, a podle toho se kopíruje a porovnává. Enum jde v hlídání nejdál, protože povolí jen vyjmenované hodnoty.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli nakresli dvě proměnné se šipkami na jedno pole, pod to \kr{a == b} proti \kr{a.equals(b)} a deklaraci výčtu se semaforem. Když čas dochází, vynech přesnost desetinných čísel, logické operátory, otočení slova a \kr{StringBuffer} jen jmenuj.\par
+\textbf{Zdroje k odpovědi.}
+Typy a rozsahy: \zdroj{SR11}{1--3}, \zdrojo{W11b}{Primitive Data Types}, \zdrojo{L31}{Datové typy Javy}.
+Přetečení, dělení a přetypování: \zdrojo{W12d}{4.2.2, 5.1.3, 15.17.2}, \zdrojo{P5}{koule/Koule.java}.
+String: \zdroj{SR13}{1}, \zdrojo{W11a}{String}, \zdrojo{W12d}{3.10.5}, rotace \zdrojo{P6}{Závěrečná písemka}.
+toString: \zdrojo{P5}{tridy/Student.java}.
+StringBuilder a StringBuffer: \zdrojo{W11a}{StringBuilder}, \zdrojo{W115b}{newCapacity}.
+Enum: \zdroj{SR14}{1--2}, \zdrojo{W12a}{Enum Types}, \zdrojo{W12c}{Enum}.
+Počítadlo kilometrů, semafor a další příklady jsou doplněné.}

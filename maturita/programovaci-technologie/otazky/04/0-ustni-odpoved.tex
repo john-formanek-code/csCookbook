@@ -1,0 +1,91 @@
+% Ústní odpověď na celou otázku 4. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:04-ustni}
+
+\subsection*{Základní pojmy}
+
+Databáze je \pojem{uspořádaný soubor dat, která spolu souvisejí}. Může to být telefonní seznam, údaje firmy nebo třeba knihovna, na které to budu ukazovat.
+
+Data sama o sobě ale nic neumí. Stará se o ně program, kterému se říká \pojem{systém řízení báze dat}, zkráceně SŘBD. Patří sem třeba MySQL nebo Access. Stojí mezi aplikací a daty: aplikace ho o něco požádá, on data najde, uloží nebo změní a přitom hlídá, jestli je všechno podle pravidel. Čtenář na webu knihovny vidí jen formulář a výsledek, k samotným datům se nikdy nedostane.
+
+Pro malý seznam by stačil i Excel. Jakmile ale s daty pracuje víc lidí najednou a údaje na sebe navazují, potřebuju někoho, kdo pohlídá, že si neodporují.
+
+Data jsou uložená v \pojem{tabulkách}. Jedna tabulka popisuje jeden druh věcí, třeba knihy. Řádku se říká \pojem{záznam} a je to jedna konkrétní kniha. Sloupci se říká \pojem{pole} a je to jedna vlastnost, třeba název nebo rok vydání.
+
+Každý záznam musím umět jednoznačně určit. Od toho je \pojem{primární klíč}, sloupec, ve kterém se hodnota nesmí opakovat a nesmí chybět. Jméno čtenáře na to nestačí, protože dva lidé se můžou jmenovat stejně. Obvykle se proto přidá číslo, které přiděluje sama databáze. Má ještě jednu výhodu, nikdy se nemění. Příjmení se změnit může.
+
+\pojem{Cizí klíč} je sloupec, ve kterém je uložená hodnota primárního klíče z jiné tabulky. U knihy tedy není jméno autora, ale jen jeho číslo, a podle něj si autora dohledám. Tak jsou tabulky propojené. Prázdný cizí klíč být může, třeba u sborníku, který žádného jednoho autora nemá.
+
+Databáze pak hlídá \pojem{referenční integritu}. To znamená, že cizí klíč nesmí ukazovat na něco, co neexistuje. Nedovolí mi zapsat výpůjčku čtenáři číslo 99, když žádný takový není. A nedovolí mi ani smazat čtenáře, který má ještě nějaké výpůjčky.
+
+\subsection*{Navrhování databází}
+
+Když databázi navrhuju, začínám s tužkou a papírem. Nejdřív si ujasním, \pojem{k čemu má sloužit} a na co se jí budu ptát. U knihovny třeba na to, kdo má právě půjčenou Babičku a které knihy nikdo nechce.
+
+Potom v zadání hledám \pojem{entity}. Entita je věc, o které si chci něco pamatovat, a poznám ji podle podstatných jmen: čtenář, kniha, autor. Z každé entity bude tabulka. K ní vypíšu \pojem{atributy}, tedy její vlastnosti, a z nich budou sloupce. Každý údaj dávám zvlášť, takže jméno do jednoho sloupce a příjmení do druhého. Jinak by se podle příjmení špatně řadilo.
+
+Slovesa mi zase napoví vztahy: čtenář si půjčuje knihu, autor knihu napsal. A co se dá spočítat, to do tabulky nedávám. Místo věku uložím datum narození, protože věk se každý rok mění.
+
+Každé tabulce dám primární klíč, určím vztahy a všechno nakreslím do \pojem{ER diagramu}. Obdélníky v něm jsou entity a čáry mezi nimi jsou vztahy. Na papíře přidám zapomenutou tabulku za minutu. V hotové aplikaci kvůli ní musím předělat dotazy i formuláře.
+
+Potom návrh zkontroluju. Vymyslím si pár záznamů a zkusím z nich odpovědět na otázky ze začátku. Když odpověď najít nejde, nějaká tabulka nebo vztah chybí. Druhá kontrola je normalizace, ke které se ještě dostanu.
+
+Teprve nakonec vybírám konkrétní databázi, datové typy a tabulky vytvořím. Začít musím těmi, na které ostatní ukazují. Výpůjčky proto vzniknou až po čtenářích a knihách.
+
+\subsection*{Kardinalita vztahu}
+
+\pojem{Kardinalita} říká, \pojem{kolik záznamů jedné tabulky může patřit k jednomu záznamu druhé}. Zjistím ji tak, že se zeptám dvakrát, pokaždé z jedné strany.
+
+Vezmu si třídy a žáky. Kolik žáků může být v jedné třídě? Víc. Do kolika tříd patří jeden žák? Do jedné. Je to tedy vztah \pojem{1:N} a ten je nejčastější. Cizí klíč patří na stranu N, tady k žákovi. Kdyby byl u třídy, musel by v jednom políčku být seznam třiceti žáků.
+
+U čtenářů a knih vyjde na obě otázky víc. Čtenář si půjčí hodně knih a stejnou knihu si postupně půjčí hodně čtenářů. To je vztah \pojem{M:N} a do dvou tabulek se uložit nedá. Potřebuju třetí, \pojem{spojovací tabulku}, tady výpůjčky.
+
+Každý její řádek obsahuje číslo čtenáře a číslo knihy, tedy dva cizí klíče. Z jednoho vztahu M:N se tak stanou dva vztahy 1:N. Do spojovací tabulky patří i údaje, které se týkají až té dvojice, třeba datum půjčení. Ke čtenáři ho dát nemůžu, protože výpůjček má víc, a ke knize ze stejného důvodu taky ne.
+
+V diagramu se to kreslí jednoduše: na jeden konec čáry napíšu jedničku a na druhý N nebo ležatou osmičku. Osmička patří k té tabulce, kde je cizí klíč.
+
+Poslední možnost je \pojem{1:1}, kdy jednomu záznamu odpovídá nejvýš jeden záznam ve druhé tabulce. Většinou by stačila tabulka jedna. Vyplatí se to, když je hodně široká a chci z ní oddělit údaje, se kterými se pracuje málokdy.
+
+\subsection*{Databázové modely}
+
+Tabulky ale nejsou jediný způsob, jak data uspořádat. \pojem{Databázový model} určuje, jakou mají data strukturu a hlavně jak jsou mezi sebou propojená. Základní modely jsou čtyři.
+
+V \pojem{hierarchickém modelu} tvoří data strom, podobně jako složky na disku. Nahoře je jeden začátek a dál se to jen větví. Každý záznam má nejvýš jednoho nadřízeného. Shora dolů se v něm hledá rychle. Jenže výpůjčka patří zároveň ke čtenáři i ke knize. Když knihy zařadím pod čtenáře, musím stejnou knihu zapsat znovu u každého, kdo si ji půjčil.
+
+To řeší \pojem{síťový model}. Záznam v něm může mít nadřízených víc a propojení zajišťují \pojem{ukazatele}, tedy odkazy na místo, kde leží další záznam. Nic se neopakuje, ale program musí po ukazatelích chodit krok za krokem. Kam žádný ukazatel nevede, tam se nedostane. Na otázky, se kterými autor databáze nepočítal, se tedy odpovídá těžko.
+
+\pojem{Relační model} ukazatele zrušil. Všechno jsou tabulky a vztah vzniká jen tím, že je v obou stejná hodnota, tedy primární a cizí klíč. V jazyce SQL, kterým se databáze ptám, pak řeknu, \pojem{co chci dostat, a ne jak se k tomu dojde}. Cestu si databáze najde sama. Proto se tenhle model používá nejvíc a patří sem MySQL i Access.
+
+Slabší je u složitých věcí. Třeba výkres součástky se musí rozložit do mnoha tabulek a při každém čtení zase skládat dohromady.
+
+\pojem{Objektový model} ukládá přímo objekty, jaké známe třeba z Javy, i s metodami a odkazy na jiné objekty. Nemusím je tedy rozkládat do tabulek. Jednotlivé systémy ale nejsou navzájem slučitelné, a tak se objektové databáze používají jen ve zvláštních případech.
+
+Častější je kompromis, \pojem{objektově-relační} databáze. Data zůstávají v tabulkách, ale přibyly k nim některé věci z objektů, třeba vlastní datové typy.
+
+\subsection*{Normalizace}
+
+Když mám tabulky navržené, zkontroluju je pomocí \pojem{normalizace}. To je úprava tabulek podle pravidel tak, aby se údaje zbytečně neopakovaly. Zbytečnému opakování se říká \pojem{redundance}.
+
+Nejde přitom o místo na disku. Horší je, že když mám stejný údaj na deseti místech, musím ho na deseti místech i opravit. Když na jedno zapomenu, databáze si odporuje a nikdo neví, co vlastně platí.
+
+Pravidla jsou rozdělená do \pojem{normálních forem} a každá další vyžaduje, aby byly splněné i ty předchozí. Ukážu to na vysvědčení. Mám jednu tabulku, kde je u každého žáka příjmení, třída, třídní učitel a v posledním políčku všechny předměty se známkami.
+
+\pojem{První normální forma} říká, že v každém políčku smí být \pojem{jen jedna hodnota}. Seznam známek to porušuje. Špatně by se v něm hledalo a průměr by se z něj skoro nedal spočítat. Každou známku proto dám na vlastní řádek. Řádek teď určuje až dvojice žák a předmět, takže primární klíč je \pojem{složený} ze dvou sloupců.
+
+\pojem{Druhá normální forma} chce, aby každý další sloupec závisel \pojem{na celém klíči, ne jen na jeho části}. Závislost znamená, že když znám jedno, je tím dané i druhé: číslo žáka určuje jeho příjmení. Známka závisí na žákovi i na předmětu, ta je v pořádku. Příjmení ale závisí jen na žákovi a název předmětu jen na předmětu. Tabulku proto rozdělím na žáky, předměty a známky.
+
+\pojem{Třetí normální forma} zakazuje, aby sloupec závisel \pojem{na jiném sloupci, který není klíč}. U žáka mi zůstala třída a třídní učitel. Třídní ale závisí na třídě, ne na žákovi. Když se změní, opravuju ho u třiceti lidí. A třídu, která zatím žádné žáky nemá, není kam zapsat. Třídy proto dostanou vlastní tabulku a u žáka zbude jen zkratka třídy jako cizí klíč.
+
+Dá se to shrnout jednou větou: každý sloupec má záviset \pojem{na klíči, na celém klíči a na ničem jiném}. Pro běžné databáze třetí forma stačí.
+
+Nic se přitom neztratí. Když čtyři nové tabulky přes klíče zase spojím, dostanu původní vysvědčení. Spojování ale trochu zdržuje, a proto se někdy údaj nechá na dvou místech schválně, třeba předem spočítaný součet. Tomu se říká \pojem{denormalizace}.
+
+Celý návrh tak stojí na jedné myšlence: \pojem{každý údaj uložím jen jednou, a to tam, kam patří}. A že k sobě údaje z různých tabulek zase najdou cestu, o to se starají klíče.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 10 až 11 minut. Na tabuli nakresli čtenáře, výpůjčku a knihu s jedničkami a nekonečny a při normalizaci tabulku vysvědčení, kterou postupně rozděluješ. Celý postup je mezi praktickými úlohami. Když čas dochází, vynech vztah 1:1, objektově-relační model a denormalizaci.\par
+\textbf{Zdroje k odpovědi.}
+Pojmy a klíče: \zdroj{P30}{1}, \zdroj{SA10}{1, 3--4}, \zdroj{W02b}{6}.
+Návrh a ER diagram: \zdroj{SA10}{3}, \zdroj{W02b}{2}, \zdroj{W02e}{}.
+Kardinalita: \zdroj{P29}{1}, \zdroj{P35}{1, 6--7}.
+Modely: \zdroj{W02a}{3--25}, \zdroj{W02b}{1}, \zdroj{SA10}{1}.
+Normalizace: \zdroj{W02c}{1--19}, \zdroj{W02d}{7--20}, \zdrojo{S25}{APV, 4. Teorie DB}, denormalizace \zdroj{W02b}{5}.
+Příklad s vysvědčením, věta o klíči a vysvětlení pojmů jsou doplněné.}

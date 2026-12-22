@@ -1,0 +1,108 @@
+% Podotázka b (pokračování): Práce s výjimkami
+\section{Práce s výjimkami}\label{sec:17-prace}
+
+\otazka{Jak se dá s výjimkou naložit?}{
+Dvěma způsoby \zdroj{SR18}{1--2}\zdrojo{L30}{vyjimky.md}:
+\begin{itemize}
+  \item \pojem{zachytit ji} pomocí \kr{try} a \kr{catch} a problém vyřešit na místě,
+  \item \pojem{propustit ji výš} slovem \kr{throws} v hlavičce metody a nechat to na tom, kdo metodu volá.
+\end{itemize}
+Vybírá se podle toho, kdo má dost informací. Metoda na čtení souboru ví, že soubor chybí. Neví ale, jestli se má program zeptat na jiný, nebo skončit \dopl.}
+
+\otazka{K čemu jsou bloky \kr{try}, \kr{catch} a \kr{finally}?}{
+\begin{itemize}
+  \item \kr{try} obsahuje \pojem{kód, který se může nepovést}. Vyučující ho v komentáři nazývá „nebezpecny kod“ \zdrojo{P5}{vyjimky/Vyjimky2.java}.
+  \item \kr{catch} se provede, \pojem{jen když nastane výjimka daného typu} nebo jeho potomek.
+  \item \kr{finally} se provede \pojem{vždycky}, s výjimkou i bez ní: „sem se dava ktery chcete spustit vzdy“ \zdrojo{P5}{vyjimky/Vyjimky5.java}.
+\end{itemize}
+Za \kr{try} musí následovat aspoň jeden \kr{catch} nebo \kr{finally} \zdroj{SR18}{2}. Samotné \kr{try} by s chybou nic neudělalo, proto ho překladač odmítne. Bez nich se obejde jen \kr{try} s otevřeným zdrojem v závorce, protože zavření má v sobě \dopl.}
+
+\otazka{V jakém pořadí se bloky provedou?}{
+Záleží na tom, \pojem{jestli výjimka nastala a jestli na ni některý catch čeká} \zdroj{W117d}{}:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{situace} & \textbf{try} & \textbf{catch} & \textbf{finally} & \textbf{kód za blokem} \\
+\midrule
+bez výjimky & celé & ne & ano & ano \\
+výjimka, vhodný catch & do místa chyby & ano & ano & ano \\
+výjimka, žádný vhodný catch & do místa chyby & ne & ano & ne, výjimka letí dál \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sloupec \kr{finally} je celý ano, a právě to je jeho smysl. Tytéž tři situace na skutečném programu jsou v úlohách \viz{sec:17-ulohy}.}
+
+\otazka{V jakém pořadí se píšou bloky \kr{catch}?}{
+\pojem{Od nejpřesnějšího typu po nejobecnější}. Vyučující to má v kódu jako komentář: „vzdy od nejpresnejsi po nejobecnejsi“ \zdrojo{P5}{vyjimky/Vyjimky4.java}. V jeho ukázce jdou za sebou \kr{ArithmeticException}, \kr{RuntimeException} a \kr{Exception}.
+
+Java použije \pojem{první blok, který vyhovuje}, a ostatní přeskočí \zdroj{W117d}{}. Kdyby byl \kr{Exception} první, zachytil by všechno a na přesnější by se nikdy nedostalo. Překladač takové pořadí odmítne.}
+
+\otazka{K čemu je \kr{finally}, když se dá kód napsat za celý blok?}{
+Protože kód za blokem se \pojem{neprovede vždycky}. Přeskočí se, když výjimku žádný \kr{catch} nezachytí, když vznikne nová výjimka uvnitř \kr{catch} nebo když je v bloku příkaz \kr{return}. Blok \kr{finally} se provede i v těchto případech \zdroj{W117h}{}.
+
+Patří do něj \pojem{úklid}: zavření souboru, ukončení spojení s databází. Neprovede se jen tehdy, když skončí celý program, třeba příkazem \kr{System.exit}.}
+
+\otazka{Jaký je rozdíl mezi \kr{throw} a \kr{throws}?}{
+\begin{itemize}
+  \item \kr{throw} je \pojem{příkaz} uvnitř metody. Výjimku opravdu vyhodí: \kr{throw new IOException("chyba");}
+  \item \kr{throws} je \pojem{součást hlavičky} metody. Jen oznamuje, že z ní výjimka může vyletět: \kr{void nacti() throws IOException}
+\end{itemize}
+Pomůcka: \kr{throw} se provede, \kr{throws} se přečte. Povinné je \kr{throws} jen u kontrolovaných výjimek, které metoda sama nezachytí. Nekontrolovaná projde do volající metody i bez něj \zdrojo{W11b}{Exceptions}.}
+
+\otazka{Proč se nemá \kr{throws} psát k metodě \kr{main}?}{
+Protože nad \kr{main} už \pojem{není nikdo, kdo by výjimku zachytil}. Překladač to dovolí, ale program při chybě spadne s výpisem, kterému uživatel nerozumí. V poznámkách absolventa stojí, že výjimka „by se vždy měla zachytit“ \zdroj{SR18}{1}.
+
+V krátkých ukázkách se to přesto používá, aby nebyly zbytečně dlouhé \zdrojo{VP1}{08\_soubory/cteni}. Má to i program v zadání vyučujícího \zdrojo{P8}{zadani.txt}. V hotovém programu tam patří \kr{try} a srozumitelná zpráva \dopl.}
+
+\otazka{Proč vyhazovat výjimku v konstruktoru?}{
+Aby \pojem{objekt s nesmyslnými daty vůbec nevznikl}. Ukázka vyučujícího přijímá jen kladné hodnoty a nulu. Pro zápornou vyhodí \kr{IllegalArgumentException} se zprávou „Hodnota nesmi byt zaporna“ \zdrojo{P5}{vyjimky/Vyjimky7.java}.
+
+Konstruktor nemá návratovou hodnotu, takže jinak neúspěch oznámit nemůže. Přiřazení se neprovede a v proměnné zůstane původní \kr{null}, jak ukáže výpis na konci téže ukázky. Zpráva má říct, co je špatně, aby volající mohl chybu opravit \dopl.}
+
+\otazka{Setter dostane zápornou hodnotu. Má vyhodit výjimku, nebo ji jen neuložit?}{
+Vyučující ukazuje obě možnosti na třídě draka \zdrojo{P5}{beasts/EmberDragon.java}:
+\begin{itemize}
+  \item \kr{setPower} \pojem{vyhodí výjimku}: \kr{IllegalArgumentException} se zprávou „Power nesmi byt zaporny“,
+  \item \kr{setArmor} hodnotu \pojem{tiše neuloží}, protože přiřazení je v podmínce \kr{if (armor >= 0)}.
+\end{itemize}
+Objekt zůstane v pořádku v obou případech. Rozdíl je v tom, co se dozví volající. U druhé varianty nic: program běží dál a předpokládá, že se hodnota změnila. Výjimka na chybu upozorní hned, zato nezachycená program ukončí \dopl.}
+
+\otazka{Jak se napíše vlastní výjimka?}{
+Jako třída, která \pojem{dědí z Exception nebo RuntimeException} a zprávu předá předkovi \zdrojo{L30}{vyjimky.md}.
+\kod[firstline=2, lastline=15, gobble=4]{17/Ucet.java}
+Potomek \kr{Exception} je kontrolovaný, takže volající musí nedostatek peněz řešit. Potomek \kr{RuntimeException} by ho k tomu nenutil. Tak je napsaná výjimka ve cvičení se zásobníkem \zdrojo{VP1}{13\_kolekce\_a\_datove\_struktury/zasobnik\_fronta/MojeVyjimkaException.java}.
+
+Příkaz \kr{throw} stojí \pojem{před} změnou zůstatku. Když se výběr nepovede, účet zůstane tak, jak byl \dopl.}
+
+\otazka{Kdy se vyplatí vlastní výjimka?}{
+Když volající potřebuje \pojem{rozlišit tenhle problém od ostatních}. Na nedostatek peněz program zareaguje jinak než na ztracené spojení s databází, a podle typu výjimky je pozná.
+
+Druhý důvod je, že do vlastní třídy přidáš další údaje, třeba kolik peněz chybí. Když stačí obyčejná zpráva o špatném parametru, použij hotovou \kr{IllegalArgumentException} \dopl.}
+
+\otazka{Co je try-with-resources?}{
+Blok \kr{try}, který má v závorce \pojem{otevřený zdroj a sám ho zavře}. Zdroj je objekt, který se po použití musí zavřít, třeba soubor. Jeho třída musí implementovat rozhraní \kr{AutoCloseable} \zdroj{SR18}{2}\zdroj{W117g}{}.
+
+Bez toho by zavření muselo být ve \kr{finally}, před ním kontrola na \kr{null} a kolem něj další \kr{try}, protože i zavření může selhat. Tak vypadá starší ukázka v poznámkách absolventa \zdroj{SR18}{2}. Nový zápis je kratší a nedá se v něm na nic zapomenout. Použití u souborů viz otázka 8.}
+
+\otazka{Co se stane, když selže práce se souborem a potom i jeho zavření?}{
+Vzniknou dvě výjimky, ale letět může jen jedna. Při ručním zavírání ve \kr{finally} ta \pojem{druhá přepíše první}. Dozvíš se, že se nepovedlo zavřít soubor, ale ne, proč se nepovedlo ho zpracovat \zdroj{SR18}{2}.
+
+Try-with-resources vyhodí \pojem{tu první, důležitější}. Výjimku ze zavírání k ní jen připojí jako potlačenou, takže se neztratí ani ona \zdroj{W117g}{}. Nový zápis tedy nešetří jen řádky, ale chrání i zprávu o skutečné příčině.}
+
+\otazka{Co se dá v bloku \kr{catch} rozumného udělat?}{
+\begin{itemize}
+  \item \pojem{Napravit příčinu}, třeba nechat uživatele zadat hodnotu znovu.
+  \item \pojem{Použít náhradní hodnotu}, třeba výchozí nastavení, když chybí soubor.
+  \item \pojem{Operaci neprovést} a předat výjimku výš \zdrojo{L30}{vyjimky.md}.
+\end{itemize}
+Vždycky má po chybě zůstat stopa. \pojem{Prázdný catch} je nejhorší možnost: chyba zmizí, program pokračuje s neúplnými daty a příčinu už nikdo nenajde \dopl.}
+
+\otazka{Kde výjimku zachytit?}{
+Na nejbližším místě, kde \pojem{víš, co s ní udělat}. Ne nutně tam, kde vznikla.
+
+Příklad: metoda převádí řádek souboru na čísla a narazí na text. Když je \kr{try} \pojem{uvnitř cyklu}, přeskočí se jeden řádek a čte se dál. Když je \pojem{kolem celého cyklu}, první vadný řádek ukončí celé čtení. Obojí může být správně, rozhoduje, co má program dělat \dopl.}
+
+\otazka{Kdy použít podmínku a kdy výjimku?}{
+\pojem{Podmínku}, když se dá problém snadno zjistit předem: nulový dělitel, prázdné pole, index mimo rozsah. \pojem{Výjimku}, když to předem zjistit nejde nebo by to bylo složitější než samotná akce: otevření souboru, převod textu na číslo.
+
+Výjimka nemá nahrazovat obyčejné rozhodování. Procházet pole nekonečným cyklem a čekat na \kr{ArrayIndexOutOfBoundsException} sice funguje, ale je to pomalejší a nikdo z toho nepozná, co program dělá \dopl.}

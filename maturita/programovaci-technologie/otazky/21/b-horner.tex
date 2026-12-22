@@ -1,0 +1,78 @@
+% Podotázka a: Hornerovo schéma
+\section{Hornerovo schéma}\label{sec:21-horner}
+
+\otazka{Co Hornerovo schéma počítá?}{
+\pojem{Hodnotu polynomu v zadaném bodě} \(x_0\). Přednáška ČVUT dodává, jak to dělá: „eliminuje výpočet i-té mocniny převodem na postupné násobení“ \zdroj{W2}{1}. Místo mocnění tedy jen opakovaně násobí a sčítá.
+
+Dá se použít jen na polynom, protože potřebuje koeficienty. Hodnotu \(2^x\) nebo sinu jím přímo nespočítáš \dopl.}
+
+\otazka{Jak se Hornerovo schéma počítá na papíře?}{
+Do prvního řádku opiš koeficienty. První z nich opiš i do třetího řádku. Potom opakuj: \pojem{poslední číslo dole vynásob bodem, výsledek napiš o sloupec dál a oba řádky sečti} \zdroj{SR24}{1}.
+\begin{schema}{Hornerovo schéma pro \(2x^3 - 6x^2 + 2x - 1\) v bodě 3: šikmo se násobí, svisle sčítá}{\zdroj{SR24}{1}}
+\begin{tikzpicture}[zaklad, x=20mm, y=9mm]
+  \foreach \t/\k in {\(x^3\)/1, \(x^2\)/2, \(x^1\)/3, \(x^0\)/4} \node at (\k,0.8) {\t};
+  \node[anchor=west] at (-1.35,0) {koeficienty};
+  \node[anchor=west] at (-1.35,-1) {součin s číslem 3};
+  \node[anchor=west] at (-1.35,-2) {součet};
+  \foreach \t/\k in {2/1, −6/2, 2/3, −1/4} \node (a\k) at (\k,0) {\t};
+  \foreach \t/\k in {6/2, 0/3, 6/4} \node (b\k) at (\k,-1) {\t};
+  \foreach \t/\k in {2/1, 0/2, 2/3} \node (c\k) at (\k,-2) {\t};
+  \node[vybrany, circle, inner sep=1.5pt] (c4) at (4,-2) {5};
+  \draw[->] (a1) -- (c1);
+  \foreach \i/\j in {1/2, 2/3, 3/4} {\draw[->] (c\i) -- node[above, sloped, pos=0.45, font=\scriptsize]{krát 3} (b\j); \draw[->] (b\j) -- (c\j);}
+  \draw (-1.35,0.45) -- (4.4,0.45);
+\end{tikzpicture}
+\end{schema}
+Poslední číslo dole je hodnota polynomu, tady \pojem{5}. Kontrola dosazením: \(2 \cdot 27 - 6 \cdot 9 + 2 \cdot 3 - 1 = 5\).}
+
+\otazka{Proč Hornerovo schéma funguje?}{
+Protože jen \pojem{jinak uzávorkuje tentýž výraz}. Z členů s \textit{x} se postupně vytýká \textit{x} \zdroj{W2}{3}:
+\[ 2x^3 - 6x^2 + 2x - 1 = (2x^2 - 6x + 2)x - 1 = ((2x - 6)x + 2)x - 1 \]
+Počítá se od vnitřní závorky. V bodě 3 je to \(2 \cdot 3 - 6 = 0\), potom \(0 \cdot 3 + 2 = 2\) a \(2 \cdot 3 - 1 = 5\). Každá závorka je jeden sloupec schématu.}
+
+\otazka{Proč Hornerovo schéma ušetří násobení?}{
+Protože \pojem{žádnou mocninu nepočítá samostatně}. Při přímém dosazení se \(x^3\) i \(x^2\) násobí pokaždé od začátku, i když je \(x^2\) součástí \(x^3\). Ve schématu projde každé násobení bodem všemi vyššími členy najednou.
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{způsob} & \textbf{násobení} & \textbf{stupeň 3} & \textbf{stupeň 10} & \textbf{stupeň 100} \\
+\midrule
+každá mocnina znovu od začátku & \(\frac{1}{2}n(n + 1)\) & 6 & 55 & 5050 \\
+mocnina se průběžně pamatuje & \(2n - 1\) & 5 & 19 & 199 \\
+Hornerovo schéma & \(n\) & 3 & 10 & 100 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sčítání je ve všech případech \textit{n}. Složitost je tedy \pojem{\(O(n)\)}, u prvního způsobu \(O(n^2)\). Méně operací znamená i méně zaokrouhlování \dopl.}
+
+\otazka{Kdy je ta úspora poznat, když je počítač tak rychlý?}{
+Když se hodnota počítá \pojem{mnohokrát}. U jediného dosazení nepoznáš nic. Graf ale potřebuje hodnotu pro každý sloupec obrazovky a Newtonova metoda v každém kroku.
+
+Absolvent školy k tomu píše, že schéma „je přesná a je rychlejší než mocnění“ \zdroj{SR24}{1}. O přesnosti to platí s výhradou \viz{sec:21-rozpory}. Druhá výhoda je krátký program: jeden cyklus, žádné volání \kr{Math.pow} \dopl.}
+
+\otazka{Jak se Hornerovo schéma naprogramuje?}{
+\pojem{Jediným cyklem s jednou pomocnou proměnnou.} Pole \kr{a} má koeficienty od nejvyšší mocniny.
+\kod[firstline=4, lastline=11, gobble=4]{21/Horner.java}
+Proměnná \kr{s} postupně nabývá hodnot ze třetího řádku tabulky. Cyklus začíná od 1, protože nultý koeficient už v \kr{s} je. Druhý řádek se nikam neukládá, součin vznikne přímo ve výpočtu. Stejný postup je v přednášce ČVUT zapsaný jako číslované kroky \zdroj{W2}{5}.}
+
+\otazka{Co znamenají čísla ve třetím řádku?}{
+\begin{itemize}
+  \item \pojem{Poslední} je hodnota polynomu v \(x_0\) a zároveň zbytek po dělení polynomu výrazem \(x - x_0\).
+  \item \pojem{Ostatní} jsou koeficienty podílu, který má stupeň o jednu nižší \zdroj{W18b}{13}.
+\end{itemize}
+Souvisí to spolu takhle: polynom se dá zapsat jako podíl krát \((x - x_0)\) plus zbytek. Když za \textit{x} dosadíš \(x_0\), závorka je nula a zůstane jen zbytek \zdroj{W18b}{12}.}
+
+\otazka{Jak Hornerovo schéma pozná kořen a k čemu je to dobré?}{
+\pojem{Na konci vyjde nula} \zdroj{W18b}{13}. Kořen je číslo, pro které má polynom nulovou hodnotu.
+
+Třetí řádek ti pak rovnou dá menší polynom, ve kterém zůstaly zbylé kořeny. Z rovnice třetího stupně zbude kvadratická a tu dořešíš vzorcem. Celý výpočet je v praktických úlohách \viz{sec:21-ulohy}.}
+
+\otazka{Jak Hornerovým schématem spočítáš derivaci v bodě?}{
+\pojem{Použiješ ho podruhé}, a to na třetí řádek bez posledního čísla. Poslední číslo druhého výpočtu je derivace v \(x_0\) \zdroj{W18b}{16--17}.
+
+Příklad pro \(x^3 - 4x + 1\) v bodě 2: první průchod dá 1, 2, 0 a hodnotu \pojem{1}. Druhý průchod přes 1, 2, 0 dá 1, 4 a derivaci \pojem{8}. Vzorcem je to \(3 \cdot 2^2 - 4 = 8\). Newtonova metoda takhle získá obě čísla, která potřebuje.}
+
+\otazka{Jak souvisí Hornerovo schéma s převodem mezi číselnými soustavami?}{
+Zápis čísla \pojem{je polynom, do kterého se dosazuje základ soustavy} \zdroj{W18b}{15--16}. Číslice jsou koeficienty.
+
+Dvojkové 11010 Hornerem v bodě 2: 1, potom \(1 \cdot 2 + 1 = 3\), \(3 \cdot 2 + 0 = 6\), \(6 \cdot 2 + 1 = 13\) a \(13 \cdot 2 + 0 = 26\). Program tak čte číslici po číslici a nemusí předem vědět, kolik jich bude \dopl.}

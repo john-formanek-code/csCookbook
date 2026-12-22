@@ -1,0 +1,88 @@
+% Podotázka d: Databázové modely
+\section{Databázové modely}\label{sec:04-modely}
+
+\otazka{Co je databázový model a které znáš?}{
+Popis toho, \pojem{jakou strukturu data mají a jak jsou mezi sebou propojená} \zdroj{W02b}{1}. Určuje i to, jak se v nich hledá. Základní modely jsou čtyři \zdroj{W02a}{3--25}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{model} & \textbf{tvar} & \textbf{propojení} & \textbf{kde ho najdeš} \\
+\midrule
+hierarchický & strom & nadřízený a podřízený & složky na disku, XML \\
+síťový & síť & ukazatele & starší velké systémy \\
+relační & tabulky & stejná hodnota klíčů & MySQL, Access \\
+objektový & objekty & odkazy mezi objekty & zvláštní použití \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pořadí se dobře pamatuje, když u každého víš, co mu vadilo na předchozím: strom neumí dva nadřízené, síť se prochází ručně, tabulky se nepodobají objektům v programu \dopl.}
+
+\otazka{Jak vypadá tatáž výpůjčka v různých modelech?}{
+Adam a Eva si oba půjčili R.U.R. Rozdíl je v tom, \pojem{kolikrát je kniha zapsaná a co ji spojuje se čtenářem}.
+
+\begin{schema}{Strom musí knihu zapsat dvakrát, síť vede ukazatele, relační tabulky si pamatují čísla}{\dopl}
+\begin{tikzpicture}[zaklad, every node/.append style={align=center}]
+  \node (h) {\textbf{hierarchický}};
+  \node[draw, below=2mm of h] (hk) {knihovna};
+  \node[draw, below left=7mm and -5mm of hk] (ha) {Adam};
+  \node[draw, below right=7mm and -5mm of hk] (he) {Eva};
+  \node[draw, below=7mm of ha] (hb1) {R.U.R.};
+  \node[draw, below=7mm of he] (hb2) {R.U.R.};
+  \draw (hk) -- (ha); \draw (hk) -- (he); \draw (ha) -- (hb1); \draw (he) -- (hb2);
+  \node[right=33mm of h] (s) {\textbf{síťový}};
+  \node[draw, below left=2mm and -4mm of s] (sa) {Adam};
+  \node[draw, below right=2mm and -4mm of s] (se) {Eva};
+  \node[draw, below=7mm of sa] (v1) {výp. 1};
+  \node[draw, below=7mm of se] (v2) {výp. 2};
+  \node[draw, below=22mm of s] (sb) {R.U.R.};
+  \draw[->] (sa) -- (v1); \draw[->] (se) -- (v2); \draw[->] (sb) -- (v1); \draw[->] (sb) -- (v2);
+  \node[right=42mm of s] (r) {\textbf{relační}};
+  \node[below=2mm of r] (rt) {\begin{tabular}{@{}|l|l|@{}}\hline id & čtenář\\\hline 1 & Adam\\ 2 & Eva\\\hline\end{tabular}\quad
+    \begin{tabular}{@{}|l|l|@{}}\hline id & kniha\\\hline 7 & R.U.R.\\\hline\end{tabular}};
+  \node[below=2mm of rt] {\begin{tabular}{@{}|l|l|@{}}\hline id\_čtenář & id\_kniha\\\hline 1 & 7\\ 2 & 7\\\hline\end{tabular}};
+\end{tikzpicture}
+\end{schema}
+
+V síti i v tabulkách je kniha jednou. Síť ale drží pevné šipky, kdežto relační databáze jen čísla, která se spojí až při dotazu.}
+
+\otazka{Jak funguje hierarchický model a kde naráží?}{
+Data tvoří \pojem{strom}. Každý záznam má nejvýš jednoho nadřízeného a libovolně mnoho podřízených \zdroj{W02a}{3}. Hledá se od kořene dolů, stejně jako ve složkách na disku.
+
+\begin{itemize}
+  \item \pojem{Výhoda}: cesta k záznamu je jen jedna, hledání po ní je rychlé a jednoduché.
+  \item \pojem{Nevýhoda}: neumí vztah M:N. Kniha, kterou si půjčili dva čtenáři, musí být ve stromu dvakrát \zdroj{W02a}{9}. Smazáním nadřízeného navíc zmizí celá větev \dopl.
+\end{itemize}
+Hodí se tam, kde data strom opravdu tvoří: souborový systém nebo dokument XML \zdroj{W02a}{4}.}
+
+\otazka{Čím se liší síťový model od hierarchického?}{
+Záznam v něm \pojem{může mít víc nadřízených} \zdroj{W02a}{13}. Výpůjčka tak patří zároveň pod čtenáře i pod knihu. Kniha je díky tomu uložená jednou, i když si ji půjčilo víc lidí \dopl.
+
+Propojení zajišťují \pojem{ukazatele}, tedy uložené odkazy na další záznam \zdroj{W02a}{14}. Vztah M:N se i tady řeší záznamem navíc, který leží mezi oběma stranami \zdroj{W02a}{15}, v knihovně právě výpůjčkou. Je to předchůdce spojovací tabulky.
+
+Po předem připravených cestách je síť rychlá. Program ale musí ukazatele procházet krok za krokem a dotaz, se kterým návrhář nepočítal, se klade těžko \zdroj{W02a}{17}.}
+
+\otazka{Co je relační model?}{
+Všechna data jsou v \pojem{tabulkách} a vztah vznikne jen tím, že je \pojem{ve dvou tabulkách stejná hodnota}: v jedné jako primární klíč, ve druhé jako cizí klíč. Žádné ukazatele se neukládají \zdroj{W02b}{1, 3}.
+
+Důsledek je praktický. Tabulky můžeš v dotazu spojit podle libovolných sloupců, i takových, na které při návrhu nikdo nemyslel. Třeba zjistit, kteří čtenáři a autoři mají stejné příjmení \dopl.
+
+Podle toho modelu fungují MySQL, MariaDB i Access. Pracuje se s nimi jazykem SQL.}
+
+\otazka{Proč se relační model prosadil nejvíc?}{
+Protože řekneš, \pojem{co chceš, a ne jak se k tomu dostat}. SQL je deklarativní jazyk \zdroj{W02b}{4}. Cestu k datům si najde SŘBD.
+
+Programy pak nezávisí na tom, jak jsou data uložená na disku. Když se přidá index nebo se tabulka přesune, dotaz zůstane stejný. V síťovém modelu by se musel přepsat program, který po ukazatelích chodil.
+
+K tomu se přidává jednoduchost: tabulku pochopí každý. Cenou je, že se data rozdělená do víc tabulek musí při čtení znovu spojovat \dopl.}
+
+\otazka{Co ukládá objektový model a proč se nerozšířil?}{
+Ukládá přímo \pojem{objekty, jaké používá program}: s atributy, metodami, dědičností a odkazy na jiné objekty \zdroj{W02a}{19}. Odpadá tím převod mezi objektem v Javě a řádkem v tabulce.
+
+Nevýhodou je hlavně to, že se systémy od různých výrobců neshodly na společném standardu a nejsou navzájem slučitelné \zdroj{W02a}{23}. Relační databáze naopak mají SQL, které je skoro všude stejné.
+
+Používá se proto jen ve zvláštních případech, třeba pro složitá data z konstrukčních programů \dopl. Poznámky absolventa mluví podobně o specializovaném uplatnění \zdroj{SA10}{1}.}
+
+\otazka{Co je objektově-relační databáze?}{
+Relační databáze, do které \pojem{přibyly některé objektové vlastnosti}, například vlastní datové typy \zdroj{W02a}{25}. Data zůstávají v tabulkách a pracuje se s nimi pomocí SQL.
+
+Je to kompromis: firma nemusí opustit to, co zná, a složitější data přesto uloží. Velké databáze jako Oracle nebo PostgreSQL jsou dnes právě takové. Od čistě objektové databáze se liší tím, že základem zůstává tabulka \dopl.}

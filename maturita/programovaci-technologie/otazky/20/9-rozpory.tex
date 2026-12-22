@@ -1,0 +1,20 @@
+% Rozpory mezi zdroji k otázce 20
+\section{Kde se zdroje rozcházejí}\label{sec:20-rozpory}
+
+Poznámky absolventa školy \zdroj{SR23}{1--3} jsou dobrý stručný přehled, několik míst ale potřebuje upřesnit. Nejsou to výroky vyučujících.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.37\textwidth}p{0.56\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+BFS i DFS patří pod backtracking \zdroj{SR23}{1}. & Vrací se jen DFS. BFS postupuje po vlnách a zpátky nejde nikdy. \\
+DFS řešení najde, „ovšem ne to nejkratší“ \zdroj{SR23}{1}. & Přesněji: nejkratší být nemusí. Náhodou vyjít může. \\
+Příkladem na BFS je navigace \zdroj{SR23}{2}. & Silnice mají různou délku, takže navigace potřebuje Dijkstrův algoritmus nebo jeho vylepšení \zdroj{W17a}{156--160}. \\
+Komentář u startu BFS zní „Označ počáteční uzel jako fresh“ \zdroj{SR23}{3}. & Kód na stejném řádku nastavuje OPEN a ten je správně. Start je objevený od začátku. \\
+V pseudokódu DFS se stav CLOSED nastavuje uvnitř cyklu přes sousedy \zdroj{SR23}{3}. & Chybí závorka. Uzel se uzavírá až po cyklu, když jsou prohlédnutí všichni sousedé \zdroj{W17a}{120}. \\
+DFS se zásobníkem značí uzly při vložení \zdroj{W1}{36}. & Navštíví správné uzly, ale v jiném pořadí než rekurze na další straně. Kdo chce stejné pořadí, značí až při odebrání. \\
+\bottomrule
+\end{tabular}
+\end{center}
+V oficiálním zadání stojí „Graf, hrana uzel“, mezi slovy hrana a uzel chybí čárka. Jde o tři samostatné pojmy \zdroj{Z2}{3}.

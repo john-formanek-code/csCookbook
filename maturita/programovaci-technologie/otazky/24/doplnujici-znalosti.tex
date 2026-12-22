@@ -1,0 +1,74 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Odkud se bere náhoda}\label{sec:24-dopl-nahoda}
+
+\otazka{Kde vezme počítač skutečně náhodné číslo?}{
+\pojem{Změří něco, co se nedá předpovědět.} Sleduje drobné výkyvy: atmosférický šum, rozpad radioaktivní látky nebo přesné časy mezi stisky kláves \zdroj{W124b}{}.
+
+Měření je pomalé a najednou z něj získáš jen málo dat. Běžně se proto \pojem{oba způsoby spojí}. Skutečná náhoda poslouží jako seed a z něj rychle počítá algoritmus. Na tom stojí i bezpečné generátory: výpočet je veřejný, ale začátek nikdo nezná \dopl.}
+
+\otazka{Proč \kr{nextInt(n)} některá čísla potichu zahodí?}{
+Aby měly \pojem{všechny výsledky stejnou šanci}. Představ si generátor, který umí jen 0 až 7, a potřebuješ číslo od 0 do 2. Zbytek po dělení třemi vyjde takhle:
+\begin{center}\small
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+vylosováno & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\
+\midrule
+zbytek po dělení 3 & 0 & 1 & 2 & 0 & 1 & 2 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Nula a jednička mají tři možnosti, dvojka jen dvě. Pomůže zahodit 6 a 7 a losovat znovu, zbude šest čísel a ta se třemi dělí beze zbytku. Stejně to dělá metoda \kr{nextInt} \zdrojo{W16e}{nextInt}.
+
+Je to táž příčina jako u naivního míchání: \pojem{počet možností se nedá rovným dílem rozdělit} \dopl.}
+
+\section{Jiná než rovnoměrná náhoda}\label{sec:24-dopl-rozdeleni}
+
+\otazka{Jak vylosovat něco s různou pravděpodobností?}{
+Rozděl interval na \pojem{různě dlouhé úseky}. Truhla ve hře má dát v 60~\% případů mince, ve 30~\% meč a v 10~\% drahokam. Vylosuj \kr{int x = rnd.nextInt(100);} a rozhodni:
+\begin{itemize}
+  \item \kr{x < 60} jsou mince, to je 60 hodnot (0 až 59),
+  \item jinak \kr{x < 90} je meč, 30 hodnot (60 až 89),
+  \item jinak drahokam, 10 hodnot (90 až 99).
+\end{itemize}
+Losuje se jen jednou. Častá chyba je volat \kr{nextInt} v každé podmínce znovu, pravděpodobnosti pak nevyjdou \dopl.}
+
+\otazka{K čemu je metoda \kr{nextGaussian}?}{
+Na hodnoty, které se \pojem{hromadí kolem průměru}, jako je výška lidí nebo chyba měření. Vrací čísla s průměrem 0 a směrodatnou odchylkou 1 \zdrojo{W16e}{nextGaussian}. Většina jich padne blízko nuly, velké hodnoty jsou vzácné.
+
+Posun a roztažení fungují jako u intervalu. Výška s průměrem 175 cm a odchylkou 7 cm je \kr{rnd.nextGaussian() * 7 + 175}. Pevné meze to nemá, takže extrémní výsledek musíš ošetřit podmínkou \dopl.}
+
+\section{Permutace v širších souvislostech}\label{sec:24-dopl-permutace}
+
+\otazka{Čím se liší permutace, variace a kombinace?}{
+Tím, \pojem{kolik prvků se bere a jestli záleží na pořadí}. Příklady jsou pro pět lidí:
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.18\textwidth}p{0.15\textwidth}p{0.4\textwidth}@{}}
+\toprule
+& \textbf{bere se} & \textbf{pořadí} & \textbf{příklad} \\
+\midrule
+permutace & všechny & záleží & pořadí v cíli: \(5! = 120\) \\
+variace & jen některé & záleží & první tři místa: \(5 \cdot 4 \cdot 3 = 60\) \\
+kombinace & jen některé & nezáleží & trojice do týmu: \(60 / 3! = 10\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+U kombinací se dělí šesti, protože každou trojici jde seřadit šesti způsoby a všechny jsou tentýž tým. Zamíchané pole poslouží na všechno: první tři prvky jsou náhodná variace, a když pořadí nevnímáš, kombinace \dopl.}
+
+\otazka{Může \kr{Random} zamíchat 52 karet do kteréhokoli pořadí?}{
+\pojem{Nemůže.} Pořadí je \(52!\), tedy asi \(8 \cdot 10^{67}\). Třída \kr{Random} má ale jen 48bitový stav \zdrojo{W16e}{popis třídy}, to je zhruba \(2{,}8 \cdot 10^{14}\) různých začátků. Každý začátek vede k jednomu zamíchání, takže k drtivé většině pořadí se nikdy nedostane.
+
+Ve hře to nepoznáš, i tak je možností dost. Pro kasino by to byl problém. Algoritmus může být správný, a přesto ho omezí \pojem{generátor, který má pod sebou} \dopl.}
+
+\otazka{Jak zamícháš řádky v Excelu nebo v databázi, kde cyklus nenapíšeš?}{
+Přiřaď každému řádku náhodné číslo a \pojem{seřaď řádky podle něj}. V Excelu k tomu slouží pomocný sloupec s funkcí \kr{NÁHČÍSLO()}, v SQL zápis \kr{ORDER BY RAND()}.
+
+Je to správné míchání, protože každé pořadí náhodných čísel je stejně pravděpodobné. Řazení je ale pomalejší než jeden průchod, \(O(n \log n)\) místo \(O(n)\). Něco jiného je řadit s porovnáním, které \pojem{odpovídá náhodně}. Takové řazení dostává protichůdné odpovědi, výsledek není spravedlivý a v Javě může skončit výjimkou \dopl.}
+
+\otazka{Jak projít všechny permutace bez rekurze?}{
+Postupným hledáním \pojem{nejbližšího většího pořadí}, jako ve slovníku \zdroj{W16m}{}. Příklad pro 1 3 2:
+\begin{enumerate}
+  \item Zprava najdi první prvek menší než jeho pravý soused: je to 1.
+  \item Zprava najdi první prvek větší než on: je to 2. Prohoď je, vyjde 2 3 1.
+  \item Část za tím místem obrať: z 3 1 bude 1 3. Výsledek je \pojem{2 1 3}.
+\end{enumerate}
+Začíná se vzestupně seřazeným polem a končí, když v prvním kroku žádný takový prvek není. Stačí jediné pole a stejné prvky navíc nezpůsobí opakování výsledků \dopl.}

@@ -1,0 +1,73 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Algoritmy do hloubky}\label{sec:22-dopl-algoritmy}
+
+\otazka{Jak se zdůvodní, že hladový algoritmus vyjde?}{
+Ukáže se, že \pojem{hladovou volbou se dá nahradit začátek jakéhokoli nejlepšího řešení a nic se nepokazí}.
+
+Příklad: do jednoho sálu chceš dát co nejvíc akcí, které se nepřekrývají. Hladové pravidlo říká: vyber tu, která \pojem{nejdřív skončí}. Vezmi libovolné nejlepší řešení a jeho první akci vyměň za tuhle. Skončí stejně nebo dřív, takže se se zbytkem nemůže překrýt a počet zůstal stejný. Totéž platí pro každou další volbu.
+
+Záleží ale na tom, podle čeho vybíráš. Ve dvou tisících náhodných zkouškách pravidlo podle konce nikdy neprohrálo. Vybírat nejkratší akci selhalo v 94 případech a vybírat tu, která nejdřív začíná, v 804 \dopl.}
+
+\otazka{Proč dynamické programování nepomůže na každou pomalou úlohu?}{
+Protože musí platit dvě věci najednou: menší úlohy se \pojem{opakují} a různých je \pojem{málo}. U mincí je menší úloha jen zbývající částka, takže políček je tolik, kolik je korun.
+
+U osmi dam by menší úlohou bylo celé rozestavění na šachovnici. Těch je obrovské množství a skoro žádné se nezopakuje. Tabulka by jen zabrala paměť a nic by neušetřila \dopl.}
+
+\otazka{Co je heuristika a k čemu je dobrá?}{
+\pojem{Zkušenostní odhad, který obvykle vede k dobrému výsledku, ale nic nezaručuje.} Používá se dvěma způsoby:
+\begin{itemize}
+  \item \pojem{V backtracku určí pořadí,} ve kterém se možnosti zkoušejí. Řešení se pak často najde dřív a o žádné se nepřijde, protože se v nejhorším případě stejně projde všechno \zdroj{W15a}{15}. U sudoku se třeba začíná políčkem, kam se hodí nejmíň číslic.
+  \item \pojem{U příliš těžkých úloh nahradí přesný výpočet.} Hladový algoritmus tam dá použitelné řešení hned, i když nemusí být nejlepší \zdroj{W15c}{485}. Rozvozová firma nepotřebuje nejkratší možnou trasu, stačí dost krátká \dopl.
+\end{itemize}}
+
+\section{Vývoj v týmu}\label{sec:22-dopl-tym}
+
+\otazka{Co je Scrum?}{
+Nejznámější způsob, jak \pojem{agilní vývoj zorganizovat}. Práce je rozdělená na \pojem{sprinty}, úseky pevné délky nejvýš jeden měsíc, a každý má přinést použitelný přírůstek programu \zdroj{W122b}{5, 7}.
+\begin{itemize}
+  \item \pojem{Product Owner} rozhoduje, co je nejdůležitější, a spravuje seznam práce, product backlog.
+  \item \pojem{Vývojáři} si z něj na začátku sprintu vyberou, co stihnou, a sami určí, jak to udělají.
+  \item \pojem{Scrum Master} dbá na to, aby postup fungoval, a odstraňuje překážky \zdroj{W122b}{5--6, 8}.
+\end{itemize}
+Každý den je krátká schůzka. Na konci sprintu se výsledek ukáže zákazníkovi a tým probere, co příště udělat lépe \zdroj{W122b}{9--10}.}
+
+\otazka{Proč tým používá systém pro správu verzí, například Git?}{
+Protože \pojem{zaznamenává změny souborů v čase} a dá se vrátit k libovolné starší verzi. Je v něm vidět i to, kdo a kdy co změnil \zdrojo{W122c}{Správa verzí}.
+
+V týmu řeší hlavní problém společné práce. Každý upravuje svoji kopii a systém změny spojí. Když dva lidé změnili stejný řádek, upozorní na konflikt, místo aby jeden tiše přepsal práci druhého. Bez toho by si lidé posílali soubory a ztráceli přehled, který je poslední \dopl.}
+
+\otazka{Co je průběžná integrace?}{
+Hotová práce se \pojem{hned připojuje ke společnému programu}, ne až na konci \zdroj{W15d}{37}. V praxi po každém odeslání změn server program sám přeloží a spustí všechny testy.
+
+Když něco selže, ví se to za pár minut a viníkem je poslední malá změna. Kdyby se práce spojovala jednou za měsíc, sešly by se desítky změn najednou a hledalo by se dlouho. Právě proto se s jednotkovými testy počítá od začátku \dopl.}
+
+\otazka{Co je refaktorování?}{
+\pojem{Úprava kódu, která zlepší jeho uspořádání, ale nezmění, co program dělá.} Typicky se přejmenuje nesrozumitelná proměnná, dlouhá metoda se rozdělí nebo se odstraní opakovaný kód.
+
+V agilním vývoji se to dělá průběžně, protože se program pořád rozšiřuje a jinak by se v něm brzy nikdo nevyznal \zdroj{W15d}{37}. Bezpečné je to jen \pojem{s testy}: po každé úpravě musí projít přesně stejně jako předtím \dopl.}
+
+\section{Testování v praxi}\label{sec:22-dopl-testy}
+
+\otazka{Co je vývoj řízený testy (TDD)?}{
+Postup, při kterém \pojem{test vznikne dřív než program}. Opakují se tři kroky \zdroj{W15e}{28}:
+\begin{enumerate}
+  \item Napiš test na novou funkci. Selže, protože ještě neexistuje.
+  \item Napiš nejjednodušší kód, se kterým projde.
+  \item Kód zjednoduš a uprav, testy hlídají, že se nic nepokazilo.
+\end{enumerate}
+Hlavní přínos je v prvním kroku. Než napíšeš test, musíš si \pojem{ujasnit, co přesně má metoda vracet}, a na nejasné zadání se přijde hned \dopl.}
+
+\otazka{Co je pokrytí kódu a stačí stoprocentní?}{
+Pokrytí (code coverage) říká, \pojem{kolik procent řádků nebo větví se při testech aspoň jednou provedlo} \zdroj{W15e}{24}.
+
+Sto procent nestačí. Řádek proběhl, ale to neznamená, že je správně pro všechny hodnoty. Test s 80 a 95 body projde přes podmínku \kr{body > 90} oběma směry, a přesto neukáže, že devadesátka dopadne špatně. Užitečné je pokrytí obráceně: \pojem{nízké číslo prozradí, co nikdo nezkusil} \dopl.}
+
+\otazka{Jak otestuješ mnoho vstupů bez zvláštní metody pro každý z nich?}{
+\pojem{Parametrizovaným testem.} Jedna metoda se spustí pro každý řádek tabulky a každý se hlásí zvlášť \zdrojo{W15f}{2.16}:
+\kod[firstline=6, lastline=11, gobble=4]{22/ZnamkovaniTabulkaTest.java}
+Hodnoty z \kr{@CsvSource} se dosadí do parametrů metody. Tabulka testovacích případů z papíru se tak jen opíše a přidat další hranici znamená dopsat jednu dvojici \dopl.}
+
+\otazka{Jak otestuješ metodu, která potřebuje databázi?}{
+Databáze se \pojem{nahradí jednoduchou napodobeninou}, která vrací předem dané hodnoty. Říká se jí fake nebo mock \zdroj{W15d}{12}\zdroj{W15e}{23}.
+
+Aby to šlo, nesmí si metoda databázi vytvářet sama, ale musí ji \pojem{dostat zvenku} jako rozhraní (viz otázka 14). V programu dostane skutečnou, v testu třeba obyčejný seznam se dvěma knihami. Test je pak rychlý, dopadne vždy stejně, a když selže, chyba je opravdu v metodě, ne v připojení \dopl.}

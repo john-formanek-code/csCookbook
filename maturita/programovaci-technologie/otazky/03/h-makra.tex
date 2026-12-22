@@ -1,0 +1,60 @@
+% Banka otázek h: makra
+\section{Makra}\label{sec:03-makra}
+
+\otazka{Co je makro a k čemu se používá?}{
+„Posloupnost akcí, funkcí nebo příkazů, které usnadňují určitou činnost“ \zdroj{SA08}{1}. Spustí se najednou, takže \pojem{nahradí opakovanou ruční práci}.
+
+Typické využití: každý měsíc stejně upravit vyexportovaný výpis, připravit list k tisku, zobrazit formulář pro zadání údajů. Vyplatí se, když se postup opakuje a má jasná pravidla. Na jednorázový úkol je rychlejší ruční práce \dopl.}
+
+\otazka{Jaké jsou dva způsoby, jak makro vytvořit?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.37\textwidth}p{0.37\textwidth}@{}}
+\toprule
+ & \textbf{záznam} & \textbf{psaní ve VBA} \\
+\midrule
+jak vznikne & kroky předvedeš a Excel si je zapíše & kód napíšeš v editoru \\
+co je potřeba & nic se neprogramuje & znát jazyk VBA \\
+co neumí & podmínku ani cyklus & omezení prakticky nejsou \\
+kdy & pevný postup nad stejnými buňkami & rozhodování, formuláře, neznámý počet řádků \\
+\bottomrule
+\end{tabular}
+\end{center}
+Výsledek je v obou případech \pojem{kód v jazyce VBA} \zdroj{W06s}{}. Často se obě cesty spojí: kroky se zaznamenají a kód se potom upraví. Jazyk VBA je samostatná otázka 6.}
+
+\otazka{Co záznam makra zachytí a co ne?}{
+Zachytí \pojem{všechny provedené kroky včetně chyb}: psaní do buněk, formátování, řazení. Proto se vyplatí postup si nejdřív vyzkoušet.
+
+Nezachytí \pojem{důvod, proč to děláš}. Neví, že barvíš všechny záporné hodnoty, jen že se obarvila buňka D7. Podmínku ani cyklus proto nevytvoří \zdroj{W06s}{}.}
+
+\otazka{Jak se hotové makro spustí?}{
+\begin{itemize}
+  \item ze seznamu maker na kartě Vývojář nebo Zobrazení,
+  \item \pojem{klávesovou zkratkou}, která se zvolí při záznamu,
+  \item \pojem{tlačítkem} nebo obrázkem na listu,
+  \item samo při nějaké \pojem{události}, třeba při otevření sešitu \zdroj{W06s}{}.
+\end{itemize}
+Před spuštěním sešit ulož. \pojem{Krok zpět po makru nefunguje} \zdroj{W06s}{}, takže když se něco pokazí, pomůže jen zavřít soubor bez uložení.
+
+Školní úloha chce kód, který při otevření souboru zobrazí okno a podle napsaného jména přejde na daný list. Druhá má na listu tlačítko, které otevře kalkulačku ve formuláři \zdrojo{P57}{Klasifikace.xlsm, list zadání}.}
+
+\otazka{Proč má sešit s makry jinou příponu?}{
+Aby bylo \pojem{předem poznat, že soubor obsahuje program}. Běžný sešit má příponu xlsx a makra v něm být nemohou. Sešit s makry se ukládá jako \pojem{xlsm} \zdroj{W103c}{}.
+
+Při ukládání do xlsx se Excel zeptá, jestli má uložit sešit bez maker \zdroj{W103c}{}. Kdo to odklikne, tomu tabulky zůstanou, ale \pojem{kód se ztratí}. Je to častý důvod, proč druhý den makro nefunguje \dopl.}
+
+\otazka{Proč jsou makra nebezpečná a jak se jim Excel brání?}{
+Makro je program a \pojem{může udělat totéž co uživatel}, který ho spustil: smazat soubory, stáhnout jiný program, rozeslat e-maily. Šíří se nenápadně v obyčejně vypadajícím dokumentu.
+
+Excel proto makra po otevření \pojem{nespustí a zobrazí upozornění}. Povolit je můžeš pro daný soubor. V Centru zabezpečení se dá nastavit i to, že se zakážou všechna, nebo se pustí jen digitálně podepsaná od důvěryhodného vydavatele. Volba povolit všechna se nedoporučuje \zdroj{W103b}{}.
+
+Prohlížet i upravovat tabulku jde i bez povolených maker \zdroj{W103b}{}. Když tě soubor přesvědčuje, že je kvůli zobrazení musíš zapnout, je to podezřelé \dopl.}
+
+\otazka{Čím se liší makro od vlastní funkce napsané ve VBA?}{
+\pojem{Makro něco provede, funkce něco vrátí.} Makro se spouští a může měnit list, formát i soubory. Vlastní funkce se používá ve vzorci jako SUMA, dostane argumenty a vrátí hodnotu do své buňky, nic dalšího měnit nesmí \zdroj{W06t}{}.
+
+Školní příklad je funkce BezDiakritiky, která z textu odstraní háčky a čárky \zdrojo{P55}{zadani.txt}. Po vložení do sešitu stačí napsat \kr{=BezDiakritiky(A2)} a z \textit{Příliš} bude \textit{Prilis}.}
+
+\otazka{Kdy raději makro nepoužít?}{
+Když totéž umí \pojem{vzorec, podmíněné formátování nebo kontingenční tabulka}. Ty se přepočítají samy, kdokoli je v buňce přečte a nevyžadují povolení. Makro je potřeba spustit a rozumí mu jen ten, kdo umí číst kód.
+
+Sešit s makry navíc někde vůbec nejde použít. Firmy je často blokují a Excel ve webovém prohlížeči kód VBA nespustí \dopl.}

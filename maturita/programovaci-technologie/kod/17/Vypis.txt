@@ -1,0 +1,6 @@
+Exception in thread "main" java.lang.NumberFormatException: For input string: "x"
+  at java.lang.NumberFormatException.forInputString(NumberFormatException.java:67)
+  at java.lang.Integer.parseInt(Integer.java:668)
+  at java.lang.Integer.parseInt(Integer.java:786)
+  at Vypis.prumer(Vypis.java:10)
+  at Vypis.main(Vypis.java:4)

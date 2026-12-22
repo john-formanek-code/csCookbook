@@ -1,0 +1,113 @@
+% Podotázka 2: bezestavový protokol a předávání dat mezi stránkami
+\section{Bezestavový protokol a předávání dat}\label{sec:12-stav}
+
+\otazka{Co znamená, že je HTTP bezestavový protokol?}{
+Mezi dvěma požadavky není podle vyučujícího \pojem{žádné pojítko}, nic, co by si pamatovalo předchozí stavy \zdroj{P16}{11}. Každý požadavek musí jít pochopit samostatně, bez znalosti těch předchozích \zdroj{W112e}{}.
+
+Příklad: otevřeš první stránku e-shopu a pak druhou. Pro server jsou to \pojem{dva nesouvisející požadavky}. Že je poslal tentýž člověk, sám od sebe nepozná.
+
+V PHP je to dobře vidět: každé spuštění skriptu začíná s prázdnými proměnnými a po jeho konci všechno zmizí \dopl.}
+
+\otazka{Proč je HTTP navržený bezestavově, když to vadí?}{
+Protože je to \pojem{jednoduché a zvládne to hodně uživatelů}. Server nemusí nic držet v paměti o lidech, kteří si stránku otevřeli a odešli.
+
+Díky tomu může požadavky vyřizovat i víc serverů. Je jedno, který z nich odpoví, protože žádný nepotřebuje vědět, co bylo předtím \zdroj{W112e}{}. Na většinu požadavků, třeba na obrázky, žádná paměť potřeba není \dopl.}
+
+\otazka{Kdy bezestavovost vadí a jak se obejde?}{
+Vadí, když si web \pojem{potřebuje něco pamatovat}: že se uživatel přihlásil nebo co vložil do košíku \zdroj{P16}{11}.
+
+Obejde se tím, že se potřebný údaj \pojem{pošle s každým požadavkem znovu}. Vyučující ukazuje tři způsoby: odkazem, přes cookies a přes session \zdroj{P16}{18}\zdroj{P17}{19}. Čtvrtým je skryté pole formuláře \dopl. Protokol přitom zůstává pořád bezestavový, stav si řeší až aplikace nad ním.}
+
+\otazka{Jak se data předají odkazem?}{
+Připíšou se \pojem{do adresy za otazník} ve tvaru \kr{soubor.php?promenna=hodnota}, víc dvojic se odděluje znakem \kr{&} \zdroj{P16}{23}. Cílová stránka je přečte z \kr{$_GET}:
+\kod[firstline=2, lastline=4]{12/pocet_odkaz.php}
+Každým kliknutím se číslo zvýší, protože ho s sebou nese odkaz. V HTML se \kr{&} píše jako \kr{&amp;}, aby ho prohlížeč nespletl se zápisem zvláštního znaku \zdroj{P16}{23}.
+
+Výhoda: funguje vždy a adresa jde uložit. Nevýhoda: \pojem{uživatel data vidí a může je přepsat} a musí je nést úplně každý odkaz.}
+
+\otazka{Jak funguje skryté pole?}{
+Je to \kr{<input type="hidden">}. Na stránce není vidět, ale \pojem{odešle se s ostatními poli} \zdroj{W112n}{}:
+\kod{12/pocet_skryte.php}
+Typicky nese id záznamu, který se ve formuláři upravuje. Skryté neznamená tajné: ve zdroji stránky je vidět a v nástrojích prohlížeče jde změnit. Server proto musí ověřit, jestli tenhle záznam uživatel upravovat smí \dopl.}
+
+\otazka{Co je cookie?}{
+Malý kus dat, který \pojem{server pošle prohlížeči a prohlížeč ho s každým dalším požadavkem vrací} \zdroj{W112a}{}. Podle vyučujícího jsou to malé soubory uložené na straně uživatele, v prohlížeči. Dají se prohlížet, měnit, mazat i blokovat \zdroj{P17}{24}.
+
+Každá má jméno, hodnotu a může mít dobu platnosti. Do jedné se vejdou asi 4 kB a prohlížeč ji posílá \pojem{jen serveru, který ji nastavil} \zdroj{W112a}{}.
+
+Hodí se na nastavení, které má vydržet: jazyk, tmavý vzhled, zapamatované jméno.}
+
+\otazka{Jak se v PHP cookie nastaví a přečte?}{
+Nastaví ji funkce \pojem{\kr{setcookie}}, přečte se z pole \pojem{\kr{$_COOKIE}} \zdroj{P17}{27}:
+\kod[firstline=2, lastline=4]{12/pocet_cookie.php}
+\begin{itemize}
+  \item Třetí parametr je konec platnosti. \kr{time() + 3600} je za hodinu. Bez něj cookie zmizí po zavření prohlížeče.
+  \item Čtvrtým může být cesta. S \kr{"/"} platí cookie pro celý web, jinak jen pro složku, ve které skript leží \zdroj{W09f}{}\zdrojo{P9}{cv4}.
+  \item \kr{setcookie} jen přidá hlavičku do odpovědi. V \kr{$_COOKIE} se nová hodnota objeví \pojem{až při dalším požadavku}, kdy ji prohlížeč pošle zpátky \zdroj{W09f}{}. Proto ukázka vypisuje proměnnou, ne pole. Ve cvičení s RGB LED se barva bere z \kr{$_COOKIE}, a tak se tabulka přebarví vždycky o jedno načtení později \zdrojo{P9}{cv5}.
+\end{itemize}}
+
+\otazka{Jak se cookie zruší?}{
+Nastaví se znovu se stejným jménem a s \pojem{časem v minulosti}: \kr{setcookie("pocet", "", time() - 3600);} \zdroj{P17}{31}\zdroj{W09f}{}. Prohlížeč ji pak sám smaže. Stačí i zápis bez hodnoty, \kr{setcookie("pocet");} \zdroj{P17}{30}, prošlý čas k němu PHP doplní samo. Pokud cookie dostala při nastavení cestu, musí být stejná i při mazání \zdroj{W09f}{}.
+
+Server ji přímo smazat nemůže, protože leží v cizím počítači. Příkaz \kr{unset($_COOKIE["pocet"])} odstraní jen položku z pole v právě běžícím skriptu, při dalším požadavku cookie přijde znovu \viz{sec:12-rozpory}.}
+
+\otazka{Co je session?}{
+Způsob, jak si web pamatuje uživatele. Data jsou uložená \pojem{na serveru} a uživatel k nim nemá přístup. Jednotlivé návštěvníky rozliší \pojem{dlouhý textový identifikátor}, id \zdroj{P18}{21--23}.
+
+Je to jako šatna: kabát zůstane u šatnářky, v kapse máš jen lístek s číslem. Lístkem je cookie se jménem \kr{PHPSESSID}. PHP podle ní najde uložená data a dá je do pole \kr{$_SESSION} \zdroj{W112h}{}.
+
+Hodí se na přihlášení, košík a na formulář rozdělený do víc kroků.}
+
+\otazka{Jak session funguje krok za krokem?}{
+\begin{enumerate}
+  \item Skript zavolá \kr{session_start()}. Prohlížeč žádné id neposlal, takže PHP vymyslí nové náhodné a založí pro něj soubor na serveru.
+  \item V odpovědi pošle id jako cookie.
+  \item Prohlížeč id přikládá ke každému dalšímu požadavku.
+  \item \kr{session_start()} podle id načte uložená data do \kr{$_SESSION}.
+  \item Na konci skriptu PHP pole \kr{$_SESSION} zase uloží.
+\end{enumerate}
+\zdroj{W112h}{} Po síti tedy běhá jen id, data nikdy (id je zkrácené):
+\kod{12/session.txt}}
+
+\otazka{Jak se se session pracuje v PHP?}{
+Na začátku \pojem{každé stránky}, která ji potřebuje, se zavolá \kr{session_start()}. Potom je \kr{$_SESSION} obyčejné pole \zdroj{P18}{26--27}\zdrojo{P9}{cv7}:
+\kod[firstline=2, lastline=7]{12/pocet_session.php}
+Podmínka je tu kvůli první návštěvě, kdy položka ještě neexistuje. Nic dalšího není potřeba, uložení i cookie s id obstará PHP.}
+
+\otazka{Kdy session skončí?}{
+\begin{itemize}
+  \item Když ji \pojem{zruší program}: \kr{unset($_SESSION["pocet"])} odstraní jednu položku \zdroj{P18}{30}, \kr{session_destroy()} smaže uložená data celé session, typicky při odhlášení \zdrojo{VP2}{06, 08\_prihlaseni}.
+  \item Když \pojem{zmizí cookie s id}. Běžně nemá dobu platnosti, takže zanikne se zavřením prohlížeče. Data na serveru zůstanou, jen k nim už nikdo nemá lístek.
+  \item Když ji \pojem{uklidí server} po delší nečinnosti. Dobu určuje nastavení \kr{session.gc_maxlifetime}, výchozí je 24 minut \zdroj{P18}{31}. Je to nejkratší doba: úklid se spouští jen občas, takže na málo navštěvovaném webu data vydrží i déle \zdroj{W112i}{}.
+\end{itemize}}
+
+\otazka{Proč musí být \kr{setcookie} a \kr{session_start} před prvním výpisem?}{
+Protože cookie se posílá v \pojem{hlavičkách a ty jdou v odpovědi před obsahem} \zdroj{W09f}{}\zdroj{W112b}{}. Jakmile skript vypíše první znak, hlavičky už mohly odejít a přidat do nich nic nejde. PHP pak ohlásí, že hlavičky byly odeslané.
+
+Prvním znakem může být i prázdný řádek nebo mezera před \kr{<?php}. Stejně to platí pro přesměrování funkcí \kr{header} \zdroj{W09e}{}. V hodinách se to řešilo příkazem \kr{ob_start()} na začátku: výpis se zdrží v paměti a hlavičky jdou pořád přidat \zdrojo{P9}{cv4}.}
+
+\otazka{Srovnej všechny způsoby předávání dat.}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.17\textwidth}p{0.27\textwidth}p{0.31\textwidth}@{}}
+\toprule
+\textbf{způsob} & \textbf{kde data jsou} & \textbf{jak dlouho vydrží} & \textbf{hodí se na} \\
+\midrule
+odkaz & v adrese & jen do dalšího požadavku & id zobrazené věci, stránkování \\
+skryté pole & v HTML stránky & jen do odeslání formuláře & id upravovaného záznamu \\
+cookie & v prohlížeči & podle nastavení i měsíce & jazyk, vzhled \\
+session & na serveru & do odhlášení nebo nečinnosti & přihlášení, košík \\
+databáze & na serveru & natrvalo & objednávky, účty \\
+\bottomrule
+\end{tabular}
+\end{center}
+První tři může \pojem{uživatel změnit}, session a databázi ne. Podle toho se volí: čemu má server věřit, to musí mít u sebe \dopl.}
+
+\otazka{Jak funguje přihlášení pomocí session?}{
+\begin{enumerate}
+  \item Uživatel pošle jméno a heslo metodou POST.
+  \item Skript najde uživatele v databázi a ověří heslo.
+  \item Když souhlasí, uloží do session, kdo to je.
+  \item Každá chráněná stránka se do session podívá a nepřihlášeného pošle pryč:
+\end{enumerate}
+\kod[firstline=2, lastline=7]{12/tajna.php}
+Při odhlášení se session zruší. Tajnou stránku máš i v domácím cvičení \zdrojo{VP2}{06, 08\_prihlaseni}. Kontrola musí být na \pojem{každé} chráněné stránce, schovat odkaz v menu nestačí: adresu může kdokoli napsat ručně \dopl.}

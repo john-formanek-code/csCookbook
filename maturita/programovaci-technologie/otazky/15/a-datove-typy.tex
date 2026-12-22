@@ -1,0 +1,193 @@
+% Podotázka a: Primitivní a složené datové typy (rozsahy a operace)
+\section{Datové typy, rozsahy a operace}\label{sec:15-typy}
+
+\otazka{Co je datový typ?}{
+Určuje, \pojem{jaké hodnoty může proměnná mít a jaké operace s ní jdou dělat}. Absolvent školy píše, že typ je „určen oborem hodnot a zároveň výpočetními operacemi, které lze s hodnotami tohoto typu provádět“ \zdroj{SR11}{1}.
+
+Podle typu se také vyhradí paměť. Java kontroluje typy už při překladu, takže text do proměnné \kr{int} uložit nejde a chybu uvidíš dřív, než program spustíš \dopl.}
+
+\otazka{Jaký je rozdíl mezi primitivním a složeným typem?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.33\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{primitivní} & \textbf{složený (referenční)} \\
+\midrule
+v proměnné je & přímo hodnota & odkaz na objekt \\
+příklady & \kr{int}, \kr{double}, \kr{char}, \kr{boolean} & pole, \kr{String}, vlastní třída, výčet \\
+přiřazení zkopíruje & hodnotu & jen odkaz \\
+\kr{==} porovná & hodnoty & jestli jde o tentýž objekt \\
+může být \kr{null} & ne & ano \\
+má metody & ne & ano \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny řádky plynou z prvního: rozhoduje, \pojem{co je v proměnné uložené} \zdroj{SR11}{1--2}\dopl.}
+
+\otazka{Co se stane, když přiřadíš proměnnou do jiné proměnné?}{
+\pojem{Zkopíruje se obsah proměnné}, tedy u primitivního typu číslo, u složeného odkaz.
+
+\begin{schema}{Vlevo dvě nezávislá čísla, vpravo dva odkazy na jedno pole}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=9mm, minimum height=7mm, inner sep=1pt}]
+  \node[bunka] (a) at (0,0) {5};
+  \node[bunka] (b) at (0,-1.2) {7};
+  \node[left=1mm of a] {\texttt{a}};
+  \node[left=1mm of b] {\texttt{b}};
+  \node[font=\footnotesize, anchor=west] at (-1,-2.2) {\texttt{int b = a; b = 7;}};
+  \node[bunka] (p) at (5,0) {};
+  \node[bunka] (q) at (5,-1.2) {};
+  \node[left=1mm of p] {\texttt{p}};
+  \node[left=1mm of q] {\texttt{q}};
+  \node[bunka] (x) at (8,-0.6) {7};
+  \node[bunka, right=0mm of x] (y) {2};
+  \node[bunka, right=0mm of y] (z) {3};
+  \draw[->] (p.center) -- (x.west);
+  \draw[->] (q.center) -- (x.west);
+  \node[font=\footnotesize, anchor=west] at (4,-2.2) {\texttt{int[] q = p; q[0] = 7;}};
+\end{tikzpicture}
+\end{schema}
+Vlevo zůstalo v \kr{a} pět. Vpravo je sedmička vidět přes \kr{p} i přes \kr{q}, protože pole je jen jedno. Skutečnou kopii pole vytvoří až \kr{Arrays.copyOf} (viz otázka 9).}
+
+\otazka{Které typy jsou složené a jak se dělí?}{
+Všechny, které nejsou primitivní. Podle obsahu se dělí na \pojem{homogenní}, kde jsou všechny prvky stejného typu (pole), a \pojem{heterogenní}, kde může mít každá část jiný typ \zdrojo{L30}{sloz\_dat\_typ.md}. V Javě je heterogenní třída: student má jméno typu \kr{String} a věk typu \kr{int} \zdrojo{P5}{tridy/Student.java}.
+
+Patří sem i \kr{String}, výčtový typ a kolekce (viz otázka 23). Společné mají to, že je v proměnné odkaz \dopl.}
+
+\otazka{Vyjmenuj primitivní typy a jejich rozsahy.}{
+Je jich \pojem{osm}:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{typ} & \textbf{velikost} & \textbf{rozsah nebo přesnost} & \textbf{obalová třída} & \textbf{použití} \\
+\midrule
+\kr{byte} & 1 B & −128 až 127 & \kr{Byte} & binární data \\
+\kr{short} & 2 B & −32\,768 až 32\,767 & \kr{Short} & výjimečně \\
+\kr{int} & 4 B & asi ±2,1 miliardy & \kr{Integer} & běžná celá čísla \\
+\kr{long} & 8 B & asi ±9,2 · 10\textsuperscript{18} & \kr{Long} & velké součty \\
+\kr{float} & 4 B & asi 7 platných číslic & \kr{Float} & úspora paměti \\
+\kr{double} & 8 B & asi 15 platných číslic & \kr{Double} & běžná desetinná čísla \\
+\kr{char} & 2 B & 0 až 65\,535 & \kr{Character} & jeden znak \\
+\kr{boolean} & není určená & \kr{true}, \kr{false} & \kr{Boolean} & podmínky \\
+\bottomrule
+\end{tabular}
+\end{center}
+Velikosti \zdroj{SR11}{2}, rozsahy \zdrojo{W11b}{Primitive Data Types}, přesnost \zdrojo{L31}{Datové typy Javy}. Nauč se rozsah typu \kr{byte} a řád u \kr{int}, ostatní si odvodíš z počtu bitů.}
+
+\otazka{Odkud se rozsahy celočíselných typů berou?}{
+Z počtu bitů. \textit{n} bitů dá \(2^n\) kombinací a ty se rozdělí napůl mezi záporná a nezáporná čísla: \pojem{od \(-2^{n-1}\) do \(2^{n-1}-1\)}. Nahoře je o jedno méně, protože mezi nezáporná patří i nula.
+
+Záporná čísla se ukládají v doplňkovém kódu \zdrojo{W11b}{Primitive Data Types}. Nejvyšší bit má zápornou váhu, u typu \kr{byte} je to −128:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{bity} & \textbf{výpočet} & \textbf{hodnota} \\
+\midrule
+\texttt{0111 1111} & 64 + 32 + 16 + 8 + 4 + 2 + 1 & 127 \\
+\texttt{1000 0000} & −128 & −128 \\
+\texttt{1111 1111} & −128 + 127 & −1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Stačí se podívat na první bit a poznáš znaménko \dopl.}
+
+\otazka{Co je přetečení?}{
+Výsledek se \pojem{nevejde do rozsahu typu, vyšší bity se zahodí a hodnota pokračuje od druhého konce}. Java to nijak neohlásí \zdrojo{W12d}{4.2.2}.
+\kod[firstline=3, lastline=9, gobble=8]{15/Preteceni.java}
+Vypíše se \kr{-2147483648}, \kr{-1794967296}, \kr{2500000000} a znovu \kr{-1794967296}.
+
+Poslední řádek je nejčastější past. Rozhoduje typ \pojem{čísel, která násobíš}, ne typ proměnné, do které výsledek ukládáš. Dvě hodnoty \kr{int} se vynásobí jako \kr{int}, přetečou a do \kr{long} se uloží až pokažené číslo \dopl.}
+
+\otazka{Jak přetečení předejít nebo ho aspoň poznat?}{
+\begin{itemize}
+  \item Počítej v \kr{long}. Stačí, aby byl \kr{long} \pojem{jeden operand}: \kr{50_000L * 50_000} nebo \kr{(long) a * b}.
+  \item Použij \kr{Math.addExact} nebo \kr{Math.multiplyExact}. Při přetečení vyhodí \kr{ArithmeticException}, takže se chyba neschová \zdrojo{W11a}{Math}.
+  \item Podezřelý je záporný výsledek tam, kde se sčítala jen kladná čísla. Není to ale spolehlivý test, přetečené číslo může vyjít i kladné \dopl.
+\end{itemize}}
+
+\otazka{Co se stane při dělení dvou celých čísel?}{
+Výsledek je celé číslo a \pojem{desetinná část se zahodí}, zaokrouhluje se směrem k nule \zdrojo{W12d}{15.17.2}. Jakmile je jeden operand desetinný, dělí se desetinně.
+\kod[firstline=3, lastline=8, gobble=8]{15/Deleni.java}
+Vypíše se 3, 1, 3.5, 3.5, 3.0 a na posledním řádku −3 a −1.
+
+V pátém řádku se nejdřív celočíselně vydělí a teprve hotová trojka se převede na 3.0. Je pozdě. Průměr proto piš jako \kr{(double) soucet / pocet} \dopl.}
+
+\otazka{Proč vyučující v objemu koule píše \kr{(double)4 / 3}?}{
+Protože samotné \kr{4 / 3} je 1 a objem by vyšel o čtvrtinu menší. Přetypování platí jen pro čtyřku, ale to stačí, protože se \pojem{dělí desetinně, když je desetinný aspoň jeden operand} \zdrojo{P5}{koule/Koule.java}.
+
+Brnění draka zvyšuje vyučující o čtvrtinu jen celými čísly \zdrojo{P5}{beasts/EmberDragon.java}, výrazem \kr{(getArmor() * 5) / 4}. Tam zase záleží na pořadí. Pro brnění 10 vyjde 50 / 4 = 12. Kdyby se napřed dělilo, bylo by 5 / 4 = 1 a brnění by zůstalo 10. U celých čísel tedy \pojem{nejdřív násob, potom děl}, jen pozor na přetečení \dopl.}
+
+\otazka{Co vrací operátor \texttt{\%} a jak se chová u záporných čísel?}{
+\pojem{Zbytek po celočíselném dělení.} \texttt{7 \% 2} je 1. Používá se na sudá a lichá čísla, na poslední číslici (\texttt{x \% 10}) a na návrat na začátek pole.
+
+Znaménko má zbytek podle dělence, takže \texttt{-7 \% 2} je −1 \zdrojo{W12d}{15.17.3}. Test lichosti \texttt{cislo \% 2 == 1} proto pro záporná čísla selže. Bezpečnější je ptát se \texttt{cislo \% 2 != 0} \dopl.}
+
+\otazka{Jaké operace jdou s primitivními typy dělat?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.19\textwidth}p{0.33\textwidth}p{0.4\textwidth}@{}}
+\toprule
+\textbf{druh} & \textbf{operátory} & \textbf{na co pamatovat} \\
+\midrule
+aritmetické & \texttt{+ - * / \%} & dvě celá čísla dají celé číslo \\
+změna o jedna & \kr{++}, \kr{--} & \kr{i++} vrátí starou hodnotu, \kr{++i} novou \\
+přiřazovací & \kr{=}, \kr{+=}, \kr{*=} & \kr{x += 5} je zkratka za \kr{x = x + 5} \\
+porovnávací & \kr{==}, \kr{!=}, \kr{<}, \kr{>=} & výsledek je \kr{boolean} \\
+logické & \texttt{\&\&}, \texttt{||}, \texttt{!} & jen pro \kr{boolean} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Operace s typy \kr{byte}, \kr{short} a \kr{char} dávají výsledek \kr{int} \zdrojo{W12d}{4.2.2}. Proto se \kr{b = b + 1} pro \kr{byte} nepřeloží, kdežto \kr{b += 1} a \kr{b++} ano: přetypování zpátky mají v sobě schované \zdrojo{W12d}{15.26.2}. \dopl.}
+
+\otazka{Co znamená, že se logické operátory vyhodnocují zkráceně?}{
+Druhá část se vyhodnotí, \pojem{jen když o výsledku ještě není rozhodnuto}. U \texttt{\&\&} stačí, aby první část neplatila, u \texttt{||} aby platila, a dál se nejde \zdrojo{W12d}{15.23, 15.24}.
+
+Využívá se to jako pojistka: \texttt{if (s != null \&\& s.length() > 0)}. Když je \kr{s} prázdný odkaz, na délku se program vůbec nezeptá. V opačném pořadí by skončil výjimkou \kr{NullPointerException} \dopl.}
+
+\otazka{Proč \kr{0.1 + 0.2} není přesně 0.3?}{
+Protože \kr{double} ukládá čísla \pojem{ve dvojkové soustavě s omezeným počtem číslic}. Jedna desetina tam má nekonečný rozvoj, podobně jako třetina v desítkové soustavě, a musí se useknout. Program vypíše \kr{0.30000000000000004} a \kr{0.1 + 0.2 == 0.3} je \kr{false}.
+
+Desetinná čísla proto porovnávej podmínkou \kr{Math.abs(a - b) < 0.000001}. Pro peníze se \kr{double} nehodí \zdrojo{W11b}{Primitive Data Types}. Jednoduché řešení je počítat v haléřích jako \kr{long}. O chybách výpočtu víc v otázce 21 \dopl.}
+
+\otazka{Co se stane při dělení nulou?}{
+U celých čísel program vyhodí \pojem{ArithmeticException} \zdrojo{P5}{vyjimky/Vyjimky1.java}. U desetinných žádná výjimka nepřijde: \kr{5.0 / 0} je \kr{Infinity} a \kr{0.0 / 0} je \kr{NaN}, tedy není číslo \zdroj{SR11}{3}.
+
+Nebezpečnější je druhý případ. Průměr z prázdného pole vyjde \kr{NaN}, program běží dál a chybu si nikdo nemusí všimnout. Počet proto zkontroluj před dělením \dopl.}
+
+\otazka{Kdy se typ převede sám a kdy musíš přetypovat?}{
+Sám se převede \pojem{typ s menším rozsahem na typ s větším}, tedy ve směru \kr{byte}, \kr{short}, \kr{int}, \kr{long}, \kr{float}, \kr{double} \zdrojo{L31}{Datové typy Javy}. Stejně tak \kr{char} na \kr{int}. Opačně se může hodnota ztratit, a proto to musíš potvrdit typem v závorce.
+\begin{itemize}
+  \item \kr{(int) 3.99} je 3. Přetypování \pojem{usekne}, nezaokrouhlí. Zaokrouhluje \kr{Math.round(3.99)}, vyjde 4.
+  \item \kr{(byte) 200} je −56. Zůstane jen spodních osm bitů, a ty mají jako \kr{byte} hodnotu 200 − 256 \zdrojo{W12d}{5.1.3}.
+  \item Text na číslo přetypovat nejde vůbec. Na to je metoda \kr{Integer.parseInt} \dopl.
+  \item I automatický převod může být nepřesný. \kr{float} má větší rozsah než \kr{int}, ale jen asi 7 platných číslic, takže z 16\,777\,217 udělá 16\,777\,216 \zdrojo{W12d}{5.1.2}.
+\end{itemize}}
+
+\otazka{Proč se se znakem \kr{char} dá počítat?}{
+Protože v něm je \pojem{číslo znaku v tabulce Unicode} \zdrojo{L31}{Datové typy Javy}. Písmena i číslice jdou v tabulce za sebou, takže:
+\begin{itemize}
+  \item \kr{'7' - '0'} je 7, tedy číslice převedená na hodnotu,
+  \item \kr{'A' + 1} je 66 a \kr{(char) ('A' + 1)} je \kr{B},
+  \item \texttt{z >= 'A' \&\& z <= 'Z'} pozná velké písmeno bez háčků a čárek.
+\end{itemize}
+Tak se posouvají písmena v Caesarově šifře (viz otázka 19). Písmena s diakritikou leží v tabulce jinde, na ta je metoda \kr{Character.isLetter} \dopl.}
+
+\otazka{Co je obalová třída a k čemu je?}{
+Třída, která \pojem{zabalí primitivní hodnotu do objektu}: \kr{int} a \kr{Integer}, \kr{double} a \kr{Double}, \kr{char} a \kr{Character} \zdroj{SR11}{2}. Je potřeba ze dvou důvodů:
+\begin{itemize}
+  \item kolekce umí ukládat jen objekty, proto \kr{List<Integer>},
+  \item primitivní typ nemá metody, obalová třída ano: \kr{Integer.parseInt("42")}, \kr{Integer.MAX_VALUE}, \kr{Character.isDigit(z)}.
+\end{itemize}
+Převod tam i zpět dělá Java sama \zdrojo{W13e}{Autoboxing and Unboxing}. Když ale rozbaluje \kr{null}, skončí to výjimkou \kr{NullPointerException} \dopl.}
+
+\otazka{Proč se dva objekty \kr{Integer} nemají porovnávat přes \kr{==}?}{
+Protože \kr{==} u objektů porovná \pojem{odkazy, ne čísla}. Navíc to někdy náhodou vyjde:
+\kod[firstline=3, lastline=5, gobble=8]{15/Obaly.java}
+Vypíše se \kr{true false true}. Pro čísla od −128 do 127 používá Java vždy tytéž objekty, to je zaručené. U větších čísel zaručené není nic a pro tisícovku tu vznikly dva různé objekty \zdrojo{W12d}{5.1.7}. Program tak projde zkouškou s malými čísly a selže na větších. Používej \kr{equals}, nebo si hodnotu ulož do \kr{int} \dopl.}
+
+\otazka{Jakou hodnotu má proměnná, do které se nic neuložilo?}{
+Záleží, kde je. \pojem{Atributy a prvky pole} dostanou výchozí hodnotu: čísla nulu, \kr{boolean} \kr{false}, odkazy \kr{null}. \pojem{Lokální proměnná} v metodě nedostane nic a překladač ji nedovolí přečíst \zdrojo{W11b}{Primitive Data Types}.
+
+U lokální proměnné tak chyba vyjde najevo hned. U atributu ne: zapomenutý \kr{String} je \kr{null} a program spadne až při prvním použití \dopl.}
+
+\otazka{Jaký typ zvolíš pro věk, cenu, PSČ a telefon?}{
+Věk \kr{int}, cenu v haléřích \kr{long} nebo \kr{int}, PSČ a telefon \pojem{String}.
+
+Pomůže otázka, jestli má smysl s hodnotou počítat. Součet dvou telefonů nikoho nezajímá a jako číslo by přišel o znak \kr{+}, mezery a úvodní nuly \dopl.}

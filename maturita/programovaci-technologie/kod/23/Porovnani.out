@@ -1,0 +1,4 @@
+HashMap        [kocka, mys, had, pes]
+LinkedHashMap  [pes, kocka, mys, had]
+TreeMap        [had, kocka, mys, pes]
+HashSet        4

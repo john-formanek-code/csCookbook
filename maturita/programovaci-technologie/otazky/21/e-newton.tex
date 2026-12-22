@@ -1,0 +1,139 @@
+% Podotázka b: Newtonova metoda tečen, srovnání s metodou sečen
+\section{Newtonova metoda tečen}\label{sec:21-newton}
+
+\otazka{Vysvětli princip Newtonovy metody.}{
+V bodě na grafu uděláš \pojem{tečnu} a místo, kde protne osu \textit{x}, vezmeš jako další odhad kořene. To opakuješ, dokud se odhady mění \zdroj{W3}{16--17}.
+
+Funguje to proto, že tečna křivku v okolí bodu dotyku dobře nahrazuje. U křivky průsečík s osou spočítat neumíš, u přímky je to jedno dělení. Čím blíž ke kořeni jsi, tím je náhrada přesnější.
+\begin{schema}{Průběh tečen pro \(f(x) = x^2 - 2\) ze startu 3: odhady 3, potom 1,833 a 1,462}{\dopl}
+\begin{tikzpicture}[zaklad, x=46mm, y=6.2mm]
+  \draw[->] (0.95,0) -- (3.3,0) node[right]{x};
+  \draw[line width=1pt] plot[domain=1.02:3.07, samples=60] (\x, {\x*\x-2});
+  \draw[vybrany] (1.68,-0.92) -- (3.08,7.48);
+  \draw[dashed] (3,0) node[below]{\(x_0 = 3\)} -- (3,7);
+  \fill (3,7) circle[radius=1.6pt];
+  \draw[vybrany] (1.3,-0.594) -- (2.13,2.449);
+  \draw[dashed] (1.8333,0) -- (1.8333,1.3611);
+  \fill (1.8333,1.3611) circle[radius=1.6pt];
+  \fill (1.8333,0) circle[radius=1.3pt]; \node[below right=1pt and -2pt] at (1.8333,0) {\(x_1 = 1{,}833\)};
+  \fill (1.4621,0) circle[radius=1.3pt];
+  \node (x2) at (1.52,-1.9) {\(x_2 = 1{,}462\)}; \draw[->] (x2) -- (1.4621,-0.15);
+  \node (k) at (1.12,1.5) {kořen}; \draw[->] (k) -- (1.405,0.12);
+  \node[anchor=east] at (2.62,5.2) {1. tečna};
+  \node[anchor=east] at (1.98,2.5) {2. tečna};
+\end{tikzpicture}
+\end{schema}}
+
+\otazka{Co je tečna a co derivace?}{
+\pojem{Tečna} je přímka, která se grafu v daném bodě dotýká a má tam stejný sklon. \pojem{Derivace} v bodě je číslo, které tenhle sklon udává: o kolik tečna stoupne, když se posuneš o jedničku doprava.
+
+Příklad: \(x^2 - 2\) má derivaci \(2x\). V bodě 3 je to 6, graf tam tedy prudce stoupá. V bodě 0 je to 0, tečna je vodorovná. Záporná derivace znamená, že graf klesá \dopl.}
+
+\otazka{Jak vznikne vzorec Newtonovy metody?}{
+Stojíš ve výšce \(f(x)\) a po tečně chceš sejít na osu. \pojem{Vzdálenost je výška dělená sklonem}, stejně jako čas je dráha dělená rychlostí. O tolik se posuneš:
+\[ x_{\text{nové}} = x - \frac{f(x)}{f'(x)} \]
+Přesné odvození: tečna má rovnici \(y - f(x_0) = f'(x_0)(x - x_0)\) a na ose je \(y = 0\). Odtud se vyjádří \textit{x} \zdroj{W3}{16}.
+
+Směr vyjde sám. Když je funkce kladná a roste, jde se doleva. Když je záporná a roste, zlomek je záporný a jde se doprava \dopl.}
+
+\otazka{Které derivace se hodí umět z hlavy?}{
+Hlavně \pojem{derivaci mocniny}: \(x^n\) má derivaci \(n x^{n-1}\). Číslo samotné má derivaci 0 a \(x\) má derivaci 1. Součet se derivuje po členech, násobek zůstane. Z \(x^3 - 4x + 1\) je tedy \(3x^2 - 4\).
+
+Pro rovnici s exponentem ještě \(2^x\), derivace je \(2^x \ln 2\). V Javě je přirozený logaritmus \kr{Math.log} a mocnina \kr{Math.pow(2, x)} \dopl.}
+
+\otazka{Jak zvolíš startovací bod?}{
+\pojem{Co nejblíž ke kořeni}, proto se i tady nejdřív separuje. Obecně je úspěch zaručený jen z dost blízkého startu \zdroj{W18a}{27}.
+
+Z intervalu s opačnými znaménky se bere kraj, ve kterém má funkce stejné znaménko jako druhá derivace. Ta říká, na kterou stranu se graf prohýbá. Jistotu to dává, jen když na celém intervalu \pojem{není nulová první ani druhá derivace} \zdroj{W3}{16}. Graf pak pořád jen roste, nebo jen klesá, a prohýbá se stále stejným směrem.
+
+Pro \(x^2 - 2\) na intervalu od 1 do 2 je první derivace \(2x\) i druhá derivace 2 všude kladná. Kladná je i hodnota ve dvojce, začíná se tedy ve \pojem{2} a odhady jdou ke kořeni z jedné strany \dopl.}
+
+\otazka{Jak rychle se Newtonova metoda blíží ke kořeni?}{
+Blízko kořene se v každém průchodu \pojem{zhruba zdvojnásobí počet správných číslic}, pokud tam derivace není nula \zdroj{W18a}{29--30}. Pro \(\sqrt{2}\) ze startu 2:
+\begin{center}\small
+\begin{tabular}{@{}rll@{}}
+\toprule
+\textbf{průchod} & \textbf{odhad} & \textbf{chyba} \\
+\midrule
+1 & 1,5 & 0,086 \\
+2 & 1,416666666667 & 0,0025 \\
+3 & 1,414215686275 & 0,0000021 \\
+4 & 1,414213562375 & 0,0000000000016 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Půlení za jeden průchod zmenší největší možnou chybu jen na polovinu. Z velké dálky ale Newtonova metoda takhle rychlá není, protože tam tečna křivku nahrazuje špatně \dopl.}
+
+\otazka{Kdy Newtonova metoda selže?}{
+\begin{itemize}
+  \item \pojem{Derivace je nula.} Tečna je vodorovná, osu neprotne a ve vzorci se dělí nulou \zdroj{W18a}{30}. U \(x^2 - 2\) se to stane ve startu 0.
+  \item \pojem{Zacyklení.} Odhady přeskakují pořád mezi stejnými body.
+  \item \pojem{Špatný start.} Odhad odskočí daleko nebo k jinému kořeni \zdroj{W3}{16, 18}.
+  \item \pojem{Rovnice kořen nemá.} U \(x^2 + 1 = 0\) odhady skáčou bez konce.
+\end{itemize}
+Obrázek ukazuje zacyklení. Tečna v bodě 0 vede do 1 a tečna v bodě 1 zase zpátky do 0.
+\begin{schema}{Zacyklení pro \(f(x) = x^3 - 2x + 2\) ze startu 0}{\dopl}
+\begin{tikzpicture}[zaklad, x=28mm, y=8mm]
+  \draw[->] (-2.1,0) -- (1.9,0) node[right]{x};
+  \draw[line width=1pt] plot[domain=-1.95:1.45, samples=60] (\x, {\x*\x*\x-2*\x+2});
+  \draw[vybrany] (-0.15,2.3) -- (1.12,-0.24);
+  \draw[vybrany] (-0.2,-0.2) -- (1.35,1.35);
+  \fill (0,2) circle[radius=1.6pt]; \fill (1,1) circle[radius=1.6pt];
+  \draw[dashed] (0,2) -- (0,0); \draw[dashed] (1,1) -- (1,0);
+  \node[below right=0pt and -1pt] at (0,0) {0};
+  \node[below left=0pt and 1pt] at (1,0) {1};
+  \node[anchor=west] at (1.25,0.85) {tečna v bodě 1};
+  \node[anchor=west] at (0.12,2.35) {tečna v bodě 0};
+  \node[below right] at (-1.75,0) {skutečný kořen};
+  \fill (-1.7693,0) circle[radius=1.6pt];
+\end{tikzpicture}
+\end{schema}
+Pomůže jiný start, blíž ke kořeni. V programu musí být omezený počet průchodů.}
+
+\otazka{Může Newtonova metoda najít jiný kořen, než čekáš?}{
+Ano, \pojem{žádný interval nehlídá}. Přednáška VUT to ukazuje na rovnici \(\mathrm{e}^x - 2x - 2 = 0\) s kořeny −0,768 a 1,678 \zdroj{W3}{18}. Ze startu 0,69 metoda odskočí do −219,9 a skončí u prvního kořene. Ze startu 0,70 odskočí do 101,5 a pomalu se vrací k druhému.
+
+Starty jsou skoro stejné, jenže mezi nimi je bod s nulovou derivací. Tečna je tam téměř vodorovná a osu protne hodně daleko, jednou vlevo a jednou vpravo.}
+
+\otazka{Jak Newtonovu metodu naprogramuješ?}{
+Cyklem s \pojem{omezeným počtem průchodů}, který skončí dřív, jakmile se odhad přestane měnit:
+\kod[firstline=5, lastline=15, gobble=4]{21/Newton.java}
+Absolutní hodnota \kr{Math.abs} je nutná. Odhad se může posunout i doleva a záporný rozdíl by podmínku splnil hned v prvním průchodu. Za cyklus se program dostane jen tehdy, když došly průchody \dopl.}
+
+\otazka{Jak vypadá Newtonova metoda pro odmocninu?}{
+Vzorec se zjednoduší na \pojem{průměr odhadu a podílu}:
+\[ x_{\text{nové}} = x - \frac{x^2 - c}{2x} = \frac{1}{2}\left(x + \frac{c}{x}\right) \]
+Dává to smysl i bez derivace. Když je odhad větší než odmocnina z \textit{c}, je podíl \(c : x\) menší než ona a pravda leží mezi nimi. Pro \textit{c} = 2 a odhad 2 je podíl 1 a průměr 1,5.
+
+Stejnou funkci máš i ve svém rozepsaném souboru \zdrojo{VP1}{newton.java}, jen cyklus v něm zůstal prázdný.}
+
+\otazka{Jaké jsou výhody a nevýhody Newtonovy metody?}{
+\begin{itemize}
+  \item \pojem{Výhody:} je velmi rychlá a stačí jí jediný startovací bod.
+  \item \pojem{Nevýhody:} potřebuje derivaci, nemusí konvergovat a může dojít k jinému kořeni \zdroj{W3}{16}.
+\end{itemize}
+Vymění se tedy jistota za rychlost, přesně naopak než u půlení \dopl.}
+
+\otazka{Co je metoda sečen a čím se liší od metody tečen?}{
+Místo tečny používá \pojem{sečnu}, přímku přes dva poslední body grafu. Její průsečík s osou \textit{x} je další odhad \zdroj{W3}{19}.
+\begin{itemize}
+  \item \pojem{Tečna} vychází z jednoho bodu a potřebuje derivaci.
+  \item \pojem{Sečna} potřebuje dva startovací body, zato jí stačí samotná funkce.
+\end{itemize}
+Hodí se, když derivaci neznáš nebo je složitá. Je o něco pomalejší a taky může selhat. Okruh pro rok 2027 chce tečny \zdroj{Z2}{3}, sečny jsou v poznámkách absolventa \zdroj{SR24}{2}.}
+
+\otazka{Porovnej půlení, tečny a sečny.}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.22\textwidth}p{0.22\textwidth}p{0.22\textwidth}@{}}
+\toprule
+& \textbf{půlení intervalu} & \textbf{Newtonova (tečny)} & \textbf{sečny} \\
+\midrule
+co potřebuje & interval s opačnými znaménky & derivaci a jeden start & dva starty \\
+co využije & znaménko funkce & hodnotu a sklon & dvě hodnoty \\
+dojde vždy? & ano & ne & ne \\
+rychlost & pomalá, stálá & velmi rychlá u kořene & rychlá u kořene \\
+průchodů pro \(\sqrt{2}\) & 14 & 4 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední řádek platí pro přesnost 0,0001: půlení na intervalu od 1 do 2, Newton ze startu 2, sečny ze startů 1 a 2 \dopl. Jistotu a rychlost metod takhle rozděluje i přednáška VUT \zdroj{W3}{6}.}

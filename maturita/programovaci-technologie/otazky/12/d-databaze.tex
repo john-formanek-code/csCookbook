@@ -1,0 +1,129 @@
+% Podotázka 3: propojení s databází
+\section{Propojení webové aplikace s databází}\label{sec:12-databaze}
+
+\otazka{Proč webová aplikace potřebuje databázi?}{
+Protože drží data \pojem{trvale, pro všechny uživatele a v pořádku}. Dynamické aplikace podle vyučujícího s databází pracují velmi často, v předmětu je to MySQL \zdroj{P11}{11}.
+
+Proměnná zmizí na konci skriptu, session patří jednomu člověku. Objednávku ale musí vidět i prodejce, a to i za týden. Oproti souboru umí databáze rychle hledat, hlídat pravidla (cizí klíč, povinný sloupec) a zvládne, když do ní zapisuje víc lidí najednou \dopl.}
+
+\otazka{Jak probíhá typická komunikace webové aplikace s databází?}{
+\pojem{Prohlížeč požádá server, PHP se zeptá databáze a z odpovědi složí stránku.}
+\begin{schema}{Cesta jednoho požadavku od prohlížeče k databázi a zpět}{\dopl}
+\begin{tikzpicture}[vd]
+  \node[proces, minimum height=11mm, minimum width=25mm] (b) {prohlížeč\\(klient)};
+  \node[proces, minimum height=11mm, minimum width=25mm, right=36mm of b] (p) {webový server\\s PHP};
+  \node[proces, minimum height=11mm, minimum width=25mm, right=36mm of p] (d) {databáze\\MySQL};
+  \draw[tok] ([yshift=2mm]b.east) -- node[above]{1. požadavek HTTP} ([yshift=2mm]p.west);
+  \draw[tok] ([yshift=2mm]p.east) -- node[above]{3. dotaz SQL} ([yshift=2mm]d.west);
+  \draw[tok] ([yshift=3mm]d.south west) -- node[below]{4. řádky} ([yshift=3mm]p.south east);
+  \draw[tok] ([yshift=3mm]p.south west) -- node[below]{6. hotové HTML} ([yshift=3mm]b.south east);
+  \node[below=5mm of p, align=center] {2. PHP zkontroluje vstup\\5. PHP složí z řádků HTML};
+\end{tikzpicture}
+\end{schema}
+\begin{enumerate}
+  \item Uživatel odešle formulář nebo klikne na odkaz.
+  \item Server spustí skript, ten zkontroluje vstup a připojí se k databázi.
+  \item PHP pošle dotaz, třeba \kr{SELECT}.
+  \item Databáze najde řádky a vrátí je.
+  \item PHP z každého řádku udělá kus HTML.
+  \item Server pošle hotovou stránku a připojení se zavře.
+\end{enumerate}
+Každý další požadavek projde celou cestu znovu.}
+
+\otazka{Proč prohlížeč nemluví s databází přímo?}{
+Protože by musel znát \pojem{heslo k databázi}, a co má prohlížeč, to má i návštěvník. Mohl by si pak přečíst nebo smazat cokoli.
+
+PHP mezi nimi funguje jako \pojem{prostředník, který hlídá pravidla}: kontroluje vstup, ověří přihlášení a vydá jen data, která uživatel vidět smí. Databáze navíc může být na jiném počítači, který z internetu vůbec není dostupný \dopl.}
+
+\otazka{Jaký je rozdíl mezi PDO a mysqli?}{
+Jsou to dvě knihovny PHP pro práci s databází. \pojem{PDO} umí víc druhů databází, \pojem{mysqli} jen MySQL a MariaDB. Obě umí připravené dotazy \zdroj{W10n}{}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & \textbf{PDO} & \textbf{mysqli} \\
+\midrule
+hodnoty do dotazu & pole v \kr{execute([...])} & \kr{bind_param} i s typy \\
+načtení řádku & \kr{$query->fetch()} & \kr{$result->fetch_assoc()} \\
+zápis & jen objektově & objektově i funkcemi \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prezentace vyučujícího používají metody PDO: \kr{prepare}, \kr{execute} a výjimku \kr{PDOException} \zdroj{P11}{32}. V jedné aplikaci se knihovny nemíchají, objekt jedné nemá metody druhé \dopl.}
+
+\otazka{Jak se PHP připojí k databázi?}{
+Vytvoří se objekt a předá se mu \pojem{adresa serveru, název databáze, uživatel a heslo}:
+\kod{12/db.php}
+\begin{itemize}
+  \item První parametr je připojovací řetězec: druh databáze, server, databáze a kódování kvůli češtině \zdroj{W10j}{}.
+  \item Uživatel \kr{root} s prázdným heslem je výchozí nastavení balíku XAMPP a stačí jen na zkoušení. Na skutečném serveru má mít aplikace vlastní účet jen s nutnými právy \dopl.
+  \item Nastavení \kr{ERRMODE_EXCEPTION} způsobí, že chyba v dotazu vyhodí výjimku \zdroj{W10i}{}.
+\end{itemize}
+Kód je ve \pojem{zvláštním souboru} a ostatní ho vloží příkazem \kr{require_once "db.php";} \zdroj{SV26}{1}. Změna hesla je pak na jednom místě. Část \kr{once} znamená, že se soubor vloží jen jednou, i když si ho skript vyžádá dvakrát \zdrojo{P9}{cv2}.}
+
+\otazka{Jak vypíšeš data z databáze na stránku?}{
+\pojem{Připojit, připravit, spustit, číst, vypsat}:
+\kod[firstline=2, lastline=15]{12/knihy.php}
+Pro adresu \kr{knihy.php?do=190} vypíše tabulku tří knih do 190 Kč. Databáze vrátila jen řádky, které vyhovují podmínce, a už seřazené. O filtrování a řazení se tedy PHP nestará \dopl.
+
+Za \kr{SELECT} se píšou sloupce, které se mají zobrazit. Hvězdička by vrátila všechny \zdroj{P14}{21}, i ty, které stránka nepotřebuje.}
+
+\otazka{Jak tentýž výpis vypadá v mysqli?}{
+Přibude krok s typy hodnot a převzetí výsledku \zdroj{W10m}{}:
+\kod[firstline=2, lastline=13]{12/knihy_mysqli.php}
+Písmena v \pojem{\kr{bind_param}} odpovídají otazníkům po řadě: \kr{i} je celé číslo, \kr{d} desetinné a \kr{s} text. Pro text a celé číslo by to tedy bylo \kr{"si"}. Připojení má jiné pořadí parametrů než PDO: server, uživatel, heslo, databáze.}
+
+\otazka{Co vrací \kr{fetch} a proč je v cyklu \kr{while}?}{
+Každé zavolání vrátí \pojem{jeden další řádek} jako pole. Když řádky dojdou, vrátí \kr{false} a cyklus skončí. Počet řádků proto nemusíš znát předem.
+
+S volbou \pojem{\kr{FETCH_ASSOC}} jsou klíče názvy sloupců: \kr{$row["nazev"]} \zdroj{SV26}{2}. Bez ní je každá hodnota v poli dvakrát, pod názvem i pod číslem. Když čekáš jediný řádek, třeba detail knihy, stačí jedno \kr{fetch} bez cyklu a kontrola, jestli nevrátilo \kr{false} \dopl.}
+
+\otazka{Co je připravený dotaz (prepared statement)?}{
+Dotaz, ve kterém jsou \pojem{místo hodnot otazníky} a hodnoty se posílají zvlášť. Vyučující upozorňuje, že se používá „kvůli bezpečnosti“ \zdroj{P11}{32}.
+\begin{enumerate}
+  \item \pojem{\kr{prepare}}: databáze dostane příkaz s otazníky a rozebere ho.
+  \item \pojem{\kr{execute}}: dostane hodnoty a dosadí je na místa otazníků.
+\end{enumerate}
+\zdroj{W10m}{} Příkaz už je v té chvíli hotový, takže hodnota \pojem{jeho význam změnit nemůže}. Zůstane textem, i kdyby v ní byl kus SQL. Vedlejší výhoda: apostrof v příjmení O'Brien dotaz nerozbije.
+
+Přesně takhle to dělá mysqli. PDO s MySQL oba kroky ve výchozím nastavení jen napodobuje: hodnoty ošetří a dosadí do dotazu samo a databázi pošle hotový příkaz \zdroj{W112m}{}. Ochrana je stejná, protože hodnotu do uvozovek uzavírá knihovna, ne programátor \dopl.
+
+Otazníkem se dá nahradit jen hodnota, ne název tabulky nebo sloupce \dopl.}
+
+\otazka{Co je SQL injection?}{
+Útok, při kterém uživatel \pojem{vepíše do vstupu kus SQL} a změní tím význam dotazu. Jde to, když se vstup přilepí přímo do textu příkazu \zdroj{W10b}{}:
+\kod[firstline=4, lastline=12]{12/injection.php}
+Výstup:
+\kod{12/injection.out}
+Podmínka \kr{'1'='1'} platí vždycky, takže slepený dotaz vydal \pojem{všechny čtenáře}. Připravený dotaz hledal e-mail, který doslova zní \kr{' OR '1'='1}, a nic nenašel. Stejně by šlo obejít přihlášení nebo smazat data.
+
+Obranou jsou \pojem{připravené dotazy}, a to i pro hodnoty z odkazu nebo z cookie. Název sloupce, podle kterého se má řadit, otazníkem předat nejde. Ten skript porovná se seznamem povolených názvů a cokoli jiného odmítne \zdroj{W10b}{}.}
+
+\otazka{Jak se data z formuláře uloží do databáze?}{
+Příkazem \pojem{\kr{INSERT}} s připravenými hodnotami \zdroj{P11}{28, 32} a po uložení se prohlížeč přesměruje:
+\kod[firstline=4, lastline=13]{12/pridat.php}
+Funkce \kr{header} s hlavičkou \kr{Location} řekne prohlížeči, ať otevře jinou stránku. Za ní patří \pojem{\kr{exit}}. Bez něj skript pokračuje dál a mohl by udělat i to, co neměl \zdroj{W09e}{}.}
+
+\otazka{Proč se po uložení přesměrovává?}{
+Kdyby skript po uložení rovnou vypsal \textit{Uloženo}, zůstala by v prohlížeči stránka, která vznikla odesláním formuláře. \pojem{Obnovení (F5) by formulář poslalo znovu} a záznam by se vložil podruhé.
+
+Po přesměrování má prohlížeč na obrazovce stránku načtenou metodou GET a obnovuje jen ji. Postupu se říká POST, přesměrování, GET \zdroj{W09t}{}.}
+
+\otazka{Jak se upravuje a maže konkrétní záznam?}{
+Skript musí vědět, o který jde, a k tomu slouží \pojem{id}. Předá se odkazem nebo skrytým polem a v SQL je v podmínce \kr{WHERE} \zdroj{P12}{21, 24}\zdroj{P13}{33}:
+\begin{itemize}
+  \item úprava: \kr{UPDATE kniha SET cena = ? WHERE id_kniha = ?}
+  \item smazání: \kr{DELETE FROM kniha WHERE id_kniha = ?}
+\end{itemize}
+Bez \kr{WHERE} by se změnily nebo smazaly \pojem{všechny řádky} \zdroj{P12}{28}\zdroj{P13}{29}. Úprava má dva kroky: \kr{SELECT} načte současné hodnoty do formuláře, \kr{UPDATE} uloží nové. Mazat přímo odkazem se nedoporučuje \viz{sec:12-rozpory}.}
+
+\otazka{Co má aplikace udělat, když databáze ohlásí chybu?}{
+PHP vyhodí výjimku \kr{PDOException}. Zachytí se v bloku \pojem{\kr{try} a \kr{catch}} \zdroj{P11}{32}.
+
+Uživatel má dostat srozumitelnou větu, například že databáze není dostupná. \pojem{Podrobnosti patří jen programátorovi}: v hlášce může být název tabulky nebo jméno uživatele databáze a to útočníkovi pomáhá \zdroj{W112g}{}. Vypisovat \kr{$e->getMessage()}, jak to dělá ukázka v prezentaci, je v pořádku jen při vývoji \dopl.}
+
+\otazka{Co je XSS a jak se mu brání?}{
+Cross-site scripting: útočník dostane na cizí stránku \pojem{vlastní JavaScript}, který se spustí ostatním návštěvníkům \zdroj{W112d}{}. Stačí, aby web vypsal cizí text beze změny:
+\kod[firstline=2, lastline=4]{12/xss.php}
+První řádek by v prohlížeči spustil skript, druhý ho jen ukáže jako text. Skript by mohl třeba odeslat cizí cookie nebo přepsat obsah stránky.
+
+Obrana je \pojem{\kr{htmlspecialchars} při každém výpisu}: ze znaku \kr{<} udělá \kr{&lt;} \zdroj{W09g}{}. Pravidlo se dobře pamatuje: do SQL otazník, do HTML \kr{htmlspecialchars}.}

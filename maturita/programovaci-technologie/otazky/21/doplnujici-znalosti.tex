@@ -1,0 +1,55 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Jak počítá počítač}\label{sec:21-dopl-pocitac}
+
+\otazka{Jak počítač spočítá sinus, když umí jen sčítat a násobit?}{
+Nahradí ho \pojem{polynomem}, který se od něj na malém úseku skoro neliší. Pro malý úhel v radiánech:
+\[ \sin x \doteq x - \frac{x^3}{6} + \frac{x^5}{120} \]
+V bodě 0,5 vyjde 0,479427, správně je 0,479426. Víc členů znamená víc správných číslic. Polynom se vyhodnotí Hornerovým schématem.
+
+Proto jsou polynomy tak důležité: převádějí složité funkce na násobení a sčítání \dopl.}
+
+\otazka{Může se výsledek zkazit, i když má \kr{double} šestnáct číslic?}{
+Ano, hlavně při \pojem{odčítání dvou skoro stejných čísel} \zdroj{W18a}{12}. Shodné číslice na začátku se odečtou a zbudou ty poslední, které jsou zatížené zaokrouhlením.
+
+Příklad: rovnice \(x^2 - 10^8 x + 1 = 0\) má menší kořen skoro přesně \(10^{-8}\). Obyčejný vzorec s diskriminantem dá v Javě \(7{,}45 \cdot 10^{-9}\), tedy chybu přes 25\,\%. Pomůže jiný postup: větší kořen vyjde dobře a menší dostaneš z toho, že jejich součin je 1 \dopl.}
+
+\section{Metody do hloubky}\label{sec:21-dopl-metody}
+
+\otazka{Jak se obejít bez ručně počítané derivace?}{
+Spočítat ji \pojem{numericky} jako sklon přímky přes dva velmi blízké body:
+\[ f'(x) \doteq \frac{f(x + h) - f(x - h)}{2h} \]
+Pro \(x^2 - 2\) v bodě 3 a \(h = 0{,}00001\) vyjde správných 6 s chybou až na jedenáctém desetinném místě. Příliš malé \textit{h} výsledek zase zkazí: s \(h = 10^{-15}\) vyjde 5,33, protože se odečítají skoro stejná čísla.
+
+Hodí se to i jako kontrola derivace spočítané na papíře \dopl.}
+
+\otazka{Proč Newtonova metoda u některých kořenů zpomalí?}{
+Protože se tam graf osy \pojem{jen dotkne} a derivace v kořeni je také nula. Tečna je u kořene skoro vodorovná a krok neodhadne dobře.
+
+U \((x - 1)^2\) ze startu 2 jdou odhady 1,5, 1,25, 1,125, 1,0625. Chyba se v každém průchodu zmenší jen na polovinu, tedy stejným tempem, jakým se zkracuje interval u půlení. Pravidelné zmenšování rozdílů na polovinu je příznak takového kořene \dopl.}
+
+\otazka{Dá se půlení vylepšit tím, že se místo středu vezme chytřejší bod?}{
+Ano, tomu se říká \pojem{regula falsi}. Kraje grafu se spojí přímkou a interval se rozdělí tam, kde přímka protne osu \zdroj{W3}{12}. Když je na jednom kraji hodnota blízko nuly, dělí se blízko něj.
+
+Vždy rychlejší to ale není. Jeden kraj může zůstat stát a druhý se blíží po malých krocích. Pro \(x^{10} - 1\) na intervalu od 0 do 1,3 a přesnost 0,0001 stačí půlení 14 průchodů. Regula falsi jich udělá 39, než se dva odhady po sobě liší o méně než 0,0001, a skutečná chyba je přesto ještě 0,0003. Hloupější postup má tady lepší záruku \dopl.}
+
+\otazka{Jak napsat metodu, která přijme libovolnou funkci?}{
+Funkci předáš jako \pojem{parametr}. Java na to má rozhraní \kr{DoubleUnaryOperator}, tedy funkci, která dostane \kr{double} a vrátí \kr{double}:
+\kod[firstline=4, lastline=11, gobble=4]{21/FunkceParametrem.java}
+Volání \kr{koren(x -> x * x - 2, 1, 2)} pak najde \(\sqrt{2}\) a \kr{koren(x -> Math.cos(x) - x, 0, 1)} kořen rovnice \(\cos x = x\), asi 0,7391. Zápis se šipkou je lambda, krátká funkce bez jména. Metoda půlení se kvůli nové rovnici nemění \dopl.}
+
+\section{Kde se s tím ještě potkáš}\label{sec:21-dopl-praxe}
+
+\otazka{Umí hledat kořen i Excel?}{
+Ano, nástrojem \pojem{Hledání řešení} na kartě Data pod tlačítkem Citlivostní analýza. Do jedné buňky dáš \textit{x}, do druhé vzorec funkce a necháš Excel měnit první buňku tak, aby ve druhé byla nula \zdrojo{W18e}{postup}.
+
+Pracuje stejně jako metody tady: vyjde z počáteční hodnoty, opakovaně ji zlepšuje a najde jen jeden, přibližný kořen. V praxi se tak hledá třeba úrok, při kterém vyjde požadovaná splátka \dopl.}
+
+\otazka{Jak se numericky spočítá plocha pod grafem?}{
+Rozdělí se na \pojem{úzké obdélníky} a jejich obsahy se sečtou. Výška obdélníku je hodnota funkce uprostřed proužku.
+
+Plocha pod \(x^2\) od 0 do 2 je přesně \(8 : 3 \doteq 2{,}6667\). Čtyři obdélníky dají 2,625, tisíc obdélníků už 2,666666. Je to stejná úvaha jako u kořenů: víc kroků, menší chyba \dopl.}
+
+\otazka{Jak může plochu spočítat náhoda?}{
+\pojem{Metodou Monte Carlo.} Kolem grafu nakreslíš obdélník a náhodně do něj házíš body. Podíl bodů pod křivkou odpovídá podílu ploch \zdroj{W2}{35--37}.
+
+Pro \(x^2\) od 0 do 2 má obdélník obsah 8. Zkušební běh se 100\,000 body dal 2,675 místo 2,667. Na takhle jednoduchou funkci je to zbytečně nepřesné, vyplatí se to u tvarů, na které jiný postup nemáš. Generování náhodných čísel viz otázka 24.}

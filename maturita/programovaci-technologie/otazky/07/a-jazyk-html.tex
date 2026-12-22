@@ -1,0 +1,146 @@
+% Podotázka 1, první část: jazyk HTML, struktura stránky, validace
+\section{Jazyk HTML, struktura stránky a validace}\label{sec:07-html}
+
+\otazka{Co je HTML a proč to není programovací jazyk?}{
+Je to \pojem{značkovací jazyk}, kterým se popisuje obsah a struktura webové stránky. Zkratka znamená HyperText Markup Language \zdroj{SV14}{1}.
+\begin{itemize}
+  \item \pojem{Hypertext} je text, ze kterého vedou odkazy na další dokumenty.
+  \item \pojem{Značkovací} znamená, že se do textu vkládají značky (tagy), které říkají, co která část je: nadpis, odstavec, buňka tabulky.
+\end{itemize}
+Programovací jazyk to není, protože v něm \pojem{nejde zapsat výpočet}: nemá proměnné, podmínky ani cykly. Prohlížeč ho jen čte a rovnou zobrazuje, nic se nepřekládá \zdroj{W107l}{}. Když má stránka něco počítat, potřebuje JavaScript v prohlížeči nebo PHP na serveru (viz otázka 12).
+
+Vzhled do HTML nepatří, ten má na starosti CSS \zdrojo{S25}{1. HTML + CSS}.}
+
+\otazka{Jaký je rozdíl mezi značkou, prvkem a atributem?}{
+Ukázka: \kr{<a href="knihy.html">Knihy</a>}
+\begin{itemize}
+  \item \pojem{Značka} (tag) je zápis v závorkách: otevírací \kr{<a ...>} a zavírací \kr{</a>}.
+  \item \pojem{Prvek} (element) je celek: obě značky i text mezi nimi.
+  \item \pojem{Atribut} je doplňující údaj v otevírací značce ve tvaru \kr{název="hodnota"}. Tady \kr{href} říká, kam odkaz vede.
+\end{itemize}
+Atributů může být víc, oddělují se mezerou a na pořadí nezáleží \zdroj{W107d}{}. Některé má skoro každý prvek, například \kr{id} a \kr{class}, na které se odkazuje CSS \dopl.}
+
+\otazka{Jaký je rozdíl mezi párovou a nepárovou značkou?}{
+\pojem{Párová} ohraničuje obsah, takže má otevírací i zavírací část: \kr{<p>text</p>}. \pojem{Nepárová} žádný obsah nemá, stojí sama: \kr{<br>}, \kr{<hr>}, \kr{<img>} \zdrojo{VP5}{HTML.docx}\zdroj{SV14}{1}.
+
+Nepárová značka se nikdy nezavírá. Lomítko v zápisu \kr{<br />} je zbytečné a prohlížeč ho ignoruje \zdroj{W107a}{}. Pochází z XHTML, přísnější varianty HTML podle pravidel XML, a proto ho najdeš i v prezentaci vyučujícího u \kr{<link />} \zdroj{P85}{5}.}
+
+\otazka{Co znamená, že se značky nesmějí křížit?}{
+Prvek musí být \pojem{celý uvnitř jiného, nebo celý mimo něj}. Kdo se otevřel poslední, zavírá se první.
+\begin{itemize}
+  \item správně: \kr{<b>tučně <i>i kurzívou</i></b>}
+  \item špatně: \kr{<b>tučně <i>i kurzívou</b></i>}
+\end{itemize}
+„Tagy by se neměly křížit!“ připomínají i poznámky absolventa \zdroj{SV14}{1}. Důvod: prohlížeč si z HTML staví \pojem{strom}, kde má každý prvek právě jednoho rodiče. Zkřížený zápis žádnému stromu neodpovídá, takže ho prohlížeč při čtení přeskládá \zdroj{W107l}{}.}
+
+\otazka{Jak vypadá kostra každé stránky?}{
+Deklarace typu, kořenový prvek \kr{html} a v něm \pojem{hlavička} a \pojem{tělo}:
+\kod{07/kostra.html}
+\begin{itemize}
+  \item \kr{<!DOCTYPE html>} oznamuje současné HTML.
+  \item \kr{lang="cs"} říká, že text je česky. Pomáhá to překladačům a předčítacím programům.
+  \item \kr{head} jsou údaje o stránce, v okně se nezobrazují.
+  \item \kr{body} je všechno, co uživatel vidí.
+\end{itemize}
+Úvodní stránka se obvykle jmenuje \kr{index.html} \zdrojo{VP5}{HTML3.docx}. Server ji pošle, když návštěvník zadá jen adresu webu \zdroj{W107i}{}.}
+
+\otazka{K čemu je na začátku DOCTYPE?}{
+Přepne prohlížeč do \pojem{standardního režimu vykreslování}. Bez něj se zapne režim, který napodobuje chyby velmi starých prohlížečů, a stránka může vypadat jinak, než podle pravidel má \zdroj{W107a}{}.
+
+Je to pozůstatek z doby, kdy existovalo víc verzí HTML a DOCTYPE určoval, která se použije. Dnes má jedinou podobu \kr{<!DOCTYPE html>} a na velikosti písmen nezáleží \zdroj{W107a}{}. Není to značka, píše se před \kr{<html>} \dopl.}
+
+\otazka{Co patří do hlavičky \kr{head}?}{
+\pojem{Údaje o stránce}, ne její obsah \zdroj{W107e}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.5\textwidth}@{}}
+\toprule
+\textbf{zápis} & \textbf{k čemu je} \\
+\midrule
+\kr{<meta charset="UTF-8">} & kódování znaků \\
+\kr{<title>Knihovna</title>} & název na záložce, v oblíbených a ve výsledcích hledání \\
+\kr{<meta name="description" ...>} & krátký popis pro vyhledávače \\
+\kr{<link rel="stylesheet" ...>} & připojení souboru CSS \\
+\kr{<style> ... </style>} & styly jen pro tuto stránku \\
+\bottomrule
+\end{tabular}
+\end{center}
+\pojem{Kódování} musí prohlížeč znát, aby bajty souboru správně převedl na písmena. Bez něj může místo „č“ ukázat dva nesmyslné znaky. UTF-8 obsahuje písmena všech jazyků a stejně musí být uložený i soubor (viz otázka 1).
+
+\pojem{\kr{title}} pojmenovává celý dokument, na stránce samotné není vidět. Nezaměňuj ho s \kr{h1}, to je hlavní nadpis v těle stránky.}
+
+\otazka{Jak HTML zachází s mezerami a jak se píšou zvláštní znaky?}{
+Každou řadu mezer, tabulátorů a konců řádků prohlížeč \pojem{smrskne na jednu mezeru} \zdroj{W107d}{}. Kód proto můžeš libovolně odsazovat. Nový řádek udělá až \kr{<br>}, nový odstavec \kr{<p>}.
+
+Znaky, které by se pletly se značkami, se zapisují \pojem{náhradou (entitou)}. Začíná znakem \& a končí středníkem \zdroj{W107d}{}\zdrojo{VP5}{HTML3.docx}:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\kr{&lt;} & \kr{&gt;} & \kr{&amp;} & \kr{&copy;} & \kr{&nbsp;} \\
+\midrule
+< & > & \& & © & mezera, na které se řádek nezlomí \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kdyby se \kr{<} napsalo přímo, prohlížeč by ho pochopil jako začátek značky. Stejný převod dělá na serveru funkce \kr{htmlspecialchars}, aby cizí text nemohl na stránku vložit vlastní značku (viz otázka 12) \dopl.}
+
+\otazka{Co jsou sémantické značky a proč nestačí samé \kr{div}?}{
+Jejich název říká, \pojem{jaký má obsah význam}, a ne jak vypadá \zdroj{L17}{1--2}\zdroj{W107f}{}.
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\kr{header} & záhlaví & \kr{article} & samostatný článek \\
+\kr{nav} & navigace & \kr{section} & tematická část \\
+\kr{main} & hlavní obsah, na stránce jednou & \kr{aside} & vedlejší obsah \\
+\kr{footer} & patička & \kr{div} & bez významu, jen obal \\
+\bottomrule
+\end{tabular}
+\end{center}
+Na pohled by stačily samé \kr{div}, vzhled stejně určuje CSS. Jenže programy, které jen čtou kód, by nepoznaly, co je navigace a co článek. Se sémantickými značkami může nevidomý přeskočit rovnou na hlavní obsah, vyhledávač pozná, co je podstatné, a programátor se v kódu líp vyzná \zdroj{W107f}{}.
+\kod{07/rozvrzeni.html}}
+
+\otazka{Čím se liší blokový a řádkový prvek?}{
+\pojem{Blokový} začíná na novém řádku a zabere celou dostupnou šířku: \kr{div}, \kr{p}, nadpisy. \pojem{Řádkový} (neblokový, inline) zůstane v řádku a je široký jen podle obsahu: \kr{a}, \kr{strong}, \kr{span} \zdroj{L33}{2}\zdroj{W09r}{}.
+
+\kr{div} a \kr{span} jsou stejná dvojice bez významu: \kr{div} obalí celý blok, \kr{span} kus textu ve větě. Chování se dá změnit vlastností CSS \kr{display} \zdroj{L18}{1}.}
+
+\otazka{Co je validace a proč se dělá, když prohlížeč zobrazí i stránku s chybami?}{
+Je to kontrola, jestli kód \pojem{dodržuje pravidla jazyka}. Absolvent školy ji popisuje jako „Zpětná kontrola HTML kódu a detekce syntaktických chyb“ \zdroj{SV14}{1}. V materiálech vyučujících validace není.
+
+Provádí ji program zvaný \pojem{validátor}, známý je ten od organizace W3C. Dostane adresu stránky, soubor nebo vložený kód a vypíše chyby s číslem řádku \zdroj{W107l}{}.
+
+Potřeba je proto, že prohlížeč \pojem{chybu nenahlásí, jen ji sám opraví} \zdroj{W107l}{}. Dnešní prohlížeče opravují podle společných pravidel z normy \zdroj{W107ae}{}, výsledek ale nemusí být to, co autor chtěl. Nezavřený \kr{<strong>} udělá tučný celý zbytek textu. Další důvody \zdroj{W107c}{}:
+\begin{itemize}
+  \item odhalí se překlepy v názvech značek a atributů,
+  \item kód, u kterého není jasný záměr, by se později špatně upravoval,
+  \item na pravidla se můžou spolehnout i jiné programy než prohlížeč.
+\end{itemize}}
+
+\otazka{Jaké chyby validátor typicky najde?}{
+\begin{itemize}
+  \item překřížené nebo nezavřené značky,
+  \item chybějící uvozovka za hodnotou atributu,
+  \item prvek na nedovoleném místě, třeba \kr{<p>} přímo v \kr{<ul>},
+  \item obrázek bez \kr{alt},
+  \item stejné \kr{id} použité dvakrát,
+  \item zastaralá značka nebo atribut.
+\end{itemize}
+Opravuj \pojem{odshora a po každé opravě kontroluj znovu}. Jedna chyba často způsobí řadu dalších hlášení, která po její opravě sama zmizí \zdroj{W107l}{}. Výčet typických chyb je doplněný \dopl.}
+
+\otazka{Které značky z hodin už validní nejsou a čím je nahradit?}{
+Zastaraly ty, které popisovaly \pojem{vzhled}. Norma je autorům zakazuje a doporučuje CSS \zdroj{W107b}{}. V poznámkách ze začátku studia je ještě najdeš \zdrojo{VP5}{HTML.docx, HTML2.docx}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{zastaralé} & \textbf{náhrada v CSS} \\
+\midrule
+\kr{<font color="red" size="5">} & \kr{color}, \kr{font-size}, \kr{font-family} \\
+\kr{<center>}, atribut \kr{align} & \kr{text-align}, u bloku \kr{margin: 0 auto} \\
+atribut \kr{bgcolor} & \kr{background-color} \\
+\kr{<big>} & \kr{font-size} \\
+\kr{<frameset>}, \kr{<frame>} & rozvržení v CSS, společné části skládá server \\
+\bottomrule
+\end{tabular}
+\end{center}
+Prohlížeče je kvůli starým webům dál zobrazují. To, že něco funguje, tedy neznamená, že je to validní. Značky \kr{<u>}, \kr{<s>} a \kr{<small>} ze stejných poznámek validní zůstaly \dopl.
+
+\pojem{Rámy} (frameset) rozdělily okno na části a každá ukazovala jiný soubor HTML \zdrojo{VP5}{HTML2.docx}. Menu tak stačilo napsat jednou, jenže adresa v prohlížeči se při přechodu neměnila a na konkrétní stránku nešlo poslat odkaz. Společné menu dnes vkládá server příkazem \kr{require} v PHP (viz otázka 12) \dopl.}

@@ -1,0 +1,50 @@
+% Otázky zkoušejícího, které spojují víc podotázek
+\section{Na co se může zkoušející zeptat}\label{sec:09-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Tři algoritmy mají složitost \(O(N)\). Proč tedy učit všechny tři?}{
+Protože ukazují \pojem{dva způsoby, jak zrychlit stejný průchod}. Hledání bez zarážky přidá předčasný konec, a tím zlepší průměrný případ. Zarážka zase zlevní jeden krok, protože z podmínky cyklu odebere test konce.
+
+Nejhorší případ zůstává lineární u všech. Skutečný skok přinese až jiná myšlenka: seřazená data a zahazování půlek \dopl.}
+
+\otazka{Co se stane, když ve vyhledávání se zarážkou zapomeneš na závěrečný test?}{
+Metoda odpoví \pojem{ano na cokoli}. Zarážka se rovná hledanému prvku, takže cyklus shodu najde i tehdy, když v původních datech není.
+
+Chyba se neprojeví výjimkou a při testech s prvky, které v poli jsou, ji neodhalíš. Vždycky proto vyzkoušej i hodnotu, která v datech chybí \dopl.}
+
+\otazka{V této bisekci je chyba. Kde a jak se projeví?}{
+\kod[firstline=16, lastline=25, gobble=8]{09/CoVypise.java}
+\pojem{Větve jsou prohozené.} Když je prostřední prvek menší než hledaný, musí se pokračovat vpravo, tady se ale posune pravá hranice a hledá se vlevo.
+
+V poli čísel 1 až 9 tahle verze najde jen pětku, protože ta je hned uprostřed. Na všechno ostatní odpoví, že chybí. Přesně to se stalo ve vlastním cvičení \zdrojo{VP1}{09\_vyhledavani/BinarniVyhledavani.java}, které se zkoušelo právě na pětce.
+
+Poučení: testuj první prvek, poslední prvek a prvek, který v poli není \dopl.}
+
+\otazka{Jde binárně hledat i ve spojovém seznamu?}{
+Šlo by to, ale \pojem{ztratilo by to smysl}. Bisekce stojí na tom, že se k prostřednímu prvku dostaneš jedním výpočtem. Ve spojovém seznamu k němu musíš dojít prvek po prvku, takže jen nalezení středu stojí \(O(N)\) \zdroj{W1}{25}.
+
+Podmínky jsou tedy ve skutečnosti dvě: \pojem{seřazená data} a \pojem{rychlý přístup podle indexu}. Pole i \kr{ArrayList} druhou splňují.}
+
+\otazka{Data se pořád mění a zároveň se v nich hodně hledá. Je seřazené pole dobrá volba?}{
+\pojem{Ne moc.} Hledání je sice \(O(\log N)\), ale každé vložení musí udržet pořadí, takže posouvá prvky, a to je \(O(N)\). Přidávat na konec a řadit pokaždé celé pole znovu je ještě dražší.
+
+Lepší jsou struktury, které umějí obojí rychle: vyhledávací strom (viz otázka 16) nebo \kr{HashMap} (viz otázka 23). Seřazené pole je výborné na data, která se \pojem{načtou jednou a pak se jen čtou} \dopl.}
+
+\otazka{Co vrátí každý ze čtyř algoritmů na prázdném poli?}{
+Mají vrátit \pojem{nenalezeno}. Cykly \kr{for} a \kr{while} se podmínky zeptají předem a u prázdného pole neproběhnou ani jednou. U zarážky má nové pole délku 1, najde se jen zarážka, \kr{i} je 1 a výsledek je správně nenalezeno.
+
+Pozor na bisekci s cyklem \kr{do ... while}, jakou mají vyučující \zdrojo{P1}{Search.java}. Tělo proběhne dřív než test a sáhne na index 0, který v prázdném poli není. Skončí výjimkou, pokud prázdné pole neošetříš předem \dopl.}
+
+\otazka{Máš pole objektů, třeba knih. Co se při hledání změní?}{
+Algoritmus zůstane stejný, změní se jen \pojem{porovnání}. Místo \kr{==} se použije \kr{equals}, protože \kr{==} by u objektů porovnalo odkazy. Často se hledá podle jedné vlastnosti, třeba podle názvu:
+\begin{center}
+\kr{knihy[i].getNazev().equals(hledany)}
+\end{center}
+
+U bisekce je navíc potřeba pořadí, tedy \kr{compareTo}, a pole seřazené \pojem{podle té vlastnosti, podle které hledáš}. V knihách seřazených podle roku se podle názvu binárně hledat nedá \dopl.}
+
+\otazka{V čem je pole lepší než \kr{ArrayList} a naopak?}{
+Pole umí uložit přímo \pojem{primitivní typy} a nemá žádnou režii. \kr{ArrayList} se sám \pojem{zvětšuje} a má hotové metody na přidání, mazání i hledání.
+
+Uvnitř je to ale pořád pole. Proto má \kr{ArrayList} také rychlý přístup podle indexu a pomalé vkládání doprostřed a jeho metoda \kr{contains} je obyčejné lineární hledání (viz otázka 23) \dopl.}

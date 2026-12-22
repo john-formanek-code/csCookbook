@@ -1,0 +1,155 @@
+% Podotázka d: Video
+\section{Video}\label{sec:01-video}
+
+\otazka{Co je video a co určuje kvalitu obrazu?}{
+Video jsou \pojem{rychle po sobě jdoucí obrázky}, případně se zvukem \zdroj{VP9}{2, 7}. Oko si je spojí v plynulý pohyb. Kvalitu určuje \zdroj{SA04}{1}:
+\begin{itemize}
+  \item \pojem{rozlišení}: kolik má snímek pixelů,
+  \item \pojem{snímková frekvence} (FPS): kolik snímků se ukáže za sekundu, film 24, evropská televize 25, americká přibližně 30,
+  \item \pojem{prokládání}: jestli se posílají celé snímky, nebo střídavě poloviny,
+  \item \pojem{datový tok}: kolik bitů dostane jedna sekunda,
+  \item \pojem{kodek}: jak dobře s těmi bity naloží.
+\end{itemize}
+Všechno musí být v rovnováze. 4K video s malým datovým tokem může vypadat hůř než dobře uložené Full HD \dopl.}
+
+\otazka{Co je datový tok a čím se liší CBR a VBR?}{
+\pojem{Datový tok} (bitrate) je množství bitů zpracované nebo přenesené za jednotku času. U zvuku se udává v kilobitech za sekundu \zdroj{P76}{9}, u videa obvykle v megabitech \zdroj{SA04}{1}. Čím je vyšší, tím lepší kvalita a větší soubor \zdroj{VP9}{8}.
+\begin{itemize}
+  \item \pojem{CBR}, konstantní: pořád stejný. Velikost souboru se dá předem přesně spočítat, hodí se pro živé vysílání. Na klidných scénách se bity plýtvají.
+  \item \pojem{VBR}, proměnlivý: rychlé scény dostanou víc bitů, klidné méně. Při stejné velikosti vypadá lépe \zdroj{SA04}{1}.
+\end{itemize}
+Stejně se datový tok dělí i u MP3 \zdroj{P83}{38}.}
+
+\otazka{Která rozlišení videa se používají?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{označení} & \textbf{pixelů} & \textbf{kde} \\
+\midrule
+SD & 720\,×\,576 & DVD, klasická televize \\
+HD, 720p & 1280\,×\,720 & základní HD \\
+Full HD, 1080p & 1920\,×\,1080 & Blu-ray, běžné video na internetu \\
+4K, Ultra HD, 2160p & 3840\,×\,2160 & televize a monitory \\
+8K & 7680\,×\,4320 & zatím málo rozšířené \\
+\bottomrule
+\end{tabular}
+\end{center}
+Číslo u písmene \textit{p} je počet řádků, 1080p má tedy 1080 řádků. Poměr stran je u HD a vyšších 16\,:\,9, u starší televize 4\,:\,3. 4K má dvakrát větší šířku i výšku než Full HD, a tedy \pojem{čtyřikrát víc pixelů} \zdroj{SA04}{1--2}\zdroj{P78}{25}\dopl.}
+
+\otazka{Co jsou normy PAL, NTSC a SECAM?}{
+Tři \pojem{normy analogové barevné televize}, tedy pravidla, jak se do signálu zapíše obraz a barva \zdroj{SA04}{2}. Přijímač jedné normy cizí vysílání správně nezobrazí.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.25\textwidth}lp{0.36\textwidth}@{}}
+\toprule
+\textbf{norma} & \textbf{kde} & \textbf{řádky, snímky/s} & \textbf{jak přenáší barvu} \\
+\midrule
+NTSC & Severní Amerika, Japonsko & 525, asi 30 & s jasem v jednom signálu; chyba přenosu změní odstín \\
+PAL & většina Evropy, Austrálie & 625, 25 & na každém druhém řádku část barevné informace obrátí, chyby se tím navzájem vyruší \\
+SECAM & Francie, dřív i východní Evropa & 625, 25 & na řádku pošle jen jednu barevnou složku, druhou si pamatuje z předchozího \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podle \zdroj{SA04}{2}\zdroj{W101n}{}\zdroj{W101o}{}\zdroj{W101p}{}. V Československu se vysílalo v SECAM a na PAL se přešlo na začátku 90.~let \zdroj{W101p}{}.
+
+Rozdíl 25 a 30~snímků vyšel z frekvence elektrické sítě, 50 a 60~Hz. Analogová televize skončila, ale \pojem{25~snímků v Evropě a 30 v Americe zůstalo} \dopl.}
+
+\otazka{Co je DVB?}{
+Digital Video Broadcasting, \pojem{evropské normy digitálního televizního vysílání}, které nahradily PAL a SECAM. Dělí se podle cesty k divákovi: \pojem{DVB-T} z pozemních vysílačů, \pojem{DVB-S} ze satelitu, \pojem{DVB-C} po kabelu \zdroj{W101q}{}.
+
+V Česku se pozemně vysílá v DVB-T2 a obraz se komprimuje formátem H.265 \zdroj{P78}{25}. Proto starší televize bez podpory H.265 potřebuje set-top box, i když anténa zůstala stejná.
+
+Výhoda digitálního vysílání: díky kompresi se na jednu frekvenci vejde několik programů a drobné rušení obraz nezhorší. Při silném rušení ale obraz vypadne úplně, u analogu by jen zrnil \dopl.}
+
+\otazka{Čím se liší prokládaný a progresivní obraz?}{
+\pojem{Prokládaný} (interlaced, i) dělí snímek na liché a sudé řádky a střídavě ukazuje 25 lichých a 25 sudých půlsnímků za sekundu \zdroj{P79}{32}. \pojem{Progresivní} (p) zobrazí celý snímek naráz. Na počítači se lépe zpracovává, při nižších frekvencích je ale méně plynulý a bliká \zdroj{P79}{34}.
+
+Prokládání vzniklo u televize. Půlsnímků je 50 za sekundu, takže pohyb je plynulejší, ale přenáší se jen tolik dat jako při 25 celých snímcích. Půlsnímky však nevznikly ve stejném okamžiku. Když se na počítači složí do jednoho obrazu, předmět v pohybu má \pojem{hřebenovité okraje}. Proto se dnes natáčí a přehrává hlavně progresivně \dopl.
+
+\obr[0.46\textwidth]{01/prokladani}{Prokládaný záznam jedoucího auta na počítači. Ve výřezu je vidět, že liché a sudé řádky nesedí na sebe.}{\zdroj{P79}{33}}}
+
+\otazka{Proč se video vždycky komprimuje a čím se liší intraframe a interframe komprese?}{
+Protože je ho nesmírně moc. Nekomprimované HD video má podle prezentace \pojem{okolo 2~Gb/s} \zdroj{P79}{2}, hodina by zabrala stovky gigabajtů. Komprese má snížit objem dat a datový tok „při co nejnižší viditelné degradaci obrazu“ \zdroj{P79}{2}. Probíhá už v kameře a co se ztratí tam, se při dalším zpracování nedá vrátit \zdroj{P79}{16}.
+
+Používají se dva principy:
+\begin{itemize}
+  \item \pojem{Intraframe} komprimuje každý snímek sám, nezávisle na ostatních, podobně jako JPEG \zdroj{P79}{4}.
+  \item \pojem{Interframe} hledá rozdíly mezi snímky a ukládá jen je. Nezměněné oblasti zkopíruje z předchozího snímku \zdroj{P79}{5}.
+\end{itemize}
+Interframe ušetří mnohem víc, protože sousední snímky jsou skoro stejné: hlasatel hýbe ústy, studio za ním stojí. Nevýhoda je, že jeden snímek nejde otevřít bez ostatních. Při střihu se proto používají intraframe kodeky, například ProRes nebo DNxHD \zdroj{P79}{4}. Jsou větší, ale střihne se kdekoli a počítač nic nedopočítává \dopl.}
+
+\otazka{Co jsou I-, P- a B-snímky a GOP?}{
+\begin{itemize}
+  \item \pojem{I-snímek} (klíčový) je celý obrázek, komprimovaný jen uvnitř sebe \zdroj{P79}{6}.
+  \item \pojem{P-snímek} (predicted) nese jen rozdíly proti předchozímu I- nebo P-snímku. Kam se která část posunula, říká \pojem{pohybový vektor} \zdroj{P79}{7}.
+  \item \pojem{B-snímek} (bi-directional) se dopočítá z předchozího i následujícího snímku a bývá nejmenší \zdroj{P79}{8}.
+\end{itemize}
+\pojem{GOP} (Group of Pictures) je skupina snímků mezi dvěma I-snímky, běžně 12 až 15 \zdroj{P79}{5}, například IBBPBBPBBPBBI \zdroj{P79}{8}.
+
+Při posunu ve filmu přehrávač skočí na nejbližší I-snímek, protože jen ten umí ukázat hned. I-snímek navíc opraví chyby, které se mezitím nasčítaly \zdroj{W101i}{}.
+
+\obr[0.72\textwidth]{01/gop}{I-snímek je celý. P-snímek vychází z předchozího, B-snímek z předchozího i následujícího.}{\zdroj{P79}{10}}}
+
+\otazka{Co je wavelet komprese a čím se liší od JPEG?}{
+JPEG a MPEG dělí obraz na čtvercové bloky a každý komprimují zvlášť. \pojem{Wavelet} obraz nedělí a ukládá ho \pojem{jako sérii rozlišení od nejhrubšího po nejjemnější} \zdroj{P79}{12}.
+
+Výhoda: při silné kompresi se obraz jen jemně rozmaže, nejsou vidět čtverečky. Nevýhoda: komprese je náročná na výkon a trvá mnohem déle než rozbalení \zdroj{P79}{12}. Používá ji JPEG 2000 a kodek filmových kamer Redcode \zdroj{P79}{14}.}
+
+\otazka{Jaký je rozdíl mezi kodekem a kontejnerem?}{
+\pojem{Kodek} je program, který video nebo zvuk \pojem{kóduje a dekóduje} \zdroj{P78}{17}. Rozhoduje o kvalitě a velikosti. \pojem{Kontejner} je \pojem{obálka}, která v jednom souboru drží video, zvuk, titulky a metadata a stará se o jejich synchronizaci \zdroj{P78}{2--5}.
+
+\begin{schema}{Kontejner a jeho rozbalení při přehrávání}{podle \zdroj{P78}{2--5}}
+\begin{tikzpicture}[zaklad, font=\footnotesize, >={Stealth[length=2mm]}]
+  \foreach \y/\t in {1.95/video (H.264), 1.3/zvuk (AAC), 0.65/titulky, 0/metadata}
+    \node[draw, minimum width=30mm, minimum height=5.5mm, inner sep=1pt] (n\y) at (0,\y) {\t};
+  \draw (-1.9,-0.5) rectangle (1.9,2.75);
+  \node at (0,2.5) {soubor film.mp4};
+  \node[draw, minimum width=20mm, minimum height=9mm, align=center] (d) at (4.6,0.97) {demuxer\\(splitter)};
+  \node[draw, minimum width=26mm, minimum height=6mm] (kv) at (8.7,1.6) {kodek videa};
+  \node[draw, minimum width=26mm, minimum height=6mm] (ka) at (8.7,0.35) {kodek zvuku};
+  \node (o) at (12.4,1.6) {obrazovka};
+  \node (r) at (12.4,0.35) {reproduktor};
+  \draw[->] (1.9,0.97) -- (d.west);
+  \draw[->] (d.east) -- (kv.west); \draw[->] (d.east) -- (ka.west);
+  \draw[->] (kv.east) -- (o); \draw[->] (ka.east) -- (r);
+\end{tikzpicture}
+\end{schema}
+
+Do kontejneru většinou nejde vložit libovolný kodek \zdroj{P78}{4}. Přípona přitom říká jen kontejner, a tak dva soubory MP4 můžou být uvnitř zakódované různě.
+
+Proto se stane, že video na jednom počítači hraje a na druhém jde \pojem{jen zvuk}: druhý počítač zná kodek zvuku, ale ne obrazu. Pomůže přehrávač s vlastními kodeky, například VLC, doinstalovaný kodek nebo převod do rozšířenějšího H.264. Přejmenovat příponu nepomůže \dopl.}
+
+\otazka{Které kontejnery znáš a čím se liší?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.72\textwidth}@{}}
+\toprule
+\textbf{kontejner} & \textbf{vlastnosti} \\
+\midrule
+AVI & od Microsoftu, starý; velká podpora při editaci, horší synchronizace, bez celého souboru se nepřehraje \zdroj{P78}{8} \\
+MOV & od Applu, QuickTime; základ pro MP4 \zdroj{P78}{7} \\
+MP4 & moderní náhrada AVI; titulky, streamování, používá ho YouTube \zdroj{P78}{13} \\
+MKV & Matroska, otevřený; téměř libovolné kodeky, víc titulků, kapitoly, menu \zdroj{P78}{12} \\
+WebM & otevřený, bez licenčních poplatků, pro HTML5; kodeky VP8, VP9 a zvuk Opus \zdroj{P78}{14} \\
+MPEG-PS & pro spolehlivá média, disk DVD; proti chybám nechráněný \zdroj{P78}{9} \\
+MPEG-TS & pro vysílání a sítě; malé části s ochranou proti chybám \zdroj{P78}{10} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Poslední dva dobře ukazují, že kontejner se volí podle cesty. Z disku se čte bez chyb, při vysílání se kus signálu může ztratit, a proto se posílá po malých zabezpečených částech.}
+
+\otazka{Které kodeky videa znáš?}{
+\begin{itemize}
+  \item \pojem{MPEG-2:} DVD a starší digitální televize \zdroj{P78}{9--10}.
+  \item \pojem{MPEG-4 ASP:} kodeky DivX (uzavřený) a Xvid (otevřený) \zdroj{P78}{20}.
+  \item \pojem{H.264} (AVC): Blu-ray \zdroj{P78}{21} a většina videa na internetu \dopl.
+  \item \pojem{H.265} (HEVC): asi poloviční datový tok proti H.264 při srovnatelné kvalitě, pro 4K a 8K \zdroj{P78}{25--26}.
+  \item \pojem{VP8 a VP9:} otevřené, od Googlu, ve formátu WebM \zdroj{P78}{30--31}.
+\end{itemize}
+Vývoj jde jedním směrem: \pojem{lepší komprese za cenu většího výpočetního výkonu}. Proto starší počítač 4K video v H.265 nepřehraje plynule, i když se soubor vejde na disk \dopl. H.264 a H.265 jsou přesně řečeno formáty komprese, kodek je program, který je umí.}
+
+\otazka{Jaký software se na video používá?}{
+\begin{itemize}
+  \item \pojem{Střih:} Adobe Premiere Pro, Final Cut Pro \zdroj{VP9}{9}, DaVinci Resolve \zdrojo{S25}{1.Kódování dat}.
+  \item \pojem{Přehrávání:} VLC, Windows Media Player, Media Player Classic \zdroj{VP9}{9}.
+  \item \pojem{Převod:} FFmpeg, otevřený software s knihovnou desítek kodeků \zdroj{P78}{20}.
+\end{itemize}
+Na počítači se stříhá \pojem{nelineárně}: záběry se dají libovolně přeskládat a původní soubor zůstane beze změny. Lineární střih znamenal řezat a lepit filmový pás za sebou \zdroj{SA04}{2}. Nakonec se projekt \pojem{vyrenderuje}, tedy spočítá do výsledného souboru.}

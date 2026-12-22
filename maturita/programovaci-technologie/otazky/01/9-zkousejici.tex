@@ -1,0 +1,65 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 1
+\section{Doplňující otázky zkoušejícího}\label{sec:01-zkousejici}
+
+Otázky spojují víc druhů dat. Nejdřív zkus odpovědět nahlas.
+
+\otazka{V čem je digitalizace zvuku a obrazu stejná?}{
+V obou případech se dělají \pojem{tytéž dva kroky}. Nejdřív se spojitá skutečnost rozdělí na jednotlivá místa, pak se v každém zapíše číslo.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \textbf{zvuk} & \textbf{obraz} \\
+\midrule
+vzorkování & v čase, vzorky za sekundu & v ploše, pixely \\
+hustota & vzorkovací frekvence & rozlišení, DPI \\
+kvantizace & bitová hloubka & barevná hloubka \\
+málo vzorků & aliasing, chybí výšky & kostičky, falešné vzory na jemné mřížce \\
+málo bitů & šum & barevné pruhy místo přechodu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Stejný je i výpočet velikosti: počet vzorků krát počet bitů \dopl.}
+
+\otazka{Proč se fotka v JPEG nebo hudba v MP3 zabalením do ZIPu skoro nezmenší?}{
+Protože \pojem{opakování už z nich odstranila předchozí komprese}. ZIP zmenší soubor jen tehdy, když v něm najde stejné úseky nebo některé hodnoty častější než jiné. JPEG i MP3 na konci samy používají Huffmanovo kódování \zdroj{P79}{35}, takže jejich data vypadají skoro náhodně.
+
+Ze stejného důvodu nepomůže zabalit ZIP podruhé. Obrázek v BMP nebo textový soubor se naopak zmenší výrazně. Fotky se do archivu dávají hlavně proto, aby byly v jednom souboru \dopl.}
+
+\otazka{Proč se ztrátový soubor nemá opakovaně ukládat a zlepší ho převod MP3 na WAV?}{
+Protože \pojem{chyby se sčítají}. Každý kodek zanechá ve videu artefakty. Při dalším uložení se považují za součást obrazu, zakódují se znovu a k nim přibudou nové \zdroj{P79}{29--30}. Pro JPEG a MP3 platí totéž. Nech si proto originál, upravuj ho v kvalitním formátu a do H.264 nebo MP3 převeď jednou, až hotový výsledek \dopl.
+
+Převod MP3 na WAV nebo JPEG na PNG kvalitu nezlepší. \pojem{Co ztrátová komprese vypustila, to se nevrátí}, jen se stejný ochuzený obsah uloží do většího souboru. Chybějící data se dají dopočítat, ale s původními se neshodují, jen je napodobují \zdroj{P76}{7}. Smysl má takový převod jedině před dalšími úpravami, aby každé uložení nepřidalo další ztrátu \dopl.}
+
+\otazka{Který formát zvolíš na logo, fotku na web, tisk, snímek obrazovky a archiv hudby?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{co} & \textbf{formát} & \textbf{proč} \\
+\midrule
+logo & SVG & ostré v každé velikosti, malý soubor \\
+fotka na web & JPEG & plynulé přechody, ztráta není vidět \\
+snímek obrazovky & PNG & ostré písmo bez šmouh, bezeztrátový \\
+obrázek do tisku & TIFF nebo PDF & umí CMYK, bez ztráty \\
+archiv hudby & FLAC & přesně původní data, asi poloviční velikost \\
+hudba do mobilu & AAC nebo MP3 & desetina velikosti \\
+\bottomrule
+\end{tabular}
+\end{center}
+Rozhodují tři otázky: \pojem{co je na předloze, jestli se bude ještě upravovat a kde se použije} \dopl.}
+
+\otazka{Slovo kvantizace padlo u zvuku i u videa. Je to totéž?}{
+Princip je stejný, \pojem{zaokrouhlení na menší počet hodnot}, ale jinde a z jiného důvodu.
+\begin{itemize}
+  \item U \pojem{digitalizace zvuku} se zaokrouhlit musí, protože převodník má omezený počet úrovní \zdroj{P77}{26}.
+  \item U \pojem{komprese videa} a JPEG se zaokrouhluje úmyslně, aby bylo méně různých hodnot a dobře se zkomprimovaly. Prezentace uvádí trávu na fotbalovém hřišti, která se slije do jednolité plochy téměř bez vzorku \zdroj{P79}{9}.
+\end{itemize}
+V obou případech se ztracená přesnost nedá obnovit. Kvantizace je hlavní krok, který dělá z JPEG a MPEG ztrátovou kompresi \dopl.}
+
+\otazka{Jaký je rozdíl mezi kódováním, kompresí a šifrováním?}{
+Všechny tři mění zápis dat, liší se cílem:
+\begin{itemize}
+  \item \pojem{Kódování} dává datům dohodnutý tvar, aby jim počítač rozuměl. Pravidla jsou veřejná: UTF-8, PNG.
+  \item \pojem{Komprese} zapisuje data úsporněji. I tady může rozbalit kdokoli.
+  \item \pojem{Šifrování} data skrývá. Bez klíče je nepřečteš, i když postup znáš (viz otázka 19).
+\end{itemize}
+Když se mají data komprimovat i šifrovat, komprimuje se \pojem{jako první}. Zašifrovaná data vypadají náhodně a zmenšit už se nedají \dopl.}

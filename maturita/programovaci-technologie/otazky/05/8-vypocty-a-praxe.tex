@@ -1,0 +1,154 @@
+% Úlohy u tabule k otázce 05
+\section{Úlohy u tabule}\label{sec:05-praxe}
+
+Úlohy pracují s knihovnou: autoři (4), knihy (6), čtenáři (4: Dvořák a Novák z Jihlavy, Malá z Třebíče, Nováková z Telče) a výpůjčky (6). Dvořák má tři výpůjčky, Novák dvě, Malá jednu, Nováková žádnou. Výsledky jsou ověřené spuštěním stejných dotazů v databázi MariaDB, ne přímo v Accessu.
+
+\otazka{Navrhni objekty pro malý autoservis. Co bude tabulka, co dotaz a co sestava?}{
+Nejdřív najdi \pojem{věci, o kterých se něco ukládá}, to budou tabulky. Ostatní objekty odvodíš z toho, co má kdo dělat:
+\begin{center}\small
+\begin{tabular}{@{}p{0.14\textwidth}p{0.36\textwidth}p{0.42\textwidth}@{}}
+\toprule
+\textbf{Druh} & \textbf{Objekt} & \textbf{Z čeho bere a proč} \\
+\midrule
+tabulky & zákazník, auto, oprava & zákazník má víc aut, auto víc oprav, dvakrát 1:N \\
+formulář & auto s podformulářem oprav & technik vidí historii auta a rovnou zapíše další opravu \\
+dotaz & neuhrazené opravy & spojí všechny tři tabulky, podmínka na prázdné datum platby \\
+sestava & upomínky podle zákazníků & nad dotazem, v zápatí skupiny součet dluhu \\
+formulář & rozcestník & dvě tlačítka, otevře se po spuštění \\
+makro & otevřít sestavu & u tlačítka Upomínky \\
+\bottomrule
+\end{tabular}
+\end{center}
+Jméno zákazníka u opravy zapsané nebude. Dá se dohledat přes auto, takže by se jen zbytečně opakovalo \dopl.}
+
+\otazka{Sestav dotaz, který vypíše nevrácené knihy se jmény čtenářů.}{
+Příjmení je v tabulce čtenářů, název v knihách a datum ve výpůjčkách, takže v dotazu musí být \pojem{všechny tři tabulky}. Mřížka:
+\begin{center}\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Pole} & prijmeni & nazev & pujceno & vraceno \\
+\textbf{Tabulka} & ctenar & kniha & vypujcka & vypujcka \\
+\textbf{Řadit} & vzestupně & & vzestupně & \\
+\textbf{Zobrazit} & ano & ano & ano & ne \\
+\textbf{Kritéria} & & & & \texttt{Is Null} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Access z toho na pozadí udělá příkaz SQL, zhruba takový:
+\kod{05/nevracene.sql}
+Výsledek má tři řádky:
+\kod{05/nevracene.out}
+Sloupec vraceno slouží jen k výběru, proto se nezobrazuje. Zítra může mít stejný dotaz řádků víc i míň \dopl.}
+
+\otazka{Kolik výpůjček má každý čtenář? Ve výsledku má být i ten, kdo nemá žádnou.}{
+Potřebuješ souhrnný dotaz a \pojem{vnější spojení}, tedy všechny záznamy z tabulky čtenářů:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Pole} & prijmeni & id\_vypujcka \\
+\textbf{Tabulka} & ctenar & vypujcka \\
+\textbf{Souhrn} & Seskupit & Count \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Čtenář} & \textbf{Počet} \\
+\midrule
+Dvořák & 3 \\
+Malá & 1 \\
+Novák & 2 \\
+Nováková & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+S obyčejným spojením by Nováková chyběla. Počítat se musí číslo výpůjčky, protože Count vynechává prázdné hodnoty. Kdyby se počítaly řádky zápisem \texttt{Count(*)}, dostala by jedničku: ve výsledku spojení jeden řádek má, jen bez výpůjčky \zdroj{W05z}{}, \dopl.
+
+Přesně vzato by se mělo seskupovat i podle čísla čtenáře. Dva lidé se stejným příjmením by se jinak sečetli dohromady.}
+
+\otazka{Navrhni křížový dotaz: výpůjčky podle města čtenáře a měsíce.}{
+Přiřaď tři role. Co má být \pojem{vlevo}, co \pojem{nahoře} a co se \pojem{počítá}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Pole} & mesto & Měsíc: Month([pujceno]) & id\_vypujcka \\
+\textbf{Souhrn} & Seskupit & Seskupit & Count \\
+\textbf{Křížová tabulka} & hlavička řádku & hlavička sloupce & hodnota \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Město} & \textbf{9} & \textbf{10} & \textbf{11} \\
+\midrule
+Jihlava & 1 & 2 & 2 \\
+Třebíč & & 1 & \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: 1 + 2 + 2 + 1 = 6 a výpůjček je šest. Telč ve výsledku není, protože její čtenářka nemá žádnou výpůjčku. Kde dvojice neexistuje, zůstane políčko prázdné, ne nula \dopl.}
+
+\otazka{Zdraž všechny knihy o deset procent. Co se stane, když dotaz spustíš dvakrát?}{
+Je to aktualizační dotaz s jediným polem \textit{cena} a řádkem \pojem{Aktualizovat do: \texttt{[cena]*1,1}}. Kritérium není žádné, protože se mění všechny knihy.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \textbf{Původně} & \textbf{Po 1. spuštění} & \textbf{Po 2. spuštění} \\
+\midrule
+Babička & 199,00 Kč & 218,90 Kč & 240,79 Kč \\
+všech šest knih & 1 184,00 Kč & 1 302,40 Kč & 1 432,64 Kč \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podruhé se násobí už zdražená cena: \(1{,}1 \cdot 1{,}1 = 1{,}21\), tedy celkem 21~\%, ne 20~\%. Snížením o deset procent to nespravíš, vrátit se musí dělením 1,1. Jednodušší je mít předem kopii tabulky \dopl.}
+
+\otazka{Integrita je zapnutá, kaskády vypnuté. Co Access udělá v těchto situacích?}{
+Vždycky se ptej: \pojem{vznikl by odkaz na někoho, kdo neexistuje?}
+\begin{center}\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.13\textwidth}p{0.39\textwidth}@{}}
+\toprule
+\textbf{Pokus} & \textbf{Výsledek} & \textbf{Proč} \\
+\midrule
+zapsat výpůjčku čtenáře číslo 9 & odmítne & čtenář 9 není \\
+smazat Dvořáka & odmítne & zůstaly by tři osiřelé výpůjčky \\
+smazat Novákovou & provede & žádnou výpůjčku nemá \\
+smazat výpůjčku Dvořáka & provede & na výpůjčku nikdo neodkazuje \\
+přidat knihu bez autora & provede & prázdný cizí klíč integrita dovolí \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kdyby bylo zapnuté odstranění v kaskádě, Dvořák by se smazal i se svými třemi výpůjčkami. Knihu bez autora by zakázala až vlastnost Je nutno zadat \zdroj{W05c}{}, \dopl.}
+
+\otazka{Rozvrhni do sekcí sestavu upomínek a řekni, kolikrát se co vytiskne.}{
+Zdrojem je dotaz na nevrácené knihy, tedy tři řádky pro dva čtenáře. Skupina je \pojem{čtenář}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.21\textwidth}p{0.42\textwidth}p{0.25\textwidth}@{}}
+\toprule
+\textbf{Sekce} & \textbf{Obsah} & \textbf{Vytiskne se} \\
+\midrule
+záhlaví sestavy & Nevrácené knihy & 1krát \\
+záhlaví stránky & Kniha, Půjčeno & na každé straně \\
+záhlaví skupiny & příjmení čtenáře & 2krát: Dvořák, Novák \\
+tělo & název a datum & 3krát \\
+zápatí skupiny & \texttt{=Count(*)} & 2krát: hodnoty 2 a 1 \\
+zápatí sestavy & \texttt{=Count(*)} & 1krát: hodnota 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Kontrola: součty skupin musí dát celkový součet, 2 + 1 = 3 \dopl.}
+
+\otazka{Jakou pokutu mají nevrácené knihy k 22. prosinci 2026? Doma smí být 30 dní, každý další stojí 2~Kč.}{
+Počet dní je \pojem{rozdíl dvou dat}, protože datum je uvnitř uložené jako číslo dne. Od něj se odečte 30 a zbytek se vynásobí dvěma:
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Kniha} & \textbf{Půjčeno} & \textbf{Dní} & \textbf{Navíc} & \textbf{Pokuta} \\
+\midrule
+Válka s mloky & 1. 10. 2026 & 82 & 52 & 104 Kč \\
+1984 & 12. 10. 2026 & 71 & 41 & 82 Kč \\
+1984 & 20. 11. 2026 & 32 & 2 & 4 Kč \\
+\bottomrule
+\end{tabular}
+\end{center}
+Dohromady 190~Kč. Do tabulky se pokuta neukládá, zítra by už neplatila. Patří do dotazu jako vypočítané pole s dnešním datem \texttt{Date()} \dopl.}

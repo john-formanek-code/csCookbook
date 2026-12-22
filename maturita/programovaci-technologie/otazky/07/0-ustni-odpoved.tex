@@ -1,0 +1,99 @@
+% Ústní odpověď na celou otázku 07. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:07-ustni}
+
+\subsection*{O čem otázka je}
+
+Když v prohlížeči otevřu webovou stránku, stojí za ní dva jazyky. \pojem{HTML} říká, co na stránce je: tohle je nadpis, tohle odstavec, tohle tabulka. \pojem{CSS} říká, jak to má vypadat: jakou to má barvu, jak je to velké a kde to leží. Obsah a vzhled jsou oddělené schválně a na konci vysvětlím, proč se to vyplatí.
+
+\subsection*{Jazyk HTML}
+
+HTML je zkratka HyperText Markup Language, tedy \pojem{značkovací jazyk}. Hypertext je text s odkazy, přes které se dostanu na další stránky. Značkovací znamená, že do obyčejného textu vkládám značky, anglicky \pojem{tagy}, a ty říkají, co která část znamená.
+
+Není to programovací jazyk. Nemá podmínky, cykly ani výpočty, jenom popisuje dokument. Soubor s příponou html je prostý text, nic se nepřekládá. Prohlížeč ho čte shora dolů a rovnou zobrazuje.
+
+Značka se píše do špičatých závorek. Většina značek je \pojem{párových}: otevírací stojí před textem, zavírací s lomítkem za ním. \pojem{Nepárové} žádný text neobalují, třeba obrázek nebo konec řádku. Otevírací značka může mít \pojem{atributy}, což jsou doplňující údaje ve tvaru název a hodnota. Odkaz má takhle zapsanou adresu, na kterou vede.
+
+Značky se do sebe vnořují, ale \pojem{nesmějí se křížit}. Kterou otevřu poslední, tu zavřu první. Je to stejné jako se závorkami v matematice. Tučné slovo uvnitř odstavce tedy musí skončit dřív než ten odstavec.
+
+\subsection*{Základní značky}
+
+Začnu formátováním textu. Nadpisy mají šest úrovní, od h1 po h6, odstavec je p. Důležité slovo označím značkou \pojem{strong}, zdůrazněné značkou \pojem{em}. Prohlížeč je ukáže tučně a kurzívou, ale podstatný je význam: program, který stránku předčítá nevidomým, díky nim může důraz poznat.
+
+Základní seznamy jsou dva. \pojem{ul} má odrážky a použiju ho, když na pořadí nezáleží, třeba na nákup. \pojem{ol} je číslovaný, hodí se na postup. Položka je v obou stejná, značka li. Čísla doplňuje prohlížeč, takže když vložím novou položku doprostřed, zbytek se přečísluje sám.
+
+Odkaz je značka \pojem{a} a adresu má v atributu href. Na cizí web píšu adresu \pojem{absolutní}, celou i s doménou. Uvnitř vlastního webu stačí \pojem{relativní}, která vychází z místa, kde leží stránka. Web pak můžu přestěhovat na jiný server a odkazy fungují dál.
+
+Obrázek vkládá nepárová značka \pojem{img}. V HTML ale samotný obrázek není, je tam jen cesta k souboru v atributu src a prohlížeč si ho stáhne zvlášť. Patří k ní atribut \pojem{alt}, náhradní text. Ten se ukáže, když se obrázek nenačte, a přečte ho i předčítací program.
+
+Tabulka se skládá po řádcích. Značka table ji celou obalí, \pojem{tr} je řádek a v něm jsou buňky: \pojem{th} pro hlavičku, \pojem{td} pro data. Buňku můžu roztáhnout přes víc sloupců nebo řádků, třeba dvouhodinovku v rozvrhu. Tabulka patří na data, která opravdu tabulku tvoří. Rozvržení celé stránky se dělá v CSS.
+
+\subsection*{Struktura webové stránky}
+
+Všechny stránky mají stejnou kostru. Na prvním řádku je \pojem{DOCTYPE}, oznámení, že jde o současné HTML. Bez něj se prohlížeč přepne do režimu pro velmi staré stránky a může je vykreslit jinak. Následuje značka html a v ní dvě části.
+
+První je \pojem{hlavička}, head. Obsahuje údaje o stránce, které se v okně nezobrazují: kódování znaků, titulek na záložku a připojené styly. Kódování nastavuju na UTF-8, jinak se můžou rozsypat háčky a čárky. Druhá část je \pojem{tělo}, body, a v něm je všechno, co uživatel vidí.
+
+Tělo ještě dělím na oblasti. Značka header je záhlaví, nav navigace, main hlavní obsah a footer patička. Říká se jim \pojem{sémantické}, protože už jejich název nese význam. Stejně by vypadala i stránka poskládaná z obecných bloků div, jenže předčítací program ani vyhledávač by ze značek nepoznaly, kde je menu a kde článek.
+
+\subsection*{Validace}
+
+Prohlížeč je k chybám shovívavý. Když nějakou značku nezavřu, nic neohlásí a kód si sám opraví. To je zrádné, protože výsledek nemusí být to, co zamýšlím. Proto existuje \pojem{validace}, kontrola, jestli kód dodržuje pravidla jazyka.
+
+Provádí ji program, kterému se říká validátor. Předám mu stránku a on vypíše chyby i s číslem řádku: překřížené značky, chybějící náhradní text nebo zastaralou značku. Opravuju je odshora, protože jedna nezavřená značka často vyvolá několik dalších hlášení. Validní kód ale ještě neznamená, že je stránka přehledná nebo že je na ní pravda.
+
+\subsection*{Jazyk CSS a selektory}
+
+CSS jsou Cascading Style Sheets, česky \pojem{kaskádové styly}. Skládají se z pravidel a každé pravidlo má dvě části. Nejdřív řeknu, \pojem{koho se týká}, tomu se říká selektor. Potom ve složených závorkách napíšu, \pojem{jak má vypadat}, tedy vlastnosti a jejich hodnoty.
+
+Příklad: vyber všechny nadpisy první úrovně a nastav jim modrou barvu. Mezi vlastnost a hodnotu patří dvojtečka, na konec středník. Když středník chybí, prohlížeč ten řádek spojí s následujícím a zahodí oba.
+
+I stránka úplně bez CSS nějak vypadá: nadpis je velký, odkaz modrý a podtržený. To jsou \pojem{výchozí styly} prohlížeče a já je svými pravidly přepisuju.
+
+Základní selektory jsou tři. \pojem{Selektor značky} vybere všechny prvky daného druhu, třeba každý odstavec. \pojem{Selektor třídy} začíná tečkou a vybere prvky, které mají v HTML stejný atribut class. Může jich být libovolně mnoho. \pojem{Selektor id} začíná křížkem a míří na jediný prvek, protože id se na stránce nesmí opakovat.
+
+Selektory se dají skládat. Čárkou vyjmenuju víc prvků najednou. Mezera znamená uvnitř, třeba odkazy uvnitř navigace. Dvojtečkou přidám stav, například \pojem{hover}, když je nad odkazem myš.
+
+Na jeden prvek často míří víc pravidel a ta si odporují. Pak rozhoduje \pojem{kaskáda}, odtud ten název. Přednost má přesnější selektor: id porazí třídu a třída porazí značku. Když jsou stejně přesné, platí to pravidlo, které je zapsané později.
+
+Některé vlastnosti, hlavně písmo a barvu textu, prvek navíc \pojem{dědí} od toho, ve kterém leží. Písmo proto stačí nastavit jednou pro celé tělo stránky.
+
+\subsection*{Základní vlastnosti}
+
+První skupina jsou \pojem{barvy a pozadí}: barva písma, barva pozadí nebo obrázek na pozadí. Druhá je \pojem{písmo}, tedy jeho druh, velikost a tučnost. Druhů uvádím víc za sebou. Když první v počítači návštěvníka není, použije se další. Třetí skupina je \pojem{text}: zarovnání, podtržení, výška řádku. U seznamů můžu změnit odrážky, nebo je úplně vypnout a udělat ze seznamu menu.
+
+Další vlastnosti určují \pojem{umístění}. Prvky se normálně skládají pod sebe a vedle sebe tak, jak jdou v kódu. V CSS je můžu posunout, umístit na přesné souřadnice nebo přibít k oknu, aby se při posouvání stránky nehýbaly.
+
+\subsection*{Box model}
+
+Každý prvek je pro prohlížeč \pojem{obdélník}. Představím si obraz na zdi. Uprostřed je malba, to je obsah, \pojem{content}. Kolem ní je volný papír, vnitřní okraj, \pojem{padding}. Pak následuje rám, \pojem{border}. A mezera k sousednímu obrazu je vnější okraj, \pojem{margin}.
+
+Padding leží uvnitř rámečku, takže má stejné pozadí jako obsah. Margin je venku, je průhledný a jen odděluje prvek od sousedů.
+
+U rozměrů se často chybuje. Vlastnost width totiž nastaví \pojem{jen šířku obsahu}. Dám prvku šířku sto padesát pixelů, padding pět a rámeček dva. Obojí je vlevo i vpravo, takže přičtu deset a čtyři. Prvek bude ve skutečnosti široký sto šedesát čtyři pixelů.
+
+To je nepohodlné, když chci třeba dva sloupce přesně na polovinu okna. Proto se vlastnost \pojem{box-sizing} nastavuje na hodnotu border-box. Šířka pak platí pro celý prvek i s rámečkem a zmenší se místo toho obsah. V mém příkladu zůstane prvek široký sto padesát a na obsah zbude sto třicet šest.
+
+\subsection*{Vkládání CSS do HTML}
+
+Jsou tři způsoby. První je \pojem{přímo ve značce}, v atributu style. Platí jen pro ten jeden prvek a hodí se na rychlou zkoušku. Druhý je značka \pojem{style v hlavičce}, ta platí pro celou jednu stránku.
+
+Třetí je \pojem{externí soubor} s příponou css, který ke stránce připojím značkou link. Stejný soubor můžu připojit ke všem stránkám webu, a proto se používá nejčastěji. Připojuje se v hlavičce, aby prohlížeč vzhled znal dřív, než začne kreslit tělo.
+
+Způsoby jdou i kombinovat. Styl přímo ve značce má přednost, mezi zbylými dvěma rozhoduje přesnost selektoru a pořadí.
+
+\subsection*{Výhody CSS}
+
+Dřív se vzhled psal rovnou do HTML, například značkou font u každého odstavce. Když měl web sto stránek a měla se změnit barva nadpisů, muselo se projít všech sto. S externím stylem změním \pojem{jeden řádek v jednom souboru} a nová barva je všude.
+
+Celý web má díky tomu jednotný vzhled a HTML je kratší a čitelnější. Prohlížeč si soubor se styly stáhne jednou a na dalších stránkách ho použije znovu, takže se načítají rychleji. Navíc CSS umí věci, které v HTML nejdou vůbec, třeba přesné umístění nebo reakci na myš.
+
+Jeden obsah může mít i víc vzhledů: jiný na monitoru, jiný na mobilu a jiný při tisku. A když se styly nenačtou, text se dá pořád přečíst. HTML tedy drží význam, CSS vzhled, a \pojem{jedno můžu měnit bez druhého}.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli se hodí napsat kostru stránky, jedno pravidlo CSS se šipkami k názvům částí a nakreslit čtyři obdélníky box modelu s výpočtem 150 + 10 + 4. Když čas dochází, vynech umístění prvků, dědění a jednotlivé značky pro oblasti stránky.\par
+\textbf{Zdroje k odpovědi.}
+Materiály vyučujících máš jen k CSS: definice, tři způsoby vložení a zápis \zdroj{P85}{2--6}, vlastnosti \zdroj{P86}{2--6}.
+Jazyk HTML a validace: \zdroj{SV14}{1}, \zdroj{W107a}{}, \zdroj{W107c}{}, \zdroj{W107l}{}.
+Značky a struktura stránky: \zdrojo{VP5}{HTML.docx, HTML2.docx, HTML3.docx}, \zdrojo{S25}{1. HTML + CSS}, \zdroj{W107e}{}, \zdroj{W107f}{}, \zdroj{W107i}{}, \zdroj{W107j}{}, \zdroj{W107k}{}.
+Selektory a kaskáda: \zdroj{SV15}{2--3}, \zdroj{W09s}{}, \zdroj{W107p}{}.
+Box model: \zdrojo{VP8}{CSS05}, \zdrojo{S25}{1. HTML + CSS}, \zdroj{W09r}{}.
+Přirovnání k závorkám a k obrazu na zdi jsou doplněná.}

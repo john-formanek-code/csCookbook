@@ -1,0 +1,107 @@
+% Výpočty a praktické úlohy k otázce 24
+\section{Výpočty a praktické úlohy}\label{sec:24-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Úlohy s celým programem jsou v přípravě na praktickou zkoušku, téma 16.
+
+\otazka{Spočítej prvních pět čísel generátoru (5 · stav + 3) mod 16 se seedem 7.}{
+V každém kroku vezmi \pojem{předchozí výsledek} a dosaď ho do vzorce:
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+\textbf{krok} & \textbf{stav} & \textbf{5 · stav + 3} & \textbf{zbytek po dělení 16} \\
+\midrule
+1 & 7 & 38 & 6 \\
+2 & 6 & 33 & 1 \\
+3 & 1 & 8 & 8 \\
+4 & 8 & 43 & 11 \\
+5 & 11 & 58 & 10 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Vyšlo \pojem{6, 1, 8, 11, 10}. Když výpočet zopakuješ, vyjde totéž. Na tom je vidět, proč se číslům říká pseudonáhodná a co dělá seed \dopl.}
+
+\otazka{Napiš výrazy pro tyhle intervaly.}{
+Vždycky spočítej možnosti a pak \pojem{přičti dolní mez}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.29\textwidth}p{0.22\textwidth}p{0.4\textwidth}@{}}
+\toprule
+\textbf{co má padnout} & \textbf{možností} & \textbf{výraz} \\
+\midrule
+kostka, 1 až 6 & 6 & \kr{rnd.nextInt(6) + 1} \\
+\(-5000\) až 5000 & 10\,001 & \kr{rnd.nextInt(10001) - 5000} \\
+\(-12{,}0\) až \(35{,}0\) po desetinách & 471 & \kr{(rnd.nextInt(471) - 120) / 10.0} \\
+lichá čísla 1, 3, 5, 7, 9 & 5 & \kr{rnd.nextInt(5) * 2 + 1} \\
+velké písmeno A až Z & 26 & \kr{(char) (rnd.nextInt(26) + 'A')} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Druhý a třetí řádek jsou z písemek \zdrojo{P6}{zasobnik, prvni pololetí - závěr}. Kontrola třetího: nejmíň \((0 - 120) / 10 = -12\), nejvýš \((470 - 120) / 10 = 35\) \dopl.}
+
+\otazka{Co můžou vrátit výrazy \kr{nextInt(6)}, \kr{nextInt(10) - 5} a \kr{nextInt(499) + 1}?}{
+Dosaď \pojem{oba kraje}, tedy nulu a číslo o jedna menší, než je v závorce:
+\begin{itemize}
+  \item \kr{nextInt(6)}: 0 až 5. Není to kostka, chybí šestka a přebývá nula.
+  \item \kr{nextInt(10) - 5}: \(-5\) až 4. Pětka nepadne, interval není souměrný. Pro \(-5\) až 5 by v závorce muselo být 11.
+  \item \kr{nextInt(499) + 1}: 1 až 499. Kdo chtěl do pěti set, zapomněl na poslední číslo \dopl.
+\end{itemize}}
+
+\otazka{Zamíchej pole 1 2 3 4 5, když generátor postupně vrátí 1, 3, 0, 0.}{
+Jdi od posledního indexu 4 a pokaždé prohoď prvky na místech \textit{i} a \textit{j}. Hotová část je \pojem{tučně}:
+\begin{center}\small
+\begin{tabular}{@{}cccl@{}}
+\toprule
+\textbf{i} & \textbf{losuje se} & \textbf{j} & \textbf{pole po prohození} \\
+\midrule
+4 & 0 až 4 & 1 & 1 5 3 4 \textbf{2} \\
+3 & 0 až 3 & 3 & 1 5 3 \textbf{4 2} \\
+2 & 0 až 2 & 0 & 3 5 \textbf{1 4 2} \\
+1 & 0 až 1 & 0 & \textbf{5 3 1 4 2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+V druhém kroku se čtyřka prohodila sama se sebou, to je v pořádku. Pro první místo se už nelosuje. Pět prvků vyřešila \pojem{čtyři losování} \zdroj{W16l}{}. Čísla jsou zvolená pro příklad \dopl.}
+
+\otazka{Ověř pokusem, že naivní míchání některá pořadí zvýhodňuje.}{
+Chybná verze se liší jen cyklem a \pojem{mezí losování}:
+\kod[firstline=7, lastline=14, gobble=4]{24/PokusMichani.java}
+Program zamíchal 1 2 3 celkem 600\,000krát každým způsobem a počítal výsledky. Při stejné šanci má každé pořadí vyjít kolem 100\,000krát:
+\begin{center}\small
+\begin{tabular}{@{}crr@{}}
+\toprule
+\textbf{pořadí} & \textbf{naivní míchání} & \textbf{Fisher-Yates} \\
+\midrule
+1 2 3 & 89\,268 & 100\,070 \\
+1 3 2 & \textbf{111\,090} & 100\,099 \\
+2 1 3 & \textbf{110\,832} & 99\,832 \\
+2 3 1 & \textbf{111\,074} & 99\,928 \\
+3 1 2 & 88\,676 & 100\,224 \\
+3 2 1 & 89\,060 & 99\,847 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Sedí to s výpočtem. Z 27 průběhů vedou k tučným pořadím vždy \pojem{pětice}: \(600\,000 \cdot 5 / 27\) je asi 111\,111. K ostatním vedou \pojem{čtveřice}, tedy asi 88\,889. Rozdíly ve třetím sloupci jsou jen náhodné kolísání \dopl.}
+
+\otazka{Vypiš všechny permutace písmen A, B, C a ukaž, jak vznikají.}{
+Na první místo zkus postupně A, B a C, na druhé jedno ze zbylých a na třetí to poslední:
+\begin{schema}{Postupné skládání permutací písmen A, B, C. Dole je šest hotových permutací}{\dopl}
+\begin{tikzpicture}[graf, every node/.append style={font=\footnotesize}]
+  \node (r) at (0,0) {prázdné};
+  \foreach \n/\x in {A/-4.4, B/0, C/4.4} { \node (\n) at (\x,-1.1) {\n}; \draw (r) -- (\n); }
+  \foreach \p/\n/\x in {A/AB/-5.5, A/AC/-3.3, B/BA/-1.1, B/BC/1.1, C/CA/3.3, C/CB/5.5} { \node (\n) at (\x,-2.2) {\n}; \draw (\p) -- (\n); }
+  \foreach \p/\n/\x in {AB/ABC/-5.5, AC/ACB/-3.3, BA/BAC/-1.1, BC/BCA/1.1, CA/CAB/3.3, CB/CBA/5.5} { \node (\n) at (\x,-3.3) {\n}; \draw (\p) -- (\n); }
+\end{tikzpicture}
+\end{schema}
+Vyšlo \pojem{ABC, ACB, BAC, BCA, CAB, CBA}. Z prvního bodu vedou tři cesty, z každého dalšího dvě a pak jedna, tedy \(3 \cdot 2 \cdot 1 = 6\). Na každém řádku je vidět jedno patro rekurze \dopl.}
+
+\otazka{Kolik losování v průměru potřebuje pole výskytů pro pět čísel?}{
+Když je z pěti čísel volných \textit{v}, trefíš se s pravděpodobností \(v / 5\) a čekáš v průměru \pojem{\(5 / v\)} pokusů \zdroj{W16d}{271}:
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+volných čísel & 5 & 4 & 3 & 2 & 1 \\
+\midrule
+průměrně pokusů & 1 & 1,25 & 1,67 & 2,5 & 5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Součet je asi \pojem{11,4}. Skoro polovina připadá na jediné, poslední číslo. Míchání potřebuje vždycky 4 losování \dopl.}

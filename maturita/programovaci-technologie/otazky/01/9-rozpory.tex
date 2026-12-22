@@ -1,0 +1,23 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:01-rozpory}
+
+P jsou prezentace vyučujícího, SA poznámky absolventa školy. U zkoušky můžeš uvést obojí, když dokážeš říct, proč se liší.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+ASCII má 256 znaků \zdroj{SA01}{1}. & Původní a dodnes platné ASCII jich má 128. Druhou polovinu bajtu zaplnily až národní tabulky, každá jinak \zdroj{W101b}{}. \\
+Na monitoru stačí 72~DPI \zdroj{P74}{17}. & Je to historická hodnota, dnešní displeje mají hustotu vyšší. O velikosti na obrazovce rozhoduje počet pixelů, ne DPI zapsané v souboru \zdroj{W101t}{}. \\
+Huffmanův strom pro četnosti 4, 7, 12, 9, 10 spojí ve druhém kole de (19) s ab (11) \zdroj{P79}{36}. & Podle pravidla na stejném snímku se spojují dva nejmenší, tedy ab (11) a c (12). Kód ze snímku funguje, jen je delší: 102~bitů místo 95. \\
+Vzorkovat se má frekvencí „alespoň dvakrát vyšší“ \zdroj{P83}{32}, nebo „větší než dvojnásobek“ \zdroj{P77}{12}. & Přesné je druhé znění, stejně odpovídá i test \zdroj{P81}{2}. Při přesném dvojnásobku můžou všechny vzorky padnout do nuly \dopl. \\
+Telefon má 11\,025~Hz \zdroj{P83}{33}, nebo 8000~Hz \zdroj{P77}{16}. & Digitální telefonie vzorkuje 8000~Hz. Hodnota 11\,025~Hz je jen označení nízké kvality v programech, čtvrtina frekvence CD \dopl. \\
+4K má 4096\,×\,2304 \zdroj{P79}{26}, nebo 3840\,×\,2160 \zdroj{SA04}{2}. & První je rozlišení jedné filmové kamery, druhé norma televizí a monitorů \zdroj{W101w}{}. U zkoušky řekni druhé. \\
+GIF je bez průhlednosti \zdroj{P74}{28}. & Nemá alfa kanál, ale jednu barvu lze označit za průhlednou \zdroj{W101e}{}. \\
+PNG neumí jednoduchou animaci \zdroj{P74}{28}. & Dlouho to platilo. Rozšíření APNG \zdroj{P74}{31} je dnes součástí normy PNG \zdroj{W101f}{}. \\
+VP8 a VP9 jsou pod nadpisem „Proprietární kodeky“ \zdroj{P78}{30--31}. & Text obou stran je popisuje jako otevřené a to platí. Proprietární, tedy patřící jedné firmě, je WMV \zdroj{P78}{28}. \\
+Písmeno B ve zkratce HSB znamená Balance \zdroj{P75}{10}. & Znamená Brightness \zdroj{SA02}{2}, česky jas. Tak třetí složku nazývá i prezentace o pár řádků níž. \\
+\bottomrule
+\end{tabular}
+\end{center}

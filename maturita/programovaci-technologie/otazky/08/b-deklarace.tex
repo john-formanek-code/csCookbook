@@ -1,0 +1,102 @@
+% Podotázka: deklarace souboru, proudy, buffer
+\section{Deklarace souboru a proudy}\label{sec:08-deklarace}
+
+\otazka{Co znamená deklarovat soubor?}{
+Připravit v programu \pojem{proměnnou, přes kterou se se souborem pracuje}, a spojit ji s cestou. V Javě to má tři kroky:
+\begin{enumerate}
+  \item naimportovat knihovnu: \kr{import java.io.*;}
+  \item pojmenovat soubor: \kr{File soubor = new File("data.txt");}
+  \item otevřít nad ním proud: \kr{FileReader cteni = new FileReader(soubor);}
+\end{enumerate}
+Druhý krok se dá vynechat, protože proudu lze podle poznámek absolventa předat „buď objekt třídy File, nebo řetězec s cestou k souboru“ \zdroj{SV16}{1}. Teprve třetí krok na soubor opravdu sáhne.}
+
+\otazka{K čemu je třída \kr{File} a co neumí?}{
+Představuje \pojem{cestu k souboru nebo složce, ne obsah}. Zjistí, jestli soubor existuje a jak je velký, umí ho smazat nebo vypsat složku. Číst ani zapisovat neumí, absolvent ji proto nazývá „manažer“ \zdroj{SR17}{1}.
+
+Příkaz \kr{new File("data.txt")} proto žádný soubor nevytvoří ani neotevře. Nespadne, ani když soubor neexistuje. Chyba přijde, až když nad ním otevřeš proud \dopl.}
+
+\otazka{Čím se liší absolutní a relativní cesta?}{
+\begin{itemize}
+  \item \pojem{Absolutní} obsahuje všechno od disku nebo kořene, například \texttt{C:\textbackslash data\textbackslash mereni.txt}. Na jiném počítači nejspíš neplatí.
+  \item \pojem{Relativní}, například \kr{data/mereni.txt}, se skládá s \pojem{pracovní složkou}, obvykle s tou, ze které byl program spuštěn \zdrojo{W11a}{File}.
+\end{itemize}
+Lepší je relativní, protože se program dá přenést i se souborem. Zpětné lomítko má v řetězci zvláštní význam, proto se v Javě píše zdvojené, nebo se použije obyčejné lomítko, které funguje i ve Windows \dopl.}
+
+\otazka{Co je proud?}{
+\pojem{Spojení mezi programem a zdrojem nebo cílem dat, kterým data tečou postupně}. Absolvent školy píše: „Stream je proud dat z programu na nějaké místo na disku“ \zdroj{SV16}{1}. Opačným směrem, tedy ze souboru do programu, vede proud při čtení.
+
+Postupné čtení má výhodu: program nepotřebuje mít v paměti celý soubor, stačí mu právě čtený kousek. A nezáleží na tom, co je na druhém konci. Stejně se čte ze souboru, z klávesnice i ze sítě \dopl.}
+
+\otazka{Jaké druhy proudů Java má?}{
+Podle \pojem{směru} a podle toho, \pojem{co přenášejí}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+& \textbf{čtení} & \textbf{zápis} & \textbf{hodí se na} \\
+\midrule
+bajtové & \kr{FileInputStream} & \kr{FileOutputStream} & obrázky a jiná binární data \\
+znakové & \kr{FileReader} & \kr{FileWriter} & text \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znakový proud uvnitř používá bajtový: přečte bajty a podle kódování je převede na znaky \zdrojo{W11b}{Character Streams}.
+
+Poznámky absolventa vyjmenovávají ještě další \zdroj{SV16}{1}. Význam: \pojem{datové} ukládají čísla binárně, \pojem{objektové} celé objekty, \pojem{standardní} vedou na klávesnici a obrazovku a proudy \pojem{vyrovnávací paměti} zrychlují ostatní \dopl.}
+
+\otazka{Co se stane při otevření souboru?}{
+Program si o soubor \pojem{řekne operačnímu systému}. Ten:
+\begin{enumerate}
+  \item najde soubor podle cesty,
+  \item ověří, že ho program smí číst nebo do něj zapisovat,
+  \item zapamatuje si, že je otevřený, a nastaví \pojem{pozici} na začátek, při připisování na konec.
+\end{enumerate}
+Každé čtení pak pozici posune, takže další pokračuje tam, kde předchozí skončilo \dopl. Když soubor chybí, čtení skončí výjimkou, kdežto při zápisu se soubor vytvoří \zdroj{SV16}{1}.}
+
+\otazka{K čemu je vyrovnávací paměť (buffer)?}{
+Aby se \pojem{na soubor sahalo málokrát a po větších kusech}. Bez bufferu jde každé čtení jako samostatný požadavek přes operační systém a to je pomalé. S bufferem se načte celý blok a další čtení se vyřídí z paměti \zdrojo{W11b}{Buffered Streams}.
+
+Je to jako s nákupem: jednou týdně plná taška je rychlejší než jít do obchodu pro každý rohlík. Kolik požadavků buffer ušetří, je spočítané v úlohách \viz{sec:08-ulohy} \dopl.}
+
+\otazka{Proč se píše \kr{new BufferedReader(new FileReader(soubor))}?}{
+Protože se proudy \pojem{skládají do vrstev a každá přidá jednu schopnost}. \kr{FileReader} umí otevřít soubor a převést bajty na znaky, \kr{BufferedReader} přidá buffer a čtení po řádcích.
+\begin{schema}{Cesta textu ze souboru do programu}{\zdrojo{W11a}{FileReader, BufferedReader}}
+\begin{tikzpicture}[zaklad, node distance=9mm]
+  \node[proces, minimum width=24mm] (d) {soubor\\na disku};
+  \node[proces, minimum width=30mm, right=of d] (r) {FileReader\\převádí na znaky};
+  \node[proces, minimum width=34mm, right=of r] (b) {BufferedReader\\skládá řádky};
+  \node[proces, minimum width=24mm, right=of b] (p) {program};
+  \draw[tok] (d) -- (r); \draw[tok] (r) -- (b); \draw[tok] (b) -- (p);
+  \node[znak, below=1.5mm of d] {C5 BE C3 A1 6B};
+  \node[znak, below=1.5mm of r] {ž, á, k};
+  \node[znak, below=1.5mm of b] {readLine()};
+  \node[znak, below=1.5mm of p] {String „žák“};
+\end{tikzpicture}
+\end{schema}
+Díky tomu nemusí mít Java zvláštní třídu pro každou kombinaci. Tentýž \kr{BufferedReader} obalí i proud z klávesnice nebo ze sítě \dopl.}
+
+\otazka{Proč se musí proud zavřít?}{
+Protože zavření \pojem{dopíše zbytek bufferu do souboru a soubor uvolní}. V poznámkách absolventa: „Pokud se neuzavře výstupní proud, data se neuloží“ \zdroj{SV16}{1}.
+
+Přesněji se uloží jen to, co se z bufferu stihlo přelít. Při pokusu měl nezavřený soubor po zápisu čtyř znaků 0 bajtů a po zápisu 20\,000 znaků jen 8192 \dopl.
+
+U čtení se data neztratí. Soubor ale zůstane obsazený a ve Windows ho třeba nepůjde smazat ani přejmenovat.}
+
+\otazka{Co dělá try-with-resources?}{
+\pojem{Zavře proud samo}, ať blok skončí normálně, nebo výjimkou. Proud se otevře v závorce za slovem \kr{try}. Když jich je víc, zavírají se v opačném pořadí, než v jakém se otevřely \zdrojo{W11b}{Exceptions}.
+
+Obyčejné \kr{close} na konci metody nestačí. Když před ním vznikne výjimka, program ho přeskočí a soubor zůstane otevřený \dopl. Podrobněji viz otázka 17.}
+
+\otazka{Jaký je rozdíl mezi \kr{flush} a \kr{close}?}{
+\kr{flush} \pojem{odešle obsah bufferu a proud nechá otevřený}. \kr{close} udělá totéž a proud navíc \pojem{zavře}, takže další zápis skončí výjimkou. Ve cvičení je to jako poznámka: „TOTO NELZE !!! - uz jsme uzavřeli zápisový proud“ \zdrojo{VP1}{08\_soubory/zapis/2026-01-03/Zapis.java}.
+
+Před \kr{close} tedy \kr{flush} volat nemusíš. Samostatně se hodí u programu, který běží dlouho a píše třeba deník událostí. Při pádu se pak neztratí poslední záznamy \dopl.}
+
+\otazka{Jak se v Javě určí kódování souboru?}{
+\pojem{Druhým parametrem při otevření:} \kr{new FileReader("data.txt", StandardCharsets.UTF_8)}.
+
+Když ho neuvedeš, vezme se výchozí. Do Javy 17 včetně to je kódování operačního systému \zdrojo{W11a}{Charset}, od verze 18 UTF-8 \zdrojo{W11c}{Charset}. Tentýž program tak může na jednom počítači češtinu číst správně a na druhém ne. Proto je jistější kódování vždycky napsat \dopl.}
+
+\otazka{Které proudy má program otevřené hned od startu?}{
+Tři \pojem{standardní proudy:} \kr{System.in} čte z klávesnice, \kr{System.out} píše výsledky na obrazovku a \kr{System.err} chybová hlášení \dopl.
+
+Vyučující chce chyby oddělit: „všechny chybové výstupy, hlášení, atd. budou striktně do chybového výstupu“ \zdrojo{P7}{zadani.txt}. Při spuštění příkazem \texttt{java Program > vysledek.txt} se totiž do souboru uloží jen výsledky a chyby zůstanou vidět na obrazovce \dopl.}

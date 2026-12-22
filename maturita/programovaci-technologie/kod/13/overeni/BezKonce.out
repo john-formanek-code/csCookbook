@@ -1,0 +1,4 @@
+callSelf(0): StackOverflowError
+vnoření přes tisíc: true
+faktorial(-1): StackOverflowError
+spatne(3): StackOverflowError

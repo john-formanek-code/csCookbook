@@ -1,0 +1,55 @@
+% Podotázka: srovnání s PHP (okruh je společný i pro druhé zaměření)
+\section{Soubory v PHP}\label{sec:08-php}
+
+\otazka{Jak se pracuje se souborem v PHP?}{
+Stejně jako v Javě: \pojem{otevřít, číst nebo zapisovat, zavřít}. Místo objektů se volají funkce \zdroj{SV16}{2}\zdroj{W108e}{}.
+\kod[firstline=2, lastline=12]{08/soubor.php}
+Program zapíše dva řádky, znovu soubor otevře a vypíše \kr{Petr má 5} a \kr{Jana má 8}. Při druhém spuštění vypíše řádky čtyři, protože režim \kr{a} připisuje za ty staré. Proměnná \kr{$f} je \pojem{odkaz na otevřený soubor}. Předává se všem dalším funkcím, aby věděly, se kterým souborem mají pracovat \dopl.}
+
+\otazka{Co znamená režim ve funkci \kr{fopen}?}{
+Určuje, \pojem{co se se souborem smí dělat a co se stane s jeho obsahem} \zdroj{SV16}{2}\zdroj{W09x}{}:
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{režim} & \textbf{k čemu} & \textbf{existující obsah} & \textbf{soubor chybí} \\
+\midrule
+\kr{r} & čtení & zůstane & chyba \\
+\kr{w} & zápis & smaže se & vytvoří se \\
+\kr{a} & připisování na konec & zůstane & vytvoří se \\
+\kr{x} & zápis do nového souboru & chyba, když už existuje & vytvoří se \\
+\bottomrule
+\end{tabular}
+\end{center}
+Znaménko plus, například \kr{r+}, přidá druhý směr, takže jde číst i zapisovat. Nejčastější chyba je napsat \kr{w} místo \kr{a} a přijít o data \dopl.}
+
+\otazka{Jak v PHP přečteš nebo zapíšeš celý soubor najednou?}{
+Funkcemi, které \pojem{otevření, práci i zavření udělají samy}: \kr{file_get_contents} vrátí celý obsah jako řetězec \zdroj{W108f}{}, \kr{file} vrátí pole řádků \zdroj{W108g}{} a \kr{file_put_contents} zapíše \zdroj{W09w}{}.
+\kod[firstline=2, lastline=6]{08/soubor_kratce.php}
+Hodí se na malé soubory. U velkého by celý obsah zabral paměť, tam je lepší číst po řádcích funkcí \kr{fgets} \dopl.}
+
+\otazka{V čem se liší práce se soubory v Javě a v PHP?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}@{}}
+\toprule
+& \textbf{Java} & \textbf{PHP} \\
+\midrule
+s čím se pracuje & objekt proudu, volají se jeho metody & odkaz na soubor, předává se funkcím \\
+čtení, nebo zápis & určí třída (\kr{FileReader}, \kr{FileWriter}) & určí režim (\kr{r}, \kr{w}, \kr{a}) \\
+řádek & \kr{readLine()}, bez znaku konce řádku & \kr{fgets()}, i se znakem konce řádku \\
+konec souboru & \kr{null} & \kr{false} \\
+chyba & výjimka, překladač ji hlídá & varování a hodnota \kr{false} \\
+zavření & \kr{close}, nejlépe samo přes \kr{try} & \kr{fclose}, nejpozději po skončení skriptu \\
+\bottomrule
+\end{tabular}
+\end{center}
+Chování funkcí popisuje dokumentace obou jazyků \zdrojo{W11a}{BufferedReader}\zdroj{W09x}{}\zdroj{W108e}{}. Společný je princip: \pojem{proud, pozice v souboru, buffer a zavření} \dopl.}
+
+\otazka{Proč se v PHP výsledek \kr{fgets} porovnává pomocí \kr{!== false}?}{
+Protože PHP některé \pojem{řetězce považuje v podmínce za nepravdu}. Kdyby na posledním řádku byla jen nula bez odřádkování, samotné \kr{while ($radek = fgets($f))} by ji bralo jako konec a řádek by se nezpracoval. Operátor \kr{!==} porovná i typ, takže zastaví jen skutečné \kr{false} \dopl.
+
+Totéž platí pro \kr{file_get_contents}: prázdný soubor vrátí prázdný řetězec, a to není chyba \zdroj{W108f}{}.}
+
+\otazka{Co se v PHP stane, když se soubor nepodaří otevřít?}{
+Funkce \kr{fopen} vypíše varování a vrátí \pojem{false} \zdroj{W09x}{}. Skript pokračuje dál a selže až na dalším řádku, když se z neotevřeného souboru pokusí číst.
+
+Výsledek je proto potřeba hned zkontrolovat: \kr{if ($f === false)} a vypsat vlastní zprávu. V Javě by na totéž upozornil překladač, protože výjimku musíš ošetřit \dopl.}

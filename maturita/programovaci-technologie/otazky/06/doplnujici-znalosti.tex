@@ -1,0 +1,51 @@
+% Třetí část: nad rámec materiálů vyučujících
+\section{Hlubší souvislosti}\label{sec:06-doplnujici}
+
+\otazka{Jak může Excel reagovat na změnu buňky a proč se přitom vypínají události?}{
+Událostmi \pojem{\kr{Worksheet_Change}} v modulu listu a \pojem{\kr{Workbook_Open}} v modulu sešitu \zdroj{W106l}{}, \zdroj{W106m}{}. Ve standardním modulu by se nespustily, protože tam nepatří žádnému objektu.
+\kod{06/ZmenaBunky.bas}
+Parametr \kr{Target} je změněná oblast. Kód převede text v prvním sloupci na velká písmena, ostatní změny hned opustí. Událost nenastane, když se buňka změní jen přepočtem vzorce \zdroj{W106l}{}.
+
+Zápis do buňky je \pojem{také změna}, takže by procedura spouštěla sama sebe pořád dokola. Proto se události na chvíli vypnou řádkem \kr{Application.EnableEvents = False} \zdroj{W106n}{}. Když mezi tím kód skončí chybou, zůstanou vypnuté pro celý Excel a žádná automatika nefunguje, dokud je někdo nezapne nebo aplikaci nerestartuje. Zapnutí proto patří i do větve, kam skočí \kr{On Error GoTo} \dopl.}
+
+\otazka{K čemu je blok With?}{
+Uvede objekt \pojem{jednou a uvnitř na něj odkazuje jen tečkou} \zdroj{W106r}{}. Místo pěti řádků začínajících \kr{Worksheets("Test").Range("A1").Font} stačí \kr{With} s tímto začátkem a dovnitř \kr{.Bold = True} a \kr{.Size = 14}.
+
+Je to kratší a rychlejší, protože se cesta k objektu hledá jen jednou. Nejčastější chyba je zapomenutá tečka. Bez ní VBA slovo nebere jako vlastnost objektu, ale jako obyčejnou proměnnou \dopl.}
+
+\otazka{Jak si ve VBA napsat vlastní třídu?}{
+Založí se \pojem{modul třídy} a jeho jméno je jméno třídy. Veřejné proměnné jsou vlastnosti, veřejné funkce a procedury jsou metody:
+\kod{06/ZakTrida.bas}
+Objekt vytvoří \kr{New} a do proměnné ho uloží \kr{Set} \zdroj{W106j}{}:
+\kod{06/ZakPouziti.bas}
+Třída je předpis, objekt konkrétní žák vytvořený podle něj. Přínos je, že jméno, body i pravidlo pro zápočet jsou pohromadě, a ne ve třech samostatných polích \dopl.}
+
+\otazka{Jak uložit k sobě údaje různého typu bez třídy?}{
+Vlastním typem přes \pojem{\kr{Type}}, který se zapisuje na začátek modulu \zdroj{W106p}{}. \kr{Type Zak} obsahuje třeba řádky \kr{Jmeno As String} a \kr{Body As Long} a končí \kr{End Type}. Potom platí \kr{Dim trida(1 To 30) As Zak}.
+
+Pole vyžaduje stejný typ všech prvků, tohle je opak: \pojem{různé typy, které patří jedné věci}. Na rozdíl od třídy nemá metody a při přiřazení se zkopíruje celý obsah, ne odkaz. V databázi tomu odpovídá jeden záznam tabulky \dopl.}
+
+\otazka{Co jsou nepovinné a pojmenované parametry?}{
+Nepovinný se označí \pojem{\kr{Optional}} a dostane výchozí hodnotu: \kr{Function SDph(cena As Currency, Optional sazba As Double = 0.21)}. Volání \kr{SDph(100)} použije 21 procent \zdroj{W106o}{}.
+
+Pojmenovaný se při volání zapíše \pojem{dvojtečkou a rovnítkem}: \kr{MsgBox Prompt:="Hotovo", Title:="Import"}. Na pořadí pak nezáleží a prostřední parametry jde vynechat bez řady čárek. Nepovinné musí stát až za povinnými, jinak by nebylo jasné, který chybí \dopl.}
+
+\otazka{Jak může Excel ovládat Word?}{
+Přes \pojem{automatizaci}: Office aplikace nabízejí své objekty i jiným programům \zdroj{W106s}{}. Kód v Excelu vytvoří objekt \kr{CreateObject("Word.Application")}, uloží ho pomocí \kr{Set} a dál volá jeho metody, například založí dokument.
+
+Praktické použití: Excel spočítá výsledky a sám z nich naplní třicet dopisů. Funguje to proto, že objektový model je oddělený od okna aplikace. Word na počítači ale nainstalovaný být musí a na konci se zavírá metodou \kr{Quit}, jinak zůstane běžet na pozadí \dopl.}
+
+\otazka{Proč je zápis tisíců buněk po jedné pomalý?}{
+Protože každý přístup k buňce je \pojem{přechod mezi VBA a Excelem} a Excel po něm může překreslit obrazovku a přepočítat vzorce. Samotný výpočet v paměti je proti tomu zanedbatelný.
+
+Pomáhá načíst celou oblast najednou do proměnné Variant, spočítat ji jako pole a jedním příkazem vrátit zpět. Menší úpravou je vypnout překreslování přes \kr{Application.ScreenUpdating = False} a na konci ho zapnout \zdroj{W06ah}{}. Stejná zásada platí u databází: jeden dotaz na všechno je lepší než tisíc malých \dopl.}
+
+\otazka{Jak se hledá chyba, když program běží, ale počítá špatně?}{
+\pojem{Krokováním.} Zarážka program zastaví na zvoleném řádku a klávesa F8 ho pak provádí po jednom příkazu. Po najetí myší na proměnnou se ukáže její hodnota.
+\begin{enumerate}
+  \item Zvol malý vstup, u kterého výsledek znáš.
+  \item Zarážku dej před podezřelé místo.
+  \item Krokuj a porovnávej hodnoty s tím, co očekáváš.
+  \item První rozdíl ukáže řádek s chybou.
+\end{enumerate}
+Průběžné hodnoty jde také vypisovat příkazem \kr{Debug.Print} do okna Immediate, kód se tím nezastavuje \dopl.}

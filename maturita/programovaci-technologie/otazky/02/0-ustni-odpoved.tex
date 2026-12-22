@@ -1,0 +1,89 @@
+% Ústní odpověď na celou otázku 2. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:02-ustni}
+
+\subsection*{O čem otázka je}
+
+Excel je \pojem{tabulkový procesor}, tedy program, ve kterém uložím data do tabulky a nechám z nich počítat. Celou otázku vysvětlím na jednom příkladu, na tabulce zaměstnanců. Má třicet řádků, na každém je jeden člověk. Ve sloupcích je příjmení, oddělení, funkce, plat a datum narození.
+
+Soubor v Excelu se jmenuje \pojem{sešit} a skládá se z listů. List je mřížka \pojem{buněk}. Každá buňka má adresu, nejdřív písmeno sloupce a pak číslo řádku, třeba B4. Když potřebuju víc buněk najednou, označím \pojem{oblast}. Zapíšu ji levým horním a pravým dolním rohem.
+
+Do buňky můžu napsat hodnotu, tedy číslo, text nebo datum. Nebo do ní napíšu \pojem{vzorec}, který začíná rovnítkem. V buňce pak vidím výsledek, ale uložený je v ní předpis výpočtu. Jakmile změním vstupní číslo, výsledek se sám přepočítá. To je hlavní výhoda proti kalkulačce.
+
+\subsection*{Funkce}
+
+\pojem{Funkce} je hotový výpočet, kterému jen dodám data. Má jméno a v závorce \pojem{argumenty}, tedy vstupy, v české verzi oddělené středníkem. Místo dvaceti devíti plusů mezi třiceti platy napíšu SUMA a do závorky oblast s platy. Všechny funkce si pamatovat nemusím, průvodce funkcí mi je najde a u každého argumentu poradí, co do něj patří.
+
+Mezi \pojem{základní funkce} patří ještě PRŮMĚR, MAX a MIN a dvě funkce na počítání buněk. POČET bere jenom buňky s čísly, POČET2 všechny neprázdné. Když tedy chci počet lidí podle sloupce s příjmením, POČET vrátí nulu a správně je POČET2.
+
+Z \pojem{logických funkcí} je nejdůležitější KDYŽ. Má tři části: podmínku, výsledek, když platí, a výsledek, když neplatí. Třeba u přijímaček: když má uchazeč aspoň sto padesát bodů, napiš přijat, jinak nepřijat. Je to totéž, co if a else v programování.
+
+Když mám víc možností než dvě, vložím jedno KDYŽ do druhého. Tomu se říká \pojem{vnořená funkce}. Excel jde zleva a skončí u první splněné podmínky, takže záleží na pořadí. Několik podmínek spojím funkcí \pojem{A}, kde musí platit všechny, nebo funkcí \pojem{NEBO}, kde stačí jedna.
+
+Podmínku zvládnou i dvě funkce, které pracují s celým sloupcem. \pojem{COUNTIF} spočítá, kolik buněk podmínku splňuje, třeba kolik lidí je v oddělení elektro. \pojem{SUMIF} sečte hodnoty, které k takovým řádkům patří, tedy kolik ti lidé dohromady berou.
+
+\pojem{Textové funkce} rozebírají text na části. ZLEVA, ZPRAVA a ČÁST z něj vytáhnou zadaný počet znaků, takže z rodného čísla dostanu rok, měsíc a den narození. Výsledek je ale pořád text, i když vypadá jako číslo. Než ho s něčím porovnám, převedu ho funkcí HODNOTA.
+
+Zbývají \pojem{datumové funkce}. Excel ukládá datum jako \pojem{pořadové číslo dne} a jenom ho jako datum zobrazí. Proto můžu dvě data odečíst a vyjde mi počet dní mezi nimi. DNES vrátí dnešní datum a DEN, MĚSÍC a ROK z libovolného data vytáhnou jednu část.
+
+Dvě věci se u výpočtů snadno pletou, zaokrouhlení a \pojem{formát buňky}. Když nastavím zobrazení bez desetinných míst, uvidím v buňce tři, ale uložené zůstane dva celé šest a s tím se počítá dál. Číslo doopravdy změní až funkce ZAOKROUHLIT.
+
+A když se výpočet nepovede, objeví se místo výsledku \pojem{chybová hodnota}, která začíná křížkem. Podle ní poznám, jestli dělím nulou, počítám s textem, nebo mám překlep ve jménu funkce.
+
+\subsection*{Absolutní a relativní adresace}
+
+Vzorec se obvykle píše jen jednou a pak se zkopíruje do celého sloupce. Přitom je potřeba vědět, co se stane s adresami uvnitř. Právě to řeší adresace.
+
+Obyčejná adresa bez dolaru je \pojem{relativní}. Excel si pod ní nepamatuje pevné místo, ale \pojem{vzdálenost od buňky se vzorcem}. Vezmu si objednávku: ve sloupci A jsou kusy, v B cena za kus a v C je vynásobím. Vzorec v prvním řádku vlastně říká: vezmi dvě buňky vlevo ode mě. O řádek níž vezme dvě buňky vlevo od té nové, a to je přesně to, co chci.
+
+Někdy se ale mají všechny řádky dívat na jednu společnou buňku. Třeba přepočítávám ceny z eur na koruny a kurz mám napsaný jednou nahoře. S relativní adresou by se při kopírování posouval i kurz. První řádek by vyšel dobře a další by násobily prázdnou buňkou, takže by v nich byla nula.
+
+Proto kurz ukotvím \pojem{absolutní adresou}. Před písmeno sloupce i před číslo řádku dám znak dolaru. \pojem{Dolar znamená: tahle část se při kopírování nemění.} Nemusím ho psát ručně, doplní ho klávesa F4.
+
+Zapomenutý dolar poznám snadno. První řádek je správně a od druhého dolů jsou nuly nebo nesmysly. Stačí se do některého z nich podívat, odkud jeho vzorec čte.
+
+Dolar může být i jen u jedné části, a to je \pojem{smíšená adresa}. Potřebuju ji, když vzorec kopíruju doprava i dolů. Hezky je to vidět na malé násobilce. První číslo beru vždycky z levého sloupce, takže zamknu sloupec. Druhé vždycky z horního řádku, takže zamknu řádek. Celou tabulku pak vyplní jediný vzorec.
+
+Kurz by šel napsat i přímo do vzorce, ale to se nedělá. Po jeho změně by se musely opravit všechny vzorce. Když je v jedné buňce, změním jedno číslo a zbytek se přepočítá sám. Takovou buňku si můžu i \pojem{pojmenovat}, třeba slovem Kurz, a jméno se při kopírování taky nehýbe. Vstupy můžou být i na jiném listu, pak před adresu napíšu jméno listu a vykřičník.
+
+\subsection*{Grafy}
+
+\pojem{Graf} ukazuje čísla z tabulky obrázkem. Použiju ho, když má být na první pohled vidět rozdíl, vývoj nebo podíl. S tabulkou zůstává spojený, takže když v ní změním číslo, graf se hned překreslí.
+
+Typ vybírám podle toho, \pojem{co má graf ukázat}. Když porovnávám položky mezi sebou, třeba průměrné platy v odděleních, vezmu \pojem{sloupcový}. Mají-li položky dlouhé názvy, položím sloupce naležato a mám graf pruhový. Když sleduju vývoj, třeba teplotu během dne, vezmu \pojem{spojnicový}. A když chci ukázat, jak se celek dělí na části, hodí se \pojem{výsečový}, kterému se říká koláč. Ten zvládne jen jednu řadu čísel a pár dílků.
+
+Zvláštní je graf \pojem{bodový}. Na rozdíl od spojnicového má skutečná čísla na obou osách, takže sedí i vzdálenosti mezi body. Patří do něj závislost dvou veličin nebo graf matematické funkce, například přímky nebo sinusovky.
+
+Někdy mám dvě řady s různou jednotkou, třeba tržby v korunách a počet zákazníků. Pak použiju \pojem{kombinovaný graf}: tržby jako sloupce a zákazníky jako čáru, která má vpravo vlastní, \pojem{vedlejší osu}. Bez ní by menší čísla ležela skoro na nule.
+
+Pro graf označím tabulku i s popisky. Podle nich Excel pozná jména \pojem{datových řad}. Datová řada je jedna sada hodnot, která má v grafu jednu barvu. Hotový graf potřebuje název a popsané osy i s jednotkou. Když je řad víc, patří k němu \pojem{legenda}, která říká, co která barva znamená.
+
+Graf umí i klamat. Když svislá osa nezačíná nulou, vypadá malý rozdíl obrovsky, protože u sloupců oko porovnává délku. Sloupcový graf má proto začínat od nuly.
+
+\subsection*{Filtry a řazení}
+
+Excel není jen na počítání. Tabulka zaměstnanců je vlastně jednoduchá databáze. Aby se s ní dalo pracovat, má nahoře jeden řádek se záhlavím, pod ním na každém řádku jednoho člověka a uvnitř žádný prázdný řádek. Na něm by totiž Excel tabulku ukončil a zbytek by zůstal stranou.
+
+\pojem{Řazení} mění pořadí řádků. Čísla se řadí podle velikosti, text podle abecedy a data podle času. Řadit můžu i podle několika sloupců. Nejdřív se seřadí podle příjmení, a jméno pak rozhodne jen tam, kde jsou příjmení stejná. Tomu se říká \pojem{víceúrovňové řazení}.
+
+Přitom se musí stěhovat \pojem{celé řádky}. Kdyby se seřadil jenom sloupec s platy, patřil by najednou plat někomu jinému. Excel na to upozorní a nabídne, že výběr rozšíří.
+
+\pojem{Filtr} pořadí nemění. \pojem{Skryje řádky, které nevyhovují podmínce}, a nechá vidět jen ty ostatní. Nic nesmaže, po zrušení filtru se všechno vrátí. U každého sloupce si vyberu hodnoty ze seznamu, nebo zadám podmínku, třeba věk od třiceti do padesáti.
+
+Když nastavím filtr ve dvou sloupcích, třeba muži a k tomu Praha, musí platit \pojem{obojí zároveň}. Uvnitř jednoho sloupce si můžu vybrat i NEBO, například mladší třiceti nebo starší padesáti let. Kdyby tam bylo A, nezůstal by nikdo, protože nikdo nemá obojí najednou.
+
+Když potřebuju NEBO mezi různými sloupci, tenhle automatický filtr nestačí. Na to je rozšířený filtr, který patří do druhé otázky o Excelu.
+
+Filtr a řazení se často používají spolu. Vyfiltruju třeba oddělení elektro, seřadím ho podle platu od nejvyššího a hned vidím, kdo v něm bere nejvíc.
+
+Po filtrování si dám pozor na součet. SUMA totiž sečte i skryté řádky. Když chci jen to, co je vidět, použiju funkci \pojem{SUBTOTAL}.
+
+Celé to na sebe navazuje. Funkce z dat něco spočítá, správná adresa zařídí, že vzorec napíšu jen jednou. Řazením a filtrem najdu, co mě zajímá, a grafem to ukážu někomu dalšímu.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 10 až 11 minut. Zbytek času patří doplňujícím otázkám. Na tabuli se hodí napsat tři tvary jedné adresy (A1, \texttt{\$A\$1}, \texttt{\$A1}) a malou násobilku tři krát tři se vzorcem v první buňce. Když čas dochází, vynech pojmenovanou buňku, kombinovaný graf a textové funkce.\par
+\textbf{Zdroje k odpovědi.}
+Základní pojmy: \zdroj{P87}{1--2, 5}.
+Funkce: \zdroj{SA07}{1}, \zdrojo{P91}{listy 01 Čísla, Přijímací zkoušky}, \zdroj{P40}{1}, \zdroj{P52}{1--2}.
+Adresace: \zdrojo{P88}{list 29\_2 adresace}.
+Grafy: \zdroj{P53}{1--3}, \zdroj{P54}{1--4}, \zdroj{W04p}{}, \zdroj{W04q}{}.
+Filtry a řazení: \zdroj{P46}{1}, \zdrojo{P90}{list 03\_ukol}, \zdroj{P48}{1}, \zdroj{W102a}{}, \zdroj{W102b}{}, \zdroj{W04l}{}.
+Objednávka, kurz a vysvětlení pojmů jsou doplněné.}

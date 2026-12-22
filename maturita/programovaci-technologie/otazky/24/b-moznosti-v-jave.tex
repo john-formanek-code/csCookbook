@@ -1,0 +1,69 @@
+% Podotázka b: Možnosti generování pseudonáhodných čísel v Javě
+\section{Generování v Javě}\label{sec:24-java}
+
+\otazka{Jaké možnosti generování má Java a kdy zvolíš kterou?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.25\textwidth}p{0.34\textwidth}p{0.32\textwidth}@{}}
+\toprule
+\textbf{možnost} & \textbf{čím se liší} & \textbf{kdy} \\
+\midrule
+\kr{Random} & celá i desetinná čísla, jde nastavit seed & běžná volba \\
+\kr{Math.random()} & jen desetinné číslo od 0 do 1, bez seedu & jedno číslo a hotovo \\
+\kr{SecureRandom} & nepředvídatelný, ale pomalejší & hesla, klíče, tokeny \\
+\kr{ThreadLocalRandom} & každé vlákno má svůj generátor & programy s více vlákny \\
+\bottomrule
+\end{tabular}
+\end{center}
+Zdroje: \zdrojo{W16e}{popis třídy}, \zdrojo{W16g}{random}, \zdrojo{W16j}{popis třídy}, \zdrojo{W124a}{popis třídy}, srovnání rychlosti je doplněné \dopl. Ukázkové projekty vyučujících používají \pojem{\kr{Random}} \zdrojo{P20}{07\_KNP, 08\_VideoStop, 11\_Shooter}.}
+
+\otazka{Jak se používá třída \kr{Random}?}{
+Vytvoříš \pojem{jeden objekt} a pak na něm voláš metody. Každé volání posune generátor o krok dál.
+\begin{itemize}
+  \item \kr{Random rnd = new Random();} vytvoří generátor (je v balíčku \kr{java.util}),
+  \item \kr{rnd.nextInt(6)} vrátí celé číslo 0 až 5,
+  \item \kr{rnd.nextInt()} vrátí libovolný \kr{int}, i záporný,
+  \item \kr{rnd.nextDouble()} vrátí desetinné číslo od 0 do 1, jednička nepadne,
+  \item \kr{rnd.nextBoolean()} vrátí \kr{true}, nebo \kr{false}, třeba pro hod mincí.
+\end{itemize}
+Metody popisuje \zdrojo{W16e}{metody třídy}.}
+
+\otazka{Co vrátí \kr{Math.random()} a čím se liší od \kr{Random}?}{
+Desetinné číslo \pojem{od 0 včetně do 1 bez jedničky} \zdrojo{W16g}{random}. Nic se nevytváří, stačí metodu zavolat.
+
+Jiný generátor to ale není. Metoda si při prvním volání sama vytvoří objekt \kr{Random} a dál ho používá \zdrojo{W16g}{random}. Nemá \pojem{seed} a celé číslo si z výsledku musíš spočítat. Jakmile chceš celá čísla nebo opakovatelný výsledek, je \kr{Random} pohodlnější \dopl.}
+
+\otazka{Proč na heslo použít \kr{SecureRandom}, a ne \kr{Random}?}{
+Protože u \kr{Random} jde z několika vylosovaných čísel \pojem{dopočítat stav, a tím i všechna další}. Dokumentace ho pro zabezpečení výslovně nedoporučuje a odkazuje na \kr{SecureRandom} \zdrojo{W16e}{popis třídy}.
+
+\kr{SecureRandom} musí dávat nepředvídatelný výstup a jeho seed pochází z nepředvídatelného zdroje \zdrojo{W16j}{popis třídy}. Metody jsou stejné, protože od \kr{Random} dědí. V kódu se tedy změní jen vytvoření objektu \dopl.}
+
+\otazka{K čemu je \kr{ThreadLocalRandom}?}{
+Pro programy, kde \pojem{losuje víc vláken současně}. Jeden společný \kr{Random} by fungoval, ale vlákna by na sebe čekala. Tady má každé svůj vlastní generátor \zdrojo{W124a}{popis třídy}.
+
+Nevytváří se přes \kr{new}, ale vezme se generátor právě běžícího vlákna. Kostka se pak zapíše takhle:
+
+\kr{ThreadLocalRandom.current().nextInt(1, 7)}
+
+Seed mu nastavit nejde, metoda \kr{setSeed} skončí výjimkou \zdrojo{W124a}{setSeed}.}
+
+\otazka{Proč se generátor vytváří jen jednou, a ne pro každé číslo?}{
+Protože řadu tvoří \pojem{jeden generátor, který si pamatuje stav}. Nový objekt začíná znovu. S pevným seedem by pokaždé vydal totéž číslo, bez seedu je to zbytečná práce navíc.
+
+Generátor proto patří do atributu třídy, nebo před cyklus. Stejně je napsaná ukázka vyučujících: generátor \kr{rd} se vytvoří jednou při startu a pak se používá při každém losování \zdrojo{P20}{08\_VideoStop}. V ukázce kámen, nůžky, papír vzniká nový při každém tahu \zdrojo{P20}{07\_KNP}. Bez seedu to funguje taky, jen se pokaždé zbytečně vytváří objekt. Zdůvodnění je doplněné \dopl.}
+
+\otazka{Jak vybereš náhodný prvek pole?}{
+Vylosuješ jeho \pojem{index}. Počítač ve hře kámen, nůžky, papír volí tah takhle:
+
+\kr{hodnoty[rd.nextInt(hodnoty.length)]} \zdrojo{P20}{07\_KNP}
+
+Meze sedí samy. Pole délky 3 má indexy 0, 1, 2 a \kr{nextInt(3)} vrací právě je. Nic se nepřičítá ani neodečítá. U seznamu se místo \kr{length} použije \kr{size()} a místo závorek \kr{get} \dopl.}
+
+\otazka{Proč nelosovat kostku výrazem \texttt{rnd.nextInt() \% 6 + 1}?}{
+Protože \kr{nextInt()} bez závorky vrací i záporná čísla a jejich \pojem{zbytek po dělení je také záporný}. Vyjde \(-5\) až 5, po přičtení jedničky \(-4\) až 6.
+
+Ani s absolutní hodnotou to není úplně správně. Počet všech hodnot typu \kr{int} není dělitelný šesti, takže některé zbytky mají o trochu větší šanci. Metoda \kr{nextInt(6)} řeší \pojem{obojí za tebe} \zdrojo{W16e}{nextInt}. Rozsahy jsou ověřené programem \dopl.}
+
+\otazka{Jak se náhodné číslo generuje ve VBA?}{
+Funkcí \kr{Rnd}, která vrátí „náhodné číslo z intervalu <0;1)“. Příkaz \kr{Randomize} předtím „inicializuje generátor náhodných čísel“ \zdroj{P22}{2}.
+
+Je to stejná dvojice jako v Javě: \pojem{\kr{Rnd} odpovídá \kr{Math.random()}, \kr{Randomize} nastavení seedu}. Bez \kr{Randomize} by makro dávalo po každém otevření sešitu stejná čísla \dopl.}

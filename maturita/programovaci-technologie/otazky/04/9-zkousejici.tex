@@ -1,0 +1,47 @@
+% Na co se zkoušející ptá napříč otázkou 4
+\section{Na co se může zkoušející zeptat}\label{sec:04-zkousejici}
+
+\otazka{Jak spolu souvisí cizí klíč, vztah 1:N a třetí normální forma?}{
+Je to \pojem{jedna věc viděná třikrát}. Třetí forma řekne, že třídní nepatří k žákovi, a tabulka se rozdělí. Tím vznikne vztah 1:N mezi třídou a žáky. A cizí klíč je způsob, jak ten vztah v tabulce zapsat.
+
+Normalizace je tedy kontrola, kardinalita popis a klíč provedení. Kdo dobře určí entity a vztahy hned na začátku, tomu normalizace už skoro nic nenajde \dopl.}
+
+\otazka{Co se stane, když vztah M:N uložíš jen do dvou tabulek?}{
+Poruší se některá normální forma, podle toho, jak to zkusíš:
+\begin{itemize}
+  \item Čtenář má v políčku seznam čísel knih. To porušuje \pojem{první formu} a cizí klíč na seznam nejde vytvořit.
+  \item Čtenář má pro každou knihu vlastní řádek. Klíčem je pak dvojice čtenář a kniha, ale jméno a e-mail závisí jen na čtenáři a pořád se opakují. To porušuje \pojem{druhou formu}.
+\end{itemize}
+Ani jedno nefunguje, proto je potřeba třetí tabulka \dopl.}
+
+\otazka{V objednávce je uložená cena zboží, i když ji má i tabulka zboží. Je to chyba?}{
+\pojem{Není, jsou to dva různé údaje.} V tabulce zboží je cena dnes, v objednávce cena v den nákupu.
+
+Kdyby objednávka na cenu jen odkazovala, zdražení by změnilo i loňské faktury. Závislost je tedy jiná: dnešní cena závisí na zboží, prodejní cena na položce objednávky. Rozhoduje význam sloupce, ne to, že v něm bývá stejné číslo \dopl.}
+
+\otazka{Čtenář knihu vrátil. Má se výpůjčka smazat, nebo nechat?}{
+\pojem{Nechat a doplnit datum vrácení.} Smazáním by se ztratila historie: kolikrát se kniha půjčila a jestli ji čtenář vrátil včas.
+
+Aktuálně půjčené knihy jsou ty, které mají datum vrácení prázdné. Žádný další sloupec typu „je půjčená“ potřeba není. Dal by se odvodit, a mohl by si tak s datem odporovat \dopl.}
+
+\otazka{Škola má pro každou třídu zvláštní tabulku žáků. Proč je to špatně?}{
+Protože třída je \pojem{údaj, a ne důvod k nové tabulce}. Všechny tabulky mají stejné sloupce.
+
+Dotaz na všechny žáky by musel projít třicet tabulek, přestup žáka by znamenal mazání a vkládání a každý rok by se měnila struktura databáze. Správně je jedna tabulka žáků se sloupcem třída. Nová třída je pak nový řádek v tabulce tříd.
+
+Totéž platí pro tabulky podle roků nebo sloupce podle dnů v týdnu \dopl.}
+
+\otazka{Proč má pravidla hlídat databáze, když je může zkontrolovat program?}{
+Protože k jedné databázi může přistupovat \pojem{víc programů}: web, aplikace v Javě i správce ručně. Kontrolu v programu stačí v jednom zapomenout.
+
+Databáze navíc odchytí i dvě změny ve stejnou chvíli. Dva lidé si zaberou stejný login, oběma program ohlásí, že je volný, a teprve druhý zápis databáze odmítne. Kontrola v programu má smysl taky, protože uživateli řekne srozumitelně, co má opravit \dopl.}
+
+\otazka{Zadání se změnilo: kniha může mít víc autorů. Co se v návrhu změní?}{
+Vztah 1:N se změní na \pojem{M:N}. Sloupec \kr{id_autor} z knihy zmizí a přibude spojovací tabulka se dvěma cizími klíči, číslem knihy a číslem autora. Klíčem bude jejich dvojice.
+
+Stávající data se přenesou: z každé knihy s vyplněným autorem se stane jeden řádek nové tabulky. Pak se musí upravit všechny dotazy, které autora vypisovaly. Tady je vidět, proč se vyplatí ptát se na výjimky už při návrhu \dopl.}
+
+\otazka{Můžou být mezi dvěma tabulkami dva různé vztahy?}{
+\pojem{Ano, každý má pak vlastní cizí klíč.} Zápas má domácí a hostující tým, oba jsou z tabulky týmů. V zápase budou dva sloupce, \kr{id_domaci} a \kr{id_hoste}, a oba ukazují do stejné tabulky.
+
+Obdobně let má letiště odletu a příletu. Seznam to není, protože týmy jsou vždy přesně dva a každý má jinou roli \dopl.}

@@ -1,0 +1,31 @@
+3: naivní 10 | bez zarážky 1 + 1 testů meze | se zarážkou 1, i na konci 1
+6: naivní 10 | bez zarážky 6 + 6 testů meze | se zarážkou 6, i na konci 6
+11: naivní 10 | bez zarážky 10 + 11 testů meze | se zarážkou 11, i na konci 11
+-- 23
+1 & 0 & 9 & 4 & 16
+2 & 5 & 9 & 7 & 56
+3 & 5 & 6 & 5 & 23
+-- 24
+1 & 0 & 9 & 4 & 16
+2 & 5 & 9 & 7 & 56
+3 & 5 & 6 & 5 & 23
+4 & 6 & 6 & 6 & 38
+konec L = 6, R = 5
+-- 11 v neseřazeném
+1 & 0 & 9 & 4 & 5
+2 & 5 & 9 & 7 & 8
+3 & 8 & 9 & 8 & 9
+4 & 9 & 9 & 9 & 10
+konec L = 10, R = 9
+n = 10: nejvýš 4, průměrně při nálezu 2.9
+n = 100: nejvýš 7, průměrně při nálezu 5.8
+n = 1000: nejvýš 10, průměrně při nálezu 8.99
+n = 10000: nejvýš 14, průměrně při nálezu 12.36
+n = 1000000: nejvýš 20, průměrně při nálezu 18.95
+seřazení 1000 náhodných čísel Quick sortem: 12760 porovnání
+řadit se vyplatí od 27. hledání: průchod 13513.5, řazení a bisekce 13030
+1 hledání: 500.5 proti 12770
+100 hledání: 50050.0 proti 13760
+interpolace: první odhad 900
+střed přeteče: -397483648, správně 1750000000
+vkládání na začátek, 1000 čísel: 499500 posunů

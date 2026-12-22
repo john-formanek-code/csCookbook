@@ -1,0 +1,49 @@
+% Doplňující otázky zkoušejícího napříč otázkou 20
+\section{Doplňující otázky zkoušejícího}\label{sec:20-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Co se stane, když v BFS vyměníš frontu za zásobník?}{
+Program projde všechny dosažitelné uzly, ale \pojem{už nebude postupovat ve vlnách} a nenajde nejkratší cesty. Půjde nejdřív od naposledy objeveného uzlu, tedy do hloubky.
+
+Není to ale úplně stejné jako rekurzivní DFS. Náš graf by se prošel v pořadí A, C, E, F, D, B, kdežto rekurze dá A, B, D, E, C, F. Důvod je v označení \pojem{při vložení}: B se označí hned na začátku, i když se zpracuje až nakonec. Na přesné DFS se musí značit až při odebrání. Upozorňuje na to i \zdroj{W17a}{122}, pořadí ověřil program \dopl.}
+
+\otazka{Co se stane, když zapomeneš uzly značit?}{
+Když je v grafu kružnice, program \pojem{nikdy neskončí}. V neorientovaném grafu na to nepotřebuje ani kružnici, stačí jediná hrana: z A do B a zase zpátky.
+
+BFS by plnilo frontu pořád stejnými uzly, dokud nedojde paměť. Rekurzivní DFS skončí mnohem dřív chybou \kr{StackOverflowError}. Bez značek projdeš správně jen strom, kterým se jde od kořene dolů. Tam k uzlu vede jediná cesta a potomci zpátky na rodiče neukazují \dopl.}
+
+\otazka{Je pořadí navštívených uzlů vždycky stejné?}{
+Není, záleží na \pojem{pořadí sousedů v seznamu}. Když budou hrany zadané jinak, vyjde jiný výpis a pořád bude správně.
+
+U BFS se můžou prohodit jen uzly se stejnou vzdáleností, vzdálenosti samotné zůstanou. U DFS se může změnit skoro všechno i s délkou nalezené cesty. Na tabuli proto řekni předem, že bereš sousedy podle abecedy \dopl.}
+
+\otazka{Najde BFS nejkratší trasu na mapě silnic?}{
+Nenajde, pokud myslíš \pojem{kilometry}. Najde trasu s nejmenším počtem úseků.
+
+Příklad: z A do B vede přímá silnice dlouhá 10 km a oklika přes C má 1 + 2 km. BFS vybere přímou silnici, protože je to jediná hrana. Kratší je ale oklika, 3 km. Na ohodnocený graf je potřeba Dijkstrův algoritmus, o kterém je víc v doplňujících znalostech \dopl.}
+
+\otazka{Jak souvisí průchod stromem s BFS a DFS?}{
+Je to \pojem{totéž na jednodušším grafu}. Průchod pre-order je DFS z kořene, výpis stromu po patrech je BFS (viz otázka 16).
+
+Stromu stačí méně práce. Nemá kružnice a z rodiče se jde jen dolů, takže se uzly nemusí značit. V obecném grafu může k uzlu vést víc cest, a proto značky potřebuje \dopl.}
+
+\otazka{Proč bývá program s DFS kratší než s BFS?}{
+Protože zásobník \pojem{dostaneš zadarmo}. Rekurzivní volání se ukládají sama a návrat z metody je hotový krok zpátky. Frontu ti Java automaticky nedá, tu musíš založit, plnit a vybírat.
+
+Kratší kód ale neznamená lepší volbu. Když úloha chce nejmenší počet kroků, je správně BFS, i když má o pár řádků víc \dopl.}
+
+\otazka{Dá se cesta najít i pozpátku, od cíle ke startu?}{
+V neorientovaném grafu ano, \pojem{cesta tam je zároveň cesta zpátky}. Délka vyjde stejná.
+
+V orientovaném grafu to neplatí. Z D do A šipka vést může a zpátky nemusí. Tam je nutné předem otočit všechny šipky. V matici to znamená prohodit řádky se sloupci \dopl.}
+
+\otazka{Jak poznáš, že úloha je vlastně graf?}{
+Zeptej se na dvě věci: \pojem{co jsou uzly} a \pojem{kdy mezi nimi vede hrana}. Když na obě odpovíš, máš graf.
+
+\begin{itemize}
+  \item Přelévání vody mezi nádobami: uzel je stav, tedy kolik je v které nádobě. Hrana je jedno přelití.
+  \item Šachový jezdec: uzel je políčko, hrana je jeden tah.
+  \item Rozvrh prací: uzel je úkol, hrana znamená, že jeden musí být hotový před druhým.
+\end{itemize}
+Potom zbývá otázka na cestu. Nejmenší počet kroků je BFS, existence nebo kružnice DFS \dopl.}

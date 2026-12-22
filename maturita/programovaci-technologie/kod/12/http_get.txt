@@ -1,0 +1,7 @@
+GET /soucet.php?a=6&b=7 HTTP/1.1
+Host: localhost
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+
+<p>Součet: 13</p>

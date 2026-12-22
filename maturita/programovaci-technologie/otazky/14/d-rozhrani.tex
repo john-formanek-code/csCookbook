@@ -1,0 +1,69 @@
+% Banka otázek: rozhraní
+\section{Rozhraní}\label{sec:14-rozhrani}
+
+\otazka{Co je rozhraní?}{
+\pojem{Seznam metod, které třída slibuje umět.} Zapisuje se slovem \kr{interface}. Absolvent píše, že je to „předpis pro třídy, který jim říká, jaké metody musí implementovat“ \zdroj{SR10}{1}.
+\kod{14/hra/Letajici.java}
+Je to smlouva. Kdo má v ruce \kr{Letajici}, ví, že smí zavolat \kr{vzletni()} a \kr{pristan()}, a víc ho nezajímá. Jestli je to drak, nebo balón, je jedno \dopl.}
+
+\otazka{Jak třída rozhraní splní?}{
+Přihlásí se slovem \kr{implements} a \pojem{doplní všechny jeho metody}. Drak má zároveň předka, \kr{extends} se píše první:
+\kod[firstline=1, lastline=24]{14/hra/Drak.java}
+Síla se v letu půlí až při dotazu, stejně jako u draka z hodiny \zdrojo{P5}{beasts/EmberDragon.java}.
+
+U metod musí být napsané \pojem{\kr{public}}. V rozhraní jsou veřejné i bez toho slova, kdežto ve třídě by bez něj byla viditelnost užší a program se nepřeloží \dopl.}
+
+\otazka{Proč je létání rozhraní, a ne společný předek?}{
+Protože létat umí i \pojem{balón, a ten s drakem nesouvisí}. Není to postava, nemá životy ani útok. Kdyby létání bylo ve třídě \kr{Postava}, uměl by ho i voják. A kdyby byla zvláštní třída \kr{Letec}, drak by potřeboval dva předky, a to v Javě nejde.
+
+Rozhraní přidá \pojem{schopnost}, aniž by říkalo cokoli o tom, čím objekt je. Dokumentace uvádí stejný důvod: rozhraní mají plnit i nesouvisející třídy \zdrojo{W12b}{Abstract Methods and Classes}.}
+
+\otazka{Čím se liší abstraktní třída a rozhraní?}{
+\begin{center}\small
+\begin{tabular}{@{}lp{0.35\textwidth}p{0.37\textwidth}@{}}
+\toprule
+& \textbf{abstraktní třída} & \textbf{rozhraní} \\
+\midrule
+zapisuje se & \kr{extends} & \kr{implements} \\
+kolik jich třída má & \pojem{jednu} & \pojem{kolik chce} \\
+atributy & jakékoli & jen konstanty \\
+konstruktor & má & nemá \\
+hotové metody & ano, běžně & jen označené, hlavně \kr{default} \\
+viditelnost metod & libovolná & veřejná \\
+vyjadřuje & čím objekt \pojem{je} & co objekt \pojem{umí} \\
+v ukázce & \kr{Postava} & \kr{Letajici} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Společné mají to, že z nich \pojem{nejde vytvořit objekt}, že předepisují metody a že můžou být typem proměnné. Zdroj \zdrojo{W12b}{Abstract Methods and Classes}\zdroj{SR10}{1--2}. Řádek s vyjádřením je pomůcka \dopl.}
+
+\otazka{Kdy zvolíš abstraktní třídu a kdy rozhraní?}{
+\begin{itemize}
+  \item \pojem{Abstraktní třídu}, když jsou potomci blízcí příbuzní a mají společné atributy nebo kód. Voják i drak mají jméno, životy a stejný postup útoku.
+  \item \pojem{Rozhraní}, když mají totéž umět nesouvisející třídy, nebo když už třída jiného předka má \zdrojo{W12b}{Abstract Methods and Classes}.
+\end{itemize}
+Rozhodni se podle dvou otázek. Potřebuju si něco \pojem{pamatovat} za všechny? Pak abstraktní třída, protože rozhraní atributy mít nemůže. Stačí mi vědět, že to objekt \pojem{umí}? Pak rozhraní. Často se použije obojí, jako u draka \dopl.}
+
+\otazka{Může být v rozhraní i hotová metoda?}{
+\pojem{Ano, když je označená \kr{default}.} V ukázce je to \kr{preleti()}. Třída ji dostane hotovou a může ji přepsat.
+
+Vzniklo to kvůli úpravám starších rozhraní. Kdyby se do rozhraní přidala obyčejná metoda, \pojem{přestaly by se překládat všechny třídy}, které ho plní, protože by jim chyběla. S \kr{default} fungují dál \zdrojo{W12b}{Default Methods}.}
+
+\otazka{Může mít rozhraní atributy?}{
+\pojem{Jen konstanty.} Zápis \kr{int MAX = 100;} v rozhraní znamená automaticky \kr{public static final}, takže hodnotu nikdo nezmění \zdrojo{W12b}{Abstract Methods and Classes}.
+
+Důvod je stejný jako u jednoho předka: kdyby si rozhraní pamatovala data a třída jich plnila několik, nebylo by jasné, kdo je má vyplnit \dopl.}
+
+\otazka{Jak třída splní víc rozhraní najednou?}{
+Vypíšou se za \kr{implements} a \pojem{oddělí čárkou}: \kr{class Drak extends Postava implements Letajici, Comparable<Drak>}. Doplnit se musí metody ze všech. Absolvent to uvádí jako velkou výhodu proti dědičnosti \zdroj{SR10}{1}.
+
+Když dvě rozhraní předepisují metodu se stejnou hlavičkou, nevadí to. Těla nemají, takže není co si odporovat, a třída napíše jedno společné \dopl.}
+
+\otazka{Která hotová rozhraní a abstraktní třídy potkáš v Javě?}{
+\begin{itemize}
+  \item \pojem{List a Map:} rozhraní kolekcí, \kr{ArrayList} a \kr{HashMap} jsou jejich třídy (viz otázka 23).
+  \item \pojem{Comparable:} rozhraní s metodou \kr{compareTo}, podle které se řadí objekty.
+  \item \pojem{Application:} abstraktní třída v JavaFX, potomek doplní \kr{start} \zdrojo{P20}{01\_HelloWorld/Main.java}.
+  \item \pojem{Initializable:} rozhraní pro controller okna, metoda \kr{initialize} se zavolá po načtení okna \zdrojo{P20}{03\_ColorMixer}.
+\end{itemize}
+Princip je pokaždé stejný: knihovna zná jen předpis a \pojem{zavolá metodu, kterou napíšeš ty} \dopl.}

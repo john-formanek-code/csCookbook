@@ -1,0 +1,49 @@
+% Doplňující znalosti k otázce 05
+\section{Jak Access funguje uvnitř}\label{sec:05-dopl-uvnitr}
+
+\otazka{Proč ve formuláři není potřeba tlačítko Uložit?}{
+Protože Access ukládá \pojem{záznam sám ve chvíli, kdy z něj odejdeš}: přejdeš na další, nebo formulář zavřeš. V souboru Excelu se naproti tomu ukládá celý sešit a najednou.
+
+Důvod je sdílení. Kdyby se čekalo na uložení celé databáze, ostatní by změnu neviděli a dva lidé by si přepisovali práci. Příkaz Uložit v Accessu existuje, ale mimo záznam ukládá \pojem{návrh objektu}, třeba vzhled formuláře. Rozepsaný záznam jde vrátit klávesou Esc, odeslaný už jen omezeně \dopl.}
+
+\otazka{Čím se Access liší od databázového serveru, jako je MySQL?}{
+U Accessu je databáze \pojem{soubor a dotaz počítá počítač uživatele}. U serveru je databáze \pojem{služba}, která dotaz spočítá u sebe a pošle jen výsledek.
+
+Při práci přes síť si proto Access musí ze souboru načíst potřebná data k sobě a každý počítač do souboru sahá sám. Se stovkami lidí to nejde. Soubor smí mít nejvýš 2~GB a najednou nejvýš 255 uživatelů \zdroj{W105k}{}, prakticky je rozumná mez mnohem nižší \dopl.}
+
+\otazka{Proč se databáze pro víc lidí dělí na dva soubory?}{
+\pojem{Data se oddělí od oken.} Ve sdílené složce zůstane soubor jen s tabulkami, každý uživatel má u sebe soubor s formuláři, dotazy a sestavami, který je na tabulky propojený \zdroj{W05t}{}.
+
+Po síti pak chodí jen data, ne celé formuláře. Novou verzi formuláře jde rozdat, aniž by se přerušila práce, a když se někomu soubor poškodí, poškodí se jen jeho kopie bez dat.}
+
+\otazka{Můžou být tabulky na serveru a formuláře v Accessu?}{
+Ano. Access umí tabulky ze serveru \pojem{jen propojit}. Data zůstanou na serveru a změny se přenášejí oběma směry \zdroj{W105l}{}.
+
+Formulář s takovou tabulkou pracuje skoro stejně jako s místní. Spojí se tak rychlá tvorba oken v Accessu s tím, co dobře umí server: víc uživatelů, zálohování a práva. Firmy to používají i jako mezikrok, když jim soubor Accessu přestane stačit \dopl.}
+
+\otazka{Co je index a proč ho nemá každé pole?}{
+Index je \pojem{seřazený pomocný seznam hodnot}, podobný rejstříku v knize. Access díky němu nemusí při hledání projít celou tabulku \zdroj{W05n}{}.
+
+Při každém zápisu se ale musí upravit i on, takže \pojem{zrychlí čtení a zpomalí ukládání}. Dává se proto na pole, podle kterých se hledá, řadí nebo spojuje. Primární klíč ho má automaticky. Hledání v seřazených datech vysvětluje binární vyhledávání (viz otázka 9).}
+
+\section{Co se stane, když}\label{sec:05-dopl-praxe}
+
+\otazka{Co se stane, když dva lidé upraví stejný záznam najednou?}{
+Podle nastavení databáze buď druhý \pojem{musí počkat}, protože je záznam zamčený, nebo ho Access při ukládání \pojem{upozorní, že hodnotu mezitím změnil někdo jiný}.
+
+Druhý způsob je běžnější, protože se málokdy sejdou dva lidé u téhož záznamu a zamykání by zbytečně zdržovalo. Kdo ukládá později, vybere si, jestli změnu přepíše, nebo zahodí svoji. Stejný problém řeší každá databáze, na serverech k tomu slouží transakce \dopl.}
+
+\otazka{Proč někdy nejde data v dotazu přepsat?}{
+Protože řádek výsledku \pojem{neodpovídá jednomu záznamu v tabulce}. Souhrnný a křížový dotaz slučují víc záznamů a Access by nevěděl, který z nich změnit.
+
+Přepsat počet výpůjček ze 3 na 5 nedává smysl, žádná výpůjčka by tím nevznikla. Formulář nad takovým dotazem proto data ukáže, ale psát do něj nejde. Pomůže postavit formulář nad tabulkou a souhrn dát vedle \dopl.}
+
+\otazka{Proč soubor databáze roste, i když záznamy mažeš?}{
+Smazaný záznam se \pojem{jen označí a jeho místo v souboru zůstane}. Přibývají i pomocné objekty, které si Access při práci vytváří. Místo uvolní až příkaz \pojem{Zkomprimovat a opravit databázi} \zdroj{W05u}{}.
+
+Příkaz soubor přepíše načisto. Podobně to funguje na disku: smazaný soubor také nezmizí hned, jen se jeho místo uvolní k přepsání \dopl.}
+
+\otazka{Co je datové makro a k čemu se hodí?}{
+\pojem{Makro připojené přímo k tabulce}, které se spustí při přidání, změně nebo smazání záznamu \zdroj{W105h}{}. Obyčejné makro naproti tomu čeká na událost v okně.
+
+Hodí se na pravidla, která musí platit vždycky, ať data změnil formulář, dotaz nebo ruční zápis. Příklad: při vrácení knihy se sama zvýší hodnota \textit{počet kusů na skladě}. Na databázovém serveru se stejná věc jmenuje trigger \dopl.}

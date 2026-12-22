@@ -1,0 +1,86 @@
+% Praktické úlohy k otázce 11
+\section{Praktické úlohy u tabule}\label{sec:11-ulohy}
+
+Dotazy pracují s těmito daty. Než se podíváš na výsledek, zkus ho odhadnout. Další úlohy jsou v přípravě na praktickou zkoušku, téma 03.
+\kod{11/overeni/tabulky/tabulka_kniha.out}
+\kod{11/overeni/tabulky/tabulka_vypujcka.out}
+Autoři: 1 Čapek, 2 Němcová, 3 Orwell, 4 Hašek. Čtenáři: 1 Dvořák a 3 Novák jsou z Jihlavy, 2 Malá z Třebíče, 4 Nováková z Telče.
+
+\otazka{Napiš příkaz, který vytvoří tabulku výpůjček.}{
+Postupuj po řádcích: vlastní číslo, dva cizí klíče, datum půjčení a datum vrácení.
+\kod[firstline=25, lastline=33]{knihovna.sql}
+Co přitom říct nahlas:
+\begin{itemize}
+  \item \pojem{Primární klíč} je vlastní číslo, protože tentýž čtenář si smí stejnou knihu půjčit znovu.
+  \item Cizí klíče jsou NOT NULL. Výpůjčka bez čtenáře nebo bez knihy nedává smysl.
+  \item Datum vrácení prázdné být smí. Dokud kniha není zpátky, datum není známé.
+  \item Tabulky knih a čtenářů už musí existovat \dopl.
+\end{itemize}}
+
+\otazka{Přelož do SQL: kolik výpůjček mají čtenáři z Jihlavy, od nejvyššího počtu.}{
+\begin{enumerate}
+  \item \pojem{Co vypsat?} Příjmení a počet, tedy \kr{SELECT prijmeni, COUNT(*)}.
+  \item \pojem{Kde to je?} Příjmení u čtenáře, výpůjčky ve druhé tabulce. Bude potřeba JOIN.
+  \item \pojem{Které řádky?} Z Jihlavy. To je vlastnost jednoho řádku, patří do WHERE.
+  \item \pojem{Za co se počítá?} Za každého čtenáře, tedy GROUP BY.
+  \item \pojem{V jakém pořadí?} Od nejvyššího, ORDER BY a DESC.
+\end{enumerate}
+\kod{11/veta.sql}
+\kod{11/veta.out}
+Seskupuje se podle čísla čtenáře, protože dva různí lidé se můžou jmenovat stejně. Kontrola na datech: čtenář 1 má výpůjčky 1, 2 a 6, čtenář 3 výpůjčky 4 a 5 \dopl.}
+
+\otazka{Projdi krok za krokem, co tenhle dotaz udělá.}{
+\kod{11/kroky.sql}
+\begin{enumerate}
+  \item \pojem{FROM a JOIN}: ke každé výpůjčce se připojí čtenář, vznikne 6 řádků.
+  \item \pojem{WHERE}: výpůjčka 1 je ze září a vypadne. Zbude 5 řádků.
+  \item \pojem{GROUP BY}: vzniknou tři skupiny, Dvořák (výpůjčky 2 a 6), Malá (3) a Novák (4 a 5).
+  \item \pojem{HAVING}: Malá má jen jednu a její skupina vypadne.
+  \item \pojem{SELECT}: vypíše se příjmení a počet.
+  \item \pojem{ORDER BY}: seřadí se sestupně podle příjmení, takže Novák je první.
+\end{enumerate}
+\kod{11/kroky.out}
+Mezivýsledky jsou ověřené spuštěním. Všimni si, že Dvořák má výpůjčky celkem tři, ale počítají se mu jen dvě. O tom rozhodl už druhý krok \dopl.}
+
+\otazka{Kolik řádků vrátí tyhle dotazy a proč?}{
+\kod{11/odhad.sql}
+\begin{enumerate}
+  \item \pojem{Jeden řádek} s číslem 3. Agregační funkce bez GROUP BY vrátí vždy jeden řádek.
+  \item \pojem{Jeden řádek} s číslem 3, Jihlava se počítá jednou.
+  \item \pojem{Čtyři řádky.} Autoři 1, 2 a 3 a jedna skupina navíc pro NULL.
+  \item \pojem{Šest řádků.} Čapek a Orwell dvakrát, Němcová jednou a Hašek díky LEFT JOIN taky.
+  \item \pojem{Žádný.} S NULL se rovnítkem porovnávat nedá, správně je IS NULL.
+\end{enumerate}
+Všech pět výsledků je vyzkoušených \dopl.}
+
+\otazka{Vypiš, kolikrát se která kniha půjčila, i s knihami, které si nikdo nepůjčil.}{
+Slova „i s knihami, které\dots“ znamenají \pojem{LEFT JOIN}. Obyčejný JOIN by je vyřadil.
+\kod{11/pocet_vypujcek.sql}
+\kod{11/pocet_vypujcek.out}
+Past je v COUNT. \kr{COUNT(*)} by u nepůjčené knihy vrátil 1, protože i ona má ve výsledku jeden řádek, jen s prázdnou výpůjčkou. \pojem{COUNT(sloupec) prázdné hodnoty nepočítá}, a proto vyjde správná nula \dopl.}
+
+\otazka{Ukaž celý život jedné tabulky: vytvoř ji, naplň, uprav, vyprázdni a smaž.}{
+Podle tvého cvičení s kroužky \zdrojo{VP3}{test\_krouzky\_knihovna.sql}:
+\kod{11/krouzky/5_krouzky.sql}
+\kod[lastline=7]{11/krouzky/5_krouzky.out}
+Řádky jsou seřazené podle čísla, i když se keramika vkládala jako první. Je to tím, že je databáze ukládá podle primárního klíče. Spoléhat se na to nedá, pořadí zaručí jen ORDER BY.
+
+Po TRUNCATE vyjde počet 0 a tabulka pořád existuje. Po DROP by už stejný dotaz skončil chybou \dopl.}
+
+\otazka{Najdi chybu v těchto příkazech.}{
+Zakryj si pravý sloupec a u každého řekni, co je špatně.
+\begin{center}\small
+\begin{tabular}{@{}lp{0.36\textwidth}@{}}
+\toprule
+\textbf{příkaz} & \textbf{co je špatně} \\
+\midrule
+\kr{SELECT nazev, cena, FROM kniha} & čárka navíc za posledním sloupcem \\
+\kr{SELECT nazev FROM kniha WHERE COUNT(*) > 1} & agregační funkce patří do HAVING \\
+\kr{SELECT * FROM kniha WHERE nazev = Babička} & text není v apostrofech, databáze hledá sloupec toho jména \\
+\kr{UPDATE kniha SET cena = cena * 1,1} & má být desetinná tečka, 1.1 (a bez WHERE by zdražilo všechno) \\
+\kr{INSERT INTO autor (jmeno, prijmeni) VALUES ('Eva')} & dva sloupce, ale jen jedna hodnota \\
+\kr{DROP DATABASE 'knihovna'} & název se do apostrofů nedává \\
+\bottomrule
+\end{tabular}
+\end{center}
+Všechny skončí chybou, vyzkoušeno na MariaDB. Při hledání jdi vždy ve stejném pořadí: \pojem{čárky, apostrofy, pořadí částí, názvy sloupců} \dopl.}

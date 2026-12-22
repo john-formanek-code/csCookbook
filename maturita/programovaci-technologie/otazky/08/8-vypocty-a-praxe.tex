@@ -1,0 +1,80 @@
+% Výpočty a praktické úlohy k otázce 8
+\section{Výpočty a praktické úlohy}\label{sec:08-ulohy}
+
+Tohle se dá od tebe chtít u tabule. Nejdřív to zkus na papíře. Delší úlohy, kde se soubor celý zpracuje, jsou v přípravě na praktickou zkoušku, téma 11.
+
+\otazka{Kolik bajtů zabere číslo 1234567 jako text a kolik binárně? A číslo 7?}{
+\pojem{Jako text} tolik, kolik má číslic, protože číslice má v běžných kódováních jeden bajt. \pojem{Binárně} jako \kr{int} vždycky 4 bajty.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{číslo} & \textbf{textově} & \textbf{binárně jako \texttt{int}} \\
+\midrule
+1234567 & 7 bajtů: 31 32 33 34 35 36 37 & 4 bajty: 00 12 D6 87 \\
+7 & 1 bajt: 37 & 4 bajty: 00 00 00 07 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Bajty jsou zapsané šestnáctkově. Číslice 1 má kód 31, proto text začíná právě tak. Hodnoty zapsal a znovu přečetl tenhle program:
+\kod[firstline=5, lastline=13, gobble=4]{08/TextBinarne.java}
+Binární zápis tedy \pojem{nešetří u každého čísla}. Jeho výhodou je hlavně stálá délka a to, že se nic nepřevádí \dopl.}
+
+\otazka{Obrázek má 512 × 512 bodů a tři barevné složky po jednom bajtu. Jak velký bude binární soubor a jak velký textový?}{
+\pojem{Binárně:} 512 · 512 · 3 = 786\,432 bajtů. K tomu patří krátká hlavička s rozměry, tady 15 bajtů, dohromady \pojem{786\,447}. Přesně tolik má soubor ze cvičení \zdrojo{VP1}{08\_soubory/ppm\_obrazky/pva2-konverze}.
+
+\pojem{Textově:} každá složka je číslo 0 až 255. V tomhle souboru je zarovnané na tři znaky a následuje mezera, tedy 4 bajty na složku: 786\,432 · 4 = 3\,145\,728. S koncem každého z 512 řádků a stejnou hlavičkou to dá 3\,145\,728 + 512 + 15 = \pojem{3\,146\,255} bajtů, a to je opět přesná velikost souboru ze cvičení.
+
+Textová podoba je tedy zhruba čtyřikrát větší. Stejný obrázek, stejné hodnoty, jen jiný zápis.}
+
+\otazka{Soubor má 100\,000 bajtů. Kolikrát si program řekne o data bez bufferu a s bufferem o velikosti 8192 bajtů?}{
+\pojem{Bez bufferu} jednou za každý bajt, tedy 100\,000krát. Poslední pokus navíc zjistí, že soubor skončil: \pojem{100\,001}.
+
+\pojem{S bufferem} se bere po blocích: 100\,000 : 8192 = 12,2, tedy 13 bloků. S posledním pokusem navíc \pojem{14}.
+
+Program, který požadavky počítal, vypsal totéž:
+\kod{08/PocetPristupu.out}
+Kód, který soubor čte, přitom vypadá v obou případech stejně. Jen se proud při otevření obalil třídou \kr{BufferedInputStream} \dopl.}
+
+\otazka{Kde v souboru začíná záznam číslo 700, když má každý 4 bajty, a jak se k němu dostaneš?}{
+Čísluje se od nuly, takže \pojem{pozice = pořadí · délka záznamu} = 700 · 4 = 2800. Metoda \kr{seek} na ni skočí a \kr{readInt} přečte čtyři bajty \zdroj{W108a}{}:
+\kod[firstline=6, lastline=14, gobble=4]{08/PrimyPristup.java}
+Přepsání jednoho záznamu se ostatních nedotkne: délka souboru zůstane 4000 bajtů a záznam 701 má původní hodnotu.
+
+Kdyby se záznamy číslovaly od jedné, byla by pozice (pořadí − 1) · délka. Zapomenutá jednička je v téhle úloze nejčastější chyba \dopl.}
+
+\otazka{Krokuj metodu na součet pro soubor s řádky 12, 5 a 30.}{
+Kód metody je u otázky na čtení po řádcích \viz{sec:08-funkce}.
+\begin{center}\small
+\begin{tabular}{@{}rlll@{}}
+\toprule
+\textbf{průchod} & \textbf{\texttt{readLine} vrátí} & \textbf{není to \texttt{null}?} & \textbf{součet po průchodu} \\
+\midrule
+1 & text „12“ & ano & 12 \\
+2 & text „5“ & ano & 17 \\
+3 & text „30“ & ano & 47 \\
+4 & \texttt{null} & ne, cyklus končí & 47 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Metoda \kr{readLine} se volá \pojem{o jednou víckrát, než je řádků}. Teprve poslední volání totiž ohlásí konec \dopl.}
+
+\otazka{Na každém řádku je město a teplota, například \texttt{Sydney;22,5}. Napiš metodu, která vrátí průměrnou teplotu.}{
+Tvar řádku je z písemné práce \zdrojo{P6}{prvni pololetí - závěr}. Řádek se \pojem{rozdělí podle středníku} a druhá část se převede na číslo:
+\kod[firstline=4, lastline=20, gobble=4]{08/PrumerTeplot.java}
+\begin{itemize}
+  \item Metoda \kr{parseDouble} čeká desetinnou tečku, na čárce by skončila výjimkou. Proto ji předtím nahradí \kr{replace}.
+  \item Vnitřní \kr{try} je uvnitř cyklu. Vadný řádek se ohlásí na chybový výstup a čte se dál.
+\end{itemize}
+Pro řádky \texttt{Sydney;22,5}, \texttt{Praha;zima} a \texttt{Dakar;31,5} vyjde (22,5 + 31,5) : 2 = 27, protože prostřední řádek se do součtu ani do počtu nedostane.
+
+Co ještě ošetřit: na řádku bez středníku prvek \kr{casti[1]} neexistuje, pomůže podmínka \kr{casti.length == 2}. A když není platný žádný řádek, dělí se nulou a vyjde \kr{NaN}, tedy hodnota, která není číslo \dopl.}
+
+\otazka{Metoda má opsat soubor, ale výstup je prázdný. Najdi dvě chyby.}{
+\kod[firstline=4, lastline=10, gobble=4]{08/SChybami.java}
+\begin{enumerate}
+  \item \pojem{Čte se dvakrát za průchod.} Řádek přečtený v podmínce se zahodí a zapíše se až ten další. Ze tří řádků 12, 5, 30 by zbyl druhý a za ním slovo \kr{null}.
+  \item \pojem{Proudy se nezavřou.} Text zůstane v bufferu a soubor má 0 bajtů.
+\end{enumerate}
+Opravená verze má proudy v závorce za \kr{try} a řádek si v podmínce uloží:
+\kod[firstline=12, lastline=20, gobble=4]{08/SChybami.java}
+Výstup má teď 8 bajtů, stejně jako vstup \dopl.}

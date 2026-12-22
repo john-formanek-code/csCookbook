@@ -1,0 +1,112 @@
+% Podotázka 1, druhá část: základní značky
+\section{Základní značky HTML}\label{sec:07-znacky}
+
+\otazka{Které značky slouží k formátování textu?}{
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{značka} & \textbf{význam} \\
+\midrule
+\kr{<h1>} až \kr{<h6>} & nadpisy od nejdůležitějšího \\
+\kr{<p>} & odstavec \\
+\kr{<br>}, \kr{<hr>} & konec řádku, vodorovná čára jako předěl \\
+\kr{<strong>}, \kr{<em>} & důležitý text (tučně), zdůrazněný text (kurzívou) \\
+\kr{<b>}, \kr{<i>} & tučně a kurzívou bez zvláštní důležitosti \\
+\kr{<sub>}, \kr{<sup>} & dolní a horní index: H\textsubscript{2}O, m\textsuperscript{2} \\
+\kr{<pre>} & text přesně tak, jak je napsaný, i s mezerami \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdrojo{VP5}{HTML.docx, HTML2.docx}\zdroj{W107g}{} Všechny jsou validní. Barva, velikost a druh písma patří do CSS.\par Mezery mezi odstavci se nedělají několika \kr{<br>} za sebou, ale vlastností \kr{margin} \dopl. \kr{<br>} zalamuje řádek uvnitř jednoho celku, třeba v adrese.}
+
+\otazka{Jaký je rozdíl mezi \kr{strong} a \kr{b}?}{
+Vypadají stejně, ale \kr{strong} nese \pojem{význam}: tohle je důležité. \kr{b} jen odlišuje text, třeba klíčové slovo, a důležitost mu nepřidává. Stejný vztah je mezi \kr{em} (důraz) a \kr{i} (cizí slovo, název) \zdroj{W107g}{}.
+
+Poznáš to u předčítacího programu, který může \kr{strong} přečíst s důrazem. Když jde jen o tučný vzhled bez významu, patří do CSS: \kr{font-weight: bold}.}
+
+\otazka{Jak se správně používají nadpisy \kr{h1} až \kr{h6}?}{
+Jako \pojem{osnova dokumentu}: \kr{h1} je název stránky, \kr{h2} kapitoly, \kr{h3} podkapitoly. Hlavní nadpis bývá jeden a úrovně se nepřeskakují \zdroj{W107ad}{}.
+
+Úroveň se nevybírá podle velikosti písma. Když je \kr{h2} moc velký, zmenší se v CSS. Podle nadpisů se totiž po stránce pohybují uživatelé předčítacích programů \zdroj{W107ad}{}.}
+
+\otazka{Jaké seznamy HTML má?}{
+\begin{itemize}
+  \item \pojem{\kr{<ul>}} (unordered list) s odrážkami, když na pořadí nezáleží: nákup, vlastnosti výrobku.
+  \item \pojem{\kr{<ol>}} (ordered list) číslovaný, když na pořadí záleží: postup, pořadí v závodě.
+\end{itemize}
+Položka je v obou \kr{<li>} \zdroj{W107h}{}\zdrojo{S25}{1. HTML + CSS}. U \kr{ol} jde nastavit druh číslování a začátek: \kr{<ol type="a" start="3">} začne písmenem c \zdrojo{VP5}{HTML3.docx}.
+
+Čísla se do textu nepíšou, doplňuje je prohlížeč. Po vložení položky se proto přečíslují sama.
+
+Méně častý je \pojem{popisný seznam} \kr{<dl>}: pojem v \kr{<dt>} a k němu vysvětlení v \kr{<dd>}, třeba slovníček \zdroj{W107h}{}.}
+
+\otazka{Jak se zapíše seznam v seznamu?}{
+Vnitřní seznam se vloží \pojem{dovnitř položky \kr{<li>}}, ne za ni \zdroj{W107h}{}:
+\kod{07/seznam.html}
+Uvnitř \kr{ul} a \kr{ol} smějí být přímo jen položky \kr{li} \zdroj{W107c}{}. Častá chyba je zavřít \kr{</li>} hned za textem „Připrav suroviny“. Vnitřní seznam by pak do první položky nepatřil a kód by nebyl validní.}
+
+\otazka{Jak se dělá odkaz a kam může vést?}{
+Prvkem \kr{<a>} s atributem \kr{href}. Mezi značkami je to, na co se kliká, text nebo obrázek \zdroj{W107i}{}.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{cíl} & \textbf{zápis} \\
+\midrule
+stránka téhož webu & \kr{<a href="knihy.html">Knihy</a>} \\
+cizí web & \kr{<a href="https://www.w3.org">W3C</a>} \\
+místo na stránce & \kr{<a href="#uvod">Na úvod</a>} \\
+e-mail & \kr{<a href="mailto:info@example.com">Napište nám</a>} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\zdrojo{VP5}{HTML3.docx} \pojem{Kotva} míří na prvek s daným \kr{id}, tady třeba \kr{<h2 id="uvod">}. Prohlížeč se na něj jen posune. Atribut \kr{target="_blank"} otevře odkaz v nové záložce, což se hodí u cizích webů.\par Text odkazu má říct, co za ním je. Samotné „klikni sem“ nepomůže vyhledávači ani předčítacímu programu \zdroj{W107i}{}.}
+
+\otazka{Jaký je rozdíl mezi relativní a absolutní adresou?}{
+\pojem{Absolutní} je celá i s protokolem a doménou: \kr{https://www.example.com/foto/kolo.jpg}. Odkudkoli vede na totéž místo. \pojem{Relativní} se počítá od složky, ve které leží stránka \zdroj{W107i}{}:
+\begin{itemize}
+  \item \kr{kolo.jpg} ve stejné složce,
+  \item \kr{foto/kolo.jpg} o složku níž,
+  \item \kr{../kolo.jpg} o složku výš.
+\end{itemize}
+Uvnitř vlastního webu se používá relativní. Celý web se pak dá přesunout na jinou doménu nebo zkoušet v počítači a odkazy fungují dál \dopl. Na velikosti písmen v názvech souborů může záležet, na linuxovém serveru jsou \kr{Foto.jpg} a \kr{foto.jpg} dva různé soubory \dopl.}
+
+\otazka{Jak se vkládá obrázek?}{
+Nepárovou značkou: \kr{<img src="kolo.jpg" alt="Červené kolo" width="300" height="200">}
+\begin{itemize}
+  \item \pojem{\kr{src}} je cesta k souboru. V HTML obrázek není, prohlížeč si ho stáhne zvlášť.
+  \item \pojem{\kr{alt}} je náhradní text.
+  \item \pojem{\kr{width}, \kr{height}} jsou rozměry v pixelech, píše se jen číslo bez \kr{px}. Prohlížeč podle nich vynechá místo předem a text při načítání neposkakuje \zdroj{W107j}{}.
+\end{itemize}
+Když zadáš jen šířku, výška se dopočítá a obrázek se nezdeformuje. Velkou fotku takhle nezmenšuj: stáhne se celá a teprve pak se zobrazí malá \zdroj{W107j}{}.\par Na fotografie se používá JPG, na loga a snímky obrazovky PNG, na jednoduché animace GIF \zdrojo{VP5}{HTML3.docx}. Proč, vysvětluje otázka 1.}
+
+\otazka{K čemu je atribut \kr{alt}?}{
+\pojem{Nahradí obrázek slovy} tam, kde není vidět \zdroj{W107j}{}:
+\begin{itemize}
+  \item soubor se nenačetl nebo je v cestě překlep,
+  \item stránku čte předčítací program nevidomému,
+  \item obsah zjišťuje vyhledávač, který obrázku nemusí rozumět.
+\end{itemize}
+Popisuje se, co obrázek sděluje: \textit{Graf prodeje, v létě dvojnásobek} je lepší než \textit{obrázek}. Čistě ozdobný obrázek má \kr{alt=""}, aby ho předčítací program přeskočil. Poznámky ho uvádějí v souvislosti s přístupností webu \zdrojo{VP5}{HTML3.docx}.}
+
+\otazka{Z čeho se skládá tabulka?}{
+Zapisuje se \pojem{po řádcích}: \kr{table} obalí celek, \kr{tr} je řádek a v něm jsou buňky, \kr{th} hlavičková a \kr{td} datová \zdroj{W107k}{}\zdrojo{S25}{1. HTML + CSS}. Sloupce se nikde nedefinují, vzniknou tím, že jsou buňky pod sebou.
+\begin{itemize}
+  \item \kr{caption} je popisek celé tabulky.
+  \item \kr{thead} a \kr{tbody} oddělí hlavičku od dat.
+  \item \kr{th} prohlížeč píše tučně a na střed, hlavní ale je, že označuje popis sloupce nebo řádku.
+\end{itemize}
+Rámeček v HTML není, přidá se v CSS: \kr{border: 1px solid black;} \dopl.}
+
+\otazka{Jak se slučují buňky?}{
+Atributem \pojem{\kr{colspan}} přes víc sloupců a \pojem{\kr{rowspan}} přes víc řádků. Hodnota je počet buněk, které se spojí \zdrojo{VP5}{HTML2.docx}.
+
+Buňky, které sloučená buňka překryla, se \pojem{už nezapisují}. Řádek o třech sloupcích s jednou buňkou \kr{colspan="2"} má tedy jen dva prvky. Kdo na to zapomene, tomu se tabulka na pravé straně rozjede. Řešený příklad je v oddílu s výpočty \viz{sec:07-vypocty}.}
+
+\otazka{Proč se tabulkou nedělá rozvržení stránky?}{
+Dřív se to dělalo, protože CSS ještě neumělo sloupce. Dnes je to chyba, protože \pojem{tabulka říká „tohle jsou data“} \zdroj{W107k}{}:
+\begin{itemize}
+  \item předčítací program čte obsah po buňkách a věty nedávají smysl,
+  \item kód je plný vnořených tabulek a špatně se upravuje,
+  \item tabulka se na mobilu nepřeskládá, sloupce zůstanou vedle sebe.
+\end{itemize}
+Sloupce se dnes dělají v CSS přes \kr{flex} nebo \kr{grid} \zdroj{L18}{1}, v hodinách přes \kr{float} \zdrojo{VP8}{CSS04}.}

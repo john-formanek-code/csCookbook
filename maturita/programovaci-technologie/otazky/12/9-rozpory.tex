@@ -1,0 +1,22 @@
+% Rozpory mezi zdroji
+\section{Kde se zdroje rozcházejí}\label{sec:12-rozpory}
+
+Prezentace vyučujících vznikly pro starší PHP a jejich ukázky jsou zjednodušené, aby se vešly na snímek. Poznámky absolventa a jiné školy výroky vyučujících nejsou.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.39\textwidth}p{0.54\textwidth}@{}}
+\toprule
+\textbf{Co se píše} & \textbf{Jak to je} \\
+\midrule
+Cookie se dá zrušit přes \kr{unset($_COOKIE[...])} \zdroj{P17}{32}\zdrojo{P9}{cv6}. & Zmizí jen z pole v běžícím skriptu a při dalším načtení je zpátky. V prohlížeči ji smaže až \kr{setcookie} s prázdnou hodnotou nebo časem v minulosti \zdroj{W09f}{}. \\
+Tlačítko submit se odesílá vždy \zdroj{P15}{62}, podle absolventa vždy, když má \kr{name} \zdroj{SV24}{2}. & Musí mít \kr{name} a být to tlačítko, kterým se formulář odeslal. Ze dvou tlačítek se pošle jen to stisknuté \zdroj{W09p}{}. \\
+\kr{value} u checkboxu je zbytečné \zdroj{P15}{44}. & Platí pro jedno políčko. U skupiny se společným jménem by od každého přišlo jen \kr{on} a nepoznalo by se, které to je \zdroj{W09q}{}. \\
+Po kontrole prázdných polí je jen \kr{header("Location: ...")} \zdroj{P11}{23}\zdroj{P13}{24}. & Skript po \kr{header} běží dál a data by uložil. Musí následovat \kr{exit} \zdroj{W09e}{}. \\
+Ukázka práce s \kr{$_SESSION} nemá \kr{session_start()} \zdroj{P18}{27}. & Bez něj se uložená data nenačtou a pole je při každém požadavku prázdné \zdroj{W112h}{}. V kódu z hodin tenhle řádek je \zdrojo{P9}{cv7}. \\
+Mazání se spouští odkazem s id \zdroj{P12}{21}. & Odkaz je GET a ten nemá nic měnit. Prohlížeč nebo vyhledávač ho může otevřít sám. Patří tam formulář s POST \zdroj{W112c}{}. \\
+Data se čtou z \kr{$_REQUEST} \zdroj{P16}{26}\zdroj{P11}{23}. & Funguje to, ale není poznat, odkud hodnota přišla. Přesnější je \kr{$_GET} nebo \kr{$_POST} \zdroj{W09ab}{}. \\
+Session je trvalé síťové spojení a zruší se zavřením prohlížeče \zdroj{SV25}{1}. & Žádné spojení otevřené nezůstává, jsou to data na serveru a id v cookie. Zavření prohlížeče smaže cookie, data uklidí server později \zdroj{W112h}{}. \\
+Značka \kr{option} je nepárová \zdroj{SV24}{1}. & Má obsah, text položky, takže se zapisuje jako párová: \kr{<option>Babička</option>} \dopl. \\
+\bottomrule
+\end{tabular}
+\end{center}

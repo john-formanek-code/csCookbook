@@ -1,0 +1,44 @@
+% Doplňující znalosti – nad rámec školních materiálů
+\section{Čísla a znaky uvnitř počítače}\label{sec:15-dopl-cisla}
+
+\otazka{Proč se záporná čísla neukládají jednoduše jako znaménko a číslo?}{
+Protože v doplňkovém kódu \pojem{stačí jeden způsob sčítání pro všechna čísla}. Procesor nemusí zjišťovat znaménka ani mít zvláštní obvod na odčítání.
+
+Vyzkoušej 5 + (−3) na osmi bitech: \texttt{0000 0101} + \texttt{1111 1101} = \texttt{1 0000 0010}. Devátý bit se do osmi nevejde, zahodí se a zbude 2. Se zvláštním znaménkovým bitem by to takhle nevyšlo a navíc by existovaly dvě nuly, kladná a záporná \dopl.}
+
+\otazka{Jak může mít \kr{double} větší rozsah než \kr{long}, když má taky 8 bajtů?}{
+Protože neukládá všechny číslice, ale jen \pojem{prvních asi patnáct a k nim, o kolik je posunutá čárka}. Je to jako zápis \(6{,}02 \cdot 10^{23}\), jen ve dvojkové soustavě. Rozsah je obrovský, ale velká čísla jsou nepřesná.
+
+Program to potvrdí: pro \kr{double velke = 1e16} je \kr{velke + 1 == velke} pravda. Jednička se do platných číslic nevešla. \kr{long} by ji neztratil. Na počítání kusů se proto hodí celočíselný typ, i když je číslo velké \dopl.}
+
+\otazka{Co když nestačí \kr{long} nebo přesnost \kr{double}?}{
+Java má třídy, které počítají s libovolným počtem číslic: \pojem{BigInteger} pro celá čísla a \pojem{BigDecimal} pro desetinná \zdrojo{W11b}{Primitive Data Types}. \kr{BigDecimal} pracuje v desítkové soustavě, takže 0.1 a 0.2 dá přesně 0.3. Používá se na peníze.
+
+Cena je nižší rychlost a delší zápis, protože místo operátorů se volají metody: \kr{a.add(b)}. \kr{BigDecimal} se navíc vytváří z textu, \kr{new BigDecimal("0.1")}. Z čísla typu \kr{double} by převzal i jeho nepřesnost \dopl.}
+
+\otazka{Proč má smajlík v řetězci délku 2?}{
+Protože \kr{length()} nepočítá znaky, ale \pojem{šestnáctibitové jednotky} \zdrojo{W11a}{String}. Unicode má dnes víc znaků než 65\,536, takže se do jednoho \kr{char} všechny nevejdou. Novější, třeba smajlíky, zaberou dva.
+
+Česká písmena se vejdou do jednoho, běžné úlohy to tedy netrápí. Projeví se to, když program smajlík rozřízne metodou \kr{substring} nebo text obrátí znak po znaku \dopl.}
+
+\section{Co z výčtu udělá překladač}\label{sec:15-dopl-enum}
+
+\otazka{Jak vypadá výčet po překladu?}{
+Jako \pojem{obyčejná třída s konstantami}. Pro \kr{Den} ukázal nástroj \kr{javap}, který vypíše obsah přeloženého souboru, zhruba tohle: třída \kr{Den} je \kr{final}, dědí od \kr{Enum<Den>}, má \kr{public static final Den PO} a stejně další dny, soukromý konstruktor a metody \kr{values} a \kr{valueOf}.
+
+Žádné kouzlo v tom tedy není. Enum je zkrácený zápis třídy, kterou by šlo napsat ručně, jen by to bylo dlouhé a snadno by se v tom udělala chyba \dopl.}
+
+\otazka{Může mít každá hodnota výčtu vlastní verzi metody?}{
+Ano. Ve výčtu se napíše \pojem{abstraktní metoda} a každá hodnota ji ve svých složených závorkách doplní:
+\kod[firstline=1, lastline=10]{15/Operace.java}
+\kr{Operace.KRAT.spocitej(6, 7)} vrátí 42. Je to polymorfismus (viz otázka 14) místo příkazu \kr{switch}. Když někdo přidá další operaci a výpočet vynechá, program se nepřeloží. Ve starším zápisu \kr{switch} s větví \kr{default} by na zapomenutou operaci nikdo neupozornil \dopl.}
+
+\otazka{Čím je lepší \kr{switch} se šipkou?}{
+Novější zápis (od Javy 14) vrací hodnotu, nepotřebuje \kr{break} a u výčtu \pojem{hlídá, že jsou vypsané všechny hodnoty}:
+\kod[firstline=4, lastline=9, gobble=4]{15/SwitchSipka.java}
+Když přidáš do výčtu čtvrtou barvu, překladač tenhle \kr{switch} odmítne, dokud ji nedoplníš. Větev \kr{default} tu proto schválně není, tu kontrolu by vypnula. Ve starším zápisu zapomenutý \kr{break} propadne do další větve a nikdo si toho nemusí všimnout \dopl.}
+
+\otazka{Proč je \kr{EnumMap} obvykle rychlejší než \kr{HashMap}?}{
+Uvnitř je \pojem{obyčejné pole a jako index slouží pořadí hodnoty}, tedy \kr{ordinal()} \zdrojo{W13a}{EnumMap}. Žádný hash ani hledání v přihrádce není potřeba, počet klíčů je předem známý.
+
+Hodí se na údaje ke každé hodnotě výčtu, třeba počet hodin pro každý den. Vypisuje se navíc v pořadí deklarace. Tady je použití \kr{ordinal()} v pořádku, protože číslo nikam neukládáš a po změně výčtu se všechno spočítá znovu \dopl.}

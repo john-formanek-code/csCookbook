@@ -1,0 +1,114 @@
+% Banka otázek: dědičnost
+\section{Dědičnost}\label{sec:14-dedicnost}
+
+\otazka{Co je dědičnost a k čemu je?}{
+Nová třída převezme atributy a metody existující třídy a \pojem{dopíše jen to, čím se liší}. Té původní se říká předek (rodič, rodičovská třída), nové potomek. Zapisuje se slovem \kr{extends} \zdroj{SR09}{1}.
+
+Přináší dvě věci:
+\begin{itemize}
+  \item Společný kód je \pojem{napsaný jednou}, takže se i opravuje na jednom místě.
+  \item Potomek se dá použít \pojem{všude, kde se čeká předek}. Na tom stojí polymorfismus \zdrojo{W12b}{Inheritance}.
+\end{itemize}
+V ukázce z hodiny je předkem třída \kr{Soldier} a potomkem \kr{Shooter}, který přidává jen přesnost střelby \zdrojo{P5}{dedicnost/Shooter.java}.}
+
+\otazka{Jak se dědičnost nakreslí v diagramu tříd?}{
+Plnou čarou s \pojem{prázdným trojúhelníkem u předka}. Šipka vede od potomka nahoru, protože potomek ví o předkovi, předek o potomkovi ne.
+
+\begin{schema}{Střelec dědí od vojáka: jméno, sílu a getJmeno znovu nepíše, utok přepisuje, zamir přidává}{\dopl\ podle \zdrojo{P5}{dedicnost/Shooter.java}, značky \zdrojo{W12e}{Inheritance}}
+\begin{tikzpicture}[zaklad]
+  \node[proces, minimum width=58mm] (vn) {\textbf{Vojak}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of vn] (va) {\texttt{- jmeno: String}\\\texttt{- sila: int}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of va] (vm) {\texttt{+ getJmeno(): String}\\\texttt{+ utok(): int}\\\texttt{+ toString(): String}};
+  \node[proces, minimum width=58mm, below=9mm of vm] (sn) {\textbf{Strelec}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of sn] (sa) {\texttt{- presnost: int}};
+  \node[proces, minimum width=58mm, text width=54mm, align=left, below=-0.5pt of sa] (sm) {\texttt{+ utok(): int}\\\texttt{+ zamir(): void}};
+  \draw[-{Triangle[open, length=3.2mm, width=3.2mm]}] (sn.north) -- (vm.south);
+\end{tikzpicture}
+\end{schema}
+Do potomka se kreslí jen to, co má nového nebo jiného.}
+
+\otazka{Jak se potomek napíše v kódu?}{
+Za jméno třídy se připíše \kr{extends} a jméno předka. Uvnitř je \pojem{jen rozdíl}:
+\kod{14/strelec/Strelec.java}
+Voják se silou 30 by zaútočil třicítkou, střelec s přesností 80 procent má 30 · 80 / 100 = \pojem{24}. Metodu \kr{getJmeno()} na něm zavolat jde, i když v téhle třídě není. Kostra je podle ukázky z hodiny \zdrojo{P5}{dedicnost/Shooter.java}, metody \kr{utok} a \kr{zamir} jsou přidané \dopl.}
+
+\otazka{Jak poznáš, že je dědičnost správná volba?}{
+Musí platit věta \pojem{potomek je předek}. Střelec je voják, manažer je zaměstnanec, to sedí. Voják není zbraň, voják zbraň \pojem{má}, takže zbraň bude atribut.
+
+Druhá kontrola: dává u potomka smysl všechno, co zdědí? Kdyby třída \kr{Oddil} dědila od \kr{ArrayList}, mohl by na ní kdokoli zavolat \kr{clear()} a vojáky smazat. Oddíl není seznam, oddíl seznam vojáků má \dopl.}
+
+\otazka{Co přesně potomek od předka dostane?}{
+Všechny \kr{public} a \kr{protected} atributy a metody, ve stejném balíčku i ty bez modifikátoru. \pojem{Konstruktory se nedědí} \zdrojo{W12b}{Inheritance}.
+
+\pojem{Soukromé atributy} jsou zvláštní případ. V paměti je střelec má, konstruktor předka je přece vyplnil. Přímo na ně ale nesáhne, musí přes metody předka. Ve třídě \kr{Strelec} by tedy \kr{jmeno} přeložit nešlo, \kr{getJmeno()} ano \dopl.}
+
+\otazka{K čemu slouží slovo \kr{super}?}{
+K tomu, aby potomek použil \pojem{verzi předka}. Má dvě podoby:
+\begin{itemize}
+  \item \kr{super(jmeno, sila);} zavolá \pojem{konstruktor} předka. Musí stát jako první příkaz konstruktoru \zdroj{SR09}{1}.
+  \item \kr{super.utok()} zavolá \pojem{původní metodu}, kterou potomek přepsal. Hodí se, když ji chce jen doplnit nebo upravit.
+\end{itemize}
+Bez \kr{super} by volání \kr{utok()} uvnitř téže metody volalo pořád samo sebe a zásobník by přetekl \dopl. Obě podoby jsou i ve cvičení se zaměstnancem a manažerem \zdrojo{VP1}{Manazer.java}.}
+
+\otazka{V jakém pořadí se při vytvoření potomka provedou konstruktory?}{
+\pojem{Nejdřív předek, potom potomek.} Každý konstruktor začíná voláním toho o patro výš, až k třídě \kr{Object} \zdrojo{W12b}{Using the Keyword super}. U střelce to je \kr{Object}, \kr{Vojak}, \kr{Strelec}.
+
+Důvod: potomek může ve svém konstruktoru používat to, co předek připravil. Kdyby se začínalo od potomka, pracoval by s nevyplněným jménem a silou.}
+
+\otazka{Proč se potomek nepřeloží, i když v něm žádné \kr{super} není?}{
+Protože když volání \kr{super} chybí, překladač doplní \pojem{\kr{super()} bez parametrů}. Voják má ale jen konstruktor se jménem a silou, takže není co zavolat \zdrojo{W12b}{Using the Keyword super}.
+
+Stejně to dopadne, když potomek konstruktor nemá vůbec. Oprava je zavolat \kr{super} se správnými parametry, nebo dopsat předkovi konstruktor bez parametrů \dopl.}
+
+\otazka{K čemu je modifikátor \kr{protected}?}{
+Atribut nebo metodu vidí i \pojem{potomci}, a to i z jiného balíčku. V tabulce viditelnosti stojí mezi \kr{public} a verzí bez modifikátoru \zdroj{SR09}{2}.
+
+U atributů zůstaň radši u \kr{private}. S \kr{protected} by si střelec mohl nastavit zápornou sílu a obejít kontrolu v setteru vojáka. Lepší je nechat atribut soukromý a jako \kr{protected} označit metodu, kterou mají používat jen potomci \dopl.}
+
+\otazka{Jaké podmínky musí splnit přepsaná metoda?}{
+\begin{enumerate}
+  \item \pojem{Stejné jméno a parametry} jako u předka. S jinými parametry je to přetížení.
+  \item Stejný návratový typ, případně jeho potomek.
+  \item \pojem{Viditelnost stejná nebo širší.}
+  \item Metoda předka nesmí být \kr{final}, \kr{static} ani \kr{private}.
+\end{enumerate}
+Podmínky popisuje \zdrojo{W12b}{Overriding and Hiding}. Mají společný smysl: kdo drží proměnnou typu předek, musí moct metodu zavolat a dostat to, s čím počítá, i když je v ní potomek \dopl.}
+
+\otazka{Co je třída \kr{Object}?}{
+\pojem{Společný předek všech tříd.} Kdo nenapíše \kr{extends}, dědí rovnou od ní \zdroj{SR09}{1}. I voják má tedy předka, jen není vidět.
+
+Nejčastěji od ní potkáš \kr{toString()}, \kr{equals()} a \kr{hashCode()}. Zděděné verze o jméně a síle nic nevědí, proto se přepisují. \kr{println} umí vypsat jakýkoli objekt právě proto, že každý má \kr{toString} \zdrojo{W12c}{Object}.}
+
+\otazka{Co udělá \kr{final} u metody a u třídy?}{
+\begin{itemize}
+  \item U metody: potomek ji \pojem{nesmí přepsat}.
+  \item U třídy: \pojem{nejde z ní dědit}. Taková je třeba \kr{String}.
+\end{itemize}
+Používá se tam, kde by změněné chování rozbilo zbytek programu \zdrojo{W12b}{Final Classes and Methods}, třeba u kontroly hesla. U proměnné znamená \kr{final} něco jiného: hodnotu jde přiřadit jen jednou. Když je v ní odkaz, nejde ho přesměrovat na jiný objekt, ale atributy toho objektu se měnit dají \dopl.}
+
+\otazka{Kolik předků může třída mít a proč?}{
+\pojem{Jednoho přímého.} Předek ale může mít svého předka, takže vznikne řada: střelec, voják, \kr{Object}.
+
+Kdyby byli dva a oba měli metodu \kr{utok()}, nebylo by jasné, kterou potomek zdědil. Podobně u atributů: kdo by je vyplnil, když se jmenují stejně? \zdrojo{W12b}{Multiple Inheritance} Některé jazyky to dovolují a řeší zvláštními pravidly. V Javě „K tomuto účelu slouží rozhraní (interface)“ \zdroj{SR09}{2}, těch může být víc.}
+
+\otazka{Co je specializace a generalizace?}{
+Dva směry, kterými dědičnost vzniká \zdroj{SR09}{1}:
+\begin{itemize}
+  \item \pojem{Specializace}, shora dolů: máš vojáka a vytvoříš zvláštní případ, střelce.
+  \item \pojem{Generalizace}, zdola nahoru: máš vojáka a draka, všimneš si společného jména a životů a vytáhneš je do předka \kr{Postava}.
+\end{itemize}
+Druhá cesta je v praxi častá. Opakovaný kód uvidíš, až když je napsaný dvakrát \dopl.}
+
+\otazka{Co je kompozice a čím se liší od dědičnosti?}{
+Kompozice je \pojem{skládání objektů}: jeden objekt má druhý uložený jako atribut. Dědičnost vyjadřuje \textit{je}, kompozice \textit{má}.
+
+Voják má zbraň, tedy \kr{private Zbran zbran;}. Zbraň jde za běhu vyměnit setterem, předka vyměnit nejde. Voják taky zvenku neukazuje všechno, co zbraň umí, kdežto u dědičnosti by její veřejné metody měl i on.
+
+Cena je pár řádků navíc, protože se metody samy nepřevezmou a voják musí zbraň zavolat \dopl. Celý příklad je mezi doplňujícími znalostmi \viz{sec:14-dopl-navrh}.}
+
+\otazka{Jaké má dědičnost výhody a nevýhody?}{
+\begin{itemize}
+  \item \pojem{Výhody:} méně opakovaného kódu, oprava na jednom místě, společný typ pro různé objekty, přehledné uspořádání tříd.
+  \item \pojem{Nevýhody:} potomek je na předka pevně navázaný. Změna v předkovi se projeví všude, i tam, kde s ní nikdo nepočítal. Předka nejde za běhu vyměnit. A dlouhá řada předků se špatně čte, protože metodu hledáš po několika souborech.
+\end{itemize}
+Proto se vyplácí jen krátká hierarchie a jen tam, kde platí věta s \textit{je} \dopl.}

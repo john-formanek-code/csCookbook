@@ -1,0 +1,143 @@
+% Podotázka e: Zvuk
+\section{Zvuk}\label{sec:01-zvuk}
+
+Školní test z multimédií se ptal právě na digitalizaci zvuku. Všechny jeho otázky \zdroj{P81}{1--2} najdeš tady.
+
+\otazka{Co je zvuk a jaké má vlastnosti?}{
+Zvuk je \pojem{mechanické vlnění látkového prostředí}, nejčastěji vzduchu, které člověk vnímá zhruba od 16~Hz do 20~kHz, často se uvádí i spodní hranice 20~Hz \zdroj{SA05}{1}. Ve vakuu se nešíří, nemá co kmitat.
+\begin{itemize}
+  \item \pojem{Výška} závisí na frekvenci: vyšší frekvence je vyšší tón.
+  \item \pojem{Hlasitost} závisí na velikosti výchylky, tedy na akustickém tlaku. Udává se v decibelech.
+  \item \pojem{Barva} závisí na tom, jaké další frekvence zní spolu se základní. Podle ní poznáš housle od klavíru, i když hrají stejný tón \zdroj{SA05}{1}\dopl.
+\end{itemize}
+Pod slyšitelným pásmem je infrazvuk, nad ním ultrazvuk \zdroj{SA05}{1}.}
+
+\otazka{Co je digitalizace a v jakých krocích probíhá?}{
+Digitalizace je „převod spojitého (analogového) signálu na nespojitý (diskrétní)“ \zdroj{P77}{7}. Má dva kroky:
+\begin{enumerate}
+  \item \pojem{vzorkování} (sampling): signál se v pravidelných okamžicích změří,
+  \item \pojem{kvantizace}: naměřená hodnota se převede na číslo, obvykle ve dvojkovém tvaru \zdroj{P77}{7}\zdroj{P81}{1}.
+\end{enumerate}
+První krok tedy dělí \pojem{čas}, druhý dělí \pojem{výšku signálu}. Výsledná řada čísel se nazývá PCM a přesně tu ukládá WAV i hudební CD \zdroj{P83}{35}.
+
+\begin{schema}{Vzorkování a kvantizace se třemi bity: osm úrovní, v každém okamžiku jedno trojmístné číslo}{\dopl}
+\begin{tikzpicture}[x=1.15cm, y=0.44cm, font=\footnotesize, >={Stealth[length=2mm]}]
+  \foreach \u/\k in {0/000,1/001,2/010,3/011,4/100,5/101,6/110,7/111}
+    {\draw[black!20] (0,\u) -- (8.4,\u); \node[left] at (0,\u) {\texttt{\k}};}
+  \draw[->] (0,-0.4) -- (0,7.9) node[above] {úroveň};
+  \draw[->] (0,-0.4) -- (8.8,-0.4) node[right] {čas};
+  \draw[line width=0.8pt] plot[domain=0:8, samples=120] (\x, {3.3+2.9*sin(45*\x)+0.5*sin(90*\x)});
+  \foreach \x/\v/\k in {0/3/011,1/6/110,2/6/110,3/5/101,4/3/011,5/2/010,6/0/000,7/1/001,8/3/011}
+    {\draw[akcent, densely dotted] (\x,-0.4) -- (\x,\v); \fill[akcent] (\x,\v) circle (1.6pt); \node[below] at (\x,-0.5) {\texttt{\k}};}
+\end{tikzpicture}
+\end{schema}
+Tečky neleží přesně na křivce. Ten rozdíl je kvantizační chyba.
+
+Výhoda proti analogovému záznamu: digitální se dá kopírovat neomezeně a \pojem{bez ztráty kvality} \zdroj{P76}{3}. Čísla se opíšou přesně, kdežto při každém přehrání kazety na jinou přibude šum \dopl.}
+
+\otazka{Co ovlivňuje vzorkovací frekvence a proč se nevolí vždycky co nejvyšší?}{
+Určuje \pojem{nejvyšší tón, který se dá zachytit}, tedy frekvenční rozsah záznamu \zdroj{P81}{1}\zdroj{P77}{9}. Udává, kolik vzorků se odebere za sekundu.
+
+Obvyklé hodnoty \zdroj{P77}{16}:
+\begin{itemize}
+  \item 8~kHz: digitální telefonie, stačí na srozumitelnou řeč,
+  \item \pojem{44,1~kHz: hudební CD},
+  \item 48~kHz: video, DVD, televize,
+  \item 96 a 192~kHz: nahrávací studia, Blu-ray.
+\end{itemize}
+Pro poslech stačí 44,1~kHz, protože nad 20~kHz ucho neslyší. S vyšší frekvencí jen \pojem{roste objem dat} a zátěž počítače. Převod z 96 na 44,1~kHz navíc nevychází celým číslem, což může zvuk zhoršit \zdroj{P77}{25}.
+
+Vyšší frekvence i hloubka mají smysl \pojem{ve studiu}. Při změně výšky, délky nebo odšumování je z čeho brát \zdroj{P77}{24}. Hotová nahrávka se pak převede do běžné kvality.}
+
+\otazka{Co říká vzorkovací teorém?}{
+„Dokonalá rekonstrukce signálu je možná pouze tehdy, když je vzorkovací frekvence větší než dvojnásobek maximální frekvence vzorkovaného signálu.“ \zdroj{P77}{12} Říká se mu Shannonův, Nyquistův nebo Kotělnikovův.
+
+Proč dvojnásobek: každá vlna má vrchol a údolí a na obojí je potřeba aspoň jeden vzorek. Když jich je méně, vlna se nedá poznat. Při 44,1~kHz připadá na jednu vlnu tónu 1~kHz asi 44~vzorků, u 20~kHz už jen dva \zdroj{P77}{17}.
+
+Proto má CD 44,1~kHz. Slyšíme do 20~kHz, dvojnásobek je 40~kHz a zbytek je rezerva pro filtr na vstupu \zdroj{W101k}{}.}
+
+\otazka{Co je aliasing a jak se mu brání?}{
+Falešný tón, který v původním zvuku nebyl. Vznikne, když \pojem{vzorkovací frekvence není větší než dvojnásobek nejvyšší frekvence} signálu \zdroj{P81}{2}\zdroj{P77}{18}. Vzorků je málo a dá se jimi proložit i mnohem pomalejší vlna. Při přehrání se pak ozve ona.
+
+Brání se mu \pojem{dolní propustí}. To je filtr, který propouští frekvence pod mezní hodnotou a vyšší potlačí \zdroj{P81}{1}. Musí být \pojem{před} vzorkováním, protože potom už se falešný tón od skutečného nedá odlišit. V téhle úloze se mu říká antialiasingový filtr \zdroj{P77}{22}.
+
+\obr[0.6\textwidth]{01/aliasing}{Červená je skutečný signál, tečky jsou vzorky. Vzorků je málo, takže po přehrání vznikne pomalá modrá vlna.}{\zdroj{P77}{19}}}
+
+\otazka{Co je bitová hloubka a kvantizační šum?}{
+\pojem{Bitová hloubka} je počet bitů na jeden vzorek a určuje, \pojem{kolik úrovní převodník rozliší} \zdroj{P81}{1}\zdroj{P77}{9}. S 8~bity je to 256~úrovní, s 16~bity (CD) 65\,536, s 24~bity přes 16 milionů.
+
+Skutečná hodnota skoro nikdy neleží přesně na úrovni, musí se zaokrouhlit. Tomu rozdílu se říká \pojem{kvantizační chyba} a v nahrávce je slyšet jako \pojem{kvantizační šum} \zdroj{P77}{26}. Principiálně vzniká vždycky, protože úrovní je omezený počet \zdroj{P81}{1}. Víc bitů ho jen ztiší.}
+
+\otazka{Co je odstup signálu od šumu a jak se spočítá?}{
+Poměr \pojem{užitečného signálu a šumu}, značí se S/N nebo SNR a udává se v decibelech. Říká, jak velkou dynamiku může signál mít \zdroj{P77}{29}, tedy jak daleko od sebe smí být nejtišší a nejhlasitější místo nahrávky, aby se to tiché neztratilo v šumu.
+
+Pro převodník s \textit{n} bity platí \(\mathrm{SNR} = 6{,}02 \cdot n + 1{,}76\) dB \zdroj{P77}{30}. Stačí si pamatovat, že \pojem{každý bit přidá asi 6~dB}.
+
+Desetibitový převodník má tedy \pojem{přibližně 60~dB}, přesně \(6{,}02 \cdot 10 + 1{,}76 = 61{,}96\) dB \zdroj{P81}{1}. Pro 16~bitů vyjde 98~dB, pro 24~bitů 146~dB, v praxi o něco méně \zdroj{P77}{30}. Vzorec jde použít i opačně: pro odstup aspoň 90~dB je potřeba \((90 - 1{,}76) / 6{,}02 = 14{,}7\), tedy 15~bitů, a v praxi se vezme 16 \dopl.}
+
+\otazka{Jak se dá odstup signálu od šumu zlepšit a co je převzorkování?}{
+Prezentace uvádí čtyři cesty \zdroj{P77}{39--43}:
+\begin{itemize}
+  \item \pojem{Víc bitů} převodníku. Vyžaduje lepší, a tedy dražší obvody.
+  \item \pojem{Nelineární kvantizace.} Úrovně jsou hustší tam, kde se signál nachází nejčastěji, tedy u nižších a středních hodnot.
+  \item \pojem{Vyšší vzorkovací frekvence.} Zdvojnásobení pomůže nejvýš tolik jako půl bitu navíc.
+  \item \pojem{Převzorkování} (oversampling). Mezi skutečné vzorky se vloží další, dopočítané (interpolované).
+\end{itemize}
+Převzorkování se používá hlavně při převodu zpátky na analogový signál a \pojem{zlepší právě odstup signálu od šumu} \zdroj{P81}{1}. Přehrávač CD tak místo 44,1~kHz pracuje s osminásobkem, 352,8~kHz \zdroj{P77}{43}.
+
+Proč to pomáhá: šum se rozprostře do širšího pásma, ale užitečný zvuk zůstane dole. Dolní propust na konci pak většinu šumu odřízne. Žádné nové detaily tím nevzniknou, dopočítané vzorky jen zjemní průběh \dopl.}
+
+\otazka{Čím se vyznačuje převodník sigma-delta?}{
+\pojem{Vysokou vzorkovací frekvencí}, řádově v MHz, \pojem{a malým kvantizačním šumem} \zdroj{P81}{1}\zdroj{P77}{37}. Říká se mu jednobitový. Neměří celou hodnotu, jen porovná, jestli je signál proti minulému vzorku větší, nebo menší \zdroj{P77}{36}.
+
+Jediný bit by dal hrubý výsledek, ale vzorků je obrovské množství. Šum se rozloží až do pásma kolem 2~MHz a dolní propust ho s nepotřebnými frekvencemi vyřízne \zdroj{P77}{38}.}
+
+\otazka{Jaký je rozdíl mezi klíčováním a impulsní modulací?}{
+Oba způsoby odebírají vzorky, liší se tvarem impulsu \zdroj{P77}{14}:
+\begin{itemize}
+  \item \pojem{Klíčování:} brána se v rytmu hodin otevírá a zavírá. Impuls nahoře kopíruje vstupní signál, takže nemá jednu hodnotu.
+  \item \pojem{Impulsní modulace:} signál je nahrazen krátkými impulsy se stálou šířkou i periodou a jejich výška odpovídá úrovni signálu \zdroj{P81}{1}.
+\end{itemize}
+Pro převod na číslo je výhodnější druhý způsob, protože převodník potřebuje, aby se hodnota během měření neměnila \dopl.}
+
+\otazka{Jakou cestou jde zvuk z mikrofonu přes počítač do reproduktoru?}{
+\begin{schema}{Převod zvuku na čísla a zpět}{podle \zdroj{P77}{33}}
+\begin{tikzpicture}[zaklad, node distance=3.6mm, b/.style={draw, minimum height=9mm, minimum width=19.5mm, align=center, inner sep=1.5pt}]
+  \node[b] (a) {dolní\\propust}; \node[b, right=of a] (v) {vzorkování}; \node[b, right=of v] (k) {kvantizace};
+  \node[b, right=of k] (d) {počítač\\(DSP)}; \node[b, right=of d] (p) {převzor-\\kování}; \node[b, right=of p] (e) {D/A\\převodník}; \node[b, right=of e] (f) {dolní\\propust};
+  \foreach \x/\y in {a/v,v/k,k/d,d/p,p/e,e/f} \draw[->] (\x) -- (\y);
+\end{tikzpicture}
+\end{schema}
+První filtr brání aliasingu, vzorkování a kvantizace vytvoří čísla. Ta počítač uloží nebo upraví. Při přehrávání se čísla převedou zpátky na napětí a poslední filtr \pojem{vyhladí schody} mezi vzorky \zdroj{P77}{33}.
+
+Vzorkování s kvantizací dělá \pojem{A/D převodník}, opačný směr \pojem{D/A převodník}. Oba jsou ve zvukové kartě \zdroj{P77}{8}.}
+
+\otazka{Které zvukové formáty znáš a čím se liší?}{
+\begin{center}\small
+\begin{tabular}{@{}llp{0.6\textwidth}@{}}
+\toprule
+\textbf{formát} & \textbf{komprese} & \textbf{vlastnosti a použití} \\
+\midrule
+WAV & žádná (PCM) & velký, vhodný pro zpracování; na Applu AIFF \zdroj{P76}{10} \\
+FLAC & bezeztrátová & otevřený, rychlé dekódování, archiv hudby \zdroj{P76}{18} \\
+ALAC & bezeztrátová & od Applu, 40 až 60 \% původní velikosti \zdroj{P76}{19} \\
+MP3 & ztrátová & asi desetina velikosti, nejrozšířenější; horší pro řeč \zdroj{P76}{11--12}\zdroj{P83}{36} \\
+AAC & ztrátová & nástupce MP3, kvalitnější; i zvuk ve videu MP4 \zdroj{P76}{14} \\
+WMA & většinou ztrátová & od Microsoftu, uzavřený \zdroj{P76}{15} \\
+AMR & ztrátová & mluvené slovo v mobilních sítích, na hudbu ne \zdroj{P76}{16} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Podobně jako u obrázků: \pojem{WAV na zpracování, FLAC na archiv, MP3 nebo AAC na poslech}.}
+
+\otazka{Jak MP3 dokáže zmenšit zvuk na desetinu?}{
+Podle \pojem{psychoakustického modelu}, tedy znalosti toho, jak člověk slyší \zdroj{P83}{37}. Vypustí se frekvence, které ucho nezachytí, a slabé tóny, které přehluší silný tón ve stejnou chvíli. Heslo z prezentace zní „smažu, co člověk stejně neuslyší“ \zdroj{P76}{11}.
+
+Kvalitu určuje \pojem{datový tok}: 128 až 192~kbit/s je standardní, 224 až 320~kbit/s nejvyšší \zdroj{P83}{38}. Pro další úpravy se MP3 nehodí, protože vypuštěné části už chybí a každé další uložení přidá nové chyby.
+
+MP3 umí v souboru nést i název skladby a interpreta, takzvaný ID3 tag \zdroj{P76}{12}.}
+
+\otazka{Jaký software se na zvuk používá?}{
+Pro nahrávání a střih \pojem{Audacity}, které je zdarma a obsahuje i kodér LAME pro MP3 \zdroj{P76}{13}. Dál Adobe Audition a na tvorbu hudby FL Studio \zdrojo{S25}{1.Kódování dat}.
+
+Typické úpravy jsou střih, změna hlasitosti, odstranění šumu a změna frekvencí ekvalizérem. Vždycky se pracuje s nekomprimovaným zvukem a do MP3 se převádí \pojem{až hotový výsledek} \dopl.}

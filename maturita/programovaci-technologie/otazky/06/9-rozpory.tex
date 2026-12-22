@@ -1,0 +1,24 @@
+% Rozpory a chyby ve zdrojích
+\section{Kde se zdroje rozcházejí}\label{sec:06-rozpory}
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.41\textwidth}p{0.52\textwidth}@{}}
+\toprule
+\textbf{Co je ve zdroji} & \textbf{Jak to je} \\
+\midrule
+\kr{Case Is > 8 And Cislo < 11} má zachytit 9 a 10 \zdroj{P21}{24} & Zachytí i 11 a víc. Celé \kr{8 And Cislo < 11} se spočítá jako jedno číslo, pro 11 je to 0, a 11 je větší než 0, takže větev platí. Správně je \kr{Case 9 To 10} \zdroj{W06a}{}, \zdroj{W06aa}{}. \\
+\addlinespace
+Cyklus \kr{While Pocitadlo <= 40} má skončit na 40 \zdroj{P21}{29} & Skončí na 41. Při hodnotě 40 podmínka ještě platí a jednou se přičte \dopl. \\
+\addlinespace
+V ukázce \kr{For Each} se plní \kr{pole(1 To 10)} od nenastaveného i \zdroj{P21}{30} & Proměnná i začíná nulou a prvek 0 neexistuje, program skončí chybou 9. Chybí \kr{i = 1} \zdroj{W106d}{}. \\
+\addlinespace
+Procedura se prý volá i zápisem \kr{nazev(parametry)} bez \kr{Call} \zdroj{P21}{36} & Se dvěma a více parametry je to syntaktická chyba. Správně je \kr{nazev x, y}, nebo \kr{Call nazev(x, y)} \zdroj{W06ag}{}. \\
+\addlinespace
+\kr{InStr} vrací boolean \zdroj{P22}{4} & Vrací pozici nalezeného textu, 0 znamená, že v něm není. Test se proto píše \kr{InStr(t, "@") > 0} \zdroj{W06ac}{}. \\
+\addlinespace
+Výběrový dotaz se spouští přes \kr{Execute} \zdroj{P21}{42} & \kr{Execute} je na akční dotazy. Výběrový se otevírá přes \kr{OpenRecordset} \zdroj{W06ab}{}. \\
+\addlinespace
+Absolvent píše porovnání \kr{==} a zbytek \texttt{\%} \zdroj{SA12}{2} & To jsou znaky z Javy. VBA má \kr{=} a \kr{Mod} \zdroj{P25}{1, 3}. \\
+\bottomrule
+\end{tabular}
+\end{center}

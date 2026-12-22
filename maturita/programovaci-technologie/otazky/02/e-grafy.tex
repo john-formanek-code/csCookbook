@@ -1,0 +1,75 @@
+% Banka otázek e: grafy
+\section{Grafy}\label{sec:02-grafy}
+
+\otazka{K čemu je graf a jak souvisí s tabulkou?}{
+Převádí čísla do obrázku, aby byl \pojem{rozdíl, vývoj nebo podíl vidět na první pohled}. Podle materiálu vyučujících grafy přenáší data „z mnohdy složitých tabulek do vizuálně přehledné, srozumitelné a jasné podoby“ \zdroj{P53}{1}.
+
+Graf je s tabulkou \pojem{propojený}. „To znamená, že pokud se v tabulce změní určitá hodnota, v grafu se tomu okamžitě přizpůsobí výška sloupce, tvar křivky apod.“ \zdroj{P53}{1} Může stát vedle ní, nebo na samostatném listu \zdroj{P53}{2}.
+
+Přesnou hodnotu z grafu nevyčteš tak dobře jako z tabulky. Když na přesných číslech záleží, patří vedle něj i tabulka nebo popisky dat \dopl.}
+
+\otazka{Který typ grafu použiješ na jaký úkol?}{
+Rozhoduje, \pojem{co má čtenář z grafu vyčíst} \zdroj{P54}{1--4}\zdroj{W04p}{}:
+\begin{center}\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.3\textwidth}p{0.33\textwidth}@{}}
+\toprule
+\textbf{otázka} & \textbf{typ} & \textbf{příklad} \\
+\midrule
+která položka je větší & sloupcový & oblíbenost barev \\
+totéž, dlouhé názvy & pruhový & prodej podle oblastí \\
+jak se to vyvíjelo & spojnicový & teplota po hodinách \\
+jaké části tvoří celek & výsečový & podíl druhů jídel na prodeji \\
+části celku u víc položek & skládaný sloupcový, pruhový & dovoz ovoce podle zemí \\
+vývoj i s celkovým objemem & skládaný plošný & hodnoty krajů v letech \\
+závislost dvou veličin & XY bodový & graf funkce, dvě měření \\
+dvě řady s různou jednotkou & kombinovaný & tržby a počet zákazníků \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Zadání ve škole mívá podobu „Doplňte údaje a vložte vhodný typ grafu“ \zdrojo{P89}{list typy grafů}. Zdůvodnění typu je tedy součást úlohy.}
+
+\otazka{Kdy výsečový graf nepoužívat?}{
+Když části \pojem{netvoří jeden celek}, když je jich moc, když jsou některé záporné nebo když jde o vývoj. Doporučuje se jen jedna datová řada a nejvýš sedm částí \zdroj{W04p}{}. Podobně velké výseče navíc oko nerozliší, sloupce ano.
+
+Malé části se dají seskupit do dílčí výseče. Pivo, limo, čaj a káva tak tvoří Nápoje 9~\% a rozepíšou se vedle.
+\obr[0.55\textwidth]{02/dilci-vysec}{Výsečový graf s dílčí výsečí}{\zdroj{P54}{2}}}
+
+\otazka{Čím se liší spojnicový graf od bodového?}{
+Spojnicový má na vodorovné ose \pojem{kategorie se stejnými rozestupy}, bodový na ní má \pojem{skutečná čísla} ve správné vzdálenosti \zdroj{W04p}{}.
+
+Měření ve 12:00, 13:12 a 18:00 rozloží spojnicový graf rovnoměrně, i když je mezi posledními dvěma mnohem delší pauza. Bodový je umístí podle času. Ze stejného důvodu patří do bodového i graf matematické funkce.}
+
+\otazka{Jak má vypadat tabulka, ze které se graf vytvoří?}{
+Názvy řad nahoře, kategorie vlevo a \pojem{levý horní roh prázdný}. „Je důležité, aby buňka tvořící levý horní roh tabulky byla prázdná“ \zdroj{P53}{1}. Označuje se celá i s popisky.
+
+Důvod: Excel podle prázdného rohu pozná, že první řádek a první sloupec jsou popisky. Kdyby byl roh vyplněný, mohl by první sloupec „být grafem považován za první datovou řadu“ \zdroj{P53}{3}.
+
+Nejčastěji to vadí u letopočtů. Čísla 1994, 1995 vezme Excel jako data a v grafu se objeví sloupec vysoký dva tisíce \dopl.}
+
+\otazka{Co je datová řada a co udělá přepnutí řádků a sloupců?}{
+\pojem{Datová řada} je sada hodnot, která k sobě patří, v grafu má stejnou barvu a v legendě jméno. Přepnutím určíš, jestli řady tvoří řádky, nebo sloupce tabulky. „Jedná se vlastně o dva možné pohledy na jedna data“ \zdroj{P53}{2}.
+
+Tržby cestovní kanceláře podle zemí a měsíců tak dají buď barvu pro každou zemi a měsíce na ose, nebo naopak. Vybírá se varianta, ve které stojí \pojem{vedle sebe to, co se má porovnat}.}
+
+\otazka{Z jakých prvků se graf skládá?}{
+Z vykreslených dat, os a popisků, které říkají, co data znamenají \zdroj{SA07}{2}\zdroj{P53}{2--3}:
+\begin{itemize}
+  \item \pojem{Oblast grafu} je celý objekt, \pojem{zobrazovaná oblast} jen jeho část s osami a daty.
+  \item \pojem{Osa kategorií} (vodorovná) a \pojem{osa hodnot} (svislá), každá se svým názvem.
+  \item \pojem{Legenda} přiřazuje barvy k datovým řadám.
+  \item \pojem{Popisky dat} ukazují hodnoty přímo u sloupců nebo bodů.
+  \item \pojem{Název grafu, mřížka} a případně tabulka dat pod grafem.
+\end{itemize}
+U jediné řady je legenda zbytečná, stačí název grafu. Osa bez jednotky naopak nic neřekne: 40 může být kusů, korun i procent \dopl.}
+
+\otazka{Co je kombinovaný graf a kdy potřebuje vedlejší osu?}{
+Graf, ve kterém má \pojem{každá řada vlastní typ}, nejčastěji sloupce a čáru. \pojem{Vedlejší osa} vpravo je potřeba, když mají řady jinou jednotku nebo řádově jinou velikost. Bez ní by menší řada ležela skoro na nule \zdroj{W04q}{}.
+
+Příklad z přípravné úlohy školy: sloupce jsou prodeje jedné firmy na levé ose, čára jsou celkové prodeje všech firem na pravé \zdroj{H4}{6}. Kombinovaný graf má v osnově předmětu vlastní test \zdroj{P71}{3}.
+\obr[0.62\textwidth]{02/graf-vedlejsi-osa}{Kombinovaný graf: sloupce patří k levé ose, čára k pravé}{\zdroj{H4}{7}}}
+
+\otazka{Co se stane s grafem, když do tabulky přidáš nový řádek?}{
+Pod tabulku \pojem{nic}, graf čte jen oblast, která mu byla zadaná. Změna hodnoty uvnitř oblasti se překreslí hned, nový řádek pod ní graf nevidí a oblast se mu musí rozšířit.
+
+Řádek vložený \pojem{doprostřed} oblasti se naopak ukáže sám, protože oblast se vložením roztáhne. Úplně se tomu vyhneš, když je zdrojem excelová tabulka (Ctrl+T), ta se zvětšuje automaticky \dopl.}

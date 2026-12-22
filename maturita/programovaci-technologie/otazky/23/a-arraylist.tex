@@ -1,0 +1,128 @@
+% Podotázka a, první část: kolekce, generika a ArrayList
+\section{Kolekce a generika}\label{sec:23-kolekce}
+
+\otazka{Co jsou kolekce a proč se používají místo pole?}{
+Hotové třídy, které \pojem{ukládají skupinu objektů a samy řídí svou velikost}. Pole má délku pevnou od vytvoření. U kolekce ji předem znát nemusíš \zdrojo{L30}{sloz\_dat\_typ.md}.
+
+Druhý důvod jsou hotové operace. Vložit prvek doprostřed pole znamená napsat posun ručně, u seznamu stačí zavolat metodu. Kód je kratší a operace jsou vyzkoušené \dopl. Najdeš je v balíčku \kr{java.util} \zdrojo{W13a}{přehled balíčku}.}
+
+\otazka{Jaké jsou hlavní druhy kolekcí?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.13\textwidth}p{0.4\textwidth}p{0.36\textwidth}@{}}
+\toprule
+\textbf{rozhraní} & \textbf{co zaručuje} & \textbf{obvyklá třída} \\
+\midrule
+\kr{List} & pořadí a index, stejné prvky se smí opakovat & \kr{ArrayList} \\
+\kr{Set} & každý prvek nejvýš jednou & \kr{HashSet} \\
+\kr{Map} & dvojice klíč a hodnota, klíč jen jednou & \kr{HashMap} \\
+\kr{Queue}, \kr{Deque} & fronta a zásobník (viz otázka 16) & \kr{ArrayDeque} \\
+\bottomrule
+\end{tabular}
+\end{center}
+První tři třídy označuje dokumentace za nejčastější volbu \zdrojo{W13c}{Implementations}. Pamatuj si je jako otázky: \pojem{kolikátý je? je tam? co k němu patří?} \kr{Map} přesně vzato nedědí z rozhraní \kr{Collection}, protože neukládá jednotlivé prvky, ale dvojice \zdrojo{W13c}{Interfaces}.}
+
+\otazka{Co jsou generika a k čemu jsou?}{
+Typ prvků se zapíše do \pojem{špičatých závorek} jako parametr třídy: \kr{ArrayList<String>}. Překladač pak hlídá, co do kolekce vkládáš \zdrojo{W13d}{Why Use Generics?}. Bez nich se do seznamu vejde cokoli:
+\kod[firstline=7, lastline=15, gobble=8]{23/BezGenerik.java}
+Program se přeloží a výjimka \kr{ClassCastException} přijde až za běhu. S generikou řádek \kr{novy.add(42)} odmítne \pojem{už překladač} a při čtení se nemusí přetypovávat:
+\kod[firstline=17, lastline=20, gobble=8]{23/BezGenerik.java}
+Navíc stačí jedna třída pro všechny typy. Vedle sebe tak může být seznam textů i seznam studentů \dopl.}
+
+\otazka{Proč se píše \kr{List<Integer>}, a ne \kr{List<int>}?}{
+Protože kolekce umí ukládat \pojem{jen objekty} a \kr{int} je primitivní typ \zdrojo{L30}{sloz\_dat\_typ.md}. Použije se proto obalová třída \kr{Integer}.
+
+Převod dělá Java sama. Při \kr{cisla.add(5)} číslo zabalí do objektu (autoboxing), při \kr{int x = cisla.get(0)} ho rozbalí (unboxing) \zdrojo{W13e}{Autoboxing and Unboxing}. Za pohodlí se platí pamětí: číslo leží v objektu a v seznamu je na něj jen odkaz \dopl.}
+
+\otazka{Proč se píše \kr{List<String> s = new ArrayList<>()} a ne ArrayList na obou stranách?}{
+Vlevo je \pojem{rozhraní}, tedy co od proměnné potřebuješ, vpravo konkrétní provedení. Když se ukáže, že se hodí jiná třída, změníš jediné místo. Doporučuje to i dokumentace \zdrojo{W13c}{Implementations}.
+
+Metoda s parametrem \kr{List<String>} přijme jakýkoli seznam. Prázdné závorky \kr{<>} vpravo znamenají, že si typ překladač doplní zleva \dopl. Zápis s \kr{ArrayList} na obou stranách, který najdeš ve cvičeních \zdrojo{VP1}{Josefus.java}, je také správně, jen méně pružný.}
+
+\section{ArrayList}\label{sec:23-arraylist}
+
+\otazka{Co je \kr{ArrayList} a co má uvnitř?}{
+Seznam, který prvky ukládá do \pojem{obyčejného pole s rezervou} a pamatuje si, kolik míst je obsazených \zdrojo{W13a}{ArrayList}.
+
+\begin{schema}{Seznam s pěti prvky v poli o osmi místech}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=10mm, minimum height=7mm, inner sep=1pt}]
+  \foreach \i/\h in {0/A, 1/B, 2/C, 3/D, 4/E, 5/{}, 6/{}, 7/{}} {
+    \node[bunka] (p\i) at (\i*1.0, 0) {\h};
+    \node[above=0.5mm of p\i] {\i};
+  }
+  \draw[<->] ($(p0.south west)+(0.5mm,-2.5mm)$) -- node[below=1pt] {\texttt{size()} = 5} ($(p4.south east)+(-0.5mm,-2.5mm)$);
+  \draw[<->] ($(p5.south west)+(0.5mm,-2.5mm)$) -- node[below=1pt] {rezerva} ($(p7.south east)+(-0.5mm,-2.5mm)$);
+\end{tikzpicture}
+\end{schema}
+Rozlišuj dvě čísla. \pojem{Velikost} je počet prvků a vrací ji \kr{size()}. \pojem{Kapacita} je délka vnitřního pole a zvenku ji nevidíš. Rezerva použít nejde: \kr{get(6)} skončí výjimkou \kr{IndexOutOfBoundsException} \dopl.}
+
+\otazka{Jak je možné, že \kr{ArrayList} roste, když pole změnit délku neumí?}{
+Neroste pole, \pojem{vymění se za větší}. Když je rezerva pryč:
+\begin{enumerate}
+  \item vytvoří se nové pole, delší asi o polovinu,
+  \item všechny prvky se do něj překopírují,
+  \item seznam si zapamatuje nové pole a staré uklidí garbage collector.
+\end{enumerate}
+Ve zdrojovém kódu OpenJDK 17 se při prvním přidání vytvoří pole o deseti místech a dál se přidává polovina: \pojem{10, 15, 22, 33, 49} \zdrojo{W123a}{grow}. Pokus se skutečným seznamem dal stejná čísla \dopl. Dokumentace ale přesný způsob neslibuje, zaručuje jen, že přidání na konec je v průměru konstantní \zdrojo{W13a}{ArrayList}. Nauč se princip, čísla ne.}
+
+\otazka{Proč se pole zvětšuje o polovinu, a ne vždycky o jedno místo?}{
+Protože o jedno místo by se kopírovalo \pojem{při každém přidání} a práce by rostla kvadraticky. Při zvětšování násobkem je kopírování čím dál vzácnější, protože větší seznam dostane i větší rezervu.
+
+Když se cena vzácného kopírování rozpočítá na všechna přidání, vyjde na jedno konstantní počet kroků. Říká se tomu \pojem{amortizovaná složitost} \zdrojo{W13a}{ArrayList}. Přesný výpočet pro tisíc prvků je v praktických úlohách \viz{sec:23-ulohy}. Jedno konkrétní přidání tedy může být pomalé, průměr je rychlý \dopl.}
+
+\otazka{Proč je čtení podle indexu tak rychlé?}{
+Protože se nic nehledá, jen \pojem{počítá}. Místa v poli leží v paměti za sebou a jsou stejně velká. Adresa prvku je začátek pole plus index krát velikost místa.
+
+Výpočet trvá stejně pro index 3 i pro index 900\,000, složitost je \(O(1)\) \zdrojo{W13a}{ArrayList}. Podmínkou je, že index znáš. Hledání hodnoty je jiná úloha a seznam při ní musí projít prvky po jednom \dopl.}
+
+\otazka{Proč je vložení na začátek seznamu pomalé?}{
+Protože první místo je obsazené a \pojem{všechny prvky se musí posunout o jedno doprava}. Ve zdrojovém kódu to dělá jeden příkaz, který zkopíruje celý zbytek pole \zdrojo{W123a}{add(int, E)}.
+
+\begin{schema}{Vložení X na index 0: posouvá se od konce, X se zapíše až nakonec}{\dopl}
+\begin{tikzpicture}[graf, bunka/.style={draw, minimum width=10mm, minimum height=7mm, inner sep=1pt}]
+  \foreach \i/\h in {0/A, 1/B, 2/C, 3/D, 4/{}, 5/{}} { \node[bunka] (h\i) at (\i*1.3, 0) {\h}; \node[above=0.5mm of h\i] {\i}; }
+  \foreach \i/\h in {1/A, 2/B, 3/C, 4/D, 5/{}} \node[bunka] (d\i) at (\i*1.3, -1.7) {\h};
+  \node[bunka, vybrany] (d0) at (0, -1.7) {X};
+  \draw[->] (h0.south) -- (d1.north);
+  \draw[->] (h1.south) -- (d2.north);
+  \draw[->] (h2.south) -- (d3.north);
+  \draw[->] (h3.south) -- (d4.north);
+\end{tikzpicture}
+\end{schema}
+Práce je tím víc, čím blíž k začátku vkládáš. Na konec se neposouvá nic, doprostřed polovina, na začátek všechno, tedy \(O(n)\). V pokusu trvalo sto tisíc přidání na začátek víc než stokrát déle než na konec \dopl.}
+
+\otazka{Co se v seznamu stane při \kr{remove}?}{
+Prvky za smazaným se \pojem{posunou o jedno místo doleva}, aby nevznikla díra, a velikost se zmenší o jedna \zdrojo{W123a}{fastRemove}. Smazat poslední je tedy levné, smazat první drahé.
+
+Vnitřní pole se přitom nezkrátí. Po smazání 990 prvků z tisíce měl seznam v pokusu deset prvků, ale místo pořád pro víc než tisíc. Po posunu se také změní indexy všech dalších prvků, na to pozor při mazání v cyklu \dopl.}
+
+\otazka{\kr{ArrayList}, nebo \kr{LinkedList}?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+& \kr{ArrayList} & \kr{LinkedList} \\
+\midrule
+uvnitř & pole & uzly s odkazy na oba sousedy \\
+\kr{get(i)} & okamžitě & dojde k němu krok za krokem \\
+vložení na začátek & posune všechno & přepojí odkazy \\
+paměť na prvek & jeden odkaz & uzel se třemi odkazy \\
+\bottomrule
+\end{tabular}
+\end{center}
+Skoro vždy \pojem{ArrayList}. Doporučuje ho i dokumentace, \kr{LinkedList} má smysl při častém vkládání na začátek nebo mazání během průchodu \zdrojo{W13c}{List Implementations}. Past je projít \kr{LinkedList} přes \kr{get(i)}: každé volání jde znovu od kraje a z průchodu je \(O(n^2)\) \dopl. Vlastní spojový seznam patří do otázky 16.}
+
+\otazka{Čím se liší pole a \kr{ArrayList}?}{
+\begin{center}\small
+\begin{tabular}{@{}p{0.2\textwidth}p{0.32\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{pole} & \kr{ArrayList} \\
+\midrule
+počet prvků & pevný & mění se \\
+co ukládá & i primitivní typy & jen objekty \\
+čtení a zápis & \kr{p[i]}, \kr{p[i] = x} & \kr{s.get(i)}, \kr{s.set(i, x)} \\
+velikost & \kr{p.length} & \kr{s.size()} \\
+vložení, smazání & posun napíšeš ručně & \kr{s.add(i, x)}, \kr{s.remove(i)} \\
+výpis & \kr{Arrays.toString(p)} & \kr{System.out.println(s)} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Pole zvol, když \pojem{počet znáš a jde o čísla}, a pro tabulky a matice. Ve všech ostatních případech je pohodlnější seznam. Rychlost čtení mají stejnou, protože seznam uvnitř pole používá \dopl.}

@@ -1,0 +1,98 @@
+% Ústní odpověď na celou otázku 12. Mluvený text bez citací, zdroje jsou až pod ním.
+\section{Ústní odpověď}\label{sec:12-ustni}
+
+\subsection*{O čem otázka je}
+
+Statická stránka je hotový soubor a každý návštěvník dostane totéž. \pojem{Dynamický web} stránku skládá až ve chvíli, kdy si o ni někdo řekne. Výsledek záleží na tom, kdo přišel, co vyplnil a co je zrovna v databázi. Statický může být web s otevírací dobou, dynamický je třeba e-shop nebo školní systém se známkami.
+
+Odpovím na tři otázky. Jak se data od uživatele dostanou na server a co se s nimi stane. Jak si server pamatuje, s kým mluví. A jak se web propojí s databází.
+
+\subsection*{Klient a server}
+
+\pojem{Klient} je prohlížeč, \pojem{server} je program, který čeká na požadavky. Domlouvají se protokolem HTTP: prohlížeč pošle \pojem{požadavek}, server vrátí \pojem{odpověď}, většinou stránku v HTML. Rozdíl proti statickému webu je v tom, co server udělá mezi tím. Místo aby soubor jen poslal, \pojem{spustí program}, u nás v PHP, a odešle to, co ten program vypíše. Prohlížeč dostane obyčejné HTML. Samotný kód v PHP se k němu nedostane, takže ho návštěvník neuvidí ani ve zdroji stránky.
+
+\subsection*{HTML formulář a jeho prvky}
+
+Základní způsob, jak od uživatele získat data, je formulář. Vezmu si třeba rezervaci knihy. Je to značka form a v ní prvky na vyplnění. Má dva důležité atributy: \pojem{action} říká, kterému skriptu se data pošlou, a \pojem{method}, jakým způsobem.
+
+Nejčastější prvek je \pojem{input}. Podle atributu type je z něj textové pole na jméno, pole na heslo, které místo znaků ukazuje tečky, nebo pole na číslo. Na delší text, třeba vzkaz, je textarea.
+
+Další prvky slouží k výběru. \pojem{Checkbox} je zaškrtávací políčko a můžu jich vybrat, kolik chci, třeba zájmy. \pojem{Radio} je přepínač a ze skupiny vyberu právě jeden, třeba způsob dopravy. Na dlouhý seznam, třeba knih, se hodí rozbalovací \pojem{select}. Všechno odešle tlačítko submit. K prvkům patří ještě popisek, značka label. Kliknutí na jeho text políčko rovnou vybere.
+
+Nejdůležitější atribut každého prvku je \pojem{name}. Pod tímhle jménem hodnota na server přijde, a prvek bez jména se vůbec neodešle. U přepínačů jméno navíc tvoří skupinu: mají ho stejné, a proto jde vybrat jen jeden z nich.
+
+\subsection*{Odeslání dat}
+
+Po stisku tlačítka prohlížeč poskládá dvojice jméno a hodnota. Odeslat je může dvěma způsoby.
+
+Metoda \pojem{GET} připojí data k adrese, za otazník. V adrese pak je třeba cena rovná se dvě stě, a když je dvojic víc, oddělují se znakem ampersand. Jsou vidět a výsledek se dá uložit do oblíbených nebo poslat jako odkaz. Hodí se na hledání a filtrování, tedy když se na serveru nic nemění. Prohlížeč totiž počítá s tím, že takový požadavek může klidně zopakovat.
+
+Metoda \pojem{POST} vloží data do těla požadavku, takže v adrese nejsou. Hodí se na hesla, dlouhé texty a na všechno, co něco změní, třeba na objednávku. Schovaná v adrese ale neznamená zašifrovaná. Šifrování zajistí až HTTPS.
+
+\subsection*{Zpracování v PHP}
+
+PHP přijatá data uloží do pole, které se jmenuje podle metody, \pojem{GET nebo POST}. Hodnotu z něj vytáhnu pod jménem prvku. Formulář i zpracování můžou být v jednom souboru. Skript pak nejdřív zjistí, jestli nějaká data přišla, a podle toho ukáže výsledek, nebo jen prázdný formulář.
+
+Zaškrtávací políčko má zvláštnost: když ho uživatel nezaškrtne, neodešle se vůbec, takže se ptám, jestli v poli je.
+
+Když data přišla, skript je nejdřív \pojem{zkontroluje}, třeba že jméno není prázdné a počet je kladné číslo. A teprve potom je použije. Když je něco špatně, vypíše, co má uživatel opravit, a správně vyplněná pole mu ve formuláři nechá.
+
+Prohlížeč umí pohlídat povinné pole nebo číslo taky, ale to je jen pohodlí pro uživatele, aby se o chybě dozvěděl hned. Kontrolu může kdokoli vypnout a požadavek jde poslat i úplně bez formuláře. Proto se vstup \pojem{vždycky kontroluje na serveru}.
+
+\subsection*{Bezestavový protokol}
+
+HTTP je \pojem{bezestavový}. Znamená to, že mezi dvěma požadavky není žádné pojítko, nic si nepamatuje, co bylo předtím. Představím si úředníka, který po každé otázce všechno zapomene. Pokaždé se mu musím znovu představit. Platí to i uvnitř jednoho webu. Přechod z první stránky na druhou je pro server nový požadavek od neznámého člověka.
+
+Má to výhodu: server nemusí nic držet o tisících lidí, kteří si stránku jen otevřeli. Nevýhoda je, že si nepamatuje přihlášení ani zboží v košíku. Když skript skončí, všechny jeho proměnné zmizí. Co potřebuju dál, musím mezi stránkami předat.
+
+\subsection*{Předávání dat mezi stránkami}
+
+Nejjednodušší je \pojem{odkaz}. Data připíšu do adresy za otazník, třeba číslo knihy, kterou chci zobrazit. Uživatel je ale vidí a může je přepsat. Podobně funguje \pojem{skryté pole} ve formuláři. Na stránce vidět není, ve zdrojovém kódu ano.
+
+Druhá možnost jsou \pojem{cookies}. Cookie je krátký text, který pošle server a prohlížeč si ho uloží. S každým dalším požadavkem ho pak sám posílá zpátky. Může vydržet i po zavření prohlížeče, takže se hodí třeba na zvolený jazyk. Jak dlouho platí, určí server.
+
+Uživatel si ale cookie může prohlédnout, změnit i smazat, nebo je v prohlížeči úplně zakázat. Nepatří do ní tedy nic, čemu musím věřit, třeba cena zboží nebo údaj, že je někdo správce.
+
+Třetí možnost je \pojem{session}. Data zůstanou na serveru a prohlížeč dostane jen dlouhý náhodný kód, uložený v cookie. Je to jako šatna v divadle: kabát je u šatnářky a já mám v kapse lístek s číslem. Při dalším požadavku prohlížeč ukáže lístek a PHP podle něj najde správná data.
+
+Uživatel data v session přepsat nemůže, má u sebe jen ten kód. Proto se používá na \pojem{přihlášení}. Po správném hesle si do session uložím, kdo to je, a každá další stránka se tam nejdřív podívá. Při odhlášení ji zruším.
+
+Způsob vybírám podle toho, \pojem{jestli datům musím věřit a jak dlouho mají vydržet}. Číslo knihy dám do odkazu, stránka se pak dá i poslat dál. Zvolený jazyk uložím do cookie, protože má zůstat do příště. Přihlášení patří do session, protože ho uživatel nesmí změnit.
+
+\subsection*{Propojení s databází}
+
+Session patří jednomu návštěvníkovi a po čase zmizí. Co má zůstat natrvalo a co mají vidět i ostatní, patří do \pojem{databáze}. Ta navíc umí rychle hledat a zvládne, když do ní zapisuje víc lidí najednou.
+
+PHP se s ní spojí přes knihovnu. Jsou dvě: \pojem{PDO}, které umí různé databáze, a \pojem{mysqli}, které umí jen MySQL a MariaDB.
+
+Postup je pořád stejný. Nejdřív se \pojem{připojím}, zadám adresu serveru, název databáze, uživatele a heslo. Připojení mám v jednom souboru a ostatní skripty si ho vloží. Když se heslo změní, opravím ho na jednom místě.
+
+Pak \pojem{připravím dotaz} v jazyce SQL a místo hodnot v něm nechám otazníky. Potom dotaz \pojem{spustím} a hodnoty předám zvlášť. Třeba dotaz vyber knihy levnější než otazník a k němu číslo dvě stě. Nakonec \pojem{čtu výsledek} řádek po řádku a každý obalím značkami HTML, takže z něj vznikne třeba řádek tabulky. Po skončení skriptu se připojení samo zavře.
+
+Cokoli z toho se může nepovést, třeba když databáze neběží. PHP pak vyhodí výjimku. Zachytím ji a uživateli ukážu jen srozumitelnou větu, podrobnosti patří programátorovi.
+
+\subsection*{Typická komunikace s databází}
+
+Ukážu ji na hledání knih. Uživatel napíše do formuláře nejvyšší cenu a odešle ho. Prohlížeč pošle požadavek a server spustí skript. Ten zkontroluje vstup a pošle databázi příkaz SELECT. Databáze najde řádky a vrátí je. PHP z nich složí tabulku v HTML, server ji odešle a prohlížeč ji zobrazí.
+
+Jedna stránka jsou tedy dva rozhovory: prohlížeč se serverem přes HTTP a PHP s databází přes SQL. Prohlížeč s databází \pojem{nikdy nemluví přímo}. Mezi nimi je vždycky program na serveru, který rozhoduje, kdo co smí vidět. Heslo k databázi zná jenom on.
+
+Celé se to stihne ve zlomku sekundy a u dalšího požadavku začíná všechno znovu, včetně připojení.
+
+Když se data mění, místo SELECTu se použije INSERT, UPDATE nebo DELETE a formulář se pošle metodou POST. Po uložení skript prohlížeč \pojem{přesměruje} na jinou stránku. Bez toho by obnovení stránky stejná data vložilo podruhé.
+
+\subsection*{Bezpečnost}
+
+Platí zásada, že \pojem{žádnému vstupu od uživatele se nevěří}. Když ho přilepím přímo do dotazu, může do něj někdo vepsat vlastní kousek SQL. Místo e-mailu napíše podmínku, která platí vždycky, a databáze mu vydá všechny uživatele. Tomu se říká \pojem{SQL injection}. Brání tomu ty otazníky. Příkaz a hodnoty předávám odděleně, takže hodnota zůstane jen textem a význam příkazu nezmění.
+
+Podobná potíž je při výpisu. Někdo napíše do komentáře kus JavaScriptu, a když ho vypíšu beze změny, spustí se každému, kdo stránku otevře. To je \pojem{XSS}. Stačí před výpisem převést špičaté závorky na neškodný zápis, v PHP na to je hotová funkce.
+
+Celý dynamický web je tedy jedno kolečko. Formulář pošle data, PHP je zkontroluje, databáze je uloží nebo najde, a zpátky se vrátí obyčejné HTML.
+
+\poznamky{\textbf{Čas.} Při klidném tempu (130 slov za minutu) vyjde odpověď asi na 11 minut. Na tabuli se hodí nakreslit tři obdélníky (prohlížeč, server s PHP, databáze) se čtyřmi šipkami a pod ně napsat krátký formulář. Když čas dochází, vynech skryté pole, rozdíl mezi PDO a mysqli a XSS.\par
+\textbf{Zdroje k odpovědi.}
+Formulář a zpracování: \zdroj{P15}{12--82}, \zdrojo{P9}{cv3}, \zdroj{W09b}{}.
+Bezestavovost a předávání dat: \zdroj{P16}{6--26}, \zdroj{P17}{21--32}, \zdroj{P18}{21--31}, \zdroj{W112a}{}.
+Databáze: \zdroj{P11}{4--32}, \zdroj{P14}{21--37}, \zdroj{SV26}{1--2}, \zdroj{W112g}{}.
+Bezpečnost: \zdroj{P11}{31--32}, \zdroj{W10b}{}, \zdroj{W112d}{}.
+Úředník a šatna v divadle jsou doplněná přirovnání.}

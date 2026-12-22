@@ -1,0 +1,58 @@
+% Doplňující otázky zkoušejícího napříč podotázkami otázky 07
+\section{Doplňující otázky zkoušejícího}\label{sec:07-zkousejici}
+
+Otázky spojují víc podotázek. Nejdřív zkus odpovědět nahlas.
+
+\otazka{Změnil se soubor CSS, ale stránka vypadá pořád stejně. Čím to může být?}{
+Postupuj od nejjednoduššího:
+\begin{enumerate}
+  \item Prohlížeč ukazuje \pojem{starou verzi z mezipaměti}. U sebe pomůže Ctrl + F5. Návštěvníkům se změní adresa souboru, třeba na \kr{styl.css?v=2}, a prohlížeč ho bere jako nový \zdroj{W107z}{}.
+  \item Soubor se vůbec nenačetl: špatná cesta v \kr{href} nebo chybí \kr{rel}.
+  \item \pojem{Selektor nic nevybral}: chybí tečka u třídy nebo je v názvu překlep.
+  \item V CSS je chyba o řádek výš, typicky chybějící středník nebo závorka.
+  \item Pravidlo \pojem{přebilo jiné}, přesnější nebo pozdější.
+\end{enumerate}
+V nástrojích prohlížeče (F12) se u prvku ukážou všechna jeho pravidla a ta přebitá jsou přeškrtnutá \zdroj{W107ab}{}.}
+
+\otazka{Jak si rozdělují práci HTML, CSS, JavaScript a PHP?}{
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{jazyk} & \textbf{co dělá} & \textbf{kde běží} \\
+\midrule
+HTML & obsah a struktura & v prohlížeči \\
+CSS & vzhled & v prohlížeči \\
+JavaScript & chování, reakce bez nového načtení & v prohlížeči \\
+PHP & vytvoří HTML podle dat & na serveru \\
+\bottomrule
+\end{tabular}
+\end{center}
+Z PHP přijde do prohlížeče už \pojem{hotové HTML}. Prohlížeč nepozná, jestli ho někdo napsal ručně, nebo ho složil program (viz otázka 12) \dopl.}
+
+\otazka{Je validní stránka automaticky dobrá stránka?}{
+\pojem{Ne, validita je jen začátek.} Validátor hlídá správnost zápisu, ne smysl. Projde mu stránka s nečitelnými barvami, s odkazem na neexistující soubor, s nadpisem zapsaným jako obyčejný odstavec i s nepravdivým textem. Je to jako kontrola pravopisu: opraví věty, ale nepozná, že je v nich nesmysl.
+
+Obráceně: stránka plná chyb může vypadat v pořádku, ale jen díky tomu, že ji prohlížeč opravil. Stačí malá úprava, oprava dopadne jinak a vzhled se rozpadne \dopl.}
+
+\otazka{Funguje stránka i bez CSS?}{
+\pojem{Ano, jen nemá vzhled autora.} Prohlížeč použije své výchozí styly: černé písmo, velké tučné nadpisy, modré podtržené odkazy, všechno pod sebou \zdroj{W107m}{}.
+
+Je to dobrý test. Když je stránka bez stylů srozumitelná a ve správném pořadí, má HTML dobrou strukturu. Právě takhle ji vnímá předčítací program i vyhledávač \dopl.}
+
+\otazka{Co se stane, když zapomeneš zavřít značku?}{
+Záleží na značce:
+\begin{itemize}
+  \item U \kr{<li>} nebo \kr{<p>} často nic. Norma u nich konec za určitých podmínek dovoluje vynechat a prohlížeč ho doplní \zdroj{W107a}{}.
+  \item U \kr{<strong>} nebo \kr{<a>} bude \pojem{tučný nebo klikací i následující text}, u odkazu až po další odkaz \zdroj{W107l}{}\zdroj{W107ae}{}.
+  \item U \kr{<title>} zmizí celá stránka. Prohlížeč uvnitř titulku žádné značky nečeká, takže za jeho text považuje všechno až do konce souboru \zdroj{W107a}{}.
+\end{itemize}
+Přehlednější je zavírat všechno, co je párové.}
+
+\otazka{Obrázek se na stránce nezobrazil. Kde hledat chybu?}{
+\begin{enumerate}
+  \item \pojem{Cesta v \kr{src}}: relativní cesta se počítá od stránky, ne od souboru CSS.
+  \item Velikost písmen a přípona: \kr{Foto.JPG} není \kr{foto.jpg}.
+  \item Cesta na vlastní disk, třeba \texttt{C:\textbackslash Users\textbackslash\dots}. Doma funguje, na serveru ne.
+  \item Soubor se na server vůbec nenahrál.
+\end{enumerate}
+Místo obrázku se ukáže text z \kr{alt}, takže je hned poznat, co chybí \zdroj{W107j}{}. U \kr{background-image} je to naopak: cesta se počítá od souboru CSS \dopl.}

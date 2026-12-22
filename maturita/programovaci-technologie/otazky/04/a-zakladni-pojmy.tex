@@ -1,0 +1,123 @@
+% Podotázka a: Základní pojmy
+\section{Základní pojmy}\label{sec:04-pojmy}
+
+\otazka{Co je databáze?}{
+„Databáze je sbírka údajů stejného druhu“ \zdroj{P30}{1}. Přesněji je to \pojem{uspořádaný soubor dat, která spolu souvisejí}. Vyučující uvádí jako příklad telefonní seznam a údaje firmy \zdroj{P30}{1}.
+
+Slovo uspořádaný je podstatné. Hromada účtenek v krabici jsou taky data, ale nic se v ní nenajde. Databáze má předem danou strukturu, a díky ní se v ní dá rychle hledat, řadit a počítat \dopl.}
+
+\otazka{Čím se liší databáze, SŘBD a databázová aplikace?}{
+Jsou to tři vrstvy nad sebou:
+\begin{itemize}
+  \item \pojem{Databáze} jsou samotná uložená data.
+  \item \pojem{SŘBD} (systém řízení báze dat) je program, který s nimi pracuje, třeba MySQL. Tvoří rozhraní mezi aplikačními programy a uloženými daty \zdroj{SA10}{1}.
+  \item \pojem{Databázová aplikace} je to, co vidí uživatel, třeba web knihovny nebo program v Javě.
+\end{itemize}
+Aplikace nesahá do souborů s daty. Pošle SŘBD příkaz a dostane výsledek. Když se u zkoušky řekne „databáze MySQL“, myslí se tím obvykle SŘBD \dopl.}
+
+\otazka{Co všechno SŘBD dělá?}{
+Stará se o data tak, \pojem{aby to nemusel řešit každý program zvlášť}:
+\begin{itemize}
+  \item vytváří tabulky a mění jejich strukturu,
+  \item ukládá, mění, maže a vyhledává záznamy,
+  \item hlídá pravidla, tedy klíče, typy a povinné údaje,
+  \item kontroluje, kdo smí co číst a měnit,
+  \item zvládne práci víc uživatelů najednou.
+\end{itemize}
+Podobný výčet služeb mají i poznámky absolventa školy \zdroj{SA10}{1}.}
+
+\otazka{Proč nestačí data ukládat do souboru nebo do Excelu?}{
+Protože soubor \pojem{nehlídá, jestli data dávají smysl}. Do políčka s datem klidně zapíšeš „zítra“ a jméno jednoho zákazníka můžeš mít napsané třemi způsoby.
+
+Databáze navíc zvládne víc lidí najednou, propojí tabulky mezi sebou a na dotaz vrátí jen to, na co se ptáš. Program nemusí číst celý soubor. Na seznam dvaceti věcí je ale Excel rychlejší volba \dopl.}
+
+\otazka{Co je tabulka, záznam a pole?}{
+\begin{itemize}
+  \item \pojem{Tabulka} je podle vyučujících „šablona - vzor uložených informací“ \zdroj{P30}{1}. Popisuje jeden druh věcí, třeba knihy.
+  \item \pojem{Záznam} je řádek. „Záznam obsahuje všechny údaje o jedné položce databáze“ \zdroj{P30}{1}, tedy vše o jedné knize.
+  \item \pojem{Pole} je sloupec, „jedna určitá kategorie záznamu“ \zdroj{P30}{1}, třeba cena.
+\end{itemize}
+Šablona je dobré přirovnání: tabulka předem určí, jaké sloupce existují a co se do nich smí psát. Každý záznam pak vyplní tutéž šablonu svými hodnotami.}
+
+\otazka{Co je entita a co atribut?}{
+\pojem{Entita} je věc nebo osoba, o které si chceš něco pamatovat: čtenář, kniha, výpůjčka. \pojem{Atribut} je její vlastnost: příjmení, název, datum \zdroj{SA10}{3}.
+
+Jsou to slova z návrhu, kdy ještě žádné tabulky nejsou. Při převodu do databáze se z entity stane tabulka a z atributu sloupec. Jeden konkrétní čtenář je pak jeden řádek \zdroj{SA10}{3}.}
+
+\otazka{Co znamená slovo relace?}{
+Používá se \pojem{ve dvou významech} a podle toho ho u zkoušky upřesni.
+\begin{itemize}
+  \item Ve škole a v Accessu je relace \pojem{vztah mezi tabulkami}: „je předpis jak lze různé tabulky spolu provázat“ \zdroj{P30}{1}.
+  \item V teorii relačního modelu je relace \pojem{samotná tabulka}, tedy množina řádků se stejnými sloupci \zdroj{W02b}{3--4}.
+\end{itemize}
+Relační databáze se tak jmenuje podle druhého významu. Je to databáze složená z tabulek. V této kapitole se propojení tabulek říká vztah, aby se to nepletlo.}
+
+\otazka{Co je primární klíč?}{
+Sloupec, nebo víc sloupců dohromady, který \pojem{jednoznačně určuje každý záznam} \zdroj{SA10}{4}. Nesmí se opakovat a nesmí zůstat prázdný.
+
+Potřebuješ ho, kdykoli chceš pracovat s jedním konkrétním řádkem. Bez něj by mazání čtenáře Nováka smazalo všechny Nováky. Zároveň na něj ukazují cizí klíče z ostatních tabulek.
+
+Dobrý primární klíč se navíc nikdy nemění. Kdyby se změnil, musely by se opravit i všechny odkazy na něj \dopl.}
+
+\otazka{Proč se jako primární klíč přidává číslo, když jméno nebo telefon už v tabulce je?}{
+Protože skutečné údaje \pojem{se opakují, mění nebo chybí}. Dva lidé se jmenují stejně, telefon si člověk změní a e-mail mít nemusí.
+
+Přidělené číslo žádný z těch problémů nemá, protože nic neznamená. V Accessu je na to typ Automatické číslo \zdroj{P30}{3}, v MySQL vlastnost \kr{AUTO_INCREMENT} \zdroj{P10}{20}. Databáze ho přiděluje sama a nepoužije ho dvakrát.
+
+Hotový klíč se použít dá, když opravdu platí navždy, třeba zkratka předmětu \dopl.}
+
+\otazka{Co je kandidátní klíč?}{
+Každý sloupec nebo skupina sloupců, která \pojem{by mohla být primárním klíčem}, protože jednoznačně určuje řádek a nic v ní není zbytečné \zdroj{W02c}{6}.
+
+U žáka to může být číslo v systému, rodné číslo i školní e-mail. Jeden kandidátní klíč si vybereš jako primární a ostatním se pak říká alternativní \zdroj{L13}{1}. Databázi o nich řekneš omezením \kr{UNIQUE}, aby hlídala i jejich jedinečnost \dopl.}
+
+\otazka{Co je složený klíč?}{
+Primární klíč \pojem{z více sloupců dohromady}. Jednotlivě se jejich hodnoty opakovat smějí, celá kombinace ne.
+
+Příklad je tabulka známek na vysvědčení s klíčem (žák, předmět). Žák číslo 1 je v ní víckrát a matematika taky, ale dvojice žák 1 a matematika jen jednou. Databáze tak nedovolí dát jednomu žákovi z jednoho předmětu dvě známky \dopl.
+
+Složený klíč je běžný ve spojovacích tabulkách a právě u něj se řeší druhá normální forma \viz{sec:04-normalizace}.}
+
+\otazka{Co je cizí klíč?}{
+Sloupec, který obsahuje \pojem{hodnotu primárního klíče z jiné tabulky}, a tím na její řádek ukazuje. Vyučující ho popisuje u spojovací tabulky: obsahuje primární klíče dvou tabulek, „které v ní představují cizí klíče“ \zdroj{P29}{1}.
+
+U knihy s \kr{id_autor = 3} tedy autora najdeš v tabulce autorů pod číslem 3. Cizí klíč se opakovat smí, protože jeden autor napsal víc knih. Prázdný být taky může, třeba u sborníku bez autora \dopl.}
+
+\otazka{Co znamená NULL?}{
+Že \pojem{hodnota není známá nebo neexistuje}. Není to nula ani prázdný text. Nula je známý údaj, NULL znamená „nevím“.
+
+U výpůjčky je NULL v datu vrácení užitečná informace: kniha ještě není zpátky. U příjmení čtenáře by naopak byla chyba, a proto se takový sloupec označí jako povinný (\kr{NOT NULL}) \dopl.}
+
+\otazka{Co je integrita databáze a jaké má druhy?}{
+Integrita znamená, že \pojem{data odpovídají pravidlům a neodporují si}. Rozlišují se tři druhy:
+\begin{itemize}
+  \item \pojem{Entitní}: každý řádek má jedinečný primární klíč, který není prázdný \zdroj{W02b}{6}.
+  \item \pojem{Doménová}: v každém sloupci jsou jen povolené hodnoty \dopl. Doména je množina hodnot, které sloupec smí mít \zdroj{SA10}{3}, třeba známky 1 až 5.
+  \item \pojem{Referenční}: cizí klíč ukazuje na existující záznam, nebo je prázdný \zdroj{W02b}{6}.
+\end{itemize}
+Pravidlům, která to zajišťují, se říká integritní omezení. Jak se zapisují v SQL, je v otázce 11.}
+
+\otazka{Co přesně zakazuje referenční integrita?}{
+Zakazuje vznik \pojem{odkazu, který nikam nevede}. Prakticky to znamená dvě věci \zdroj{W02f}{}:
+\begin{itemize}
+  \item Nejde zapsat výpůjčku se čtenářem číslo 99, který neexistuje.
+  \item Nejde smazat čtenáře, na kterého nějaká výpůjčka ještě ukazuje.
+\end{itemize}
+Bez ní by v databázi zůstaly osiřelé záznamy: výpůjčka, u které už nikdo nezjistí, kdo knihu má. V Accessu se zapíná zaškrtnutím v okně relace \zdroj{P35}{6--7}, v MySQL ji zajistí cizí klíč.}
+
+\otazka{Co se stane s podřízenými záznamy, když smažeš nadřízený?}{
+Záleží na tom, co se při návrhu \pojem{u cizího klíče nastaví}:
+\begin{itemize}
+  \item \kr{RESTRICT}: smazání se odmítne. To je výchozí chování.
+  \item \kr{CASCADE}: smažou se i všechny podřízené záznamy.
+  \item \kr{SET NULL}: podřízené zůstanou, jen se jejich odkaz vyprázdní.
+\end{itemize}
+Zdroj: \zdroj{W02f}{}. Rozhodni podle významu. Položky zrušené objednávky smysl nemají, tam se hodí CASCADE. Kniha bez autora zůstává knihou, tam se hodí SET NULL. Když váháš, nech zákaz, protože ten nic nesmaže omylem \dopl.}
+
+\otazka{Jaký je rozdíl mezi architekturou file-server a klient-server?}{
+Rozhoduje, \pojem{kdo vykoná dotaz} \zdroj{SA10}{2}.
+\begin{itemize}
+  \item \pojem{File-server}: server jen půjčuje soubor. Data se přenesou k uživateli a hledá v nich až jeho počítač. Tak funguje sdílený soubor Accessu \dopl.
+  \item \pojem{Klient-server}: klient pošle dotaz, server ho vykoná a vrátí jen výsledek. Tak funguje MySQL.
+\end{itemize}
+Když z tisíců knih hledáš jednu, v prvním případě putuje po síti velká část souboru, ve druhém jeden řádek. Server navíc hlídá pravidla na jednom místě pro všechny.}
